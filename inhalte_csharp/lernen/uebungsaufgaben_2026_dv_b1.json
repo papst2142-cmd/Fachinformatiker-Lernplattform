@@ -1,1 +1,6891 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "dv_b1_u660",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 660,
+   "firma": "Brauerei Hopfenkessel",
+   "ausgangssituation": [
+    "Die Brauerei Hopfenkessel lässt eine neue Abfüllanlage mit Füller, Verschließer, Etikettierer und Palettierer bauen. Der Anlagenbauer prüft die Anlage zuerst in seiner Werkshalle, danach wird sie in der Brauerei aufgestellt und an das Leitsystem und das Netz der Brauerei angeschlossen.",
+    "Laut Vertrag gilt für die Leistung: mindestens 12 000 Flaschen je Stunde, Toleranz 2 % nach unten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Prüfpunkte aus dem Testplan",
+     "spalten": [
+      "Prüfpunkt",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "P1",
+       "Ablaufsteuerung mit simulierten Flaschen und Signalgebern durchfahren"
+      ],
+      [
+       "P2",
+       "Anbindung an das Leitsystem der Brauerei über OPC UA"
+      ],
+      [
+       "P3",
+       "Leistungsnachweis mit echtem Bier und echten Flaschen über 30 Minuten"
+      ],
+      [
+       "P4",
+       "Prüfung der Verdrahtung gegen den Stromlaufplan im Schaltschrank"
+      ],
+      [
+       "P5",
+       "Zusammenspiel mit dem vorhandenen Transportband und der Kistenwaschanlage"
+      ],
+      [
+       "P6",
+       "Bedienbilder der Maschine auf Vollständigkeit und Beschriftung"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abnahme der neuen Flaschenabfüllung",
+    "punkte": 23,
+    "einleitung": [
+     "Sie begleiten die Abnahme für die Brauerei. Der Testplan enthält die Prüfpunkte in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einem Factory Acceptance Test (FAT) und einem Site Acceptance Test (SAT)."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der FAT findet beim Hersteller statt, bevor die Anlage ausgeliefert wird. Er zeigt, dass die Maschine für sich nach Pflichtenheft funktioniert, oft mit Simulation der Umgebung.",
+       "Der SAT findet am Einsatzort statt und zeigt, dass die Anlage im echten Umfeld mit den vorhandenen Systemen und echten Medien funktioniert."
+      ],
+      "hinweise": [
+       {
+        "text": "FAT beim Hersteller vor der Auslieferung, Maschine für sich, oft mit Simulation",
+        "punkte": 2
+       },
+       {
+        "text": "SAT am Einsatzort im echten Umfeld mit vorhandenen Systemen und echten Medien",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Prüfpunkte P1 bis P6 aus Anlage 1 dem FAT oder dem SAT zu. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Prüfpunkt",
+        "FAT oder SAT"
+       ],
+       "zeilen": [
+        [
+         "P1",
+         {
+          "loesung": [
+           "FAT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P2",
+         {
+          "loesung": [
+           "SAT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P3",
+         {
+          "loesung": [
+           "SAT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P4",
+         {
+          "loesung": [
+           "FAT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P5",
+         {
+          "loesung": [
+           "SAT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P6",
+         {
+          "loesung": [
+           "FAT"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "FAT: P1 Ablaufsteuerung mit Simulation, P4 Verdrahtung im Schaltschrank, P6 Bedienbilder.",
+       "SAT: P2 Anbindung an das Leitsystem der Brauerei, P3 Leistungsnachweis mit echtem Produkt, P5 Zusammenspiel mit vorhandenen Anlagenteilen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Beim Leistungsnachweis in der Brauerei wurden in 30 Minuten 5 820 Flaschen abgefüllt. Berechnen Sie die erreichte Leistung je Stunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Flaschen/h",
+       "ergebnis": 11640,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 820 Flaschen / 0,5 h = 11 640 Flaschen je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "auf eine Stunde hochgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die vertragliche Untergrenze der Leistung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Flaschen/h",
+       "ergebnis": 11760,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 000 · (1 − 0,02) = 11 760 Flaschen je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Toleranz von 2 % abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Leistungsnachweis bestanden ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Da 11 640 kleiner als 11 760 ist, ist der Leistungsnachweis nicht bestanden. Es fehlen 120 Flaschen je Stunde."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht bestanden, weil 11 640 kleiner als 11 760 (es fehlen 120 Flaschen je Stunde)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie mit dem Ergebnis des Leistungsnachweises im Abnahmeprotokoll umzugehen ist und welche Schritte bis zur endgültigen Abnahme folgen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der Prüfpunkt wird im Protokoll als nicht bestanden mit Messwert, Messdauer und Datum eingetragen. Der Mangel kommt mit Verantwortlichem und Frist in die Mängelliste.",
+       "Die Brauerei kann die Abnahme verweigern oder unter Vorbehalt erklären, wenn sie die Anlage schon nutzen will.",
+       "Der Anlagenbauer sucht die Ursache, zum Beispiel Wartezeiten am Etikettierer, und behebt sie. Danach wird der Leistungsnachweis unter gleichen Bedingungen wiederholt und dokumentiert. Erst wenn alle wesentlichen Mängel behoben sind, unterschreiben beide Seiten die endgültige Abnahme."
+      ],
+      "hinweise": [
+       {
+        "text": "Eintrag als nicht bestanden mit Messwert, Dauer, Datum; Mangel mit Verantwortlichem und Frist in die Mängelliste",
+        "punkte": 2
+       },
+       {
+        "text": "Abnahme verweigern oder unter Vorbehalt erklären",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache beheben, Nachweis unter gleichen Bedingungen wiederholen, dann endgültige Abnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u661",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 661,
+   "firma": "Stadtentwässerung Auenfeld",
+   "ausgangssituation": [
+    "Die Stadtentwässerung Auenfeld überwacht ein Regenrückhaltebecken mit einem Radar-Füllstandssensor. Der Sensor hat den Messbereich 0 bis 6 m und gibt 4 bis 20 mA aus.",
+    "Die Steuerung meldet „Hochwasser“, sobald der Füllstand 5,40 m erreicht oder überschreitet, dann startet eine zweite Pumpe. Unter 3,6 mA oder über 21 mA soll die Steuerung eine Störung „Sensor“ melden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testprotokoll der ersten Prüfung",
+     "spalten": [
+      "Strom",
+      "Anzeige",
+      "Hochwasser",
+      "Störung"
+     ],
+     "zeilen": [
+      [
+       "4,00 mA",
+       "0,00 m",
+       "nein",
+       "nein"
+      ],
+      [
+       "8,00 mA",
+       "1,50 m",
+       "nein",
+       "nein"
+      ],
+      [
+       "12,00 mA",
+       "3,00 m",
+       "nein",
+       "nein"
+      ],
+      [
+       "18,40 mA",
+       "5,40 m",
+       "nein",
+       "nein"
+      ],
+      [
+       "18,53 mA",
+       "5,45 m",
+       "ja",
+       "nein"
+      ],
+      [
+       "3,20 mA",
+       "0,00 m",
+       "nein",
+       "nein"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Grenzwerttest am Regenrückhaltebecken",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen die Steuerung mit einem Stromgeber statt des Sensors. Anlage 1 zeigt das Protokoll der ersten Prüfung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei einem Füllstand von 5,35 m. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 18.27,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "I = 4 mA + 16 mA · h / 6 m",
+       "4 + 16 · 5,35 / 6 = 18,27 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel I = 4 mA + 16 mA · h / 6 m angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei 5,40 m."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 18.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 + 16 · 5,40 / 6 = 18,40 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei 5,45 m."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 18.53,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 + 16 · 5,45 / 6 = 18,53 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum gerade diese drei Füllstände als Testfälle gewählt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Werte liegen knapp unter, genau auf und knapp über der Alarmgrenze. An Grenzen passieren die meisten Fehler, etwa ein Vergleich mit „größer“ statt „größer gleich“."
+      ],
+      "hinweise": [
+       {
+        "text": "knapp unter, genau auf und knapp über der Alarmgrenze",
+        "punkte": 2
+       },
+       {
+        "text": "an Grenzen passieren die meisten Fehler, z. B. „größer“ statt „größer gleich“",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die fehlerhaften Zeilen im Testprotokoll (Anlage 1)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "4,00 mA",
+        "8,00 mA",
+        "12,00 mA",
+        "18,40 mA",
+        "18,53 mA",
+        "3,20 mA"
+       ],
+       "richtig": [
+        3,
+        5
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlerhaft sind die Zeilen 18,40 mA (kein Hochwasser bei 5,40 m) und 3,20 mA (keine Störung „Sensor“)."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für beide fehlerhaften Zeilen die vermutete Ursache im Programm."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "18,40 mA: Bei 5,40 m kommt kein Alarm, obwohl er ab 5,40 m kommen muss. Im Programm steht vermutlich h > 5,40 statt h >= 5,40.",
+       "3,20 mA: Die Steuerung zeigt 0,00 m ohne Störung. Der Wert wird auf den Messbereich begrenzt und die Prüfung unter 3,6 mA fehlt oder ist abgeschaltet. Das ist gefährlich, weil ein leeres Becken vorgetäuscht wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich h > 5,40 statt h >= 5,40",
+        "punkte": 2
+       },
+       {
+        "text": "Wert wird auf den Messbereich begrenzt, Drahtbruchprüfung unter 3,6 mA fehlt oder ist abgeschaltet",
+        "punkte": 2
+       },
+       {
+        "text": "gefährlich, weil ein leeres Becken vorgetäuscht wird",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei weitere Testfälle für die Störung „Sensor“ mit Eingabe und erwartetem Ergebnis."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Testfall A: Eingabe 21,50 mA, erwartet Störung „Sensor“ und kein gültiger Füllstand.",
+       "Testfall B: Eingabe 0,00 mA (Leitung abgeklemmt), erwartet Störung „Sensor“ und Meldung an die Leitwarte."
+      ],
+      "hinweise": [
+       {
+        "text": "Testfall über 21 mA (z. B. 21,50 mA) mit erwarteter Störung „Sensor“ und keinem gültigen Füllstand",
+        "punkte": 2
+       },
+       {
+        "text": "Testfall Drahtbruch (z. B. 0,00 mA, Leitung abgeklemmt) mit erwarteter Störung und Meldung an die Leitwarte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was nach der Fehlerbehebung im Programm zu tun ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die fehlerhaften Testfälle werden wiederholt und zusätzlich alle anderen Zeilen als Regressionstest.",
+       "Programmstand, Datum, Prüfer und Ergebnisse werden im Testprotokoll eingetragen und die Änderung im Änderungsprotokoll der Steuerung beschrieben."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlerhafte Testfälle wiederholen und alle anderen Zeilen als Regressionstest",
+        "punkte": 2
+       },
+       {
+        "text": "Programmstand, Datum, Prüfer und Ergebnisse protokollieren, Änderung im Änderungsprotokoll beschreiben",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u662",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 662,
+   "firma": "Kältelogistik Nordring",
+   "ausgangssituation": [
+    "Im Tiefkühlhaus der Kältelogistik Nordring messen sechs PT100-Fühler die Lufttemperatur. Messbereich der Messumformer: −40 bis +40 °C. Die zulässige Abweichung beträgt ±0,5 K.",
+    "Bei der jährlichen Prüfung wurde jeder Fühler mit einem kalibrierten Referenzthermometer verglichen (Anlage 1). Fühler F2 ist als einziger in Zweileitertechnik angeschlossen, der Widerstand beider Adern zusammen wurde mit 0,24 Ω gemessen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vergleich mit dem Referenzthermometer",
+     "spalten": [
+      "Fühler",
+      "Referenz",
+      "Anzeige"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "−20,0 °C",
+       "−20,3 °C"
+      ],
+      [
+       "F2",
+       "−20,0 °C",
+       "−19,4 °C"
+      ],
+      [
+       "F3",
+       "−20,0 °C",
+       "−20,1 °C"
+      ],
+      [
+       "F4",
+       "−20,0 °C",
+       "−21,2 °C"
+      ],
+      [
+       "F5",
+       "−20,0 °C",
+       "−19,8 °C"
+      ],
+      [
+       "F6",
+       "−20,0 °C",
+       "−20,5 °C"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Jährliche Prüfung der Kühlhausfühler",
+    "punkte": 30,
+    "einleitung": [
+     "Vereinfacht angenommen ändert sich ein PT100 in diesem Bereich um 0,39 Ω je Kelvin. Abweichung = Anzeige − Referenz."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Messspanne der Messumformer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "K",
+       "ergebnis": 80,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 °C − (−40 °C) = 80 K"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz aus Ende und Anfang des Messbereichs",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Fühler die Abweichung in Kelvin und die Bewertung (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fühler",
+        "Abweichung in K",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "-0,3",
+           "−0,3",
+           "-0,3 K",
+           "−0,3 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "+0,6",
+           "0,6",
+           "+0,6 K",
+           "0,6 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "-0,1",
+           "−0,1",
+           "-0,1 K",
+           "−0,1 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F4",
+         {
+          "loesung": [
+           "-1,2",
+           "−1,2",
+           "-1,2 K",
+           "−1,2 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F5",
+         {
+          "loesung": [
+           "+0,2",
+           "0,2",
+           "+0,2 K",
+           "0,2 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F6",
+         {
+          "loesung": [
+           "-0,5",
+           "−0,5",
+           "-0,5 K",
+           "−0,5 K"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F1 −0,3 K bestanden, F2 +0,6 K nicht bestanden, F3 −0,1 K bestanden, F4 −1,2 K nicht bestanden, F5 +0,2 K bestanden.",
+       "F6 −0,5 K bestanden, weil die Grenze von ±0,5 K genau erreicht und nicht überschritten ist; bei der nächsten Prüfung beobachten."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von F4 bezogen auf die Messspanne in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 1.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,2 K / 80 K · 100 % = 1,500 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichung durch die Messspanne geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Fehler, den der Leitungswiderstand bei F2 erwarten lässt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "K",
+       "ergebnis": 0.62,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,24 Ω / 0,39 Ω je K = 0,62 K"
+      ],
+      "hinweise": [
+       {
+        "text": "Leitungswiderstand durch 0,39 Ω je K geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Fühler scheint wärmer (positiver Fehler)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, ob der Leitungswiderstand die Abweichung von F2 erklärt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei Zweileitertechnik misst der Umformer den Leitungswiderstand mit, der Fühler scheint wärmer. Der erwartete Fehler von 0,62 K passt zur gemessenen Abweichung von +0,6 K, die Ursache ist also sehr wahrscheinlich der Leitungswiderstand."
+      ],
+      "hinweise": [
+       {
+        "text": "bei Zweileitertechnik wird der Leitungswiderstand mitgemessen; 0,62 K passt zu +0,6 K, Ursache sehr wahrscheinlich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Abhilfen für F2."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fühler in Dreileiter- oder Vierleitertechnik anschließen",
+       "Leitungswiderstand im Messumformer als Abgleichwert eintragen und erneut prüfen"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen für die Abweichung von F4."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fühler gealtert oder durch Feuchtigkeit beschädigt",
+       "Fühler sitzt an einer kälteren Stelle, z. B. nahe am Verdampfer",
+       "Referenz hatte nicht genug Zeit zum Angleichen",
+       "falsche Parameter im Messumformer"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie das Ergebnis der Prüfung dokumentieren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Prüfdatum, Prüfer, Seriennummer der Referenz mit Kalibrierschein, Messwerte, Abweichung, Bewertung und Maßnahme kommen in das Prüfprotokoll.",
+       "F2 und F4 werden als Mängel gemeldet, nach der Behebung erneut geprüft und das Ergebnis nachgetragen."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfdatum, Prüfer, Referenz mit Kalibrierschein, Messwerte, Abweichung, Bewertung und Maßnahme ins Prüfprotokoll",
+        "punkte": 2
+       },
+       {
+        "text": "F2 und F4 als Mängel melden, nach Behebung erneut prüfen und nachtragen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u663",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 663,
+   "firma": "Windenergie Hohe Geest",
+   "ausgangssituation": [
+    "Die Windenergie Hohe Geest betreibt 14 Anlagen. In jeder Gondel sammelt ein Gateway Daten der Anlagensteuerung per Modbus TCP und schickt sie verschlüsselt per MQTT an die Leitwarte.",
+    "Der Hersteller hat eine neue Firmware für die Gateways veröffentlicht. Auszug aus den Änderungshinweisen: neue Bibliothek für TLS, alte Verschlüsselungsverfahren entfernt; geändertes Verhalten bei Zeitüberschreitung einer Modbus-Anfrage; neue Sprache Dänisch in der Weboberfläche."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorhandene Testfälle",
+     "spalten": [
+      "Testfall",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "RT1",
+       "Verbindung zum Broker mit Zertifikat aufbauen"
+      ],
+      [
+       "RT2",
+       "Werte von Leistung, Wind und Drehzahl kommen in der Leitwarte an"
+      ],
+      [
+       "RT3",
+       "Modbus-Gerät abschalten, Ersatzwert und Störmeldung prüfen"
+      ],
+      [
+       "RT4",
+       "Weboberfläche in Deutsch und Englisch aufrufen"
+      ],
+      [
+       "RT5",
+       "Pufferung bei Ausfall der Verbindung und Nachsenden prüfen"
+      ],
+      [
+       "RT6",
+       "Zeitstempel gegen den Zeitserver vergleichen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Firmware-Update der Parkgateways",
+    "punkte": 28,
+    "einleitung": [
+     "Sie planen den Test nach dem Update. Die vorhandenen Testfälle stehen in Anlage 1. Ein Wartungsfenster dauert 4 Stunden, Update und Test brauchen je Anlage 25 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Regressionstest ist und warum er nach dem Firmware-Update nötig ist, obwohl der Hersteller die Firmware schon getestet hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein Regressionstest wiederholt bereits bestandene Tests nach einer Änderung. Er zeigt, dass vorhandene Funktionen nicht unbeabsichtigt beschädigt wurden.",
+       "Der Hersteller kennt die Einstellungen, Zertifikate und Geräte im Windpark nicht. Erst im eigenen Umfeld zeigt sich, ob die Firmware mit Broker, Anlagensteuerung und Leitwarte zusammenarbeitet."
+      ],
+      "hinweise": [
+       {
+        "text": "wiederholt bestandene Tests nach einer Änderung, zeigt, dass vorhandene Funktionen nicht beschädigt wurden",
+        "punkte": 2
+       },
+       {
+        "text": "Hersteller kennt Einstellungen, Zertifikate und Geräte im Windpark nicht; Zusammenspiel zeigt sich erst im eigenen Umfeld",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Entscheiden Sie für jeden Testfall aus Anlage 1, ob er nach diesem Update unbedingt laufen muss. Ergänzen Sie die Tabelle mit ja oder nein."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "muss unbedingt laufen"
+       ],
+       "zeilen": [
+        [
+         "RT1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RT2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RT3",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RT4",
+         {
+          "loesung": [
+           "nein",
+           "Stichprobe"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RT5",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RT6",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ja: RT1, RT2, RT3, RT5. Nein: RT4 (geringes Risiko, höchstens Stichprobe), RT6 (nicht betroffen, nächster regulärer Test)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum RT1 und RT3 nach diesem Update unbedingt laufen müssen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "RT1 muss laufen, weil die TLS-Bibliothek getauscht wurde und der Broker vielleicht noch ein entferntes Verfahren nutzt.",
+       "RT3 muss laufen, weil das Verhalten bei Zeitüberschreitung geändert wurde."
+      ],
+      "hinweise": [
+       {
+        "text": "RT1: TLS-Bibliothek getauscht, Broker nutzt vielleicht ein entferntes Verfahren",
+        "punkte": 3
+       },
+       {
+        "text": "RT3: Verhalten bei Zeitüberschreitung der Modbus-Anfrage geändert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen neuen Testfall, der eine Änderung aus den Änderungshinweisen prüft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Weboberfläche in Dänisch aufrufen und die Texte stichprobenartig prüfen.",
+       "Auch sinnvoll: prüfen, dass eine Verbindung mit einem alten, unsicheren Verfahren abgelehnt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "passender neuer Testfall mit Ablauf und erwartetem Ergebnis, z. B. Weboberfläche in Dänisch oder Ablehnung eines alten Verschlüsselungsverfahrens",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Anlagen in einem Wartungsfenster aktualisiert werden können."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anlagen",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 min / 25 min = 9,6, also 9 Anlagen"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Anlagen abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "ermitteln",
+      "text": [
+       "Zuerst wird eine Pilotanlage allein aktualisiert und einige Tage beobachtet. Ermitteln Sie, wie viele Wartungsfenster für alle 14 Anlagen dann nötig sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fenster",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "ersatz_ergebnis": 3,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ea",
+       "text": "Falls Sie ea) nicht lösen konnten, rechnen Sie mit 8 Anlagen je Fenster."
+      },
+      "loesung": [
+       "Pilot 1 Anlage, danach 13 Anlagen in 9 + 4: 3 Wartungsfenster (ohne Pilot würden 2 Fenster mit 9 + 5 reichen)"
+      ],
+      "hinweise": [
+       {
+        "text": "Pilotfenster plus Aufteilung der übrigen 13 Anlagen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen für eine sichere Einführung der neuen Firmware."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Vor dem Update werden Konfiguration und alte Firmware gesichert, damit ein Rückfall möglich ist.",
+       "Für jede Anlage werden Firmwarestand, Testergebnisse, Datum und Prüfer dokumentiert; die übrigen Anlagen werden erst nach der Pilotanlage in Gruppen aktualisiert."
+      ],
+      "hinweise": [
+       {
+        "text": "vor dem Update Konfiguration und alte Firmware sichern, damit ein Rückfall möglich ist",
+        "punkte": 2
+       },
+       {
+        "text": "je Anlage Firmwarestand, Testergebnisse, Datum und Prüfer dokumentieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u664",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 664,
+   "firma": "Lagerlogistik Westkamp",
+   "ausgangssituation": [
+    "Im Hochregallager der Lagerlogistik Westkamp hängen 24 Profinet-Geräte an einem Port des Controllers (100 Mbit/s, Vollduplex). Jedes Gerät tauscht in jedem Zyklus einen Rahmen in jede Richtung aus.",
+    "Vereinfacht angenommen belegt ein Rahmen einschließlich aller Zusätze 100 Byte auf der Leitung, die Zykluszeit beträgt 1 ms. Geplant ist ein Ausbau um 16 Shuttles mit einer Zykluszeit von 0,5 ms und gleichem Rahmen.",
+    "Zusätzlich soll eine Kamera mit 20 Mbit/s nicht zyklischem Verkehr über denselben Port laufen. Vorgabe des Planers: Die Last je Richtung darf höchstens 50 % betragen."
+   ],
+   "aufgabe": {
+    "titel": "Netzlast vor dem Ausbau des Hochregallagers",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen vor dem Ausbau, ob der Port des Controllers reicht."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zyklische Last je Richtung heute in Mbit/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 19.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 100 Byte · 8 bit / 1 ms = 19 200 bit je ms = 19,2 Mbit/s je Richtung"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in bit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Zykluszeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zusätzliche Last der 16 Shuttles je Richtung in Mbit/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 25.6,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16 · 100 Byte · 8 bit / 0,5 ms = 25,6 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Zykluszeit 0,5 ms richtig eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Last je Richtung nach dem Ausbau in Prozent der Bandbreite."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 44.8,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "19,2 + 25,6 = 44,8 Mbit/s, das sind 44,8 % von 100 Mbit/s; die Vorgabe von 50 % ist eingehalten"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Lasten addiert und auf 100 Mbit/s bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Last je Richtung in Prozent, wenn zusätzlich die Kamera über den Port läuft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 64.8,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 60,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 40 % Last nach dem Ausbau."
+      },
+      "loesung": [
+       "44,8 + 20 = 64,8 Mbit/s, also 64,8 % je Richtung"
+      ],
+      "hinweise": [
+       {
+        "text": "Kameraverkehr zur Last nach dem Ausbau addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Kamera zusätzlich über diesen Port laufen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit Kamera liegt die Last bei 64,8 % je Richtung. Das überschreitet die Vorgabe von 50 %, die Kamera darf nicht über diesen Port laufen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, 64,8 % überschreitet die Vorgabe von 50 %; Echtzeitverkehr braucht Reserve",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Lösungen für die Anbindung der Kamera."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kamera in ein eigenes Netz oder VLAN mit eigenem Uplink legen",
+       "Controller mit einem zweiten Port anbinden",
+       "Controller mit 1 Gbit/s anbinden"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie einen Lasttest im laufenden Lager planen und durchführen. Gehen Sie auf Messaufbau, Messgrößen sowie Abbruch- und Bestehenskriterien ein."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Messaufbau: Ein TAP oder ein Spiegelport am Switch vor dem Controller, ein Busanalysator oder Wireshark mit Zeitstempeln. Die Last wird schrittweise erhöht, zuerst mit den Shuttles, dann mit einem Lastgenerator für den Kameraverkehr.",
+       "Messgrößen: Last je Richtung, Zykluszeit und Schwankung (Jitter), ausgefallene Rahmen, Alarme im Diagnosepuffer.",
+       "Bestanden ist der Test, wenn die Last höchstens 50 % beträgt, keine Verbindung wegen Überwachungszeit abbricht und die Schwankung innerhalb der Vorgabe bleibt. Abbruch bei jedem Verbindungsabbruch, damit das Lager nicht steht. Der Test findet in einem abgestimmten Zeitfenster statt und wird mit Messwerten protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Messaufbau: TAP oder Spiegelport vor dem Controller, Busanalysator oder Wireshark, Last schrittweise erhöhen",
+        "punkte": 2
+       },
+       {
+        "text": "Messgrößen: Last je Richtung, Zykluszeit und Jitter, ausgefallene Rahmen, Alarme im Diagnosepuffer",
+        "punkte": 2
+       },
+       {
+        "text": "bestanden bei höchstens 50 % ohne Verbindungsabbruch und Jitter in der Vorgabe; Abbruch bei jedem Verbindungsabbruch, abgestimmtes Zeitfenster, Protokoll",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u665",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 665,
+   "firma": "Kläranlage Bruchtal",
+   "ausgangssituation": [
+    "Die Kläranlage Bruchtal verbindet sechs Switches in einem Ring mit dem Medienredundanzprotokoll MRP. Der Switch SW1 ist Redundanzmanager, die anderen sind Clients. Die Profinet-Geräte überwachen ihre Verbindung mit einer Aktualisierungszeit von 16 ms und dem Faktor 10.",
+    "Für den Test sendet ein Messrechner im Takt von 10 ms Pakete an ein Gerät auf der anderen Seite des Rings und zählt die verlorenen Antworten. Nacheinander wird jede Ringleitung gezogen (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis des Redundanztests",
+     "spalten": [
+      "Ringleitung",
+      "verlorene Antworten",
+      "Geräteausfall gemeldet"
+     ],
+     "zeilen": [
+      [
+       "SW1 bis SW2",
+       "12",
+       "nein"
+      ],
+      [
+       "SW2 bis SW3",
+       "9",
+       "nein"
+      ],
+      [
+       "SW3 bis SW4",
+       "31",
+       "ja"
+      ],
+      [
+       "SW4 bis SW5",
+       "14",
+       "nein"
+      ],
+      [
+       "SW5 bis SW6",
+       "11",
+       "nein"
+      ],
+      [
+       "SW6 bis SW1",
+       "10",
+       "nein"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ringredundanz im Netz der Kläranlage",
+    "punkte": 23,
+    "einleitung": [
+     "Sie werten den Redundanztest aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Überwachungszeit der Geräte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 160,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16 ms · 10 = 160 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualisierungszeit mal Faktor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Unterbrechung je Ringleitung in Millisekunden (verlorene Antworten mal Takt)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ringleitung",
+        "Unterbrechung in ms"
+       ],
+       "zeilen": [
+        [
+         "SW1 bis SW2",
+         {
+          "loesung": [
+           "120",
+           "120 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SW2 bis SW3",
+         {
+          "loesung": [
+           "90",
+           "90 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SW3 bis SW4",
+         {
+          "loesung": [
+           "310",
+           "310 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SW4 bis SW5",
+         {
+          "loesung": [
+           "140",
+           "140 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SW5 bis SW6",
+         {
+          "loesung": [
+           "110",
+           "110 ms"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SW6 bis SW1",
+         {
+          "loesung": [
+           "100",
+           "100 ms"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Unterbrechung = verlorene Antworten · 10 ms: 120, 90, 310, 140, 110 und 100 ms."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Ringleitung den Test nicht besteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Alle Leitungen außer SW3 bis SW4 liegen unter 160 ms und damit im Soll. Bei SW3 bis SW4 dauert die Umschaltung 310 ms, die Geräte melden Ausfall. Dieser Testfall ist nicht bestanden."
+      ],
+      "hinweise": [
+       {
+        "text": "SW3 bis SW4: 310 ms über der Überwachungszeit von 160 ms, Geräte melden Ausfall; alle anderen liegen darunter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Genauigkeit dieses Messverfahrens."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei einem Takt von 10 ms ist die Unterbrechung nur auf etwa ±10 ms genau, weil man nicht weiß, wann innerhalb des Taktes die Störung beginnt. Für genaue Werte braucht man einen kürzeren Takt oder einen Analysator mit Zeitstempeln."
+      ],
+      "hinweise": [
+       {
+        "text": "nur auf etwa ±10 ms genau, weil der Beginn der Störung im Takt unbekannt ist; genauer mit kürzerem Takt oder Analysator mit Zeitstempeln",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei mögliche Ursachen für das Ergebnis der Leitung SW3 bis SW4."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ringport an SW3 oder SW4 nicht als Ringport eingestellt",
+       "Switch erkennt den Ausfall verspätet, etwa wegen eines Medienwandlers",
+       "auf dieser Strecke läuft parallel ein anderes Redundanzverfahren"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei weitere Testfälle für den Redundanztest."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Testfall A: Strom des Redundanzmanagers SW1 abschalten und prüfen, wie lange die Unterbrechung dauert und ob die Anlage weiterläuft.",
+       "Testfall B: Gezogene Leitung wieder stecken und prüfen, dass der Ring ohne Störung in den Normalzustand zurückkehrt und keine Schleife entsteht."
+      ],
+      "hinweise": [
+       {
+        "text": "Testfall Ausfall des Redundanzmanagers SW1 mit Dauer der Unterbrechung und Weiterlauf der Anlage",
+        "punkte": 2
+       },
+       {
+        "text": "Testfall Leitung wieder stecken: Rückkehr in den Normalzustand ohne Störung und ohne Schleife",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die im Testprotokoll dokumentiert werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datum und Prüfer",
+       "Firmwarestand der Switches",
+       "Messaufbau und Takt",
+       "gemessene Zeiten und Bewertung",
+       "gefundene Ursache und Abhilfe",
+       "Nachtest der Leitung SW3 bis SW4"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u666",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 666,
+   "firma": "Tischlerei Ahornwerk",
+   "ausgangssituation": [
+    "Die Tischlerei Ahornwerk hat an ihrer Plattensäge die dezentrale Peripherie getauscht. Die Signale der Bedientaster und Endschalter laufen jetzt über Profinet zur Steuerung. Der Not-Halt-Kreis ist laut Hersteller über ein Sicherheitsrelais verdrahtet und war vom Umbau nicht betroffen.",
+    "Sie testen bei der Inbetriebnahme die Betriebsfunktionen und begleiten die Prüfung der Sicherheitsfunktionen. Vorgabe: Nach Betätigen eines Not-Halt-Tasters muss das Sägeblatt in höchstens 2,0 s stillstehen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Funktionen der Plattensäge",
+     "spalten": [
+      "Funktion",
+      "Beschreibung"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "Säge starten und stoppen über Bedientaster"
+      ],
+      [
+       "F2",
+       "Stillsetzen über Not-Halt-Taster"
+      ],
+      [
+       "F3",
+       "Vorschub des Sägewagens"
+      ],
+      [
+       "F4",
+       "Haube offen verhindert das Starten"
+      ],
+      [
+       "F5",
+       "Zählung der geschnittenen Platten für das Dashboard"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Not-Halt der Plattensäge nach dem Umbau",
+    "punkte": 27,
+    "einleitung": [
+     "Anlage 1 zeigt die Funktionen der Maschine. Beim Test der drei Not-Halt-Taster wurden diese Nachlaufzeiten gemessen: T1 1,6 s, T2 1,7 s, T3 2,3 s."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Betriebsfunktionen und Sicherheitsfunktionen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Betriebsfunktionen dienen dem normalen Arbeiten, Sicherheitsfunktionen schützen Menschen vor Gefahren."
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebsfunktionen dienen dem normalen Arbeiten, Sicherheitsfunktionen schützen Menschen vor Gefahren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Funktionen F1 bis F5 aus Anlage 1 zu. Ergänzen Sie die Tabelle mit Betriebsfunktion oder Sicherheitsfunktion."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Funktion",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "Betriebsfunktion"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "Sicherheitsfunktion"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "Betriebsfunktion"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F4",
+         {
+          "loesung": [
+           "Sicherheitsfunktion"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F5",
+         {
+          "loesung": [
+           "Betriebsfunktion"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Betriebsfunktionen: F1, F3, F5. Sicherheitsfunktionen: F2 Not-Halt und F4 Schutzhaube als Verriegelung."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sicherheitsfunktionen nicht allein über das Standardprogramm der Steuerung laufen dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sicherheitsfunktionen müssen auch bei Fehlern der Standardsteuerung, des Netzes oder des Programms wirken. Deshalb laufen sie über geprüfte Sicherheitstechnik wie Sicherheitsrelais oder Sicherheitssteuerung und dürfen nicht von einer Netzverbindung oder einer Programmänderung abhängen."
+      ],
+      "hinweise": [
+       {
+        "text": "müssen auch bei Fehlern von Standardsteuerung, Netz oder Programm wirken, daher geprüfte Sicherheitstechnik ohne Abhängigkeit von Netz oder Programmänderung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Not-Halt-Taster, ob die Vorgabe eingehalten ist (ja oder nein)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Taster",
+        "Nachlaufzeit",
+        "Vorgabe eingehalten"
+       ],
+       "zeilen": [
+        [
+         "T1",
+         "1,6 s",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T2",
+         "1,7 s",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T3",
+         "2,3 s",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "T1 und T2 halten die Vorgabe von 2,0 s ein. T3 mit 2,3 s überschreitet sie, die Maschine darf so nicht in Betrieb gehen."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, worauf die längere Nachlaufzeit bei T3 hindeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Da alle Taster über dasselbe Sicherheitsrelais auf dieselbe Bremse wirken sollen, müssten die Zeiten fast gleich sein. Die längere Zeit bei T3 deutet darauf hin, dass T3 nicht direkt im Sicherheitskreis liegt, sondern zum Beispiel über die Standardsteuerung und Profinet wirkt, oder auf einen Verdrahtungsfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Taster wirken über dasselbe Sicherheitsrelais auf dieselbe Bremse, Zeiten müssten fast gleich sein",
+        "punkte": 1
+       },
+       {
+        "text": "T3 liegt vermutlich nicht direkt im Sicherheitskreis (z. B. über Standardsteuerung und Profinet) oder Verdrahtungsfehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Testschritte für einen Not-Halt-Taster in Grundzügen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Säge im Normalbetrieb laufen lassen, Not-Halt-Taster betätigen und die Zeit bis zum Stillstand messen.",
+       "Prüfen, dass die Säge nach Entriegeln des Tasters nicht von selbst wieder anläuft, sondern erst nach Quittieren und neuem Start. Das wird für jeden Taster einzeln wiederholt."
+      ],
+      "hinweise": [
+       {
+        "text": "Säge im Normalbetrieb laufen lassen, Taster betätigen, Zeit bis Stillstand messen",
+        "punkte": 2
+       },
+       {
+        "text": "nach Entriegeln kein selbsttätiger Anlauf, erst nach Quittieren und neuem Start; für jeden Taster einzeln",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Aufgaben bei Sicherheitsfunktionen bei Ihnen liegen und welche bei einer befähigten Person."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Sie testen die Betriebsfunktionen und die Kommunikation über Profinet und prüfen, dass der Umbau die Sicherheitsverdrahtung nicht berührt hat. Sie verändern keine Sicherheitsverdrahtung und überbrücken nichts. Der Mangel an T3 wird sofort gemeldet, die Maschine wird gegen Benutzung gesichert.",
+       "Bewertung und Freigabe der Sicherheitsfunktionen übernimmt eine befähigte Person nach Herstellervorgabe und Risikobeurteilung."
+      ],
+      "hinweise": [
+       {
+        "text": "selbst: Betriebsfunktionen und Profinet testen, prüfen, dass Sicherheitsverdrahtung unberührt ist, nichts verändern oder überbrücken, Mangel melden",
+        "punkte": 2
+       },
+       {
+        "text": "befähigte Person: Bewertung und Freigabe der Sicherheitsfunktionen nach Herstellervorgabe und Risikobeurteilung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die dokumentiert werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Umbau",
+       "Testfälle",
+       "Messwerte und Bewertung",
+       "Name der befähigten Person",
+       "Freigabe",
+       "Nachtest nach Behebung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u667",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 667,
+   "firma": "Logistikzentrum Hafenkante",
+   "ausgangssituation": [
+    "Das Logistikzentrum Hafenkante erhält einen neuen Paketsorter mit 40 Zielrutschen. Bevor die echte Anlage aufgebaut ist, wird das Steuerungsprogramm an einem digitalen Zwilling getestet: Ein Simulationsprogramm bildet Förderbänder, Weichen, Lichtschranken und Scanner nach und ist über eine virtuelle Schnittstelle mit der echten Steuerung verbunden.",
+    "Anforderungen aus dem Pflichtenheft: mindestens 5 800 sortierte Pakete je Stunde, höchstens 2 % der eingeschleusten Pakete in der Fehlerrutsche."
+   ],
+   "aufgabe": {
+    "titel": "Sorter-Test am digitalen Zwilling",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Simulationslauf über 2 Stunden ergab: 11 750 eingeschleuste Pakete, davon 11 520 richtig sortiert und 230 in der Fehlerrutsche."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein digitaler Zwilling in diesem Zusammenhang ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der digitale Zwilling ist ein Rechenmodell der Anlage, das sich wie die echte Anlage verhält und mit der echten Steuerung Signale austauscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechenmodell der Anlage, das sich wie die echte Anlage verhält",
+        "punkte": 2
+       },
+       {
+        "text": "tauscht Signale mit der echten Steuerung aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile eines Tests am Zwilling gegenüber einem Test an der fertigen Anlage."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Test vor Fertigstellung der Mechanik, kürzere Inbetriebnahme",
+       "Fehler wie Staus oder Kollisionen richten keinen Schaden an",
+       "seltene Lagen lassen sich gezielt und beliebig oft wiederholen"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung in sortierten Paketen je Stunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pakete/h",
+       "ergebnis": 5760,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11 520 Pakete / 2 h = 5 760 Pakete je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "richtig sortierte Pakete durch die Laufzeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerquote in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 1.96,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "230 / 11 750 · 100 % = 1,96 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlerrutsche bezogen auf eingeschleuste Pakete",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Test bestanden ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Fehlerquote hält die Vorgabe von höchstens 2 % ein. Die Leistung liegt 40 Pakete je Stunde unter der Vorgabe von 5 800. Der Test ist nicht bestanden. Ursachen werden im Zwilling gesucht, zum Beispiel Lücken zwischen den Paketen oder zu lange Schaltzeiten der Weichen."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht bestanden: Fehlerquote 1,96 % eingehalten, aber Leistung 40 Pakete je Stunde unter 5 800",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Grenzen des Tests am Zwilling."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Das Modell ist nur so gut wie seine Annahmen. Reibung, Schlupf, Paketformen, echte Lesequote der Scanner, Verzögerungen im Netz und Verschleiß sind oft vereinfacht."
+      ],
+      "hinweise": [
+       {
+        "text": "Modell nur so gut wie seine Annahmen",
+        "punkte": 2
+       },
+       {
+        "text": "Reibung, Schlupf, Paketformen, echte Lesequote, Netzverzögerung, Verschleiß oft vereinfacht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Tests, die an der echten Anlage trotzdem nötig sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prüfung der Verdrahtung und Signale",
+       "Test der Sicherheitsfunktionen",
+       "Leistungsnachweis mit echten Paketen",
+       "Test der Anbindung an Lagerverwaltung und Netz"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u668",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 668,
+   "firma": "Wasserwerk Lindenquelle",
+   "ausgangssituation": [
+    "Das Wasserwerk Lindenquelle hat einen neuen magnetisch-induktiven Durchflussmesser eingebaut. Laut Pflichtenheft darf er höchstens ±0,5 % vom Messwert abweichen. Zur Abnahme wird ein Referenzzähler in Reihe geschaltet. Die Messunsicherheit des Referenzzählers beträgt ±0,2 %.",
+    "Vereinbarte Regel: Bestanden ist ein Punkt nur, wenn die Abweichung einschließlich Unsicherheit sicher innerhalb der Grenze liegt. Nicht bestanden ist er, wenn sie sicher außerhalb liegt. Dazwischen wird nachgemessen. Liegt auch der Mittelwert der Nachmessung nicht sicher innerhalb der Grenze, gilt der Punkt als nicht bestanden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messpunkte der Abnahme",
+     "spalten": [
+      "Punkt",
+      "Referenz",
+      "Anzeige"
+     ],
+     "zeilen": [
+      [
+       "P1",
+       "100,0 m³/h",
+       "100,2 m³/h"
+      ],
+      [
+       "P2",
+       "250,0 m³/h",
+       "251,6 m³/h"
+      ],
+      [
+       "P3",
+       "400,0 m³/h",
+       "397,0 m³/h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abnahme des neuen Durchflussmessers",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt die Messpunkte. Nachmessung P2 mit fünf Wiederholungen: 251,6; 251,2; 251,8; 251,4; 251,5 m³/h.",
+     "Abweichung = (Anzeige − Referenz) / Referenz · 100 %."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von P1 in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,2 / 100,0 · 100 % = 0,20 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von P2 in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.64,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,6 / 250,0 · 100 % = 0,64 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von P3 in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": -0.75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "−3,0 / 400,0 · 100 % = −0,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Vorzeichen richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, bis zu welchem Betrag der Abweichung ein Punkt sicher bestanden ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.3,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,5 % − 0,2 % = 0,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Unsicherheit von der Grenze abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ab welchem Betrag der Abweichung ein Punkt sicher nicht bestanden ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.7,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "größer als 0,5 % + 0,2 % = 0,7 %; dazwischen ist das Ergebnis unklar"
+      ],
+      "hinweise": [
+       {
+        "text": "Unsicherheit zur Grenze addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie P1 bis P3 nach der vereinbarten Regel zu (sicher bestanden, nachmessen oder sicher nicht bestanden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Punkt",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "P1",
+         {
+          "loesung": [
+           "sicher bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P2",
+         {
+          "loesung": [
+           "nachmessen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "P3",
+         {
+          "loesung": [
+           "sicher nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "P1 mit 0,20 % ist sicher bestanden. P2 mit 0,64 % liegt im unklaren Bereich und wird nachgemessen. P3 mit −0,75 % ist sicher nicht bestanden."
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Nachmessung von P2."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m³/h",
+       "ergebnis": 251.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(251,6 + 251,2 + 251,8 + 251,4 + 251,5) / 5 = 251,5 m³/h"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch Anzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung des Mittelwerts in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.6,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 0.52,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 251,3 m³/h."
+      },
+      "loesung": [
+       "1,5 / 250,0 · 100 % = 0,60 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert gegen die Referenz 250,0 m³/h gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie das Ergebnis für P2 nach der vereinbarten Regel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auch der Mittelwert liegt mit 0,60 % im unklaren Bereich und zudem über der Grenze von 0,5 %. Nach der vereinbarten Regel gilt P2 daher als nicht bestanden, der Hersteller muss Kalibrierung oder Einbau prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert 0,60 % liegt im unklaren Bereich und über 0,5 %, nicht sicher innerhalb: P2 nicht bestanden, Hersteller prüft Kalibrierung oder Einbau",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Messunsicherheit bei Abnahmen berücksichtigt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Messung hat eine Unsicherheit, auch die Referenz. Ohne sie zu berücksichtigen, kann ein gutes Gerät abgelehnt oder ein schlechtes angenommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Messung hat eine Unsicherheit, auch die Referenz",
+        "punkte": 1
+       },
+       {
+        "text": "ohne sie kann ein gutes Gerät abgelehnt oder ein schlechtes angenommen werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die das Ergebnis der Abnahme belastbarer machen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Entscheidungsregel vorher im Prüfplan vereinbaren",
+       "Referenz mit kleinerer Unsicherheit und gültigem Kalibrierschein",
+       "mehrere Wiederholungen, Mittelwert und Streuung angeben",
+       "gerade Einlaufstrecke und stabilen Durchfluss sicherstellen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u669",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 669,
+   "firma": "Parkhaus Marktplatz",
+   "ausgangssituation": [
+    "Die Schranke an der Ausfahrt des Parkhauses Marktplatz wird von einem Zustandsautomaten gesteuert. Zustände: Geschlossen, Öffnet, Offen, Schließt, Störung. Anlage 1 zeigt die Übergänge laut Spezifikation."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Übergänge laut Spezifikation",
+     "spalten": [
+      "Übergang",
+      "von",
+      "nach",
+      "Bedingung"
+     ],
+     "zeilen": [
+      [
+       "T1",
+       "Geschlossen",
+       "Öffnet",
+       "Ticket gültig"
+      ],
+      [
+       "T2",
+       "Öffnet",
+       "Offen",
+       "Endlage oben erreicht"
+      ],
+      [
+       "T3",
+       "Offen",
+       "Schließt",
+       "Schleife nach Durchfahrt frei"
+      ],
+      [
+       "T4",
+       "Schließt",
+       "Geschlossen",
+       "Endlage unten erreicht"
+      ],
+      [
+       "T5",
+       "Schließt",
+       "Öffnet",
+       "Schleife belegt während des Schließens"
+      ],
+      [
+       "T6",
+       "Öffnet",
+       "Störung",
+       "Endlage oben nach 6 s nicht erreicht"
+      ],
+      [
+       "T7",
+       "Schließt",
+       "Störung",
+       "Endlage unten nach 6 s nicht erreicht"
+      ],
+      [
+       "T8",
+       "Störung",
+       "Geschlossen",
+       "Quittierung und Endlage unten"
+      ],
+      [
+       "T9",
+       "Offen",
+       "Schließt",
+       "30 s ohne Durchfahrt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testabdeckung der Schrankensteuerung",
+    "punkte": 23,
+    "einleitung": [
+     "Ausgeführte Testfälle: TF1 (T1, T2, T3, T4), TF2 (T1, T2, T9, T4), TF3 (T1, T6)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Übergangsabdeckung der vorhandenen Testfälle in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.67,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Abgedeckt sind T1, T2, T3, T4, T6 und T9, also 6 von 9 Übergängen.",
+       "6 / 9 · 100 % = 66,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "abgedeckte Übergänge richtig gezählt",
+        "punkte": 1
+       },
+       {
+        "text": "auf alle 9 Übergänge bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei fehlenden Übergänge."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "T5",
+       "T7",
+       "T8"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie Testfälle, sodass alle Übergänge mindestens einmal durchlaufen werden. Geben Sie je Testfall Vorbedingung, Eingaben und erwartetes Ergebnis an."
+      ],
+      "punkte": 9,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "TF4: Vorbedingung Zustand Offen, ein Fahrzeug ist durchgefahren und die Schranke schließt. Eingabe: Schleife wird während des Schließens belegt. Erwartet: Zustand Öffnet (T5), danach Offen.",
+       "TF5: Vorbedingung Zustand Schließt. Eingabe: Endlage unten wird 6 s lang nicht gemeldet, zum Beispiel Endschalter abgeklemmt. Erwartet: Zustand Störung (T7) und Störmeldung.",
+       "TF6: Vorbedingung Zustand Störung aus TF5, Endschalter wieder angeschlossen. Eingabe: Quittierung, Endlage unten gemeldet. Erwartet: Zustand Geschlossen (T8). Damit sind 9 von 9 Übergängen abgedeckt."
+      ],
+      "hinweise": [
+       {
+        "text": "T5: Zustand Schließt, Schleife wird belegt, erwartet Öffnet, danach Offen",
+        "punkte": 3
+       },
+       {
+        "text": "T7: Zustand Schließt, Endlage unten 6 s nicht gemeldet, erwartet Störung und Störmeldung",
+        "punkte": 3
+       },
+       {
+        "text": "T8: Zustand Störung, Quittierung und Endlage unten, erwartet Geschlossen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Schranke öffnet. Ergänzen Sie für die Grenzwerttests der Zeitüberwachung von 6 s das erwartete Ergebnis (Störung oder keine Störung)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Endlage oben gemeldet nach",
+        "erwartetes Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "5,9 s",
+         {
+          "loesung": [
+           "keine Störung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,1 s",
+         {
+          "loesung": [
+           "Störung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gar nicht",
+         {
+          "loesung": [
+           "Störung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "5,9 s: kein Übergang in Störung. 6,1 s oder gar nicht: Störung (T6)."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was für den Testfall „Endlage nach genau 6,0 s“ vorher festgelegt sein muss."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Verhalten bei genau 6,0 s muss in der Spezifikation festgelegt sein, zum Beispiel Störung erst nach Ablauf der 6 s. Sonst ist kein erwartetes Ergebnis prüfbar."
+      ],
+      "hinweise": [
+       {
+        "text": "erwartetes Verhalten an der Grenze muss in der Spezifikation festgelegt sein, z. B. Störung erst nach Ablauf der 6 s",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Übergang T5 besonders wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "T5 verhindert, dass die Schranke auf ein Fahrzeug oder eine Person fällt. Ein Fehler hier kann Schäden verursachen, deshalb hat dieser Testfall hohe Priorität."
+      ],
+      "hinweise": [
+       {
+        "text": "verhindert, dass die Schranke auf ein Fahrzeug oder eine Person fällt; Fehler verursacht Schäden, daher hohe Priorität",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u670",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 670,
+   "firma": "Gärtnerei Sonnenhang",
+   "ausgangssituation": [
+    "Die Gärtnerei Sonnenhang hat in zwei Gewächshäusern und im Lager Funksensoren installiert. Ein Gateway veröffentlicht die Werte per MQTT nach dem Schema gh/<Ort>/<Bereich>/<Größe>.",
+    "Das Dashboard abonniert den Filter gh/+/klima/#, die Bewässerungssteuerung den Filter gh/+/boden/feuchte. Alle Werte werden mit gesetztem Retained-Kennzeichen veröffentlicht."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Veröffentlichte Topics (Protokoll des Brokers)",
+     "spalten": [
+      "Nr.",
+      "Topic"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "gh/haus1/klima/temperatur"
+      ],
+      [
+       "2",
+       "gh/haus1/klima/feuchte"
+      ],
+      [
+       "3",
+       "gh/haus2/klima/temperatur"
+      ],
+      [
+       "4",
+       "gh/haus2/boden/feuchte"
+      ],
+      [
+       "5",
+       "gh/Haus2/klima/co2"
+      ],
+      [
+       "6",
+       "gh/lager/klima/temperatur"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "MQTT-Topics im Gewächshaus",
+    "punkte": 27,
+    "einleitung": [
+     "Beim Integrationstest zeigt das Protokoll des Brokers die veröffentlichten Topics in Anlage 1. Im Dashboard fehlt der CO2-Wert von Haus 2, alle anderen Werte kommen an."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jedes Topic, ob es laut Filter beim Dashboard und bei der Bewässerungssteuerung ankommen muss (ja oder nein)."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Topic",
+        "Dashboard",
+        "Bewässerung"
+       ],
+       "zeilen": [
+        [
+         "gh/haus1/klima/temperatur",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gh/haus1/klima/feuchte",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gh/haus2/klima/temperatur",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gh/haus2/boden/feuchte",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gh/Haus2/klima/co2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gh/lager/klima/temperatur",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Dashboard: alle Topics außer gh/haus2/boden/feuchte, also 5 Topics.",
+       "Bewässerung: nur gh/haus2/boden/feuchte, also 1 Topic."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Wirkung der Platzhalter + und # in den Filtern."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Pluszeichen ersetzt genau eine Ebene, die Raute beliebig viele Ebenen am Ende des Filters."
+      ],
+      "hinweise": [
+       {
+        "text": "+ ersetzt genau eine Ebene, # beliebig viele Ebenen am Ende",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die wahrscheinliche Ursache für den fehlenden CO2-Wert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Filter passt auf gh/Haus2/klima/co2, der Wert müsste also ankommen. MQTT-Topics unterscheiden aber Groß- und Kleinschreibung.",
+       "Wahrscheinlich erlaubt die Zugriffsliste (ACL) des Brokers dem Gateway nur das Veröffentlichen unter gh/haus2/..., oder das Dashboard ordnet den Wert über den Namen haus2 zu und verwirft Haus2."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter passt, aber Topics unterscheiden Groß- und Kleinschreibung (Haus2 statt haus2)",
+        "punkte": 1
+       },
+       {
+        "text": "ACL erlaubt dem Gateway nur gh/haus2/... oder das Dashboard ordnet über den Namen haus2 zu und verwirft Haus2",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Fehler beheben und den Nachtest durchführen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Behebung: Topic am Sensor oder Gateway auf gh/haus2/klima/co2 korrigieren und die Benennungsregel „nur Kleinbuchstaben“ festhalten.",
+       "Nachtest: Wert erneut senden, Ankunft im Dashboard prüfen und alle Topics der Liste als Regressionstest wiederholen."
+      ],
+      "hinweise": [
+       {
+        "text": "Topic am Sensor oder Gateway auf gh/haus2/klima/co2 korrigieren, Benennungsregel „nur Kleinbuchstaben“ festhalten",
+        "punkte": 2
+       },
+       {
+        "text": "Wert erneut senden, Ankunft im Dashboard prüfen, alle Topics als Regressionstest wiederholen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Testfall für das Retained-Kennzeichen mit erwartetem Ergebnis."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Testfall Retained: Dashboard neu starten, ohne dass neue Werte gesendet werden. Erwartet: Das Dashboard zeigt sofort den letzten Wert jedes Topics mit Zeitstempel."
+      ],
+      "hinweise": [
+       {
+        "text": "Dashboard neu starten, ohne dass neue Werte gesendet werden",
+        "punkte": 1
+       },
+       {
+        "text": "erwartet: sofort letzter Wert jedes Topics mit Zeitstempel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Testfall für einen Ausfall des Gateways (Last Will) mit erwartetem Ergebnis."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Testfall Last Will: Gateway hart vom Strom trennen. Erwartet: Nach dem 1,5-Fachen der Keep-Alive-Zeit ohne Nachricht veröffentlicht der Broker die hinterlegte Last-Will-Nachricht, zum Beispiel gh/gateway/status = offline.",
+       "Dieses Topic passt nicht auf gh/+/klima/#, deshalb abonniert das Dashboard gh/gateway/status zusätzlich und zeigt eine Störung an."
+      ],
+      "hinweise": [
+       {
+        "text": "Gateway hart vom Strom trennen; nach dem 1,5-Fachen der Keep-Alive-Zeit veröffentlicht der Broker die Last-Will-Nachricht, z. B. gh/gateway/status = offline",
+        "punkte": 2
+       },
+       {
+        "text": "Dashboard abonniert dieses Topic zusätzlich (passt nicht auf gh/+/klima/#) und zeigt eine Störung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u671",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 671,
+   "firma": "Rollendruckerei Bleisatz",
+   "ausgangssituation": [
+    "In der Rollendruckerei Bleisatz wurde das Programm der SPS um eine Farbregelung und eine Datenübergabe an das Leitsystem erweitert. Danach wurde die Zykluszeit 8 Stunden lang aufgezeichnet (Anlage 1).",
+    "Vorgaben aus dem Pflichtenheft: Die maximale Zykluszeit muss mindestens 30 % Reserve zur Überwachungszeit haben. Ein Bahnriss muss in höchstens 40 ms zum Abschalten des Antriebs führen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufzeichnung der Zykluszeit über 8 Stunden",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "minimale Zykluszeit",
+       "4,2 ms"
+      ],
+      [
+       "mittlere Zykluszeit",
+       "6,8 ms"
+      ],
+      [
+       "maximale Zykluszeit",
+       "18,7 ms"
+      ],
+      [
+       "Überwachungszeit (Watchdog)",
+       "20 ms"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zykluszeit nach der Programmerweiterung",
+    "punkte": 26,
+    "einleitung": [
+     "Vereinfacht gilt: Reaktionszeit = 2 · maximale Zykluszeit + Eingangsverzögerung 3 ms + Ausgangsverzögerung 2 ms."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zulässige maximale Zykluszeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 14,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 ms · (1 − 0,30) = 14 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "30 % Reserve von der Überwachungszeit abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächliche Reserve der gemessenen maximalen Zykluszeit in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 6.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(20 − 18,7) / 20 · 100 % = 6,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz auf die Überwachungszeit bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Reaktionszeit im ungünstigsten Fall."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 42.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 · 18,7 ms + 3 ms + 2 ms = 42,4 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "maximale (nicht mittlere) Zykluszeit eingesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Ein- und Ausgangsverzögerung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Vorgaben, ob sie erfüllt sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Gemessen wurden 18,7 ms, zulässig sind 14 ms; die Reserve beträgt nur 6,5 %. Die Vorgabe ist nicht erfüllt.",
+       "Die Reaktionszeit von 42,4 ms ist größer als 40 ms, auch diese Vorgabe ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "Zykluszeit nicht erfüllt: 18,7 ms über 14 ms, nur 6,5 % Reserve",
+        "punkte": 3
+       },
+       {
+        "text": "Reaktionszeit nicht erfüllt: 42,4 ms über 40 ms",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für die Bewertung die maximale und nicht die mittlere Zykluszeit entscheidend ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Steuerung muss in jedem Zyklus rechtzeitig reagieren, nicht nur im Durchschnitt. Überschreitet ein einzelner Zyklus die Überwachungszeit, geht die SPS in Stopp. Die mittlere Zeit verdeckt solche Spitzen."
+      ],
+      "hinweise": [
+       {
+        "text": "Steuerung muss in jedem Zyklus rechtzeitig reagieren; ein einzelner zu langer Zyklus führt zum Stopp, der Mittelwert verdeckt Spitzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Reaktionszeit mit dem doppelten Zyklus gerechnet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Eingang kann sich kurz nach dem Lesen des Prozessabbilds ändern. Er wird erst im nächsten Zyklus gelesen und das Ergebnis am Ende dieses Zyklus ausgegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingang ändert sich kurz nach dem Lesen des Prozessabbilds",
+        "punkte": 1
+       },
+       {
+        "text": "wird erst im nächsten Zyklus gelesen und am Ende dieses Zyklus ausgegeben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen zur Abhilfe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Maßnahme 1: Die Bahnrissüberwachung in einen zeitgesteuerten Weckalarm-Baustein mit festem kurzem Takt legen, damit sie nicht vom langen Hauptzyklus abhängt.",
+       "Maßnahme 2: Rechenintensive Teile der Farbregelung und die Datenübergabe auf mehrere Zyklen verteilen oder seltener aufrufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Bahnrissüberwachung in einen Weckalarm-Baustein mit festem kurzem Takt legen",
+        "punkte": 2
+       },
+       {
+        "text": "rechenintensive Teile der Farbregelung und Datenübergabe auf mehrere Zyklen verteilen oder seltener aufrufen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Wirksamkeit der Maßnahmen nachweisen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Zykluszeit erneut unter Volllast mindestens 8 Stunden aufzeichnen.",
+       "Bahnriss mit einem Signalgeber simulieren und die Zeit bis zum Abschalten mit einem Oszilloskop messen. Beide Werte mit Vorgabe, Programmstand und Datum ins Testprotokoll eintragen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zykluszeit erneut unter Volllast mindestens 8 Stunden aufzeichnen",
+        "punkte": 2
+       },
+       {
+        "text": "Bahnriss mit Signalgeber simulieren, Zeit bis zum Abschalten mit Oszilloskop messen, mit Vorgabe, Programmstand und Datum protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u672",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 672,
+   "firma": "Ladepunkt Mittelland",
+   "ausgangssituation": [
+    "Der Betreiber Ladepunkt Mittelland hat einen Ladepark mit 20 Ladepunkten übernommen. Vor der endgültigen Abnahme läuft ein Probebetrieb über 30 Tage.",
+    "Vertraglich gilt: Jeder Ladepunkt muss mindestens 98 % verfügbar sein, der Park insgesamt mindestens 99,5 %. Vereinbarte Wartungszeiten zählen nicht als Ausfall."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausfälle im Probebetrieb",
+     "spalten": [
+      "Ladepunkt",
+      "Ausfallzeit",
+      "Grund"
+     ],
+     "zeilen": [
+      [
+       "LP03",
+       "9 h",
+       "Fehlerstromschutz ausgelöst"
+      ],
+      [
+       "LP07",
+       "18 h",
+       "keine Verbindung zum Abrechnungssystem"
+      ],
+      [
+       "LP12",
+       "2 h",
+       "vereinbarte Wartung"
+      ],
+      [
+       "LP15",
+       "4,5 h",
+       "Display defekt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit im Probebetrieb des Ladeparks",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Ausfälle im Probebetrieb, alle anderen Ladepunkte liefen ohne Ausfall. Logauszug LP07: mehrfach „OCPP connection lost, retry“, Signalstärke Mobilfunk zwischen −109 und −113 dBm."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Betrachtungszeit des Probebetriebs in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 720,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 Tage · 24 h = 720 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit von LP03 in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(720 − 9) / 720 · 100 % = 98,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel (Betrachtungszeit − Ausfall) / Betrachtungszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit von LP07 in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 97.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(720 − 18) / 720 · 100 % = 97,50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit von LP15 in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.38,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(720 − 4,5) / 720 · 100 % = 99,38 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bewertung der drei Ladepunkte (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ladepunkt",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "LP03",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "LP07",
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "LP15",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "LP03 98,75 % bestanden, LP07 97,50 % nicht bestanden, LP15 99,38 % bestanden (Vorgabe mindestens 98 %)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie Sie den Ausfall von LP12 behandeln."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "LP12 war in vereinbarter Wartung. Diese Zeit zählt laut Vertrag nicht als Ausfall und wird deshalb nicht mitgerechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "vereinbarte Wartung zählt laut Vertrag nicht als Ausfall, LP12 bleibt außen vor",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit des gesamten Parks in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.78,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "mögliche Zeit: 20 · 720 h = 14 400 h",
+       "Ausfall: 9 + 18 + 4,5 = 31,5 h",
+       "(14 400 − 31,5) / 14 400 · 100 % = 99,78 %; die Vorgabe von 99,5 % ist erfüllt"
+      ],
+      "hinweise": [
+       {
+        "text": "mögliche Zeit aller Ladepunkte",
+        "punkte": 1
+       },
+       {
+        "text": "Ausfall ohne LP12 summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie anhand des Logauszugs die wahrscheinliche Ursache für die Ausfälle von LP07."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ladepunkt verliert die Verbindung zum Backend über OCPP immer wieder. Die Signalstärke von etwa −110 dBm ist sehr schwach, der Mobilfunkempfang am Standort ist also die wahrscheinliche Ursache."
+      ],
+      "hinweise": [
+       {
+        "text": "Ladepunkt verliert immer wieder die OCPP-Verbindung zum Backend",
+        "punkte": 1
+       },
+       {
+        "text": "Signalstärke um −110 dBm sehr schwach, schlechter Mobilfunkempfang am Standort",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme für LP07 und den Nachweis nach der Behebung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Maßnahme: Außenantenne mit besserem Empfang anbringen oder den Ladepunkt per Kabel an den Netzanschluss des Parks anbinden.",
+       "Nachweis: Signalstärke nach dem Umbau messen und dokumentieren, Verbindungsabbrüche im Log über mindestens eine Woche beobachten und die Verfügbarkeit von LP07 in einem verlängerten Probebetrieb neu berechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "Außenantenne mit besserem Empfang oder Anbindung per Kabel an den Netzanschluss des Parks",
+        "punkte": 2
+       },
+       {
+        "text": "Signalstärke messen, Verbindungsabbrüche mindestens eine Woche beobachten, Verfügbarkeit in verlängertem Probebetrieb neu berechnen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u673",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 673,
+   "firma": "Hallenbad Wellenspiel",
+   "ausgangssituation": [
+    "Das Hallenbad Wellenspiel erneuert die Steuerung der Wasseraufbereitung. Die Chlordosierung soll das freie Chlor im Becken zwischen 0,3 und 0,6 mg/l halten. Wenn kein Messwasser durch die Messzelle fließt, ist der Chlormesswert ungültig und die Dosierung muss gesperrt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Systemtest",
+     "spalten": [
+      "Testfall",
+      "Prüfung und erwartetes Ergebnis",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "ST-11",
+       "Chlor 0,25 mg/l, Pumpe dosiert",
+       "bestanden"
+      ],
+      [
+       "ST-12",
+       "Chlor 0,65 mg/l, Pumpe stoppt",
+       "bestanden"
+      ],
+      [
+       "ST-13",
+       "Messwasserventil zu, Dosierung gesperrt und Meldung",
+       "Pumpe dosiert weiter, keine Meldung"
+      ],
+      [
+       "ST-14",
+       "Umwälzpumpe aus, Dosierung gesperrt",
+       "bestanden"
+      ],
+      [
+       "ST-15",
+       "Messwert im Leitsystem stimmt mit Anzeige überein",
+       "bestanden"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Systemtest der Chlordosierung",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt einen Auszug aus dem Systemtest (Steuerungsstand 2.3, Testumgebung: Technikraum, Messzelle mit Probewasser).",
+     "Hinweis aus der Messung bei ST-13: Der Durchflusswächter der Messzelle zeigt am Eingang der Steuerung dauerhaft 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Testfall, der nicht bestanden ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "ST-11",
+        "ST-12",
+        "ST-13",
+        "ST-14",
+        "ST-15"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ST-13 ist nicht bestanden: Ohne Messwasser dosiert die Pumpe weiter. Vier von fünf Testfällen sind bestanden."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Folgen der gefundene Fehler im Betrieb haben könnte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Messzelle misst dann stehendes Wasser mit schnell sinkendem Chlorgehalt, die Regelung erhöht die Dosierung immer weiter. Das kann zu einer gefährlichen Überchlorung im Becken führen und gefährdet Badegäste."
+      ],
+      "hinweise": [
+       {
+        "text": "Messzelle misst stehendes Wasser mit sinkendem Chlorgehalt, Regelung erhöht die Dosierung immer weiter",
+        "punkte": 2
+       },
+       {
+        "text": "gefährliche Überchlorung, Badegäste gefährdet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen vollständigen Fehlerbericht zu ST-13 mit allen üblichen Angaben."
+      ],
+      "punkte": 8,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kennung F-0042. Titel: Dosierung wird bei fehlendem Messwasser nicht gesperrt.",
+       "Umgebung: Steuerungsstand 2.3, Technikraum, Messzelle mit Probewasser.",
+       "Schritte: Dosierung im Automatikbetrieb, Messwasserventil schließen, 2 Minuten warten.",
+       "Erwartet: Dosierung gesperrt, Meldung „Messwasser fehlt“. Tatsächlich: Pumpe dosiert weiter, keine Meldung, Eingang des Durchflusswächters bleibt auf 1.",
+       "Schweregrad: kritisch. Anlagen: Trendaufzeichnung, Foto der Klemme. Gefunden von, Datum, zuständig."
+      ],
+      "hinweise": [
+       {
+        "text": "Kennung und aussagekräftiger Titel",
+        "punkte": 2
+       },
+       {
+        "text": "Umgebung: Steuerungsstand 2.3, Technikraum, Messzelle mit Probewasser",
+        "punkte": 1
+       },
+       {
+        "text": "Schritte zum Nachstellen",
+        "punkte": 2
+       },
+       {
+        "text": "erwartetes und tatsächliches Ergebnis mit Beobachtung am Eingang",
+        "punkte": 2
+       },
+       {
+        "text": "Schweregrad, Anlagen, gefunden von, Datum, zuständig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Schweregrad, den Sie dem Fehler zuordnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schweregrad kritisch, weil eine Schutzfunktion ausfällt und Menschen gefährdet werden können."
+      ],
+      "hinweise": [
+       {
+        "text": "kritisch, weil eine Schutzfunktion ausfällt und Menschen gefährdet werden können",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen dafür, dass der Eingang des Durchflusswächters dauerhaft 1 zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Durchflusswächter verklemmt",
+       "Brücke in der Verdrahtung",
+       "falsche Logik im Programm"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen bis zum Abschluss des Fehlers."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die Anlage geht mit diesem Stand nicht in Betrieb.",
+       "Die Ursache wird gesucht und korrigiert. Danach wird ST-13 wiederholt, dazu ST-11 bis ST-15 als Regressionstest.",
+       "Der Fehlerbericht wird mit Ursache, Korrektur, neuem Programmstand und Ergebnis des Nachtests geschlossen."
+      ],
+      "hinweise": [
+       {
+        "text": "Anlage geht mit diesem Stand nicht in Betrieb",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache suchen und korrigieren, ST-13 wiederholen und ST-11 bis ST-15 als Regressionstest",
+        "punkte": 2
+       },
+       {
+        "text": "Fehlerbericht mit Ursache, Korrektur, neuem Programmstand und Ergebnis des Nachtests schließen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u674",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 674,
+   "firma": "Molkerei Weidegrün",
+   "ausgangssituation": [
+    "Die Molkerei Weidegrün testet vor dem Einbau einen neuen IO-Link-Drucksensor für den Milchtank. Der Sensor liefert ein Prozessdatenwort mit 16 Bit: Bit 15 bis 2 enthalten den Druck als ganze Zahl in 0,01 bar, Bit 0 ist Schaltausgang SSC1, Bit 1 ist Schaltausgang SSC2.",
+    "SSC1 ist mit Schaltpunkt 6,50 bar und Rückschaltpunkt 6,30 bar eingestellt, SSC2 ist für eine spätere Nutzung abgeschaltet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufgezeichnete Prozessdaten",
+     "spalten": [
+      "Schritt",
+      "Prüfdruck",
+      "Prozessdaten"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "6,00 bar steigend",
+       "0x0960"
+      ],
+      [
+       "B",
+       "6,61 bar steigend",
+       "0x0A55"
+      ],
+      [
+       "C",
+       "6,40 bar fallend",
+       "0x0A00"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Komponententest des IO-Link-Drucksensors",
+    "punkte": 25,
+    "einleitung": [
+     "Testaufbau: Sensor an einem IO-Link-Master auf dem Prüftisch, Druck von einem Druckkalibrator. Anlage 1 zeigt die aufgezeichneten Prozessdaten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Komponententest ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Komponententest prüft ein einzelnes Bauteil getrennt vom Gesamtsystem gegen seine Spezifikation."
+      ],
+      "hinweise": [
+       {
+        "text": "prüft ein einzelnes Bauteil getrennt vom Gesamtsystem gegen seine Spezifikation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile, den Sensor vor dem Einbau auf dem Prüftisch zu testen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehler werden gefunden, bevor ein Ausbau Reinigung und Produktionsstopp erfordert",
+       "jeder Druck lässt sich genau einstellen, auch selten vorkommende Grenzwerte"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Dezimalwert des Prozessdatenworts aus Schritt B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2645,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0x0A55 = 10 · 256 + 5 · 16 + 5 = 2 645"
+      ],
+      "hinweise": [
+       {
+        "text": "Stellenwerte der Hexadezimalziffern richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Schritte A bis C den übertragenen Druck und den Zustand von SSC1 und SSC2 (ein oder aus)."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Druck in bar",
+        "SSC1",
+        "SSC2"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "6,00",
+           "6",
+           "6,00 bar"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "6,61",
+           "6,61 bar"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "6,40",
+           "6,4",
+           "6,40 bar"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 0x0960 = 2 400, 2 400 >> 2 = 600, also 6,00 bar; Bit 0 und Bit 1 sind 0, SSC1 aus, SSC2 aus.",
+       "B: 2 645 >> 2 = 661, also 6,61 bar; 2 645 AND 3 = 1, SSC1 ein, SSC2 aus.",
+       "C: 0x0A00 = 2 560, Druck 640, also 6,40 bar; Bits 0, SSC1 aus, SSC2 aus."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher Schritt ein falsches Ergebnis zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A und B sind richtig. C ist falsch: Fallend über dem Rückschaltpunkt von 6,30 bar muss SSC1 eingeschaltet bleiben. Der Sensor arbeitet hier ohne Schaltabstand oder ist falsch eingestellt."
+      ],
+      "hinweise": [
+       {
+        "text": "C: fallend über dem Rückschaltpunkt 6,30 bar muss SSC1 eingeschaltet bleiben; Sensor ohne Schaltabstand oder falsch eingestellt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die erwarteten Zustände von SSC1 für die Testfälle, die Schaltpunkt und Rückschaltpunkt vollständig prüfen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Prüfdruck",
+        "Richtung",
+        "SSC1 erwartet"
+       ],
+       "zeilen": [
+        [
+         "6,49 bar",
+         "steigend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,50 bar",
+         "steigend",
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,31 bar",
+         "fallend aus 7,00 bar",
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,30 bar",
+         "fallend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,29 bar",
+         "fallend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Steigend: 6,49 bar aus, 6,50 bar ein. Fallend aus 7,00 bar: 6,31 bar ein, 6,30 bar aus, 6,29 bar aus."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen weiteren Testfall, der nach Korrektur der Parameter sinnvoll ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Testfall nach Neustart des Masters prüft, dass die Parameter im Sensor gespeichert sind. Nach Korrektur der Parameter werden alle Schritte wiederholt und mit Prüfdruck, Prozessdaten und Bewertung protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Testfall nach Neustart des Masters: Parameter im Sensor gespeichert; danach alle Schritte wiederholen und protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u675",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 675,
+   "firma": "Regionalbahn Talgrund",
+   "ausgangssituation": [
+    "In der Instandhaltungswerkstatt der Regionalbahn Talgrund wird ein Prüfstand für Türsteuerungen betrieben. Die Geräte tauschen ihre Daten über einen CAN-Bus mit 250 kbit/s aus (Nachrichten in Anlage 1). Vereinfacht angenommen belegt jede Nachricht einschließlich Bitstopfen 130 Bit. Zulässig ist eine Buslast von höchstens 60 %.",
+    "Geplant ist zusätzlich ein Messgerät mit 4 Nachrichten zu je 10 ms."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Nachrichten auf dem CAN-Bus",
+     "spalten": [
+      "Nachrichtengruppe",
+      "Anzahl",
+      "Zykluszeit"
+     ],
+     "zeilen": [
+      [
+       "Türzustände",
+       "8",
+       "10 ms"
+      ],
+      [
+       "Motorwerte",
+       "6",
+       "50 ms"
+      ],
+      [
+       "Diagnose und Zähler",
+       "20",
+       "100 ms"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "CAN-Bus am Prüfstand für Türsteuerungen",
+    "punkte": 22,
+    "einleitung": [
+     "Der Busanalysator zeigt vor dem Ausbau eine Last von 61 % und vereinzelte Fehlerrahmen. Bei ausgeschalteter Anlage wurden zwischen CAN_H und CAN_L 119 Ω gemessen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Nachrichten je Sekunde vor dem Ausbau."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten/s",
+       "ergebnis": 1120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 100/s + 6 · 20/s + 20 · 10/s = 800 + 120 + 200 = 1 120 Nachrichten je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Zykluszeit in Nachrichten je Sekunde umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "alle drei Gruppen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast vor dem Ausbau in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 58.24,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 52,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 000 Nachrichten je Sekunde."
+      },
+      "loesung": [
+       "1 120 · 130 bit = 145 600 bit/s",
+       "145 600 / 250 000 · 100 % = 58,24 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bitrate durch 250 kbit/s geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast nach dem Ausbau in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 79.04,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 72.8,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 000 Nachrichten je Sekunde vor dem Ausbau."
+      },
+      "loesung": [
+       "zusätzlich 4 · 100/s = 400, zusammen 1 520 Nachrichten je Sekunde",
+       "1 520 · 130 bit = 197 600 bit/s, Buslast 79,04 %"
+      ],
+      "hinweise": [
+       {
+        "text": "400 zusätzliche Nachrichten je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "Bitrate und Buslast richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der geplante Ausbau zulässig ist, und nennen Sie dabei eine Abhilfe."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ausbau überschreitet die Grenze von 60 % deutlich und ist so nicht zulässig. Abhilfe: Zykluszeiten verlängern, Daten zusammenfassen oder einen zweiten Bus nutzen."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht zulässig, 79,04 % überschreitet 60 % deutlich; Abhilfe: Zykluszeiten verlängern, Daten zusammenfassen oder zweiter Bus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die berechnete mit der gemessenen Last vor dem Ausbau und erläutern Sie mögliche Gründe für den Unterschied."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Berechnet sind 58,24 %, gemessen 61 %. Schon heute liegt die gemessene Last über der Grenze von 60 %, der Bus ist also bereits vor dem Ausbau überlastet.",
+       "Der Unterschied entsteht durch Fehlerrahmen und deren Wiederholungen, durch mehr Stopfbits als angenommen und durch Nachrichten, die nicht in der Liste stehen, etwa Netzmanagement."
+      ],
+      "hinweise": [
+       {
+        "text": "berechnet 58,24 %, gemessen 61 %: Bus schon heute über der Grenze",
+        "punkte": 2
+       },
+       {
+        "text": "Gründe: Fehlerrahmen und Wiederholungen, mehr Stopfbits als angenommen, nicht gelistete Nachrichten wie Netzmanagement",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welchen Fehler die Widerstandsmessung zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein CAN-Bus braucht an beiden Enden je einen Abschlusswiderstand von 120 Ω. Parallel ergeben sie 60 Ω. Gemessen wurden 119 Ω, also fehlt ein Abschlusswiderstand oder ist nicht angeschlossen. Das verursacht Reflexionen und damit Fehlerrahmen."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Abschlusswiderstände je 120 Ω ergeben parallel 60 Ω; 119 Ω bedeutet: einer fehlt oder ist nicht angeschlossen",
+        "punkte": 2
+       },
+       {
+        "text": "Folge: Reflexionen und damit Fehlerrahmen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Behebung und Nachtest."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Behebung: Abschluss am fehlenden Busende setzen, zum Beispiel per Schalter am Stecker.",
+       "Nachtest: Widerstand erneut messen, Sollwert etwa 60 Ω. Danach Busanalysator mindestens eine Stunde laufen lassen, Fehlerrahmen und Last protokollieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Abschluss am fehlenden Busende setzen, z. B. per Schalter am Stecker",
+        "punkte": 2
+       },
+       {
+        "text": "Widerstand erneut messen (etwa 60 Ω), Busanalysator mindestens eine Stunde, Fehlerrahmen und Last protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u676",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 676,
+   "firma": "Kreisverwaltung Steinbach",
+   "ausgangssituation": [
+    "Die Gebäudeautomation im Verwaltungsgebäude der Kreisverwaltung Steinbach regelt die Heizkörperventile je Raum. Abnahmekriterien: Nach 30 Minuten Einschwingzeit liegen alle Messwerte im Band Sollwert ±0,5 K. Bei geöffnetem Fenster schließt das Ventil innerhalb von 60 s.",
+    "Sollwert im Test: 21,0 °C. Die Räume werden mit einem P-Regler mit Kp = 20 % je Kelvin geregelt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Test Fensterkontakt Raum B214",
+     "spalten": [
+      "Zeit",
+      "Ereignis"
+     ],
+     "zeilen": [
+      [
+       "09:14:05",
+       "Fenster geöffnet"
+      ],
+      [
+       "09:14:06",
+       "Meldung Fenster offen im Regler"
+      ],
+      [
+       "09:15:20",
+       "Ventilstellung 0 % gemeldet"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abnahme der Einzelraumregelung",
+    "punkte": 22,
+    "einleitung": [
+     "Aufzeichnung Raum B214, Werte alle 10 Minuten nach der Einschwingzeit: 20,4; 20,6; 20,7; 20,5; 20,3 °C.",
+     "Anlage 1 zeigt den Test des Fensterkontakts in Raum B214."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Messwert, ob er im Band liegt (ja oder nein)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Messwert",
+        "im Band"
+       ],
+       "zeilen": [
+        [
+         "20,4 °C",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20,6 °C",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20,7 °C",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20,5 °C",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20,3 °C",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Das Band reicht von 20,5 °C bis 21,5 °C. 20,4 °C und 20,3 °C liegen darunter."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Aufzeichnung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": 20.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(20,4 + 20,6 + 20,7 + 20,5 + 20,3) / 5 = 20,5 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch Anzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stellgröße des P-Reglers bei diesem Mittelwert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 10,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 8,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 20,6 °C."
+      },
+      "loesung": [
+       "Regelabweichung: 21,0 − 20,5 = 0,5 K",
+       "Stellgröße: 20 % je K · 0,5 K = 10 % Ventilöffnung"
+      ],
+      "hinweise": [
+       {
+        "text": "Regelabweichung richtig",
+        "punkte": 1
+       },
+       {
+        "text": "mit Kp multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Raum B214 das Abnahmekriterium für die Temperatur erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Raum hat das Kriterium nicht erfüllt, weil 20,4 °C und 20,3 °C unter dem Band liegen. Gefordert ist, dass alle Messwerte im Band liegen."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erfüllt, weil zwei Werte (20,4 und 20,3 °C) unter dem Band liegen; es müssen alle Werte im Band liegen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein P-Regler eine bleibende Regelabweichung hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein P-Regler gibt nur dann eine Stellgröße aus, wenn eine Regelabweichung besteht. Um die Wärmeverluste des Raums auszugleichen, braucht das Ventil eine bestimmte Öffnung, also bleibt immer eine Abweichung übrig."
+      ],
+      "hinweise": [
+       {
+        "text": "Stellgröße nur bei bestehender Regelabweichung",
+        "punkte": 1
+       },
+       {
+        "text": "Ventil braucht dauernd eine Öffnung gegen die Wärmeverluste, also bleibt eine Abweichung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Änderung am Regler, die die bleibende Abweichung beseitigt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Einen PI-Regler einsetzen. Der I-Anteil summiert die Abweichung über die Zeit auf und erhöht die Stellgröße, bis die Abweichung null ist. Danach wird die Prüfung wiederholt."
+      ],
+      "hinweise": [
+       {
+        "text": "PI-Regler: I-Anteil summiert die Abweichung über die Zeit und erhöht die Stellgröße, bis die Abweichung null ist",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zeit vom Öffnen des Fensters bis zur Meldung „Ventilstellung 0 %“."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "09:15:20 − 09:14:05 = 75 s; die Vorgabe von 60 s ist nicht eingehalten"
+      ],
+      "hinweise": [
+       {
+        "text": "ab dem Öffnen des Fensters gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei mögliche Ursachen für das Ergebnis des Fensterkontakt-Tests."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "thermischer Stellantrieb mit langer Laufzeit",
+       "Ventilstellung wird nur in langem Intervall oder erst bei größerer Änderung gemeldet"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u677",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 677,
+   "firma": "Hof Brakelmann",
+   "ausgangssituation": [
+    "Der Milchviehbetrieb Hof Brakelmann vernetzt einen neuen Melkroboter, die automatische Fütterung und ein Herdenprogramm. Jedes Tier trägt einen Transponder. Der Melkroboter meldet Milchmenge und Leitfähigkeit an das Herdenprogramm. Das Herdenprogramm berechnet daraus die Futtermenge je Tier und sendet sie an die Fütterung.",
+    "Tiere mit Antibiotika-Behandlung sind gesperrt: Ihre Milch muss in einen getrennten Behälter laufen."
+   ],
+   "aufgabe": {
+    "titel": "Testkonzept für Melkroboter und Fütterung",
+    "punkte": 24,
+    "einleitung": [
+     "Geplanter Aufwand: 64 Testfälle mit durchschnittlich 15 Minuten. Zwei Personen testen, jede kann am Tag 6 Stunden dafür aufwenden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Komponententest und Integrationstest und ordnen Sie jeder Stufe einen passenden Testfall aus diesem Projekt zu."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Komponententest: Ein Teil wird allein geprüft, zum Beispiel ob der Transponderleser jede Tiernummer richtig liest.",
+       "Integrationstest: Das Zusammenspiel zweier Teile wird geprüft, etwa ob die Milchmenge vom Roboter mit richtiger Tiernummer im Herdenprogramm ankommt."
+      ],
+      "hinweise": [
+       {
+        "text": "Komponententest: ein Teil allein, z. B. Transponderleser liest jede Tiernummer richtig",
+        "punkte": 2
+       },
+       {
+        "text": "Integrationstest: Zusammenspiel zweier Teile, z. B. Milchmenge kommt mit richtiger Tiernummer im Herdenprogramm an",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Systemtest und Abnahmetest und ordnen Sie jeder Stufe einen passenden Testfall zu."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Systemtest: Das ganze System wird gegen das Pflichtenheft geprüft, zum Beispiel ein ganzer Tagesablauf vom Melken bis zur Futterzuteilung.",
+       "Abnahmetest: Der Landwirt prüft im echten Betrieb, ob seine Anforderungen erfüllt sind, etwa die Tagesübersicht und die Alarme am Smartphone."
+      ],
+      "hinweise": [
+       {
+        "text": "Systemtest: ganzes System gegen das Pflichtenheft, z. B. Tagesablauf vom Melken bis zur Futterzuteilung",
+        "punkte": 2
+       },
+       {
+        "text": "Abnahmetest: Landwirt prüft im echten Betrieb seine Anforderungen, z. B. Tagesübersicht und Alarme am Smartphone",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Testumgebung und welche Testdaten Sie für die Sperre behandelter Tiere nutzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Für den Test werden Testtransponder mit eigenen Nummern als Testtiere im Herdenprogramm angelegt, ein Testtier wird als behandelt gesperrt.",
+       "Der Test läuft mit Wasser statt Milch oder in einer Phase, in der der Haupttank abgesperrt ist. Erwartet wird, dass der Roboter beim gesperrten Tier auf den getrennten Behälter umschaltet und das protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Testtransponder als Testtiere, ein Testtier als behandelt gesperrt",
+        "punkte": 2
+       },
+       {
+        "text": "Wasser statt Milch oder Haupttank abgesperrt; erwartet Umschalten auf getrennten Behälter mit Protokoll",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum dieser Test hohe Priorität hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Milch mit Arzneimittelrückständen gelangt sonst in den Tank. Das gefährdet die Lebensmittelsicherheit und kann den ganzen Tankinhalt unbrauchbar machen."
+      ],
+      "hinweise": [
+       {
+        "text": "Milch mit Arzneimittelrückständen gelangt sonst in den Tank: Lebensmittelsicherheit gefährdet, ganzer Tankinhalt unbrauchbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Testaufwand in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 · 15 min = 960 min = 16 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele ganze Arbeitstage die beiden Personen brauchen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "ersatz_ergebnis": 2,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 20 h."
+      },
+      "loesung": [
+       "Kapazität: 2 Personen · 6 h = 12 h je Tag",
+       "16 h / 12 h = 1,33 Tage, also 2 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Tageskapazität beider Personen",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Tage aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei messbare Abnahmekriterien für dieses Projekt."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Bei 20 Melkungen gesperrter Testtiere läuft die Milch in 20 von 20 Fällen in den getrennten Behälter.",
+       "Die Milchmenge jeder Melkung steht spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm."
+      ],
+      "hinweise": [
+       {
+        "text": "messbares Kriterium mit Zahl, z. B. 20 von 20 Melkungen gesperrter Testtiere in den getrennten Behälter",
+        "punkte": 2
+       },
+       {
+        "text": "zweites messbares Kriterium, z. B. Milchmenge spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u678",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 678,
+   "firma": "Prüfstelle Kornfeld",
+   "ausgangssituation": [
+    "Im Reinraumlabor der Prüfstelle Kornfeld misst ein Messumformer den Differenzdruck zum Flur. Messbereich 0 bis 100 Pa, Ausgang 4 bis 20 mA. Der Analogeingang der Steuerung liefert einen Rohwert von 0 bis 4 095 für 0 bis 20 mA.",
+    "Unter 15 Pa soll ein Alarm „Druckhaltung gestört“ kommen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Einspeisung mit dem Kalibrator",
+     "spalten": [
+      "Strom",
+      "Rohwert",
+      "Anzeige"
+     ],
+     "zeilen": [
+      [
+       "4,00 mA",
+       "819",
+       "20,0 Pa"
+      ],
+      [
+       "12,00 mA",
+       "2 457",
+       "60,0 Pa"
+      ],
+      [
+       "20,00 mA",
+       "4 095",
+       "100,0 Pa"
+      ],
+      [
+       "0,00 mA",
+       "0",
+       "0,0 Pa"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Differenzdruck im Reinraumlabor",
+    "punkte": 21,
+    "einleitung": [
+     "Bei der Inbetriebnahme wird mit einem Kalibrator Strom eingespeist. Anlage 1 zeigt das Ergebnis."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden eingespeisten Strom den richtigen Differenzdruck bzw. das richtige Verhalten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Strom",
+        "richtiger Wert"
+       ],
+       "zeilen": [
+        [
+         "4,00 mA",
+         {
+          "loesung": [
+           "0",
+           "0 Pa",
+           "0,0 Pa"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "12,00 mA",
+         {
+          "loesung": [
+           "50",
+           "50 Pa",
+           "50,0 Pa"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20,00 mA",
+         {
+          "loesung": [
+           "100",
+           "100 Pa",
+           "100,0 Pa"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "0,00 mA",
+         {
+          "loesung": [
+           "Störung",
+           "kein gültiges Signal"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 mA entspricht 0 Pa, 12 mA entspricht (12 − 4) / 16 · 100 = 50 Pa, 20 mA entspricht 100 Pa.",
+       "Bei 0 mA liegt kein gültiges Signal vor, es muss eine Störung kommen.",
+       "Die Anzeige ist bei 4 mA um 20 Pa und bei 12 mA um 10 Pa zu hoch, nur bei 20 mA stimmt sie."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler in der Skalierung, den das Testergebnis zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Anzeige entspricht Rohwert / 4 095 · 100 Pa. Die Skalierung nimmt also 0 mA als Nullpunkt und berücksichtigt den Live Zero bei 4 mA nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Anzeige = Rohwert / 4 095 · 100 Pa",
+        "punkte": 1
+       },
+       {
+        "text": "0 mA als Nullpunkt genommen, Live Zero bei 4 mA nicht berücksichtigt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die richtige Formel für die Umrechnung vom Rohwert in Pa."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "p = (Rohwert − 819) / (4 095 − 819) · 100 Pa = (Rohwert − 819) / 3 276 · 100 Pa"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohwert 819 bei 4 mA als Nullpunkt abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Spanne 4 095 − 819 = 3 276 geteilt und mit 100 Pa multipliziert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit Ihrer Formel die Anzeige für den Rohwert 1 638. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pa",
+       "ergebnis": 25,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(1 638 − 819) / 3 276 · 100 = 25,0 Pa"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohwert richtig eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folgen der falschen Skalierung für den Alarm unter 15 Pa."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit der falschen Formel zeigt der Raum bei echten 0 Pa noch 20 Pa an. Der Alarm unter 15 Pa kommt dann erst bei einem echten Druck von etwa −6,25 Pa, also wenn schon Luft vom Flur in den Reinraum strömt.",
+       "Da ein Messumformer praktisch nicht unter etwa 3,8 mA ausgibt, zeigt die Anzeige dann mindestens rund 19 Pa, der Alarm kommt praktisch nie."
+      ],
+      "hinweise": [
+       {
+        "text": "bei echten 0 Pa zeigt die Anzeige noch 20 Pa; Alarm erst bei echt etwa −6,25 Pa, wenn schon Luft vom Flur einströmt",
+        "punkte": 2
+       },
+       {
+        "text": "Umformer gibt kaum unter 3,8 mA aus, Anzeige bleibt um 19 Pa: Alarm kommt praktisch nie",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge der falschen Skalierung bei einem Drahtbruch."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei Drahtbruch zeigt die Anzeige 0 Pa und meldet fälschlich „Druckhaltung gestört“ statt einer Sensorstörung, die Ursache wird so falsch gesucht."
+      ],
+      "hinweise": [
+       {
+        "text": "Anzeige 0 Pa meldet fälschlich „Druckhaltung gestört“ statt Sensorstörung, Ursache wird falsch gesucht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Nachprüfung nach der Korrektur."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Formel korrigieren und eine Drahtbruchprüfung unter 3,6 mA ergänzen.",
+       "Alle Punkte erneut einspeisen, dazu einen Punkt knapp über und unter der Alarmgrenze. Ergebnisse mit Kalibratornummer ins Inbetriebnahmeprotokoll eintragen."
+      ],
+      "hinweise": [
+       {
+        "text": "Formel korrigieren, Drahtbruchprüfung unter 3,6 mA ergänzen",
+        "punkte": 2
+       },
+       {
+        "text": "alle Punkte erneut einspeisen, dazu je einen Punkt knapp über und unter der Alarmgrenze; mit Kalibratornummer protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u679",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 679,
+   "firma": "Stadt Kleeburg",
+   "ausgangssituation": [
+    "Die Stadt Kleeburg testet Parksensoren in einer Einkaufsstraße. Jeder Sensor sendet alle 10 Minuten per LoRaWAN an ein Gateway auf dem Rathausdach.",
+    "Abnahmekriterium: Paketverlust je Sensor höchstens 5 % über 24 Stunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Testprotokoll",
+     "spalten": [
+      "Sensor",
+      "empfangene Pakete",
+      "RSSI",
+      "SNR"
+     ],
+     "zeilen": [
+      [
+       "S01",
+       "143",
+       "−98 dBm",
+       "7 dB"
+      ],
+      [
+       "S07",
+       "118",
+       "−121 dBm",
+       "−14 dB"
+      ],
+      [
+       "S12",
+       "137",
+       "−112 dBm",
+       "−6 dB"
+      ],
+      [
+       "S23",
+       "129",
+       "−118 dBm",
+       "−11 dB"
+      ],
+      [
+       "S31",
+       "144",
+       "−95 dBm",
+       "9 dB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Funkreichweite der Parksensoren",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt einen Auszug aus dem Testprotokoll. S07 und S23 stehen in einer Seitenstraße hinter einem Kaufhaus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Pakete je Sensor in 24 Stunden erwartet werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pakete",
+       "ergebnis": 144,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 h · 6 Pakete je Stunde = 144 Pakete"
+      ],
+      "hinweise": [
+       {
+        "text": "6 Pakete je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Paketverlust jedes Sensors in Prozent (auf zwei Nachkommastellen) und die Bewertung (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Sensor",
+        "Paketverlust in %",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "S01",
+         {
+          "loesung": [
+           "0,69",
+           "0,69 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S07",
+         {
+          "loesung": [
+           "18,06",
+           "18,06 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S12",
+         {
+          "loesung": [
+           "4,86",
+           "4,86 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S23",
+         {
+          "loesung": [
+           "10,42",
+           "10,42 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "S31",
+         {
+          "loesung": [
+           "0",
+           "0 %",
+           "0,00",
+           "0,00 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S01: 1 / 144 = 0,69 %, bestanden. S07: 26 / 144 = 18,06 %, nicht bestanden. S12: 7 / 144 = 4,86 %, bestanden, aber knapp.",
+       "S23: 15 / 144 = 10,42 %, nicht bestanden. S31: 0 %, bestanden."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung von RSSI und SNR."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "RSSI ist die empfangene Signalstärke, je näher an 0 dBm, desto stärker.",
+       "SNR ist der Abstand des Signals zum Rauschen. Negative Werte bedeuten, dass das Signal unter dem Rauschen liegt. LoRa kann das bis zu einer Grenze, die vom Spreizfaktor abhängt, noch empfangen."
+      ],
+      "hinweise": [
+       {
+        "text": "RSSI: empfangene Signalstärke, je näher an 0 dBm, desto stärker",
+        "punkte": 2
+       },
+       {
+        "text": "SNR: Abstand zum Rauschen; negativ heißt unter dem Rauschen, LoRa empfängt das bis zu einer Grenze je Spreizfaktor",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie anhand der Werte eine Ursache für die Verluste von S07 und S23."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S07 und S23 haben sehr schwache Signale und deutlich negative SNR-Werte. Das Kaufhaus schirmt die Seitenstraße zum Gateway ab, die Pakete kommen nur noch knapp oder gar nicht an."
+      ],
+      "hinweise": [
+       {
+        "text": "sehr schwache Signale und deutlich negative SNR-Werte",
+        "punkte": 1
+       },
+       {
+        "text": "Kaufhaus schirmt die Seitenstraße zum Gateway ab",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen gegen die Verluste."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zweites Gateway mit Sicht auf die Seitenstraße",
+       "Gateway-Antenne höher oder an günstigerem Ort montieren"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Einfluss eines höheren Spreizfaktors."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein höherer Spreizfaktor erhöht die Reichweite, verlängert aber die Sendezeit. Das kostet mehr Batterie und belegt den Funkkanal länger."
+      ],
+      "hinweise": [
+       {
+        "text": "höhere Reichweite, aber längere Sendezeit: mehr Batterieverbrauch, Funkkanal länger belegt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Nachtest nach der Maßnahme."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach der Maßnahme erneut 24 Stunden messen, Verlust, RSSI und SNR je Sensor protokollieren und mit der ersten Messung vergleichen."
+      ],
+      "hinweise": [
+       {
+        "text": "erneut 24 Stunden messen, Verlust, RSSI und SNR je Sensor protokollieren und mit der ersten Messung vergleichen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u680",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 680,
+   "firma": "Klinikum Am Stadtwald",
+   "ausgangssituation": [
+    "Im Blutdepot des Klinikums Am Stadtwald überwachen Funksensoren die Kühlschränke für Blutkonserven. Zulässig sind 2 bis 6 °C. Laut Anforderung muss das Personal spätestens 5 Minuten nach dem Überschreiten der Grenze auf dem Diensttelefon alarmiert sein.",
+    "Alarmkette: Sensor (misst alle 60 s), Funk-Gateway, MQTT-Broker, Alarmserver, Diensttelefon. Ein Alarm entsteht erst, wenn drei Messwerte nacheinander über 6 °C liegen. Die Übertragung bis zum Alarmserver dauert höchstens 2 s. Der Alarmserver wartet 60 s, ob der Wert wieder fällt (Tür kurz offen). Die Zustellung auf das Telefon dauert höchstens 10 s."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Tests mit erwärmtem Prüfkörper",
+     "spalten": [
+      "Test",
+      "Zeit bis Alarm am Telefon"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "3 min 40 s"
+      ],
+      [
+       "B",
+       "4 min 5 s"
+      ],
+      [
+       "C",
+       "6 min 30 s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Alarmkette im Blutdepot",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Ergebnisse von drei Tests mit erwärmtem Prüfkörper. Log des Gateways bei Test C: „broker connection lost“ und 150 s später „reconnected, sending buffered data“."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die längste mögliche Zeit von der Grenzüberschreitung bis zum Alarm am Telefon in Sekunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 252,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Grenze direkt nach einer Messung überschritten: bis zur ersten Messung über der Grenze bis zu 60 s",
+       "bis zur dritten Messung 2 · 60 s = 120 s",
+       "60 + 120 + 2 + 60 + 10 = 252 s = 4 min 12 s"
+      ],
+      "hinweise": [
+       {
+        "text": "bis zu 60 s bis zur ersten Messung über der Grenze",
+        "punkte": 1
+       },
+       {
+        "text": "zwei weitere Messungen mit je 60 s",
+        "punkte": 1
+       },
+       {
+        "text": "Übertragung, Wartezeit und Zustellung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Alarmkette die Anforderung grundsätzlich erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "252 s = 4 min 12 s liegt unter 5 Minuten, die Kette erfüllt die Anforderung im Normalbetrieb."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, 4 min 12 s liegt unter 5 Minuten (im Normalbetrieb)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bewertung der Tests A bis C (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Test",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Test A und Test B liegen unter 5 Minuten und unter dem berechneten Höchstwert, sie sind bestanden. Test C ist mit 6 min 30 s nicht bestanden."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache für das Ergebnis von Test C."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Gateway hatte die Verbindung zum Broker verloren und die Werte gepuffert. Erst nach 150 s wurde die Verbindung wieder aufgebaut und der Puffer gesendet, die Wartezeit addierte sich zur normalen Kette."
+      ],
+      "hinweise": [
+       {
+        "text": "Gateway hatte die Verbindung zum Broker verloren und die Werte gepuffert",
+        "punkte": 1
+       },
+       {
+        "text": "erst nach 150 s neu verbunden und Puffer gesendet, Wartezeit addiert sich zur Kette",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme gegen das Problem aus Test C."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Alarmserver überwacht, ob von jedem Gateway regelmäßig Daten kommen, zum Beispiel über eine Last-Will-Nachricht beim Broker und eine Zeitüberwachung.",
+       "Fehlen Daten länger als 2 Minuten, gibt er einen eigenen Alarm „Überwachung gestört“ aus. Zusätzlich sollte das Gateway schneller neu verbinden."
+      ],
+      "hinweise": [
+       {
+        "text": "Alarmserver überwacht, ob von jedem Gateway regelmäßig Daten kommen (Last Will, Zeitüberwachung)",
+        "punkte": 2
+       },
+       {
+        "text": "fehlen Daten länger als 2 Minuten, eigener Alarm „Überwachung gestört“; Gateway verbindet schneller neu",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Testfall, der den Ausfall des Gateways selbst prüft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gateway vom Strom trennen. Erwartet: Spätestens nach 2 Minuten plus Zustellzeit kommt auf dem Diensttelefon der Alarm „Überwachung gestört“ mit Name des Gateways."
+      ],
+      "hinweise": [
+       {
+        "text": "Gateway vom Strom trennen",
+        "punkte": 1
+       },
+       {
+        "text": "erwartet: spätestens nach 2 Minuten plus Zustellzeit Alarm „Überwachung gestört“ mit Name des Gateways",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u681",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 681,
+   "firma": "Wasserverband Hügelland",
+   "ausgangssituation": [
+    "Der Wasserverband Hügelland steuert eine Pumpstation über eine dezentrale Peripherie am Profinet. Aktualisierungszeit 8 ms, Faktor der Überwachung 3.",
+    "Spezifikation für einen Kommunikationsausfall zwischen Steuerung und Peripherie: Pumpe P1 behält ihren letzten Zustand, Schieber S1 bleibt stehen, die Leitwarte meldet nach spätestens 6 s „Station gestört“.",
+    "Die Steuerung erhöht jede Sekunde einen Lebenszähler. Die Leitwarte fragt den Zähler alle 2 s ab und meldet eine Störung, wenn er sich 5 s lang nicht geändert hat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testergebnisse nach Ziehen der Leitung zur Peripherie",
+     "spalten": [
+      "Messgröße",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "Zeit bis Ausgänge auf Ersatzwert",
+       "23 ms"
+      ],
+      [
+       "Pumpe P1",
+       "ausgeschaltet"
+      ],
+      [
+       "Schieber S1",
+       "bleibt stehen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ersatzwerte der Pumpstation",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Testergebnisse nach Ziehen der Leitung zur Peripherie (P1 lief vorher). Test nach Ausschalten der Steuerung: Meldung in der Leitwarte nach 6,8 s."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ansprechüberwachungszeit der Peripherie."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 24,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 ms · 3 = 24 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualisierungszeit mal Faktor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Messgröße aus Anlage 1, ob das Ergebnis der Spezifikation entspricht (ja oder nein)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Messgröße",
+        "entspricht der Spezifikation"
+       ],
+       "zeilen": [
+        [
+         "Zeit bis Ersatzwert",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Pumpe P1",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Schieber S1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "23 ms passt zur Ansprechüberwachungszeit von 24 ms. S1 verhält sich wie spezifiziert. P1 wurde ausgeschaltet, obwohl sie den letzten Zustand behalten soll."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die wahrscheinliche Ursache für das Verhalten von P1."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Für den Ausgang von P1 ist als Ersatzwert 0 statt „letzten Wert halten“ eingestellt."
+      ],
+      "hinweise": [
+       {
+        "text": "für den Ausgang P1 ist als Ersatzwert 0 statt „letzten Wert halten“ eingestellt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die längste mögliche Zeit bis zur Störmeldung in der Leitwarte nach Ausfall der Steuerung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Die Leitwarte erkennt den stehenden Zähler nach 5 s, aber erst bei ihrer nächsten Abfrage; dazwischen liegen im ungünstigsten Fall fast 2 s.",
+       "5 s + 2 s = 7 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Störgrenze 5 s",
+        "punkte": 1
+       },
+       {
+        "text": "Abfragetakt 2 s addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Messergebnis von 6,8 s und die Auslegung die Anforderung erfüllen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gemessen wurden 6,8 s, das passt zur Berechnung. Die Anforderung von 6 s ist damit nicht sicher erfüllt, schon die Auslegung ist zu knapp."
+      ],
+      "hinweise": [
+       {
+        "text": "6,8 s passt zur Berechnung, aber über 6 s: Anforderung nicht sicher erfüllt, schon die Auslegung (7 s) ist zu knapp",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Korrekturen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Korrektur 1: Ersatzwert des Ausgangs P1 in der Gerätekonfiguration auf „letzten Wert halten“ stellen.",
+       "Korrektur 2: Leitwarte im Takt von 1 s abfragen und zugleich die Störgrenze auf 4 s senken, dann beträgt der Höchstwert 4 s + 1 s = 5 s. Eine Änderung allein reicht nicht, denn 5 s + 1 s und 4 s + 2 s ergeben je 6 s ohne Reserve.",
+       "Korrektur 3: Der Lebenszähler zeigt nur einen Ausfall der Steuerung oder ihrer Verbindung zur Leitwarte. Fällt nur die Peripherie aus, zählt die Steuerung weiter. Deshalb muss die Steuerung ihre Diagnose „Station ausgefallen“ zusätzlich an die Leitwarte melden. Danach alle Tests wiederholen."
+      ],
+      "hinweise": [
+       {
+        "text": "Ersatzwert von P1 in der Gerätekonfiguration auf „letzten Wert halten“",
+        "punkte": 2
+       },
+       {
+        "text": "Abfrage im Takt von 1 s und Störgrenze 4 s, Höchstwert 5 s (eine Änderung allein ergibt 6 s ohne Reserve)",
+        "punkte": 2
+       },
+       {
+        "text": "Steuerung meldet ihre Diagnose „Station ausgefallen“ zusätzlich an die Leitwarte, weil der Lebenszähler bei Ausfall nur der Peripherie weiterzählt; danach alle Tests wiederholen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Ersatzwertverhalten mit dem Betreiber abgestimmt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Ersatzwertverhalten betrifft die Sicherheit der Versorgung. Eine abgeschaltete Pumpe kann die Versorgung unterbrechen, eine weiterlaufende Pumpe gegen einen geschlossenen Schieber kann Schäden verursachen. Diese Abwägung trifft der Betreiber, das Ergebnis wird schriftlich festgehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "betrifft die Versorgungssicherheit: abgeschaltete Pumpe unterbricht die Versorgung, laufende Pumpe gegen geschlossenen Schieber kann Schäden verursachen; Betreiber wägt ab, schriftlich festhalten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u682",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 682,
+   "firma": "Sägewerk Tannenhöhe",
+   "ausgangssituation": [
+    "Das Sägewerk Tannenhöhe sichert das Programm der Linien-SPS, das Bedienpanel und die Parameter von sechs Frequenzumrichtern einmal im Monat auf einen Server. Die Geschäftsführung verlangt, dass die Linie nach dem Ausfall der SPS in höchstens 90 Minuten wieder produziert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zeiten des Wiederherstellungstests",
+     "spalten": [
+      "Schritt",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Ersatz-SPS aus dem Lager holen und einbauen",
+       "20 min"
+      ],
+      [
+       "Programm aus der Sicherung laden",
+       "15 min"
+      ],
+      [
+       "Parameter je Frequenzumrichter von Hand einspielen",
+       "8 min"
+      ],
+      [
+       "Funktionsprüfung der Linie",
+       "30 min"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wiederherstellung der Linien-SPS",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Zeiten eines geplanten Wiederherstellungstests an einer Ersatz-SPS.",
+     "Beim Laden fiel auf: Die Prüfsumme des gesicherten Programms weicht von der Prüfsumme der laufenden SPS ab. Laut Änderungsbuch wurde das Programm drei Wochen nach der letzten Sicherung geändert."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein Wiederherstellungstest nötig ist, obwohl regelmäßig gesichert wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Erst die Wiederherstellung zeigt, ob die Sicherung vollständig und lesbar ist und ob die Anleitung stimmt. Fehlende Dateien, falsche Versionen, fehlende Lizenzen oder Werkzeuge fallen sonst erst im Ernstfall auf.",
+       "Außerdem misst nur der Test, ob die vorgegebene Zeit eingehalten werden kann."
+      ],
+      "hinweise": [
+       {
+        "text": "erst die Wiederherstellung zeigt, ob die Sicherung vollständig, lesbar und die Anleitung richtig ist; fehlende Dateien, Versionen, Lizenzen fallen sonst erst im Ernstfall auf",
+        "punkte": 2
+       },
+       {
+        "text": "nur der Test misst, ob die vorgegebene Zeit eingehalten werden kann",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Wiederherstellung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 113,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 15 + 6 · 8 + 30 = 20 + 15 + 48 + 30 = 113 min"
+      ],
+      "hinweise": [
+       {
+        "text": "sechs Umrichter berücksichtigt",
+        "punkte": 1
+       },
+       {
+        "text": "alle Schritte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Test bestanden ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "113 min überschreiten die Vorgabe von 90 Minuten um 23 Minuten, der Test ist nicht bestanden."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht bestanden, 113 min überschreiten 90 min um 23 min",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer erneut, wenn die Steuerung die Parameter der Umrichter automatisch in je 2 Minuten überträgt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 77,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 15 + 6 · 2 + 30 = 77 min; die Vorgabe ist eingehalten, 13 Minuten Reserve"
+      ],
+      "hinweise": [
+       {
+        "text": "6 · 2 min eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Befund der Prüfsumme."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Sicherung ist veraltet. Im Ernstfall würde ein Programm ohne die Änderung der letzten Wochen geladen, die Linie würde vielleicht falsch arbeiten."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherung ist veraltet",
+        "punkte": 1
+       },
+       {
+        "text": "im Ernstfall würde ein Programm ohne die Änderung geladen, die Linie arbeitet vielleicht falsch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Verbesserungen für den Sicherungsablauf und die Dokumentation."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Nach jeder Programmänderung sofort sichern, das wird im Änderungsablauf als Pflichtschritt festgelegt.",
+       "Automatisch vergleichen, ob die Prüfsumme der laufenden SPS zur letzten Sicherung passt, und bei Abweichung melden.",
+       "Jede Sicherung erhält Datum, Version, Prüfsumme und Ersteller. Der Wiederherstellungstest wird mindestens jährlich wiederholt und mit Zeiten und Befunden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "nach jeder Programmänderung sofort sichern, als Pflichtschritt im Änderungsablauf",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfsumme der laufenden SPS automatisch mit der letzten Sicherung vergleichen und bei Abweichung melden",
+        "punkte": 2
+       },
+       {
+        "text": "jede Sicherung mit Datum, Version, Prüfsumme, Ersteller; Wiederherstellungstest mindestens jährlich mit Zeiten und Befunden protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u683",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 683,
+   "firma": "Stadtwerke Erlenau",
+   "ausgangssituation": [
+    "Die Stadtwerke Erlenau binden einen Energiezähler im Umspannwerk per Modbus TCP (Port 502) an ihr Leitsystem an. Anlage 1 zeigt einen Auszug aus der Registertabelle des Zählers (Eingangsregister, Funktionscode 04). Laut Handbuch hat Register 30001 die Adresse 0 im Telegramm."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus der Registertabelle",
+     "spalten": [
+      "Register",
+      "Größe",
+      "Datentyp"
+     ],
+     "zeilen": [
+      [
+       "30001",
+       "Spannung L1",
+       "UINT16 in 0,1 V"
+      ],
+      [
+       "30013 bis 30014",
+       "Wirkleistung gesamt",
+       "FLOAT32 in kW, höherwertiges Wort zuerst"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Testprotokoll",
+     "spalten": [
+      "Test",
+      "Anfrage",
+      "Antwort",
+      "Anzeige Leitsystem"
+     ],
+     "zeilen": [
+      [
+       "TF1",
+       "FC 04, Adresse 0, Anzahl 1",
+       "0x0901",
+       "230,5 V"
+      ],
+      [
+       "TF2",
+       "FC 04, Adresse 12, Anzahl 2",
+       "0x43C8 0x8000",
+       "0,0 kW"
+      ],
+      [
+       "TF3",
+       "FC 04, Adresse 30013, Anzahl 2",
+       "Ausnahmecode 02",
+       "Kommunikationsfehler"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Energiezähler per Modbus TCP",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 2 zeigt das Testprotokoll. Das Display des Zählers zeigt während TF2 eine Wirkleistung von 401,0 kW."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus der Antwort von TF1 die Spannung L1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "V",
+       "ergebnis": 230.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "0x0901 = 2 305, mal 0,1 V ergibt 230,5 V; die Anzeige ist richtig"
+      ],
+      "hinweise": [
+       {
+        "text": "Hexadezimalwert richtig umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Auflösung 0,1 V berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus der Antwort von TF2 die Wirkleistung. Zeigen Sie den Rechenweg für den Gleitkommawert."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 401,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "höherwertiges Wort zuerst: 0x43C88000",
+       "Vorzeichen 0, Exponent 0x87 = 135, also 2 hoch (135 − 127) = 256",
+       "Mantisse 1 + 0x488000 / 2 hoch 23 = 1,56640625",
+       "256 · 1,56640625 = 401,0 kW, stimmt mit dem Display überein"
+      ],
+      "hinweise": [
+       {
+        "text": "Wörter in der richtigen Reihenfolge zusammengesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Exponent mit Verschiebung 127",
+        "punkte": 1
+       },
+       {
+        "text": "Mantisse mit führender 1",
+        "punkte": 1
+       },
+       {
+        "text": "Wert und Vergleich mit dem Display",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache für die Anzeige in TF2 und die nötige Korrektur."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Der Zähler liefert 401,0 kW, das Leitsystem zeigt 0,0 kW. Wahrscheinlich ist im Leitsystem die Wortreihenfolge vertauscht. Dann wird 0x800043C8 gelesen, das ist eine winzige negative Zahl, die als 0,0 erscheint.",
+       "Die Einstellung der Wortreihenfolge muss auf „höherwertiges Wort zuerst“ geändert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Wortreihenfolge im Leitsystem vertauscht",
+        "punkte": 2
+       },
+       {
+        "text": "0x800043C8 ist eine winzige negative Zahl, erscheint als 0,0",
+        "punkte": 1
+       },
+       {
+        "text": "Einstellung auf „höherwertiges Wort zuerst“ ändern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache für den Ausnahmecode in TF3."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Ausnahmecode 02 bedeutet unzulässige Datenadresse. Im Telegramm steht nicht die Registernummer 30013, sondern die Adresse ab 0, also 12. Die Anfrage war falsch aufgebaut."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausnahmecode 02 bedeutet unzulässige Datenadresse",
+        "punkte": 2
+       },
+       {
+        "text": "im Telegramm steht die Adresse ab 0, also 12, nicht die Registernummer 30013",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei weitere Testfälle für die Anbindung mit erwartetem Ergebnis."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Testfall A: Rückspeisung durch eine Erzeugungsanlage simulieren oder abwarten. Erwartet: Negative Wirkleistung wird mit Vorzeichen richtig angezeigt.",
+       "Testfall B: Netzwerkkabel am Zähler ziehen. Erwartet: Das Leitsystem meldet nach der eingestellten Zeitüberschreitung „Zähler nicht erreichbar“ und markiert die Werte als ungültig, statt den letzten Wert ohne Hinweis stehen zu lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückspeisung simulieren: negative Wirkleistung mit Vorzeichen richtig angezeigt",
+        "punkte": 2
+       },
+       {
+        "text": "Netzwerkkabel ziehen: nach Zeitüberschreitung „Zähler nicht erreichbar“, Werte als ungültig markiert",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u684",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 684,
+   "firma": "Federtechnik Wiesental",
+   "ausgangssituation": [
+    "Der Automobilzulieferer Federtechnik Wiesental steuert seine Druckluftversorgung neu. Ein Drucksensor mit 0 bis 16 bar und 4 bis 20 mA meldet den Netzdruck. Die Anzeige hat eine Auflösung von 0,1 bar.",
+    "Spezifikation: Kompressor ein, wenn der Druck unter 6,5 bar fällt. Kompressor aus, wenn der Druck über 7,5 bar steigt. Dazwischen bleibt der Kompressor im bisherigen Zustand. Überdruckalarm ab 9,0 bar. Sensorstörung unter 3,6 mA oder über 21 mA."
+   ],
+   "aufgabe": {
+    "titel": "Testfälle für die Druckschaltung",
+    "punkte": 29,
+    "einleitung": [
+     "Beim ersten Test schaltete der Kompressor bei steigendem Druck schon bei genau 7,5 bar aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Äquivalenzklasse das erwartete Verhalten."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Klasse",
+        "Eingang",
+        "erwartetes Verhalten"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "Strom unter 3,6 mA",
+         {
+          "loesung": [
+           "Sensorstörung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "Druck unter 6,5 bar",
+         {
+          "loesung": [
+           "Kompressor ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "Druck von 6,5 bis 7,5 bar",
+         {
+          "loesung": [
+           "Zustand bleibt",
+           "bisheriger Zustand",
+           "Kompressor behält seinen Zustand"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         "Druck über 7,5 bar und unter 9,0 bar",
+         {
+          "loesung": [
+           "Kompressor aus",
+           "Kompressor aus, kein Alarm"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         "Druck ab 9,0 bar (Strom bis 21 mA)",
+         {
+          "loesung": [
+           "Kompressor aus und Überdruckalarm",
+           "Überdruckalarm"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6",
+         "Strom über 21 mA",
+         {
+          "loesung": [
+           "Sensorstörung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Klasse 1 und 6: Sensorstörung. Klasse 2: Kompressor ein. Klasse 3: Kompressor behält seinen Zustand. Klasse 4: Kompressor aus, kein Alarm. Klasse 5: Kompressor aus und Überdruckalarm (auch über dem Messbereichsende von 16 bar bei 20 mA)."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei 6,5 bar."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 10.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "I = 4 mA + p · 16 mA / 16 bar, also 1 mA je bar",
+       "6,5 bar ergibt 10,5 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Live Zero 4 mA",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei 7,5 bar."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 11.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7,5 bar ergibt 11,5 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strom bei 9,0 bar."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 13,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9,0 bar ergibt 13,0 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das erwartete Ergebnis der Grenzwerttests (Kompressor ein oder aus, Alarm oder kein Alarm)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Druck",
+        "Richtung",
+        "erwartet"
+       ],
+       "zeilen": [
+        [
+         "6,6 bar",
+         "fallend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,5 bar",
+         "fallend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6,4 bar",
+         "fallend",
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7,4 bar",
+         "steigend",
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7,5 bar",
+         "steigend",
+         {
+          "loesung": [
+           "ein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7,6 bar",
+         "steigend",
+         {
+          "loesung": [
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "8,9 bar",
+         "steigend",
+         {
+          "loesung": [
+           "kein Alarm"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "9,0 bar",
+         "steigend",
+         {
+          "loesung": [
+           "Alarm"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Fallend: 6,6 bar und 6,5 bar Kompressor aus, 6,4 bar Kompressor ein. Steigend: 7,4 bar und 7,5 bar Kompressor ein, 7,6 bar Kompressor aus.",
+       "Alarm: 8,9 bar kein Alarm, 9,0 bar Alarm."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Richtung der Druckänderung im Testfall stehen muss."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Bereich dazwischen hängt das Ergebnis vom vorherigen Zustand ab. Bei 7,0 bar kann der Kompressor je nach Vorgeschichte laufen oder stehen."
+      ],
+      "hinweise": [
+       {
+        "text": "im Bereich zwischen den Schaltpunkten hängt das Ergebnis vom vorherigen Zustand ab (z. B. 7,0 bar: läuft oder steht)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Bewertung des ersten Tests."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Laut Spezifikation soll der Kompressor erst über 7,5 bar ausschalten, bei genau 7,5 bar muss er noch laufen. Der Test ist nicht bestanden, im Programm wird vermutlich mit „größer gleich“ statt „größer“ verglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht bestanden: bei genau 7,5 bar muss er noch laufen, vermutlich „größer gleich“ statt „größer“ im Programm",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das weitere Vorgehen nach dem ersten Test."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Abweichung im Testprotokoll mit Messwert und Programmstand dokumentieren und mit dem Auftraggeber klären, ob die Spezifikation so gemeint ist.",
+       "Dann das Programm oder die Spezifikation korrigieren und alle Grenzwerttests wiederholen."
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichung mit Messwert und Programmstand im Testprotokoll dokumentieren, mit dem Auftraggeber klären, ob die Spezifikation so gemeint ist",
+        "punkte": 2
+       },
+       {
+        "text": "Programm oder Spezifikation korrigieren, danach alle Grenzwerttests wiederholen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
