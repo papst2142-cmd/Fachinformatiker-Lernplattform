@@ -43463,6 +43463,539 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u312",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 312,
+   "firma": "Kinderbuchverlag Federwolke",
+   "ausgangssituation": [
+    "Der Kinderbuchverlag Federwolke mit 45 Beschäftigten hat einen kleinen Serverraum: ein NAS als gemeinsamer Speicher, zwei Virtualisierungshosts und die VMs DC01, FS01 (Dateien), SQL01 (Datenbank) und APP01 (Verlagssoftware, braucht SQL01). Der langjährige Administrator ist gegangen. Bei einem Stromausfall lief die USV leer, alle Systeme fielen hart aus; der Neustart dauerte 3 Stunden, weil niemand die Reihenfolge kannte."
+   ],
+   "aufgabe": {
+    "titel": "Betriebshandbuch und Wiederanlaufplan für den Serverraum erstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Die USV hält bei der heutigen Last von 1.500 W 25 Minuten. Das geordnete Herunterfahren dauert: VMs 6 Minuten, danach Hosts 3 Minuten, danach NAS 4 Minuten. Als Reserve sollen 3 Minuten Akkulaufzeit übrig bleiben.",
+     "Hochfahren: NAS 5 Minuten, Hosts 7 Minuten, DC01 4 Minuten, danach parallel SQL01 6 Minuten und FS01 3 Minuten, danach APP01 5 Minuten, abschließend Funktionstest 10 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Gliederung für das Betriebshandbuch des Serverraums."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Allgemeines (Zweck, Verantwortliche, Versionsstand); Systemübersicht (Netzplan, Server, VMs, Abhängigkeiten); Zugänge (Verweis auf den Kennwortsafe, keine Kennwörter); Regelbetrieb mit Start- und Stoppreihenfolge und wiederkehrenden Aufgaben; Datensicherung und Wiederherstellung; Überwachung; bekannte Störungen; Verträge und Ansprechpartner; Änderungsverlauf."
+      ],
+      "hinweise": [
+       {
+        "text": "Systemübersicht mit Abhängigkeiten",
+        "punkte": 1
+       },
+       {
+        "text": "Start- und Stoppreihenfolge, Regelaufgaben",
+        "punkte": 1
+       },
+       {
+        "text": "Sicherung, Störungen, Ansprechpartner",
+        "punkte": 1
+       },
+       {
+        "text": "Zugänge nur als Verweis, Versionsstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Betriebshandbuch und Notfallhandbuch."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Betriebshandbuch beschreibt den normalen Betrieb und Routinestörungen; das Notfallhandbuch beschreibt Sofortmaßnahmen, Alarmierung, Notbetrieb und Wiederanlauf bei schweren Ausfällen (BSI-Standard 200-4). Beide verweisen aufeinander."
+      ],
+      "hinweise": [
+       {
+        "text": "Regelbetrieb gegen Notfall mit Alarmierung und Notbetrieb",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Minuten im Akkubetrieb das Herunterfahren spätestens beginnen muss."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 9,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Herunterfahren 6 + 3 + 4 = 13 Minuten",
+       "25 − 13 − 3 = 9 Minuten nach Beginn des Akkubetriebs; als Auslöser in der USV-Software eintragen"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer des Herunterfahrens",
+        "punkte": 1
+       },
+       {
+        "text": "Laufzeit minus Herunterfahren und Reserve",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Durch einen dritten Host steigt die Last auf 1.900 W; die USV hält dann nur noch 16 Minuten. Begründen Sie, welche Folge das hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Laufzeit reicht gerade noch für Herunterfahren und Reserve; das Herunterfahren müsste sofort beginnen, jede kurze Stromschwankung würde alles abschalten. Größere Akkus oder eine stärkere USV beschaffen oder das Herunterfahren verkürzen."
+      ],
+      "hinweise": [
+       {
+        "text": "Herunterfahren müsste sofort beginnen, Abhilfe stärkere USV",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, nach wie vielen Minuten ab Stromrückkehr die Verlagssoftware fertig getestet und der Dateiserver verfügbar ist."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Wiederanlauf bis zur getesteten Verlagssoftware in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "37"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Zeit bis zum verfügbaren Dateiserver in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "19"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "kritischer Pfad: NAS 5 + Hosts 7 + DC01 4 + SQL01 6 + APP01 5 + Test 10 = 37 Minuten",
+       "FS01: 5 + 7 + 4 + 3 = 19 Minuten"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie das Handbuch im Ernstfall verfügbar ist und wie es aktuell bleibt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nicht nur auf dem Dateiserver ablegen, der selbst ausfällt: gedruckt im Serverraum und eine Kopie an einem zweiten Ort (z. B. verschlüsselt in einem Cloud-Speicher).",
+       "Änderungen an Systemen erst abschließen, wenn das Handbuch angepasst ist; jährliche Prüfung durch Verantwortliche und Vertretung, Wiederanlauftest nach Handbuch durch eine ortsfremde Person."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausdruck und Kopie an zweitem Ort",
+        "punkte": 2
+       },
+       {
+        "text": "Pflege im Änderungsverfahren und Test",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u313",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 313,
+   "firma": "Bergbahnen Gratwand",
+   "ausgangssituation": [
+    "Die Bergbahnen Gratwand mit Kassen an Tal- und Bergstation nutzen Active Directory und einen eigenen Exchange-Server EX01. Die Kassenleiterin Frau Schulz (Konto jschulz) hat am Montag um 07:55 Uhr ihr Kennwort geändert. Seitdem ist ihr Konto immer wieder gesperrt."
+   ],
+   "aufgabe": {
+    "titel": "Ständig gesperrtes Benutzerkonto nach dem Kennwortwechsel aufklären",
+    "punkte": 20,
+    "einleitung": [
+     "Kontosperrungsrichtlinie: Schwellenwert 5 ungültige Anmeldeversuche, Zähler zurücksetzen nach 15 Minuten, Sperrdauer 30 Minuten.",
+     "Auf dem PDC-Emulator stehen Ereignisse 4740 (Konto gesperrt), als Aufruferrechner meist EX01, einmal KASSE-TAL02. Auf EX01 zeigen Ereignisse 4625 im Abstand von 5 Minuten jeweils 2 Fehlversuche für jschulz mit dem Unterstatus 0xC000006A (falsches Kennwort)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei PowerShell-Befehle, mit denen Sie gesperrte Konten, die Sperrereignisse und den Zustand des Kontos ermitteln."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Search-ADAccount -LockedOut",
+       "Get-WinEvent -ComputerName DC01 -FilterHashtable @{LogName='Security'; Id=4740}",
+       "Get-ADUser -Identity jschulz -Properties LockedOut, BadLogonCount, LastBadPasswordAttempt",
+       "(Get-ADDomain).PDCEmulator",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: die wahrscheinliche Ursache der Sperren über EX01 und über KASSE-TAL02."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "EX01: Anmeldungen von außen über Exchange ActiveSync; der feste Abstand von 5 Minuten passt zu einem Smartphone, das mit dem alten Kennwort synchronisiert. Das Gerät zeigen die IIS-Protokolle und die Geräteliste des Postfachs.",
+       "KASSE-TAL02: dort ist wahrscheinlich das alte Kennwort in der Anmeldeinformationsverwaltung gespeichert (z. B. für ein Laufwerk) oder eine alte Sitzung ist noch angemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "Smartphone mit altem Kennwort über ActiveSync",
+        "punkte": 2
+       },
+       {
+        "text": "gespeicherte Anmeldeinformationen oder alte Sitzung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Das Diensthandy versucht ab 08:00 Uhr alle 5 Minuten zu synchronisieren. Berechnen Sie die Zahl der Sperren des Kontos bis 16:00 Uhr. Gehen Sie vereinfacht davon aus, dass Versuche während der Sperre nicht zählen und nach der Sperre neu gezählt wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sperren",
+       "ergebnis": 12,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "08:00 Uhr 2, 08:05 Uhr 4, 08:10 Uhr 6 Fehlversuche: erste Sperre um 08:10 Uhr bis 08:40 Uhr",
+       "danach 08:40 und 08:45 Uhr, Sperre um 08:50 Uhr: ein Zyklus dauert 40 Minuten",
+       "Sperren um 08:10, 08:50, … bis 15:30 Uhr: (15:30 − 08:10) / 40 = 440 / 40 = 11 Abstände, also 12 Sperren"
+      ],
+      "hinweise": [
+       {
+        "text": "erste Sperre beim dritten Versuch",
+        "punkte": 1
+       },
+       {
+        "text": "Zyklus aus Zählen und Sperre",
+        "punkte": 1
+       },
+       {
+        "text": "Abstände bis 16:00 Uhr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Störung beheben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auf dem Diensthandy das neue Kennwort eintragen oder das Postfach neu einrichten; an KASSE-TAL02 gespeicherte Anmeldeinformationen löschen und alte Sitzungen abmelden; dann Unlock-ADAccount -Identity jschulz und beobachten, ob neue Ereignisse 4740 kommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Handy und Kasse bereinigen",
+        "punkte": 2
+       },
+       {
+        "text": "entsperren und beobachten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Ein Kollege schlägt vor, den Schwellenwert auf 50 zu erhöhen. Begründen Sie, warum Sie das ablehnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Wert verdeckt nur das Symptom; die Ursache bleibt. Zugleich erleichtert er das Raten von Kennwörtern (Brute Force), weil viel mehr Versuche ohne Sperre möglich sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Symptom statt Ursache, Raten von Kennwörtern leichter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei bessere Maßnahmen gegen solche Sperren nach einem Kennwortwechsel."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hinweis beim Kennwortwechsel, alle Geräte anzupassen",
+       "Mobilgeräte zentral über eine Mobilgeräteverwaltung (MDM) einrichten",
+       "moderne Authentifizierung mit MFA statt Kennwort auf dem Gerät",
+       "Sperrereignisse überwachen und bei vielen Sperren eines Kontos alarmieren",
+       "Lösung als bekannten Fehler dokumentieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u314",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 314,
+   "firma": "Jugendring Erlenbach",
+   "ausgangssituation": [
+    "Der Jugendring Erlenbach hat 35 hauptamtliche und 125 ehrenamtliche Konten. Alle Basisordner liegen auf dem Windows-Dateiserver FS01 im Volume E: mit 600 GB. Letzte Woche lief E: voll, weil ein Jugendleiter 38 GB Videos einer Ferienfreizeit in seinen Basisordner kopiert hat. Für Fotos und Videos der Freizeiten gibt es eigentlich die Freigabe Freizeiten auf Volume F:."
+   ],
+   "aufgabe": {
+    "titel": "Kontingente und Dateiprüfung für die Basisordner einrichten",
+    "punkte": 21,
+    "einleitung": [
+     "Geplant sind Kontingente mit dem Ressourcen-Manager für Dateiserver (FSRM): Hauptamtliche 5 GB, Ehrenamtliche 2 GB, jeweils Warnung bei 85 %. Die Ordner werden in E:\\Home\\Haupt und E:\\Home\\Ehrenamt getrennt. Volume F: hat 1.000 GB, davon sind 790 GB belegt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Speicher Sie mit dem geplanten Modell insgesamt in GB zusagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 425,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "35 · 5 GB + 125 · 2 GB = 175 GB + 250 GB = 425 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Hauptamtliche",
+        "punkte": 1
+       },
+       {
+        "text": "Ehrenamtliche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Belegung von F: in Prozent, wenn die Videos dorthin verschoben werden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 82.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "790 GB + 38 GB = 828 GB; 828 / 1.000 = 82,8 %"
+      ],
+      "hinweise": [
+       {
+        "text": "verschobene Videos addiert",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil am Volume",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Ehrenamtlichen nicht ebenfalls 5 GB erhalten sollen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit 5 GB für alle 160 Konten wären 800 GB zugesagt, mehr als die 600 GB von E:; das Volume wäre überbucht und könnte wieder volllaufen. Ehrenamtliche brauchen im Basisordner wenig, Medien gehören auf F:."
+      ],
+      "hinweise": [
+       {
+        "text": "Zusage über der Größe von E:, überbucht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, mit denen die Basisordner ihr Kontingent mit Warnung automatisch erhalten, auch neue Ordner."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Install-WindowsFeature -Name FS-Resource-Manager -IncludeManagementTools",
+       "$schwelle = New-FsrmQuotaThreshold -Percentage 85 -Action (New-FsrmAction -Type Event -EventType Warning -Body \"Basisordner zu 85 % belegt\")",
+       "New-FsrmQuotaTemplate -Name \"Home Haupt 5GB\" -Size 5GB -Threshold $schwelle; ebenso \"Home Ehrenamt 2GB\" mit -Size 2GB",
+       "New-FsrmAutoQuota -Path \"E:\\Home\\Haupt\" -Template \"Home Haupt 5GB\"; New-FsrmAutoQuota -Path \"E:\\Home\\Ehrenamt\" -Template \"Home Ehrenamt 2GB\""
+      ],
+      "hinweise": [
+       {
+        "text": "Schwelle 85 % mit Aktion",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Vorlagen 5 GB und 2 GB",
+        "punkte": 2
+       },
+       {
+        "text": "automatisches Kontingent auf beide Ordner",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie Sie zusätzlich verhindern, dass Videos in den Basisordnern landen, und wo diese Maßnahme ihre Grenze hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Dateiprüfung (file screen) auf E:\\Home mit einer Dateigruppe für Videodateien (*.mp4, *.mov, *.avi) blockiert das Speichern; zuerst eine Woche passiv nur melden und die Leitungen informieren.",
+       "Die Dateiprüfung erkennt nur die Endung, nicht den Inhalt; umbenannte Dateien kommen durch, das Kontingent bleibt als zweite Grenze."
+      ],
+      "hinweise": [
+       {
+        "text": "Dateiprüfung mit Dateigruppe Video, erst passiv",
+        "punkte": 2
+       },
+       {
+        "text": "erkennt nur die Endung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die beim späteren Ersatz von FS01 für die Basisordner zu beachten sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Daten mit robocopy /MIR /COPYALL kopieren, damit Rechte erhalten bleiben",
+       "Kontingente und Dateiprüfungen auf dem neuen Server neu einrichten",
+       "Basisordner-Pfade der Konten oder die Laufwerkszuordnung anpassen",
+       "letzten Abgleich am Stichtag",
+       "Belegung des neuen Volumes überwachen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
