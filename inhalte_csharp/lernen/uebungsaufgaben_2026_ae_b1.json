@@ -898,7 +898,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Eintrag in package.json, der für versandrechner die sichere Version von kompress erzwingt."
+       "Erstellen Sie den Eintrag in package.json, den Ihr Schritt für den Pfad über versandrechner braucht."
       ],
       "punkte": 3,
       "antwort": {
@@ -2437,7 +2437,7 @@
    ],
    "aufgabe": {
     "titel": "Rabattfehler im Onlineshop mit dem Debugger eingrenzen",
-    "punkte": 22,
+    "punkte": 20,
     "einleitung": [
      "Anlage 1 zeigt den Code. Getestet wird mit posten = [(2, 40.0), (1, 200.0), (3, 10.0)]."
     ],
@@ -2446,19 +2446,18 @@
       "nr": "a",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Funktionen eines Debuggers."
+       "Nennen Sie außer Haltepunkten und dem Beobachten von Variablen zwei weitere Funktionen eines Debuggers."
       ],
-      "punkte": 4,
-      "angaben": 4,
+      "punkte": 2,
+      "angaben": 2,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "Haltepunkt",
        "Einzelschritt (step over, step into)",
-       "Variablen beobachten (watch)",
        "Aufrufstapel (call stack)",
-       "bedingter Haltepunkt",
+       "Variablenwerte während der Ausführung ändern",
+       "Anhalten beim Auftreten einer Ausnahme",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -2772,7 +2771,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie die beiden Probleme bei der Liste als Standardwert und beim nackten except."
+       "Begründen Sie für zwei der Befunde aus b), warum sie im Betrieb zu Fehlern führen können."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2785,15 +2784,16 @@
       ],
       "loesung": [
        "Die Liste als Standardwert wird nur einmal angelegt und bei jedem Aufruf wiederverwendet, die Daten sammeln sich an.",
-       "Das nackte except fängt jeden Fehler ab, auch Programmierfehler, und versteckt sie. Besser: except (OSError, json.JSONDecodeError)."
+       "Das nackte except fängt jeden Fehler ab, auch Programmierfehler, und versteckt sie. Besser: except (OSError, json.JSONDecodeError).",
+       "Ebenso möglich: Die ohne with geöffnete Datei wird bei einem Fehler nicht geschlossen; offene Dateien und gesperrte Ressourcen sammeln sich an."
       ],
       "hinweise": [
        {
-        "text": "Standardwert-Liste wird wiederverwendet",
+        "text": "je stichhaltig begründeter Befund, z. B. Standardwert-Liste wird bei jedem Aufruf wiederverwendet",
         "punkte": 3
        },
        {
-        "text": "nacktes except versteckt alle Fehler",
+        "text": "je stichhaltig begründeter Befund, z. B. nacktes except versteckt alle Fehler",
         "punkte": 3
        }
       ]
@@ -2998,7 +2998,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 13.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3577,7 +3577,6 @@
       "loesung": [
        "ob die Software nach Ende des Abonnements nutzbar bleibt",
        "Lizenzbedingungen lesen und dokumentieren",
-       "Anzahl gleichzeitiger Nutzer",
        "Preisänderungen des Herstellers",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -3920,7 +3919,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 22.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3948,7 +3947,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 153.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 157.6
       },
@@ -4249,7 +4248,7 @@
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 7.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4838,7 +4837,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 7.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 7.2
       },
@@ -6630,7 +6629,7 @@
    ],
    "aufgabe": {
     "titel": "Monorepo oder getrennte Repositories für die Fahrgast-Apps",
-    "punkte": 25,
+    "punkte": 23,
     "einleitung": [
      "Anlage 1 zeigt den Aufwand einer Änderung an der Bibliothek."
     ],
@@ -6639,25 +6638,20 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die beiden Aufbauarten Monorepo und Polyrepo."
+       "Beschreiben Sie die Aufbauart Monorepo."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 2,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 3
       },
       "loesung": [
-       "Monorepo: Alle Anwendungen und Bibliotheken liegen in einem gemeinsamen Repository.",
-       "Polyrepo: Jede Anwendung hat ein eigenes Repository mit eigener Versionierung."
+       "Monorepo: Alle Anwendungen und die gemeinsame Bibliothek liegen in einem einzigen Repository mit gemeinsamer Historie; eine Änderung an Bibliothek und Anwendungen kann in einem Commit erfolgen."
       ],
       "hinweise": [
        {
-        "text": "Monorepo",
-        "punkte": 2
-       },
-       {
-        "text": "Polyrepo",
+        "text": "alle Anwendungen und die Bibliothek in einem gemeinsamen Repository",
         "punkte": 2
        }
       ]
@@ -6720,7 +6714,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 72.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 75
       },
@@ -6750,7 +6744,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 17.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -7978,7 +7972,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 1.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 1.2
       },
@@ -8191,7 +8185,7 @@
        "form": "rechnen",
        "einheit": "Arbeitstage",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -10658,12 +10652,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Lastenheft beschreibt aus Sicht des Auftraggebers, was die Software leisten soll und warum.",
+       "Das Lastenheft beschreibt die Anforderungen: was die Software leisten soll und warum.",
        "Das Pflichtenheft beschreibt, wie der Auftragnehmer die Anforderungen umsetzt; es wird vom Auftraggeber bestätigt und ist Grundlage der Abnahme."
       ],
       "hinweise": [
        {
-        "text": "Lastenheft: was und wofür aus Sicht des Auftraggebers",
+        "text": "Lastenheft: Anforderungen, was und wofür",
         "punkte": 2
        },
        {
@@ -11838,7 +11832,7 @@
    ],
    "aufgabe": {
     "titel": "Aktivitätsdiagramm für den Probeneingang",
-    "punkte": 24,
+    "punkte": 22,
     "einleitung": [
      "Die Laborleiterin beschreibt den Ablauf (Anlage 1)."
     ],
@@ -11847,10 +11841,10 @@
       "nr": "aa",
       "operator": "nennen",
       "text": [
-       "Nennen Sie sechs Elemente eines Aktivitätsdiagramms, die Sie für diesen Ablauf brauchen."
+       "Nennen Sie außer Gabelung und Vereinigung vier weitere Elemente eines Aktivitätsdiagramms, die Sie für diesen Ablauf brauchen."
       ],
-      "punkte": 6,
-      "angaben": 6,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
@@ -11863,8 +11857,6 @@
        "Aktion",
        "Entscheidungsknoten",
        "Zusammenführungsknoten",
-       "Gabelung (Fork)",
-       "Vereinigung (Join)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -16005,7 +15997,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 167.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 180.0
       },
@@ -16040,7 +16032,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 502.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 540.0
       },
@@ -16100,7 +16092,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 858.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17272,7 +17264,7 @@
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 525.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17296,7 +17288,7 @@
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 43.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -18572,7 +18564,7 @@
        "form": "rechnen",
        "einheit": "kg",
        "ergebnis": 6.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -18608,7 +18600,7 @@
        "form": "rechnen",
        "einheit": "kg",
        "ergebnis": 11.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20744,7 +20736,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 52.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20772,7 +20764,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 82.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -21630,7 +21622,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 2450,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -21915,7 +21907,7 @@
       "nr": "ab",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Dinge außer Texten, die für die Sprachen angepasst werden müssen."
+       "Nennen Sie außer Texten und dem Format von Datum und Uhrzeit vier Dinge, die für die Sprachen angepasst werden müssen."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -21926,7 +21918,8 @@
        "1"
       ],
       "loesung": [
-       "Datumsformat und Uhrzeit (12 oder 24 Stunden)",
+       "Maßeinheiten und Formate von Anschrift und Telefonnummer",
+       "Platz für längere Übersetzungen in Knöpfen und Feldern",
        "Zahlenformat mit Dezimal- und Tausendertrennzeichen",
        "Währungsdarstellung",
        "Schreibrichtung (Arabisch von rechts nach links, gespiegeltes Layout)",
@@ -22004,7 +21997,7 @@
        "form": "rechnen",
        "einheit": "px",
        "ergebnis": 304.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -22246,7 +22239,7 @@
    "firma": "Gemeindebücherei Blätterwald",
    "ausgangssituation": [
     "Die Gemeindebücherei Blätterwald bekommt eine neue Webseite. Die bisherige Startseite zeigt oben ein großes Foto des Gebäudes, darunter einen langen Text zur Geschichte der Bücherei. Die Katalogsuche ist nur über das Menü „Service“ erreichbar.",
-    "Die Zugriffsstatistik eines Monats steht in Anlage 1. Die Leiterin möchte zuerst einen groben Entwurf sehen, bevor Farben und Bilder festgelegt werden."
+    "Die Zugriffsstatistik eines Monats steht in Anlage 1. Die Leiterin möchte möglichst früh einen ersten Entwurf der neuen Startseite sehen."
    ],
    "anlagen": [
     {
@@ -22533,7 +22526,7 @@
        "form": "rechnen",
        "einheit": "Produkte",
        "ergebnis": 37.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -23307,7 +23300,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 3000,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -23957,7 +23950,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 52.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -24941,7 +24934,7 @@
        "form": "rechnen",
        "einheit": "Alarme je Stunde",
        "ergebnis": 22.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -25221,7 +25214,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 32400,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 36000
       },
@@ -25333,7 +25326,7 @@
    ],
    "aufgabe": {
     "titel": "Einheitliche Dialogknöpfe in den Fachanwendungen",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie bewerten den Vorschlag."
     ],
@@ -25523,20 +25516,20 @@
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie fünf Regeln, die der Styleguide für Rückfragen und Knöpfe festlegen sollte."
+       "Nennen Sie außer einheitlichen Begriffen und Tastenkürzeln vier Regeln, die der Styleguide für Rückfragen und Knöpfe festlegen sollte."
       ],
-      "punkte": 5,
-      "angaben": 5,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
        "feste Reihenfolge der Knöpfe, z. B. Hauptaktion rechts, „Abbrechen“ links daneben",
        "Knöpfe nennen die Aktion als Verb, z. B. „Antrag löschen“ statt „OK“",
-       "für gleiche Aktionen nur ein Begriff, z. B. immer „Speichern“",
-       "einheitliche Tastenkürzel: Strg+S speichert, Esc bricht ab",
        "bei Aktionen, die nicht rückgängig zu machen sind, ist der sichere Knopf vorausgewählt",
-       "alle Anwendungen nutzen dieselbe Bibliothek von Bedienelementen",
+       "die Rückfrage nennt die Folge, z. B. „Antrag endgültig löschen?“",
+       "Hauptaktion optisch hervorgehoben",
+       "einheitliche Größe und Abstände der Knöpfe",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -25847,7 +25840,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 214,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -25880,7 +25873,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 7704,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 7200
       },
@@ -26047,7 +26040,7 @@
    ],
    "aufgabe": {
     "titel": "Einarbeitung in die Schichtplan-App verkürzen",
-    "punkte": 21,
+    "punkte": 23,
     "einleitung": [
      "Sie verbessern die Erlernbarkeit der App."
     ],
@@ -26076,28 +26069,28 @@
      },
      {
       "nr": "ab",
-      "operator": "beschreiben",
+      "operator": "begruenden",
       "text": [
-       "Beschreiben Sie zwei Mängel der App, die diesem Grundsatz widersprechen."
+       "Begründen Sie für die zwei Beobachtungen aus der Lage, warum sie diesem Grundsatz widersprechen."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 7
       },
       "loesung": [
-       "Der Schichttausch ist hinter einem Symbol ohne Beschriftung versteckt und wird nicht gefunden.",
-       "Fachbegriffe wie „Disposition“ und „Slot“ sind nicht die Sprache der Pflegekräfte und müssen erst gelernt werden."
+       "Ein Symbol mit drei Punkten sagt nicht, welche Funktion dahinter liegt; wer es nicht zufällig antippt, findet den Schichttausch nicht. Erlernbarkeit verlangt, dass Funktionen ohne Vorwissen auffindbar sind.",
+       "„Disposition“ und „Slot“ stammen aus der Sprache der Entwickler, nicht der Pflegekräfte; unbekannte Begriffe müssen erst gelernt oder erfragt werden und bremsen das Kennenlernen der App."
       ],
       "hinweise": [
        {
-        "text": "Schichttausch hinter unbeschriftetem Symbol versteckt",
-        "punkte": 2
+        "text": "je stichhaltige Begründung mit Bezug auf den Grundsatz, z. B. Funktion hinter Symbol nicht auffindbar",
+        "punkte": 3
        },
        {
-        "text": "unbekannte Fachbegriffe",
-        "punkte": 2
+        "text": "je stichhaltige Begründung mit Bezug auf den Grundsatz, z. B. Begriffe nicht aus der Sprache der Nutzer",
+        "punkte": 3
        }
       ]
      },
@@ -26203,7 +26196,7 @@
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 2850,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -27235,7 +27228,7 @@
        "form": "rechnen",
        "einheit": "Personen",
        "ergebnis": 59.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -27927,33 +27920,29 @@
      },
      {
       "nr": "ab",
-      "operator": "beschreiben",
+      "operator": "begruenden",
       "text": [
-       "Beschreiben Sie drei Mängel der Oberfläche in Bezug auf diesen Grundsatz."
+       "Begründen Sie für zwei Beobachtungen aus der Lage, warum sie diesem Grundsatz widersprechen."
       ],
       "punkte": 6,
-      "angaben": 3,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
       },
       "loesung": [
-       "Symbole ohne Text sind mehrdeutig; drei verschiedene Pfeile können Start, Weiter, Zurück oder Schleudern bedeuten.",
-       "Der Zustand fehlt: Es ist nicht erkennbar, ob ein Programm läuft oder nur angezeigt wird.",
-       "Vor dem Start wird nicht zusammengefasst, welches Programm mit welcher Temperatur für welche Wäsche gestartet wird."
+       "Symbole ohne Text: Ein Pfeil kann Start, Weiter, Zurück oder Schleudern bedeuten; die Oberfläche erklärt sich nicht selbst, und neue Mitarbeitende müssen raten.",
+       "Keine Zustandsanzeige: Wer nicht sieht, ob ein Programm läuft oder nur angezeigt wird, kann den Zustand der Maschine nicht erkennen und startet womöglich ein zweites Programm.",
+       "Keine Zusammenfassung: Vor dem Start ist nicht erkennbar, welche Folge die Eingabe hat; ein falsches Programm fällt erst nach dem Waschen auf."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. mehrdeutige Symbole ohne Text",
-        "punkte": 2
+        "text": "je stichhaltige Begründung mit Bezug auf den Grundsatz, z. B. mehrdeutige Symbole, Oberfläche erklärt sich nicht selbst",
+        "punkte": 3
        },
        {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. fehlende Zustandsanzeige",
-        "punkte": 2
-       },
-       {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. keine Zusammenfassung vor dem Start",
-        "punkte": 2
+        "text": "je stichhaltige Begründung mit Bezug auf den Grundsatz, z. B. Zustand nicht erkennbar",
+        "punkte": 3
        }
       ]
      },
@@ -29248,7 +29237,7 @@
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 1687.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 1500.0
       },
@@ -29735,7 +29724,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 4.7
       },
@@ -30081,7 +30070,7 @@
        "form": "rechnen",
        "einheit": "Punkte",
        "ergebnis": 3.7,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -30108,7 +30097,7 @@
        "form": "rechnen",
        "einheit": "Punkte",
        "ergebnis": 3.9,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -30276,7 +30265,7 @@
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 46.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -31289,7 +31278,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 87.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 70
       },
@@ -31435,7 +31424,7 @@
       "nr": "ca",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Gründe außer ungetesteten Grenzwerten, warum auch 100 % Zweigüberdeckung keine fehlerfreie Preisberechnung garantiert."
+       "Erläutern Sie zwei Merkmale der Pfadüberdeckung im Vergleich zur Zweigüberdeckung an dieser Funktion."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31443,18 +31432,20 @@
        "form": "zeilen",
        "zeilen": 5
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Überdeckung misst nur, ob Code ausgeführt wurde, nicht ob das Ergebnis geprüft wurde; ein Test ohne Vergleich mit dem erwarteten Ergebnis erhöht die Zahl trotzdem.",
-       "Fehlende Anforderungen fallen nicht auf, weil Code, den es nicht gibt, auch nicht als unüberdeckt gemeldet wird.",
-       "Falsche Werte bei bestimmten Kombinationen von Bedingungen können auftreten, obwohl jeder Zweig einzeln durchlaufen wurde."
+       "Pfadüberdeckung verlangt, dass jeder mögliche Weg durch die Funktion einmal durchlaufen wird, also jede Kombination der vier Bedingungen: 2 · 2 · 2 · 2 = 16 Pfade.",
+       "Sie findet damit auch Fehler, die nur bei einer bestimmten Kombination von Zuschlägen auftreten, ist aber bei vielen Bedingungen sehr aufwendig; Zweigüberdeckung prüft jede Bedingung nur einzeln wahr und falsch."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. Ausführung statt Prüfung des Ergebnisses",
+        "text": "Pfadüberdeckung: jede Kombination der Bedingungen, hier 16 Pfade",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. fehlender Code wird nicht gemeldet",
+        "text": "findet Fehler bei Kombinationen, dafür hoher Aufwand bei vielen Bedingungen",
         "punkte": 2
        }
       ]
@@ -31789,7 +31780,7 @@
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 20.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -31821,7 +31812,7 @@
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -31848,7 +31839,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 2.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32131,7 +32122,6 @@
       "loesung": [
        "Datum und Teilnehmer",
        "geprüfter Versionsstand",
-       "durchgeführte Testfälle mit Ergebnis",
        "Liste der Mängel mit Klasse und Frist",
        "Entscheidung (Abnahme ja, nein oder unter Vorbehalt)",
        "Unterschriften",
@@ -32808,7 +32798,7 @@
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 31.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 29.5
       },
@@ -35181,7 +35171,7 @@
        "form": "rechnen",
        "einheit": "Fehler",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -36860,21 +36850,27 @@
        "einheit": "%",
        "ergebnis": 33.33,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "2 / 6 = 0,3333...",
-       "rund 33,33 %"
+       "rund 33,33 %",
+       "Mit dem Ersatzwert ergeben sich 50,00 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "eingehaltene durch alle sechs",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 3 eingehaltenen Fristen."
+      }
      },
      {
       "nr": "bc",
@@ -37129,7 +37125,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen Schweregrad und Priorität eines Fehlertickets."
+       "Erläutern Sie, warum doppelt gemeldete Fehler (Duplikate) mit dem ersten Ticket verknüpft und nicht als eigene Fehler gezählt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37138,11 +37134,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Schweregrad beschreibt die technische Auswirkung des Fehlers, etwa Absturz oder Schönheitsfehler. Die Priorität legt fest, wie dringend er behoben wird; sie hängt zusätzlich von Kunden, Terminen und Häufigkeit ab. Ein leichter Fehler auf der Startseite kann daher hohe Priorität haben."
+       "Derselbe Fehler würde sonst mehrfach bearbeitet und in den Kennzahlen mehrfach gezählt; Fehlerzahl, Bearbeitungszeit und Quoten wären verfälscht. Durch die Verknüpfung landen alle Angaben der Meldenden an einer Stelle, und alle werden über die Behebung informiert."
       ],
       "hinweise": [
        {
-        "text": "Auswirkung gegen Dringlichkeit, mit Beispiel",
+        "text": "je stichhaltiger Punkt, z. B. doppelte Arbeit, verfälschte Kennzahlen, Angaben an einer Stelle gebündelt",
         "punkte": 3
        }
       ]
@@ -37223,7 +37219,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 17.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -37539,7 +37535,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die GQM-Methode."
+       "Erläutern Sie, warum die Brauerei nicht einfach alle Werte misst, die die Software liefern kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37548,11 +37544,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Zuerst wird ein Ziel (Goal) festgelegt, daraus werden Fragen (Questions) abgeleitet, die zeigen, ob das Ziel erreicht ist, und für jede Frage werden messbare Metriken bestimmt. So wird nur gemessen, was für ein Ziel gebraucht wird."
+       "Werte ohne Bezug zu einem Ziel kosten Aufwand für Erhebung und Auswertung, verdecken die wichtigen Zahlen und können zu falschen Schlüssen führen; gemessen wird deshalb nur, was eine Frage zu einem festgelegten Ziel beantwortet."
       ],
       "hinweise": [
        {
-        "text": "Ziel, daraus Fragen, je Frage messbare Metriken",
+        "text": "je stichhaltiger Punkt, z. B. Aufwand ohne Nutzen, wichtige Zahlen gehen unter, Messung nur mit Bezug zum Ziel",
         "punkte": 3
        }
       ]
@@ -37599,7 +37595,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 99.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -37793,9 +37789,9 @@
      },
      {
       "nr": "ab",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie, was geschieht, wenn die statische Analyse fehlschlägt."
+       "Erläutern Sie, warum eine Änderung, deren Pipeline fehlschlägt, nicht in den Hauptzweig übernommen werden darf."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -37804,11 +37800,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Pipeline bricht nach dieser Stufe ab, Integrations- und End-to-End-Tests starten nicht, und der Entwickler bekommt sofort eine Meldung mit den Befunden; die Änderung kann nicht zusammengeführt werden."
+       "Der Hauptzweig muss jederzeit lauffähig und auslieferbar bleiben; alle anderen bauen auf ihm auf. Ein Fehler darin würde die Läufe der Kollegen scheitern lassen und wäre später schwer einer Änderung zuzuordnen."
       ],
       "hinweise": [
        {
-        "text": "Abbruch ohne teure Tests, Meldung an den Entwickler",
+        "text": "Hauptzweig bleibt lauffähig, Fehler träfe alle anderen bzw. wäre schwer zuzuordnen",
         "punkte": 2
        }
       ]
@@ -37970,17 +37966,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Abhängigkeiten zwischen den Läufen zwischenspeichern (Cache), damit der Build sie nicht jedes Mal neu lädt.",
-       "Unabhängige Schritte parallel ausführen, z. B. Unit-Tests und Analyse gleichzeitig.",
-       "Tests auf mehrere Rechner verteilen."
+       "Abhängigkeiten und Zwischenergebnisse des Builds zwischen den Läufen speichern (Cache), damit sie nicht jedes Mal neu geladen und übersetzt werden.",
+       "Bei Integrations- und End-to-End-Tests nur die Tests ausführen, die von der Änderung betroffen sind (Testauswahl), und alle Tests zusätzlich einmal in der Nacht.",
+       "Langsame End-to-End-Tests beschleunigen, z. B. Testdaten per Schnittstelle anlegen statt über die Oberfläche."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Cache für Abhängigkeiten",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Cache für Abhängigkeiten und Build",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. unabhängige Schritte parallel",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. nur betroffene Tests je Änderung, alle Tests nachts",
         "punkte": 2
        }
       ]
@@ -38051,7 +38047,7 @@
       "nr": "ab",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Darstellungen, mit denen Geldbeträge exakt gespeichert werden."
+       "Nennen Sie außer ganzen Cent-Beträgen zwei Darstellungen, mit denen Geldbeträge exakt gespeichert werden."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -38059,10 +38055,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "ganze Cent-Beträge als Ganzzahl",
        "Decimal in Python",
        "BigDecimal in Java",
        "decimal in C#",
+       "Festkommatyp DECIMAL bzw. NUMERIC in der Datenbank",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -38287,7 +38283,7 @@
       "nr": "ab",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Aufbau einer Rückverfolgbarkeitsmatrix."
+       "Beschreiben Sie, wie die Matrix genutzt wird, wenn sich eine Anforderung nach der Abnahme ändert."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -38296,11 +38292,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Zeilen sind Anforderungen mit Kennung, Spalten die zugeordneten Testfälle und ihre Ergebnisse; dazu Version und Datum des Testlaufs."
+       "In der Zeile der geänderten Anforderung stehen die zugeordneten Testfälle; sie werden an die neue Fassung angepasst, wenn nötig um neue Testfälle ergänzt und erneut ausgeführt. Die Matrix zeigt so, welche Tests wiederholt werden müssen."
       ],
       "hinweise": [
        {
-        "text": "Anforderungen mit Kennung, Testfälle, Ergebnisse, Stand",
+        "text": "zugeordnete Testfälle finden, anpassen bzw. ergänzen und wiederholen",
         "punkte": 2
        }
       ]
@@ -38309,7 +38305,7 @@
       "nr": "ac",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Anlässe, bei denen die Matrix ausgewertet wird."
+       "Nennen Sie zwei weitere Anlässe, bei denen die Matrix ausgewertet wird."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -38318,8 +38314,9 @@
       },
       "loesung": [
        "vor der Abnahme",
-       "bei Änderung einer Anforderung zur Auswahl der Regressionstests",
        "nach jedem Testlauf zur Statusmeldung",
+       "bei der Planung eines Releases",
+       "als Nachweis gegenüber Auftraggeber oder Prüfern",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -38673,7 +38670,7 @@
    ],
    "aufgabe": {
     "titel": "Betatest einer Wander-App auswerten",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Sie werten den Betatest aus."
     ],
@@ -38733,7 +38730,7 @@
       "text": [
        "Ergänzen Sie die Tabelle mit den Abstürzen je 1 000 Sitzungen. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -38748,7 +38745,7 @@
            "3,33",
            "3.33"
           ],
-          "punkte": 1
+          "punkte": 2
          }
         ],
         [
@@ -38758,17 +38755,7 @@
            "0,67",
            "0.67"
           ],
-          "punkte": 1
-         }
-        ],
-        [
-         "gesamt",
-         {
-          "loesung": [
-           "2,33",
-           "2.33"
-          ],
-          "punkte": 1
+          "punkte": 2
          }
         ]
        ]
@@ -38778,8 +38765,7 @@
       ],
       "loesung": [
        "Android: 50 / 15 000 · 1 000 = 3,33",
-       "iOS: 6 / 9 000 · 1 000 = 0,67",
-       "gesamt: 56 / 24 000 · 1 000 = 2,33"
+       "iOS: 6 / 9 000 · 1 000 = 0,67"
       ]
      },
      {
@@ -38974,11 +38960,11 @@
       ],
       "hinweise": [
        {
-        "text": "MD5 zu schnell, viele Versuche je Sekunde",
+        "text": "je richtige Schwäche mit Beschreibung, z. B. MD5 zu schnell, viele Versuche je Sekunde",
         "punkte": 2
        },
        {
-        "text": "kein Salt, gleiche Hashwerte bzw. vorberechnete Tabellen",
+        "text": "je richtige Schwäche mit Beschreibung, z. B. kein Salt, gleiche Hashwerte bzw. vorberechnete Tabellen",
         "punkte": 2
        }
       ]
@@ -39123,12 +39109,8 @@
         "punkte": 2
        },
        {
-        "text": "Kostenfaktor 12 angegeben",
-        "punkte": 1
-       },
-       {
         "text": "Hashwert gespeichert, nicht das Passwort",
-        "punkte": 1
+        "punkte": 2
        }
       ]
      },
@@ -39166,7 +39148,7 @@
    "firma": "Druckerei Letternblau",
    "ausgangssituation": [
     "Die Druckerei Letternblau entwickelt ihre Software für Angebote und Druckaufträge mit einem kleinen eigenen Team. Die Inhaberin fragt in der Quartalsrunde, ob die Qualität besser geworden ist. Die Zahlen stehen in Anlage 1.",
-    "R1 bis R3 waren je ein Quartal im Betrieb, R4 erst seit sechs Wochen."
+    "Gezählt werden alle Fehler, die seit der Auslieferung des jeweiligen Releases im Betrieb gemeldet wurden."
    ],
    "anlagen": [
     {
@@ -39176,37 +39158,37 @@
      "spalten": [
       "Release",
       "Fehler im Betrieb",
-      "neue Funktionen (Story Points)"
+      "Wochen im Betrieb"
      ],
      "zeilen": [
       [
        "R1",
        "30",
-       "50"
+       "13"
       ],
       [
        "R2",
        "21",
-       "30"
+       "13"
       ],
       [
        "R3",
        "26",
-       "65"
+       "13"
       ],
       [
        "R4",
-       "16",
-       "32"
+       "18",
+       "6"
       ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Fehlertrend über vier Releases vorstellen",
+    "titel": "Fehlertrend über vier Releases richtig bewerten",
     "punkte": 21,
     "einleitung": [
-     "Sie bereiten die Quartalsrunde vor."
+     "Sie bereiten die Antwort für die Quartalsrunde vor."
     ],
     "teile": [
      {
@@ -39219,7 +39201,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 38.46,
+       "ergebnis": 30.77,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -39227,8 +39209,8 @@
        "1"
       ],
       "loesung": [
-       "(26 - 16) / 26 = 0,38461...",
-       "rund 38,46 % weniger Fehler"
+       "(26 - 18) / 26 = 0,30769...",
+       "rund 30,77 % weniger Fehler"
       ],
       "hinweise": [
        {
@@ -39239,37 +39221,9 @@
      },
      {
       "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Abnahme der Fehlerzahl von R1 zu R4 (in Prozent). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 46.67,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "(30 - 16) / 30 = 0,46666...",
-       "rund 46,67 % weniger Fehler"
-      ],
-      "hinweise": [
-       {
-        "text": "Differenz durch den Wert von R1",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Wert von R4 noch nicht endgültig ist."
+       "Begründen Sie, warum der Vergleich der reinen Fehlerzahlen von R3 und R4 nicht aussagekräftig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39277,12 +39231,15 @@
        "form": "zeilen",
        "zeilen": 4
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "R4 ist erst sechs Wochen im Betrieb, die anderen Releases je ein Quartal; Fehler aus R4 können noch gemeldet werden, der Vergleich ist deshalb zu günstig für R4."
+       "R4 ist erst sechs Wochen im Betrieb, R3 dagegen 13 Wochen; in der kürzeren Zeit konnten weniger Fehler auftreten und gemeldet werden, die Abnahme ist deshalb zum Teil nur eine Folge des kürzeren Zeitraums."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. kürzerer Beobachtungszeitraum, Fehler kommen noch nach",
+        "text": "je stichhaltiges Argument, z. B. unterschiedlich lange Zeit im Betrieb, weniger Zeit für Meldungen",
         "punkte": 3
        }
       ]
@@ -39291,22 +39248,22 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Fehlern je Story Point. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit den gemeldeten Fehlern je Woche im Betrieb. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Release",
-        "Fehler je Story Point"
+        "Fehler je Woche"
        ],
        "zeilen": [
         [
          "R1",
          {
           "loesung": [
-           "0,60",
-           "0.60"
+           "2,31",
+           "2.31"
           ],
           "punkte": 1
          }
@@ -39315,8 +39272,8 @@
          "R2",
          {
           "loesung": [
-           "0,70",
-           "0.70"
+           "1,62",
+           "1.62"
           ],
           "punkte": 1
          }
@@ -39325,8 +39282,8 @@
          "R3",
          {
           "loesung": [
-           "0,40",
-           "0.40"
+           "2,00",
+           "2.00"
           ],
           "punkte": 1
          }
@@ -39335,8 +39292,8 @@
          "R4",
          {
           "loesung": [
-           "0,50",
-           "0.50"
+           "3,00",
+           "3.00"
           ],
           "punkte": 1
          }
@@ -39347,17 +39304,72 @@
        "1"
       ],
       "loesung": [
-       "R1 30 / 50 = 0,60",
-       "R2 21 / 30 = 0,70",
-       "R3 26 / 65 = 0,40",
-       "R4 16 / 32 = 0,50"
+       "R1 30 / 13 = 2,31",
+       "R2 21 / 13 = 1,62",
+       "R3 26 / 13 = 2,00",
+       "R4 18 / 6 = 3,00"
       ]
      },
      {
       "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerzahl, die für R4 nach 13 Wochen im Betrieb zu erwarten ist, wenn die Fehler im gleichen Takt weiter gemeldet werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler",
+       "ergebnis": 39,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "18 / 6 = 3 Fehler je Woche",
+       "3 · 13 = 39 Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler je Woche mal 13 Wochen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum diese Kennzahl für den Vergleich besser geeignet ist als die reine Fehlerzahl."
+       "Erläutern Sie zwei Gründe, warum in den ersten Wochen nach einer Auslieferung mehr Fehler je Woche gemeldet werden können als später."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Neue Funktionen werden am Anfang besonders häufig und in vielen Varianten benutzt; Fehler darin fallen deshalb gleich zu Beginn auf.",
+       "Fehler, die schon behoben sind, werden später nicht mehr gemeldet; im Lauf der Zeit bleiben nur noch selten auftretende Fehler übrig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. neue Funktionen anfangs viel benutzt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. behobene Fehler fallen später weg",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Antwort auf die Frage der Inhaberin."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39369,47 +39381,20 @@
        "1"
       ],
       "loesung": [
-       "Die reine Fehlerzahl hängt vom Umfang ab: R3 wirkt mit 26 Fehlern schlecht, hatte aber mehr als doppelt so viele neue Funktionen wie R2; bezogen auf den Umfang hat R3 den besten Wert."
+       "Eine klare Verbesserung lässt sich nicht belegen: Die reine Fehlerzahl sinkt, je Woche im Betrieb hat R4 aber den höchsten Wert, und R2 lag am niedrigsten. Ein sicheres Urteil ist erst möglich, wenn R4 ebenso lange im Betrieb ist."
       ],
       "hinweise": [
        {
-        "text": "Fehlerzahl hängt vom Umfang ab, Bezug auf Story Points macht vergleichbar",
+        "text": "je stichhaltiges Argument mit Bezug auf die Werte je Woche, z. B. R4 mit dem höchsten Wert, Urteil erst nach gleich langer Zeit",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "ca",
+      "nr": "cc",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie für die Quartalsrunde zwei Festlegungen: ein passendes Diagramm und die Kernaussage."
-      ],
-      "punkte": 4,
-      "angaben": 2,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Diagramm: Linie der Fehler je Story Point über die vier Releases, wenn nötig mit Säulen der Fehlerzahl auf einer zweiten Achse.",
-       "Kernaussage: Je Funktionsumfang treten seit R2 weniger Fehler auf; R4 ist wegen der kurzen Zeit im Betrieb nur vorläufig."
-      ],
-      "hinweise": [
-       {
-        "text": "Diagramm passend zum Verlauf über Releases",
-        "punkte": 2
-       },
-       {
-        "text": "verständliche Kernaussage mit Vorbehalt zu R4",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "cb",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine Maßnahme, damit die Zahlen künftig besser vergleichbar sind."
+       "Beschreiben Sie eine Maßnahme, damit die Fehlerzahlen künftig einem Release sicher zugeordnet werden können."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39418,11 +39403,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Fehler jedes Releases werden über einen gleich langen Zeitraum nach der Auslieferung gezählt, z. B. die ersten zwölf Wochen, und nach Schwere getrennt ausgewiesen."
+       "Jede Fehlermeldung erhält die Versionsnummer der Software, in der der Fehler auftrat; die Anwendung zeigt die Versionsnummer an oder überträgt sie automatisch mit der Meldung."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. gleich langer Zählzeitraum je Release",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Versionsnummer automatisch in jeder Fehlermeldung",
         "punkte": 3
        }
       ]
@@ -39476,7 +39461,7 @@
    ],
    "aufgabe": {
     "titel": "Pareto-Analyse der Betriebsfehler einer Auftragssoftware",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Sie werten die Fehler aus."
     ],
@@ -39580,33 +39565,6 @@
      },
      {
       "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den gemeinsamen Anteil der drei häufigsten Ursachen (in Prozent)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 80,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "(48 + 30 + 18) / 120 = 96 / 120 = 0,8 = 80 %"
-      ],
-      "hinweise": [
-       {
-        "text": "Summe der drei größten Anzahlen durch 120",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie das Pareto-Prinzip an diesem Beispiel."
@@ -39663,28 +39621,40 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Fehler, der mit diesen zwei Ursachen erfasst wird (in Prozent)."
+       "Berechnen Sie die Zahl der Fehler, die im nächsten Jahr zu erwarten ist, wenn die Fehler der zwei Ursachen aus ba) um 75 % sinken und alle übrigen Ursachen gleich bleiben. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 65,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "einheit": "Fehler",
+       "ergebnis": 61.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 75
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "(48 + 30) / 120 = 78 / 120 = 0,65 = 65 %"
+       "Fehler der zwei Ursachen: 48 + 30 = 78",
+       "Rückgang: 78 · 0,75 = 58,5",
+       "120 - 58,5 = 61,5 Fehler",
+       "Mit dem Ersatzwert ergeben sich 75,0 Fehler; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
-        "text": "Summe der zwei Anzahlen durch 120",
+        "text": "Fehler der zwei Ursachen um 75 % verringert",
+        "punkte": 1
+       },
+       {
+        "text": "von allen 120 Fehlern abgezogen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 60 Fehlern aus diesen zwei Ursachen."
+      }
      },
      {
       "nr": "ca",
@@ -39923,21 +39893,27 @@
        "einheit": "%",
        "ergebnis": 96.3,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 91.43
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "6 400 / 6 646 = 0,96298...",
-       "rund 96,30 %"
+       "rund 96,30 %",
+       "Mit dem Ersatzwert ergeben sich 91,43 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "End-to-End-Sekunden durch Gesamtsekunden",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit einer heutigen Gesamtlaufzeit von 7 000 Sekunden."
+      }
      },
      {
       "nr": "ca",
@@ -40101,7 +40077,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 23:00 Uhr."
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 23:00 Uhr (in Cent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -40125,7 +40101,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 21:50 Uhr."
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 21:50 Uhr (in Cent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -40151,7 +40127,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 5:45 Uhr."
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 5:45 Uhr (in Cent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -40295,7 +40271,7 @@
       "nr": "aa",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Merkmale, an denen Sie erkennen, ob eine Bibliothek aktiv gepflegt wird."
+       "Nennen Sie außer den Angaben in Anlage 1 drei weitere Merkmale, an denen Sie erkennen, ob eine Bibliothek aktiv gepflegt wird."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -40303,11 +40279,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Datum der letzten Version",
-       "Zahl der aktiven Mitwirkenden",
        "Reaktionszeit auf gemeldete Sicherheitslücken",
-       "Zahl und Alter offener Fehlermeldungen",
-       "Unterstützung aktueller Laufzeitversionen",
+       "Häufigkeit der Änderungen im Repository",
+       "Antworten der Mitwirkenden auf Fragen und Pull Requests",
+       "aktuelle Dokumentation mit Änderungsprotokoll",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -40502,6 +40477,7 @@
        "Lizenzen dieser Abhängigkeiten",
        "Unterstützung der eingesetzten Laufzeitversion",
        "Lesbarkeit der Codes durch die Scanner am Einlass (Probedruck)",
+       "Größe der Bibliothek und Zahl ihrer Abhängigkeiten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -40517,8 +40493,7 @@
    "firma": "Kaffeerösterei Bohnenglut",
    "ausgangssituation": [
     "Die Kaffeerösterei Bohnenglut verkauft Kaffee über einen Webshop, den Ihr Team mit Git und einem gemeinsamen Server-Repository (origin) pflegt. Sie arbeiten im Zweig feature/gutscheine.",
-    "Anlage 1 zeigt die Ausgabe von git status in Ihrem Arbeitsverzeichnis, Anlage 2 die letzten Commits auf main. Alle Commits auf main sind schon auf origin, drei Kollegen haben sie bereits geholt.",
-    "Beim Übersetzen entstehen die Ordner bin/ und obj/, beim Testen Protokolldateien mit der Endung .log."
+    "Anlage 1 zeigt die Ausgabe von git status in Ihrem Arbeitsverzeichnis, Anlage 2 die letzten Commits auf main. Alle Commits auf main sind schon auf origin, drei Kollegen haben sie bereits geholt."
    ],
    "anlagen": [
     {
@@ -40550,7 +40525,7 @@
    ],
    "aufgabe": {
     "titel": "Arbeitsstand mit Git festhalten und einen Fehler-Commit zurücknehmen",
-    "punkte": 25,
+    "punkte": 26,
     "einleitung": [
      "Sie bereinigen Ihren Arbeitsstand und helfen beim Zurücknehmen eines Fehlers."
     ],
@@ -40632,11 +40607,12 @@
       "loesung": [
        "git add src/Gutschein.cs src/Kasse.cs tests/GutscheinTests.cs",
        "git commit -m \"Gutscheine an der Kasse mit Tests\"",
+       "Gleichwertig ist git add src tests, weil debug.log in keinem der beiden Ordner liegt.",
        "Nicht git add . oder git add -A verwenden, weil sonst debug.log mitkommt."
       ],
       "hinweise": [
        {
-        "text": "git add mit den drei Dateien einzeln",
+        "text": "git add mit den drei Dateien einzeln oder mit den Ordnern src und tests",
         "punkte": 2
        },
        {
@@ -40651,32 +40627,28 @@
      },
      {
       "nr": "bb",
-      "operator": "erstellen",
+      "operator": "beschreiben",
       "text": [
-       "Erstellen Sie den Inhalt einer Datei .gitignore, die alle Protokolldateien und die beiden Ordner aus dem Übersetzen ausschließt."
+       "Beschreiben Sie die zwei Schritte, die git pull nach einem Wechsel auf den Zweig main technisch ausführt."
       ],
-      "punkte": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "*.log",
-       "bin/",
-       "obj/"
+       "git fetch: holt die neuen Commits von origin und aktualisiert den Verweis origin/main, ohne den eigenen Zweig zu ändern.",
+       "git merge origin/main: führt die geholten Commits in den aktuellen Zweig main zusammen; je nach Einstellung geschieht das stattdessen mit git rebase."
       ],
       "hinweise": [
        {
-        "text": "Muster für alle .log-Dateien",
-        "punkte": 1
+        "text": "je richtiger Schritt mit Beschreibung, z. B. fetch holt Commits und aktualisiert origin/main",
+        "punkte": 2
        },
        {
-        "text": "Ordner bin/",
-        "punkte": 1
-       },
-       {
-        "text": "Ordner obj/",
-        "punkte": 1
+        "text": "je richtiger Schritt mit Beschreibung, z. B. merge bzw. rebase in den aktuellen Zweig",
+        "punkte": 2
        }
       ]
      },
@@ -40796,7 +40768,7 @@
    ],
    "aufgabe": {
     "titel": "Akzeptanz einer digitalen Schichtplanung sichern",
-    "punkte": 26,
+    "punkte": 24,
     "einleitung": [
      "Sie sind im Projektteam für die Einführung zuständig."
     ],
@@ -41039,36 +41011,6 @@
       ]
      },
      {
-      "nr": "be",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Gesamtkosten der Schulung (in Euro). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 15687,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 16000
-      },
-      "ersatzwert": {
-       "bezug": "1bd",
-       "text": "Falls Sie bc) oder bd) nicht gelöst haben, rechnen Sie mit 3 000 Euro und 13 000 Euro."
-      },
-      "loesung": [
-       "2 835,00 + 12 852,00 = 15 687,00 Euro",
-       "Mit den Ersatzwerten: 3 000,00 + 13 000,00 = 16 000,00 Euro; auch dieses Ergebnis wird anerkannt."
-      ],
-      "hinweise": [
-       {
-        "text": "Summe beider Kostenarten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
@@ -41106,164 +41048,164 @@
    "herkunft": 1033,
    "firma": "Fahrradwerkstatt Ritzelreich",
    "ausgangssituation": [
-    "Die Fahrradwerkstatt Ritzelreich lässt eine App für Reparaturaufträge entwickeln. Ein Praktikant hat das Anwendungsfalldiagramm in Worten festgehalten, siehe Anlage 1. Sie prüfen es vor der Abstimmung mit der Werkstatt.",
-    "Ein Leihrad wird nur reserviert, wenn die Reparatur länger als einen Tag dauert. Bezahlt wird online über einen Zahlungsdienst."
+    "Die Fahrradwerkstatt Ritzelreich lässt eine App für Reparaturaufträge entwickeln. Die App soll nach dem Abschluss eines Auftrags den Endpreis berechnen. Die Regeln der Werkstatt stehen in Anlage 1, ein abgeschlossener Auftrag in Anlage 2.",
+    "Vor der Programmierung soll die Berechnung als Pseudocode mit der Werkstatt abgestimmt werden."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "text",
-     "titel": "Beschreibung des Modells",
+     "titel": "Preisregeln der Werkstatt",
      "zeilen": [
-      "Systemgrenze „Werkstatt-App“. Innerhalb liegen die Anwendungsfälle „Reparaturtermin buchen“, „Kundenkonto anmelden“, „Leihrad reservieren“, „Online bezahlen“, „Auftrag abschließen“, „Rechnung erstellen“, „Startseite“ sowie der Akteur „Zahlungsdienst“.",
-      "Außerhalb stehen die Akteure „Kundin“, „Stammkundin“ und „Werkstattmitarbeiter“.",
-      "Kundin ist verbunden mit „Reparaturtermin buchen“, „Online bezahlen“ und „Startseite“.",
-      "„Reparaturtermin buchen“ bindet „Kundenkonto anmelden“ mit «include» ein.",
-      "„Leihrad reservieren“ erweitert „Reparaturtermin buchen“ mit «extend», Erweiterungspunkt: Reparatur dauert länger als einen Tag.",
-      "„Online bezahlen“ bindet „Leihrad reservieren“ mit «include» ein.",
-      "Der Zahlungsdienst ist mit „Reparaturtermin buchen“ verbunden.",
-      "Werkstattmitarbeiter ist verbunden mit „Auftrag abschließen“; „Auftrag abschließen“ bindet „Rechnung erstellen“ mit «include» ein.",
-      "Stammkundin ist mit Kundin über eine «extend»-Beziehung verbunden, weil Stammkundinnen zusätzlich einen Rabatt erhalten."
+      "Arbeitslohn: 18,00 Euro je angefangene Viertelstunde.",
+      "Teile: Summe der Preise der eingebauten Teile.",
+      "Leihrad: Auf Wunsch erhält die Kundin für die Dauer der Reparatur ein Leihrad. Der erste Tag ist frei, jeder weitere Tag kostet 6,00 Euro.",
+      "Stammkundinnen erhalten 10 % Rabatt auf den Arbeitslohn, nicht auf Teile und Leihrad."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Abgeschlossener Auftrag",
+     "spalten": [
+      "Auftrag",
+      "Arbeitszeit",
+      "Teile",
+      "Stammkundin",
+      "Dauer der Reparatur",
+      "Leihrad"
+     ],
+     "zeilen": [
+      [
+       "A1",
+       "50 Minuten",
+       "Kette 24,90 Euro, Bremsbeläge 10,00 Euro",
+       "ja",
+       "3 Tage",
+       "ja"
+      ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Fehler in einem Anwendungsfallmodell finden und berichtigen",
-    "punkte": 22,
+    "titel": "Preisregeln der Werkstatt-App als Pseudocode spezifizieren",
+    "punkte": 25,
     "einleitung": [
-     "Sie prüfen das Modell."
+     "Sie spezifizieren die Preisberechnung."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "nennen",
+      "operator": "erlaeutern",
       "text": [
-       "Nennen Sie die zwei Elemente, die in Anlage 1 zu Unrecht innerhalb der Systemgrenze stehen."
+       "Erläutern Sie zwei Gründe, warum die Berechnung vor der Programmierung als Pseudocode festgehalten wird."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Startseite",
-       "Zahlungsdienst",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Pseudocode ist unabhängig von einer Programmiersprache und auch für die Werkstatt lesbar; Missverständnisse über die Regeln fallen vor der Programmierung auf.",
+       "Er ist eine genaue Vorlage für die Programmierung und für die Testfälle, weil jede Bedingung und jede Rechenregel ausdrücklich dasteht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. sprachunabhängig und mit der Werkstatt abstimmbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. Vorlage für Programmierung und Testfälle",
+        "punkte": 2
+       }
       ]
      },
      {
       "nr": "ab",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie für eines der beiden Elemente aus aa), warum es nicht innerhalb der Systemgrenze stehen darf."
+       "Berechnen Sie den Endpreis für Auftrag A1 aus Anlage 2 (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 111.7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "anlagen": [
-       "1"
+       "1",
+       "2"
       ],
       "loesung": [
-       "Startseite: Ein Anwendungsfall beschreibt eine Funktion mit einem für den Akteur nützlichen Ergebnis, z. B. einen gebuchten Termin; die Startseite ist nur ein Teil der Oberfläche.",
-       "Zahlungsdienst: Er ist ein fremdes System, das mit der App Daten austauscht, also ein Akteur außerhalb der Systemgrenze."
+       "50 Minuten = 4 angefangene Viertelstunden: 4 · 18,00 = 72,00 Euro",
+       "Rabatt der Stammkundin nur auf den Arbeitslohn: 72,00 · 0,9 = 64,80 Euro",
+       "Teile: 24,90 + 10,00 = 34,90 Euro",
+       "Leihrad für Tag 2 und 3: 2 · 6,00 = 12,00 Euro",
+       "64,80 + 34,90 + 12,00 = 111,70 Euro"
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument für das gewählte Element, z. B. Startseite liefert kein Ergebnis mit Nutzen, Zahlungsdienst ist ein fremdes System",
-        "punkte": 3
+        "text": "angefangene Viertelstunden aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "Rabatt nur auf den Arbeitslohn",
+        "punkte": 1
+       },
+       {
+        "text": "Leihrad erst ab dem zweiten Tag",
+        "punkte": 1
        }
       ]
      },
      {
       "nr": "ba",
-      "operator": "korrigieren",
+      "operator": "erstellen",
       "text": [
-       "Korrigieren Sie die Beziehung zwischen „Online bezahlen“ und „Leihrad reservieren“."
+       "Erstellen Sie den Pseudocode einer Funktion endpreis, die den Endpreis nach den Regeln aus Anlage 1 berechnet."
       ],
-      "punkte": 3,
+      "punkte": 8,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 12
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Die include-Beziehung von „Online bezahlen“ zu „Leihrad reservieren“ wird entfernt; sonst würde bei jeder Zahlung ein Leihrad reserviert.",
-       "„Leihrad reservieren“ hängt nur über extend an „Reparaturtermin buchen“ mit dem Erweiterungspunkt Reparatur dauert länger als einen Tag."
+       "funktion endpreis(minuten, teilepreise, stammkundin, tage, leihrad)",
+       "  viertel = aufrunden(minuten / 15)",
+       "  lohn = viertel * 18,00",
+       "  wenn stammkundin dann lohn = lohn * 0,9",
+       "  teile = 0",
+       "  für jeden preis in teilepreise: teile = teile + preis",
+       "  rad = 0",
+       "  wenn leihrad und tage > 1 dann rad = (tage - 1) * 6,00",
+       "  rückgabe lohn + teile + rad",
+       "ende funktion"
       ],
       "hinweise": [
        {
-        "text": "include-Beziehung entfernt",
+        "text": "Eingaben als Parameter",
         "punkte": 1
        },
        {
-        "text": "Leihrad nur über extend an Reparaturtermin buchen",
-        "punkte": 1
-       },
-       {
-        "text": "Begründung: nicht jede Zahlung reserviert ein Leihrad",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "korrigieren",
-      "text": [
-       "Korrigieren Sie die Beziehung zwischen den Akteuren Stammkundin und Kundin."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Zwischen Akteuren gibt es kein extend. Stammkundin wird eine Spezialisierung von Kundin (Generalisierungspfeil von Stammkundin zu Kundin) und erbt deren Anwendungsfälle.",
-       "Der Rabatt wird ein eigener Anwendungsfall „Stammkundenrabatt anwenden“, der nur mit Stammkundin verbunden ist."
-      ],
-      "hinweise": [
-       {
-        "text": "Generalisierung statt extend mit richtiger Pfeilrichtung",
+        "text": "Viertelstunden aufgerundet und mit 18,00 Euro bewertet",
         "punkte": 2
        },
        {
-        "text": "Rabatt als eigener Anwendungsfall der Stammkundin",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "korrigieren",
-      "text": [
-       "Korrigieren Sie die übrigen Verbindungen der Akteure in Anlage 1."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Der Zahlungsdienst steht außerhalb der Systemgrenze und wird mit „Online bezahlen“ verbunden statt mit „Reparaturtermin buchen“.",
-       "Die Verbindung der Kundin zur Startseite entfällt."
-      ],
-      "hinweise": [
-       {
-        "text": "Zahlungsdienst außen an Online bezahlen",
-        "punkte": 1
+        "text": "Rabatt nur auf den Lohn und nur für Stammkundinnen",
+        "punkte": 2
        },
        {
-        "text": "Verbindung zur Startseite entfernt",
+        "text": "Leihrad nur bei Wunsch und mehr als einem Tag, erst ab dem zweiten Tag",
+        "punkte": 2
+       },
+       {
+        "text": "Summe der Teile und Rückgabe des Endpreises",
         "punkte": 1
        }
       ]
@@ -41272,33 +41214,42 @@
       "nr": "ca",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie zwei Testfälle mit Vorbedingung, Eingabe und erwartetem Ergebnis für den Anwendungsfall „Reparaturtermin buchen“, davon einen für die Erweiterung."
+       "Erstellen Sie drei Testfälle mit Eingaben und erwartetem Endpreis, die je eine Grenze der Regeln aus Anlage 1 prüfen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "T1: Vorbedingung Kundin angemeldet; Eingabe Schaltung einstellen, Dauer ein Tag, freier Termin am Montag; erwartet: Termin gebucht, kein Leihrad angeboten.",
-       "T2: Vorbedingung Kundin angemeldet; Eingabe Rahmen schweißen, Dauer drei Tage; erwartet: Termin gebucht und Reservierung eines Leihrads angeboten und gespeichert."
+       "T1: 15 Minuten, keine Teile, keine Stammkundin, 1 Tag, kein Leihrad: genau 1 Viertelstunde, 18,00 Euro.",
+       "T2: 16 Minuten, keine Teile, keine Stammkundin, 1 Tag, kein Leihrad: 2 angefangene Viertelstunden, 36,00 Euro.",
+       "T3: 30 Minuten, keine Teile, keine Stammkundin, 1 Tag, Leihrad gewünscht: kein Leihradpreis, 36,00 Euro.",
+       "T4: 30 Minuten, keine Teile, keine Stammkundin, 2 Tage, Leihrad gewünscht: 36,00 + 6,00 = 42,00 Euro."
       ],
       "hinweise": [
        {
-        "text": "je vollständiger Testfall mit Vorbedingung, Eingabe und Ergebnis, z. B. Reparatur ein Tag ohne Leihrad",
-        "punkte": 3
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. 15 und 16 Minuten",
+        "punkte": 2
        },
        {
-        "text": "Testfall für die Erweiterung mit Reparatur länger als einen Tag und Leihrad",
-        "punkte": 3
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. Leihrad bei 1 Tag",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall an einer Grenze mit allen Eingaben und richtig berechnetem Endpreis, z. B. Leihrad bei 2 Tagen",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "cb",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie, welchen Zweck die Systemgrenze im Gespräch mit der Fahrradwerkstatt hat."
+       "Beschreiben Sie eine Unklarheit in der Regel für das Leihrad, die Sie vor der Programmierung mit der Werkstatt klären."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41306,12 +41257,15 @@
        "form": "zeilen",
        "zeilen": 4
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Sie zeigt, welche Funktionen die App selbst leistet und was außerhalb liegt, z. B. der Zahlungsdienst; damit wird der Lieferumfang abgegrenzt und Missverständnisse über den Auftrag werden vermieden."
+       "Unklar ist, wie die Tage gezählt werden: Kalendertage oder Werktage, und ob ein Auftrag von Freitag bis Montag drei Tage Leihrad kostet. Die Werkstatt muss die Zählung festlegen, sonst rechnet die App anders als die Werkstatt."
       ],
       "hinweise": [
        {
-        "text": "Abgrenzung des Lieferumfangs, was gehört zur App und was nicht",
+        "text": "je richtige Unklarheit mit Beschreibung, z. B. Zählung der Tage (Kalender- oder Werktage, Wochenende)",
         "punkte": 3
        }
       ]
@@ -41375,38 +41329,33 @@
    ],
    "aufgabe": {
     "titel": "Ablauf der Kautionsabrechnung auswerten",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie werten den Ablauf aus."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie die Bedeutung der beiden Elemente Gabelung und Synchronisation in diesem Ablauf."
+       "Beschreiben Sie, wie die berechnete Kautionsabrechnung als Objekt zwischen A5 und den Aktionen A6 und A7 im Aktivitätsdiagramm dargestellt wird."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Gabelung: Nach A1 beginnen beide Stränge gleichzeitig; Hausmeister und Sachbearbeitung arbeiten parallel.",
-       "Synchronisation: A5 beginnt erst, wenn beide Stränge fertig sind; wer früher fertig ist, wartet auf den anderen Strang."
+       "Ein Objektknoten (Rechteck) mit Namen und Zustand, z. B. „Kautionsabrechnung [berechnet]“, steht hinter A5; ein Objektfluss-Pfeil führt von A5 zum Objektknoten und von dort über die Verzweigung zu A6 bzw. A7."
       ],
       "hinweise": [
        {
-        "text": "Gabelung: Aufteilung in parallele Stränge",
-        "punkte": 2
-       },
-       {
-        "text": "Synchronisation: Warten, bis alle Stränge fertig sind",
-        "punkte": 2
+        "text": "Objektknoten als Rechteck mit Name und Zustand, Objektfluss von A5 über die Verzweigung zu A6 bzw. A7",
+        "punkte": 3
        }
       ]
      },
@@ -41639,24 +41588,13 @@
    "herkunft": 1035,
    "firma": "Sprachschule Wortbrücke",
    "ausgangssituation": [
-    "Die Sprachschule Wortbrücke verkauft Online-Sprachkurse an Privatpersonen. Ein Barrierefreiheitstest des Anmeldeformulars hat die Mängel in Anlage 1 ergeben.",
-    "Zusätzlich wurde gemessen, wie lange acht Testpersonen, darunter Menschen mit Screenreader und mit motorischen Einschränkungen, für das Ausfüllen brauchen (Anlage 2). Heute endet die Sitzung nach 10 Minuten ohne Warnung, und alle Eingaben gehen verloren."
+    "Die Sprachschule Wortbrücke verkauft Online-Sprachkurse an Privatpersonen. Das Anmeldeformular besteht aus einer langen Seite mit Kurswahl, persönlichen Daten, einem Einstufungstest mit 20 Fragen und der Zahlung. Alle Eingaben werden erst mit dem Knopf „Anmeldung abschicken“ am Ende an den Server gesendet.",
+    "Der Server beendet eine Sitzung nach 10 Minuten Inaktivität. Danach wird das Abschicken abgelehnt, und alle Eingaben gehen verloren.",
+    "Gemessen wurde, wie lange acht Testpersonen, darunter Menschen mit Screenreader und mit motorischen Einschränkungen, für das Ausfüllen brauchen (Anlage 1)."
    ],
    "anlagen": [
     {
      "nr": "1",
-     "art": "text",
-     "titel": "Mängel aus dem Barrierefreiheitstest",
-     "zeilen": [
-      "a) Die Felder haben keine sichtbare Beschriftung, nur einen grauen Platzhaltertext im Feld, der beim Tippen verschwindet.",
-      "b) Pflichtfelder sind nur durch einen roten Rahmen gekennzeichnet.",
-      "c) Sobald man im Auswahlfeld eine andere Kurssprache markiert, lädt die Seite neu und springt nach oben.",
-      "d) Bei falschen Eingaben erscheint oben nur „Eingabe ungültig“.",
-      "e) Ein selbst gebautes Auswahlfeld für das Niveau wird vom Screenreader nur als „Gruppe“ ohne Namen und Zustand angesagt."
-     ]
-    },
-    {
-     "nr": "2",
      "art": "tabelle",
      "titel": "Ausfülldauer der Testpersonen",
      "spalten": [
@@ -41686,69 +41624,58 @@
     }
    ],
    "aufgabe": {
-    "titel": "Anmeldeformular eines Online-Sprachkurses barrierefrei machen",
-    "punkte": 26,
+    "titel": "Sitzungsdauer und Zwischenspeichern im Anmeldeformular eines Online-Sprachkurses",
+    "punkte": 21,
     "einleitung": [
      "Sie überarbeiten das Formular."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie für die drei Mängel a), c) und e) aus Anlage 1 je eine Abhilfe."
+       "Erläutern Sie zwei Gründe, warum ein Server eine Sitzung nach einer Zeit der Inaktivität beendet."
       ],
-      "punkte": 6,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "a): dauerhaft sichtbare Beschriftung über dem Feld, im Code mit label for verknüpft.",
-       "c): Die Auswahl wird erst mit einem Knopf „Übernehmen“ wirksam; die Seite lädt nicht ungefragt neu.",
-       "e): natives select-Element oder passende WAI-ARIA-Rolle mit Namen und Zustand."
+       "Sicherheit: Verlässt jemand einen geteilten Rechner, ohne sich abzumelden, kann eine fremde Person die offene Sitzung nicht beliebig lange weiter nutzen.",
+       "Ressourcen: Jede offene Sitzung belegt Speicher auf dem Server; verlassene Sitzungen werden so wieder freigegeben."
       ],
       "hinweise": [
        {
-        "text": "je richtige Abhilfe für Mangel a), z. B. sichtbare, verknüpfte Beschriftung",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Schutz vor Missbrauch an geteilten Rechnern",
         "punkte": 2
        },
        {
-        "text": "je richtige Abhilfe für Mangel c), z. B. Wechsel erst nach Bestätigung",
-        "punkte": 2
-       },
-       {
-        "text": "je richtige Abhilfe für Mangel e), z. B. natives Auswahlfeld oder ARIA-Rolle mit Name und Zustand",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Speicher verlassener Sitzungen freigeben",
         "punkte": 2
        }
       ]
      },
      {
       "nr": "ab",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie, warum ein grauer Platzhaltertext keine Beschriftung ersetzt."
+       "Beschreiben Sie, warum Testpersonen ihre Eingaben verlieren, obwohl sie die ganze Zeit am Formular arbeiten."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Der Platzhalter verschwindet beim Tippen, danach weiß man nicht mehr, was ins Feld gehört; grauer Text hat oft zu wenig Kontrast, und manche Screenreader lesen ihn nicht als Name des Felds vor."
+       "Das Tippen und Auswählen geschieht nur im Browser; bis zum Abschicken erreicht keine Anfrage den Server. Für den Server ist die Sitzung deshalb inaktiv, und er beendet sie nach 10 Minuten."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. verschwindet beim Tippen, schwacher Kontrast, nicht sicher als Name vorgelesen",
-        "punkte": 3
+        "text": "Eingaben bleiben im Browser, Server sieht keine Anfrage und hält die Sitzung für inaktiv",
+        "punkte": 2
        }
       ]
      },
@@ -41763,11 +41690,11 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 12.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
        "(6 + 14 + 12 + 17 + 11 + 8 + 19 + 13) / 8 = 100 / 8 = 12,5 Minuten"
@@ -41794,7 +41721,7 @@
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
        "länger als 10 Minuten: 14, 12, 17, 11, 19 und 13, also 6 Personen",
@@ -41809,26 +41736,29 @@
      },
      {
       "nr": "bc",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie mit den Messwerten, warum die Zeitbegrenzung geändert werden muss."
+       "Berechnen Sie die Zeitgrenze, wenn die Sprachschule die längste gemessene Dauer um 50 % erhöht (in Minuten). Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 28.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
-       "Die meisten Testpersonen brauchen länger als die erlaubten 10 Minuten, auch der Mittelwert liegt darüber. Gerade Menschen mit Screenreader oder motorischen Einschränkungen verlieren so alle Eingaben und können sich nicht anmelden."
+       "längste Dauer 19 Minuten",
+       "19 · 1,5 = 28,5 Minuten"
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument mit Bezug auf die Werte aus ba) oder bb), z. B. Mehrheit überschreitet die Grenze, Eingaben gehen verloren",
-        "punkte": 3
+        "text": "längste Dauer um die Hälfte erhöht",
+        "punkte": 1
        }
       ]
      },
@@ -41836,7 +41766,7 @@
       "nr": "bd",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Lösungen für die Zeitbegrenzung, die den Anforderungen der WCAG entsprechen."
+       "Nennen Sie zwei Lösungen, mit denen Personen, die länger brauchen, ihre Eingaben nicht verlieren."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -41844,52 +41774,17 @@
        "form": "angaben"
       },
       "loesung": [
-       "Zeitbegrenzung abschaltbar machen",
-       "Zeitbegrenzung vor Beginn einstellbar, mindestens auf das Zehnfache",
-       "Warnung vor Ablauf mit einfacher Verlängerung (mindestens 20 Sekunden Zeit zum Reagieren)",
-       "Eingaben zwischenspeichern, damit nach erneuter Anmeldung nichts verloren ist",
+       "Zeitbegrenzung für das Formular abschaltbar oder verlängerbar machen",
+       "Warnung vor Ablauf mit einfacher Verlängerung",
+       "Eingaben regelmäßig als Entwurf zwischenspeichern",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "ca",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie den HTML-Code für das Pflichtfeld E-Mail-Adresse mit Beschriftung."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "<label for=\"email\">E-Mail-Adresse (Pflichtfeld)</label>",
-       "<input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>"
-      ],
-      "hinweise": [
-       {
-        "text": "label mit for an das Feld gebunden",
-        "punkte": 1
-       },
-       {
-        "text": "Pflicht in Worten, nicht nur durch Farbe",
-        "punkte": 1
-       },
-       {
-        "text": "required bzw. aria-required",
-        "punkte": 1
-       },
-       {
-        "text": "autocomplete für die E-Mail-Adresse",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Bestandteile einer barrierefreien Fehlermeldung für Mangel d)."
+       "Beschreiben Sie zwei Festlegungen für einen Entwurf: wie die Eingaben gespeichert und wie sie nach einer neuen Anmeldung wiederhergestellt werden."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -41897,21 +41792,40 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Die Meldung steht direkt am Feld und nennt Feld und Fehler in Worten, z. B. „E-Mail-Adresse: Bitte mit @ eingeben“.",
-       "Die Meldung ist mit dem Feld verknüpft (aria-describedby), das Feld als fehlerhaft gekennzeichnet (aria-invalid), damit der Screenreader beides vorliest."
+       "Speichern: Das Formular sendet die Eingaben jede Minute und beim Verlassen eines Abschnitts im Hintergrund an den Server, der sie als Entwurf zum Konto der Person ablegt.",
+       "Wiederherstellen: Nach der nächsten Anmeldung fragt das Formular „Anmeldung fortsetzen?“ und füllt alle Felder aus dem Entwurf; nach dem Abschicken wird der Entwurf gelöscht."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Meldung am Feld mit Fehler in Worten",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Speichern im Hintergrund in festen Abständen zum Konto",
         "punkte": 2
        },
        {
-        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Verknüpfung für den Screenreader",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. nach Anmeldung fortsetzen und Entwurf danach löschen",
         "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Angaben aus dem Zahlungsteil nicht im Entwurf gespeichert werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Kartenprüfnummer (CVC) darf nach den Regeln der Kartenzahlung (PCI DSS) nie gespeichert werden; auch die vollständige Kartennummer gehört nicht in einen Entwurf, weil ein Diebstahl der Entwürfe sonst Zahlungsdaten offenlegt. Die Zahlungsangaben werden deshalb erst beim Abschicken erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Kartenprüfnummer nie speichern (PCI DSS), Kartendaten bei Diebstahl offengelegt",
+        "punkte": 3
        }
       ]
      }
@@ -42144,16 +42058,16 @@
        "ergebnis": 216,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 240
+       "ersatz_ergebnis": 234
       },
       "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 42 Tab-Drücken."
+       "bezug": "1bb",
+       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 42 Tab-Drücken ohne und 3 Tab-Drücken mit Sprunglink."
       },
       "loesung": [
        "38 - 2 = 36 je Seite",
        "36 · 6 = 216 Tab-Drücke",
-       "Mit dem Ersatzwert: (42 - 2) · 6 = 240 Tab-Drücke; auch dieses Ergebnis wird anerkannt."
+       "Mit den Ersatzwerten: (42 - 3) · 6 = 234 Tab-Drücke; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -42175,11 +42089,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Das Ziel muss den Fokus wirklich übernehmen, z. B. eine Überschrift der Ergebnisliste mit tabindex=\"-1\"; sonst springt nur die Ansicht, und der nächste Tab beginnt wieder oben."
+       "Das Ziel muss den Fokus wirklich übernehmen, z. B. eine Überschrift der Ergebnisliste mit tabindex=\"-1\" oder ein ohnehin fokussierbares Element; sonst springt nur die Ansicht, und der nächste Tab beginnt wieder oben."
       ],
       "hinweise": [
        {
-        "text": "Ziel übernimmt den Fokus, sonst beginnt die Tab-Folge wieder oben",
+        "text": "Ziel übernimmt den Fokus (z. B. tabindex=\"-1\" oder fokussierbares Element) oder Hinweis, dass sonst die Tab-Folge wieder oben beginnt",
         "punkte": 3
        }
       ]
@@ -42483,22 +42397,21 @@
    "herkunft": 1038,
    "firma": "Spedition Achsweit",
    "ausgangssituation": [
-    "Die Spedition Achsweit lässt ein Programm entwickeln, das Eingangsrechnungen von Subunternehmern mit dem Auftrag abgleicht. Regel: Weicht der Rechnungsbetrag nach oben oder unten höchstens 2 % und höchstens 50,00 Euro vom Auftrag ab, wird die Rechnung automatisch freigegeben, sonst der Buchhaltung vorgelegt.",
-    "Endekriterien laut Vertrag: K1 alle Testfälle der Priorität hoch bestanden, K2 mindestens 95 % aller geplanten Testfälle bestanden, K3 kein offener Fehler der Klassen kritisch oder schwer.",
-    "Stand am geplanten Ende: 250 Testfälle geplant, 244 durchgeführt, 238 bestanden; von 64 Testfällen der Priorität hoch sind 62 bestanden. Offen sind 5 leichte Fehler; die zwei Fehlschläge der Priorität hoch gehen auf einen davon zurück: Im Freigabeprotokoll wird der Betrag in der Anzeige falsch gerundet."
+    "Die Spedition Achsweit lässt ein Programm entwickeln, das Eingangsrechnungen von Subunternehmern mit dem Auftrag und dem Lieferschein abgleicht.",
+    "Regel: Eine Rechnung wird automatisch freigegeben, wenn ein Lieferschein vorliegt und der Rechnungsbetrag nach oben oder unten höchstens 2 % und höchstens 50,00 Euro vom Auftrag abweicht. In allen anderen Fällen wird sie der Buchhaltung vorgelegt."
    ],
    "aufgabe": {
-    "titel": "Grenzwerte und Endekriterien für eine automatische Rechnungsprüfung",
-    "punkte": 25,
+    "titel": "Grenzwerte und Entscheidungstabelle für eine automatische Rechnungsprüfung",
+    "punkte": 22,
     "einleitung": [
-     "Sie verantworten den Systemtest."
+     "Sie entwerfen die Testfälle für den Systemtest."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis (freigeben oder vorlegen)."
+       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis (freigeben oder vorlegen). Zu allen Testfällen liegt ein Lieferschein vor."
       ],
       "punkte": 6,
       "antwort": {
@@ -42611,143 +42524,115 @@
      },
      {
       "nr": "ba",
-      "operator": "ergaenzen",
+      "operator": "ermitteln",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Istwert und der Angabe, ob das Endekriterium erfüllt ist (ja oder nein). Runden Sie die Istwerte auf zwei Nachkommastellen."
+       "Ermitteln Sie die Zahl der Regeln einer vollständigen Entscheidungstabelle mit den drei Bedingungen der Freigaberegel."
       ],
-      "punkte": 6,
+      "punkte": 2,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Endekriterium",
-        "Istwert",
-        "erfüllt"
-       ],
-       "zeilen": [
-        [
-         "K1 Anteil bestandener Testfälle der Priorität hoch in %",
-         {
-          "loesung": [
-           "96,88",
-           "96.88"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "K2 Anteil bestandener an geplanten Testfällen in %",
-         {
-          "loesung": [
-           "95,20",
-           "95.20"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "K3 offene Fehler kritisch oder schwer",
-         {
-          "loesung": [
-           "keiner",
-           "keine"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "rechnen",
+       "einheit": "Regeln",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "K1: 62 / 64 = 96,88 %, nicht alle bestanden: nein",
-       "K2: 238 / 250 = 95,20 % ≥ 95 %: ja",
-       "K3: nur leichte Fehler offen: ja"
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie, wie Sie mit den nicht bestandenen Testfällen der Priorität hoch umgehen."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Den zugrunde liegenden Rundungsfehler in der Anzeige beheben, beide Testfälle nachtesten und die Regressionstests der Freigabe wiederholen; alternativ die Abweichung mit der Spedition schriftlich als Ausnahme vereinbaren."
+       "Bedingungen: Lieferschein liegt vor, Abweichung höchstens 2 %, Abweichung höchstens 50,00 Euro",
+       "je Bedingung ja oder nein: 2 · 2 · 2 = 8 Regeln"
       ],
       "hinweise": [
        {
-        "text": "je richtiges Vorgehen, z. B. Fehler beheben und nachtesten, oder Ausnahme schriftlich vereinbaren",
-        "punkte": 3
+        "text": "drei Bedingungen mit je zwei Werten",
+        "punkte": 1
        }
       ]
      },
      {
-      "nr": "bc",
-      "operator": "begruenden",
+      "nr": "bb",
+      "operator": "erstellen",
       "text": [
-       "Begründen Sie eine Empfehlung, ob die Spedition das Programm starten kann."
+       "Erstellen Sie eine zusammengefasste Entscheidungstabelle mit vier Regeln, in der unerhebliche Bedingungen mit einem Strich gekennzeichnet sind."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 5,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 6
       },
       "loesung": [
-       "Ein Start ist vertretbar, wenn die Spedition die Ausnahme schriftlich annimmt: Der Fehler betrifft nur die Anzeige im Protokoll, nicht die Freigabeentscheidung; K2 und K3 sind erfüllt. Besser ist eine kurze Behebung mit Nachtest vor dem Start."
+       "Bedingung Lieferschein liegt vor: R1 ja, R2 nein, R3 ja, R4 ja",
+       "Bedingung Abweichung höchstens 2 %: R1 ja, R2 –, R3 nein, R4 ja",
+       "Bedingung Abweichung höchstens 50,00 Euro: R1 ja, R2 –, R3 –, R4 nein",
+       "Aktion: R1 freigeben, R2 bis R4 vorlegen"
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Fehler nur in der Anzeige, übrige Kriterien erfüllt, Ausnahme schriftlich",
-        "punkte": 3
+        "text": "drei Bedingungen und die Aktion als Zeilen",
+        "punkte": 1
+       },
+       {
+        "text": "Regel mit allen Bedingungen ja führt zu freigeben",
+        "punkte": 1
+       },
+       {
+        "text": "fehlender Lieferschein mit Strichen bei beiden Abweichungen",
+        "punkte": 1
+       },
+       {
+        "text": "je eine Regel für jede überschrittene Grenze, ohne Überschneidung",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "ca",
-      "operator": "erlaeutern",
+      "operator": "erstellen",
       "text": [
-       "Erläutern Sie die beiden Begriffe Eingangskriterien und Endekriterien eines Tests."
+       "Erstellen Sie für die Regeln R2 bis R4 Ihrer Tabelle je einen Testfall mit Auftrag, Rechnung, Lieferschein und erwartetem Ergebnis."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Eingangskriterien legen fest, wann ein Test beginnen darf, z. B. Testumgebung bereit und Testdaten vorhanden.",
-       "Endekriterien legen fest, wann ein Test beendet werden kann, z. B. Anteil bestandener Testfälle und keine schweren Fehler offen."
+       "R2: Auftrag 1 000,00 Euro, Rechnung 1 000,00 Euro, kein Lieferschein: vorlegen.",
+       "R3: Auftrag 1 000,00 Euro, Rechnung 1 030,00 Euro, Lieferschein liegt vor: vorlegen (3 %).",
+       "R4: Auftrag 4 000,00 Euro, Rechnung 4 060,00 Euro, Lieferschein liegt vor: vorlegen (1,5 %, aber 60 Euro)."
       ],
       "hinweise": [
        {
-        "text": "Eingangskriterien: Voraussetzungen für den Beginn, mit Beispiel",
-        "punkte": 2
+        "text": "je richtiger Testfall mit allen Angaben passend zur Regel, z. B. gleicher Betrag ohne Lieferschein",
+        "punkte": 1
        },
        {
-        "text": "Endekriterien: Bedingungen für das Ende, mit Beispiel",
-        "punkte": 2
+        "text": "je richtiger Testfall mit allen Angaben passend zur Regel, z. B. Abweichung 3 % mit Lieferschein",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiger Testfall mit allen Angaben passend zur Regel, z. B. 1,5 % und 60 Euro mit Lieferschein",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Testfälle aus der Entscheidungstabelle die Grenzwerttests aus aa) nicht ersetzen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Entscheidungstabelle sorgt dafür, dass jede Kombination der Bedingungen einmal geprüft wird; ein Testfall je Regel liegt aber meist weit von den Grenzen entfernt. Ob das Programm genau bei 2 % und bei 50,00 Euro richtig entscheidet, zeigen nur Testfälle auf und knapp neben der Grenze."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Tabelle prüft Kombinationen, Grenzen nur mit Werten auf und neben der Grenze",
+        "punkte": 3
        }
       ]
      }
@@ -43053,7 +42938,7 @@
        "form": "angaben"
       },
       "loesung": [
-       "Stand der Vereinbarkeit mit den Anforderungen",
+       "Methode der Bewertung (Selbstbewertung oder Prüfung durch Dritte)",
        "nicht barrierefreie Inhalte mit Begründung und Alternativen",
        "Datum der Erstellung und der letzten Prüfung",
        "Feedback-Möglichkeit mit Kontaktangaben",
