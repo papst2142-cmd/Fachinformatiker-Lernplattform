@@ -7,9 +7,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 0,
-   "firma": "Kartonagen Lindhorst",
+   "firma": "Kartonagen Faltwerk",
    "ausgangssituation": [
-    "Die Kartonagen Lindhorst GmbH eröffnet ein zweites Werk. Für das Werk ist der Adressbereich 172.16.0.0/21 reserviert.",
+    "Die Kartonagen Faltwerk GmbH eröffnet ein zweites Werk. Für das Werk ist der Adressbereich 172.16.0.0/21 reserviert.",
     "Benötigt werden: Verwaltung 450 Hosts, Produktion 200 Hosts, DMZ 40 Hosts und ein Punkt-zu-Punkt-Netz zum Zentralrouter (2 Hosts).",
     "Das Werk ist über eine Glasfaserleitung mit der Zentrale verbunden. Fällt sie aus, soll der Verkehr automatisch über eine LTE-Leitung laufen."
    ],
@@ -366,13 +366,17 @@
          "Port 5",
          {
           "loesung": [
-           "Access"
+           "Access",
+           "Access-Port",
+           "untagged",
+           "Access (untagged)"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10"
+           "10",
+           "VLAN 10"
           ],
           "punkte": 1
          }
@@ -381,13 +385,17 @@
          "Port 30",
          {
           "loesung": [
-           "Access"
+           "Access",
+           "Access-Port",
+           "untagged",
+           "Access (untagged)"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "20"
+           "20",
+           "VLAN 20"
           ],
           "punkte": 1
          }
@@ -396,7 +404,10 @@
          "Port 48",
          {
           "loesung": [
-           "Trunk"
+           "Trunk",
+           "Trunk-Port",
+           "tagged",
+           "Trunk (tagged)"
           ],
           "punkte": 1
          },
@@ -407,7 +418,109 @@
            "10 20 30",
            "10/20/30",
            "10, 20 und 30",
-           "10 und 20 und 30"
+           "10 und 20 und 30",
+           "VLAN 10, 20, 30",
+           "VLAN 10,20,30",
+           "VLAN 10 20 30",
+           "VLAN 10/20/30",
+           "VLAN 10, 20 und 30",
+           "VLAN 10 und 20 und 30",
+           "VLANs 10, 20, 30",
+           "VLANs 10,20,30",
+           "VLANs 10 20 30",
+           "VLANs 10/20/30",
+           "VLANs 10, 20 und 30",
+           "VLANs 10 und 20 und 30",
+           "10, 30, 20",
+           "10,30,20",
+           "10 30 20",
+           "10/30/20",
+           "10, 30 und 20",
+           "10 und 30 und 20",
+           "VLAN 10, 30, 20",
+           "VLAN 10,30,20",
+           "VLAN 10 30 20",
+           "VLAN 10/30/20",
+           "VLAN 10, 30 und 20",
+           "VLAN 10 und 30 und 20",
+           "VLANs 10, 30, 20",
+           "VLANs 10,30,20",
+           "VLANs 10 30 20",
+           "VLANs 10/30/20",
+           "VLANs 10, 30 und 20",
+           "VLANs 10 und 30 und 20",
+           "20, 10, 30",
+           "20,10,30",
+           "20 10 30",
+           "20/10/30",
+           "20, 10 und 30",
+           "20 und 10 und 30",
+           "VLAN 20, 10, 30",
+           "VLAN 20,10,30",
+           "VLAN 20 10 30",
+           "VLAN 20/10/30",
+           "VLAN 20, 10 und 30",
+           "VLAN 20 und 10 und 30",
+           "VLANs 20, 10, 30",
+           "VLANs 20,10,30",
+           "VLANs 20 10 30",
+           "VLANs 20/10/30",
+           "VLANs 20, 10 und 30",
+           "VLANs 20 und 10 und 30",
+           "20, 30, 10",
+           "20,30,10",
+           "20 30 10",
+           "20/30/10",
+           "20, 30 und 10",
+           "20 und 30 und 10",
+           "VLAN 20, 30, 10",
+           "VLAN 20,30,10",
+           "VLAN 20 30 10",
+           "VLAN 20/30/10",
+           "VLAN 20, 30 und 10",
+           "VLAN 20 und 30 und 10",
+           "VLANs 20, 30, 10",
+           "VLANs 20,30,10",
+           "VLANs 20 30 10",
+           "VLANs 20/30/10",
+           "VLANs 20, 30 und 10",
+           "VLANs 20 und 30 und 10",
+           "30, 10, 20",
+           "30,10,20",
+           "30 10 20",
+           "30/10/20",
+           "30, 10 und 20",
+           "30 und 10 und 20",
+           "VLAN 30, 10, 20",
+           "VLAN 30,10,20",
+           "VLAN 30 10 20",
+           "VLAN 30/10/20",
+           "VLAN 30, 10 und 20",
+           "VLAN 30 und 10 und 20",
+           "VLANs 30, 10, 20",
+           "VLANs 30,10,20",
+           "VLANs 30 10 20",
+           "VLANs 30/10/20",
+           "VLANs 30, 10 und 20",
+           "VLANs 30 und 10 und 20",
+           "30, 20, 10",
+           "30,20,10",
+           "30 20 10",
+           "30/20/10",
+           "30, 20 und 10",
+           "30 und 20 und 10",
+           "VLAN 30, 20, 10",
+           "VLAN 30,20,10",
+           "VLAN 30 20 10",
+           "VLAN 30/20/10",
+           "VLAN 30, 20 und 10",
+           "VLAN 30 und 20 und 10",
+           "VLANs 30, 20, 10",
+           "VLANs 30,20,10",
+           "VLANs 30 20 10",
+           "VLANs 30/20/10",
+           "VLANs 30, 20 und 10",
+           "VLANs 30 und 20 und 10"
           ],
           "punkte": 1
          }
@@ -535,8 +648,8 @@
        "zeilen": 8
       },
       "loesung": [
-       "Floating Static Routes: Eine zweite statische Route mit höherer Administrative Distance zeigt auf den zweiten Tunnel und wird erst bei Ausfall der Primärroute aktiv.",
-       "Dynamisches Routing mit Tracking, z. B. OSPF über beide Tunnel: Der Ausfall eines Tunnels wird erkannt und der Verkehr läuft automatisch über den anderen."
+       "Tracking, z. B. IP SLA: Der Router prüft laufend die Erreichbarkeit der Gegenstelle und entfernt bei einem Ausfall die Route über diesen Tunnel.",
+       "Dynamisches Routing, z. B. OSPF oder BGP über beide Tunnel: Der Ausfall eines Nachbarn wird erkannt und der Verkehr läuft automatisch über den anderen Tunnel."
       ],
       "hinweise": [
        {
@@ -1311,7 +1424,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die höchste PoE-Leistung aller Access Points."
+       "Berechnen Sie die höchste PoE-Leistung aller Access Points. Geben Sie das Ergebnis in W an."
       ],
       "punkte": 2,
       "antwort": {
@@ -5102,7 +5215,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten PoE-Bedarf. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie den gesamten PoE-Bedarf. Geben Sie das Ergebnis in W mit einer Nachkommastelle an."
       ],
       "punkte": 3,
       "antwort": {
@@ -5129,7 +5242,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf mit 20 % Reserve. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bedarf mit 20 % Reserve. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in W an."
       ],
       "punkte": 2,
       "antwort": {
@@ -5273,7 +5386,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Leistung, die ohne Reserve bis zum PoE-Budget übrig bleibt. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Leistung, die ohne Reserve bis zum PoE-Budget übrig bleibt. Geben Sie das Ergebnis in W mit einer Nachkommastelle an."
       ],
       "punkte": 3,
       "antwort": {
@@ -5342,7 +5455,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil dieser Bandbreite am Upload."
+       "Berechnen Sie den Anteil dieser Bandbreite am Upload. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -5557,7 +5670,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Bandbreite der Access-Ports."
+       "Berechnen Sie die Summe der Bandbreite der Access-Ports. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -5581,7 +5694,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite des Uplinks."
+       "Berechnen Sie die Bandbreite des Uplinks. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -6200,7 +6313,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtdämpfung der 2,5-km-Strecke."
+       "Berechnen Sie die Gesamtdämpfung der 2,5-km-Strecke. Geben Sie das Ergebnis in dB an."
       ],
       "punkte": 4,
       "antwort": {
@@ -7828,7 +7941,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Server-Seite eines Leaf-Switches."
+       "Berechnen Sie die Bandbreite der Server-Seite eines Leaf-Switches. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -7852,7 +7965,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Uplinks eines Leaf-Switches."
+       "Berechnen Sie die Bandbreite der Uplinks eines Leaf-Switches. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8029,7 +8142,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf im Download ohne Reserve."
+       "Berechnen Sie den Bedarf im Download ohne Reserve. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 3,
       "antwort": {
@@ -8053,7 +8166,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf im Download mit Reserve. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie den Bedarf im Download mit Reserve. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8082,7 +8195,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf im Upload ohne Reserve."
+       "Berechnen Sie den Bedarf im Upload ohne Reserve. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8106,7 +8219,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf im Upload mit Reserve."
+       "Berechnen Sie den Bedarf im Upload mit Reserve. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8364,7 +8477,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den höchsten möglichen Durchsatz mit diesem TCP-Fenster. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den höchsten möglichen Durchsatz mit diesem TCP-Fenster. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 4,
       "antwort": {
@@ -8582,7 +8695,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von MPLS über 36 Monate. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von MPLS über 36 Monate. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8606,7 +8719,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 4,
       "antwort": {
@@ -8636,7 +8749,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Einsparung durch SD-WAN. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Einsparung durch SD-WAN. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8876,7 +8989,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtbandbreite."
+       "Berechnen Sie die Gesamtbandbreite. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8900,7 +9013,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last je Access Point."
+       "Berechnen Sie die Last je Access Point. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -9223,7 +9336,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit für das Umstecken der Uplinks."
+       "Berechnen Sie die Zeit für das Umstecken der Uplinks. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 2,
       "antwort": {
@@ -9247,7 +9360,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit für das Umstecken der Server."
+       "Berechnen Sie die Zeit für das Umstecken der Server. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 2,
       "antwort": {
@@ -9271,7 +9384,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtdauer."
+       "Berechnen Sie die Gesamtdauer. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 2,
       "antwort": {
@@ -9358,7 +9471,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Ein zweiter Techniker übernimmt die Hälfte des Umsteckens. Berechnen Sie die neue Gesamtdauer."
+       "Ein zweiter Techniker übernimmt die Hälfte des Umsteckens. Berechnen Sie die neue Gesamtdauer. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 3,
       "antwort": {
@@ -9700,9 +9813,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 143,
-   "firma": "Hochschule Lindenau",
+   "firma": "Hochschule Wissensau",
    "ausgangssituation": [
-    "In der Hochschule Lindenau routet ein Layer-3-Switch zwischen den VLANs. Der zentrale DHCP-Server hat die Adresse 10.20.10.10/24 im Server-VLAN.",
+    "In der Hochschule Wissensau routet ein Layer-3-Switch zwischen den VLANs. Der zentrale DHCP-Server hat die Adresse 10.20.10.10/24 im Server-VLAN.",
     "Client-VLANs: VLAN 10 Clients 10.20.0.0/23, Gateway 10.20.0.1; VLAN 20 Telefonie 10.20.2.0/24, Gateway 10.20.2.1; VLAN 30 WLAN 10.20.4.0/22, Gateway 10.20.4.1. In jedem VLAN sind die ersten 20 Hostadressen für Gateway und feste Geräte reserviert."
    ],
    "aufgabe": {
@@ -10352,9 +10465,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 150,
-   "firma": "Versandhaus Kranichfeld",
+   "firma": "Versandhaus Kranichflug",
    "ausgangssituation": [
-    "Das Versandhaus Kranichfeld eröffnet ein Logistikzentrum. Für das Gelände steht das Netz 10.72.0.0/21 zur Verfügung.",
+    "Das Versandhaus Kranichflug eröffnet ein Logistikzentrum. Für das Gelände steht das Netz 10.72.0.0/21 zur Verfügung.",
     "Benötigt werden: Handscanner und Staplerterminals 400 Geräte, Büroarbeitsplätze 120 Geräte, Etikettendrucker und Waagen 50 Geräte, Server 20 Geräte (darunter die Lagerverwaltung 10.72.2.200 und der DNS-Server 10.72.2.194) sowie ein Transfernetz zur Firewall mit 2 Adressen.",
     "Die Handscanner sollen nur die Lagerverwaltung per HTTPS und den DNS-Server erreichen. Das Gateway belegt in jedem Netz eine Adresse."
    ],
@@ -10444,7 +10557,9 @@
          "Büro",
          {
           "loesung": [
-           "10.72.2.0"
+           "10.72.2.0",
+           "10.72.2.0/25",
+           "10.72.2.0 /25"
           ],
           "punkte": 1
          },
@@ -10459,7 +10574,9 @@
          "Drucker und Waagen",
          {
           "loesung": [
-           "10.72.2.128"
+           "10.72.2.128",
+           "10.72.2.128/26",
+           "10.72.2.128 /26"
           ],
           "punkte": 1
          },
@@ -10474,7 +10591,9 @@
          "Server",
          {
           "loesung": [
-           "10.72.2.192"
+           "10.72.2.192",
+           "10.72.2.192/27",
+           "10.72.2.192 /27"
           ],
           "punkte": 1
          },
@@ -10862,9 +10981,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 152,
-   "firma": "Gießerei Hammerstein",
+   "firma": "Gießerei Glutwerk",
    "ausgangssituation": [
-    "In der Gießerei Hammerstein hängen Büro-PCs und Maschinensteuerungen bisher gemeinsam im Netz 192.168.100.0/22. Nach einem Schadsoftwarevorfall im Büro standen zwei Maschinen still.",
+    "In der Gießerei Glutwerk hängen Büro-PCs und Maschinensteuerungen bisher gemeinsam im Netz 192.168.100.0/22. Nach einem Schadsoftwarevorfall im Büro standen zwei Maschinen still.",
     "Künftig erhält die Produktion (OT) das Netz 172.18.0.0/23, getrennt durch eine Firewall. Benötigt werden: Maschinensteuerungen 180 Geräte, Bedienpanels (HMI) 40 Geräte, Engineering-PCs 10 Geräte und ein Transfernetz zur Firewall mit 2 Adressen. Das Gateway belegt in jedem Netz eine Adresse. Die Steuerungen haben feste IP-Adressen."
    ],
    "aufgabe": {
@@ -11164,7 +11283,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum 4 Bit für die Standorte nicht ausreichen und 5 Bit ungünstig sind."
+       "Begründen Sie Ihre Aufteilung der Bits aus Teil a."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -11173,11 +11292,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "4 Bit ergeben nur 16 Standorte, gebraucht werden bis zu 25. 5 Bit würden reichen, liegen aber nicht auf einer Halbbyte-Grenze; Standort- und VLAN-Nummer wären dann in der Hex-Schreibweise nicht direkt lesbar."
+       "4 Bit ergeben nur 16 Standorte, gebraucht werden bis zu 25. Die nächste Halbbyte-Grenze liegt bei 8 Bit (256 Standorte). Die übrigen 8 Bit reichen für VLAN-Nummern bis 255, beide Nummern sind in der Hex-Schreibweise direkt lesbar."
       ],
       "hinweise": [
        {
-        "text": "4 Bit = 16 Standorte, zu wenig für 25; 5 Bit liegen nicht auf einer Halbbyte-Grenze, Nummern in Hex nicht direkt lesbar",
+        "text": "4 Bit ergeben nur 16 Standorte, zu wenig für 25; die nächste Halbbyte-Grenze liegt bei 8 Bit, die übrigen 8 Bit reichen für VLAN-Nummern bis 255",
         "punkte": 3
        }
       ]
@@ -11526,9 +11645,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 155,
-   "firma": "Versicherungsmakler Altdorf & Rehm",
+   "firma": "Versicherungsmakler Hellwig & Rehm",
    "ausgangssituation": [
-    "Der Versicherungsmakler Altdorf & Rehm hat 150 Mitarbeitende, die im Homeoffice per VPN arbeiten. Bisher läuft der gesamte Verkehr durch den Tunnel (Full Tunnel). Das VPN-Gateway schafft laut Datenblatt 400 Mbit/s.",
+    "Der Versicherungsmakler Hellwig & Rehm hat 150 Mitarbeitende, die im Homeoffice per VPN arbeiten. Bisher läuft der gesamte Verkehr durch den Tunnel (Full Tunnel). Das VPN-Gateway schafft laut Datenblatt 400 Mbit/s.",
     "Messungen: In der Spitze sind 70 % der Mitarbeitenden verbunden und nutzen je 4 Mbit/s. Nur 25 % davon gehen an interne Dienste, der Rest an Cloud-Dienste und Videokonferenzen.",
     "Interne Netze: 10.10.0.0/24, 10.10.1.0/24, 10.10.2.0/24, 10.10.3.0/24 (Clients und Server), 10.10.8.0/24 (Telefonie) und 172.20.0.0/22 (Rechenzentrum)."
    ],
@@ -11543,7 +11662,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last am VPN-Gateway mit Full Tunnel."
+       "Berechnen Sie die Last am VPN-Gateway mit Full Tunnel. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -11568,7 +11687,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last am VPN-Gateway mit Split Tunnel."
+       "Berechnen Sie die Last am VPN-Gateway mit Split Tunnel. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -11671,7 +11790,7 @@
       ],
       "hinweise": [
        {
-        "text": "Heimnetz auf einen anderen Bereich umstellen (z. B. 192.168.178.0/24); langfristig keine im Heimbereich üblichen Netze in der Firma",
+        "text": "richtige Lösung mit Beschreibung, z. B. Heimnetz auf einen anderen Bereich umstellen, VPN-Client übergibt spezifischere Routen (zwei /25 für 10.10.1.0/24) oder Firmennetze langfristig aus selten genutzten Bereichen",
         "punkte": 2
        }
       ]
@@ -11713,15 +11832,15 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 156,
-   "firma": "Ingenieurbüro Steinbrück",
+   "firma": "Ingenieurbüro Brückenlot",
    "ausgangssituation": [
-    "Im Ingenieurbüro Steinbrück routet ein Router zwischen vier VLANs. Er ist über eine einzige 1-Gbit/s-Trunkleitung (Vollduplex) an den Switch angeschlossen (Router-on-a-Stick).",
+    "Im Ingenieurbüro Brückenlot routet ein Router zwischen vier VLANs. Er ist über eine einzige 1-Gbit/s-Trunkleitung (Vollduplex) an den Switch angeschlossen (Router-on-a-Stick).",
     "VLAN 10 Clients 192.168.10.0/24, VLAN 20 Server 192.168.20.0/24, VLAN 30 Plotter 192.168.30.0/24, VLAN 40 Gäste 192.168.40.0/24, Gateways jeweils .1. Der Router ist gleichzeitig die Firewall zum Internet.",
     "Zu Spitzenzeiten laden die Clients 700 Mbit/s CAD-Daten vom Server und speichern gleichzeitig 400 Mbit/s zurück. Das Routing für VLAN 10 bis 30 soll auf einen Layer-3-Switch; Transfernetz 192.168.255.0/30 mit Switch .1 und Firewall .2."
    ],
    "aufgabe": {
     "titel": "Router-on-a-Stick als Engpass ablösen",
-    "punkte": 23,
+    "punkte": 24,
     "einleitung": [
      "Sie lösen den Engpass auf."
     ],
@@ -11730,7 +11849,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge, die in Richtung Switch zum Router über den Trunk läuft."
+       "Berechnen Sie die Datenrate, die in Richtung Switch zum Router über den Trunk läuft. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -11754,7 +11873,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Trunks in dieser Richtung."
+       "Berechnen Sie die Auslastung des Trunks in dieser Richtung. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -11845,7 +11964,12 @@
            "0.0.0.0/0",
            "0.0.0.0 /0",
            "0.0.0.0 0.0.0.0",
-           "Standardroute"
+           "Standardroute",
+           "0/0",
+           "default",
+           "Default-Route",
+           "Standardroute 0.0.0.0/0",
+           "0.0.0.0/0 (Standardroute)"
           ],
           "punkte": 1
          },
@@ -11921,11 +12045,11 @@
       "text": [
        "Beschreiben Sie zwei Maßnahmen, die dieses Problem lösen."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 8
       },
       "loesung": [
        "VLAN 40 endet direkt an der Firewall (eigenes Interface oder VLAN), dort ist nur Internet erlaubt.",
@@ -11933,12 +12057,12 @@
       ],
       "hinweise": [
        {
-        "text": "VLAN 40 nicht auf dem Switch routen, sondern an der Firewall enden lassen und dort nur Internet erlauben",
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Gäste-VLAN 40 nicht auf dem Switch routen, sondern an der Firewall enden lassen (oder eigene VRF), dort nur Internet erlauben",
         "punkte": 3
        },
        {
-        "text": "Access-Listen zwischen den internen VLANs auf dem Switch, z. B. Plotter nur aus dem Client-Netz",
-        "punkte": 2
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. Access-Listen zwischen den internen VLANs auf dem Switch, z. B. Plotter nur aus dem Client-Netz; oder Verkehr zwischen den VLANs über die Firewall führen",
+        "punkte": 3
        }
       ]
      }
@@ -11951,9 +12075,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 163,
-   "firma": "Berufsschule am Mühlbach",
+   "firma": "Berufsschule Wissensquell",
    "ausgangssituation": [
-    "Die Berufsschule am Mühlbach stattet alle Räume mit WLAN aus. Geplant sind 50 Access Points (38 Klassenräume je 1, Aula 4, Lehrerzimmer 2, Flure 6).",
+    "Die Berufsschule Wissensquell stattet alle Räume mit WLAN aus. Geplant sind 50 Access Points (38 Klassenräume je 1, Aula 4, Lehrerzimmer 2, Flure 6).",
     "In einem Klassenraum arbeiten bis zu 30 Schüler mit Tablets, je Tablet werden in der Spitze 2 Mbit/s angesetzt. Höchstens 60 % der Klassenräume nutzen das WLAN gleichzeitig intensiv. Der Internetanschluss hat 1 Gbit/s.",
     "Für 5 Jahre liegen zwei Angebote vor (Stundensatz Betreuung 70 Euro). A (Controller vor Ort): Controller 6 500 Euro, AP je 420 Euro, Wartung 12 % des Controllerpreises pro Jahr, Betreuung 60 Stunden pro Jahr. B (Cloud-Verwaltung): AP je 480 Euro, Lizenz 95 Euro je AP und Jahr, Betreuung 20 Stunden pro Jahr."
    ],
@@ -11968,7 +12092,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bandbreitenbedarf eines Klassenraums in der Spitze."
+       "Berechnen Sie den Bandbreitenbedarf eines Klassenraums in der Spitze. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12016,7 +12140,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bandbreitenbedarf der Schule in der Spitze."
+       "Berechnen Sie den Bandbreitenbedarf der Schule in der Spitze. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12054,11 +12178,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Der Bedarf in der Spitze liegt über den 1 000 Mbit/s des Anschlusses. Abhilfe: Anschluss erweitern, Bandbreite je SSID oder Gerät begrenzen, Updates und Lernvideos über einen lokalen Zwischenspeicher verteilen."
+       "Nein. Der Bedarf in der Spitze von 1 380 Mbit/s liegt über den 1 000 Mbit/s des Anschlusses. In der Spitze werden Anwendungen langsam."
       ],
       "hinweise": [
        {
-        "text": "nein: 1 380 Mbit/s liegen über 1 000 Mbit/s; Abhilfe z. B. Anschluss erweitern, Bandbreite je SSID begrenzen oder lokaler Zwischenspeicher",
+        "text": "nein: der Bedarf von 1 380 Mbit/s liegt über den 1 000 Mbit/s des Anschlusses, in der Spitze kommt es zu Engpässen",
         "punkte": 3
        }
       ]
@@ -12067,7 +12191,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot A über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Angebot A über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
@@ -12098,7 +12222,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot B über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Angebot B über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
@@ -12241,7 +12365,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung der LACP-Verbindung zwischen Switch und NAS. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Auslastung der LACP-Verbindung zwischen Switch und NAS. Geben Sie das Ergebnis in Prozent mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12293,7 +12417,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Wahl der Übertragungsmedien für die beiden Strecken (Schnittplätze, NAS)."
+       "Begründen Sie Ihre Wahl der Übertragungsmedien für die zwei Strecken zu den Schnittplätzen und zum NAS."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -12366,9 +12490,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 165,
-   "firma": "Maschinenbau Ortlieb",
+   "firma": "Maschinenbau Drehmoment",
    "ausgangssituation": [
-    "Die Maschinenbau Ortlieb GmbH mietet ein Bürogebäude auf der anderen Straßenseite, Luftlinie 180 m, freie Sicht zwischen den Dächern. Das Gebäude soll mit mindestens 1 Gbit/s ans Firmennetz angebunden werden. Betrachtet werden 5 Jahre.",
+    "Die Maschinenbau Drehmoment GmbH mietet ein Bürogebäude auf der anderen Straßenseite, Luftlinie 180 m, freie Sicht zwischen den Dächern. Das Gebäude soll mit mindestens 1 Gbit/s ans Firmennetz angebunden werden. Betrachtet werden 5 Jahre.",
     "A Eigene Glasfaser: Tiefbau mit Genehmigung 220 Euro je Meter, Trassenlänge 240 m, Material und Spleißarbeiten 3 000 Euro, Bauzeit etwa 4 Monate.",
     "B Richtfunk: 2 Richtfunkeinheiten je 2 800 Euro, Montage 1 200 Euro, Wartung 300 Euro pro Jahr.",
     "C Punkt-zu-Punkt-Leitung eines Providers: Einrichtung 1 500 Euro, 390 Euro pro Monat."
@@ -12384,7 +12508,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante A über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante A über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12409,7 +12533,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante B über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12435,7 +12559,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante C über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante C über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12469,47 +12593,25 @@
        "zeilen": 6
       },
       "loesung": [
-       "A ist am teuersten und dauert lange, bietet aber hohe Bandbreite ohne laufende Kosten und bleibt über die 5 Jahre hinaus nutzbar.",
+       "A bietet sehr hohe Bandbreite und ist unabhängig von Wetter und Sicht, braucht aber Genehmigung und etwa 4 Monate Bauzeit.",
        "B ist günstig und schnell aufgebaut, braucht aber dauerhaft freie Sicht. Starker Regen oder Nebel können je nach Frequenz stören, Bäume oder Kräne die Sicht blockieren."
       ],
       "hinweise": [
        {
-        "text": "A: hohe Bandbreite, keine laufenden Kosten, über 5 Jahre hinaus nutzbar, aber teuer und lange Bauzeit",
+        "text": "A: sehr hohe Bandbreite, unabhängig von Wetter und Sicht, aber etwa 4 Monate Bauzeit mit Genehmigung",
         "punkte": 2
        },
        {
-        "text": "B: günstig und schnell aufgebaut, braucht dauerhaft freie Sicht, Regen, Nebel, Bäume oder Kräne können stören",
+        "text": "B: in wenigen Tagen aufgebaut, braucht dauerhaft freie Sicht, Regen, Nebel, Bäume oder Kräne können stören",
         "punkte": 2
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, welche Kombination für eine ausfallsichere Anbindung zu empfehlen ist."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "B und C kombinieren: Beide Wege sind physisch getrennt, bei Ausfall übernimmt der zweite automatisch, z. B. per dynamischem Routing. Zusammen sind sie günstiger als A."
-      ],
-      "hinweise": [
-       {
-        "text": "B und C kombinieren: physisch getrennte Wege, bei Ausfall übernimmt der zweite automatisch (dynamisches Routing), zusammen günstiger als A",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Kombination aus B und C über 5 Jahre. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten der günstigsten Kombination aus zwei Varianten über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12520,12 +12622,35 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 300 + 24 900 = 33 200,00 Euro"
+       "A + B = 64 100,00 Euro, A + C = 80 700,00 Euro, B + C = 33 200,00 Euro",
+       "günstigste Kombination B + C: 33 200,00 Euro"
       ],
       "hinweise": [
        {
-        "text": "Kosten beider Varianten addiert",
+        "text": "alle drei Kombinationen verglichen",
         "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zwei kombinierte Varianten ausfallsicherer sind als eine einzelne."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zwei getrennte Wege mit unterschiedlicher Technik fallen nicht gemeinsam aus: Ein Bagger, schlechtes Wetter oder eine Störung beim Provider trifft nur einen. Bei Ausfall übernimmt der zweite Weg automatisch, z. B. per dynamischem Routing."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei getrennte Wege mit unterschiedlicher Technik: Bagger, Wetter oder Störung beim Provider treffen nicht beide, bei Ausfall übernimmt der zweite Weg automatisch",
+        "punkte": 3
        }
       ]
      },
@@ -12565,9 +12690,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 166,
-   "firma": "Klinikum Talheim",
+   "firma": "Klinikum Sonnwendtal",
    "ausgangssituation": [
-    "Das Krankenhausinformationssystem (KIS) des Klinikums Talheim ist von den Stationen über drei hintereinander liegende Netzebenen erreichbar: Access-Switch (Verfügbarkeit 99,9 %), Core-Switch (99,5 %, einschließlich Wartungen) und Rechenzentrums-Switch (99,9 %).",
+    "Das Krankenhausinformationssystem (KIS) des Klinikums Sonnwendtal ist von den Stationen über drei hintereinander liegende Netzebenen erreichbar: Access-Switch (Verfügbarkeit 99,9 %), Core-Switch (99,5 %, einschließlich Wartungen) und Rechenzentrums-Switch (99,9 %).",
     "Jede Ebene ist heute nur einfach vorhanden. Die Klinikleitung verlangt für den Netzpfad mindestens 99,99 %. Es gelten 8 760 Stunden pro Jahr und unabhängige Ausfälle."
    ],
    "aufgabe": {
@@ -12635,7 +12760,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit des Pfads, wenn nur der Core-Switch verdoppelt wird. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit des Pfads, wenn nur der Core-Switch verdoppelt wird. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12660,7 +12785,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit des Pfads, wenn alle drei Ebenen doppelt ausgelegt werden. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit des Pfads, wenn alle drei Ebenen doppelt ausgelegt werden. Runden Sie auf drei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12880,7 +13005,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die vertraglich garantierte Bandbreite aller Mandanten."
+       "Berechnen Sie die vertraglich garantierte Bandbreite aller Mandanten. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -12904,7 +13029,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite, die für Lastspitzen frei bleibt."
+       "Berechnen Sie die Bandbreite, die für Lastspitzen frei bleibt. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13009,9 +13134,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 168,
-   "firma": "Stanzwerk Ebersbach",
+   "firma": "Stanzwerk Blechform",
    "ausgangssituation": [
-    "Die Werkhalle des Stanzwerks Ebersbach ist 150 m lang. Geplant sind 64 Anschlüsse für Maschinenterminals und Access Points, gleichmäßig über die Länge verteilt.",
+    "Die Werkhalle des Stanzwerks Blechform ist 150 m lang. Geplant sind 64 Anschlüsse für Maschinenterminals und Access Points, gleichmäßig über die Länge verteilt.",
     "Die Kabel laufen auf einer Kabeltrasse in 6 m Höhe. Jede Strecke braucht zusätzlich 6 m Abstieg zur Dose und 6 m Aufstieg am Verteiler. Der Elektriker schlägt vor, den Verteiler an eine Stirnseite der Halle zu setzen. Das fest verlegte Kabel (Permanent Link) darf höchstens 90 m lang sein.",
     "Kabel gibt es auf Trommeln zu 500 m für je 380 Euro. Pro Trommel können nur ganze Strecken abgelängt werden. Planen Sie mit einer mittleren Streckenlänge von 51 m (einschließlich Auf- und Abstieg und Reserve)."
    ],
@@ -13026,7 +13151,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die längste Strecke, wenn der Verteiler an einer Stirnseite steht."
+       "Berechnen Sie die längste Strecke, wenn der Verteiler an einer Stirnseite steht. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13149,7 +13274,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Trommeln. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten der Trommeln. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13235,7 +13360,7 @@
    "firma": "Messegesellschaft Rheinauen",
    "ausgangssituation": [
     "Die Messegesellschaft Rheinauen betreibt in Halle 3 ein offenes Besucher-WLAN im Netz 172.30.0.0/22. Das Gateway hat 172.30.0.1, alle übrigen Hostadressen stehen im DHCP-Pool. Die Lease-Zeit beträgt 8 Stunden.",
-    "Im Netz 172.30.4.0/24 liegt das Ausstellernetz. Der Bereich 172.30.8.0 bis 172.30.15.255 ist frei.",
+    "Im Netz 172.30.4.0/24 liegt das Ausstellernetz. Der Bereich 172.30.5.0 bis 172.30.31.255 ist frei.",
     "An einem Messetag (9 bis 18 Uhr) kommen 6 000 Besucher. 40 % nutzen das WLAN mit durchschnittlich 1,2 Geräten. Die Ankünfte verteilen sich gleichmäßig über die 9 Stunden, ein Besucher bleibt im Mittel 3 Stunden.",
     "Vereinfachung: Eine Adresse ist ab der Ankunft belegt und bleibt nach dem Verlassen der Halle noch eine volle Lease-Zeit reserviert. Ein Client verlängert seine Lease nach der Hälfte der Lease-Zeit."
    ],
@@ -13434,7 +13559,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ein /21 reicht für diesen Bedarf. Ermitteln Sie ein passendes /21, das das Ausstellernetz nicht berührt."
+       "Ermitteln Sie für den Bedarf aus Teil db das kleinste passende Netz, das im freien Bereich möglichst weit vorn liegt."
       ],
       "punkte": 4,
       "antwort": {
@@ -13475,7 +13600,8 @@
        ]
       },
       "loesung": [
-       "172.30.0.0/21 scheidet aus, weil es 172.30.4.0/24 enthält",
+       "1 664 Adressen plus Gateway: /22 bietet 1 022 Hostadressen (zu wenig), /21 bietet 2 046",
+       "ein /21 beginnt bei einem Vielfachen von 8 im dritten Oktett; 172.30.0.0/21 enthält das Ausstellernetz, das erste freie ist 172.30.8.0/21",
        "172.30.8.0/21, Maske 255.255.248.0, Hosts 172.30.8.1 bis 172.30.15.254, Broadcast 172.30.15.255"
       ]
      },
@@ -13513,9 +13639,9 @@
    "bereich": "b2",
    "thema": "Subnetting & Routing",
    "herkunft": 189,
-   "firma": "Windkraft Nordheide",
+   "firma": "Windkraft Flügelwind",
    "ausgangssituation": [
-    "Die Windkraft Nordheide GmbH vernetzt den Windpark Nord mit heute 38 Windenergieanlagen (WEA), bis zu 60 sind geplant. In jeder Anlage hängen zusammen mit Reserve bis zu 22 Geräte und das Gateway der Anlage.",
+    "Die Windkraft Flügelwind GmbH vernetzt den Windpark Nord mit heute 38 Windenergieanlagen (WEA), bis zu 60 sind geplant. In jeder Anlage hängen zusammen mit Reserve bis zu 22 Geräte und das Gateway der Anlage.",
     "Für den Park ist 10.160.0.0/20 reserviert. Die Anlagen erhalten gleich große Netze in fortlaufender Reihenfolge, WEA 01 das erste Netz. Das Gateway ist immer die erste Hostadresse.",
     "Die Leitwarte erreicht den Park über einen Router im Umspannwerk. Der Windpark Süd mit 10.160.16.0/20 hängt an einem anderen Router.",
     "Jede Anlage sendet dauerhaft 0,2 Mbit/s Betriebsdaten. Kamerabilder werden nur bei Bedarf abgerufen, höchstens 3 Ströme gleichzeitig zu je 4 Mbit/s. Die Ersatzleitung ist ein LTE-Router mit 25 Mbit/s im Upload."
@@ -13660,7 +13786,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last im Ersatzbetrieb heute. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Last im Ersatzbetrieb heute. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13686,7 +13812,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last im Ersatzbetrieb bei 60 Anlagen."
+       "Berechnen Sie die Last im Ersatzbetrieb bei 60 Anlagen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13825,7 +13951,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die MTU nach PPPoE."
+       "Berechnen Sie die MTU nach PPPoE. Geben Sie das Ergebnis in Byte an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13849,7 +13975,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die MTU im Tunnel."
+       "Berechnen Sie die MTU im Tunnel. Geben Sie das Ergebnis in Byte an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13878,7 +14004,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die passende TCP-MSS für MSS-Clamping."
+       "Berechnen Sie die passende TCP-MSS für MSS-Clamping. Geben Sie das Ergebnis in Byte an."
       ],
       "punkte": 2,
       "antwort": {
@@ -13916,11 +14042,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1 379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen. Zusätzlich wird ICMP Typ 3 in der Firewall wieder erlaubt."
+       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1 379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen, auch ohne ICMP-Meldungen."
       ],
       "hinweise": [
        {
-        "text": "Tunnel-Endpunkte schreiben die MSS im TCP-Verbindungsaufbau auf 1 379 Byte oder weniger herunter, die Partner senden nur noch passende Segmente; zusätzlich ICMP Typ 3 wieder erlauben",
+        "text": "Tunnel-Endpunkte schreiben die MSS im TCP-Verbindungsaufbau (SYN) auf den Wert aus Teil cc oder weniger herunter, beide Seiten senden nur noch Segmente, die durch den Tunnel passen",
         "punkte": 3
        }
       ]
@@ -13963,7 +14089,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die größte Nutzdatengröße, mit der ping -f gerade noch durch den Tunnel kommt."
+       "Berechnen Sie die größte Nutzdatengröße, mit der ping -f gerade noch durch den Tunnel kommt. Geben Sie das Ergebnis in Byte an."
       ],
       "punkte": 3,
       "antwort": {
@@ -14184,7 +14310,7 @@
    "ausgangssituation": [
     "Die Autovermietung Fahrwerk hat ihre Außenstelle mit dem Netz 10.5.40.0/24 geschlossen. Der Tunnel und die spezifische Route dorthin wurden auf dem VPN-Router R2 gelöscht. Seitdem ist die Transferstrecke zwischen den Routern in der Zentrale zeitweise überlastet.",
     "R1 (Kernrouter, 10.0.0.1): 10.5.0.0/16 über 10.0.0.2 (R2), 0.0.0.0/0 zur Internet-Firewall. R2 (VPN-Router, 10.0.0.2): 10.5.0.0/24 bis 10.5.39.0/24 jeweils in einen Tunnel, 0.0.0.0/0 über 10.0.0.1 (R1).",
-    "Ein Sicherungsjob auf einem Server sendet weiterhin 200 Pakete pro Sekunde zu je 1 000 Byte an 10.5.40.10, mit TTL 128. Der Server erreicht R1 direkt. Die Transferstrecke hat 100 Mbit/s."
+    "Ein Sicherungsjob auf einem Server sendet weiterhin 200 Pakete pro Sekunde zu je 1 000 Byte an 10.5.40.10, mit TTL 128. Der Server erreicht R1 direkt, R1 hat im Servernetz die Adresse 10.1.0.1. Die Transferstrecke zwischen R1 und R2 hat 100 Mbit/s je Richtung (Vollduplex)."
    ],
    "aufgabe": {
     "titel": "Routingschleife nach dem Abbau einer Außenstelle",
@@ -14228,11 +14354,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "tracert zeigt abwechselnd 10.0.0.1 und 10.0.0.2 bis zum Abbruch nach 30 Hops."
+       "tracert zeigt zuerst 10.1.0.1 (R1 im Servernetz), danach abwechselnd 10.0.0.2 (R2) und 10.0.0.1 (R1, Schnittstelle zur Transferstrecke), bis tracert nach 30 Hops abbricht."
       ],
       "hinweise": [
        {
-        "text": "abwechselnd 10.0.0.1 und 10.0.0.2 bis zum Abbruch nach 30 Hops",
+        "text": "zuerst 10.1.0.1 (R1), danach abwechselnd 10.0.0.2 (R2) und 10.0.0.1 (R1) bis zum Abbruch nach 30 Hops",
         "punkte": 2
        }
       ]
@@ -14266,15 +14392,15 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last, die der Sicherungsjob auf der Transferstrecke erzeugt. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Last, die der Sicherungsjob auf der Transferstrecke in Richtung R1 zu R2 erzeugt. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Mbit/s",
-       "ergebnis": 203.2,
+       "ergebnis": 102.4,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 160,
+       "ersatz_ergebnis": 80,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14282,11 +14408,12 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 100 Durchläufen."
       },
       "loesung": [
-       "200 · 1 000 Byte · 8 · 127 = 203 200 000 bit/s = 203,2 Mbit/s"
+       "Der 1., 3., 5. … Durchlauf geht von R1 zu R2: von 127 Durchläufen sind das 64",
+       "200 · 1 000 Byte · 8 · 64 = 102 400 000 bit/s = 102,4 Mbit/s"
       ],
       "hinweise": [
        {
-        "text": "in Bit umgerechnet",
+        "text": "nur die Durchläufe in Richtung R1 zu R2 gezählt",
         "punkte": 1
        }
       ]
@@ -14304,11 +14431,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die erzeugte Last liegt über den 100 Mbit/s der Transferstrecke. Es kommt zu Überlast und Paketverlusten für alle anderen Verbindungen über diese Strecke."
+       "Die erzeugte Last in Richtung R1 zu R2 liegt über den 100 Mbit/s, die die Strecke je Richtung überträgt. Es kommt zu Überlast und Paketverlusten für alle anderen Verbindungen über diese Strecke."
       ],
       "hinweise": [
        {
-        "text": "die Last liegt über den 100 Mbit/s der Transferstrecke; Überlast und Paketverluste treffen alle Verbindungen über diese Strecke",
+        "text": "die Last in Richtung R1 zu R2 liegt über den 100 Mbit/s dieser Richtung; Überlast und Paketverluste treffen alle Verbindungen über diese Strecke",
         "punkte": 3
        }
       ]
@@ -14437,7 +14564,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Kopfstation am Abend bei Unicast."
+       "Berechnen Sie die Bandbreite der Kopfstation am Abend bei Unicast. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14466,7 +14593,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Kopfstation bei Multicast im ungünstigsten Fall."
+       "Berechnen Sie die Bandbreite der Kopfstation bei Multicast im ungünstigsten Fall. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14571,9 +14698,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 194,
-   "firma": "Abwasserverband Mühltal",
+   "firma": "Abwasserverband Klarstrom",
    "ausgangssituation": [
-    "Der Abwasserverband Mühltal vernetzt die Leitwarte seiner Kläranlage mit 8 Außenstationen (Pumpwerke, Becken, Gebläse). Die Steuerungen melden einen Fehler, wenn die Verbindung länger als 500 ms unterbrochen ist.",
+    "Der Abwasserverband Klarstrom vernetzt die Leitwarte seiner Kläranlage mit 8 Außenstationen (Pumpwerke, Becken, Gebläse). Die Steuerungen melden einen Fehler, wenn die Verbindung länger als 500 ms unterbrochen ist.",
     "Variante Stern: je eine Glasfaser von der Leitwarte zu jeder Station. Entfernungen: 180, 240, 310, 150, 420, 380, 260 und 200 m. Für Redundanz erhält jede Station zwei Fasern auf getrennten Wegen, jeweils gleich lang gerechnet.",
     "Variante Ring (Abschnittslängen): Leitwarte bis S1 180 m, S1 bis S2 120 m, S2 bis S3 150 m, S3 bis S4 200 m, S4 bis S5 170 m, S5 bis S6 90 m, S6 bis S7 140 m, S7 bis S8 110 m, S8 zurück zur Leitwarte 200 m.",
     "Verlegung inklusive Tiefbau: 45 Euro pro Meter. Umschaltzeit im Ring: RSTP laut Hersteller bis 2 s, MRP (Media Redundancy Protocol) höchstens 200 ms."
@@ -14589,7 +14716,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kabellänge des redundanten Sterns."
+       "Berechnen Sie die Kabellänge des redundanten Sterns. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14614,7 +14741,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des redundanten Sterns. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten des redundanten Sterns. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14643,7 +14770,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kabellänge des Rings."
+       "Berechnen Sie die Kabellänge des Rings. Geben Sie das Ergebnis in m an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14667,7 +14794,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Rings. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten des Rings. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14886,7 +15013,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Ein Server hängt. Berechnen Sie die längste Zeit, bis er aus der Verteilung genommen wird."
+       "Ein Server hängt. Berechnen Sie die längste Zeit, bis er aus der Verteilung genommen wird. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -14910,15 +15037,15 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit 7 Servern, wie viele Anfragen in dieser Zeit bei ihm landen. Runden Sie auf ganze Anfragen."
+       "Es sind 8 Server in der Verteilung. Berechnen Sie, wie viele Anfragen in dieser Zeit bei dem hängenden Server landen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Anfragen",
-       "ergebnis": 2143,
+       "ergebnis": 1875,
        "toleranz": 0,
-       "ersatz_ergebnis": 2857,
+       "ersatz_ergebnis": 2500,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14926,12 +15053,12 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 20 s."
       },
       "loesung": [
-       "1 000 / 7 = 142,86 Anfragen pro Sekunde je Server",
-       "142,86 · 15 s = 2 143 Anfragen"
+       "1 000 / 8 = 125 Anfragen pro Sekunde je Server",
+       "125 · 15 s = 1 875 Anfragen"
       ],
       "hinweise": [
        {
-        "text": "Anteil eines von 7 Servern",
+        "text": "Anteil eines von 8 Servern",
         "punkte": 1
        }
       ]
@@ -15038,7 +15165,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite des Büros in der Spitze ohne Kameras."
+       "Berechnen Sie die Bandbreite des Büros in der Spitze ohne Kameras. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15063,7 +15190,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das monatliche Datenvolumen des Büros ohne Kameras."
+       "Berechnen Sie das monatliche Datenvolumen des Büros ohne Kameras. Geben Sie das Ergebnis in GB an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15096,11 +15223,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Tarif ohne Volumengrenze oder mit mindestens 2 TB, weil das Büro allein rund 1,6 TB im Monat überträgt. Die Mobilfunkversorgung wird vorher vor Ort gemessen."
+       "Geeignet ist ein Tarif mit ausreichendem Volumen, z. B. ohne Volumengrenze oder mit 2 TB und mehr, weil das Büro allein rund 1,6 TB im Monat überträgt."
       ],
       "hinweise": [
        {
-        "text": "Tarif ohne Volumengrenze oder mit mindestens 2 TB, weil das Büro allein rund 1,6 TB im Monat braucht; Empfang vorher vor Ort messen",
+        "text": "Tarif mit ausreichendem Volumen, z. B. ohne Volumengrenze oder deutlich über dem Bedarf, weil das Büro allein rund 1,6 TB im Monat überträgt",
         "punkte": 3
        }
       ]
@@ -15134,7 +15261,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das monatliche Volumen der Kameras."
+       "Berechnen Sie das monatliche Volumen der Kameras. Geben Sie das Ergebnis in GB an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15452,7 +15579,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Ein Bagger beschädigt die Glasfaser zwischen R3 und R2, der Port an R3 bleibt wegen eines Medienkonverters aktiv. Das letzte Hello von R2 traf 4 s vor dem Schaden bei R3 ein. Berechnen Sie die Zeit vom Schaden bis zur Umschaltung."
+       "Ein Bagger beschädigt die Glasfaser zwischen R3 und R2, der Port an R3 bleibt wegen eines Medienkonverters aktiv. Das letzte Hello von R2 traf 4 s vor dem Schaden bei R3 ein. Berechnen Sie die Zeit vom Schaden bis zur Umschaltung. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15677,7 +15804,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Jahre ein Angreifer braucht, um ein /64 mit 1 Million Adressen pro Sekunde vollständig abzusuchen (1 Jahr = 365 Tage). Runden Sie auf ganze Jahre."
+       "Berechnen Sie, wie viele Jahre ein Angreifer braucht, um ein /64 mit 1 Million Adressen pro Sekunde vollständig abzusuchen (1 Jahr = 365 Tage). Runden Sie auf ganze Jahre. Geben Sie das Ergebnis in Jahren an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15808,7 +15935,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach welcher Zeit der Router frühestens umschaltet."
+       "Berechnen Sie, nach welcher Zeit der Router frühestens umschaltet. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15832,7 +15959,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach welcher Zeit der Router spätestens umschaltet."
+       "Berechnen Sie, nach welcher Zeit der Router spätestens umschaltet. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15878,7 +16005,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Tage das LTE-Volumen reicht, wenn der gesamte Verkehr über LTE läuft. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie viele Tage das LTE-Volumen reicht, wenn der gesamte Verkehr über LTE läuft. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Tagen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -15903,7 +16030,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Tage es reicht, wenn nur Kasse, Kartenzahlung und Preisdaten über LTE laufen."
+       "Berechnen Sie, wie viele Tage es reicht, wenn nur Kasse, Kartenzahlung und Preisdaten über LTE laufen. Geben Sie das Ergebnis in Tagen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16501,7 +16628,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange die Sicherung heute mindestens dauert, wenn sie eine Leitung allein nutzen könnte. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die Sicherung heute mindestens dauert, wenn sie eine Leitung allein nutzen könnte. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Stunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16526,7 +16653,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer bei idealer Verteilung auf alle 4 Leitungen."
+       "Berechnen Sie die Dauer bei idealer Verteilung auf alle 4 Leitungen. Geben Sie das Ergebnis in Stunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16639,7 +16766,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate der Stagebox bei 48 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenrate der Stagebox bei 48 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16664,7 +16791,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate des Rückwegs bei 48 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenrate des Rückwegs bei 48 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16688,7 +16815,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate der Stagebox bei 96 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenrate der Stagebox bei 96 kHz mit Overhead. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16836,9 +16963,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 225,
-   "firma": "Ferienpark Seewinkel",
+   "firma": "Ferienpark Wellenkamm",
    "ausgangssituation": [
-    "Der Ferienpark Seewinkel will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5 500 MHz.",
+    "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5 500 MHz.",
     "Geräte: Sendeleistung 17 dBm, Antennengewinn je Seite 23 dBi, Kabelverlust je Seite 1 dB. Die Empfängerempfindlichkeit für die höchste Datenrate beträgt -65 dBm, als Reserve (Fading Margin) sind mindestens 10 dB gefordert.",
     "Vereinfacht gilt: höchstens 30 dBm EIRP in diesem Band. Freiraumdämpfung in dB = 20 · log10(d in km) + 20 · log10(f in MHz) + 32,44. Radius der ersten Fresnelzone in der Mitte in m = 17,32 · Wurzel(d in km / (4 · f in GHz))."
    ],
@@ -16923,7 +17050,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Freiraumdämpfung. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Freiraumdämpfung. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in dB an."
       ],
       "punkte": 2,
       "antwort": {
@@ -16976,7 +17103,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Reserve gegenüber der Empfängerempfindlichkeit. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Reserve gegenüber der Empfängerempfindlichkeit. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in dB an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17107,7 +17234,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange das Update dauert, wenn alle 80 PCs es einzeln aus dem Internet laden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange das Update dauert, wenn alle 80 PCs es einzeln aus dem Internet laden. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Stunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17132,7 +17259,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange der Cache-Server für das einmalige Laden aus dem Internet braucht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange der Cache-Server für das einmalige Laden aus dem Internet braucht. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17156,7 +17283,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange die Verteilung vom Cache an alle 80 PCs dauert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die Verteilung vom Cache an alle 80 PCs dauert. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Minuten an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17180,7 +17307,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate aller Spiel-PCs zum Spielserver. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenrate aller Spiel-PCs zum Spielserver. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17205,7 +17332,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abstand zwischen zwei Paketen eines PCs. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Abstand zwischen zwei Paketen eines PCs. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Millisekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17283,7 +17410,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Upload-Bedarf, wenn die Kameraströme zusätzlich zum Hauptstream als Sicherung hochgeladen werden."
+       "Berechnen Sie den Upload-Bedarf, wenn die Kameraströme zusätzlich zum Hauptstream als Sicherung hochgeladen werden. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17354,7 +17481,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wartezeit vom Einschalten bis zur MAC-Prüfung."
+       "Berechnen Sie die Wartezeit vom Einschalten bis zur MAC-Prüfung. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17436,7 +17563,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wartezeit bis zur MAC-Prüfung mit tx-period 10 s."
+       "Berechnen Sie die Wartezeit bis zur MAC-Prüfung mit tx-period 10 s. Geben Sie das Ergebnis in Sekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17601,7 +17728,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Downloads der Zentrale in der Spitze. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Auslastung des Downloads der Zentrale in der Spitze. Geben Sie das Ergebnis in Prozent mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17626,7 +17753,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Uploads der Zentrale in der Spitze."
+       "Berechnen Sie die Auslastung des Uploads der Zentrale in der Spitze. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17650,7 +17777,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Laufzeit eines Gesprächs zwischen zwei Filialen über die Zentrale."
+       "Berechnen Sie die Laufzeit eines Gesprächs zwischen zwei Filialen über die Zentrale. Geben Sie das Ergebnis in Millisekunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17728,9 +17855,9 @@
    "bereich": "b2",
    "thema": "Netzwerkdesign",
    "herkunft": 294,
-   "firma": "Diözesanverwaltung Hohenau",
+   "firma": "Diözesanverwaltung Glockenau",
    "ausgangssituation": [
-    "Die Diözesanverwaltung Hohenau betreibt in ihrem Rechenzentrum 40 VMs (Mitgliederverwaltung, Finanzbuchhaltung, Personalverwaltung der Kitas, Mail, Dateiablage, Webseiten). Alle VMs liegen im Servernetz 10.8.0.0/24. Die Firewall kontrolliert nur den Verkehr zwischen Servernetz, Clients und Internet.",
+    "Die Diözesanverwaltung Glockenau betreibt in ihrem Rechenzentrum 40 VMs (Mitgliederverwaltung, Finanzbuchhaltung, Personalverwaltung der Kitas, Mail, Dateiablage, Webseiten). Alle VMs liegen im Servernetz 10.8.0.0/24. Die Firewall kontrolliert nur den Verkehr zwischen Servernetz, Clients und Internet.",
     "Eine zweiwöchige Auswertung ergab: Zwischen den VMs werden nur 46 verschiedene Verbindungen wirklich gebraucht. Vereinfacht zählt jede benötigte Verbindung als ein VM-Paar.",
     "Variante A: 6 VLANs, Verkehr zwischen ihnen über die zentrale Firewall. Sie schafft mit IPS 2 Gbit/s und ist heute in der Spitze mit 0,8 Gbit/s belastet. Zwischen den Servern fließen in der Spitze 1,5 Gbit/s, davon würden 70 % die neuen VLAN-Grenzen überqueren.",
     "Variante B: verteilte Firewall im Hypervisor (Mikrosegmentierung), Regeln direkt an der virtuellen Netzwerkkarte jeder VM. Kosten 90 Euro je CPU-Sockel und Monat, der Cluster hat 4 Hosts mit je 2 Sockeln."
@@ -17792,7 +17919,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der benötigten Paare. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der benötigten Paare. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17821,7 +17948,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last der zentralen Firewall bei Variante A. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Last der zentralen Firewall bei Variante A. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17845,7 +17972,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung der Firewall bei Variante A. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Auslastung der Firewall bei Variante A. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17874,7 +18001,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B pro Jahr. Geben Sie das Ergebnis mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante B pro Jahr. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17983,7 +18110,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Durchsatz, den die Werft in 5 Jahren braucht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Durchsatz, den die Werft in 5 Jahren braucht. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Gbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18007,7 +18134,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Modell A scheidet aus. Berechnen Sie die Auslastung von Modell B. Runden Sie auf eine Nachkommastelle."
+       "Modell A scheidet aus. Berechnen Sie die Auslastung von Modell B. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18083,7 +18210,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Synchronisation in der Spitze. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Bandbreite der Synchronisation in der Spitze. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18107,7 +18234,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite der Synchronisation beim Datenblattmaximum von Modell A. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Bandbreite der Synchronisation beim Datenblattmaximum von Modell A. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18232,7 +18359,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe im Upload zwischen 17 und 19 Uhr. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Summe im Upload zwischen 17 und 19 Uhr. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18306,7 +18433,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Formrate. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Formrate. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18330,7 +18457,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die garantierte Bandbreite für Echtzeit."
+       "Berechnen Sie die garantierte Bandbreite für Echtzeit. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18354,7 +18481,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite, die für alles andere bleibt. Geben Sie das Ergebnis mit einer Nachkommastelle an."
+       "Berechnen Sie die Bandbreite, die für alles andere bleibt. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18383,7 +18510,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange die Sicherung nachts mit 45 Mbit/s dauert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die Sicherung nachts mit 45 Mbit/s dauert. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Stunden an."
       ],
       "punkte": 2,
       "antwort": {
@@ -18872,7 +18999,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viel Bandbreite in der Spitze fehlt, wenn A ausfällt."
+       "Berechnen Sie, wie viel Bandbreite in der Spitze fehlt, wenn A ausfällt. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
