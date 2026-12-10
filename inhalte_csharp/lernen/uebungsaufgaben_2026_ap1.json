@@ -40047,12 +40047,12 @@
    "firma": "Übersetzungsbüro Wortbrücke",
    "ausgangssituation": [
     "Das Übersetzungsbüro Wortbrücke ersetzt seinen alten Dateiserver durch ein NAS mit 4 Einschüben. Auf dem Server liegen heute 5,4 TB Kundentexte, Übersetzungsspeicher und Terminologiedatenbanken (1 TB = 1.000 GB). Der Bestand wächst jedes Jahr um 1,5 TB; das NAS soll 4 Jahre reichen.",
-    "Angeboten werden 4 Festplatten mit je 6 TB zu je 189,00 €. Zur Wahl stehen RAID 5, RAID 6 und RAID 10. Die Übersetzer speichern ständig viele kleine Änderungen in den gemeinsamen Datenbanken.",
+    "Angeboten werden 4 NAS-Festplatten mit je 6 TB. Zur Wahl stehen RAID 5, RAID 6 und RAID 10. Die Übersetzer speichern ständig viele kleine Änderungen in den gemeinsamen Datenbanken.",
     "Das NAS wird jede Nacht auf ein zweites Gerät gesichert."
    ],
    "aufgabe": {
     "titel": "RAID-Stufe für ein neues NAS wählen",
-    "punkte": 24,
+    "punkte": 26,
     "einleitung": [
      "Sie wählen die RAID-Stufe und richten das NAS ein."
     ],
@@ -40158,7 +40158,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum für das NAS Festplatten für den Dauerbetrieb im NAS statt günstiger Desktop-Festplatten gewählt werden."
+       "Begründen Sie, warum NAS-Festplatten statt günstiger Desktop-Festplatten gewählt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40279,7 +40279,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Anhand der Meldung wird die ausgefallene Platte bestimmt und gegen eine gleich große getauscht; danach wird der Neuaufbau (Rebuild) gestartet und überwacht. Vorher wird geprüft, ob die letzte Sicherung aktuell ist, denn bis der Neuaufbau fertig ist, kann ein weiterer Ausfall bei RAID 5 Daten kosten."
+       "Anhand der Meldung wird die ausgefallene Platte bestimmt und gegen eine gleich große getauscht; danach wird der Neuaufbau (Rebuild) gestartet und überwacht. Vorher wird geprüft, ob die letzte Sicherung aktuell ist: Bis der Neuaufbau fertig ist, kostet bei RAID 10 der Ausfall der Partnerplatte im selben Spiegel Daten, bei RAID 5 schon jeder weitere Ausfall."
       ],
       "hinweise": [
        {
@@ -40290,6 +40290,29 @@
         "text": "vorher prüfen, ob die letzte Sicherung aktuell ist, weil während des Neuaufbaus ein weiterer Ausfall Daten kosten kann",
         "punkte": 1
        }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die RAID-Stufe, die Sie für das Übersetzungsbüro wählen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "RAID 10: reicht für den Bestand nach 4 Jahren, schreibt die vielen kleinen Änderungen schnell und übersteht den Ausfall einer Platte",
+        "RAID 5: bietet die größte Kapazität und ist deshalb hier die beste Wahl",
+        "RAID 6: übersteht zwei Ausfälle und schreibt kleine Änderungen am schnellsten",
+        "RAID 10: bietet von den drei Stufen die größte nutzbare Kapazität"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "RAID 10 reicht nach a, b und e für den Bestand der 4 Jahre. Es schreibt ohne Paritätsrechnung und ist bei vielen kleinen Änderungen in den Datenbanken schnell. RAID 5 hat zwar mehr Kapazität, bremst aber beim Schreiben; RAID 6 rechnet sogar doppelte Parität und ist beim Schreiben am langsamsten. Die nächtliche Sicherung schützt zusätzlich."
       ]
      }
     ]
@@ -40848,7 +40871,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Eine Kollegin hat den Bruttobetrag bereits auf das neue Konto überwiesen, das Geld ist verloren. Berechnen Sie den Betrag, den die Versicherung ersetzt, in € (zwei Nachkommastellen).",
+       "Eine Kollegin hat den Bruttobetrag bereits auf das neue Konto überwiesen. Nehmen Sie an, das Geld lässt sich nicht zurückholen. Berechnen Sie den Betrag, den die Versicherung ersetzt, in € (zwei Nachkommastellen).",
        "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Bruttobetrag von 18.000,00 €."
       ],
       "punkte": 3,
@@ -40884,7 +40907,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Betrüger eine Domain mit ähnlich geschriebenem Namen nutzen, statt einfach die echte Absenderadresse des Lieferanten einzutragen."
+       "Erläutern Sie, wie die Buchhalterin die falsche Absenderadresse hätte bemerken können, obwohl die Mail im Posteingang vertraut aussah."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40893,15 +40916,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Wer die echte Domain des Lieferanten als Absender einträgt, fällt bei Prüfungen wie SPF, DKIM und DMARC auf; der Mailserver weist die Mail ab oder markiert sie. Die ähnliche Domain haben die Betrüger selbst registriert. Ihre Mails bestehen deshalb diese Prüfungen, und der Unterschied von einem Buchstaben fällt beim Lesen kaum auf."
+       "Das Mailprogramm zeigt im Posteingang oft nur den Anzeigenamen, z. B. „Rohrtechnik Meier Buchhaltung“; den darf jeder frei wählen. Die tatsächliche Adresse erscheint erst in der geöffneten Mail oder beim Zeigen auf den Namen. Vergleicht man sie buchstabengenau mit früheren Mails oder dem Adressbuch, fällt „meyer“ statt „meier“ auf."
       ],
       "hinweise": [
        {
-        "text": "eine gefälschte echte Absenderdomain fällt bei Prüfungen wie SPF, DKIM und DMARC des Lieferanten auf und wird abgewiesen oder markiert",
+        "text": "im Posteingang steht oft nur der Anzeigename des Lieferanten, die tatsächliche Adresse sieht man erst in der geöffneten Mail bzw. beim Zeigen auf den Namen",
         "punkte": 2
        },
        {
-        "text": "die ähnliche Domain gehört den Betrügern selbst, ihre Mails bestehen diese Prüfungen, und der Unterschied fällt beim Lesen kaum auf",
+        "text": "die Adresse buchstabengenau mit früheren Mails oder dem Adressbuch vergleichen, hier meyer statt meier",
         "punkte": 1
        }
       ]
@@ -40919,15 +40942,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Wer auf die Mail antwortet, schreibt an die Adresse beim fremden Mailanbieter und damit an den Betrüger, auch wenn der Absender vertraut aussieht. Eine Rückfrage per Antwort würde der Betrüger einfach bestätigen."
+       "Wer auf die Mail antwortet, schreibt an die Adresse beim fremden Mailanbieter und damit an den Betrüger, auch wenn der Absender vertraut aussieht. Dass ein Lieferant Zahlungsfragen über einen kostenlosen Mailanbieter abwickelt, ist ungewöhnlich und selbst schon ein Warnzeichen."
       ],
       "hinweise": [
        {
-        "text": "Antworten gehen an die Adresse beim fremden Mailanbieter, also an den Betrüger",
+        "text": "Antworten gehen an die Adresse beim fremden Mailanbieter, also an den Betrüger, auch wenn der Absender vertraut aussieht",
         "punkte": 2
        },
        {
-        "text": "auch eine Rückfrage per Antwort landet beim Betrüger, der die Änderung dann bestätigt",
+        "text": "ein Unternehmen nutzt für seine Buchhaltung keinen kostenlosen Mailanbieter, die Adresse ist selbst ein Warnzeichen",
         "punkte": 1
        }
       ]
@@ -40936,7 +40959,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Änderungen von Bankverbindungen in den Stammdaten nach dem Vier-Augen-Prinzip erfolgen sollten."
+       "Begründen Sie, warum die Mail ausdrücklich auf den Skonto verweist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40945,19 +40968,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine zweite Person prüft die Änderung und wie sie nachgewiesen wurde. So führt ein einzelner Fehler oder eine getäuschte Person nicht sofort zu einer Fehlzahlung in fünfstelliger Höhe. Außerdem wird Missbrauch durch Beschäftigte erschwert."
+       "Der Skonto ist ein echter Geldvorteil; niemand in der Buchhaltung will ihn verschenken. Mit „heute noch“ setzen die Betrüger eine Frist, die keine Zeit für Rückfragen oder eine zweite Prüfung lässt. Eilige Zahlungen, um Skonto zu ziehen, sind im Alltag üblich und fallen deshalb nicht auf."
       ],
       "hinweise": [
        {
-        "text": "eine zweite Person prüft die Änderung und ihren Nachweis",
+        "text": "der Skonto ist ein echter Geldvorteil, den die Buchhaltung nicht verlieren will",
         "punkte": 1
        },
        {
-        "text": "ein einzelner Fehler oder eine getäuschte Person führt nicht sofort zu einer Fehlzahlung",
+        "text": "die Frist „heute noch“ lässt keine Zeit für Rückfragen oder eine zweite Prüfung",
         "punkte": 1
        },
        {
-        "text": "Missbrauch durch Beschäftigte wird erschwert",
+        "text": "eine schnelle Zahlung mit Skonto ist in der Buchhaltung üblich und fällt deshalb nicht auf",
         "punkte": 1
        }
       ]
@@ -41021,15 +41044,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Cyberversicherungen verlangen im Vertrag oft feste Vorkehrungen, etwa schriftliche Regeln für Zahlungen und das Vier-Augen-Prinzip bei Stammdatenänderungen (Obliegenheiten). Fehlen sie, gilt das als grobe Fahrlässigkeit, und die Versicherung kann ihre Leistung kürzen."
+       "Cyberversicherungen verlangen im Vertrag oft feste Vorkehrungen, etwa schriftliche Regeln und Prüfschritte für Zahlungen und Stammdatenänderungen (Obliegenheiten). Wird eine solche Obliegenheit grob fahrlässig verletzt, darf die Versicherung ihre Leistung im Verhältnis zur Schwere des Verschuldens kürzen; bei Vorsatz ist sie ganz leistungsfrei (§ 28 Abs. 2 VVG)."
       ],
       "hinweise": [
        {
-        "text": "Versicherungen verlangen im Vertrag oft feste Vorkehrungen, z. B. schriftliche Zahlungsregeln und das Vier-Augen-Prinzip (Obliegenheiten)",
+        "text": "Versicherungen verlangen im Vertrag oft feste Vorkehrungen, z. B. schriftliche Regeln und Prüfschritte für Zahlungen und Stammdatenänderungen (Obliegenheiten)",
         "punkte": 2
        },
        {
-        "text": "wer sie verletzt, handelt grob fahrlässig, die Versicherung kann ihre Leistung dann kürzen",
+        "text": "bei grob fahrlässiger Verletzung darf die Versicherung die Leistung nach der Schwere des Verschuldens kürzen, bei Vorsatz ist sie leistungsfrei (§ 28 Abs. 2 VVG)",
         "punkte": 1
        }
       ]
@@ -42349,11 +42372,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Laufwerkszuordnung wird zentral in der Gruppenrichtlinie auf den neuen Server geändert; bei der nächsten Anmeldung erhalten alle PCs die neuen Pfade. Mit einem Testkonto wird geprüft, dass die Laufwerke nach der Anmeldung mit den richtigen Buchstaben erscheinen."
+       "Die Laufwerkszuordnung wird zentral in der Gruppenrichtlinie auf den neuen Server geändert; bei der nächsten Anmeldung erhalten alle PCs die neuen Pfade. Gleichwertig ist die Änderung im Anmeldeskript oder ein DFS-Namensraum, dessen Pfad gleich bleibt und nur auf den neuen Server zeigt. Mit einem Testkonto wird geprüft, dass die Laufwerke nach der Anmeldung mit den richtigen Buchstaben erscheinen."
       ],
       "hinweise": [
        {
-        "text": "die Laufwerkszuordnung wird zentral in der Gruppenrichtlinie auf den neuen Server geändert",
+        "text": "die Laufwerkszuordnung wird zentral auf den neuen Server geändert, z. B. in der Gruppenrichtlinie, im Anmeldeskript oder über einen DFS-Namensraum",
         "punkte": 2
        },
        {
@@ -42734,7 +42757,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtstunden, wenn es im selben Tempo weitergeht (zwei Nachkommastellen)."
+       "Berechnen Sie die Gesamtstunden, wenn es im selben Tempo weitergeht, ohne Zwischenrundung (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -43504,26 +43527,28 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Stunden, die Kevin im Monat höchstens arbeiten darf, um unter der Minijob-Grenze zu bleiben, auf ganze Stunden abgerundet."
+       "Berechnen Sie die Stunden, die Kevin im Minijob im Monat höchstens arbeiten darf. Beachten Sie die Minijob-Grenze (auf ganze Stunden abgerundet) und das Arbeitszeitgesetz: höchstens 48 Stunden je Woche, Ausbildung und Nebenjob werden zusammengerechnet; rechnen Sie mit 4 Samstagen im Monat."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Stunden",
-       "ergebnis": 41,
+       "ergebnis": 32,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "603,00 € / 14,60 € = 41,3, abgerundet 41 Stunden"
+       "Minijob-Grenze: 603,00 € / 14,60 € = 41,3, abgerundet 41 Stunden",
+       "Arbeitszeitgesetz: 48 h − 40 h = 8 h je Samstag, 4 · 8 h = 32 Stunden",
+       "es gilt die kleinere Grenze: 32 Stunden im Monat"
       ],
       "hinweise": [
        {
-        "text": "Grenze durch den Stundenlohn geteilt",
+        "text": "Grenze aus dem Minijob",
         "punkte": 1
        },
        {
-        "text": "abgerundet",
+        "text": "Grenze aus dem Arbeitszeitgesetz und die kleinere gewählt",
         "punkte": 1
        }
       ]
@@ -43532,19 +43557,19 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie Kevins eigenen Rentenversicherungsbeitrag bei einem Monatsverdienst von genau 603,00 € (zwei Nachkommastellen)."
+       "Berechnen Sie Kevins eigenen Rentenversicherungsbeitrag in einem Monat, in dem er 450,00 € verdient (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 21.71,
+       "ergebnis": 16.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Anteil Kevin: 18,6 % − 15 % = 3,6 %",
-       "603,00 € · 3,6 % = 21,71 €"
+       "450,00 € · 3,6 % = 16,20 €"
       ],
       "hinweise": [
        {
@@ -43597,7 +43622,7 @@
       "loesung": [
        "feste Arbeitszeit am Samstag",
        "Stundenlohn",
-       "höchste Stundenzahl im Monat wegen der Minijob-Grenze",
+       "höchste Stundenzahl im Monat wegen Minijob-Grenze und Arbeitszeitgesetz",
        "Kündigungsfrist",
        "Tätigkeiten und Einsatzort",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -43889,7 +43914,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen Werkvertrag und Dienstvertrag am Beispiel der Arbeitszeit des Systemhauses."
+       "Erläutern Sie, was die Kundin tun darf, wenn das Systemhaus den Fehler trotz einer angemessenen Frist nicht behebt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43898,15 +43923,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Dienstvertrag wird die Arbeitszeit bezahlt, auch wenn kein bestimmter Erfolg eintritt, z. B. bei einer stundenweisen Beratung. Beim Werkvertrag zahlt die Kundin für das fertige, abgenommene Werk; die Arbeitszeit ist nur ein Teil der Vergütung."
+       "Lässt das Systemhaus eine angemessene Frist zur Nacherfüllung verstreichen, darf die Kundin den Mangel selbst bzw. durch einen anderen Fachbetrieb beseitigen lassen und vom Systemhaus Ersatz der erforderlichen Kosten verlangen (Selbstvornahme, § 637 BGB). Für diese Kosten kann sie auch einen Vorschuss verlangen."
       ],
       "hinweise": [
        {
-        "text": "beim Dienstvertrag wird die Arbeitszeit bezahlt, auch ohne bestimmten Erfolg",
+        "text": "sie darf den Mangel durch einen anderen Fachbetrieb beseitigen lassen und vom Systemhaus Ersatz der erforderlichen Kosten verlangen (Selbstvornahme, § 637 BGB)",
         "punkte": 2
        },
        {
-        "text": "beim Werkvertrag wird für das fertige, abgenommene Werk gezahlt",
+        "text": "für diese Kosten kann sie vom Systemhaus auch einen Vorschuss verlangen",
         "punkte": 1
        }
       ]
@@ -44984,11 +45009,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Während einer Probemessung wird der Netzstecker der USV gezogen; die Messung muss ohne Unterbrechung weiterlaufen. Anschließend wird gemessen, wie lange die USV den Messplatz versorgen kann. Das Ergebnis wird dokumentiert."
+       "Während einer Probemessung wird der Sicherungsautomat des Stromkreises abgeschaltet, an dem die USV hängt. So bleibt die USV über den Schutzleiter geerdet; die Messung muss ohne Unterbrechung weiterlaufen. Anschließend wird gemessen, wie lange die USV den Messplatz versorgen kann. Das Ergebnis wird dokumentiert."
       ],
       "hinweise": [
        {
-        "text": "während einer Probemessung den Netzstecker der USV ziehen und prüfen, ob die Messung ohne Unterbrechung weiterläuft",
+        "text": "während einer Probemessung den Sicherungsautomaten des Stromkreises der USV abschalten und prüfen, ob die Messung ohne Unterbrechung weiterläuft",
         "punkte": 2
        },
        {
