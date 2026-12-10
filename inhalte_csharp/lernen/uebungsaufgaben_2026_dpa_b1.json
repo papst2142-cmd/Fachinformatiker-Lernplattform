@@ -524,9 +524,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 331,
-   "firma": "Stadtwerke Talheim",
+   "firma": "Stadtwerke Kleewinkel",
    "ausgangssituation": [
-    "Die Stadtwerke Talheim wollen ihre Abläufe in der Strom- und Wassersparte erstmals als Prozesslandkarte darstellen. Ein Workshop hat die Prozesse in Anlage 1 gesammelt.",
+    "Die Stadtwerke Kleewinkel wollen ihre Abläufe in der Strom- und Wassersparte erstmals als Prozesslandkarte darstellen. Ein Workshop hat die Prozesse in Anlage 1 gesammelt.",
     "Bei der Zählerablesung schreiben Ableser die Stände in ein Handgerät. Die Werte werden einmal pro Woche als Datei an die Abrechnung übergeben. Kunden beschweren sich, dass Abschläge mit veralteten Ständen berechnet werden."
    ],
    "anlagen": [
@@ -1740,7 +1740,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Bearbeitungszeit je Retoure (eine Nachkommastelle)."
+       "Berechnen Sie die erwartete Bearbeitungszeit je Retoure (in Minuten, eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3100,7 +3100,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bearbeitungszeit des kürzesten Pfades."
+       "Berechnen Sie die Bearbeitungszeit des kürzesten Pfades (in Minuten)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3127,7 +3127,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bearbeitungszeit des längsten Pfades."
+       "Berechnen Sie die Bearbeitungszeit des längsten Pfades (in Minuten)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3235,9 +3235,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 339,
-   "firma": "Weserland Transporte",
+   "firma": "Flusstal Transporte",
    "ausgangssituation": [
-    "Die Spedition Weserland Transporte plant jeden Nachmittag die Touren ihrer 22 Lkw für den Folgetag. Den Ablauf beschreibt die Disposition in Anlage 1.",
+    "Die Spedition Flusstal Transporte plant jeden Nachmittag die Touren ihrer 22 Lkw für den Folgetag. Den Ablauf beschreibt die Disposition in Anlage 1.",
     "Die Geschäftsführung will den Prozess vor einer Optimierung erst einmal klar abgrenzen."
    ],
    "anlagen": [
@@ -3412,9 +3412,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 340,
-   "firma": "Gymnasium am Lindenberg",
+   "firma": "Gymnasium am Eschenhang",
    "ausgangssituation": [
-    "Am Gymnasium am Lindenberg beginnt mit dem Notenschluss die Erstellung der Halbjahreszeugnisse. Den Ablauf beschreibt die Schulleitung in Anlage 1.",
+    "Am Gymnasium am Eschenhang beginnt mit dem Notenschluss die Erstellung der Halbjahreszeugnisse. Den Ablauf beschreibt die Schulleitung in Anlage 1.",
     "Die Zeugnisausgabe liegt 10 Arbeitstage nach dem Notenschluss."
    ],
    "anlagen": [
@@ -3883,7 +3883,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Puffer bis zur Zeugnisausgabe."
+       "Ermitteln Sie den Puffer bis zur Zeugnisausgabe (in Arbeitstage)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3912,7 +3912,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer, wenn alle Arbeiten nacheinander erledigt werden (eine Nachkommastelle)."
+       "Berechnen Sie die Dauer, wenn alle Arbeiten nacheinander erledigt werden (in Arbeitstage, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3939,7 +3939,7 @@
       "nr": "ea",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben."
+       "Ermitteln Sie, um wie viele Tage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstage)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3966,7 +3966,7 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben (eine Nachkommastelle)."
+       "Ermitteln Sie, um wie viele Tage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstage, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4728,7 +4728,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die daraus erwartete Liegezeit (eine Nachkommastelle)."
+       "Berechnen Sie die daraus erwartete Liegezeit (in Arbeitstage, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4786,7 +4786,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Liegezeit für den Vorschlag (eine Nachkommastelle)."
+       "Berechnen Sie die erwartete Liegezeit für den Vorschlag (in Arbeitstage, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -5274,9 +5274,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 345,
-   "firma": "Ammertal Bank eG",
+   "firma": "Talgrund Bank eG",
    "ausgangssituation": [
-    "Die Ammertal Bank eG möchte ihre Kontoeröffnung als BPMN-Modell mit Häufigkeiten an den Gateways dokumentieren. Für 200 begonnene Kontoeröffnungen eines Monats liegt die Auswertung in Anlage 1 vor.",
+    "Die Talgrund Bank eG möchte ihre Kontoeröffnung als BPMN-Modell mit Häufigkeiten an den Gateways dokumentieren. Für 200 begonnene Kontoeröffnungen eines Monats liegt die Auswertung in Anlage 1 vor.",
     "Ein Filialbesuch dauert für die Bank im Mittel 25 Minuten Beratungszeit."
    ],
    "anlagen": [
@@ -5578,9 +5578,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 346,
-   "firma": "Energieversorgung Mittelweser",
+   "firma": "Energieversorgung Mittelaue",
    "ausgangssituation": [
-    "Die Energieversorgung Mittelweser nimmt Stromstörungen rund um die Uhr an. Die Prozessbeschreibung lautet: Eine Störung wird über die Hotline gemeldet. Die Hotline erfasst Adresse und Art der Störung. Die Leitstelle prüft, ob bereits eine Meldung für dasselbe Gebiet vorliegt. Ist das so, wird die Meldung dem vorhandenen Störfall zugeordnet. Sonst legt die Leitstelle einen neuen Störfall an und alarmiert den Bereitschaftsmonteur.",
+    "Die Energieversorgung Mittelaue nimmt Stromstörungen rund um die Uhr an. Die Prozessbeschreibung lautet: Eine Störung wird über die Hotline gemeldet. Die Hotline erfasst Adresse und Art der Störung. Die Leitstelle prüft, ob bereits eine Meldung für dasselbe Gebiet vorliegt. Ist das so, wird die Meldung dem vorhandenen Störfall zugeordnet. Sonst legt die Leitstelle einen neuen Störfall an und alarmiert den Bereitschaftsmonteur.",
     "Nimmt der Monteur den Auftrag nicht innerhalb von 15 Minuten an, alarmiert die Leitstelle den Ersatzmonteur. Nach der Behebung meldet der Monteur den Abschluss, und die Leitstelle informiert die betroffenen Kunden. Einen Entwurf mit Lücken zeigt Anlage 1."
    ],
    "anlagen": [
@@ -5758,9 +5758,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 347,
-   "firma": "Gemeinde Eichenau",
+   "firma": "Gemeinde Eichwacht",
    "ausgangssituation": [
-    "Die Gemeinde Eichenau vergibt jedes Frühjahr etwa 180 Kitaplätze in sechs Einrichtungen. Bisher melden sich Eltern bei jeder Kita einzeln an, Mehrfachanmeldungen blockieren Plätze. Künftig soll eine zentrale Vergabe eingeführt werden. Die Wünsche der Beteiligten stehen in Anlage 1."
+    "Die Gemeinde Eichwacht vergibt jedes Frühjahr etwa 180 Kitaplätze in sechs Einrichtungen. Bisher melden sich Eltern bei jeder Kita einzeln an, Mehrfachanmeldungen blockieren Plätze. Künftig soll eine zentrale Vergabe eingeführt werden. Die Wünsche der Beteiligten stehen in Anlage 1."
    ],
    "anlagen": [
     {
@@ -6443,7 +6443,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Durchlaufzeit."
+       "Berechnen Sie die mittlere Durchlaufzeit (in Minuten)."
       ],
       "punkte": 2,
       "antwort": {
@@ -6472,7 +6472,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere reine Bearbeitungszeit."
+       "Berechnen Sie die mittlere reine Bearbeitungszeit (in Minuten)."
       ],
       "punkte": 2,
       "antwort": {
@@ -6496,7 +6496,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Wartezeit an der Durchlaufzeit (eine Nachkommastelle)."
+       "Berechnen Sie den Anteil der Wartezeit an der Durchlaufzeit (in Prozent, eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
@@ -6811,9 +6811,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 351,
-   "firma": "Hochschule Weserbergland",
+   "firma": "Hochschule Hügelstein",
    "ausgangssituation": [
-    "Das Prüfungsamt der Hochschule Weserbergland verwaltet pro Semester etwa 2 400 Prüfungsanmeldungen. Den heutigen Ablauf zeigt Anlage 1.",
+    "Das Prüfungsamt der Hochschule Hügelstein verwaltet pro Semester etwa 2 400 Prüfungsanmeldungen. Den heutigen Ablauf zeigt Anlage 1.",
     "Im letzten Semester wurden 8 % der Anmeldungen erst nach Ende des Zeitraums abgelehnt, weil eine Vorleistung fehlte. Die Betroffenen konnten sich nicht mehr für eine andere Prüfung anmelden."
    ],
    "anlagen": [
@@ -6877,7 +6877,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der späten Ablehnungen im letzten Semester."
+       "Berechnen Sie die Zahl der späten Ablehnungen im letzten Semester (in Anmeldungen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -7412,9 +7412,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 353,
-   "firma": "Wasserverband Obere Ilse",
+   "firma": "Wasserverband Obere Silberach",
    "ausgangssituation": [
-    "Der Wasserverband Obere Ilse betreibt 12 Pumpstationen. Wartungen entstehen auf zwei Wegen: Jede Station wird alle 14 Tage routinemäßig gewartet (vereinfacht 26 Wartungen pro Station und Jahr). Außerdem meldet die Fernwirktechnik Störungen als Alarm an die Leitwarte, im Mittel 1,5 Alarme pro Station und Jahr.",
+    "Der Wasserverband Obere Silberach betreibt 12 Pumpstationen. Wartungen entstehen auf zwei Wegen: Jede Station wird alle 14 Tage routinemäßig gewartet (vereinfacht 26 Wartungen pro Station und Jahr). Außerdem meldet die Fernwirktechnik Störungen als Alarm an die Leitwarte, im Mittel 1,5 Alarme pro Station und Jahr.",
     "Bei jedem Einsatz fährt ein Team zur Station, reinigt die Pumpe und muss danach 24 Stunden warten, bevor eine Kontrollmessung sinnvoll ist. Fällt die Messung schlecht aus, wird die Pumpe getauscht."
    ],
    "anlagen": [
@@ -7824,7 +7824,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Bearbeitungszeit je Anruf (zwei Nachkommastellen)."
+       "Berechnen Sie die erwartete Bearbeitungszeit je Anruf (in Minuten, zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8020,7 +8020,7 @@
       ],
       [
        "Gewächshaus",
-       "„Wir bekommen morgens eine ausgedruckte Kommissionierliste. Wenn Pflanzen fehlen, rufen wir im Verkauf an, dann informiert der Verkauf den Kunden.“"
+       "„Wir bekommen morgens eine ausgedruckte Kommissionierliste mit den Bestellungen vom Vortag. Wenn Pflanzen fehlen, rufen wir im Verkauf an, dann informiert der Verkauf den Kunden.“"
       ],
       [
        "Versand",
@@ -8100,15 +8100,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Zweck, z. B. Beobachtung mit Zweck",
+        "text": "je richtiger Schritt mit Zweck, z. B. Beobachtung der Kommissionierung: zeigt, ob gemeldet wird",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Zweck, z. B. Dokumentenanalyse mit Zweck",
+        "text": "je richtiger Schritt mit Zweck, z. B. Dokumentenanalyse: Listen, gestrichene Positionen und Notizen vergleichen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Zweck, z. B. Workshop/gemeinsame Bestätigung",
+        "text": "je richtiger Schritt mit Zweck, z. B. Workshop: Ist-Prozess mit allen Bereichen gemeinsam bestätigen",
         "punkte": 2
        }
       ]
@@ -8407,7 +8407,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe."
+       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe (in PT)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8434,7 +8434,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Buchungsprozess der ersten Ausbaustufe in BPMN-Textform mit den Pools Verein und Reisebüro, sodass die umgesetzten Must- und Should-Anforderungen sichtbar sind."
+       "Erstellen Sie den Buchungsprozess der ersten Ausbaustufe in BPMN-Textform mit den Pools Verein und Reisebüro, sodass alle Anforderungen der ersten Ausbaustufe (A1 bis A6) sichtbar sind."
       ],
       "punkte": 9,
       "antwort": {
@@ -8452,7 +8452,7 @@
         "punkte": 2
        },
        {
-        "text": "A1 bis A3 als Aufgaben sichtbar",
+        "text": "A1 bis A3 und A6 als Aufgaben sichtbar",
         "punkte": 2
        },
        {
@@ -8478,9 +8478,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 357,
-   "firma": "Abfallwirtschaftsbetrieb Landkreis Hollenstedt",
+   "firma": "Abfallwirtschaftsbetrieb Landkreis Brunnwiese",
    "ausgangssituation": [
-    "Der Abfallwirtschaftsbetrieb des Landkreises Hollenstedt nutzt sechs IT-Systeme: Behälterverwaltung, Tourenplanung, Fahrzeugtelematik, Gebührenveranlagung, Finanzbuchhaltung und Kundenportal. Eine Aufnahme ergab die Datenflüsse in Anlage 1."
+    "Der Abfallwirtschaftsbetrieb des Landkreises Brunnwiese nutzt sechs IT-Systeme: Behälterverwaltung, Tourenplanung, Fahrzeugtelematik, Gebührenveranlagung, Finanzbuchhaltung und Kundenportal. Eine Aufnahme ergab die Datenflüsse in Anlage 1."
    ],
    "anlagen": [
     {
@@ -8497,7 +8497,7 @@
       [
        "Behälterverwaltung",
        "Gebührenveranlagung",
-       "Behälterbestand",
+       "Behälterbestand und Leerungen",
        "nächtliche Datei"
       ],
       [
@@ -8562,7 +8562,7 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Ablauf von der Tourenplanung über die Leerung eines Behälters bis zur gebuchten Forderung als Folge von Schritten mit dem jeweils beteiligten System."
+       "Erstellen Sie den Ablauf von der Tourenplanung über die Leerung eines Behälters bis zur gebuchten Forderung in sechs Schritten mit dem jeweils beteiligten System."
       ],
       "punkte": 6,
       "antwort": {
@@ -8591,7 +8591,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der verbundenen Systempaare."
+       "Ermitteln Sie die Zahl der verbundenen Systempaare (in Paare)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8686,7 +8686,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Bewerten Sie das Risiko dieser Stellen für die Gebührenabrechnung mit einer Begründung."
+       "Begründen Sie Ihre Bewertung des Risikos dieser Stellen für die Gebührenabrechnung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -8699,7 +8699,7 @@
       ],
       "hinweise": [
        {
-        "text": "hoch, weil direkt in der Gebührenberechnung und erst beim Bürger bemerkt, mit Beispiel",
+        "text": "Bewertung mit stichhaltiger Begründung, z. B. hoch, weil die Fehler direkt in die Gebühren eingehen und erst beim Bürger auffallen",
         "punkte": 3
        }
       ]
@@ -8834,14 +8834,14 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass alle drei Anfragen erfolglos sind (vier Nachkommastellen)."
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass alle drei Anfragen erfolglos sind (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 1.5625,
-       "toleranz": 5e-05,
+       "ergebnis": 1.56,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8849,7 +8849,7 @@
       ],
       "loesung": [
        "Misserfolg je Anfrage 1 − 0,75 = 0,25",
-       "0,25³ = 0,015625 = 1,5625 %"
+       "0,25³ = 0,015625 = 1,5625 %, gerundet 1,56 %"
       ],
       "hinweise": [
        {
@@ -8866,14 +8866,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Zahl der Anfragen je Sonderbestellung (vier Nachkommastellen)."
+       "Berechnen Sie die erwartete Zahl der Anfragen je Sonderbestellung (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Anfragen",
-       "ergebnis": 1.3125,
-       "toleranz": 5e-05,
+       "ergebnis": 1.31,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8881,7 +8881,7 @@
       ],
       "loesung": [
        "Die erste Anfrage findet immer statt, die zweite nur nach einem, die dritte nur nach zwei Misserfolgen.",
-       "1 + 0,25 + 0,25² = 1,3125"
+       "1 + 0,25 + 0,25² = 1,3125, gerundet 1,31"
       ],
       "hinweise": [
        {
@@ -8894,23 +8894,23 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Zahl der Arztkontakte pro Jahr mit dem ungerundeten Wert aus ca) (drei Nachkommastellen)."
+       "Berechnen Sie die erwartete Zahl der Arztkontakte pro Jahr mit ungerundeten Werten (in Kontakte, zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Kontakte",
-       "ergebnis": 9.375,
-       "toleranz": 0.0005,
+       "ergebnis": 9.38,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 12
+       "ersatz_ergebnis": 9.36
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 2 %."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,56 %."
       },
       "loesung": [
-       "600 · 0,015625 = 9,375, also etwa 9 pro Jahr"
+       "600 · 0,015625 = 9,375, gerundet 9,38 Kontakte (mit dem gerundeten Wert 1,56 % ergibt sich 9,36, das zählt als Ersatzwert)"
       ],
       "hinweise": [
        {
@@ -8923,7 +8923,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Zeitaufwand für Anfragen pro Jahr in Stunden (zwei Nachkommastellen)."
+       "Berechnen Sie den erwarteten Zeitaufwand für Anfragen pro Jahr in Stunden mit ungerundeten Werten (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8932,15 +8932,15 @@
        "ergebnis": 78.75,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 90
+       "ersatz_ergebnis": 78.6
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 1,5 Anfragen."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 1,31 Anfragen."
       },
       "loesung": [
        "Je Sonderbestellung 1,3125 · 6 = 7,875 min",
-       "600 · 7,875 = 4 725 min = 78,75 h"
+       "600 · 7,875 = 4 725 min = 78,75 h (mit dem gerundeten Wert 1,31 ergibt sich 78,60 h, das zählt als Ersatzwert)"
       ],
       "hinweise": [
        {
@@ -9099,7 +9099,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Quote der im First Level fristgerecht gelösten Tickets (eine Nachkommastelle)."
+       "Berechnen Sie die Quote der im First Level fristgerecht gelösten Tickets (in Prozent, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -9128,7 +9128,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Bewerten Sie das Ergebnis mit einer Begründung."
+       "Begründen Sie Ihre Bewertung des Ergebnisses."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -9141,7 +9141,7 @@
       ],
       "hinweise": [
        {
-        "text": "Eskalation zu spät (Frist bei Übergabe schon verletzt), mit Verbesserung",
+        "text": "Bewertung mit stichhaltiger Begründung, z. B. Eskalation zu spät, weil die Frist bei der Übergabe schon verletzt ist",
         "punkte": 3
        }
       ]
@@ -9334,7 +9334,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Vereinfachen Sie die Tabelle: Regeln mit gleicher Aktion sind zusammengefasst, irrelevante Bedingungen werden mit „-“ gekennzeichnet. Ergänzen Sie die Bedingungen (ja, nein oder -)."
+       "Ergänzen Sie die Bedingungen (ja, nein oder -) der vereinfachten Tabelle: Regeln mit gleicher Aktion sind zusammengefasst, irrelevante Bedingungen sind mit „-“ gekennzeichnet."
       ],
       "punkte": 9,
       "antwort": {
@@ -9653,7 +9653,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Nachrichtenflüsse."
+       "Ermitteln Sie die Zahl der Nachrichtenflüsse. Zählen Sie jede Sendung zwischen zwei Teilnehmern als einen Nachrichtenfluss, auch wenn sie mehrere Dokumente enthält; der Transport des Werks selbst zählt nicht."
       ],
       "punkte": 2,
       "antwort": {
@@ -9969,7 +9969,7 @@
    ],
    "aufgabe": {
     "titel": "Wertstrom der Zählerschrankmontage auswerten",
-    "punkte": 25,
+    "punkte": 26,
     "einleitung": [
      "Sie sollen den Wertstrom darstellen, auswerten und eine Verbesserung bewerten."
     ],
@@ -10031,21 +10031,21 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Bearbeitungszeit in Arbeitstagen (vier Nachkommastellen)."
+       "Berechnen Sie die gesamte Bearbeitungszeit in Arbeitstagen (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 1.3125,
-       "toleranz": 5e-05,
+       "einheit": "Arbeitstage",
+       "ergebnis": 1.31,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "0,5 + 2 + 0,5 + 6 + 1 + 0,5 = 10,5 h; 10,5 / 8 = 1,3125 Tage"
+       "0,5 + 2 + 0,5 + 6 + 1 + 0,5 = 10,5 h; 10,5 / 8 = 1,3125, gerundet 1,31 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -10058,26 +10058,26 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Durchlaufzeit in Arbeitstagen (vier Nachkommastellen)."
+       "Berechnen Sie die Durchlaufzeit in Arbeitstagen (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 21.3125,
-       "toleranz": 5e-05,
+       "einheit": "Arbeitstage",
+       "ergebnis": 21.31,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 21.5
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,5 Tagen."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,5 Arbeitstagen."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Wartezeit 2 + 5 + 4 + 6 + 3 = 20 Tage; Durchlaufzeit 20 + 1,3125 = 21,3125 Tage"
+       "Wartezeit 2 + 5 + 4 + 6 + 3 = 20 Arbeitstage; Durchlaufzeit 20 + 1,3125 = 21,3125, gerundet 21,31 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -10094,7 +10094,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Flussgrad in Prozent (zwei Nachkommastellen)."
+       "Berechnen Sie den Flussgrad in Prozent mit ungerundeten Werten (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -10103,14 +10103,14 @@
        "ergebnis": 6.16,
        "toleranz": 0.005,
        "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 5.97
+       "ersatz_ergebnis": 6.15
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 22 Tagen."
+       "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit 1,31 und 21,31 Arbeitstagen."
       },
       "loesung": [
-       "1,3125 / 21,3125 = 0,0616, also 6,16 %"
+       "1,3125 / 21,3125 = 0,06158, also 6,16 % (mit den gerundeten Werten 1,31 / 21,31 ergibt sich 6,15 %, das zählt als Ersatzwert)"
       ],
       "hinweise": [
        {
@@ -10123,22 +10123,22 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Die Anmeldung beim Netzbetreiber erfolgt künftig direkt nach der Kundenzusage, die Wartezeit nach der Montage sinkt dadurch auf 1 Tag. Berechnen Sie die neue Durchlaufzeit in Arbeitstagen (vier Nachkommastellen)."
+       "Die Anmeldung beim Netzbetreiber erfolgt künftig direkt nach der Kundenzusage, die Wartezeit nach der Montage sinkt dadurch auf 1 Tag. Berechnen Sie die neue Durchlaufzeit in Arbeitstagen (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 16.3125,
-       "toleranz": 5e-05,
+       "einheit": "Arbeitstage",
+       "ergebnis": 16.31,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Wartezeit 2 + 5 + 4 + 1 + 3 = 15 Tage; 15 + 1,3125 = 16,3125 Tage"
+       "Wartezeit 2 + 5 + 4 + 1 + 3 = 15 Arbeitstage; 15 + 1,3125 = 16,3125, gerundet 16,31 Arbeitstage"
       ],
       "hinweise": [
        {
-        "text": "neue Wartezeit 15 Tage",
+        "text": "neue Wartezeit 15 Arbeitstage",
         "punkte": 1
        }
       ]
@@ -10147,7 +10147,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den neuen Flussgrad in Prozent (zwei Nachkommastellen)."
+       "Berechnen Sie den neuen Flussgrad in Prozent mit ungerundeten Werten (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -10156,14 +10156,14 @@
        "ergebnis": 8.05,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8.2
+       "ersatz_ergebnis": 8.03
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 16 Tagen."
+       "text": "Falls Sie ca) oder da) nicht lösen konnten, rechnen Sie mit 1,31 und 16,31 Arbeitstagen."
       },
       "loesung": [
-       "1,3125 / 16,3125 = 0,0805, also 8,05 %"
+       "1,3125 / 16,3125 = 0,08046, also 8,05 % (mit den gerundeten Werten 1,31 / 16,31 ergibt sich 8,03 %, das zählt als Ersatzwert)"
       ],
       "hinweise": [
        {
@@ -10176,10 +10176,10 @@
       "nr": "dc",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Flussgrad trotz der Maßnahme niedrig bleibt und mit welchem nächsten Schritt er weiter steigen würde."
+       "Erläutern Sie zwei Punkte: warum der Flussgrad trotz der Maßnahme niedrig bleibt und mit welchem nächsten Schritt er weiter steigen würde."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
@@ -10189,12 +10189,12 @@
       ],
       "hinweise": [
        {
-        "text": "Wartezeiten Zusage/Lieferung dominieren",
+        "text": "Wartezeiten auf Zusage und Lieferung dominieren weiter",
         "punkte": 2
        },
        {
-        "text": "passender nächster Schritt",
-        "punkte": 1
+        "text": "passender nächster Schritt mit Erläuterung, z. B. Erinnerung an den Kunden oder Standardmaterial auf Lager",
+        "punkte": 2
        }
       ]
      }
@@ -10340,7 +10340,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Elemente Ihres BPMN-Modells (Ereignisse, Aufgaben, Gateways)."
+       "Ermitteln Sie die Zahl der Elemente des BPMN-Modells aus b), wenn es genau ein Start- und ein Endereignis, keine Zwischenereignisse und je ein Gateway für AND-Split, AND-Join, XOR-Split und XOR-Join hat (Ereignisse, Aufgaben, Gateways; ohne Lanes)."
       ],
       "punkte": 3,
       "antwort": {
@@ -10448,6 +10448,7 @@
        "Erstellen Sie aus Anlage 1 drei prüfbare Prozessanforderungen."
       ],
       "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
@@ -10612,12 +10613,8 @@
       ],
       "hinweise": [
        {
-        "text": "automatische Erfassung",
-        "punkte": 2
-       },
-       {
-        "text": "Erinnerung/Vollständigkeit",
-        "punkte": 1
+        "text": "sinnvolle Verbesserung mit Beschreibung, z. B. automatische Erfassung per Funkthermometer mit Erinnerung bei fehlender Messung",
+        "punkte": 3
        }
       ]
      }
@@ -10953,7 +10950,7 @@
       "loesung": [
        "(Start, Nachricht: Meldung über Portal) → <XOR-Join>",
        "(Start, Nachricht: Meldung per Telefon, E-Mail oder Zettel) → [Meldung im Portal für den Mieter erfassen] → <XOR-Join>",
-       "<XOR-Join> → [Pflichtangaben prüfen] → <XOR: vollständig?> nein → [Rückfrage stellen] → zurück zu [Pflichtangaben prüfen]; ja → [Handwerker beauftragen] → (Ende: Reparatur beauftragt)"
+       "<XOR-Join> → <XOR-Join Rückfrage> → [Pflichtangaben prüfen] → <XOR: vollständig?> nein → [Rückfrage stellen] → zurück zu <XOR-Join Rückfrage>; ja → [Handwerker beauftragen] → (Ende: Reparatur beauftragt)"
       ],
       "hinweise": [
        {
@@ -11251,9 +11248,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 368,
-   "firma": "Stadtbibliothek Kranichstein",
+   "firma": "Stadtbibliothek Eulenbrink",
    "ausgangssituation": [
-    "Die Stadtbibliothek Kranichstein bietet Fernleihe an: Leser bestellen Bücher, die die Bibliothek nicht besitzt, bei anderen Bibliotheken. Den Ablauf zeigt Anlage 1.",
+    "Die Stadtbibliothek Eulenbrink bietet Fernleihe an: Leser bestellen Bücher, die die Bibliothek nicht besitzt, bei anderen Bibliotheken. Den Ablauf zeigt Anlage 1.",
     "Die Bibliotheksleitung möchte ein Modell für den Jahresbericht und eines für die Einarbeitung neuer Mitarbeiter."
    ],
    "anlagen": [
@@ -11504,6 +11501,7 @@
        "Ermitteln Sie drei Schwächen des aktuellen Modells (Anlage 1)."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
@@ -11518,15 +11516,15 @@
       ],
       "hinweise": [
        {
-        "text": "eine Rolle für alles",
+        "text": "je richtige Schwäche, z. B. eine Rolle für Ändern, Prüfen und Freigeben",
         "punkte": 1
        },
        {
-        "text": "kein Ablehnungsweg",
+        "text": "je richtige Schwäche, z. B. kein Weg für abgelehnte Änderungen",
         "punkte": 1
        },
        {
-        "text": "E-Mail ohne Versionierung",
+        "text": "je richtige Schwäche, z. B. Übergabe per E-Mail ohne Versionierung",
         "punkte": 1
        }
       ]
@@ -11671,9 +11669,9 @@
    "bereich": "b1",
    "thema": "Prozessdarstellung und Anforderungen",
    "herkunft": 370,
-   "firma": "Landestheater Nordheide",
+   "firma": "Landestheater Federmoor",
    "ausgangssituation": [
-    "Das Landestheater Nordheide geht sechs Mal im Jahr mit einer Produktion auf Gastspiel an andere Häuser. Vor jedem Gastspiel stimmt die Technische Leitung die Anforderungen mit vier Abteilungen ab (Anlage 1). Jede Abstimmung ist gleich aufgebaut: Anforderungen sammeln, mit dem Gastgeberhaus klären, Ergebnis dokumentieren.",
+    "Das Landestheater Federmoor geht sechs Mal im Jahr mit einer Produktion auf Gastspiel an andere Häuser. Vor jedem Gastspiel stimmt die Technische Leitung die Anforderungen mit vier Abteilungen ab (Anlage 1). Jede Abstimmung ist gleich aufgebaut: Anforderungen sammeln, mit dem Gastgeberhaus klären, Ergebnis dokumentieren.",
     "Bisher erledigt eine Person die Abstimmungen nacheinander. Künftig sollen die vier Abteilungen ihre Abstimmung gleichzeitig selbst durchführen. Erst wenn alle fertig sind, wird der Gastspielvertrag unterschrieben."
    ],
    "anlagen": [
@@ -11707,7 +11705,7 @@
    ],
    "aufgabe": {
     "titel": "Gastspiel-Abstimmung als Mehrfachinstanz modellieren",
-    "punkte": 23,
+    "punkte": 24,
     "einleitung": [
      "Sie sollen den neuen Ablauf modellieren und die Wirkung berechnen."
     ],
@@ -11716,7 +11714,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Markierungen für eine sequenzielle und eine parallele Mehrfachinstanz-Aufgabe in BPMN und grenzen Sie beide von einer Schleife ab."
+       "Erläutern Sie zwei Punkte: die Markierungen für eine sequenzielle und eine parallele Mehrfachinstanz-Aufgabe in BPMN und den Unterschied beider zu einer Schleife."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -11885,10 +11883,10 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, worin der Nutzen der Parallelisierung liegt und worin nicht."
+       "Erläutern Sie zwei Punkte: worin der Nutzen der Parallelisierung liegt und worin nicht."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
@@ -11898,16 +11896,12 @@
       ],
       "hinweise": [
        {
-        "text": "kürzere Durchlaufzeit",
-        "punkte": 1
+        "text": "Nutzen: kürzere Durchlaufzeit, frühere Vertragsunterzeichnung",
+        "punkte": 2
        },
        {
-        "text": "keine Arbeitszeitersparnis",
-        "punkte": 1
-       },
-       {
-        "text": "Folgerung zum Nutzen",
-        "punkte": 1
+        "text": "kein Nutzen: keine Arbeitszeitersparnis, die Arbeit verteilt sich nur",
+        "punkte": 2
        }
       ]
      }
@@ -11963,7 +11957,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den arithmetischen Mittelwert der Umsätze aller sechs Tage."
+       "Berechnen Sie den arithmetischen Mittelwert der Umsätze aller sechs Tage (in Euro, zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -11990,7 +11984,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Median der Umsätze aller sechs Tage."
+       "Ermitteln Sie den Median der Umsätze aller sechs Tage (in Euro, zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12017,7 +12011,7 @@
       "nr": "ac",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Spannweite der Umsätze aller sechs Tage."
+       "Ermitteln Sie die Spannweite der Umsätze aller sechs Tage (in Euro, zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12192,12 +12186,8 @@
       ],
       "hinweise": [
        {
-        "text": "je Wochentag über mehrere Wochen",
-        "punkte": 2
-       },
-       {
-        "text": "Planwert oder Erfolgskontrolle",
-        "punkte": 1
+        "text": "sinnvolle bessere Auswertung mit Beschreibung, z. B. Kennwerte je Wochentag über mehrere Wochen mit dem Median als Planwert",
+        "punkte": 3
        }
       ]
      }
@@ -12253,7 +12243,9 @@
           "loesung": [
            "10",
            "10 Minuten",
-           "10Minuten"
+           "10Minuten",
+           "10 min",
+           "10min"
           ],
           "punkte": 1
          }
@@ -12264,7 +12256,9 @@
           "loesung": [
            "7",
            "7 Minuten",
-           "7Minuten"
+           "7Minuten",
+           "7 min",
+           "7min"
           ],
           "punkte": 1
          }
@@ -12275,7 +12269,9 @@
           "loesung": [
            "15",
            "15 Minuten",
-           "15Minuten"
+           "15Minuten",
+           "15 min",
+           "15min"
           ],
           "punkte": 1
          }
@@ -12286,7 +12282,9 @@
           "loesung": [
            "8",
            "8 Minuten",
-           "8Minuten"
+           "8Minuten",
+           "8 min",
+           "8min"
           ],
           "punkte": 1
          }
@@ -12298,7 +12296,13 @@
            "-5",
            "−5",
            "-5 Minuten",
-           "-5Minuten"
+           "-5Minuten",
+           "-5 min",
+           "-5min",
+           "−5 Minuten",
+           "−5Minuten",
+           "−5 min",
+           "−5min"
           ],
           "punkte": 1
          }
@@ -12309,7 +12313,9 @@
           "loesung": [
            "27",
            "27 Minuten",
-           "27Minuten"
+           "27Minuten",
+           "27 min",
+           "27min"
           ],
           "punkte": 1
          }
@@ -12320,7 +12326,9 @@
           "loesung": [
            "41",
            "41 Minuten",
-           "41Minuten"
+           "41Minuten",
+           "41 min",
+           "41min"
           ],
           "punkte": 1
          }
@@ -12338,7 +12346,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der Wartezeiten."
+       "Berechnen Sie den Mittelwert der Wartezeiten (in Minuten)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12458,9 +12466,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 373,
-   "firma": "Gasnetz Talheim",
+   "firma": "Gasnetz Kleewinkel",
    "ausgangssituation": [
-    "Die Gasnetz Talheim GmbH möchte den Gasabsatz besser einschätzen. Eine Auszubildende hat für fünf Wochen im Herbst die mittlere Außentemperatur und den Gasabsatz im Netz zusammengestellt (Anlage 1).",
+    "Die Gasnetz Kleewinkel GmbH möchte den Gasabsatz besser einschätzen. Eine Auszubildende hat für fünf Wochen im Herbst die mittlere Außentemperatur und den Gasabsatz im Netz zusammengestellt (Anlage 1).",
     "Ein Kollege aus dem Vertrieb hat außerdem festgestellt, dass in denselben Wochen die Zahl verkaufter Speiseeisportionen im Freibadkiosk stark negativ mit dem Gasabsatz zusammenhängt."
    ],
    "anlagen": [
@@ -12751,7 +12759,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Steigung b der Regressionsgeraden (eine Nachkommastelle)."
+       "Berechnen Sie die Steigung b der Regressionsgeraden (in min je Stopp, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -12788,7 +12796,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Achsenabschnitt a der Regressionsgeraden (eine Nachkommastelle)."
+       "Berechnen Sie den Achsenabschnitt a der Regressionsgeraden (in Minuten, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12847,7 +12855,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die vorhergesagte Dauer einer Tour mit 30 Stopps (eine Nachkommastelle)."
+       "Berechnen Sie die vorhergesagte Dauer einer Tour mit 30 Stopps (in Minuten, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12956,7 +12964,7 @@
    "herkunft": 375,
    "firma": "Ferienhotel Seeblick",
    "ausgangssituation": [
-    "Das Ferienhotel Seeblick an der Ostsee will den Personalbedarf für den Herbst planen. Die Buchhaltung liefert die Übernachtungen der ersten acht Monate des Jahres (Anlage 1).",
+    "Das Ferienhotel Seeblick an der Küste will den Personalbedarf für den Herbst planen. Die Buchhaltung liefert die Übernachtungen der ersten acht Monate des Jahres (Anlage 1).",
     "Der Hotelleiter erstellt die Prognose für September mit einem nachlaufenden gleitenden Durchschnitt über drei Monate (Mittel der drei letzten Monate). Später zeigt sich: Im September gab es tatsächlich 2 400 Übernachtungen."
    ],
    "anlagen": [
@@ -13090,7 +13098,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Prognose für September."
+       "Ermitteln Sie die Prognose für September (in Übernachtungen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13117,7 +13125,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die absolute Abweichung der Prognose vom tatsächlichen Wert."
+       "Berechnen Sie die absolute Abweichung der Prognose vom tatsächlichen Wert (in Übernachtungen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13244,12 +13252,8 @@
       ],
       "hinweise": [
        {
-        "text": "Vorjahreswerte mit Saisonfaktor",
-        "punkte": 2
-       },
-       {
-        "text": "weitere Einflüsse",
-        "punkte": 1
+        "text": "sinnvolles besseres Verfahren mit Beschreibung, z. B. Vorjahreswerte mit Saisonfaktor und bekannten Einflüssen",
+        "punkte": 3
        }
       ]
      }
@@ -13404,7 +13408,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Ein Kollege sagt: „Ein Modell, das nie Betrug meldet, hätte eine höhere Genauigkeit.“ Berechnen Sie die Genauigkeit eines solchen Modells."
+       "Ein Kollege sagt: „Ein Modell, das nie Betrug meldet, hätte eine höhere Genauigkeit.“ Berechnen Sie die Genauigkeit eines solchen Modells (in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13445,11 +13449,11 @@
       ],
       "hinweise": [
        {
-        "text": "Sensitivität mit Begründung",
+        "text": "je richtige Kennzahl mit Erläuterung, z. B. Sensitivität (Recall)",
         "punkte": 2
        },
        {
-        "text": "Präzision mit Begründung",
+        "text": "je richtige Kennzahl mit Erläuterung, z. B. Präzision oder das F1-Maß",
         "punkte": 2
        }
       ]
@@ -13458,7 +13462,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der genaueren Prüfungen auf den 1 000 Testfällen."
+       "Berechnen Sie die Kosten der genaueren Prüfungen auf den 1 000 Testfällen (in Euro, zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13485,7 +13489,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettonutzen des Modells auf den 1 000 Testfällen."
+       "Berechnen Sie den Nettonutzen des Modells auf den 1 000 Testfällen (in Euro, zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -14121,21 +14125,21 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie im zweiten Zuordnungsschritt den quadrierten Abstand von G zum neuen Zentrum von Cluster 1 (vier Nachkommastellen)."
+       "Berechnen Sie im zweiten Zuordnungsschritt den quadrierten Abstand von G zum neuen Zentrum von Cluster 1 (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 14.0625,
-       "toleranz": 5e-05,
+       "ergebnis": 14.06,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "3² + 2,25² = 9 + 5,0625 = 14,0625; zu Zentrum 2: 5² + 4² = 41, G bleibt in Cluster 1"
+       "3² + 2,25² = 9 + 5,0625 = 14,0625, gerundet 14,06; zu Zentrum 2: 5² + 4² = 41, G bleibt in Cluster 1"
       ],
       "hinweise": [
        {
@@ -14229,9 +14233,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 379,
-   "firma": "Autoleasing Weserland GmbH",
+   "firma": "Autoleasing Flusstal GmbH",
    "ausgangssituation": [
-    "Die Autoleasing Weserland GmbH hat ein Modell trainiert, das Zahlungsausfälle bei Privatkunden vorhersagen soll. Das Modell ist ein Entscheidungsbaum (Anlage 1). Für sechs Testfälle ist der Ausgang bekannt (Anlage 2)."
+    "Die Autoleasing Flusstal GmbH hat ein Modell trainiert, das Zahlungsausfälle bei Privatkunden vorhersagen soll. Das Modell ist ein Entscheidungsbaum (Anlage 1). Für sechs Testfälle ist der Ausgang bekannt (Anlage 2)."
    ],
    "anlagen": [
     {
@@ -14532,7 +14536,7 @@
       ],
       "hinweise": [
        {
-        "text": "Erklärbarkeit mit Begründung",
+        "text": "richtiger Vorteil mit Erläuterung, z. B. Erklärbarkeit der Vorhersage",
         "punkte": 3
        }
       ]
@@ -14573,9 +14577,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 380,
-   "firma": "Stadtverwaltung Lindenau",
+   "firma": "Stadtverwaltung Lindwacht",
    "ausgangssituation": [
-    "Die Stadtverwaltung Lindenau will die Wartezeiten im Bürgeramt monatlich auswerten. Die Daten kommen aus dem Aufrufsystem als CSV-Datei (etwa 40 000 Zeilen je Monat). Die Amtsleitung möchte ein Dashboard, die Statistikstelle möchte eigene Analysen machen.",
+    "Die Stadtverwaltung Lindwacht will die Wartezeiten im Bürgeramt monatlich auswerten. Die Daten kommen aus dem Aufrufsystem als CSV-Datei (etwa 40 000 Zeilen je Monat). Die Amtsleitung möchte ein Dashboard, die Statistikstelle möchte eigene Analysen machen.",
     "Drei Werkzeuge stehen zur Wahl, bewertet von 1 (schlecht) bis 5 (sehr gut), siehe Anlage 1."
    ],
    "anlagen": [
@@ -15788,7 +15792,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Steigung b der Trendgeraden."
+       "Berechnen Sie die Steigung b der Trendgeraden (in Aufträge je Monat)."
       ],
       "punkte": 5,
       "antwort": {
@@ -15830,7 +15834,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Achsenabschnitt a der Trendgeraden (eine Nachkommastelle)."
+       "Berechnen Sie den Achsenabschnitt a der Trendgeraden (in Aufträge, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15862,7 +15866,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den prognostizierten Auftragseingang für Monat 7."
+       "Berechnen Sie den prognostizierten Auftragseingang für Monat 7 (in Aufträge)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15891,7 +15895,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den prognostizierten Auftragseingang für Monat 8."
+       "Berechnen Sie den prognostizierten Auftragseingang für Monat 8 (in Aufträge)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15960,11 +15964,11 @@
        "ergebnis": 6,
        "toleranz": 0,
        "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 6
+       "ersatz_ergebnis": 7
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 32 Aufträgen."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 37 Aufträgen."
       },
       "loesung": [
        "31 / 6 = 5,2, aufgerundet 6 Gesellen"
@@ -16146,7 +16150,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den RMSE von Modell B (zwei Nachkommastellen)."
+       "Berechnen Sie den RMSE von Modell B (in MWh, zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -16267,9 +16271,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 386,
-   "firma": "Kreisklinikum Weidenau",
+   "firma": "Kreisklinikum Sonnhagen",
    "ausgangssituation": [
-    "Das Kreisklinikum Weidenau testet ein Modell, das für Patientinnen und Patienten auf der Normalstation einen Risikowert zwischen 0 und 1 für eine Verschlechterung in den nächsten 24 Stunden berechnet. Bei einem Alarm prüft eine Ärztin den Fall.",
+    "Das Kreisklinikum Sonnhagen testet ein Modell, das für Patientinnen und Patienten auf der Normalstation einen Risikowert zwischen 0 und 1 für eine Verschlechterung in den nächsten 24 Stunden berechnet. Bei einem Alarm prüft eine Ärztin den Fall.",
     "Ein Alarm wird ausgelöst, wenn der Risikowert mindestens den Schwellenwert erreicht. Anlage 1 zeigt Testdaten von zehn Fällen; „Verschlechterung ja“ ist die positive Klasse."
    ],
    "anlagen": [
@@ -17199,9 +17203,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 389,
-   "firma": "TSV Blau-Weiß Ahrental",
+   "firma": "TSV Blau-Weiß Ahornfeld",
    "ausgangssituation": [
-    "Der TSV Blau-Weiß Ahrental plant neue Kursangebote. Die Mitgliederverwaltung liefert nur eine klassierte Übersicht der 50 aktiven Mitglieder (Anlage 1).",
+    "Der TSV Blau-Weiß Ahornfeld plant neue Kursangebote. Die Mitgliederverwaltung liefert nur eine klassierte Übersicht der 50 aktiven Mitglieder (Anlage 1).",
     "Ein Vorstandsmitglied hat daraus ein Säulendiagramm mit der Anzahl als Säulenhöhe und gleich breiten Säulen erstellt."
    ],
    "anlagen": [
@@ -17248,7 +17252,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert des Alters mit Hilfe der Klassenmitten (eine Nachkommastelle)."
+       "Berechnen Sie den Mittelwert des Alters mit Hilfe der Klassenmitten (in Jahre, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -17343,7 +17347,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Median durch lineare Interpolation innerhalb seiner Klasse (eine Nachkommastelle)."
+       "Berechnen Sie den Median durch lineare Interpolation innerhalb seiner Klasse (in Jahre, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -17425,7 +17429,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 40 bis 50 (eine Nachkommastelle)."
+       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 40 bis 50 (in Mitglieder je Jahr, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17452,7 +17456,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 50 bis 70 (eine Nachkommastelle)."
+       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 50 bis 70 (in Mitglieder je Jahr, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17510,9 +17514,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 390,
-   "firma": "Energieversorgung Lahnbogen",
+   "firma": "Energieversorgung Silberbogen",
    "ausgangssituation": [
-    "Das Kundencenter der Energieversorgung Lahnbogen plant die Besetzung der Telefonhotline. Die Auswertung früherer Monate ergab vereinfacht angenommen eine Normalverteilung der Gesprächsdauer mit Mittelwert 6 Minuten und Standardabweichung 1,5 Minuten. Für die Abschätzung gilt die Faustregel in Anlage 1.",
+    "Das Kundencenter der Energieversorgung Silberbogen plant die Besetzung der Telefonhotline. Die Auswertung früherer Monate ergab vereinfacht angenommen eine Normalverteilung der Gesprächsdauer mit Mittelwert 6 Minuten und Standardabweichung 1,5 Minuten. Für die Abschätzung gilt die Faustregel in Anlage 1.",
     "Gestern dauerte ein Gespräch 10,2 Minuten. Die Teamleitung fragt, ob das ungewöhnlich ist. Als auffällig gilt |z| > 2, als Ausreißer |z| > 3."
    ],
    "anlagen": [
@@ -17551,7 +17555,7 @@
       "nr": "aa",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die zwischen 3 und 9 Minuten dauern."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die zwischen 3 und 9 Minuten dauern (in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17578,7 +17582,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Anteil der Gespräche, die länger als 9 Minuten dauern (eine Nachkommastelle)."
+       "Ermitteln Sie den Anteil der Gespräche, die länger als 9 Minuten dauern (in Prozent, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17656,7 +17660,7 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche unter 4,5 Minuten."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche unter 4,5 Minuten (in Prozent)."
       ],
       "punkte": 3,
       "antwort": {
@@ -17897,7 +17901,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den geplanten Jahresabsatz für Jahr 3."
+       "Berechnen Sie den geplanten Jahresabsatz für Jahr 3 (in hl)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17996,7 +18000,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den saisonbereinigten Wert von Q3 in Jahr 2 (eine Nachkommastelle)."
+       "Berechnen Sie den saisonbereinigten Wert von Q3 in Jahr 2 (in hl, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -18023,7 +18027,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den saisonbereinigten Wert von Q4 in Jahr 2 (eine Nachkommastelle)."
+       "Berechnen Sie den saisonbereinigten Wert von Q4 in Jahr 2 (in hl, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -19115,9 +19119,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 395,
-   "firma": "Stadtbibliothek Mühlbach",
+   "firma": "Stadtbibliothek Wiesenmühle",
    "ausgangssituation": [
-    "Die Stadtbibliothek Mühlbach möchte dem Kulturausschuss zeigen, wie sich die Ausleihen nach Medienart im ersten Quartal entwickelt haben. Die Tabelle ausleihe_monat enthält bereits verdichtete Zahlen (Anlage 1).",
+    "Die Stadtbibliothek Wiesenmühle möchte dem Kulturausschuss zeigen, wie sich die Ausleihen nach Medienart im ersten Quartal entwickelt haben. Die Tabelle ausleihe_monat enthält bereits verdichtete Zahlen (Anlage 1).",
     "Im März war die DVD-Abteilung wegen Umbau geschlossen, deshalb fehlt die Zeile."
    ],
    "anlagen": [
@@ -19695,7 +19699,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mittleren MAE der Kreuzvalidierung (eine Nachkommastelle)."
+       "Berechnen Sie den mittleren MAE der Kreuzvalidierung (in Minuten, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -19951,7 +19955,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mittleren absoluten Fehler über die Wochen 1 bis 4 für α = 0,3 (eine Nachkommastelle)."
+       "Berechnen Sie den mittleren absoluten Fehler über die Wochen 1 bis 4 für α = 0,3 (in Kisten, eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
@@ -19982,7 +19986,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mittleren absoluten Fehler über die Wochen 1 bis 4 für α = 0,7 (eine Nachkommastelle)."
+       "Berechnen Sie den mittleren absoluten Fehler über die Wochen 1 bis 4 für α = 0,7 (in Kisten, eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
@@ -21491,7 +21495,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die dadurch vermiedenen Kosten in Euro."
+       "Berechnen Sie die dadurch vermiedenen Kosten in Euro (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -22119,7 +22123,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem genaueren Verfahren die Prognose für Woche 7."
+       "Berechnen Sie mit dem genaueren Verfahren die Prognose für Woche 7 (in Töpfe)."
       ],
       "punkte": 3,
       "antwort": {
