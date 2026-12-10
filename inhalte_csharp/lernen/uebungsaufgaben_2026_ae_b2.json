@@ -41050,6 +41050,2935 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u315",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 315,
+   "firma": "Reisebüro Fernweh Musterstadt",
+   "ausgangssituation": [
+    "Das Reisebüro Fernweh in Musterstadt verkauft Plätze aus Buskontingenten. Zwei Mitarbeitende buchen oft gleichzeitig auf dieselbe Reise. Die C#-Anwendung liest die freien Plätze, prüft im Programm und schreibt den neu berechneten Wert zurück (Anlage 1).",
+    "Vor den Buchungen standen für den Gardasee 4 freie Plätze. Frau Ott bucht 3 Plätze für Familie Cramm, Herr Pohl gleichzeitig 3 Plätze für Familie Diel. Anlage 2 zeigt die Datenbank danach (SQLite)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Buchung in der C#-Anwendung (vereinfacht)",
+     "zeilen": [
+      "int frei = LeseFreiePlaetze(id); // SELECT plaetze_frei FROM reise WHERE reise_id = @id",
+      "if (frei >= anzahl) {",
+      "    Ausfuehren(\"UPDATE reise SET plaetze_frei = @neu WHERE reise_id = @id\", (\"@neu\", frei - anzahl), (\"@id\", id));",
+      "    Ausfuehren(\"INSERT INTO buchung (reise_id, kunde, personen) VALUES (@id, @kunde, @anzahl)\", ...);",
+      "}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank nach den beiden Buchungen",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "reise",
+       "spalten": [
+        {
+         "name": "reise_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "ziel",
+         "typ": "TEXT"
+        },
+        {
+         "name": "kontingent",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "plaetze_frei",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         7,
+         "Gardasee",
+         40,
+         1
+        ],
+        [
+         8,
+         "Wien",
+         30,
+         12
+        ],
+        [
+         9,
+         "Prag",
+         25,
+         23
+        ]
+       ]
+      },
+      {
+       "name": "buchung",
+       "spalten": [
+        {
+         "name": "buchung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "reise_id",
+         "typ": "INTEGER",
+         "fk": "reise.reise_id"
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "personen",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         7,
+         "Gruppe Seniorenkreis",
+         20
+        ],
+        [
+         2,
+         7,
+         "Familie Abt",
+         10
+        ],
+        [
+         3,
+         7,
+         "Kegelclub Neun",
+         6
+        ],
+        [
+         4,
+         8,
+         "Chor Harmonie",
+         10
+        ],
+        [
+         5,
+         8,
+         "Familie Berg",
+         8
+        ],
+        [
+         6,
+         7,
+         "Familie Cramm",
+         3
+        ],
+        [
+         7,
+         7,
+         "Familie Diel",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Überbuchung eines Reisekontingents durch gleichzeitige Buchungen verhindern",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für einen zeitlichen Ablauf, bei dem beide Buchungen gelingen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeitpunkt",
+        "Vorgang",
+        "Wert, den der Vorgang liest oder schreibt"
+       ],
+       "zeilen": [
+        [
+         "t1",
+         "Frau Ott liest plaetze_frei",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "t2",
+         "Herr Pohl liest plaetze_frei",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "t3",
+         "Frau Ott schreibt plaetze_frei",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "t4",
+         "Herr Pohl schreibt plaetze_frei",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "t1 und t2: beide lesen 4, weil noch niemand geschrieben hat",
+       "t3: Frau Ott schreibt 4 - 3 = 1",
+       "t4: Herr Pohl rechnet mit seinem alten Wert 4 - 3 = 1 und überschreibt",
+       "Beide Prüfungen 4 >= 3 gelingen, beide Buchungen werden angelegt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Problem, das dieser Ablauf zeigt, mit seinem Fachbegriff."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Problem heißt Lost Update (verlorene Änderung).",
+       "Herr Pohl rechnet mit dem veralteten Wert 4 und überschreibt die Änderung von Frau Ott; es sind 6 Plätze gebucht, aber nur 3 abgezogen, der Bus ist überbucht."
+      ],
+      "hinweise": [
+       {
+        "text": "Lost Update: die Änderung von Frau Ott wird überschrieben, weil Herr Pohl mit einem veralteten Wert rechnet; der Bus ist überbucht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung, mit der Prüfung und Abbuchung für die Buchung von Herrn Pohl in einer einzigen Anweisung geschehen (Parameter @anzahl, @id)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "UPDATE reise SET plaetze_frei = plaetze_frei - @anzahl",
+       "WHERE reise_id = @id AND plaetze_frei >= @anzahl;",
+       "Die Datenbank rechnet mit dem aktuellen Wert und sperrt die Zeile während des UPDATE; bei der zweiten Buchung trifft die Bedingung keine Zeile mehr (0 geänderte Zeilen), das Programm lehnt ab."
+      ],
+      "hinweise": [
+       {
+        "text": "UPDATE mit plaetze_frei = plaetze_frei - @anzahl (Rechnung in der Datenbank)",
+        "punkte": 2
+       },
+       {
+        "text": "Bedingung plaetze_frei >= @anzahl in der WHERE-Klausel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Prüfabfrage, die Ziel, belegte Plätze laut Tabelle reise und gebuchte Personen aller Reisen ausgibt, bei denen beides nicht zusammenpasst."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT r.ziel, r.kontingent - r.plaetze_frei, COALESCE(SUM(b.personen), 0) FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT r.ziel, r.kontingent - r.plaetze_frei, COALESCE(SUM(b.personen), 0) FROM reise r JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0)",
+        "SELECT r.ziel, r.kontingent - r.plaetze_frei, COUNT(b.buchung_id) FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COUNT(b.buchung_id)"
+       ]
+      },
+      "loesung": [
+       "SELECT r.ziel, r.kontingent - r.plaetze_frei AS laut_reise, COALESCE(SUM(b.personen), 0) AS laut_buchungen",
+       "FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei",
+       "HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0);",
+       "Ergebnis: Gardasee 39 / 42; Prag 2 / 0.",
+       "Fallen der Testdaten: Prag hat keine Buchung (mit JOIN fehlt die Reise), Wien ist stimmig (30 - 12 = 18 = 10 + 8); gezählt werden Personen, nicht Buchungen."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN auf buchung, Summe der Personen mit COALESCE",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich kontingent - plaetze_frei mit der Summe in HAVING",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das optimistische Sperren mit einer Versionsspalte als zweite Möglichkeit gegen den Fehler aus Teil b."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Tabelle erhält eine Spalte version. Das Programm liest sie mit plaetze_frei.",
+       "Das UPDATE setzt den neuen Wert und version = version + 1, aber nur WHERE version = gelesene Version.",
+       "Ändert es 0 Zeilen, hat jemand anderes inzwischen geschrieben; das Programm liest neu und prüft erneut oder meldet einen Konflikt. Es sperrt nichts vorab (optimistisch)."
+      ],
+      "hinweise": [
+       {
+        "text": "Spalte version wird mitgelesen; das UPDATE schreibt nur mit WHERE version = gelesene Version und erhöht sie; trifft es keine Zeile, hat jemand anderes geändert, das Programm liest neu oder meldet einen Konflikt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Tabellenregel (Constraint) für reise, die negative oder zu große Werte in plaetze_frei verhindert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "CHECK (plaetze_frei BETWEEN 0 AND kontingent)",
+       "Gleichwertig: CHECK (plaetze_frei >= 0 AND plaetze_frei <= kontingent)."
+      ],
+      "hinweise": [
+       {
+        "text": "CHECK (plaetze_frei BETWEEN 0 AND kontingent) oder gleichwertig zwei Vergleiche",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u316",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 316,
+   "firma": "Systemhaus Datenwerk Musterstadt",
+   "ausgangssituation": [
+    "Das Systemhaus Datenwerk in Musterstadt betreut Kunden mit einem Ticketsystem auf SQLite-Basis (Anlage 1). Im Wartungsvertrag (SLA) ist je Priorität eine höchste Lösungszeit in Stunden vereinbart; genau die vereinbarte Zeit gilt als eingehalten.",
+    "Zeiten sind Text im Format JJJJ-MM-TT HH:MM; Wochenenden und Nachtzeiten werden vereinfacht mitgezählt. Stichtag des Monatsberichts ist der 30.10.2026 um 12:00 Uhr. Offene Tickets werden mit dem Stichtag bewertet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ticketdatenbank (Ausschnitt)",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "sla",
+       "spalten": [
+        {
+         "name": "prio",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "stunden",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4
+        ],
+        [
+         2,
+         8
+        ],
+        [
+         3,
+         24
+        ]
+       ]
+      },
+      {
+       "name": "ticket",
+       "spalten": [
+        {
+         "name": "ticket_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "prio",
+         "typ": "INTEGER",
+         "fk": "sla.prio"
+        },
+        {
+         "name": "eroeffnet",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geloest",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         1,
+         "2026-10-26 08:00",
+         "2026-10-26 12:00"
+        ],
+        [
+         102,
+         2,
+         "2026-10-26 09:00",
+         "2026-10-26 19:00"
+        ],
+        [
+         103,
+         3,
+         "2026-10-26 11:00",
+         "2026-10-27 09:00"
+        ],
+        [
+         104,
+         1,
+         "2026-10-27 07:30",
+         "2026-10-27 13:30"
+        ],
+        [
+         105,
+         3,
+         "2026-10-27 10:00",
+         "2026-10-27 12:00"
+        ],
+        [
+         106,
+         2,
+         "2026-10-27 14:00",
+         "2026-10-27 18:00"
+        ],
+        [
+         107,
+         3,
+         "2026-10-28 08:00",
+         "2026-10-30 08:00"
+        ],
+        [
+         108,
+         3,
+         "2026-10-29 09:00",
+         "2026-10-29 13:00"
+        ],
+        [
+         109,
+         2,
+         "2026-10-29 15:00",
+         null
+        ],
+        [
+         110,
+         3,
+         "2026-10-30 08:00",
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Reaktionszeiten im Ticketsystem eines Systemhauses gegen das SLA prüfen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für alle gelösten Tickets Nummer, Lösungszeit in Stunden (zwei Nachkommastellen) und die Bewertung eingehalten oder verletzt ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT t.ticket_id, ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2), CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 'eingehalten' ELSE 'verletzt' END FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT t.ticket_id, ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2), CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) < s.stunden THEN 'eingehalten' ELSE 'verletzt' END FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL",
+        "SELECT t.ticket_id, ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2), CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 'eingehalten' ELSE 'verletzt' END FROM ticket t JOIN sla s ON s.prio = t.prio"
+       ]
+      },
+      "loesung": [
+       "SELECT t.ticket_id, ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) AS stunden,",
+       "  CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 'eingehalten' ELSE 'verletzt' END AS bewertung",
+       "FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL;",
+       "Ergebnis: verletzt sind 102 (10 h bei 8), 104 (6 h bei 4) und 107 (48 h bei 24); 101, 103, 105, 106, 108 eingehalten.",
+       "Fallen der Testdaten: Ticket 101 braucht genau 4 Stunden (Grenze, eingehalten); offene Tickets haben keine Lösungszeit. ROUND verhindert Rundungsreste von julianday."
+      ],
+      "hinweise": [
+       {
+        "text": "Lösungszeit als julianday-Differenz mal 24 (oder strftime('%s') / 3600.0)",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich mit sla.stunden einschließlich der Grenze, nur gelöste Tickets",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Priorität die Zahl der Tickets und die SLA-Quote in Prozent (eine Nachkommastelle) ausgibt. Offene Tickets zählen mit ihrer Zeit bis zum Stichtag."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(COALESCE(t.geloest, '2026-10-30 12:00')) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio GROUP BY t.prio",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio GROUP BY t.prio",
+        "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL GROUP BY t.prio"
+       ]
+      },
+      "loesung": [
+       "SELECT t.prio, COUNT(*) AS tickets, ROUND(100.0 * AVG(CASE WHEN",
+       "  ROUND((julianday(COALESCE(t.geloest, '2026-10-30 12:00')) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden",
+       "  THEN 1 ELSE 0 END), 1) AS quote FROM ticket t JOIN sla s ON s.prio = t.prio GROUP BY t.prio;",
+       "Ergebnis: Priorität 1: 2 Tickets 50,0 %; Priorität 2: 3 Tickets 33,3 %; Priorität 3: 5 Tickets 80,0 %.",
+       "Fallen der Testdaten: Ticket 109 ist schon 21 Stunden offen (verletzt), Ticket 110 erst 4 Stunden (eingehalten). Ohne COALESCE zählt 110 als verletzt (60,0 %), ohne offene Tickets ergäbe sich 75,0 %."
+      ],
+      "hinweise": [
+       {
+        "text": "COALESCE(geloest, Stichtag) für offene Tickets",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil eingehaltener Tickets je Priorität, zum Beispiel AVG über 1 und 0 mal 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit Fensterfunktionen, die den Median der Lösungszeit in Stunden der gelösten Tickets der Priorität 3 ausgibt. Sie soll bei gerader und ungerader Anzahl richtig rechnen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH z AS (SELECT ROUND((julianday(geloest) - julianday(eroeffnet)) * 24, 2) AS h, ROW_NUMBER() OVER (ORDER BY julianday(geloest) - julianday(eroeffnet)) AS nr, COUNT(*) OVER () AS n FROM ticket WHERE prio = 3 AND geloest IS NOT NULL) SELECT AVG(h) FROM z WHERE nr IN ((n + 1) / 2, (n + 2) / 2)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH z AS (SELECT ROUND((julianday(geloest) - julianday(eroeffnet)) * 24, 2) AS h, ROW_NUMBER() OVER (ORDER BY julianday(geloest) - julianday(eroeffnet)) AS nr, COUNT(*) OVER () AS n FROM ticket WHERE prio = 3 AND geloest IS NOT NULL) SELECT AVG(h) FROM z WHERE nr = (n + 1) / 2",
+        "WITH z AS (SELECT ROUND((julianday(geloest) - julianday(eroeffnet)) * 24, 2) AS h, ROW_NUMBER() OVER (ORDER BY julianday(geloest) - julianday(eroeffnet)) AS nr, COUNT(*) OVER () AS n FROM ticket WHERE prio = 3 AND geloest IS NOT NULL) SELECT AVG(h) FROM z"
+       ]
+      },
+      "loesung": [
+       "WITH z AS (SELECT ROUND((julianday(geloest) - julianday(eroeffnet)) * 24, 2) AS h,",
+       "  ROW_NUMBER() OVER (ORDER BY julianday(geloest) - julianday(eroeffnet)) AS nr, COUNT(*) OVER () AS n",
+       "  FROM ticket WHERE prio = 3 AND geloest IS NOT NULL)",
+       "SELECT AVG(h) AS median FROM z WHERE nr IN ((n + 1) / 2, (n + 2) / 2);",
+       "Ergebnis: 13 Stunden (sortiert 2, 4, 22, 48; Mitte (4 + 22) / 2).",
+       "Bei ungerader Anzahl liefern beide Ausdrücke als Ganzzahldivision dieselbe Position."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilennummer nach Lösungszeit sortiert und Anzahl mit COUNT(*) OVER ()",
+        "punkte": 1
+       },
+       {
+        "text": "Mittelwert der Positionen (n + 1) / 2 und (n + 2) / 2",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Stunden die durchschnittliche Lösungszeit der gelösten Tickets der Priorität 3."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 19,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "(22 + 2 + 48 + 4) / 4 = 76 / 4 = 19 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Lösungszeiten der vier gelösten Tickets der Priorität 3 geteilt durch 4",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Kennzahl die typische Lösungszeit der Priorität 3 besser beschreibt: Durchschnitt oder Median."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Median beschreibt die typische Lösungszeit besser.",
+       "Ein einzelner Ausreißer (Ticket 107 mit 48 Stunden) zieht den Durchschnitt stark nach oben; der Median hängt nur von den mittleren Werten der sortierten Liste ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Median, weil der eine Ausreißer (Ticket 107) den Durchschnitt stark nach oben zieht; der Median hängt nur von der Mitte der sortierten Werte ab",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u317",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 317,
+   "firma": "Fahrschule Spurwechsel Musterstadt",
+   "ausgangssituation": [
+    "Die Fahrschule Spurwechsel in Musterstadt plant die praktischen Prüfungen der Klasse B. Prüfungstermine werden beim Prüfdienst schon reserviert, bevor feststeht, wer fährt; diese Termine haben fs_id = NULL (Anlage 1, SQLite).",
+    "Vor einer Prüfung müssen (vereinfacht) mindestens 5 Überland-, 4 Autobahn- und 3 Nachtfahrstunden absolviert sein. Das Büro sucht alle Fahrschüler ohne Prüfungstermin mit der Abfrage aus Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Fahrschuldatenbank",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "fahrschueler",
+       "spalten": [
+        {
+         "name": "fs_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Mara Stein"
+        ],
+        [
+         2,
+         "Jonas Riedl"
+        ],
+        [
+         3,
+         "Elif Sahin"
+        ],
+        [
+         4,
+         "Tim Vogel"
+        ]
+       ]
+      },
+      {
+       "name": "pruefung",
+       "spalten": [
+        {
+         "name": "pruef_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "fs_id",
+         "typ": "INTEGER",
+         "fk": "fahrschueler.fs_id"
+        },
+        {
+         "name": "termin",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-11-04"
+        ],
+        [
+         2,
+         null,
+         "2026-11-04"
+        ],
+        [
+         3,
+         3,
+         "2026-11-11"
+        ]
+       ]
+      },
+      {
+       "name": "sonderfahrt",
+       "spalten": [
+        {
+         "name": "fahrt_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "fs_id",
+         "typ": "INTEGER",
+         "fk": "fahrschueler.fs_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        },
+        {
+         "name": "stunden",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-08-20",
+         "Überland",
+         5
+        ],
+        [
+         2,
+         1,
+         "2026-08-27",
+         "Autobahn",
+         4
+        ],
+        [
+         3,
+         1,
+         "2026-09-03",
+         "Nacht",
+         3
+        ],
+        [
+         4,
+         2,
+         "2026-09-10",
+         "Überland",
+         3
+        ],
+        [
+         5,
+         2,
+         "2026-09-17",
+         "Überland",
+         2
+        ],
+        [
+         6,
+         2,
+         "2026-09-24",
+         "Autobahn",
+         4
+        ],
+        [
+         7,
+         2,
+         "2026-10-01",
+         "Nacht",
+         3
+        ],
+        [
+         8,
+         4,
+         "2026-09-12",
+         "Überland",
+         5
+        ],
+        [
+         9,
+         4,
+         "2026-09-19",
+         "Autobahn",
+         2
+        ],
+        [
+         10,
+         4,
+         "2026-09-26",
+         "Nacht",
+         3
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Abfrage des Büros",
+     "zeilen": [
+      "SELECT name FROM fahrschueler",
+      "WHERE fs_id NOT IN (SELECT fs_id FROM pruefung);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "NOT IN mit NULL-Werten in der Prüfungsplanung einer Fahrschule",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Zeilen, die die Abfrage des Büros für die Daten aus Anlage 1 liefert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Die Abfrage liefert keine Zeile (0), obwohl zwei Fahrschüler keinen Termin haben."
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie dieses Ergebnis mit der dreiwertigen Logik von SQL."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Unterabfrage liefert 1, NULL und 3; fs_id NOT IN (1, NULL, 3) heißt fs_id <> 1 AND fs_id <> NULL AND fs_id <> 3.",
+       "Jeder Vergleich mit NULL ergibt UNKNOWN, die AND-Verknüpfung damit höchstens UNKNOWN; WHERE übernimmt nur Zeilen mit TRUE."
+      ],
+      "hinweise": [
+       {
+        "text": "die Unterabfrage enthält NULL; NOT IN bedeutet <> für jeden Wert, der Vergleich mit NULL ergibt UNKNOWN, die Verknüpfung mit AND ist nie TRUE, WHERE übernimmt nur TRUE",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Abfrage des Büros mit NOT EXISTS."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT f.name FROM fahrschueler f WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT f.name FROM fahrschueler f WHERE f.fs_id NOT IN (SELECT fs_id FROM pruefung)",
+        "SELECT f.name FROM fahrschueler f WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id IS NULL)"
+       ]
+      },
+      "loesung": [
+       "SELECT f.name FROM fahrschueler f",
+       "WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id);",
+       "Ergebnis: Jonas Riedl und Tim Vogel.",
+       "Gleichwertig mit NOT IN: ... NOT IN (SELECT fs_id FROM pruefung WHERE fs_id IS NOT NULL)."
+      ],
+      "hinweise": [
+       {
+        "text": "korrelierte Unterabfrage mit p.fs_id = f.fs_id",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Namen aller Fahrschüler ohne Prüfungstermin ausgibt, die alle Sonderfahrten erfüllt haben."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT f.name FROM fahrschueler f JOIN sonderfahrt s ON s.fs_id = f.fs_id WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id) GROUP BY f.fs_id, f.name HAVING SUM(CASE WHEN s.art = 'Überland' THEN s.stunden ELSE 0 END) >= 5 AND SUM(CASE WHEN s.art = 'Autobahn' THEN s.stunden ELSE 0 END) >= 4 AND SUM(CASE WHEN s.art = 'Nacht' THEN s.stunden ELSE 0 END) >= 3",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT f.name FROM fahrschueler f JOIN sonderfahrt s ON s.fs_id = f.fs_id WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id) GROUP BY f.fs_id, f.name HAVING SUM(CASE WHEN s.art = 'Überland' THEN s.stunden ELSE 0 END) > 5 AND SUM(CASE WHEN s.art = 'Autobahn' THEN s.stunden ELSE 0 END) > 4 AND SUM(CASE WHEN s.art = 'Nacht' THEN s.stunden ELSE 0 END) > 3",
+        "SELECT f.name FROM fahrschueler f JOIN sonderfahrt s ON s.fs_id = f.fs_id WHERE 1 = 1 GROUP BY f.fs_id, f.name HAVING SUM(CASE WHEN s.art = 'Überland' THEN s.stunden ELSE 0 END) >= 5 AND SUM(CASE WHEN s.art = 'Autobahn' THEN s.stunden ELSE 0 END) >= 4 AND SUM(CASE WHEN s.art = 'Nacht' THEN s.stunden ELSE 0 END) >= 3",
+        "SELECT f.name FROM fahrschueler f JOIN sonderfahrt s ON s.fs_id = f.fs_id WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id) AND s.stunden >= 3 GROUP BY f.fs_id, f.name"
+       ]
+      },
+      "loesung": [
+       "SELECT f.name FROM fahrschueler f JOIN sonderfahrt s ON s.fs_id = f.fs_id",
+       "WHERE NOT EXISTS (SELECT 1 FROM pruefung p WHERE p.fs_id = f.fs_id)",
+       "GROUP BY f.fs_id, f.name",
+       "HAVING SUM(CASE WHEN s.art = 'Überland' THEN s.stunden ELSE 0 END) >= 5",
+       "  AND SUM(CASE WHEN s.art = 'Autobahn' THEN s.stunden ELSE 0 END) >= 4",
+       "  AND SUM(CASE WHEN s.art = 'Nacht' THEN s.stunden ELSE 0 END) >= 3;",
+       "Ergebnis: Jonas Riedl (3 + 2 = 5 Überland, 4 Autobahn, 3 Nacht).",
+       "Fallen der Testdaten: Jonas Riedl erreicht Überland erst über zwei Fahrten und jede Grenze genau; Tim Vogel hat nur 2 Autobahnstunden; Mara Stein erfüllt alles, hat aber einen Termin."
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden je Art mit bedingter Summe SUM(CASE ...) je Fahrschüler",
+        "punkte": 2
+       },
+       {
+        "text": "Mindestwerte in HAVING, Bedingung ohne Prüfungstermin im WHERE",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Mindeststunden in HAVING und nicht im WHERE geprüft werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Mindeststunden betreffen Summen über mehrere Sonderfahrten einer Person; diese Summen entstehen erst beim Gruppieren.",
+       "WHERE prüft jede Zeile einzeln vor dem Gruppieren und kann keine Summen vergleichen; deshalb gehören die Bedingungen in HAVING."
+      ],
+      "hinweise": [
+       {
+        "text": "die Stunden je Art sind Summen über mehrere Zeilen je Person; diese gibt es erst nach dem Gruppieren, WHERE prüft jede Zeile einzeln vor dem Gruppieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Jede noch fehlende Sonderfahrstunde kostet 65 Euro. Ein neuer Fahrschüler hat 3 Überland-, 4 Autobahn- und 1 Nachtfahrstunde absolviert. Berechnen Sie in Euro, was er bis zur Zulassung noch für Sonderfahrten zahlt (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 260.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Überland 5 - 3 = 2, Autobahn 4 - 4 = 0, Nacht 3 - 1 = 2 Stunden",
+       "4 · 65,00 € = 260,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "fehlend 2 Überland- und 2 Nachtfahrstunden, Autobahn erfüllt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u318",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 318,
+   "firma": "Getränkegroßhandel Quellgrund Musterstadt",
+   "ausgangssituation": [
+    "Der Getränkegroßhandel Quellgrund in Musterstadt beliefert Gaststätten und Vereine. Die Bestellverwaltung ist in C# mit einem ORM (Entity Framework Core) geschrieben; die Übersicht der offenen Beträge je Kunde eines Ortsteils lädt sehr langsam (Anlage 1).",
+    "Das ORM setzt für die Kundenliste und für jede Summe je Kunde eine eigene SQL-Abfrage an den Datenbankserver ab. Anlage 2 zeigt einen Ausschnitt der Daten. Im echten Betrieb hat der Ortsteil Am Hafen 250 Kunden; jede Abfrage braucht im Netz etwa 20 ms Rundlaufzeit."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Code der Übersicht",
+     "zeilen": [
+      "var kunden = db.Kunden.Where(k => k.Ort == ort).ToList();",
+      "foreach (var k in kunden) {",
+      "    decimal offen = db.Bestellungen.Where(b => b.KundeId == k.Id && !b.Bezahlt).Sum(b => b.Betrag);",
+      "    liste.Add((k.Name, offen));",
+      "}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Daten",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Getränkeeck Moll",
+         "Nordviertel"
+        ],
+        [
+         2,
+         "Vereinsheim TuS",
+         "Nordviertel"
+        ],
+        [
+         3,
+         "Kiosk Brückl",
+         "Südviertel"
+        ],
+        [
+         4,
+         "Gasthaus Linde",
+         "Nordviertel"
+        ]
+       ]
+      },
+      {
+       "name": "bestellung",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunde.id"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        },
+        {
+         "name": "bezahlt",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         240.0,
+         1
+        ],
+        [
+         2,
+         1,
+         180.5,
+         0
+        ],
+        [
+         3,
+         2,
+         95.0,
+         0
+        ],
+        [
+         4,
+         2,
+         130.0,
+         0
+        ],
+        [
+         5,
+         3,
+         310.0,
+         0
+        ],
+        [
+         6,
+         4,
+         75.0,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "N+1-Abfragen im ORM eines Getränkegroßhandels durch einen Join ersetzen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele SQL-Abfragen der Code für den Ortsteil Nordviertel aus Anlage 2 und für den Ortsteil Am Hafen absetzt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Abfragen Nordviertel (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Abfragen Am Hafen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "251"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Nordviertel: 1 Abfrage für die Kundenliste + 3 Kunden = 4 Abfragen",
+       "Am Hafen: 1 + 250 = 251 Abfragen"
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Sekunden mit Ihrer Abfragezahl aus Teil a die Wartezeit für den Ortsteil Am Hafen allein durch die Rundläufe (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 5.02,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 5.0,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a für Am Hafen 250 Abfragen ermittelt hat, erhält 250 · 20 ms = 5,00 s."
+      },
+      "loesung": [
+       "251 · 20 ms = 5 020 ms = 5,02 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Abfragen mal 20 ms, umgerechnet in Sekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Muster, das der Code aus Anlage 1 zeigt, mit seinem Fachbegriff."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Muster heißt N+1-Problem: eine Abfrage für die Liste und je Datensatz eine weitere für die Details.",
+       "Die Wartezeit wächst linear mit der Zahl der Kunden, weil jede Abfrage einen eigenen Rundlauf braucht."
+      ],
+      "hinweise": [
+       {
+        "text": "N+1-Problem: eine Abfrage für die Liste und N weitere für die Details; die Rundläufe wachsen mit der Zahl der Kunden",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine einzige SQL-Abfrage, die für den Ortsteil Nordviertel je Kunde Namen und offenen Betrag in Euro ausgibt; Kunden ohne offene Bestellung erscheinen mit 0."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT k.name, COALESCE(SUM(CASE WHEN b.bezahlt = 0 THEN b.betrag END), 0) FROM kunde k LEFT JOIN bestellung b ON b.kunde_id = k.id WHERE k.ort = 'Nordviertel' GROUP BY k.id, k.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.name, COALESCE(SUM(b.betrag), 0) FROM kunde k LEFT JOIN bestellung b ON b.kunde_id = k.id WHERE k.ort = 'Nordviertel' GROUP BY k.id, k.name",
+        "SELECT k.name, SUM(b.betrag) FROM kunde k JOIN bestellung b ON b.kunde_id = k.id WHERE k.ort = 'Nordviertel' AND b.bezahlt = 0 GROUP BY k.id, k.name"
+       ]
+      },
+      "loesung": [
+       "SELECT k.name, COALESCE(SUM(CASE WHEN b.bezahlt = 0 THEN b.betrag END), 0) AS offen",
+       "FROM kunde k LEFT JOIN bestellung b ON b.kunde_id = k.id",
+       "WHERE k.ort = 'Nordviertel' GROUP BY k.id, k.name;",
+       "Ergebnis: Getränkeeck Moll 180,50 €; Vereinsheim TuS 225,00 €; Gasthaus Linde 0,00 €.",
+       "Fallen der Testdaten: Gasthaus Linde hat nur eine bezahlte Bestellung (mit bezahlt = 0 im WHERE fehlt es), Getränkeeck Moll hat eine bezahlte und eine offene."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN von kunde auf bestellung, Filter auf den Ortsteil",
+        "punkte": 1
+       },
+       {
+        "text": "bedingte Summe nur der unbezahlten Beträge mit COALESCE auf 0",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Übersicht als eine LINQ-Abfrage, die das ORM in ein einziges SQL übersetzt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "var liste = db.Kunden.Where(k => k.Ort == ort)",
+       "    .Select(k => new { k.Name,",
+       "        Offen = k.Bestellungen.Where(b => !b.Bezahlt).Sum(b => (decimal?)b.Betrag) ?? 0 })",
+       "    .ToList();",
+       "Bis ToList baut LINQ nur einen Ausdruck auf, den das ORM als Ganzes in ein SQL übersetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf den Ortsteil und Projektion mit Select auf Name und Summe der offenen Bestellungen",
+        "punkte": 2
+       },
+       {
+        "text": "Summe über die Navigation k.Bestellungen mit Bedingung !b.Bezahlt, 0 bei leerer Menge",
+        "punkte": 2
+       },
+       {
+        "text": "Ausführung erst am Ende mit ToList",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile eines ORM gegenüber handgeschriebenem SQL."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "erzeugtes SQL ist nicht immer sichtbar",
+       "erzeugtes SQL kann ineffizient sein (zum Beispiel N+1)",
+       "komplexe Berichte sind in SQL oft klarer und schneller",
+       "zusätzliche Abhängigkeit und Einarbeitung",
+       "Sonderfunktionen der Datenbank schwer nutzbar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u319",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 319,
+   "firma": "Umweltamt des Landkreises Musterstadt",
+   "ausgangssituation": [
+    "Das Umweltamt des Landkreises Musterstadt betreibt zwei Messstationen für Stickstoffdioxid (NO2) und übernimmt stündliche Werte in Mikrogramm je Kubikmeter in die SQLite-Tabelle messwert (Anlage 1). Fällt ein Messgerät aus, wird der Wert als NULL gespeichert.",
+    "Für die Erprobung reichen vier Stunden je Tag. Als Stundengrenzwert gelten 200 Mikrogramm je Kubikmeter; überschritten ist er erst bei einem größeren Wert. Ein Tagesmittel ist nur gültig, wenn mindestens 3 der 4 Stundenwerte vorliegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle messwert nach der Übernahme",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "messwert",
+       "spalten": [
+        {
+         "name": "station",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "zeit",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "no2",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "Ost",
+         "2026-10-28 07:00",
+         185
+        ],
+        [
+         "Ost",
+         "2026-10-28 08:00",
+         212
+        ],
+        [
+         "Ost",
+         "2026-10-28 09:00",
+         205
+        ],
+        [
+         "Ost",
+         "2026-10-28 10:00",
+         160
+        ],
+        [
+         "Ost",
+         "2026-10-29 07:00",
+         150
+        ],
+        [
+         "Ost",
+         "2026-10-29 08:00",
+         null
+        ],
+        [
+         "Ost",
+         "2026-10-29 09:00",
+         null
+        ],
+        [
+         "Ost",
+         "2026-10-29 10:00",
+         140
+        ],
+        [
+         "West",
+         "2026-10-28 07:00",
+         90
+        ],
+        [
+         "West",
+         "2026-10-28 08:00",
+         200
+        ],
+        [
+         "West",
+         "2026-10-28 09:00",
+         110
+        ],
+        [
+         "West",
+         "2026-10-28 10:00",
+         95
+        ],
+        [
+         "West",
+         "2026-10-29 07:00",
+         201
+        ],
+        [
+         "West",
+         "2026-10-29 08:00",
+         180
+        ],
+        [
+         "West",
+         "2026-10-29 09:00",
+         175
+        ],
+        [
+         "West",
+         "2026-10-29 10:00",
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Luftmesswerte eines Umweltamts übernehmen und Grenzwerte auswerten",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Station die Zahl der Stunden über dem Grenzwert und die Zahl der Tage mit mindestens einer Überschreitung ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT station, COUNT(*), COUNT(DISTINCT date(zeit)) FROM messwert WHERE no2 > 200 GROUP BY station",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT station, COUNT(*), COUNT(DISTINCT date(zeit)) FROM messwert WHERE no2 >= 200 GROUP BY station",
+        "SELECT station, COUNT(*), COUNT(date(zeit)) FROM messwert WHERE no2 > 200 GROUP BY station"
+       ]
+      },
+      "loesung": [
+       "SELECT station, COUNT(*) AS stunden_ueber, COUNT(DISTINCT date(zeit)) AS tage_ueber",
+       "FROM messwert WHERE no2 > 200 GROUP BY station;",
+       "Ergebnis: Ost 2 Stunden an 1 Tag (212 und 205 am 28.10.); West 1 Stunde an 1 Tag (201 am 29.10.).",
+       "Fallen der Testdaten: West hat am 28.10. genau 200 (keine Überschreitung); ohne DISTINCT zählte Ost 2 Tage."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung no2 > 200 und Gruppierung je Station",
+        "punkte": 1
+       },
+       {
+        "text": "Tage mit COUNT(DISTINCT date(zeit))",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die Station, Tag und Tagesmittel (zwei Nachkommastellen) aller gültigen Tagesmittel ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT station, date(zeit), ROUND(AVG(no2), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) >= 3",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT station, date(zeit), ROUND(AVG(no2), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(*) >= 3",
+        "SELECT station, date(zeit), ROUND(AVG(COALESCE(no2, 0)), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) >= 3"
+       ]
+      },
+      "loesung": [
+       "SELECT station, date(zeit) AS tag, ROUND(AVG(no2), 2) AS tagesmittel",
+       "FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) >= 3;",
+       "Ergebnis: Ost 2026-10-28 190,50; West 2026-10-28 123,75; West 2026-10-29 185,33.",
+       "Fallen der Testdaten: Ost hat am 29.10. vier Zeilen, aber nur zwei Werte (COUNT(*) hielte den Tag für gültig); West hat am 29.10. drei Werte und ist gültig, COALESCE(no2, 0) drückte das Mittel auf 139,00."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung je Station und Tag mit AVG",
+        "punkte": 1
+       },
+       {
+        "text": "HAVING COUNT(no2) >= 3, damit NULL-Werte nicht mitzählen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Messausfall als NULL und nicht als 0 gespeichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "0 wäre ein echter Messwert und würde die Mittelwerte nach unten verfälschen.",
+       "NULL bedeutet unbekannt; AVG und COUNT(no2) überspringen den Wert, sodass die Gültigkeitsregel greifen kann."
+      ],
+      "hinweise": [
+       {
+        "text": "0 wäre ein echter Messwert (saubere Luft) und verfälscht Mittelwerte nach unten; NULL bedeutet unbekannt und wird von AVG und COUNT(spalte) übersprungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Prozent den Anteil der Messausfälle an allen Stundenwerten aus Anlage 1 (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 18.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "3 / 16 = 0,1875, also 18,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "3 Ausfälle von 16 Stundenwerten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein Tagesmittel aus nur zwei Werten irreführend sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehlen gerade die Stunden mit hoher Belastung, etwa der Berufsverkehr am Morgen, wirkt der Tag sauberer als er war.",
+       "Zwei Werte bilden den Tagesverlauf nicht ab; deshalb verlangt die Regel mindestens drei von vier."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlen gerade die Stunden mit hoher Belastung (zum Beispiel Berufsverkehr am Morgen), wirkt der Tag zu sauber; zwei Werte sind nicht repräsentativ",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, mit denen das Umweltamt Messausfälle früh bemerkt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "automatische Meldung, wenn zu einer Stunde kein Wert oder NULL eintrifft",
+       "tägliche Prüfabfrage auf die Zahl der Werte je Station",
+       "Plausibilitätsprüfung (Wert unverändert oder außerhalb des Messbereichs)",
+       "Statussignal des Messgeräts überwachen",
+       "regelmäßige Wartung mit Protokoll",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u320",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 320,
+   "firma": "Tafel Wiesental Musterstadt",
+   "ausgangssituation": [
+    "Der gemeinnützige Verein Tafel Wiesental in Musterstadt gibt Lebensmittel an bedürftige Haushalte aus. Für den Jahresbericht an Förderer soll die Zahl der versorgten Personen je Monat mit dem Vorjahresmonat verglichen werden (Anlage 1, SQLite).",
+    "Die Ausgabetage sind unregelmäßig. Im Februar 2025 fiel eine Ausgabe wegen Glatteis aus. Für April 2025 liegen noch keine Daten vor."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle ausgabe (Ausschnitt)",
+     "heute": "2026-04-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "ausgabe",
+       "spalten": [
+        {
+         "name": "datum",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "personen",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "2025-01-14",
+         120
+        ],
+        [
+         "2025-01-28",
+         110
+        ],
+        [
+         "2025-02-11",
+         125
+        ],
+        [
+         "2025-03-11",
+         130
+        ],
+        [
+         "2026-01-13",
+         150
+        ],
+        [
+         "2026-01-27",
+         145
+        ],
+        [
+         "2026-02-10",
+         160
+        ],
+        [
+         "2026-02-24",
+         155
+        ],
+        [
+         "2026-03-10",
+         170
+        ],
+        [
+         "2026-04-07",
+         165
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausgabestatistik eines Tafelvereins mit Vorjahresvergleich berichten",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Jahr und Monat die versorgten Personen und die Zahl der Ausgabetage ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT CAST(strftime('%Y', datum) AS INTEGER), strftime('%m', datum), SUM(personen), COUNT(*) FROM ausgabe GROUP BY 1, 2",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT CAST(strftime('%Y', datum) AS INTEGER), strftime('%m', datum), SUM(personen), COUNT(*) FROM ausgabe GROUP BY 2",
+        "SELECT CAST(strftime('%Y', datum) AS INTEGER), strftime('%m', datum), COUNT(*), COUNT(*) FROM ausgabe GROUP BY 1, 2"
+       ]
+      },
+      "loesung": [
+       "SELECT CAST(strftime('%Y', datum) AS INTEGER) AS jahr, strftime('%m', datum) AS mon, SUM(personen) AS personen, COUNT(*) AS tage",
+       "FROM ausgabe GROUP BY jahr, mon;",
+       "Ergebnis 2025: 01 230 / 2; 02 125 / 1; 03 130 / 1. Ergebnis 2026: 01 295 / 2; 02 315 / 2; 03 170 / 1; 04 165 / 1.",
+       "Falle: Nur nach Monat gruppiert, würden beide Jahre zusammengezählt."
+      ],
+      "hinweise": [
+       {
+        "text": "Jahr und Monat mit strftime, Gruppierung nach beiden",
+        "punkte": 1
+       },
+       {
+        "text": "Summe der Personen und Zahl der Tage",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für jeden Monat 2026 den Monat, die Personen des Vorjahresmonats, die Personen 2026 und die Veränderung in Prozent (zwei Nachkommastellen) ausgibt. Monate ohne Vorjahreswert erscheinen mit leerem Vorjahreswert."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH monat AS (SELECT CAST(strftime('%Y', datum) AS INTEGER) AS jahr, strftime('%m', datum) AS mon, SUM(personen) AS personen, COUNT(*) AS tage FROM ausgabe GROUP BY 1, 2) SELECT a.mon, v.personen, a.personen, ROUND(100.0 * (a.personen - v.personen) / v.personen, 2) FROM monat a LEFT JOIN monat v ON v.mon = a.mon AND v.jahr = a.jahr - 1 WHERE a.jahr = 2026",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH monat AS (SELECT CAST(strftime('%Y', datum) AS INTEGER) AS jahr, strftime('%m', datum) AS mon, SUM(personen) AS personen, COUNT(*) AS tage FROM ausgabe GROUP BY 1, 2) SELECT a.mon, v.personen, a.personen, ROUND(100.0 * (a.personen - v.personen) / v.personen, 2) FROM monat a JOIN monat v ON v.mon = a.mon AND v.jahr = a.jahr - 1 WHERE a.jahr = 2026",
+        "WITH monat AS (SELECT CAST(strftime('%Y', datum) AS INTEGER) AS jahr, strftime('%m', datum) AS mon, SUM(personen) AS personen, COUNT(*) AS tage FROM ausgabe GROUP BY 1, 2) SELECT a.mon, v.personen, a.personen, ROUND(100 * (a.personen - v.personen) / v.personen, 2) FROM monat a LEFT JOIN monat v ON v.mon = a.mon AND v.jahr = a.jahr - 1 WHERE a.jahr = 2026"
+       ]
+      },
+      "loesung": [
+       "WITH monat AS (SELECT CAST(strftime('%Y', datum) AS INTEGER) AS jahr, strftime('%m', datum) AS mon, SUM(personen) AS personen",
+       "  FROM ausgabe GROUP BY 1, 2)",
+       "SELECT a.mon, v.personen AS vorjahr, a.personen AS aktuell,",
+       "  ROUND(100.0 * (a.personen - v.personen) / v.personen, 2) AS veraenderung",
+       "FROM monat a LEFT JOIN monat v ON v.mon = a.mon AND v.jahr = a.jahr - 1 WHERE a.jahr = 2026;",
+       "Ergebnis: 01 230 / 295 / 28,26; 02 125 / 315 / 152,00; 03 130 / 170 / 30,77; 04 leer / 165 / leer.",
+       "Fallen: April ohne Vorjahr (mit JOIN fehlt er); ohne 100.0 rechnet SQLite als Ganzzahldivision."
+      ],
+      "hinweise": [
+       {
+        "text": "Monatswerte als CTE oder Unterabfrage",
+        "punkte": 1
+       },
+       {
+        "text": "LEFT JOIN auf denselben Monat des Vorjahres (jahr - 1)",
+        "punkte": 1
+       },
+       {
+        "text": "Veränderung mit 100.0 · (aktuell - vorjahr) / vorjahr",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Prozent die Veränderung der Personen je Ausgabetag im Februar 2026 gegenüber Februar 2025 (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 26.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2025: 125 Personen an 1 Tag = 125,0",
+       "2026: (160 + 155) / 2 = 157,5",
+       "(157,5 - 125) / 125 = 0,26, also 26,00 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Personen je Ausgabetag für beide Februarmonate gebildet und verglichen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Kennzahl für Februar in den Bericht an die Förderer gehört."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In den Bericht gehört der Vergleich je Ausgabetag mit einem Hinweis auf den Ausfall.",
+       "Der reine Monatsvergleich übertreibt den Anstieg, weil 2025 wegen Glatteis nur ein Ausgabetag stattfand."
+      ],
+      "hinweise": [
+       {
+        "text": "Personen je Ausgabetag mit Hinweis auf den Ausfall, weil der Monatsvergleich den Anstieg durch den ausgefallenen Ausgabetag 2025 stark übertreibt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der Bericht den Monat April 2026 ohne Vorjahreswert darstellen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Wert 2026 wird gezeigt, die Veränderung bleibt leer und wird gekennzeichnet (kein Vorjahreswert).",
+       "Eine 0 oder ein Wert wie 100 % würde eine Entwicklung vortäuschen, die es nicht gibt."
+      ],
+      "hinweise": [
+       {
+        "text": "Wert 2026 zeigen, Veränderung leer lassen und kennzeichnen (kein Vorjahreswert), nicht 0 % oder 100 % eintragen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u321",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 321,
+   "firma": "Druckerei Letternwerk Musterstadt",
+   "ausgangssituation": [
+    "Die Druckerei Letternwerk in Musterstadt speichert jede Statusänderung eines Auftrags als neue Zeile in der Tabelle status_log; Zeilen werden nie geändert (Anlage 1, SQLite).",
+    "So ist jederzeit nachvollziehbar, wann ein Auftrag welchen Status hatte. Ein Status gilt ab seinem Zeitpunkt bis zur nächsten Änderung. Stichtag ist der 30.10.2026 um 12:00 Uhr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Druckerei-Datenbank",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "auftrag",
+       "spalten": [
+        {
+         "name": "auftrag_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "D-501",
+         "Weingut Rebenhang"
+        ],
+        [
+         "D-502",
+         "Turnverein Musterstadt-Nord"
+        ],
+        [
+         "D-503",
+         "Café Morgenrot"
+        ],
+        [
+         "D-504",
+         "Praxis am Markt"
+        ]
+       ]
+      },
+      {
+       "name": "status_log",
+       "spalten": [
+        {
+         "name": "log_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "auftrag_nr",
+         "typ": "TEXT",
+         "fk": "auftrag.auftrag_nr"
+        },
+        {
+         "name": "zeit",
+         "typ": "TEXT"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "D-501",
+         "2026-10-26 08:00",
+         "angenommen"
+        ],
+        [
+         2,
+         "D-501",
+         "2026-10-26 13:00",
+         "Druck"
+        ],
+        [
+         3,
+         "D-501",
+         "2026-10-27 09:00",
+         "versendet"
+        ],
+        [
+         4,
+         "D-502",
+         "2026-10-27 10:00",
+         "angenommen"
+        ],
+        [
+         5,
+         "D-502",
+         "2026-10-28 08:00",
+         "Druck"
+        ],
+        [
+         6,
+         "D-503",
+         "2026-10-28 09:00",
+         "angenommen"
+        ],
+        [
+         7,
+         "D-503",
+         "2026-10-28 15:00",
+         "Druck"
+        ],
+        [
+         8,
+         "D-503",
+         "2026-10-29 17:00",
+         "versendet"
+        ],
+        [
+         9,
+         "D-504",
+         "2026-10-29 16:00",
+         "angenommen"
+        ],
+        [
+         10,
+         "D-504",
+         "2026-10-30 08:00",
+         "Druck"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Auftragsstatus und Durchlaufzeit einer Druckerei aus der Statushistorie ermitteln",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Status, den die Aufträge am 28.10.2026 um 12:00 Uhr hatten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Auftrag",
+        "Status am 28.10.2026, 12:00 Uhr"
+       ],
+       "zeilen": [
+        [
+         "D-501",
+         {
+          "loesung": [
+           "versendet"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D-502",
+         {
+          "loesung": [
+           "Druck"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D-503",
+         {
+          "loesung": [
+           "angenommen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "D-501: seit 27.10. 09:00 Uhr versendet",
+       "D-502: seit 28.10. 08:00 Uhr im Druck",
+       "D-503: seit 28.10. 09:00 Uhr angenommen, Druck erst ab 15:00 Uhr"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für alle versendeten Aufträge die Auftragsnummer und die Durchlaufzeit von angenommen bis versendet in Stunden (zwei Nachkommastellen) ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT auftrag_nr, ROUND((julianday(MAX(CASE WHEN status = 'versendet' THEN zeit END)) - julianday(MAX(CASE WHEN status = 'angenommen' THEN zeit END))) * 24, 2) FROM status_log GROUP BY auftrag_nr HAVING MAX(CASE WHEN status = 'versendet' THEN zeit END) IS NOT NULL",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT auftrag_nr, ROUND((julianday(MAX(CASE WHEN status = 'versendet' THEN zeit END)) - julianday(MAX(CASE WHEN status = 'angenommen' THEN zeit END))) * 24, 2) FROM status_log GROUP BY auftrag_nr",
+        "SELECT auftrag_nr, ROUND((julianday(MAX(zeit)) - julianday(MIN(zeit))) * 24, 2) FROM status_log GROUP BY auftrag_nr"
+       ]
+      },
+      "loesung": [
+       "SELECT auftrag_nr, ROUND((julianday(MAX(CASE WHEN status = 'versendet' THEN zeit END))",
+       "  - julianday(MAX(CASE WHEN status = 'angenommen' THEN zeit END))) * 24, 2) AS stunden",
+       "FROM status_log GROUP BY auftrag_nr HAVING MAX(CASE WHEN status = 'versendet' THEN zeit END) IS NOT NULL;",
+       "Ergebnis: D-501 25,00 Stunden; D-503 32,00 Stunden.",
+       "Falle: MAX(zeit) - MIN(zeit) liefert auch für nicht versendete Aufträge eine Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkte je Status mit MAX(CASE WHEN status = ... THEN zeit END) je Auftrag",
+        "punkte": 2
+       },
+       {
+        "text": "Differenz in Stunden, nur versendete Aufträge",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Stunden die durchschnittliche Durchlaufzeit der versendeten Aufträge aus Teil b (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 28.5,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 28.0,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgefehler: Wer in Teil b 24 und 32 Stunden ermittelt hat, erhält (24 + 32) / 2 = 28,00 Stunden."
+      },
+      "loesung": [
+       "(25 + 32) / 2 = 28,50 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Durchlaufzeiten geteilt durch die Zahl der versendeten Aufträge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Nummern aller Aufträge ausgibt, die am Stichtag seit mehr als 24 Stunden im Status Druck stehen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT l.auftrag_nr FROM status_log l WHERE l.status = 'Druck' AND l.zeit = (SELECT MAX(l2.zeit) FROM status_log l2 WHERE l2.auftrag_nr = l.auftrag_nr) AND l.zeit < datetime('2026-10-30 12:00', '-24 hours')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT l.auftrag_nr FROM status_log l WHERE l.status = 'Druck' AND l.zeit < datetime('2026-10-30 12:00', '-24 hours')",
+        "SELECT l.auftrag_nr FROM status_log l WHERE l.status = 'Druck' AND l.zeit = (SELECT MAX(l2.zeit) FROM status_log l2 WHERE l2.auftrag_nr = l.auftrag_nr)"
+       ]
+      },
+      "loesung": [
+       "SELECT l.auftrag_nr FROM status_log l WHERE l.status = 'Druck'",
+       "  AND l.zeit = (SELECT MAX(l2.zeit) FROM status_log l2 WHERE l2.auftrag_nr = l.auftrag_nr)",
+       "  AND l.zeit < datetime('2026-10-30 12:00', '-24 hours');",
+       "Ergebnis: D-502 (seit 28.10. 08:00 Uhr, 52 Stunden).",
+       "Fallen der Testdaten: D-501 und D-503 waren früher im Druck, sind aber versendet; D-504 ist erst 4 Stunden im Druck."
+      ],
+      "hinweise": [
+       {
+        "text": "nur der jüngste Eintrag je Auftrag (aktueller Status Druck)",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitpunkt vor Stichtag minus 24 Stunden",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile der Historientabelle gegenüber einer einzelnen Spalte status in der Tabelle auftrag."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "jeder frühere Status mit Zeitpunkt bleibt nachvollziehbar",
+       "Durchlaufzeiten je Schritt lassen sich auswerten",
+       "keine Änderung bestehender Zeilen, dadurch revisionssicher",
+       "Status zu jedem Zeitpunkt rekonstruierbar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Tabellenregel, die zwei Einträge desselben Auftrags mit gleichem Zeitpunkt in status_log verhindert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "UNIQUE (auftrag_nr, zeit) in der Tabellendefinition",
+       "oder: CREATE UNIQUE INDEX ux_log ON status_log (auftrag_nr, zeit);",
+       "Sonst gäbe es zu einem Zeitpunkt zwei aktuelle Status."
+      ],
+      "hinweise": [
+       {
+        "text": "UNIQUE (auftrag_nr, zeit) oder eindeutiger Index auf beiden Spalten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u322",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 322,
+   "firma": "Apotheke am Marktbrunnen Musterstadt",
+   "ausgangssituation": [
+    "Die Apotheke am Marktbrunnen in Musterstadt erhält den Rückruf einer Arzneimittelcharge. Die Warenwirtschaft (SQLite, Anlage 1) speichert jede Abgabe mit Pharmazentralnummer (PZN) und Charge; bei Stammkunden ist die Kundennummer hinterlegt, bei Laufkundschaft ist sie NULL.",
+    "Zurückgerufen wird die Charge X24A der PZN 01234567. Die PZN ist achtstellig und wird als Text gespeichert, damit führende Nullen erhalten bleiben. Gesperrte Chargen stehen künftig in der Tabelle sperre (pzn, charge). Abgaben dürfen korrigiert werden, jede Änderung der Charge muss aber nachvollziehbar sein."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Warenwirtschaft",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "telefon",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Frau Peschel",
+         "0000 1001"
+        ],
+        [
+         2,
+         "Herr Quandt",
+         "0000 1002"
+        ],
+        [
+         3,
+         "Frau Roloff",
+         "0000 1003"
+        ]
+       ]
+      },
+      {
+       "name": "abgabe",
+       "spalten": [
+        {
+         "name": "abgabe_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "pzn",
+         "typ": "TEXT"
+        },
+        {
+         "name": "charge",
+         "typ": "TEXT"
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunde.kunde_id"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-10-02",
+         "01234567",
+         "X24A",
+         1
+        ],
+        [
+         2,
+         "2026-10-05",
+         "01234567",
+         "X24B",
+         2
+        ],
+        [
+         3,
+         "2026-10-09",
+         "01234567",
+         "X24A",
+         null
+        ],
+        [
+         4,
+         "2026-10-12",
+         "01234567",
+         "X24A",
+         3
+        ],
+        [
+         5,
+         "2026-10-15",
+         "07654321",
+         "K11",
+         1
+        ],
+        [
+         6,
+         "2026-10-20",
+         "01234567",
+         "X24A",
+         1
+        ],
+        [
+         7,
+         "2026-10-22",
+         "07654321",
+         "X24A",
+         2
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Chargenrückruf in einer Apotheke abfragen und Abgaben per Trigger schützen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle betroffenen Stammkunden mit Name, Telefonnummer und Zahl der Packungen ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.name, k.telefon, COUNT(*) FROM abgabe a JOIN kunde k ON k.kunde_id = a.kunde_id WHERE a.pzn = '01234567' AND a.charge = 'X24A' GROUP BY k.kunde_id, k.name, k.telefon",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.name, k.telefon, COUNT(*) FROM abgabe a JOIN kunde k ON k.kunde_id = a.kunde_id WHERE a.charge = 'X24A' GROUP BY k.kunde_id, k.name, k.telefon",
+        "SELECT k.name, k.telefon, COUNT(*) FROM abgabe a LEFT JOIN kunde k ON k.kunde_id = a.kunde_id WHERE a.pzn = '01234567' AND a.charge = 'X24A' GROUP BY k.kunde_id, k.name, k.telefon"
+       ]
+      },
+      "loesung": [
+       "SELECT k.name, k.telefon, COUNT(*) AS packungen FROM abgabe a JOIN kunde k ON k.kunde_id = a.kunde_id",
+       "WHERE a.pzn = '01234567' AND a.charge = 'X24A' GROUP BY k.kunde_id, k.name, k.telefon;",
+       "Ergebnis: Frau Peschel 2 Packungen, Frau Roloff 1 Packung.",
+       "Fallen der Testdaten: Herr Quandt hat X24B erhalten und dieselbe Chargenbezeichnung X24A nur bei einem anderen Arzneimittel (PZN 07654321); die Laufkundschaft gehört nicht in die Kundenliste."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung abgabe mit kunde, nur Stammkunden",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung auf PZN als Text und Charge, Zählung je Kunde",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Abgaben der zurückgerufenen Charge an Laufkundschaft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Abgaben an Laufkundschaft (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Abgabe 3 am 09.10.2026 ohne Kundennummer: 1 Abgabe.",
+       "Diese Person ist nur über einen Aushang in der Apotheke erreichbar."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Tabelle protokoll und einen Trigger, der bei jeder Änderung der Charge einer Abgabe die alte und die neue Charge mit Zeitpunkt festhält."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "CREATE TABLE protokoll (prot_id INTEGER PRIMARY KEY, abgabe_id INTEGER NOT NULL, charge_alt TEXT, charge_neu TEXT, zeit TEXT NOT NULL);",
+       "CREATE TRIGGER trg_abgabe_charge AFTER UPDATE OF charge ON abgabe",
+       "WHEN OLD.charge <> NEW.charge",
+       "BEGIN",
+       "  INSERT INTO protokoll (abgabe_id, charge_alt, charge_neu, zeit) VALUES (OLD.abgabe_id, OLD.charge, NEW.charge, datetime('now'));",
+       "END;",
+       "OLD und NEW bezeichnen die Zeile vor und nach der Änderung."
+      ],
+      "hinweise": [
+       {
+        "text": "Tabelle protokoll mit abgabe_id, alter und neuer Charge und Zeitpunkt",
+        "punkte": 2
+       },
+       {
+        "text": "Trigger AFTER UPDATE OF charge ON abgabe",
+        "punkte": 2
+       },
+       {
+        "text": "INSERT mit OLD.charge und NEW.charge, nur wenn sich der Wert ändert (WHEN)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Trigger, der eine neue Abgabe einer gesperrten Charge mit einer Fehlermeldung ablehnt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "CREATE TRIGGER trg_abgabe_sperre BEFORE INSERT ON abgabe",
+       "WHEN EXISTS (SELECT 1 FROM sperre s WHERE s.pzn = NEW.pzn AND s.charge = NEW.charge)",
+       "BEGIN",
+       "  SELECT RAISE(ABORT, 'Charge gesperrt');",
+       "END;"
+      ],
+      "hinweise": [
+       {
+        "text": "Trigger BEFORE INSERT ON abgabe",
+        "punkte": 2
+       },
+       {
+        "text": "Bedingung EXISTS auf sperre mit NEW.pzn und NEW.charge",
+        "punkte": 2
+       },
+       {
+        "text": "Abbruch mit RAISE(ABORT, ...)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Sperre in der Datenbank und nicht nur im Kassenprogramm geprüft werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auch andere Wege schreiben Abgaben, etwa der Botendienst, ein Import oder ein zweites Programm.",
+       "Eine Regel nur im Kassenprogramm würde dort umgangen; in der Datenbank gilt sie für jeden Zugriff."
+      ],
+      "hinweise": [
+       {
+        "text": "auch andere Wege schreiben Abgaben (Botendienst, Import, zweites Programm); eine Regel nur in der Kasse würde dort umgangen, die Datenbank prüft für alle",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u323",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 323,
+   "firma": "Freiwillige Feuerwehr Eichenrode Musterstadt",
+   "ausgangssituation": [
+    "Die Freiwillige Feuerwehr Eichenrode in Musterstadt dokumentiert jeden Einsatz mit drei Zeitstempeln aus dem Funkmeldesystem: Alarmierung, Ausrücken des ersten Fahrzeugs und Eintreffen am Einsatzort (Anlage 1, SQLite).",
+    "Vereinfacht gilt eine Hilfsfrist von 10 Minuten von der Alarmierung bis zum Eintreffen; genau 10 Minuten gelten als eingehalten. Die Ausrückzeit ist die Zeit von der Alarmierung bis zum Ausrücken, die Fahrzeit die Zeit vom Ausrücken bis zum Eintreffen. Tag ist von 6 bis unter 18 Uhr, maßgeblich ist die Uhrzeit der Alarmierung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Einsätze im Oktober 2026",
+     "heute": "2026-10-31",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "einsatz",
+       "spalten": [
+        {
+         "name": "einsatz_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ortsteil",
+         "typ": "TEXT"
+        },
+        {
+         "name": "alarm",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ausrueck",
+         "typ": "TEXT"
+        },
+        {
+         "name": "eintreffen",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "E-01",
+         "Nord",
+         "2026-10-03 14:12:00",
+         "2026-10-03 14:17:30",
+         "2026-10-03 14:23:00"
+        ],
+        [
+         "E-02",
+         "Süd",
+         "2026-10-05 02:40:00",
+         "2026-10-05 02:44:00",
+         "2026-10-05 02:49:00"
+        ],
+        [
+         "E-03",
+         "Nord",
+         "2026-10-09 10:05:00",
+         "2026-10-09 10:12:00",
+         "2026-10-09 10:16:30"
+        ],
+        [
+         "E-04",
+         "Süd",
+         "2026-10-14 19:30:00",
+         "2026-10-14 19:34:30",
+         "2026-10-14 19:41:30"
+        ],
+        [
+         "E-05",
+         "Nord",
+         "2026-10-21 23:15:00",
+         "2026-10-21 23:19:00",
+         "2026-10-21 23:25:00"
+        ],
+        [
+         "E-06",
+         "Süd",
+         "2026-10-27 17:59:00",
+         "2026-10-27 18:04:00",
+         "2026-10-27 18:12:00"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Hilfsfrist und Ausrückzeiten einer Freiwilligen Feuerwehr auswerten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Zeiten in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Einsatz",
+        "Ausrückzeit in Minuten",
+        "Fahrzeit in Minuten",
+        "Gesamtzeit in Minuten"
+       ],
+       "zeilen": [
+        [
+         "E-01",
+         {
+          "loesung": [
+           "5,5",
+           "5.5",
+           "5,5 min",
+           "5,5min",
+           "5.5 min",
+           "5.5min",
+           "5,5 Minuten",
+           "5,5Minuten",
+           "5.5 Minuten",
+           "5.5Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5,5",
+           "5.5",
+           "5,5 min",
+           "5,5min",
+           "5.5 min",
+           "5.5min",
+           "5,5 Minuten",
+           "5,5Minuten",
+           "5.5 Minuten",
+           "5.5Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "11,0",
+           "11.0",
+           "11",
+           "11,0 min",
+           "11,0min",
+           "11.0 min",
+           "11.0min",
+           "11 min",
+           "11min",
+           "11,0 Minuten",
+           "11,0Minuten",
+           "11.0 Minuten",
+           "11.0Minuten",
+           "11 Minuten",
+           "11Minuten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E-02",
+         {
+          "loesung": [
+           "4,0",
+           "4.0",
+           "4",
+           "4,0 min",
+           "4,0min",
+           "4.0 min",
+           "4.0min",
+           "4 min",
+           "4min",
+           "4,0 Minuten",
+           "4,0Minuten",
+           "4.0 Minuten",
+           "4.0Minuten",
+           "4 Minuten",
+           "4Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5,0",
+           "5.0",
+           "5",
+           "5,0 min",
+           "5,0min",
+           "5.0 min",
+           "5.0min",
+           "5 min",
+           "5min",
+           "5,0 Minuten",
+           "5,0Minuten",
+           "5.0 Minuten",
+           "5.0Minuten",
+           "5 Minuten",
+           "5Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "9,0",
+           "9.0",
+           "9",
+           "9,0 min",
+           "9,0min",
+           "9.0 min",
+           "9.0min",
+           "9 min",
+           "9min",
+           "9,0 Minuten",
+           "9,0Minuten",
+           "9.0 Minuten",
+           "9.0Minuten",
+           "9 Minuten",
+           "9Minuten"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "E-01: 14:12:00 bis 14:17:30 = 5,5 min; 14:17:30 bis 14:23:00 = 5,5 min; zusammen 11,0 min",
+       "E-02: 02:40:00 bis 02:44:00 = 4,0 min; 02:44:00 bis 02:49:00 = 5,0 min; zusammen 9,0 min"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Nummern aller Einsätze ausgibt, bei denen die Hilfsfrist überschritten wurde; der Vergleich erfolgt in Sekunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT einsatz_nr FROM einsatz WHERE strftime('%s', eintreffen) - strftime('%s', alarm) > 600",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT einsatz_nr FROM einsatz WHERE strftime('%s', eintreffen) - strftime('%s', alarm) >= 600",
+        "SELECT einsatz_nr FROM einsatz WHERE strftime('%s', eintreffen) - strftime('%s', ausrueck) > 600"
+       ]
+      },
+      "loesung": [
+       "SELECT einsatz_nr FROM einsatz",
+       "WHERE strftime('%s', eintreffen) - strftime('%s', alarm) > 600;",
+       "Ergebnis: E-01, E-03, E-04 und E-06.",
+       "Fallen der Testdaten: E-05 braucht genau 10 Minuten (eingehalten); wer nur die Fahrzeit vergleicht, findet keinen Einsatz. Der Vergleich in Sekunden verhindert, dass eine Rundung die Grenze verschiebt."
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz Eintreffen minus Alarmierung in Sekunden, Vergleich > 600",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für Tag und Nacht die Zahl der Einsätze und die durchschnittliche Ausrückzeit in Minuten (zwei Nachkommastellen) ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT CASE WHEN CAST(strftime('%H', alarm) AS INTEGER) BETWEEN 6 AND 17 THEN 'Tag' ELSE 'Nacht' END AS tageszeit, COUNT(*), ROUND(AVG((strftime('%s', ausrueck) - strftime('%s', alarm)) / 60.0), 2) FROM einsatz GROUP BY tageszeit",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT CASE WHEN CAST(strftime('%H', ausrueck) AS INTEGER) BETWEEN 6 AND 17 THEN 'Tag' ELSE 'Nacht' END AS tageszeit, COUNT(*), ROUND(AVG((strftime('%s', ausrueck) - strftime('%s', alarm)) / 60.0), 2) FROM einsatz GROUP BY tageszeit",
+        "SELECT CASE WHEN CAST(strftime('%H', alarm) AS INTEGER) BETWEEN 6 AND 17 THEN 'Tag' ELSE 'Nacht' END AS tageszeit, COUNT(*), ROUND(AVG((strftime('%s', ausrueck) - strftime('%s', alarm)) / 60), 2) FROM einsatz GROUP BY tageszeit"
+       ]
+      },
+      "loesung": [
+       "SELECT CASE WHEN CAST(strftime('%H', alarm) AS INTEGER) BETWEEN 6 AND 17 THEN 'Tag' ELSE 'Nacht' END AS tageszeit,",
+       "  COUNT(*) AS einsaetze, ROUND(AVG((strftime('%s', ausrueck) - strftime('%s', alarm)) / 60.0), 2) AS ausrueckzeit",
+       "FROM einsatz GROUP BY tageszeit;",
+       "Ergebnis: Nacht 3 Einsätze 4,17 Minuten; Tag 3 Einsätze 5,83 Minuten.",
+       "Falle der Testdaten: E-06 wurde um 17:59 Uhr alarmiert (Tag), rückte aber erst um 18:04 Uhr aus; maßgeblich ist die Alarmierung. Mit / 60 statt / 60.0 schneidet SQLite die Minuten als Ganzzahl ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Tageszeit mit CASE aus der Stunde der Alarmierung (6 bis 17)",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung nach Tageszeit, Durchschnitt der Ausrückzeit in Minuten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Wehrführung vermutet, dass tagsüber viele Mitglieder auswärts arbeiten. Erläutern Sie eine Maßnahme, die die Ausrückzeit am Tag verkürzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zum Beispiel: gezielt Mitglieder gewinnen, die im Ort arbeiten (Tagesalarmsicherheit), damit am Tag genug Kräfte schnell am Gerätehaus sind.",
+       "Gleichwertig: eine Nachbarwehr tagsüber gleich mitalarmieren oder mit Arbeitgebern im Ort Freistellungen vereinbaren."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine passende Maßnahme mit Erläuterung, z. B. Mitglieder gewinnen, die im Ort arbeiten; Nachbarwehr tagsüber gleich mitalarmieren; Freistellung mit Arbeitgebern vereinbaren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Gemeinderat die Quote der eingehaltenen Hilfsfristen aus diesen sechs Einsätzen nur als ersten Hinweis werten sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sechs Einsätze sind zu wenige: ein einzelner Einsatz verschiebt die Quote um rund 17 Prozentpunkte.",
+       "Für eine belastbare Bewertung braucht man einen längeren Zeitraum, etwa ein ganzes Jahr."
+      ],
+      "hinweise": [
+       {
+        "text": "zu wenige Einsätze, ein einzelner Einsatz verschiebt die Quote stark; für eine Bewertung braucht man einen längeren Zeitraum, etwa ein Jahr",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
