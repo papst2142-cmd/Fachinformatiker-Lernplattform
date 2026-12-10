@@ -42593,42 +42593,54 @@
    "herkunft": 816,
    "firma": "Grünflächenamt Erlenhain",
    "ausgangssituation": [
-    "Das Grünflächenamt Erlenhain misst die Bodenfeuchte in Parks mit 60 Funksensoren über LoRaWAN. Die Bewässerung startet automatisch, wenn die Feuchte unter 20 % fällt. Jeder Sensor sendet alle 15 Minuten.",
-    "Die Sensoren sind per ABP mit festen Sitzungsschlüsseln aktiviert. Die Prüfung des Frame-Zählers wurde im Netzserver abgeschaltet, weil Sensoren nach einem Batteriewechsel wieder bei 0 beginnen. An einem Tag lief die Bewässerung im Bereich des Sensors P17 viermal außerhalb der Pläne, jeweils 20 Minuten mit 1,2 m³ je Stunde. Wasser kostet die Stadt 2,35 € je m³."
+    "Das Grünflächenamt Erlenhain misst die Bodenfeuchte in Parks mit 60 Funksensoren über LoRaWAN, die Meldungen empfangen vier Gateways. Jeder Sensor sendet alle 15 Minuten. Die Bewässerung startet automatisch, wenn zwei aufeinanderfolgende Meldungen eines Sensors unter 20 % liegen; so sollen einzelne Ausreißer keine Bewässerung auslösen.",
+    "Seit einem Update des Netzservers ist dort die Deduplizierung abgeschaltet. An einem Tag lief die Bewässerung im Bereich des Sensors P17 viermal außerhalb der Pläne, jeweils 20 Minuten mit 1,2 m³ je Stunde. Wasser kostet die Stadt 2,35 € je m³."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Netzserver-Protokoll Sensor P17 (Ausschnitt)",
+     "titel": "Weitergegebene Meldungen Sensor P17 (Ausschnitt)",
      "spalten": [
       "Zeit",
+      "Gateway",
       "Frame-Zähler",
       "Bodenfeuchte"
      ],
      "zeilen": [
       [
        "10:00",
+       "GW1",
+       "1201",
+       "34 %"
+      ],
+      [
+       "10:00",
+       "GW3",
        "1201",
        "34 %"
       ],
       [
        "10:15",
+       "GW1",
        "1202",
-       "33 %"
+       "18 %"
       ],
       [
-       "10:21",
-       "1088",
-       "12 %"
-      ],
-      [
-       "10:23",
-       "1088",
-       "12 %"
+       "10:15",
+       "GW3",
+       "1202",
+       "18 %"
       ],
       [
        "10:30",
+       "GW1",
+       "1203",
+       "33 %"
+      ],
+      [
+       "10:30",
+       "GW3",
        "1203",
        "33 %"
       ]
@@ -42637,9 +42649,9 @@
    ],
    "aufgabe": {
     "titel": "Doppelte Funkmeldungen der Bodenfeuchtesensoren in städtischen Parks",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt des Netzserver-Protokolls für P17."
+     "Anlage 1 zeigt einen Ausschnitt der Meldungen, die der Netzserver für P17 an die Bewässerungssteuerung weitergibt."
     ],
     "teile": [
      {
@@ -42711,9 +42723,9 @@
        "1"
       ],
       "loesung": [
-       "Die Meldungen um 10:21 und 10:23 Uhr passen nicht in den 15-Minuten-Takt.",
-       "Der Frame-Zähler 1088 ist kleiner als der zuletzt empfangene Wert und kommt zweimal vor.",
-       "Der Feuchtewert 12 % passt nicht zu den Werten davor und danach.",
+       "Jede Meldung kommt zweimal mit demselben Frame-Zähler an.",
+       "Die doppelten Meldungen stammen von zwei verschiedenen Gateways.",
+       "Der Wert 18 % um 10:15 Uhr ist ein einzelner Ausreißer zwischen 34 % und 33 %.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -42721,7 +42733,7 @@
       "nr": "ba",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie das vermutete Angriffsszenario."
+       "Erläutern Sie, warum die Bewässerung um 10:15 Uhr gestartet ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42733,11 +42745,11 @@
        "1"
       ],
       "loesung": [
-       "Vermutlich wurde eine ältere, echte Meldung des Sensors mit niedriger Feuchte aufgezeichnet und wiederholt eingespielt (Replay-Angriff). Die niedrige Feuchte löst jedes Mal die Bewässerung aus."
+       "Der einzelne Ausreißer von 18 % kam zweimal an, über zwei Gateways. Die Steuerung wertet das Duplikat als zweite aufeinanderfolgende Meldung unter 20 %. Damit ist die Regel, die Ausreißer abfangen soll, ausgehebelt."
       ],
       "hinweise": [
        {
-        "text": "Replay-Angriff: eine ältere, echte Meldung mit niedriger Feuchte wurde aufgezeichnet und wiederholt eingespielt, um die Bewässerung auszulösen",
+        "text": "der einzelne Ausreißer 18 % kam doppelt an; die Steuerung zählt das Duplikat als zweite Meldung unter 20 %, die Regel gegen Ausreißer wirkt nicht mehr",
         "punkte": 3
        }
       ]
@@ -42746,7 +42758,7 @@
       "nr": "bb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Verschlüsselung der Meldungen diesen Angriff nicht verhindert."
+       "Erläutern Sie, warum mehrere Gateways dieselbe Funkmeldung empfangen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42755,11 +42767,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Angreifer muss die Meldung weder entschlüsseln noch verändern. Er spielt die echte, richtig verschlüsselte und gesicherte Meldung des Sensors unverändert wieder ein. Ohne Prüfung des Frame-Zählers hält der Netzserver sie für gültig."
+       "Ein LoRaWAN-Sensor sendet seine Meldung ungerichtet und an kein bestimmtes Gateway. Jedes Gateway in Reichweite empfängt sie und leitet sie an den Netzserver weiter. Das ist gewollt, weil so der Ausfall eines Gateways nicht auffällt."
       ],
       "hinweise": [
        {
-        "text": "der Angreifer muss die Meldung weder lesen noch ändern; er spielt die echte, richtig verschlüsselte und gesicherte Meldung unverändert wieder ein, der Netzserver erkennt sie als gültig",
+        "text": "ein LoRaWAN-Sensor sendet ungerichtet an kein bestimmtes Gateway; jedes Gateway in Reichweite leitet die Meldung an den Netzserver weiter, das ist für die Ausfallsicherheit gewollt",
         "punkte": 3
        }
       ]
@@ -42768,7 +42780,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine Regel für die Bewässerungslogik, die solche Meldungen abfängt."
+       "Beschreiben Sie eine Regel für die Bewässerungslogik, die doppelte Meldungen abfängt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42777,42 +42789,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Bewässerungslogik prüft die Plausibilität: Ein Sprung von mehr als zum Beispiel 10 Prozentpunkten zwischen zwei Meldungen oder eine Meldung außerhalb des Takts startet keine Bewässerung, sondern eine Meldung an das Amt."
+       "Zwei Meldungen zählen nur dann als aufeinanderfolgend, wenn sich ihr Frame-Zähler unterscheidet und sie im Abstand des 15-Minuten-Takts eintreffen. Meldungen mit bereits bekanntem Zähler werden verworfen."
       ],
       "hinweise": [
        {
-        "text": "Plausibilitätsprüfung, z. B. Sprung von mehr als 10 Prozentpunkten zwischen zwei Meldungen oder Meldung außerhalb des Takts startet keine Bewässerung, sondern eine Meldung an das Amt",
+        "text": "zwei Meldungen zählen nur als aufeinanderfolgend, wenn ihr Frame-Zähler verschieden ist bzw. sie im 15-Minuten-Takt liegen; gleiche Zähler werden verworfen",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "cb",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie, warum Funkmeldungen der Sensoren in einem Park leicht aufgezeichnet werden können."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "LoRaWAN funkt in einem frei nutzbaren Frequenzband über große Entfernungen. Ein günstiger Empfänger irgendwo in Reichweite genügt zum Aufzeichnen, und im öffentlichen Park fällt er niemandem auf."
-      ],
-      "hinweise": [
-       {
-        "text": "LoRaWAN funkt in einem frei nutzbaren Band über große Entfernungen; ein günstiger Empfänger in Reichweite genügt, und im öffentlichen Park fällt er nicht auf",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Umstellung der Sensoren auf OTAA die Zählerprüfung auch nach einem Batteriewechsel erlaubt."
+       "Begründen Sie, warum die Deduplizierung in den Netzserver gehört und nicht in jede Anwendung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42821,11 +42811,33 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nach einem Batteriewechsel meldet sich der Sensor mit OTAA neu an und erhält neue Sitzungsschlüssel. Alte Meldungen passen nicht mehr zu diesen Schlüsseln, deshalb ist ein Neubeginn des Zählers bei 0 unkritisch und die Zählerprüfung kann eingeschaltet bleiben."
+       "Der Netzserver kennt alle Gateways und Frame-Zähler und erledigt die Deduplizierung einmal für alle angebundenen Anwendungen. Sonst müsste jede Anwendung das selbst und fehlerfrei lösen."
       ],
       "hinweise": [
        {
-        "text": "nach dem Batteriewechsel meldet sich der Sensor neu an und erhält neue Sitzungsschlüssel; alte Meldungen passen nicht mehr zu den Schlüsseln, der Zähler darf wieder bei 0 beginnen",
+        "text": "der Netzserver kennt Gateways und Frame-Zähler und erledigt es einmal für alle Anwendungen; jede Anwendung müsste es sonst selbst und fehlerfrei lösen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie nach dem nächsten Update des Netzservers geprüft wird, dass die Deduplizierung wirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Testsensor in Reichweite mehrerer Gateways sendet einige Meldungen. Geprüft wird, dass der Netzserver je Frame-Zähler genau eine Meldung weitergibt. Diese Prüfung kommt fest in die Checkliste für Updates."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung mit Beschreibung, z. B. einen Testsensor in Reichweite mehrerer Gateways senden lassen und prüfen, dass je Frame-Zähler genau eine Meldung weitergegeben wird; Prüfung in die Checkliste für Updates aufnehmen",
         "punkte": 3
        }
       ]
@@ -43526,78 +43538,78 @@
    "herkunft": 820,
    "firma": "Deichverband Kleimarsch",
    "ausgangssituation": [
-    "Der Deichverband Kleimarsch betreibt ein Schöpfwerk, das bei hohem Wasserstand Wasser aus dem Hinterland in den Fluss pumpt. Die SPS wird vom Leitrechner per Modbus TCP abgefragt. Ein Werkzeug zählt die Anfragen je Funktionscode, ein Skript vergleicht jeden Tag um 00:30 Uhr die Prüfsumme des SPS-Programms mit der freigegebenen Version (Anlage 1).",
-    "Die schreibenden Anfragen am Mittwoch kamen von einem Wartungsnotebook. Laut Plan gab es in dieser Woche keine Wartung. Der Schwellenwert für den Pumpenstart ist seit Donnerstag um 30 cm höher eingestellt."
+    "Der Deichverband Kleimarsch betreibt ein Schöpfwerk, das bei hohem Wasserstand Wasser aus dem Hinterland in den Fluss pumpt. Ein Skript vergleicht jeden Tag um 00:30 Uhr die Prüfsumme des SPS-Programms mit der freigegebenen Version (Anlage 1).",
+    "Laut Änderungsprotokoll der SPS wurde am Mittwoch um 14:10 Uhr ein Programm von der Engineering-Station EW-2 geladen. Ein Änderungsantrag liegt dafür nicht vor. Seitdem startet die erste Pumpe erst bei einem um 30 cm höheren Wasserstand."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Anfragen an die SPS je Tag",
+     "titel": "Prüfsummenvergleich des SPS-Programms um 00:30 Uhr",
      "spalten": [
       "Tag",
-      "Anfragen gesamt",
-      "davon schreibend",
-      "Prüfsumme Programm (Vergleich um 00:30 Uhr)"
+      "Prüfsumme SPS",
+      "Prüfsumme freigegeben",
+      "Ergebnis"
      ],
      "zeilen": [
       [
        "Mo",
-       "4 800",
-       "12",
+       "7A3F-91C2",
+       "7A3F-91C2",
        "gleich"
       ],
       [
        "Di",
-       "4 800",
-       "12",
+       "7A3F-91C2",
+       "7A3F-91C2",
        "gleich"
       ],
       [
        "Mi",
-       "6 144",
-       "1 344",
+       "7A3F-91C2",
+       "7A3F-91C2",
        "gleich"
       ],
       [
        "Do",
-       "4 812",
-       "12",
+       "B04E-2D17",
+       "7A3F-91C2",
        "abweichend"
       ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Schreibbefehle auf die Steuerung eines Deichschöpfwerks auswerten",
-    "punkte": 23,
+    "titel": "Unfreigegebene Programmänderung an der SPS eines Deichschöpfwerks aufdecken",
+    "punkte": 21,
     "einleitung": [
-     "Lesende Funktionscodes sind 3 und 4, schreibende 6 und 16."
+     "Bei Starkregen steigt der Wasserstand im Hinterland um 6 cm je Stunde."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil schreibender Anfragen am Montag in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele Minuten die Änderung bis zum nächsten Vergleich unerkannt blieb."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 0.25,
-       "toleranz": 0.005,
+       "einheit": "min",
+       "ergebnis": 620,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "12 / 4 800 · 100 % = 0,25 %"
+       "Mittwoch 14:10 Uhr bis Donnerstag 00:30 Uhr = 9 h 50 min + 30 min = 620 min"
       ],
       "hinweise": [
        {
-        "text": "schreibende durch alle Anfragen",
+        "text": "Zeitspanne bis zum nächsten Vergleich",
         "punkte": 1
        }
       ]
@@ -43606,25 +43618,22 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil schreibender Anfragen am Mittwoch in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viele Stunden die erste Pumpe bei Starkregen später startet."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 21.88,
-       "toleranz": 0.005,
+       "einheit": "h",
+       "ergebnis": 5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "1 344 / 6 144 · 100 % = 21,875 %, gerundet 21,88 %"
+       "30 cm / 6 cm je Stunde = 5 h"
       ],
       "hinweise": [
        {
-        "text": "schreibende durch alle Anfragen",
+        "text": "Höhenunterschied durch Anstieg je Stunde",
         "punkte": 1
        }
       ]
@@ -43645,11 +43654,11 @@
        "1"
       ],
       "loesung": [
-       "Am Donnerstag ist die Zahl der Anfragen wieder normal, aber die Prüfsumme des Programms weicht ab. Vermutlich wurde das Programm verändert, denn Schreibbefehle auf Register allein ändern die Prüfsumme des Programms nicht. Der höhere Schwellenwert ist die erkennbare Folge."
+       "Am Donnerstag weicht die Prüfsumme des Programms von der freigegebenen Version ab, obwohl keine Freigabe vorliegt. Das Programm in der SPS wurde also verändert. Der höhere Startwert der Pumpe ist die sichtbare Folge."
       ],
       "hinweise": [
        {
-        "text": "Anfragen wieder normal, aber Prüfsumme abweichend: das Programm wurde verändert; Schreibbefehle auf Register allein ändern die Prüfsumme des Programms nicht, der höhere Schwellenwert ist die sichtbare Folge",
+        "text": "Prüfsumme abweichend, obwohl keine Freigabe vorliegt: das Programm in der SPS ist nicht mehr die freigegebene Version; der höhere Startwert ist die sichtbare Folge",
         "punkte": 3
        }
       ]
@@ -43658,7 +43667,7 @@
       "nr": "ba",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Folgen des höheren Schwellenwerts für das Hinterland."
+       "Erläutern Sie die Folgen des höheren Startwerts für das Hinterland."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43667,7 +43676,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit dem höheren Schwellenwert starten die Pumpen später. Bei Starkregen steigt das Wasser im Hinterland höher, Keller, Straßen und Felder können überflutet werden, im Extremfall werden die Deiche stärker belastet."
+       "Mit dem höheren Startwert laufen die Pumpen später an. Bei Starkregen steigt das Wasser im Hinterland höher, Keller, Straßen und Felder können überflutet werden, im Extremfall werden die Deiche stärker belastet."
       ],
       "hinweise": [
        {
@@ -43680,30 +43689,25 @@
       "nr": "bb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Sofortmaßnahmen."
+       "Beschreiben Sie zwei Wege, um herauszufinden, was am Programm geändert wurde und wer es geladen hat."
       ],
-      "punkte": 6,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 8
+       "zeilen": 6
       },
       "loesung": [
-       "Das Wartungsnotebook wird gesperrt, vom Netz getrennt und gesichert.",
-       "Das freigegebene Programm wird aus der Sicherung zurückgespielt, der Schwellenwert wird geprüft.",
-       "Bis zur Klärung wird der Wasserstand engmaschig beobachtet, die Pumpen werden, wenn nötig, von Hand gestartet. Der Vorfall wird gemeldet und untersucht."
+       "Ein Online-Vergleich in der Engineering-Software zwischen dem Programm in der SPS und der freigegebenen Version zeigt die geänderten Bausteine und Werte.",
+       "Das Anmeldeprotokoll der Engineering-Station EW-2 für Mittwoch 14:10 Uhr wird ausgewertet. So wird der Benutzer festgestellt und befragt."
       ],
       "hinweise": [
        {
-        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Wartungsnotebook sperren, vom Netz trennen und sichern",
+        "text": "je richtiger Weg mit Beschreibung, z. B. Online-Vergleich in der Engineering-Software zwischen SPS-Programm und freigegebener Version zeigt die geänderten Bausteine und Werte",
         "punkte": 2
        },
        {
-        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. freigegebenes Programm aus der Sicherung zurückspielen und den Schwellenwert prüfen",
-        "punkte": 2
-       },
-       {
-        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. bis zur Klärung den Wasserstand engmaschig beobachten, Pumpen bei Bedarf von Hand starten; Vorfall melden",
+        "text": "je richtiger Weg mit Beschreibung, z. B. Anmeldeprotokoll der Engineering-Station EW-2 zum Mittwoch 14:10 Uhr auswerten, Benutzer feststellen und befragen",
         "punkte": 2
        }
       ]
@@ -43721,16 +43725,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Schreibzugriffe und Programmänderungen sind nur von einer Engineering-Station erlaubt, die nur in freigegebenen Wartungsfenstern im Netz ist.",
-       "Die SPS erhält einen Programmschutz mit Kennwort oder Schlüsselschalter in Stellung Betrieb, sodass Änderungen nur vor Ort möglich sind."
+       "Programmänderungen sind nur mit Änderungsantrag, Freigabe und Vier-Augen-Prinzip erlaubt, jede Person meldet sich mit eigenem Konto an der Engineering-Station an.",
+       "Die SPS erhält einen Programmschutz mit Kennwort oder Schlüsselschalter in Stellung Betrieb, sodass ein Programm nur nach Freigabe vor Ort geladen werden kann."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Schreibzugriffe und Programmänderungen nur von einer Engineering-Station, die nur in freigegebenen Wartungsfenstern im Netz ist",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Programmänderungen nur mit Änderungsantrag, Freigabe und Vier-Augen-Prinzip; eigene Anmeldung je Person an der Engineering-Station",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Programmschutz in der SPS mit Kennwort oder Schlüsselschalter in Stellung Betrieb, Änderungen nur vor Ort",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Programmschutz in der SPS mit Kennwort oder Schlüsselschalter in Stellung Betrieb, Laden nur nach Freigabe vor Ort",
         "punkte": 2
        }
       ]
@@ -43739,7 +43743,7 @@
       "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie solche Änderungen künftig sofort erkannt werden."
+       "Beschreiben Sie, wie eine solche Änderung künftig sofort erkannt wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43748,11 +43752,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Alarm meldet in Echtzeit, wenn eine schreibende Anfrage von einer unbekannten Quelle kommt oder der Anteil schreibender Anfragen zum Beispiel über 1 % steigt. Die Prüfsumme des Programms wird stündlich statt nur nachts verglichen."
+       "Die SPS meldet jedes Laden eines Programms sofort als Ereignis an die Leitwarte. Zusätzlich wird die Prüfsumme stündlich statt nur einmal in der Nacht verglichen."
       ],
       "hinweise": [
        {
-        "text": "Alarm in Echtzeit, wenn eine schreibende Anfrage von einer unbekannten Quelle kommt oder der Anteil schreibender Anfragen eine Grenze überschreitet; Prüfsumme stündlich statt nur nachts vergleichen",
+        "text": "die SPS meldet jedes Laden eines Programms sofort als Ereignis an die Leitwarte; Prüfsumme stündlich statt nur nachts vergleichen",
         "punkte": 3
        }
       ]
@@ -46771,65 +46775,6 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Rangfolge der Risiken über der Akzeptanzgrenze (1 = dringendstes Risiko)."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Risiko",
-        "Rang"
-       ],
-       "zeilen": [
-        [
-         "R1",
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "R2",
-         {
-          "loesung": [
-           "4"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "R3",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "R5",
-         {
-          "loesung": [
-           "2"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "R1 (20) vor R5 (16), R3 (10) und R2 (9). R4 liegt mit 6 auf der Grenze und ist nicht dabei."
-      ]
-     },
-     {
-      "nr": "ba",
-      "operator": "ergaenzen",
-      "text": [
        "Ergänzen Sie für jedes Risiko die passende Option der Risikobehandlung."
       ],
       "punkte": 5,
@@ -46900,7 +46845,7 @@
       ]
      },
      {
-      "nr": "bb",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum eine Versicherung allein den Schaden aus R3 nicht vollständig behandelt."
@@ -46926,33 +46871,29 @@
      },
      {
       "nr": "ca",
-      "operator": "berechnen",
+      "operator": "nennen",
       "text": [
-       "Nach den Maßnahmen für R1 schätzt das Team W = 2; weil zusätzlich getrennte Sicherungen eingerichtet werden, sinkt S auf 4. Berechnen Sie das Restrisiko."
+       "Nennen Sie drei Angaben, die der Risikobehandlungsplan zu jeder Maßnahme enthält."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Risikowert",
-       "ergebnis": 8,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "angaben"
       },
       "loesung": [
-       "Restrisiko = 2 · 4 = 8"
-      ],
-      "hinweise": [
-       {
-        "text": "neue Werte für W und S multipliziert",
-        "punkte": 1
-       }
+       "Beschreibung der Maßnahme",
+       "verantwortliche Person",
+       "Termin der Umsetzung",
+       "benötigte Mittel",
+       "erwartetes Restrisiko",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was mit diesem Restrisiko geschehen muss und wer darüber entscheidet."
+       "Nach den Maßnahmen für R1 schätzt das Team den Risikowert auf 8. Erläutern Sie, was mit diesem Restrisiko geschehen muss und wer darüber entscheidet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47008,6 +46949,28 @@
        "Erklärung zur Anwendbarkeit",
        "Risikoregister",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann die Risikobewertung im ISMS wiederholt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Bewertung wird in festen Abständen wiederholt, etwa jährlich, und zusätzlich aus Anlass: bei neuen Anlagen oder Lieferanten, geänderten Abläufen, nach Sicherheitsvorfällen und nach Ergebnissen aus Audits."
+      ],
+      "hinweise": [
+       {
+        "text": "in festen Abständen, z. B. jährlich, und aus Anlass: neue Anlagen oder Lieferanten, geänderte Abläufe, Sicherheitsvorfälle, Ergebnisse aus Audits",
+        "punkte": 3
+       }
       ]
      }
     ]
