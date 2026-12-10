@@ -45257,6 +45257,622 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u321",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 321,
+   "firma": "Pension Mühlenhof",
+   "ausgangssituation": [
+    "Im Verwaltungsnetz 192.168.40.0/24 der Pension Mühlenhof sollen nur inventarisierte Geräte hängen. Die Datei soll.txt enthält je Zeile eine Adresse: 192.168.40.1 (Router), 192.168.40.4 (Server), 192.168.40.11, 192.168.40.12 und 192.168.40.13 (PCs der Rezeption), 192.168.40.30 (Drucker), 192.168.40.60 und 192.168.40.61 (Access Points). Ein Kollege hat das Skript aus Anlage 1 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript suche.sh",
+     "zeilen": [
+      "#!/bin/bash",
+      "NETZ=192.168.40",
+      "for i in $(seq 1 254); do",
+      "if ping -c 1 -W 1 \"$NETZ.$i\" > /dev/null 2>&1; then",
+      "echo \"$NETZ.$i\" >> ist.txt",
+      "fi",
+      "done",
+      "grep -vxFf soll.txt ist.txt"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unbekannte Geräte im Verwaltungsnetz per Ping-Sweep suchen",
+    "punkte": 21,
+    "einleitung": [
+     "Beim ersten Lauf antworten 192.168.40.1, .4, .11, .13, .30, .47, .60, .61 und .130. Eine Antwort kommt nach etwa 2 ms; ohne Antwort wartet ping die volle Sekunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: die Optionen von ping im Skript und wie if das Ergebnis von ping auswertet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "-c 1 schickt genau ein Echo Request, -W 1 wartet höchstens eine Sekunde auf die Antwort.",
+       "if wertet den Rückgabecode aus: 0, wenn eine Antwort kam, sonst ungleich 0; die Textausgabe wird nach /dev/null verworfen."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Paket, eine Sekunde Wartezeit",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabecode 0 bei Antwort",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des Skripts beim ersten Lauf und die inventarisierte Adresse, die nicht geantwortet hat."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "grep -vxFf soll.txt ist.txt gibt die Zeilen aus ist.txt aus, die keiner Zeile aus soll.txt genau gleichen: 192.168.40.47 und 192.168.40.130.",
+       "Nicht geantwortet hat 192.168.40.12; finden mit grep -vxFf ist.txt soll.txt."
+      ],
+      "hinweise": [
+       {
+        "text": "192.168.40.47",
+        "punkte": 2
+       },
+       {
+        "text": "192.168.40.130",
+        "punkte": 1
+       },
+       {
+        "text": "192.168.40.12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege lässt bei grep die Option -x weg. Erläutern Sie, welche Adresse dann aus der Ausgabe verschwindet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ohne -x reicht es, wenn ein Muster irgendwo in der Zeile vorkommt. 192.168.40.13 steckt in 192.168.40.130; die unbekannte Adresse .130 wird ausgeblendet, nur .47 bleibt übrig."
+      ],
+      "hinweise": [
+       {
+        "text": "Teilübereinstimmung, .13 verdeckt .130",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Laufs in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 4.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "254 − 9 = 245 Adressen ohne Antwort warten je 1 s",
+       "245 s + 9 · 0,002 s = 245,018 s; 245,018 / 60 = 4,08 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Adressen ohne Antwort",
+        "punkte": 1
+       },
+       {
+        "text": "Wartezeit addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: den Fehler, der beim zweiten Lauf des Skripts auftritt, und warum ein vorhandenes Gerät trotzdem nicht antworten kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       ">> hängt an ist.txt an; beim zweiten Lauf stehen die Adressen doppelt darin und ein inzwischen entferntes Gerät wird weiter gemeldet. Am Anfang ist.txt leeren (> ist.txt) oder eine neue Datei mit mktemp anlegen.",
+       "Viele Geräte beantworten kein ICMP, weil ihre Firewall Echo Requests verwirft (Windows-Firewall, Smartphones); sie sind im Netz, aber im Ping-Sweep unsichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Anhängen statt Überschreiben, Datei vorher leeren",
+        "punkte": 2
+       },
+       {
+        "text": "Firewall verwirft ICMP",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die fremde Geräte zuverlässiger erkennen oder fernhalten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Portbasierte Zugangskontrolle mit IEEE 802.1X",
+       "MAC-Adresstabellen der Switches auswerten",
+       "ARP-Scan im eigenen Subnetz (nmap -sn)",
+       "DHCP-Leases mit dem Bestand abgleichen",
+       "Port Security an den Switchports",
+       "ungenutzte Switchports abschalten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u322",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 322,
+   "firma": "Hauskrankenpflege Sonnentau",
+   "ausgangssituation": [
+    "Die Pflegekräfte der Hauskrankenpflege Sonnentau melden sich nur selten an einem PC der Zentrale an. Läuft ihr Kennwort unterwegs ab, funktionieren Tablet-App und E-Mail nicht mehr. Die Domäne verlangt einen Kennwortwechsel nach 90 Tagen. Das Skript aus Anlage 1 soll jeden Morgen um 06:00 Uhr die Konten zeigen, deren Kennwort in höchstens 14 Tagen abläuft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript ablauf.ps1",
+     "zeilen": [
+      "$maxAlter = 90",
+      "$heute = Get-Date",
+      "$benutzer = Get-ADUser -Filter 'Enabled -eq $true -and PasswordNeverExpires -eq $false' -Properties PasswordLastSet",
+      "foreach ($b in $benutzer) {",
+      "$ablauf = $b.PasswordLastSet.AddDays($maxAlter)",
+      "$rest = ($ablauf - $heute).Days",
+      "if ($rest -le 14) { Write-Output \"$($b.SamAccountName);$($ablauf.ToString('dd.MM.yyyy'));$rest\" }",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bericht über ablaufende Kennwörter per PowerShell prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Lauf am Montag, 14.06.2027, um 06:00 Uhr. Get-ADUser liefert die Konten in dieser Reihenfolge mit PasswordLastSet: kbauer 22.03.2027 09:40 Uhr, lyilmaz 12.04.2027 14:10 Uhr, dfranke 16.03.2027 04:30 Uhr, rvogel 02.03.2027 10:00 Uhr, pnowak leer ($null, „Kennwort bei nächster Anmeldung ändern“ ist gesetzt).",
+     "Die Eigenschaft .Days einer Zeitspanne liefert nur die ganzen Tage; der Rest wird in Richtung 0 abgeschnitten, auch bei negativen Zeitspannen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte von $rest für den Lauf am 14.06.2027. Alle Werte werden in Tagen angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "$rest für kbauer in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "$rest für dfranke in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "kbauer: 22.03. + 90 Tage = 20.06.2027 09:40 Uhr; bis dahin 6 Tage 3:40 Stunden, $rest = 6",
+       "dfranke: 16.03. + 90 Tage = 14.06.2027 04:30 Uhr; die Zeitspanne ist −1:30 Stunden, .Days ergibt 0"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Zeile für dfranke irreführend ist, und wie Sie das Skript ändern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Kennwort von dfranke ist seit 04:30 Uhr abgelaufen; der Bericht zeigt aber 0 Tage, als laufe es heute noch ab. Besser zuerst $ablauf -lt $heute prüfen und „abgelaufen“ ausgeben oder mit [math]::Floor($span.TotalDays) rechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "schon abgelaufen, Abschneiden in Richtung 0, eigene Prüfung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: was das Skript bei pnowak ausgibt und wie Sie das Konto richtig behandeln."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "PasswordLastSet ist $null; $null.AddDays(90) erzeugt einen Fehler, die Zuweisung entfällt und $ablauf behält den Wert von rvogel. Ausgegeben wird pnowak;31.05.2027;-13, obwohl pnowak nur bei der nächsten Anmeldung ein neues Kennwort setzen muss.",
+       "Konten ohne PasswordLastSet vorher abfangen (if (-not $b.PasswordLastSet)) und gesondert als „Wechsel bei nächster Anmeldung“ melden."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler, alter Wert von rvogel, falsche Zeile",
+        "punkte": 2
+       },
+       {
+        "text": "$null vorher abfangen und gesondert melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Das Skript läuft jeden Morgen um 06:00 Uhr. Berechnen Sie, nach wie vielen Tagen ab dem 14.06.2027 lyilmaz zum ersten Mal im Bericht erscheint."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 13,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "lyilmaz: 12.04. + 90 Tage = 11.07.2027 14:10 Uhr",
+       "26.06. 06:00 Uhr: 15 Tage 8:10 Stunden, $rest = 15; 27.06. 06:00 Uhr: 14 Tage 8:10 Stunden, $rest = 14",
+       "27.06. − 14.06. = 13 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Ablaufdatum",
+        "punkte": 1
+       },
+       {
+        "text": "erster Lauf mit $rest = 14",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Die Pflegedienstleitung erhält über eine abweichende Kennwortrichtlinie 180 Tage. Begründen Sie, warum das Skript für sie falsch rechnet und welches Attribut hilft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Skript rechnet fest mit 90 Tagen und meldet die Leitung viel zu früh. Das berechnete Attribut msDS-UserPasswordExpiryTimeComputed enthält das tatsächliche Ablaufdatum je Konto, auch mit abweichender Richtlinie."
+      ],
+      "hinweise": [
+       {
+        "text": "fest 90 Tage, Attribut mit berechnetem Ablauf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, damit Pflegekräfte unterwegs nicht mehr ausgesperrt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Erinnerung per Mail oder Push an die Pflegekraft einige Tage vor dem Ablauf",
+       "Kennwortänderung über ein Webportal oder die Tablet-App",
+       "Self-Service zum Zurücksetzen mit zweitem Faktor",
+       "auf den regelmäßigen Wechsel verzichten, starke Kennwörter mit MFA (BSI-Empfehlung)",
+       "Anmeldung ohne Kennwort mit Windows Hello oder FIDO2",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u323",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 323,
+   "firma": "Kletterhalle Griffwand",
+   "ausgangssituation": [
+    "Die Kletterhalle Griffwand mit drei Standorten betreibt Buchungs- und Zutrittssystem auf einem Linux-Server. Die Hallen haben täglich, auch am Wochenende, von 07:00 bis 23:00 Uhr geöffnet. Anlage 1 zeigt die Crontab des Benutzers root."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Crontab von root",
+     "zeilen": [
+      "45 1 * * 1-6 /opt/skripte/sicherung.sh",
+      "*/20 7-22 * * * /opt/skripte/zutritt_sync.sh",
+      "0 4 1 * * /opt/skripte/monatsbericht.sh",
+      "30 5 * * 0 /opt/skripte/neustart_buchung.sh",
+      "10 2 1,15 * 1 /opt/skripte/zertifikate.sh"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Geplante Aufgaben in der Crontab des Hallenservers prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Die Felder sind Minute, Stunde, Tag im Monat, Monat und Wochentag (0 und 7 = Sonntag, 1 = Montag). Der 01.06.2027 ist ein Dienstag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Zeilen der Crontab in Worten: die Zeilen für sicherung.sh, monatsbericht.sh und neustart_buchung.sh."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "sicherung.sh: montags bis samstags um 01:45 Uhr.",
+       "monatsbericht.sh: am 1. jedes Monats um 04:00 Uhr.",
+       "neustart_buchung.sh: jeden Sonntag um 05:30 Uhr."
+      ],
+      "hinweise": [
+       {
+        "text": "Montag bis Samstag 01:45 Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "am Monatsersten 04:00 Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "sonntags 05:30 Uhr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Läufe."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Läufe von zutritt_sync.sh an einem Tag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Läufe von zertifikate.sh im Juni 2027 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "zutritt_sync.sh: Stunden 7 bis 22 sind 16 Stunden, je 3 Läufe (Minute 0, 20, 40): 16 · 3 = 48",
+       "zertifikate.sh: am 1. und 15. sowie an jedem Montag (7., 14., 21., 28.): 2 + 4 = 6"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege wollte, dass zertifikate.sh am 1. und 15. nur läuft, wenn dieser Tag ein Montag ist. Erläutern Sie die Regel von cron, die das verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sind Tag im Monat und Wochentag beide eingeschränkt, reicht es, wenn eines der beiden Felder passt (ODER, nicht UND). Darum läuft das Skript am 1. und 15. und zusätzlich an jedem Montag; die gewünschte Bedingung lässt sich nur mit einer Prüfung im Befehl umsetzen."
+      ],
+      "hinweise": [
+       {
+        "text": "ODER-Verknüpfung der beiden Tagesfelder",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie Crontab-Zeilen für einen Kassenabschluss täglich um 23:30 Uhr und eine Bereinigung der Protokolle am ersten Sonntag jedes Monats um 06:00 Uhr."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "30 23 * * * /opt/skripte/kassenabschluss.sh",
+       "0 6 1-7 * * [ \"$(date +\\%u)\" -eq 7 ] && /opt/skripte/protokolle_bereinigen.sh",
+       "0 6 1-7 * 0 wäre wegen der ODER-Regel falsch; % muss in der Crontab maskiert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Kassenabschluss",
+        "punkte": 1
+       },
+       {
+        "text": "Tage 1 bis 7 um 06:00 Uhr",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung auf Sonntag im Befehl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Zeile für sicherung.sh nicht zum Betrieb der Hallen passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Hallen haben auch sonntags geöffnet, die Sicherung läuft aber in der Nacht zum Sonntag nicht. Die Buchungen vom Samstag sind erst am Montag um 01:45 Uhr gesichert; bei einem Ausfall am Sonntag gehen bis zu zwei Tage verloren. Richtig ist * statt 1-6."
+      ],
+      "hinweise": [
+       {
+        "text": "Sonntag geöffnet, Sicherungslücke, Wochentag *",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen Sie die geplanten Aufgaben zuverlässiger betreiben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausgabe mit 2>&1 an logger oder in eine Protokolldatei leiten",
+       "Läufe überwachen (Meldung an die Überwachung nach jedem Lauf)",
+       "systemd-Timer mit Persistent=true, damit verpasste Läufe nachgeholt werden",
+       "flock gegen überlappende Läufe",
+       "Crontab in der Versionsverwaltung oder Konfigurationsverwaltung führen",
+       "MAILTO auf eine gelesene Adresse setzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
