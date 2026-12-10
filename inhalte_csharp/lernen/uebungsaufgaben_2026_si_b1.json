@@ -35698,6 +35698,602 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u269",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 269,
+   "firma": "Universitätsbibliothek Lesehain",
+   "ausgangssituation": [
+    "Die Bibliothek der Universität Lesehain will historische Drucke und Zeitungsbände digitalisieren. Ihr Systemhaus berät die Vergabestelle der Universität.",
+    "Beschafft werden sollen 3 Buchscanner, geschätzt je 38.000,00 € netto, eine Erfassungssoftware für 18.000,00 € und 4 Jahre Wartung zu je 7.500,00 €. Dazu kommt eine Option auf einen vierten Scanner zu 38.000,00 €. Als EU-Schwellenwert für Lieferungen und Dienstleistungen dieses Auftraggebers wird vereinfacht 216.000,00 € netto angenommen."
+   ],
+   "aufgabe": {
+    "titel": "Buchscanner ausschreiben und Angebote werten",
+    "punkte": 28,
+    "einleitung": [
+     "Ein Kollege hat in die Leistungsbeschreibung geschrieben: \"Buchscanner Modell ArcScan 5 des Herstellers X\".",
+     "Gewertet wird nach Preis (40 %) und Leistung (60 %). Preispunkte = 100 · niedrigster Preis / Angebotspreis. Leistungspunkte werden nach einer Bewertungsmatrix vergeben (höchstens 100). Alle Angebote erfüllen die Mindestanforderungen: Angebot A 196.000,00 € und 72 Leistungspunkte, Angebot B 172.000,00 € und 58 Leistungspunkte, Angebot C 210.000,00 € und 88 Leistungspunkte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den geschätzten Auftragswert netto in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 200000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 38.000,00 € + 18.000,00 € + 4 · 7.500,00 € + 38.000,00 € = 114.000,00 € + 18.000,00 € + 30.000,00 € + 38.000,00 € = 200.000,00 €",
+       "Optionen und die ganze Vertragslaufzeit zählen mit."
+      ],
+      "hinweise": [
+       {
+        "text": "Option auf den vierten Scanner mitgezählt",
+        "punkte": 1
+       },
+       {
+        "text": "Wartung über die ganze Laufzeit mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Punkte: ob die Bibliothek EU-weit ausschreiben muss und ob sie den Auftrag in Einzelaufträge aufteilen darf, um unter dem Schwellenwert zu bleiben."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Auftragswert liegt unter dem Schwellenwert; eine nationale Vergabe nach Unterschwellenvergabeordnung bzw. Landesrecht genügt.",
+       "Eine künstliche Aufteilung, um den Schwellenwert zu unterschreiten, ist verboten; maßgeblich ist der gesamte zusammengehörende Bedarf."
+      ],
+      "hinweise": [
+       {
+        "text": "Wert aus a) mit dem Schwellenwert verglichen: nationale Vergabe genügt (folgerichtig)",
+        "punkte": 3
+       },
+       {
+        "text": "Aufteilen zum Umgehen verboten, maßgeblich ist der ganze Bedarf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: was an der Formulierung des Kollegen falsch ist und wie die Leistungsbeschreibung richtig lautet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein bestimmtes Produkt zu nennen, benachteiligt andere Hersteller und verstößt gegen den Wettbewerbsgrundsatz.",
+       "Richtig ist eine produktneutrale Beschreibung mit Anforderungen, z. B. Aufsichtscanner mit Buchwippe für Bände bis DIN A2, Öffnungswinkel höchstens 120 Grad, optische Auflösung mindestens 400 dpi, kein UV-Licht, Ausgabe als TIFF und PDF/A. Nur wenn es nicht anders geht, darf ein Produkt mit dem Zusatz \"oder gleichwertig\" genannt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Produktname benachteiligt andere Hersteller, verstößt gegen den Wettbewerb",
+        "punkte": 2
+       },
+       {
+        "text": "produktneutral mit überprüfbaren Anforderungen beschrieben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe Eignungskriterium, Ausschlusskriterium und Zuschlagskriterium an je einem Beispiel für diese Ausschreibung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eignungskriterien prüfen den Bieter, z. B. Referenzen aus Digitalisierungsprojekten, Fachkunde, Servicestandort.",
+       "Ausschlusskriterien sind Mindestanforderungen an das Angebot; wer sie verfehlt, scheidet aus, z. B. optische Auflösung unter 400 dpi.",
+       "Zuschlagskriterien bewerten, welches geeignete Angebot das wirtschaftlichste ist, hier Preis (40 %) und Leistung (60 %)."
+      ],
+      "hinweise": [
+       {
+        "text": "Eignungskriterium prüft den Bieter, Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "Ausschlusskriterium als Mindestanforderung an das Angebot, Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "Zuschlagskriterium bestimmt das wirtschaftlichste Angebot, Beispiel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtpunkte der drei Angebote. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gesamtpunkte Angebot A (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "78,30"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gesamtpunkte Angebot B (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "74,80"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gesamtpunkte Angebot C (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "85,56"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "niedrigster Preis 172.000,00 € (B); Preispunkte A 100 · 172.000 / 196.000 = 87,76; B 100; C 100 · 172.000 / 210.000 = 81,90",
+       "A: 0,4 · 87,76 + 0,6 · 72 = 35,10 + 43,20 = 78,30",
+       "B: 0,4 · 100 + 0,6 · 58 = 40,00 + 34,80 = 74,80",
+       "C: 0,4 · 81,90 + 0,6 · 88 = 32,76 + 52,80 = 85,56"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Angebot den Zuschlag erhält, obwohl es nicht das günstigste ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Angebot C hat die höchste Gesamtpunktzahl. Die Leistung zählt 60 %, der Preis nur 40 %; der Leistungsvorsprung von C wiegt den höheren Preis auf. Die Wertung wird im Vergabevermerk dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Angebot mit der höchsten Gesamtpunktzahl aus e), Leistung wiegt schwerer als der Preis (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u270",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 270,
+   "firma": "Frühförderstelle Kleine Schritte e. V.",
+   "ausgangssituation": [
+    "Die Frühförderstelle Kleine Schritte e. V. beschäftigt 13 Heilpädagoginnen und Therapeutinnen sowie 5 Mitarbeiterinnen in Verwaltung und Leitung. Die alten Office-Kaufversionen auf den Verwaltungs-PCs erhalten keine Sicherheitsupdates mehr. Die Fachkräfte arbeiten meist bei Hausbesuchen in den Familien mit Tablet und Smartphone.",
+    "Variante A (Abonnement): 5 Business-Lizenzen zu 12,50 € je Nutzer und Monat mit Desktop-Apps und 13 Frontline-Lizenzen zu 4,00 € nur mit Web- und Mobil-Apps; Einrichtung durch Ihr Systemhaus 2 PT.",
+    "Variante B (Open Source): LibreOffice auf den PCs und eine Nextcloud bei einem Hoster in Deutschland; Support-Subskription 1.200,00 € je Jahr, Hosting 45 € je Monat, Einrichtung und Umstellung der Vorlagen und Makros 6 PT, Schulung 2 Termine zu je 450 €."
+   ],
+   "aufgabe": {
+    "titel": "Office-Abonnement oder Open Source",
+    "punkte": 27,
+    "einleitung": [
+     "Ein PT kostet 720 €. Alle Preise netto und vereinfacht. Betrachtet werden 3 Jahre. In den Dokumenten stehen Förderberichte und Diagnosen der Kinder."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten über 3 Jahre in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten von Variante A über 3 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "5562,00"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "Kosten von Variante B über 3 Jahre in €",
+         "art": "zahl",
+         "loesung": [
+          "10440,00"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "A: 5 · 12,50 € + 13 · 4,00 € = 114,50 € je Monat; 36 Monate: 4.122,00 €; Einrichtung 2 · 720 € = 1.440,00 €; zusammen 5.562,00 €",
+       "B: Subskription 3 · 1.200,00 € = 3.600,00 €; Hosting 36 · 45 € = 1.620,00 €; Einrichtung 6 · 720 € = 4.320,00 €; Schulung 2 · 450 € = 900,00 €; zusammen 10.440,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Zwei Fachkräfte schreiben die Förderberichte am Verwaltungs-PC mit Desktop-Apps. Geplant ist, dass sie sich dafür mit dem Konto einer Verwaltungskraft anmelden. Begründen Sie zwei Einwände dagegen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Abonnement-Lizenzen gelten je Nutzer; ein gemeinsam genutztes Konto verstößt gegen die Lizenzbedingungen.",
+       "Es ist nicht mehr nachvollziehbar, wer was getan hat, und das Passwort kennen mehrere Personen; das widerspricht dem Datenschutz bei Gesundheitsdaten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Einwand, z. B. Lizenz gilt je Nutzer, gemeinsames Konto verstößt gegen die Lizenzbedingungen",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Einwand, z. B. nicht nachvollziehbar, wer was getan hat",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Die zwei Fachkräfte erhalten eigene Business-Lizenzen statt Frontline-Lizenzen. Berechnen Sie die Kosten von Variante A über 3 Jahre neu in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 6174.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 · 12,50 € + 11 · 4,00 € = 87,50 € + 44,00 € = 131,50 € je Monat",
+       "36 · 131,50 € = 4.734,00 €; mit Einrichtung 2 · 720 € = 1.440,00 €: 6.174,00 €; A bleibt günstiger als B"
+      ],
+      "hinweise": [
+       {
+        "text": "Lizenzen neu aufgeteilt: 7 Business und 11 Frontline",
+        "punkte": 1
+       },
+       {
+        "text": "Monatskosten über 36 Monate und Einrichtung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Leitung meint: \"Open Source ist doch kostenlos.\" Erläutern Sie zwei Punkte, warum diese Aussage für die Entscheidung nicht stimmt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Es fällt keine Lizenzgebühr an, aber Kosten für Einrichtung, Umstellung der Vorlagen und Makros, Schulung und Betrieb; bei B ist die Umstellung der größte Posten.",
+       "Die Support-Subskription bezahlt Support und gepflegte Updates, nicht das Nutzungsrecht; ohne sie fehlen Hilfe und geprüfte Aktualisierungen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Kosten für Einrichtung, Umstellung und Schulung bleiben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Subskription bezahlt Support und Updates",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zur Lizenz GPL: was Copyleft bedeutet und ob es die Frühförderstelle betrifft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Copyleft: Wer geänderte Software weitergibt, muss sie unter derselben Lizenz mit Quellcode weitergeben.",
+       "Die Frühförderstelle nutzt die Software nur selbst und gibt nichts weiter; das Copyleft spielt für sie keine Rolle."
+      ],
+      "hinweise": [
+       {
+        "text": "Weitergabe geänderter Software nur unter derselben Lizenz mit Quellcode",
+        "punkte": 2
+       },
+       {
+        "text": "reine Nutzung ohne Weitergabe ist nicht betroffen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Datenschutzanforderungen, die vor dem Vertragsabschluss geprüft werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Förderberichte und Diagnosen sind Gesundheitsdaten (besondere Kategorien nach Art. 9 DSGVO); mit dem Anbieter ist ein Vertrag zur Auftragsverarbeitung nötig.",
+       "Speicherort und mögliche Übermittlungen in Drittländer prüfen; ein Hoster in Deutschland erleichtert das.",
+       "Verschlüsselung und Mehrfaktor-Anmeldung, weil die Geräte bei Hausbesuchen mitgenommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Anforderung, z. B. Vertrag zur Auftragsverarbeitung bei Gesundheitsdaten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung, z. B. Speicherort und Drittlandübermittlung prüfen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u271",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 271,
+   "firma": "Straßenmeisterei Talgrund",
+   "ausgangssituation": [
+    "Die Straßenmeisterei Talgrund stattet 24 Straßenwärter mit Tablets aus. Sie erfassen damit bei der Streckenkontrolle Schäden an Fahrbahn, Schildern und Leitplanken und nutzen Offline-Karten. Betrachtet werden 6 Jahre.",
+    "Variante A: robustes Outdoor-Tablet (wasserdicht, sturzfest, Wechselakku) für 1.650,00 €, Nutzungsdauer 6 Jahre, Garantieverlängerung auf 6 Jahre mit Vorabaustausch 120 € je Gerät. Ausfallrate 4 % je Jahr; ein Ausfall kostet einen halben Arbeitstag und 1 Stunde Einrichtung.",
+    "Variante B: Consumer-Tablet mit Schutzhülle für 550 €, Nutzungsdauer 3 Jahre, danach Neukauf. Ausfallrate 25 % je Jahr durch Sturz, Nässe und Kälte, keine Garantie; ein Ausfall kostet ein Ersatzgerät, einen ganzen Arbeitstag und 1 Stunde Einrichtung. Wegen der Kälte braucht jedes Gerät eine Powerbank für 40 €, auch in der zweiten Gerätegeneration. Nach 3 Jahren werden alle neuen Geräte eingerichtet."
+   ],
+   "aufgabe": {
+    "titel": "Robuste oder günstige Tablets für die Streckenkontrolle",
+    "punkte": 25,
+    "einleitung": [
+     "Ein Arbeitstag eines Straßenwärters wird mit 360 € angesetzt, eine Stunde Einrichtung durch die IT mit 65 €. Die erste Einrichtung ist bei beiden Varianten gleich und bleibt außer Betracht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkosten (TCO) beider Varianten über 6 Jahre in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "TCO von Variante A in €",
+         "art": "zahl",
+         "loesung": [
+          "43891,20"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "TCO von Variante B in €",
+         "art": "zahl",
+         "loesung": [
+          "64980,00"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "A: Anschaffung 24 · 1.650,00 € = 39.600,00 €; Garantie 24 · 120 € = 2.880,00 €; Ausfälle 24 · 0,04 · 6 = 5,76 zu je 0,5 · 360 € + 65 € = 245 €: 1.411,20 €; zusammen 43.891,20 €",
+       "B: Geräte 2 · 24 · 550 € = 26.400,00 €; Powerbanks 2 · 24 · 40 € = 1.920,00 €; Einrichtung der zweiten Generation 24 · 65 € = 1.560,00 €; Ausfälle 24 · 0,25 · 6 = 36 zu je 550 € + 360 € + 65 € = 975 €: 35.100,00 €; zusammen 64.980,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Einkauf vergleicht nur die Ausgaben beim Kauf der ersten Geräte. Ergänzen Sie die Beträge, die er sieht, in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ausgaben beim Kauf für Variante A mit Garantie in €",
+         "art": "zahl",
+         "loesung": [
+          "42480,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Ausgaben beim Kauf für Variante B (erste Generation) in €",
+         "art": "zahl",
+         "loesung": [
+          "13200,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "A: 39.600,00 € + 2.880,00 € = 42.480,00 €",
+       "B: 24 · 550 € = 13.200,00 €; B wirkt um mehr als zwei Drittel billiger"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, bei welcher jährlichen Ausfallrate von Variante B beide Varianten über 6 Jahre gleich teuer wären, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 44.000,00 € TCO für Variante A. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 9.98,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10.06
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "B ohne Ausfälle: 26.400,00 € + 1.920,00 € + 1.560,00 € = 29.880,00 €",
+       "Spielraum für Ausfälle: 43.891,20 € − 29.880,00 € = 14.011,20 €; 14.011,20 € / 975 € = 14,37 Ausfälle in 6 Jahren",
+       "24 · 6 = 144 Gerätejahre; 14,37 / 144 · 100 = 9,98 % je Jahr",
+       "mit dem Vorgabewert: (44.000,00 € − 29.880,00 €) / 975 € / 144 · 100 = 10,06 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten von B ohne Ausfälle",
+        "punkte": 1
+       },
+       {
+        "text": "Spielraum durch Kosten je Ausfall geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Gerätejahre bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vergleich des Einkaufs zu einer falschen Entscheidung führen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Einkauf sieht nur die Anschaffung; Ausfälle, Arbeitszeit, Ersatzgeräte und der Neukauf nach 3 Jahren fehlen. B wirkt viel billiger, ist über 6 Jahre aber deutlich teurer, weil die tatsächliche Ausfallrate weit über der Grenze aus c) liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Folgekosten fehlen, deshalb ist B trotz niedrigem Kaufpreis teurer, weil die Ausfallrate über der Grenze aus c) liegt (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Anforderungen an die Tablets für den Einsatz an der Straße."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Display bei Sonne ablesbar",
+       "mit Handschuhen oder Stift bedienbar",
+       "Betriebstemperatur auch im Winter",
+       "Akkulaufzeit für einen ganzen Arbeitstag",
+       "genaues GNSS für die Lage der Schäden",
+       "Synchronisation erst bei Netz (offlinefähig)",
+       "Verwaltung und Fernlöschung per MDM",
+       "Updates des Betriebssystems über 6 Jahre",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln, damit die Straßenwärter das Tablet im Verkehrsraum sicher nutzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eingaben nur im stehenden Fahrzeug oder abseits des fließenden Verkehrs, nie während der Fahrt.",
+       "Feste Halterung im Fahrzeug, damit das Gerät beim Bremsen nicht umherfliegt.",
+       "Bei Erfassungen am Fahrbahnrand Warnkleidung tragen und die Stelle wie vorgeschrieben absichern."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel, z. B. Eingaben nur im stehenden Fahrzeug oder abseits des Verkehrs",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel, z. B. feste Halterung im Fahrzeug",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
