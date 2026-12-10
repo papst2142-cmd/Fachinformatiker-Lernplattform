@@ -6648,14 +6648,14 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Stunden im Jahr der Umstieg auf das Monorepo spart."
+       "Berechnen Sie, wie viele Stunden im Jahr der Umstieg auf das Monorepo spart. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 55,
-       "toleranz": 0.005,
+       "ergebnis": 55.0,
+       "toleranz": 0.05,
        "punkte_ergebnis": 2,
        "ersatz_ergebnis": 57.5
       },
@@ -6664,7 +6664,7 @@
       ],
       "loesung": [
        "Monorepo: 30 · 35 = 1 050 min = 17,5 Stunden",
-       "72,5 − 17,5 = 55 Stunden",
+       "72,5 − 17,5 = 55,0 Stunden",
        "Mit dem Ersatzwert ergeben sich 57,5 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
