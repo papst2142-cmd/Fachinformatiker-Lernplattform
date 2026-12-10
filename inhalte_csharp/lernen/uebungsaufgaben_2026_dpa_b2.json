@@ -39358,6 +39358,1319 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u630",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 630,
+   "firma": "Klinikverbund Weidenau",
+   "ausgangssituation": [
+    "Zwölf Kliniken des Klinikverbunds Weidenau tauschen für ein gemeinsames Qualitätsregister Auswertungen aus. Jede Klinik soll mit jeder anderen vertraulich kommunizieren, ohne dass eine dritte Klinik mitlesen kann. Im nächsten Jahr treten drei weitere Kliniken bei."
+   ],
+   "aufgabe": {
+    "titel": "Schlüsselbedarf im Datenaustausch eines Klinikverbunds berechnen",
+    "punkte": 22,
+    "einleitung": [
+     "Ein Mitarbeiter schlägt alternativ vor, alle Dateien über eine zentrale Stelle laufen zu lassen, die mit jeder Klinik einen eigenen symmetrischen Schlüssel teilt und die Dateien für den Empfänger neu verschlüsselt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei symmetrischer Verschlüsselung jedes Klinikpaar einen eigenen Schlüssel braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei symmetrischer Verschlüsselung ver- und entschlüsseln Sender und Empfänger mit demselben Schlüssel. Nutzen mehr als zwei Kliniken einen Schlüssel gemeinsam, kann jede von ihnen alle Dateien lesen, die mit ihm verschlüsselt sind."
+      ],
+      "hinweise": [
+       {
+        "text": "derselbe Schlüssel zum Ver- und Entschlüsseln, jede weitere Kenntnis erlaubt Mitlesen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Schlüssel für zwölf Kliniken bei rein symmetrischer Verschlüsselung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 66,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "n · (n - 1) / 2 = 12 · 11 / 2 = 66 Schlüssel"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel n · (n - 1) / 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Schlüssel für zwölf Kliniken bei asymmetrischer Verschlüsselung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 24,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jede Klinik braucht ein Schlüsselpaar aus öffentlichem und privatem Schlüssel: 2 · 12 = 24 Schlüssel"
+      ],
+      "hinweise": [
+       {
+        "text": "je Klinik ein Schlüsselpaar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der symmetrischen Schlüssel nach dem Beitritt der drei Kliniken."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 105,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 14 / 2 = 105 Schlüssel"
+      ],
+      "hinweise": [
+       {
+        "text": "n = 15 eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viele Schlüssel die asymmetrische Lösung durch den Beitritt wächst."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jede neue Klinik bringt ein Schlüsselpaar mit: 3 · 2 = 6 Schlüssel mehr"
+      ],
+      "hinweise": [
+       {
+        "text": "je neue Klinik zwei Schlüssel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Zahl der symmetrischen Schlüssel bei jedem Beitritt stärker steigt als die der asymmetrischen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine neue Klinik braucht symmetrisch mit jeder bisherigen Klinik einen eigenen Schlüssel; die Zahl wächst also mit der Zahl der Teilnehmer (quadratisch insgesamt). Asymmetrisch bringt jede neue Klinik nur ihr eigenes Schlüsselpaar mit."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Klinik braucht einen Schlüssel mit jeder bisherigen, asymmetrisch nur ein eigenes Paar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorschlag mit der zentralen Stelle die Anforderung erfüllt, dass keine dritte Stelle mitlesen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die zentrale Stelle entschlüsselt jede Datei und verschlüsselt sie für den Empfänger neu; sie kann also alle Auswertungen lesen. Zudem ist sie ein einzelnes lohnendes Angriffsziel und fällt sie aus, steht der Austausch."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, zentrale Stelle entschlüsselt und kann alles lesen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Klinikpaar einen neuen gemeinsamen symmetrischen Schlüssel vereinbaren kann, ohne ihn zu übertragen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit dem Diffie-Hellman-Verfahren wählt jede Klinik einen geheimen Wert und schickt nur einen daraus berechneten öffentlichen Wert. Aus dem eigenen geheimen und dem fremden öffentlichen Wert berechnen beide denselben Schlüssel; wer nur die ausgetauschten Werte mitliest, kann ihn nicht berechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüsselvereinbarung (Diffie-Hellman): nur öffentliche Werte austauschen, beide berechnen denselben Schlüssel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was mit den Schlüsseln geschehen muss, wenn eine Klinik den Verbund verlässt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei symmetrischer Verschlüsselung werden alle Paarschlüssel dieser Klinik gesperrt und gelöscht. Bei asymmetrischer Verschlüsselung wird ihr öffentlicher Schlüssel bzw. ihr Zertifikat widerrufen, damit niemand mehr Dateien für sie verschlüsselt."
+      ],
+      "hinweise": [
+       {
+        "text": "ihre Paarschlüssel sperren bzw. ihren öffentlichen Schlüssel widerrufen, keine neuen Dateien mehr für sie",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u631",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 631,
+   "firma": "Stadt Wiesenbrück",
+   "ausgangssituation": [
+    "Die Stadt Wiesenbrück möchte wissen, wie viele Personen sowohl Kurse der Volkshochschule (3 200 Personen) als auch die Stadtbibliothek (9 500 Personen) nutzen. Beide Einrichtungen dürfen ihre Namenslisten nicht untereinander austauschen."
+   ],
+   "aufgabe": {
+    "titel": "Teilnehmende von Volkshochschule und Stadtbibliothek per Schlüssel-Hash abgleichen",
+    "punkte": 22,
+    "einleitung": [
+     "Jede Einrichtung bildet aus Nachname, Vorname und Geburtsdatum einen HMAC-SHA-256-Wert mit einem gemeinsamen geheimen Schlüssel und gibt nur diese Werte an die Statistikstelle. Im Testlauf ohne Vorbehandlung fand die Statistikstelle 410 übereinstimmende Werte. Danach wurden die Angaben vor dem Hashen vereinheitlicht (Kleinschreibung, ä zu ae, Leerzeichen am Rand entfernt, Datum im Format JJJJ-MM-TT). Der zweite Lauf ergab 520 Übereinstimmungen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Abgleich nur gelingt, wenn beide Einrichtungen denselben Schlüssel verwenden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der HMAC-Wert hängt vom Schlüssel ab. Mit verschiedenen Schlüsseln ergeben dieselben Angaben derselben Person völlig verschiedene Werte, und die Statistikstelle fände keine Übereinstimmung."
+      ],
+      "hinweise": [
+       {
+        "text": "Wert hängt vom Schlüssel ab, verschiedene Schlüssel ergeben für dieselbe Person verschiedene Werte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wer den geheimen Schlüssel kennen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur Volkshochschule und Stadtbibliothek, die die Werte bilden. Die Statistikstelle darf ihn nicht kennen, sonst könnte sie mit Namenslisten die Werte nachrechnen und die Personen erkennen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur die beiden Einrichtungen, nicht die Statistikstelle, sonst Rückrechnung möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Testlauf weniger Treffer ergab."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Schon ein abweichendes Zeichen, z. B. Groß- und Kleinschreibung, ä statt ae, ein Leerzeichen oder ein anderes Datumsformat, ergibt einen völlig anderen Hashwert. Dieselbe Person wurde dadurch nicht als Treffer erkannt."
+      ],
+      "hinweise": [
+       {
+        "text": "kleinste Abweichung der Schreibweise ändert den Hashwert vollständig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zunahme der Treffer vom Testlauf zum zweiten Lauf in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 26.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(520 - 410) / 410 = 110 / 410 = 0,26829, also 26,83 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz bezogen auf den Testlauf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Volkshochschul-Teilnehmenden, die auch die Bibliothek nutzen (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 16.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "520 / 3 200 = 0,1625, also 16,25 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Treffer des zweiten Laufs bezogen auf 3 200",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Voraussetzungen, die vor dem Abgleich erfüllt sein müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Rechtsgrundlage und festgelegter Zweck für den Abgleich",
+       "schriftliche Vereinbarung der Beteiligten über Ablauf und Verantwortung",
+       "Schlüssel nur bei den Einrichtungen, nach dem Abgleich gelöscht",
+       "Statistikstelle erhält nur Hashwerte und gibt nur die Zahl weiter",
+       "Information der Betroffenen",
+       "Prüfung durch den Datenschutzbeauftragten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie verschiedene Personen mit gleichem Namen und gleichem Geburtsdatum das Ergebnis verfälschen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie ergeben denselben HMAC-Wert. Nutzt die eine nur die Volkshochschule und die andere nur die Bibliothek, wird trotzdem ein Treffer gezählt; das Ergebnis fällt zu hoch aus. Bei häufigen Namen ist das wahrscheinlicher."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Wert für verschiedene Personen, falscher Treffer, Ergebnis zu hoch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, die verhindert, dass aus dem Ergebnis auf einzelne Personen geschlossen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Statistikstelle gibt nur die Gesamtzahl der Übereinstimmungen weiter, keine Aufteilung nach kleinen Gruppen wie Alter oder Stadtteil; Gruppen mit weniger als fünf Personen werden nicht ausgewiesen. Die Hashwerte werden nach der Zählung gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur Gesamtzahl, keine kleinen Gruppen ausweisen, Hashwerte danach löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u632",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 632,
+   "firma": "Elektrobetrieb Kabelkranz",
+   "ausgangssituation": [
+    "Der Elektrobetrieb Kabelkranz mit 24 Beschäftigten speichert Kunden-, Auftrags- und Bewerberdaten in einer Handwerkersoftware und in vielen Excel-Auswertungen. Ein Löschkonzept fehlt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Fristen",
+     "spalten": [
+      "Datenart",
+      "Frist",
+      "Startereignis"
+     ],
+     "zeilen": [
+      [
+       "Ausgangsrechnungen (Buchungsbelege)",
+       "8 Jahre",
+       "Ende des Kalenderjahres der Rechnung"
+      ],
+      [
+       "Auftragsbestätigungen (Handelsbriefe)",
+       "6 Jahre",
+       "Ende des Kalenderjahres des Schreibens"
+      ],
+      [
+       "Bewerbungsunterlagen abgelehnter Bewerber",
+       "6 Monate",
+       "Datum der Absage"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Löschfristen und Löschtermine im Löschkonzept eines Elektrobetriebs festlegen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die für diese Aufgabe vereinfacht angenommenen Fristen. Beispiele: Rechnung vom 14.05.2026, Auftragsbestätigung vom 03.02.2026, Absage an eine Bewerberin am 20.03.2026. Eine Frist endet mit Ablauf ihres letzten Tages; gelöscht wird am Tag danach."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Bestandteile eines Löschkonzepts."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Liste der Datenarten mit Speicherort",
+       "Löschfrist je Datenart mit Rechtsgrund",
+       "Startereignis der Frist",
+       "Verantwortliche für die Löschung",
+       "Löschverfahren (automatischer Löschlauf, Vernichtung von Papier)",
+       "Regeln für Sicherungen und Kopien",
+       "Dokumentation der durchgeführten Löschungen",
+       "Sperrung während der Aufbewahrungsfrist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem letzten Tag der Frist und dem Tag, ab dem gelöscht wird."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Beispiel",
+        "letzter Tag der Frist",
+        "löschen ab"
+       ],
+       "zeilen": [
+        [
+         "Rechnung vom 14.05.2026",
+         {
+          "loesung": [
+           "31.12.2034",
+           "2034-12-31"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "01.01.2035",
+           "1.1.2035",
+           "2035-01-01"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Auftragsbestätigung vom 03.02.2026",
+         {
+          "loesung": [
+           "31.12.2032",
+           "2032-12-31"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "01.01.2033",
+           "1.1.2033",
+           "2033-01-01"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Absage vom 20.03.2026",
+         {
+          "loesung": [
+           "20.09.2026",
+           "2026-09-20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "21.09.2026",
+           "2026-09-21"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Rechnung: Frist beginnt am 31.12.2026, 8 Jahre bis 31.12.2034, Löschung ab 01.01.2035.",
+       "Auftragsbestätigung: Frist ab 31.12.2026, 6 Jahre bis 31.12.2032, Löschung ab 01.01.2033.",
+       "Absage: 6 Monate ab 20.03.2026 bis 20.09.2026, Löschung ab 21.09.2026."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie mit Rechnungen während der Aufbewahrungsfrist umzugehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie werden gesperrt: Für das Tagesgeschäft sind sie nicht mehr sichtbar, nur berechtigte Personen dürfen sie für Prüfungen, z. B. durch das Finanzamt, einsehen. Eine andere Nutzung, etwa für Werbung, ist ausgeschlossen."
+      ],
+      "hinweise": [
+       {
+        "text": "Sperren, Zugriff nur für den Aufbewahrungszweck",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie mit den Excel-Auswertungen im Löschkonzept umzugehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Auswertungen werden als eigene Datenart mit Speicherort erfasst. Sie liegen nur in einem festgelegten Ordner, erhalten dieselbe Frist wie ihre Quelldaten und werden mitgelöscht oder vorher anonymisiert, z. B. nur noch Summen ohne Namen."
+      ],
+      "hinweise": [
+       {
+        "text": "als Datenart erfassen, mit den Quelldaten löschen oder anonymisieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Bewerbungsunterlagen nicht sofort aus jeder Datensicherung entfernt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Einzelne Datensätze aus Sicherungen zu entfernen ist technisch kaum möglich und unverhältnismäßig. Die Sicherungen laufen nach ihrer festen Aufbewahrungszeit ab und werden überschrieben; bis dahin sind sie gesperrt, und nach einer Rücksicherung wird die Löschung wiederholt."
+      ],
+      "hinweise": [
+       {
+        "text": "Entfernen aus Sicherungen unverhältnismäßig, Sicherungen laufen ab, nach Rücksicherung erneut löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u633",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 633,
+   "firma": "Modehaus Seidenfaden Online GmbH",
+   "ausgangssituation": [
+    "Die Modehaus Seidenfaden Online GmbH speichert seit sechs Jahren jeden Klick ihres Onlineshops als Rohdatensatz in einem Data Lake: Zeitpunkt, Seite, Cookie-ID und vollständige IP-Adresse. Es fallen im Mittel 1 200 000 Ereignisse je Tag an."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten klicks",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "klicks",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "zeitpunkt",
+         "typ": "TEXT"
+        },
+        {
+         "name": "seite",
+         "typ": "TEXT"
+        },
+        {
+         "name": "cookie_id",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ip",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-07-30 18:00:00",
+         "/damen",
+         "c3",
+         "198.51.100.23"
+        ],
+        [
+         2,
+         "2026-07-31 09:10:00",
+         "/damen",
+         "c1",
+         "203.0.113.5"
+        ],
+        [
+         3,
+         "2026-07-31 09:12:00",
+         "/damen",
+         "c1",
+         "203.0.113.5"
+        ],
+        [
+         4,
+         "2026-07-31 10:00:00",
+         "/damen",
+         "c2",
+         "203.0.113.77"
+        ],
+        [
+         5,
+         "2026-07-31 11:00:00",
+         "/herren",
+         "c3",
+         "198.51.100.23"
+        ],
+        [
+         6,
+         "2026-08-01 08:00:00",
+         "/damen",
+         "c4",
+         "203.0.113.90"
+        ],
+        [
+         7,
+         "2026-08-01 09:00:00",
+         "/herren",
+         "c1",
+         "203.0.113.5"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klickdaten im Data Lake eines Modehändlers verdichten statt sammeln",
+    "punkte": 20,
+    "einleitung": [
+     "Ausgewertet werden nur Seitenaufrufe je Tag und Seite sowie die Zahl verschiedener Besucher je Tag und Seite. Die Datenschutzbeauftragte schlägt vor, Rohdaten nur 90 Tage zu behalten und ältere Daten in die Tabelle aufrufe_tag(tag, seite, aufrufe, besucher) zu verdichten. Anlage 1 zeigt Testdaten der Tabelle klicks."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Speicherbegrenzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Personenbezogene Daten dürfen nur so lange in einer Form gespeichert werden, die die Identifizierung der Personen erlaubt, wie es für den Zweck nötig ist (Art. 5 Abs. 1 lit. e DSGVO). Danach sind sie zu löschen oder zu anonymisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "nur so lange identifizierbar speichern, wie der Zweck es erfordert, danach löschen oder anonymisieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die bisherige Speicherung zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Für die Auswertung reichen Zahlen je Tag und Seite. Rohdaten mit Cookie-ID und vollständiger IP-Adresse über sechs Jahre sind dafür nicht nötig und verstoßen gegen Speicherbegrenzung und Datenminimierung."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Auswertung braucht nur Summen, Rohdaten mit IP und Cookie-ID über sechs Jahre nicht nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der gespeicherten Rohereignisse bei sechs Jahren mit je 365 Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ereignisse",
+       "ergebnis": 2628000000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 365 = 2 190 Tage; 2 190 · 1 200 000 = 2 628 000 000 Ereignisse"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage mal Ereignisse je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der gespeicherten Rohereignisse bei 90 Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ereignisse",
+       "ergebnis": 108000000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 · 1 200 000 = 108 000 000 Ereignisse"
+      ],
+      "hinweise": [
+       {
+        "text": "90 Tage mal Ereignisse je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verringerung der gespeicherten Rohereignisse in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 95.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 - 90 / 2 190 = 1 - 0,041096 = 0,958904, also 95,89 % weniger"
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis der Speichertage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage, die aus klicks die Zeilen für aufrufe_tag vor dem Stichtag 2026-08-01 bildet (Spalten tag, seite, aufrufe, besucher)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT date(zeitpunkt) AS tag, seite, COUNT(*) AS aufrufe, COUNT(DISTINCT cookie_id) AS besucher FROM klicks WHERE zeitpunkt < '2026-08-01' GROUP BY date(zeitpunkt), seite",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT date(zeitpunkt) AS tag, seite, COUNT(*) AS aufrufe, COUNT(DISTINCT cookie_id) AS besucher FROM klicks GROUP BY date(zeitpunkt), seite",
+        "SELECT date(zeitpunkt) AS tag, seite, COUNT(*) AS aufrufe, COUNT(DISTINCT cookie_id) AS besucher FROM klicks WHERE zeitpunkt < '2026-08-01' GROUP BY seite",
+        "SELECT date(zeitpunkt) AS tag, seite, COUNT(*) AS aufrufe, COUNT(cookie_id) AS besucher FROM klicks WHERE zeitpunkt < '2026-08-01' GROUP BY date(zeitpunkt), seite"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT date(zeitpunkt) AS tag, seite, COUNT(*) AS aufrufe, COUNT(DISTINCT cookie_id) AS besucher",
+       "FROM klicks",
+       "WHERE zeitpunkt < '2026-08-01'",
+       "GROUP BY date(zeitpunkt), seite;",
+       "Ergebnis: 2026-07-30 /damen 1 1; 2026-07-31 /damen 3 2 (c1 zweimal); 2026-07-31 /herren 1 1. Die Klicks vom 2026-08-01 bleiben als Rohdaten."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach Tag und Seite",
+        "punkte": 1
+       },
+       {
+        "text": "Besucher mit COUNT(DISTINCT cookie_id)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Anweisungen, die das Verdichten aus ca ausführen und danach die verdichteten Rohdaten löschen, ohne dass bei einem Fehler Daten verloren gehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "BEGIN TRANSACTION;",
+       "INSERT INTO aufrufe_tag (tag, seite, aufrufe, besucher)",
+       "  SELECT … (Abfrage aus ca);",
+       "DELETE FROM klicks WHERE zeitpunkt < '2026-08-01';",
+       "COMMIT;"
+      ],
+      "hinweise": [
+       {
+        "text": "INSERT INTO aufrufe_tag … SELECT",
+        "punkte": 1
+       },
+       {
+        "text": "DELETE FROM klicks mit derselben Stichtagsbedingung",
+        "punkte": 1
+       },
+       {
+        "text": "beides in einer Transaktion",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u634",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 634,
+   "firma": "Lebensversicherung Auenhof",
+   "ausgangssituation": [
+    "Bei der Lebensversicherung Auenhof geht am 16.03.2026 ein Brief von Herrn Okafor ein. Er verlangt Auskunft über alle zu seiner Person gespeicherten Daten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunden",
+       "spalten": [
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         4711,
+         "Okafor"
+        ],
+        [
+         4712,
+         "Brandt"
+        ]
+       ]
+      },
+      {
+       "name": "vertraege",
+       "spalten": [
+        {
+         "name": "vertrag_nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunden.kunde_id"
+        },
+        {
+         "name": "tarif",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4711,
+         "Risiko"
+        ],
+        [
+         2,
+         4711,
+         "Rente"
+        ],
+        [
+         3,
+         4712,
+         "Rente"
+        ]
+       ]
+      },
+      {
+       "name": "zahlungen",
+       "spalten": [
+        {
+         "name": "zahlung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunden.kunde_id"
+        },
+        {
+         "name": "monat",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4711,
+         "2026-01"
+        ],
+        [
+         2,
+         4711,
+         "2026-02"
+        ],
+        [
+         3,
+         4711,
+         "2026-03"
+        ],
+        [
+         4,
+         4712,
+         "2026-03"
+        ]
+       ]
+      },
+      {
+       "name": "schaeden",
+       "spalten": [
+        {
+         "name": "schaden_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunden.kunde_id"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4712,
+         "Leistungsfall"
+        ]
+       ]
+      },
+      {
+       "name": "analyse_score",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunden.kunde_id"
+        },
+        {
+         "name": "monat",
+         "typ": "TEXT"
+        },
+        {
+         "name": "score",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         4711,
+         "2026-01",
+         0.12
+        ],
+        [
+         2,
+         4711,
+         "2026-02",
+         0.31
+        ],
+        [
+         3,
+         4712,
+         "2026-02",
+         0.05
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Auskunftsersuchen eines Kunden bei einer Lebensversicherung fristgerecht beantworten",
+    "punkte": 21,
+    "einleitung": [
+     "Seine Daten liegen in fünf Tabellen, alle mit der Spalte kunde_id (hier 4711): kunden, vertraege, zahlungen, schaeden und analyse_score (monatlich berechnete Kündigungswahrscheinlichkeit). Die Fachabteilung meint, der Kündigungsscore sei eine interne Rechengröße und gehöre nicht in die Auskunft. Anlage 1 zeigt Testdaten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Tag, bis zu dem die Auskunft erteilt sein muss."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fall",
+        "spätester Tag"
+       ],
+       "zeilen": [
+        [
+         "reguläre Frist",
+         {
+          "loesung": [
+           "16.04.2026",
+           "2026-04-16"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "höchstens verlängerte Frist",
+         {
+          "loesung": [
+           "16.06.2026",
+           "2026-06-16"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Regulär unverzüglich, spätestens einen Monat nach Eingang (Art. 12 Abs. 3 DSGVO): 16.04.2026.",
+       "Verlängerung um höchstens zwei weitere Monate: 16.06.2026."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedingung für eine Verlängerung der Frist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Verlängerung ist nur erlaubt, wenn der Antrag besonders komplex ist oder sehr viele Anträge vorliegen. Herr Okafor muss innerhalb des ersten Monats über die Verlängerung und ihre Gründe informiert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nur bei Komplexität oder vielen Anträgen, Information mit Gründen innerhalb des ersten Monats",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für den Kunden 4711 je Tabelle die Anzahl der gespeicherten Datensätze ausgibt, auch wenn es keine gibt (Spalten tabelle, anzahl)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT 'kunden' AS tabelle, COUNT(*) AS anzahl FROM kunden WHERE kunde_id = 4711 UNION ALL SELECT 'vertraege', COUNT(*) FROM vertraege WHERE kunde_id = 4711 UNION ALL SELECT 'zahlungen', COUNT(*) FROM zahlungen WHERE kunde_id = 4711 UNION ALL SELECT 'schaeden', COUNT(*) FROM schaeden WHERE kunde_id = 4711 UNION ALL SELECT 'analyse_score', COUNT(*) FROM analyse_score WHERE kunde_id = 4711",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 4,
+       "gegenproben": [
+        "SELECT 'kunden' AS tabelle, COUNT(*) AS anzahl FROM kunden UNION ALL SELECT 'vertraege', COUNT(*) FROM vertraege UNION ALL SELECT 'zahlungen', COUNT(*) FROM zahlungen UNION ALL SELECT 'schaeden', COUNT(*) FROM schaeden UNION ALL SELECT 'analyse_score', COUNT(*) FROM analyse_score",
+        "SELECT 'kunden' AS tabelle, COUNT(*) AS anzahl FROM kunden WHERE kunde_id = 4711 UNION ALL SELECT 'vertraege', COUNT(*) FROM vertraege WHERE kunde_id = 4711 UNION ALL SELECT 'zahlungen', COUNT(*) FROM zahlungen WHERE kunde_id = 4711 UNION ALL SELECT 'analyse_score', COUNT(*) FROM analyse_score WHERE kunde_id = 4711"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT 'kunden' AS tabelle, COUNT(*) AS anzahl FROM kunden WHERE kunde_id = 4711",
+       "UNION ALL SELECT 'vertraege', COUNT(*) FROM vertraege WHERE kunde_id = 4711",
+       "UNION ALL SELECT 'zahlungen', COUNT(*) FROM zahlungen WHERE kunde_id = 4711",
+       "UNION ALL SELECT 'schaeden', COUNT(*) FROM schaeden WHERE kunde_id = 4711",
+       "UNION ALL SELECT 'analyse_score', COUNT(*) FROM analyse_score WHERE kunde_id = 4711;",
+       "Ergebnis: kunden 1, vertraege 2, zahlungen 3, schaeden 0, analyse_score 2."
+      ],
+      "hinweise": [
+       {
+        "text": "je Tabelle eine Zählabfrage mit kunde_id = 4711",
+        "punkte": 1
+       },
+       {
+        "text": "Teilergebnisse mit UNION ALL verbunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die die Auskunft neben den Daten selbst enthalten muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zwecke der Verarbeitung",
+       "Empfänger oder Kategorien von Empfängern",
+       "geplante Speicherdauer oder Kriterien dafür",
+       "Rechte auf Berichtigung, Löschung, Einschränkung und Widerspruch",
+       "Beschwerderecht bei der Aufsichtsbehörde",
+       "Herkunft der Daten, wenn nicht bei der Person erhoben",
+       "Bestehen einer automatisierten Entscheidung einschließlich Profiling mit Logik und Tragweite",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Kündigungsscore in die Auskunft gehört."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Der Score ist eine Information über Herrn Okafor und damit ein personenbezogenes Datum, auch wenn er berechnet ist. Als Ergebnis eines Profilings sind zusätzlich aussagekräftige Informationen über die Logik anzugeben."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, berechneter Wert über die Person ist personenbezogen, Profiling mit Logik erläutern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Versicherung sicherstellt, dass die Auskunft nur Herrn Okafor erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Identität wird vor dem Versand geprüft, z. B. durch Abgleich von Anschrift, Geburtsdatum und Vertragsnummer mit den gespeicherten Daten. Die Auskunft geht nur an die im Vertrag hinterlegte Anschrift oder über das geschützte Kundenportal."
+      ],
+      "hinweise": [
+       {
+        "text": "Identität prüfen und nur an hinterlegte Anschrift oder geschütztes Portal senden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
