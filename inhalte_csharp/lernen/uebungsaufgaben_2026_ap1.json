@@ -6649,22 +6649,22 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Mit JPEG-Kompression ist jedes Bild nur noch 10 % so groß. Berechnen Sie den Speicherbedarf je Tag in GiB mit dem Wert aus d (zwei Nachkommastellen)."
+       "Mit JPEG-Kompression ist jedes Bild nur noch 20 % so groß. Berechnen Sie den Speicherbedarf je Tag in GiB mit dem Wert aus d (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "GiB",
-       "ergebnis": 16.69,
+       "ergebnis": 33.37,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "166,8549 GiB · 0,1 = 16,69 GiB"
+       "166,85 GiB · 0,2 = 33,37 GiB (ungerundet 166,8549 GiB · 0,2 = 33,371 GiB, ebenfalls 33,37)"
       ],
       "hinweise": [
        {
-        "text": "10 % des Tagesbedarfs",
+        "text": "20 % des Tagesbedarfs",
         "punkte": 1
        }
       ]
@@ -6679,14 +6679,14 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Tage",
-       "ergebnis": 111,
+       "ergebnis": 55,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Tagesbedarf komprimiert: 179.159.040.000 Byte · 0,1 = 17.915.904.000 Byte",
-       "2 · 10¹² / 17.915.904.000 = 111,6",
-       "111 volle Tage"
+       "Tagesbedarf komprimiert: 179.159.040.000 Byte · 0,2 = 35.831.808.000 Byte",
+       "2 · 10¹² / 35.831.808.000 = 55,8",
+       "55 volle Tage"
       ],
       "hinweise": [
        {
@@ -8066,7 +8066,7 @@
        "ärztliche Erstuntersuchung vor Beginn der Beschäftigung",
        "ärztliche Nachuntersuchung nach dem ersten Beschäftigungsjahr",
        "keine gefährlichen Arbeiten",
-       "Freistellung am Arbeitstag vor der schriftlichen Abschlussprüfung",
+       "Unterweisung über Unfall- und Gesundheitsgefahren vor Beginn der Beschäftigung (§ 29 JArbSchG)",
        "Aushang des JArbSchG und der Arbeitszeiten im Betrieb",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -14654,7 +14654,7 @@
    "herkunft": 51,
    "firma": "Notariat Steinbach",
    "ausgangssituation": [
-    "Im Serverschrank des Notariats Steinbach laufen ein Server mit 350 W, ein NAS mit 60 W, ein Switch mit 40 W und ein Router mit 20 W. Eine USV soll bei einem Stromausfall mindestens 20 Minuten überbrücken. Der Leistungsfaktor beträgt 0,9, als Reserve werden 25 % eingeplant. Die Akkus der USV liefern nutzbar 250 Wh. Der Händler bietet USV-Geräte mit 500 VA, 650 VA, 750 VA und 1.000 VA an."
+    "Im Serverschrank des Notariats Steinbach laufen ein Server mit 350 W, ein NAS mit 60 W, ein Switch mit 40 W und ein Router mit 35 W. Eine USV soll bei einem Stromausfall mindestens 20 Minuten überbrücken. Der Leistungsfaktor beträgt 0,9, als Reserve werden 25 % eingeplant. Die Akkus der USV liefern nutzbar 250 Wh. Der Händler bietet USV-Geräte mit 500 VA, 650 VA, 750 VA und 1.000 VA an."
    ],
    "aufgabe": {
     "titel": "USV für den Serverschrank auswählen",
@@ -14673,12 +14673,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "W",
-       "ergebnis": 470,
+       "ergebnis": 485,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "350 W + 60 W + 40 W + 20 W = 470 W"
+       "350 W + 60 W + 40 W + 35 W = 485 W"
       ],
       "hinweise": [
        {
@@ -14697,12 +14697,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "VA",
-       "ergebnis": 522.22,
+       "ergebnis": 538.89,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "470 W / 0,9 = 522,22 VA"
+       "485 W / 0,9 = 538,89 VA"
       ],
       "hinweise": [
        {
@@ -14721,12 +14721,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "VA",
-       "ergebnis": 652.78,
+       "ergebnis": 673.61,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "522,2222 VA · 1,25 = 652,78 VA (mit dem gerundeten Wert 522,22 ergibt sich 652,775, also ebenfalls 652,78)"
+       "538,89 VA · 1,25 = 673,6125 VA, gerundet 673,61 VA (mit dem ungerundeten Wert 538,8889 ergibt sich ebenfalls 673,61)"
       ],
       "hinweise": [
        {
@@ -14755,7 +14755,7 @@
        ]
       },
       "loesung": [
-       "750 VA, weil 650 VA unter den benötigten 652,78 VA liegen"
+       "750 VA, weil 650 VA unter den benötigten 673,61 VA liegen"
       ]
      },
      {
@@ -14768,12 +14768,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 31.91,
+       "ergebnis": 30.93,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "250 Wh / 470 W = 0,5319 h; 0,5319 h · 60 = 31,91 min"
+       "250 Wh / 485 W = 0,51546 h; 0,51546 h · 60 = 30,93 min"
       ],
       "hinweise": [
        {
@@ -14799,7 +14799,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja. Rechnerisch überbrückt die USV rund 31,91 Minuten und damit mehr als die geforderten 20 Minuten. Es bleiben knapp 12 Minuten Reserve, etwa für das geordnete Herunterfahren."
+       "Ja. Rechnerisch überbrückt die USV rund 30,93 Minuten und damit mehr als die geforderten 20 Minuten. Es bleiben knapp 11 Minuten Reserve, etwa für das geordnete Herunterfahren."
       ],
       "hinweise": [
        {
@@ -14807,7 +14807,7 @@
         "punkte": 1
        },
        {
-        "text": "die Reserve von knapp 12 Minuten deckt das geordnete Herunterfahren bzw. die Alterung der Akkus ab",
+        "text": "die Reserve von knapp 11 Minuten deckt das geordnete Herunterfahren bzw. die Alterung der Akkus ab",
         "punkte": 2
        }
       ]
@@ -25650,7 +25650,7 @@
    "herkunft": 90,
    "firma": "Rechenzentrum Nordlicht",
    "ausgangssituation": [
-    "Ein Systemadministrator (28 Jahre) des Rechenzentrums Nordlicht hat eine Woche Rufbereitschaft. Er muss telefonisch erreichbar sein und kann seinen Aufenthaltsort frei wählen.",
+    "Ein Systemadministrator (28 Jahre) des Rechenzentrums Nordlicht hat eine Woche Rufbereitschaft. Er kann seinen Aufenthaltsort frei wählen.",
     "Am Montag arbeitet er von 8:00 bis 16:45 Uhr mit 45 Minuten Pause. Von 22:30 bis 0:30 Uhr behebt er von zu Hause per Fernzugriff eine Serverstörung. Einsätze werden mit 32,00 € je Stunde vergütet; für Einsätze, die nach 22:00 Uhr beginnen, gilt für den ganzen Einsatz ein Nachtzuschlag von 25 %.",
     "Am Sonntag derselben Woche hat er einen weiteren Einsatz wegen einer Störung."
    ],
@@ -26359,7 +26359,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, was Paul nach dem Unfall gegenüber dem Betrieb tun muss, damit die Vergütung weitergezahlt wird."
+       "Beschreiben Sie, was Paul nach dem Unfall gegenüber dem Betrieb tun muss."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -27998,11 +27998,11 @@
       ],
       "hinweise": [
        {
-        "text": "die Haftung lebt in Höhe der Rückzahlung wieder auf (§ 172 Abs. 4 HGB)",
+        "text": "die Einlage gilt den Gläubigern gegenüber insoweit als nicht geleistet, die Haftung lebt wieder auf (§ 172 Abs. 4 HGB)",
         "punkte": 1
        },
        {
-        "text": "die Einlage gilt den Gläubigern gegenüber insoweit als nicht geleistet",
+        "text": "Ben haftet wieder bis 15.000,00 €",
         "punkte": 1
        },
        {
@@ -28039,7 +28039,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Anna möchte künftig nicht mehr mit ihrem Privatvermögen haften, die KG aber weiter leiten. Dazu gründet sie eine GmbH, die an ihrer Stelle Komplementärin wird. Erläutern Sie, wie Anna danach mit ihrem Privatvermögen für Schulden der KG haftet und wie sie die KG weiter leitet."
+       "Anna möchte künftig nicht mehr mit ihrem Privatvermögen haften, die KG aber weiter leiten. Dazu gründet sie eine GmbH, die an ihrer Stelle Komplementärin wird; Anna bleibt als Kommanditistin mit voll eingezahlter Einlage in der KG. Erläutern Sie, wie Anna danach mit ihrem Privatvermögen für Schulden der KG haftet und wie sie die KG weiter leitet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28850,7 +28850,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Als Verzugsschaden (§ 280 Abs. 2, § 286 BGB) gelten nur Kosten, die nach Verzugsbeginn entstehen; die Kosten der Mahnung vom 01.09.2026 entstehen nicht danach. Ersetzt werden z. B. die Kosten weiterer Mahnungen nach dieser Mahnung."
+       "Nein. Als Verzugsschaden (§ 280 Abs. 2, § 286 BGB) gelten nur Kosten, die nach Verzugsbeginn entstehen; erst die Mahnung vom 01.09.2026 begründet den Verzug, ihre Kosten entstehen also vorher."
       ],
       "hinweise": [
        {
@@ -28862,7 +28862,7 @@
         "punkte": 1
        },
        {
-        "text": "ersetzt werden z. B. die Kosten weiterer Mahnungen nach dieser Mahnung",
+        "text": "erst diese Mahnung begründet den Verzug, ihre Kosten entstehen also vorher",
         "punkte": 1
        }
       ]
@@ -29939,7 +29939,7 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ein Ticket meldet: Der Dateiserver der Konstruktion ist ausgefallen, 20 Konstrukteure können nicht arbeiten, und morgen ist ein Liefertermin. Ermitteln Sie mit Anlage 3 die Priorität des Tickets."
+       "Ein Ticket meldet: Der Dateiserver der Konstruktion ist ausgefallen, die ganze Konstruktionsabteilung (20 Beschäftigte) kann nicht arbeiten, und morgen ist ein Liefertermin. Ermitteln Sie mit Anlage 3 die Priorität des Tickets."
       ],
       "punkte": 3,
       "antwort": {
