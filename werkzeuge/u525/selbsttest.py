@@ -14,7 +14,9 @@ def probe():
         "ausgangssituation": ["Die Firma misst Pegel an zwei Sensoren."],
         "anlagen": [{"nr": "1", "art": "datenbank", "titel": "Messwerte", "tabellen": [
             {"name": "sensor", "spalten": [{"name": "id", "typ": "INTEGER", "pk": True}, {"name": "pegel", "typ": "REAL"}],
-             "zeilen": [[1, 4.0], [2, 5.0], [3, 7.5]]}]}],
+             "zeilen": [[1, 4.0], [2, 5.0], [3, 7.5]]},
+            {"name": "wartung", "spalten": [{"name": "id", "typ": "INTEGER", "pk": True}, {"name": "kosten", "typ": "REAL", "geld": True}],
+             "zeilen": [[1, 3.8]]}]}],
         "aufgabe": {"titel": "Probe", "punkte": 20, "einleitung": "", "teile": [
             {"nr": "a", "punkte": 4, "text": "Berechnen Sie die mittlere Leistung in Watt. Runden Sie auf zwei Nachkommastellen.",
              "antwort": {"form": "rechnen", "einheit": "W", "ergebnis": 12.35, "toleranz": 0.005, "punkte_ergebnis": 2},
@@ -126,8 +128,63 @@ GEGENPROBEN = {
     "P12-782 A3/R-A7 feste Massnahme": lambda u: teil(u, "b").update(
         antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
         hinweise=[{"text": "Schirmung", "punkte": 2}, {"text": "Filter", "punkte": 2}]),
+    "P12-783 Frage 1 Geldspalten": lambda u: u["anlagen"][0]["tabellen"][1]["spalten"][1].pop("geld"),
     "Lader-Form": lambda u: teil(u, "a")["hinweise"][0].update(punkte=1),
 }
+
+
+def _folgeteil(loesung, ergebnis=15.35, vorteil=None):
+    """Haengt (wahlweise nach einem Vorteil f) einen Rechenteil an, dessen Musterloesung ein Vorergebnis nutzt."""
+    def f(u):
+        if vorteil:
+            u["aufgabe"]["teile"].append(vorteil)
+        nr = "g" if vorteil else "f"
+        u["aufgabe"]["teile"].append(rechnen(nr, ergebnis, "Berechnen Sie die Summe in Watt. Runden Sie auf zwei Nachkommastellen.", loesung))
+        u["aufgabe"]["punkte"] = 28 if vorteil else 24
+    return f
+
+
+def _luecke(wert):
+    return {"nr": "f", "punkte": 2, "text": "Ergänzen Sie die Zahl der Sensoren.",
+            "antwort": {"form": "luecke", "felder": [{"name": "Sensoren", "art": "zahl", "loesung": [wert], "punkte": 2}]},
+            "loesung": ["laut Anlage"]}
+
+
+def _tabelle(wert):
+    return {"nr": "f", "punkte": 2, "text": "Ergänzen Sie die Tabelle.",
+            "antwort": {"form": "tabelle", "spalten": ["Sensor", "Ausfälle"], "zeilen": [["S9", {"loesung": [wert], "punkte": 2}]]},
+            "loesung": ["laut Anlage"]}
+
+
+def _erklaerdoppel(liste):
+    zweite = copy.deepcopy(liste[0])
+    zweite["kennung"], zweite["herkunft"], zweite["firma"] = "dv_b1_u701", 701, "Auental Pumpen KG"
+    teil(zweite, "a")["antwort"]["ergebnis"] = 47.5
+    liste.append(zweite)
+
+
+# UP-08: weitere Gegenproben je Fund aus der Pruefung (Regel, Name, Aenderung; None = Liste mit zweiter Aufgabe)
+ZUSATZ = [
+    ("P12-781 A2 Doppelbewertung", "UP-08 1 Summand ohne + dahinter, Einheit dazwischen",
+     _folgeteil(["3 W + 12,35 W = 15,35 W"])),
+    ("P12-781 A2 Doppelbewertung", "UP-08 1 Differenz, ein Summand", _folgeteil(["20 W − 12,35 W = 7,65 W"], 7.65)),
+    ("P12-781 A2 Doppelbewertung", "UP-08 1 Einheit zwischen Zahl und +", _folgeteil(["12,35 W + 3 W = 15,35 W"])),
+    ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-08 2 Zaehlergebnis aus Luecke", _folgeteil(["48 / 2 = 24"], 24.0, _luecke("48"))),
+    ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-08 2 Ergebnis 2 aus Tabelle", _mehrere(
+        _folgeteil(["2 · 7 = 14"], 14.0, _tabelle("2")),  # Sensor-Nummern 11-13, damit die 2 nicht schon in der Anlage steht
+        lambda u: u["anlagen"][0]["tabellen"][0].update(zeilen=[[11, 4.0], [12, 5.0], [13, 7.5]]))),
+    ("P12-773 A3/P12-778 A2c Einheit im Fragetext", "UP-08 3 Einheit nur in Klammer", _mehrere(
+        _set(["aufgabe", "a", "antwort", "einheit"], "dBm"),
+        _set(["aufgabe", "a", "text"], "Berechnen Sie den mittleren Pegel (Angabe in dBm). Runden Sie auf zwei Nachkommastellen."))),
+    ("P12-775 A5/P12-781 A4 Themendoppel", "UP-08 4 Themendoppel ohne gleiche Rechenergebnisse", None),
+    ("P12-779 A5/UP-02 A1 gespeicherte Stellen", "UP-08 5 ganze Zahl mit Stellen ohne Vorgabe", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Tage in Tagen."), _set(["aufgabe", "a", "antwort", "ergebnis"], 2.0),
+        _set(["aufgabe", "a", "antwort", "einheit"], "Tage"), _set(["aufgabe", "a", "antwort", "toleranz"], 0),
+        _set(["aufgabe", "a", "antwort", "_stellen"], {"ergebnis": 2}))),
+    ("P12-779 A4 Stellen in Zellen", "UP-08 5 Zelle 2,00 ohne Vorgabe", _zwei_zellen(["2,00", "2.00"])),
+    ("P12-779 A4 Stellen in Zellen", "UP-08 5 Lueckenfeld 2,00 Tage ohne Vorgabe", lambda u: (u["aufgabe"]["teile"].append(_luecke("2,00 Tage")),
+                                                                                         u["aufgabe"].update(punkte=22))),
+]
 
 
 def lauf():
@@ -153,5 +210,17 @@ def lauf():
         else:
             fehler += 1
             print(f"FEHLER: Gegenprobe ohne Fund: {r} (gefunden nur: {[x for x in F if F[x]]})")
-    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {fehler} Fehler")
+    for r, name, aenderung in ZUSATZ:
+        liste = [probe()]
+        if aenderung is None:
+            _erklaerdoppel(liste)
+        else:
+            aenderung(liste[0])
+        F, _ = regeln.pruefe(liste, "dv_b1")
+        if F[r]:
+            print(f"gut  {name}: {F[r][0]}")
+        else:
+            fehler += 1
+            print(f"FEHLER: Gegenprobe ohne Fund: {name} (gefunden nur: {[x for x in F if F[x]]})")
+    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {fehler} Fehler")
     return 1 if fehler else 0

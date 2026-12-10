@@ -11,6 +11,8 @@ Aufruf immer aus der Wurzel des Repos mit python3 -I:
                                                               --ok: eigene Datei {"<Fundtext>": "<Grund>"} fuer von Hand gepruefte Treffer
   python3 -I werkzeuge/u525/u525.py stellen <teil>             schreibt ergebnis/ersatz_ergebnis mit den verlangten Stellen
                                                               (13.5 -> 13.50, P12-779 A5); sonst bleibt die Datei Zeichen fuer Zeichen
+  python3 -I werkzeuge/u525/u525.py themen <teil>              Themenliste: je Aufgabe und Teil Operator + Schlagworte, danach die
+                                                              aehnlichen Paare der ganzen Datei (UP-08 4, P12-789 F9)
   python3 -I werkzeuge/u525/u525.py selbsttest                 Gegenprobe je Regel (jede Regel findet ihren eingebauten Fehler)
 
 "pruefen" prueft zusaetzlich die harten Regeln aus regeln.py (Toleranz R-A1/P12-769 A1/P12-782 A1, Punkte je Teilaufgabe
@@ -253,7 +255,7 @@ def pruefdatei(teil, aus):
 
 
 def main(argv):
-    if len(argv) >= 2 and argv[0] in ("liste", "pruefen", "pruefdatei", "regeln", "stellen") and argv[1] not in TEILE:
+    if len(argv) >= 2 and argv[0] in ("liste", "pruefen", "pruefdatei", "regeln", "stellen", "themen") and argv[1] not in TEILE:
         print("FEHLER: Teil muss einer von " + ", ".join(TEILE) + " sein")
         return 2
     if len(argv) == 2 and argv[0] == "liste":
@@ -281,6 +283,15 @@ def main(argv):
         return 1 if regeln.tabelle(F, anzahl, argv[1], ok, von, bis) else 0
     if len(argv) == 2 and argv[0] == "stellen":
         return stellen_schreiben(argv[1])
+    if len(argv) == 2 and argv[0] == "themen":
+        alle = aufgaben_mit_stellen(argv[1])
+        for k, teile in regeln.themen(alle).items():
+            print(k + ": " + " | ".join(f"{nr} {op}: {', '.join(sorted(w))}" for nr, op, w in teile))
+        paare = regeln.themen_paare(alle)
+        print(f"\n# {len(paare)} aehnliche Paare (Themendoppel, von Hand pruefen)")
+        for (a, b), w in paare.items():
+            print(f"{a} ~ {b}: {', '.join(w)}")
+        return 0
     if argv == ["selbsttest"]:
         return gegenprobe.lauf()
     if len(argv) == 3 and argv[0] == "pruefdatei":
