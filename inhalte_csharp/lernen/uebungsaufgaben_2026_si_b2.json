@@ -729,7 +729,7 @@
       "nr": "c",
       "operator": "vergleichen",
       "text": [
-       "Vergleichen Sie ein Site-to-Site-VPN über das Internet mit einer MPLS-Standortkopplung."
+       "Vergleichen Sie ein Site-to-Site-VPN über das Internet mit einer MPLS-Standortkopplung nach Kosten, Qualität sowie Sicherheit und Anbieterbindung."
       ],
       "punkte": 6,
       "angaben": 1,
@@ -864,28 +864,28 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Die Verwaltung erhält 10.10.0.0/23. Ergänzen Sie für Produktion, Labor und Server die Netzadresse und die Broadcast-Adresse."
+       "Die Verwaltung erhält 10.10.0.0/23. Ergänzen Sie für Produktion, Labor und Server die erste und die letzte Hostadresse."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Netz",
-        "Netzadresse",
-        "Broadcast-Adresse"
+        "erste Hostadresse",
+        "letzte Hostadresse"
        ],
        "zeilen": [
         [
          "Produktion",
          {
           "loesung": [
-           "10.10.2.0"
+           "10.10.2.1"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.10.2.255"
+           "10.10.2.254"
           ],
           "punkte": 1
          }
@@ -894,13 +894,13 @@
          "Labor",
          {
           "loesung": [
-           "10.10.3.0"
+           "10.10.3.1"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.10.3.63"
+           "10.10.3.62"
           ],
           "punkte": 1
          }
@@ -909,13 +909,13 @@
          "Server",
          {
           "loesung": [
-           "10.10.3.64"
+           "10.10.3.65"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "10.10.3.95"
+           "10.10.3.94"
           ],
           "punkte": 1
          }
@@ -1245,7 +1245,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum bei IPv6 in der Regel kein NAT mehr benötigt wird."
+       "Begründen Sie, warum bei IPv6 in der Regel kein NAT mehr benötigt wird und was dessen Schutzwirkung übernimmt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -1298,7 +1298,7 @@
    "firma": "Versicherungsmakler Tannberg",
    "ausgangssituation": [
     "Das Bürogebäude des Versicherungsmaklers Tannberg hat drei Etagen und 120 Beschäftigte. Es soll flächendeckendes WLAN bekommen.",
-    "Die Beschäftigten melden sich mit ihren persönlichen Zugangsdaten aus dem Active Directory an. Besucher nutzen ein getrenntes Gäste-WLAN.",
+    "Die Beschäftigten melden sich mit ihren persönlichen Zugangsdaten aus dem Active Directory an. Besucher nutzen ein getrenntes Gäste-WLAN. Einige Netzwerkdrucker und Raumsensoren beherrschen kein 802.1X.",
     "Geplant sind 12 Access Points nach 802.3at (je höchstens 25,5 W). Der PoE-Switch stellt ein PoE-Budget von 370 W bereit."
    ],
    "aufgabe": {
@@ -1401,7 +1401,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen das Gäste-WLAN vom Firmennetz getrennt wird."
+       "Beschreiben Sie zwei Maßnahmen für die Geräte, die kein 802.1X beherrschen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1410,16 +1410,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Eigene SSID für Gäste in einem eigenen VLAN, das per Firewall nur ins Internet darf.",
-       "Dazu Client-Isolation, Bandbreitenbegrenzung und ein Captive Portal mit Nutzungsbedingungen."
+       "MAC-Anmeldung (MAB): Der RADIUS-Server prüft die MAC-Adresse und weist ein eingeschränktes Geräte-VLAN zu. Da sich MAC-Adressen fälschen lassen, erreicht dieses VLAN nur die nötigen Dienste.",
+       "Alternativ eine eigene SSID mit WPA3-Personal und gerätebezogenem Schlüssel in einem isolierten VLAN, das per Firewall nur Druckserver bzw. Sensorplattform erreicht."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. eigene SSID in eigenem VLAN, Firewall erlaubt nur Internet",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Anmeldung über die MAC-Adresse (MAB) am RADIUS-Server mit Zuweisung in ein eingeschränktes Geräte-VLAN",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Client-Isolation, Bandbreitenbegrenzung oder Captive Portal mit Nutzungsbedingungen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. eigene SSID mit WPA3-Personal und gerätebezogenem Schlüssel, isoliertes VLAN, Firewall erlaubt nur die nötigen Dienste",
         "punkte": 2
        }
       ]
@@ -1562,7 +1562,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "gesamte Strecke in m",
+         "name": "gesamte Strecke (Channel) in m",
          "art": "zahl",
          "loesung": [
           "100"
@@ -1570,20 +1570,12 @@
          "punkte": 1
         },
         {
-         "name": "fest verlegtes Kabel in m",
+         "name": "fest verlegtes Kabel (Permanent Link) in m",
          "art": "zahl",
          "loesung": [
           "90"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Patchkabel zusammen in m",
-         "art": "zahl",
-         "loesung": [
-          "10"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -1816,7 +1808,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Rechenweg zur Netzadresse des 6. Subnetzes."
+       "Beschreiben Sie in zwei Schritten den Rechenweg zur Netzadresse des 6. Subnetzes."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -1833,7 +1825,7 @@
         "punkte": 1
        },
        {
-        "text": "640 = 2 · 256 + 128, also 10.40.2.128",
+        "text": "Abstand in volle 256er-Schritte des dritten Oktetts und Rest im vierten Oktett zerlegt",
         "punkte": 2
        }
       ]
@@ -2102,36 +2094,67 @@
    "herkunft": 24,
    "firma": "Molkerei Grünwiesen",
    "ausgangssituation": [
-    "Die Molkerei Grünwiesen erhält vom Provider das IPv6-Präfix 2001:db8:4c00::/48 und führt Dual-Stack ein. Es gibt die VLANs 10 (Verwaltung), 20 (Produktion) und 99 (Gäste)."
+    "Die Molkerei Grünwiesen erhält vom Provider das IPv6-Präfix 2001:db8:4c00::/48 und führt Dual-Stack ein. Das /48 wird in 16 gleich große Bereiche für die Werke geteilt. Die erste Hexziffer des vierten Blocks ist die Werknummer, beginnend mit 0 für das Hauptwerk.",
+    "In jedem Werk gibt es die VLANs 10 (Verwaltung), 20 (Produktion) und 99 (Gäste). Die VLAN-Nummer steht mit ihren Dezimalziffern am Ende des vierten Blocks (VLAN 10 im Hauptwerk ergibt den vierten Block 0010)."
    ],
    "aufgabe": {
     "titel": "IPv4 und IPv6 im Dual-Stack",
-    "punkte": 20,
+    "punkte": 21,
     "einleitung": [
-     "Sie planen die IPv6-Adressierung. Die VLAN-ID soll im vierten Block stehen."
+     "Sie planen die IPv6-Adressierung für das Werk 1."
     ],
     "teile": [
      {
-      "nr": "a",
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Präfixlänge eines Werkbereichs."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfixlänge",
+         "art": "text",
+         "loesung": [
+          "/52",
+          "52"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "16 Bereiche = 2^4, also 4 Bit mehr: 48 + 4 = /52"
+      ]
+     },
+     {
+      "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele /64-Subnetze zur Verfügung stehen."
+       "Berechnen Sie, wie viele /64-Subnetze ein Werkbereich enthält."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Subnetze",
-       "ergebnis": 65536,
+       "ergebnis": 4096,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "ersatz_ergebnis": 256,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit einer Präfixlänge von /56."
       },
       "loesung": [
-       "64 − 48 = 16 Bit",
-       "2^16 = 65 536 Subnetze"
+       "64 − 52 = 12 Bit",
+       "2^12 = 4 096 Subnetze"
       ],
       "hinweise": [
        {
-        "text": "16 Bit für die Subnetz-ID bestimmt",
+        "text": "12 Bit für die Subnetz-ID im Werkbereich bestimmt",
         "punkte": 1
        }
       ]
@@ -2140,13 +2163,13 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die /64-Präfixe der drei VLANs."
+       "Ergänzen Sie die /64-Präfixe der drei VLANs im Werk 1."
       ],
       "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "VLAN",
+        "VLAN im Werk 1",
         "Präfix (/64)"
        ],
        "zeilen": [
@@ -2154,21 +2177,21 @@
          "10 (Verwaltung)",
          {
           "loesung": [
-           "2001:db8:4c00:10::/64",
-           "2001:0db8:4c00:0010:0000:0000:0000:0000/64",
-           "2001:db8:4c00:10:0:0:0:0/64",
-           "2001:0db8:4c00:0010::/64",
-           "2001:0db8:4c00:0010:0:0:0:0/64",
-           "2001:db8:4c00:10:: /64",
-           "2001:0db8:4c00:0010:0000:0000:0000:0000 /64",
-           "2001:db8:4c00:10:0:0:0:0 /64",
-           "2001:0db8:4c00:0010:: /64",
-           "2001:0db8:4c00:0010:0:0:0:0 /64",
-           "2001:db8:4c00:10::",
-           "2001:0db8:4c00:0010:0000:0000:0000:0000",
-           "2001:db8:4c00:10:0:0:0:0",
-           "2001:0db8:4c00:0010::",
-           "2001:0db8:4c00:0010:0:0:0:0"
+           "2001:db8:4c00:1010::/64",
+           "2001:0db8:4c00:1010:0000:0000:0000:0000/64",
+           "2001:db8:4c00:1010:0:0:0:0/64",
+           "2001:0db8:4c00:1010::/64",
+           "2001:0db8:4c00:1010:0:0:0:0/64",
+           "2001:db8:4c00:1010:: /64",
+           "2001:0db8:4c00:1010:0000:0000:0000:0000 /64",
+           "2001:db8:4c00:1010:0:0:0:0 /64",
+           "2001:0db8:4c00:1010:: /64",
+           "2001:0db8:4c00:1010:0:0:0:0 /64",
+           "2001:db8:4c00:1010::",
+           "2001:0db8:4c00:1010:0000:0000:0000:0000",
+           "2001:db8:4c00:1010:0:0:0:0",
+           "2001:0db8:4c00:1010::",
+           "2001:0db8:4c00:1010:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2177,21 +2200,21 @@
          "20 (Produktion)",
          {
           "loesung": [
-           "2001:db8:4c00:20::/64",
-           "2001:0db8:4c00:0020:0000:0000:0000:0000/64",
-           "2001:db8:4c00:20:0:0:0:0/64",
-           "2001:0db8:4c00:0020::/64",
-           "2001:0db8:4c00:0020:0:0:0:0/64",
-           "2001:db8:4c00:20:: /64",
-           "2001:0db8:4c00:0020:0000:0000:0000:0000 /64",
-           "2001:db8:4c00:20:0:0:0:0 /64",
-           "2001:0db8:4c00:0020:: /64",
-           "2001:0db8:4c00:0020:0:0:0:0 /64",
-           "2001:db8:4c00:20::",
-           "2001:0db8:4c00:0020:0000:0000:0000:0000",
-           "2001:db8:4c00:20:0:0:0:0",
-           "2001:0db8:4c00:0020::",
-           "2001:0db8:4c00:0020:0:0:0:0"
+           "2001:db8:4c00:1020::/64",
+           "2001:0db8:4c00:1020:0000:0000:0000:0000/64",
+           "2001:db8:4c00:1020:0:0:0:0/64",
+           "2001:0db8:4c00:1020::/64",
+           "2001:0db8:4c00:1020:0:0:0:0/64",
+           "2001:db8:4c00:1020:: /64",
+           "2001:0db8:4c00:1020:0000:0000:0000:0000 /64",
+           "2001:db8:4c00:1020:0:0:0:0 /64",
+           "2001:0db8:4c00:1020:: /64",
+           "2001:0db8:4c00:1020:0:0:0:0 /64",
+           "2001:db8:4c00:1020::",
+           "2001:0db8:4c00:1020:0000:0000:0000:0000",
+           "2001:db8:4c00:1020:0:0:0:0",
+           "2001:0db8:4c00:1020::",
+           "2001:0db8:4c00:1020:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2200,21 +2223,21 @@
          "99 (Gäste)",
          {
           "loesung": [
-           "2001:db8:4c00:99::/64",
-           "2001:0db8:4c00:0099:0000:0000:0000:0000/64",
-           "2001:db8:4c00:99:0:0:0:0/64",
-           "2001:0db8:4c00:0099::/64",
-           "2001:0db8:4c00:0099:0:0:0:0/64",
-           "2001:db8:4c00:99:: /64",
-           "2001:0db8:4c00:0099:0000:0000:0000:0000 /64",
-           "2001:db8:4c00:99:0:0:0:0 /64",
-           "2001:0db8:4c00:0099:: /64",
-           "2001:0db8:4c00:0099:0:0:0:0 /64",
-           "2001:db8:4c00:99::",
-           "2001:0db8:4c00:0099:0000:0000:0000:0000",
-           "2001:db8:4c00:99:0:0:0:0",
-           "2001:0db8:4c00:0099::",
-           "2001:0db8:4c00:0099:0:0:0:0"
+           "2001:db8:4c00:1099::/64",
+           "2001:0db8:4c00:1099:0000:0000:0000:0000/64",
+           "2001:db8:4c00:1099:0:0:0:0/64",
+           "2001:0db8:4c00:1099::/64",
+           "2001:0db8:4c00:1099:0:0:0:0/64",
+           "2001:db8:4c00:1099:: /64",
+           "2001:0db8:4c00:1099:0000:0000:0000:0000 /64",
+           "2001:db8:4c00:1099:0:0:0:0 /64",
+           "2001:0db8:4c00:1099:: /64",
+           "2001:0db8:4c00:1099:0:0:0:0 /64",
+           "2001:db8:4c00:1099::",
+           "2001:0db8:4c00:1099:0000:0000:0000:0000",
+           "2001:db8:4c00:1099:0:0:0:0",
+           "2001:0db8:4c00:1099::",
+           "2001:0db8:4c00:1099:0:0:0:0"
           ],
           "punkte": 1
          }
@@ -2222,16 +2245,17 @@
        ]
       },
       "loesung": [
-       "Verwaltung 2001:db8:4c00:10::/64",
-       "Produktion 2001:db8:4c00:20::/64",
-       "Gäste 2001:db8:4c00:99::/64"
+       "Werk 1: erste Hexziffer des vierten Blocks 1, dahinter die VLAN-Nummer",
+       "Verwaltung 2001:db8:4c00:1010::/64",
+       "Produktion 2001:db8:4c00:1020::/64",
+       "Gäste 2001:db8:4c00:1099::/64"
       ]
      },
      {
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Wege, wie Geräte im Netz der Molkerei IPv6-Adressen erhalten."
+       "Nennen Sie drei Übergangstechniken, mit denen IPv6- und IPv4-Netze neben oder statt Dual-Stack zusammenarbeiten."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -2239,9 +2263,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "SLAAC (Router Advertisements)",
-       "DHCPv6",
-       "statisch eingetragene Adressen (z. B. für Server)",
+       "Tunnel, z. B. 6in4 oder 6to4",
+       "NAT64 mit DNS64",
+       "DS-Lite (IPv4 über IPv6 getunnelt)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -2298,38 +2322,38 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Präfix für ein neues VLAN 30 (Labor) nach dem gleichen Schema."
+       "Ermitteln Sie das Präfix des Werkbereichs für das Werk 2."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Präfix VLAN 30",
+         "name": "Präfix Werk 2",
          "art": "text",
          "loesung": [
-          "2001:db8:4c00:30::/64",
-          "2001:0db8:4c00:0030:0000:0000:0000:0000/64",
-          "2001:db8:4c00:30:0:0:0:0/64",
-          "2001:0db8:4c00:0030::/64",
-          "2001:0db8:4c00:0030:0:0:0:0/64",
-          "2001:db8:4c00:30:: /64",
-          "2001:0db8:4c00:0030:0000:0000:0000:0000 /64",
-          "2001:db8:4c00:30:0:0:0:0 /64",
-          "2001:0db8:4c00:0030:: /64",
-          "2001:0db8:4c00:0030:0:0:0:0 /64",
-          "2001:db8:4c00:30::",
-          "2001:0db8:4c00:0030:0000:0000:0000:0000",
-          "2001:db8:4c00:30:0:0:0:0",
-          "2001:0db8:4c00:0030::",
-          "2001:0db8:4c00:0030:0:0:0:0"
+          "2001:db8:4c00:2000::/52",
+          "2001:0db8:4c00:2000:0000:0000:0000:0000/52",
+          "2001:db8:4c00:2000:0:0:0:0/52",
+          "2001:0db8:4c00:2000::/52",
+          "2001:0db8:4c00:2000:0:0:0:0/52",
+          "2001:db8:4c00:2000:: /52",
+          "2001:0db8:4c00:2000:0000:0000:0000:0000 /52",
+          "2001:db8:4c00:2000:0:0:0:0 /52",
+          "2001:0db8:4c00:2000:: /52",
+          "2001:0db8:4c00:2000:0:0:0:0 /52",
+          "2001:db8:4c00:2000::",
+          "2001:0db8:4c00:2000:0000:0000:0000:0000",
+          "2001:db8:4c00:2000:0:0:0:0",
+          "2001:0db8:4c00:2000::",
+          "2001:0db8:4c00:2000:0:0:0:0"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "VLAN 30: 2001:db8:4c00:30::/64"
+       "Werk 2: vierter Block beginnt mit 2: 2001:db8:4c00:2000::/52"
       ]
      }
     ]
@@ -2671,7 +2695,7 @@
       "nr": "a",
       "operator": "vergleichen",
       "text": [
-       "Vergleichen Sie eine Anbindung per Site-to-Site-VPN über das Internet mit einer MPLS-Leitung."
+       "Vergleichen Sie für die Filialen ein Site-to-Site-VPN zwischen den Routern mit einem Client-VPN auf jedem Filial-PC nach Reichweite, Geräten ohne VPN-Software und Betriebsaufwand."
       ],
       "punkte": 6,
       "angaben": 1,
@@ -2680,21 +2704,22 @@
        "zeilen": 8
       },
       "loesung": [
-       "VPN: günstig, flexibel, verschlüsselt, aber keine zugesicherte Bandbreite oder Laufzeit.",
-       "MPLS: zugesicherte Qualität (SLA) und Priorisierung, aber teurer und an einen Provider gebunden."
+       "Reichweite: Ein Site-to-Site-VPN verbindet das ganze Filialnetz mit der Zentrale, ein Client-VPN nur den einzelnen PC.",
+       "Geräte ohne VPN-Software wie Kassen, Drucker oder Waagen erreichen die Warenwirtschaft nur über das Site-to-Site-VPN.",
+       "Aufwand: Das Site-to-Site-VPN wird einmal je Filiale am Router eingerichtet, ein Client-VPN muss auf jedem PC installiert, angemeldet und aktualisiert werden. Für Filialen ist Site-to-Site geeignet."
       ],
       "hinweise": [
        {
-        "text": "VPN günstig und flexibel, verschlüsselt",
+        "text": "Reichweite: Site-to-Site verbindet das ganze Filialnetz mit der Zentrale, Client-VPN nur den einzelnen PC",
         "punkte": 2
        },
        {
-        "text": "VPN ohne zugesicherte Bandbreite oder Laufzeit",
-        "punkte": 1
+        "text": "Geräte ohne VPN-Software: Kassen, Drucker und Waagen erreichen die Warenwirtschaft nur über Site-to-Site, beim Client-VPN bleiben sie außen vor",
+        "punkte": 2
        },
        {
-        "text": "MPLS mit zugesicherter Qualität (SLA) und Priorisierung, aber teurer und an einen Provider gebunden",
-        "punkte": 3
+        "text": "Betriebsaufwand: Site-to-Site einmal je Filiale am Router gepflegt, Client-VPN auf jedem PC installiert, angemeldet und aktualisiert",
+        "punkte": 2
        }
       ]
      },
@@ -2887,7 +2912,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Clients erhalten 172.20.8.0/24 mit der Broadcast-Adresse 172.20.8.255. Ergänzen Sie die übrigen Netze."
+       "Clients erhalten 172.20.8.0/24 mit der Broadcast-Adresse 172.20.8.255. Ergänzen Sie für die übrigen Netze die Netzadresse und die letzte Hostadresse."
       ],
       "punkte": 6,
       "antwort": {
@@ -2895,7 +2920,7 @@
        "spalten": [
         "Netz",
         "Netzadresse",
-        "Broadcast-Adresse"
+        "letzte Hostadresse"
        ],
        "zeilen": [
         [
@@ -2908,7 +2933,7 @@
          },
          {
           "loesung": [
-           "172.20.9.127"
+           "172.20.9.126"
           ],
           "punkte": 1
          }
@@ -2923,7 +2948,7 @@
          },
          {
           "loesung": [
-           "172.20.9.191"
+           "172.20.9.190"
           ],
           "punkte": 1
          }
@@ -2938,7 +2963,7 @@
          },
          {
           "loesung": [
-           "172.20.9.255"
+           "172.20.9.254"
           ],
           "punkte": 1
          }
@@ -2947,9 +2972,9 @@
       },
       "loesung": [
        "Clients 172.20.8.0/24, Broadcast 172.20.8.255",
-       "Voice 172.20.9.0/25, Broadcast 172.20.9.127",
-       "WLAN 172.20.9.128/26, Broadcast 172.20.9.191",
-       "Server 172.20.9.192/26, Broadcast 172.20.9.255"
+       "Voice 172.20.9.0/25, letzte Hostadresse 172.20.9.126, Broadcast 172.20.9.127",
+       "WLAN 172.20.9.128/26, letzte Hostadresse 172.20.9.190, Broadcast 172.20.9.191",
+       "Server 172.20.9.192/26, letzte Hostadresse 172.20.9.254, Broadcast 172.20.9.255"
       ]
      },
      {
@@ -3732,7 +3757,7 @@
          "loesung": [
           "10.8.0.0"
          ],
-         "punkte": 2
+         "punkte": 1
         },
         {
          "name": "Präfix",
@@ -3740,7 +3765,7 @@
          "loesung": [
           "/21"
          ],
-         "punkte": 2
+         "punkte": 3
         }
        ]
       },
@@ -3838,7 +3863,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Regel mit Beschreibung, z. B. neue Außenstellen wieder in zusammenhängenden Blöcken an Blockgrenzen (z. B. 10.8.8.0/21)",
+        "text": "je richtige Regel mit Beschreibung, z. B. neue Außenstellen wieder in zusammenhängenden Blöcken von acht Netzen an Blockgrenzen",
         "punkte": 3
        },
        {
@@ -3985,35 +4010,27 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Präfixe der vier VLANs."
+       "Das Gateway erhält in jedem VLAN die Interface-ID ::1. Ergänzen Sie die Gatewayadressen der vier VLANs."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "VLAN",
-        "Präfix (/64)"
+        "Gatewayadresse"
        ],
        "zeilen": [
         [
          "10",
          {
           "loesung": [
-           "2001:db8:4a:7310::/64",
-           "2001:0db8:004a:7310:0000:0000:0000:0000/64",
-           "2001:db8:4a:7310:0:0:0:0/64",
-           "2001:0db8:004a:7310::/64",
-           "2001:0db8:004a:7310:0:0:0:0/64",
-           "2001:db8:4a:7310:: /64",
-           "2001:0db8:004a:7310:0000:0000:0000:0000 /64",
-           "2001:db8:4a:7310:0:0:0:0 /64",
-           "2001:0db8:004a:7310:: /64",
-           "2001:0db8:004a:7310:0:0:0:0 /64",
-           "2001:db8:4a:7310::",
-           "2001:0db8:004a:7310:0000:0000:0000:0000",
-           "2001:db8:4a:7310:0:0:0:0",
-           "2001:0db8:004a:7310::",
-           "2001:0db8:004a:7310:0:0:0:0"
+           "2001:db8:4a:7310::1",
+           "2001:0db8:004a:7310:0000:0000:0000:0001",
+           "2001:db8:4a:7310:0:0:0:1",
+           "2001:0db8:004a:7310::0001",
+           "2001:0db8:004a:7310::1",
+           "2001:db8:4a:7310::0001",
+           "2001:0db8:004a:7310:0:0:0:0001"
           ],
           "punkte": 1
          }
@@ -4022,21 +4039,13 @@
          "20",
          {
           "loesung": [
-           "2001:db8:4a:7320::/64",
-           "2001:0db8:004a:7320:0000:0000:0000:0000/64",
-           "2001:db8:4a:7320:0:0:0:0/64",
-           "2001:0db8:004a:7320::/64",
-           "2001:0db8:004a:7320:0:0:0:0/64",
-           "2001:db8:4a:7320:: /64",
-           "2001:0db8:004a:7320:0000:0000:0000:0000 /64",
-           "2001:db8:4a:7320:0:0:0:0 /64",
-           "2001:0db8:004a:7320:: /64",
-           "2001:0db8:004a:7320:0:0:0:0 /64",
-           "2001:db8:4a:7320::",
-           "2001:0db8:004a:7320:0000:0000:0000:0000",
-           "2001:db8:4a:7320:0:0:0:0",
-           "2001:0db8:004a:7320::",
-           "2001:0db8:004a:7320:0:0:0:0"
+           "2001:db8:4a:7320::1",
+           "2001:0db8:004a:7320:0000:0000:0000:0001",
+           "2001:db8:4a:7320:0:0:0:1",
+           "2001:0db8:004a:7320::0001",
+           "2001:0db8:004a:7320::1",
+           "2001:db8:4a:7320::0001",
+           "2001:0db8:004a:7320:0:0:0:0001"
           ],
           "punkte": 1
          }
@@ -4045,21 +4054,13 @@
          "30",
          {
           "loesung": [
-           "2001:db8:4a:7330::/64",
-           "2001:0db8:004a:7330:0000:0000:0000:0000/64",
-           "2001:db8:4a:7330:0:0:0:0/64",
-           "2001:0db8:004a:7330::/64",
-           "2001:0db8:004a:7330:0:0:0:0/64",
-           "2001:db8:4a:7330:: /64",
-           "2001:0db8:004a:7330:0000:0000:0000:0000 /64",
-           "2001:db8:4a:7330:0:0:0:0 /64",
-           "2001:0db8:004a:7330:: /64",
-           "2001:0db8:004a:7330:0:0:0:0 /64",
-           "2001:db8:4a:7330::",
-           "2001:0db8:004a:7330:0000:0000:0000:0000",
-           "2001:db8:4a:7330:0:0:0:0",
-           "2001:0db8:004a:7330::",
-           "2001:0db8:004a:7330:0:0:0:0"
+           "2001:db8:4a:7330::1",
+           "2001:0db8:004a:7330:0000:0000:0000:0001",
+           "2001:db8:4a:7330:0:0:0:1",
+           "2001:0db8:004a:7330::0001",
+           "2001:0db8:004a:7330::1",
+           "2001:db8:4a:7330::0001",
+           "2001:0db8:004a:7330:0:0:0:0001"
           ],
           "punkte": 1
          }
@@ -4068,21 +4069,13 @@
          "99",
          {
           "loesung": [
-           "2001:db8:4a:7399::/64",
-           "2001:0db8:004a:7399:0000:0000:0000:0000/64",
-           "2001:db8:4a:7399:0:0:0:0/64",
-           "2001:0db8:004a:7399::/64",
-           "2001:0db8:004a:7399:0:0:0:0/64",
-           "2001:db8:4a:7399:: /64",
-           "2001:0db8:004a:7399:0000:0000:0000:0000 /64",
-           "2001:db8:4a:7399:0:0:0:0 /64",
-           "2001:0db8:004a:7399:: /64",
-           "2001:0db8:004a:7399:0:0:0:0 /64",
-           "2001:db8:4a:7399::",
-           "2001:0db8:004a:7399:0000:0000:0000:0000",
-           "2001:db8:4a:7399:0:0:0:0",
-           "2001:0db8:004a:7399::",
-           "2001:0db8:004a:7399:0:0:0:0"
+           "2001:db8:4a:7399::1",
+           "2001:0db8:004a:7399:0000:0000:0000:0001",
+           "2001:db8:4a:7399:0:0:0:1",
+           "2001:0db8:004a:7399::0001",
+           "2001:0db8:004a:7399::1",
+           "2001:db8:4a:7399::0001",
+           "2001:0db8:004a:7399:0:0:0:0001"
           ],
           "punkte": 1
          }
@@ -4090,10 +4083,10 @@
        ]
       },
       "loesung": [
-       "VLAN 10: 2001:db8:4a:7310::/64",
-       "VLAN 20: 2001:db8:4a:7320::/64",
-       "VLAN 30: 2001:db8:4a:7330::/64",
-       "VLAN 99: 2001:db8:4a:7399::/64"
+       "VLAN 10: Netz 2001:db8:4a:7310::/64, Gateway 2001:db8:4a:7310::1",
+       "VLAN 20: 2001:db8:4a:7320::1",
+       "VLAN 30: 2001:db8:4a:7330::1",
+       "VLAN 99: 2001:db8:4a:7399::1"
       ]
      },
      {
@@ -5297,7 +5290,7 @@
       ],
       "hinweise": [
        {
-        "text": "734,88 W liegen knapp unter 740 W, rechnerisch ausreichend, aber kaum Luft; besser stärkere Netzteile oder weiteren Switch",
+        "text": "Bedarf mit Reserve aus Teil ab mit dem Budget von 740 W verglichen: knapp darunter, rechnerisch ausreichend, aber kaum Luft; besser stärkere Netzteile oder weiterer Switch",
         "punkte": 3
        }
       ]
@@ -5783,7 +5776,7 @@
       ],
       "hinweise": [
        {
-        "text": "ja: Büroarbeitsplätze nutzen ihre Bandbreite nur zeitweise, bis etwa 20 : 1 üblich, 2,4 : 1 großzügig",
+        "text": "ja: Büroarbeitsplätze nutzen ihre Bandbreite nur zeitweise, bis etwa zwanzig zu eins üblich, das Verhältnis aus Teil ac liegt weit darunter",
         "punkte": 3
        }
       ]
@@ -7738,19 +7731,19 @@
       ],
       "hinweise": [
        {
-        "text": "permit tcp 10.20.32.0 0.0.15.255 host 10.50.1.10 eq 443",
+        "text": "zuerst Freigabe HTTPS (tcp eq 443) aus dem /20-Netz der Filialen auf den Host 10.50.1.10",
         "punkte": 2
        },
        {
-        "text": "deny ip any host 10.50.1.10",
+        "text": "danach Sperre aller übrigen Zugriffe auf den Host 10.50.1.10",
         "punkte": 1
        },
        {
-        "text": "deny ip 172.16.8.0 0.0.3.255 10.99.0.0 0.0.0.255",
+        "text": "Sperre vom /22-Netz in das Netz 10.99.0.0/24",
         "punkte": 1
        },
        {
-        "text": "permit ip any any am Ende",
+        "text": "Freigabe für alles Übrige als letzte Zeile",
         "punkte": 1
        }
       ]
@@ -8286,7 +8279,7 @@
       ],
       "hinweise": [
        {
-        "text": "A reicht im Download, aber 40 Mbit/s Upload liegen unter 52 Mbit/s, Videokonferenzen würden ruckeln; B erfüllt beide Richtungen",
+        "text": "A reicht im Download, aber der Upload-Bedarf mit Reserve aus Teil bb liegt über dem Upload von A, Videokonferenzen würden ruckeln; B erfüllt beide Richtungen",
         "punkte": 3
        }
       ]
@@ -8704,7 +8697,7 @@
       "nr": "b",
       "operator": "vergleichen",
       "text": [
-       "Vergleichen Sie SD-WAN mit klassischen VPN-Tunneln."
+       "Vergleichen Sie SD-WAN mit klassischen VPN-Tunneln nach Konfiguration und Umschaltverhalten."
       ],
       "punkte": 4,
       "angaben": 1,
@@ -9539,7 +9532,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein: Tests enden erst 01:42 Uhr nach dem Entscheidungszeitpunkt 01:15 Uhr, ein Rückbau dauerte bis 02:27 Uhr",
+        "text": "nein: die Arbeiten enden erst nach dem spätesten Entscheidungszeitpunkt (beide aus Teil b), ein Rückbau dauerte bis 02:27 Uhr",
         "punkte": 3
        }
       ]
@@ -9705,7 +9698,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Adressen, an denen ein /23 beginnen kann."
+       "Ermitteln Sie die Adressen, an denen ein Netz mit dem Präfix aus Teil aa beginnen kann."
       ],
       "punkte": 2,
       "antwort": {
@@ -9860,7 +9853,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum man die im /23 gültigen Hostadressen 192.168.60.255 und 192.168.61.0 trotzdem nicht vergibt."
+       "Erläutern Sie, warum man die Hostadressen 192.168.60.255 und 192.168.61.0, die im Netz mit dem Präfix aus Teil aa gültig sind, trotzdem nicht vergibt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -10559,7 +10552,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für jedes Netz das kleinste passende Präfix."
+       "Ermitteln Sie je Netz die Präfixlänge, die gerade noch alle Geräte samt Gateway aufnimmt."
       ],
       "punkte": 5,
       "antwort": {
@@ -10619,14 +10612,14 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Das Scannernetz erhält 10.72.0.0/23 mit der Broadcast-Adresse 10.72.1.255. Ergänzen Sie die Tabelle mit Netzadresse und Broadcast-Adresse der übrigen Netze."
+       "Das Scannernetz erhält 10.72.0.0/23 mit der Broadcast-Adresse 10.72.1.255. Ergänzen Sie die Tabelle mit erster Hostadresse und Broadcast-Adresse der übrigen Netze."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Netz",
-        "Netzadresse",
+        "erste Hostadresse",
         "Broadcast-Adresse"
        ],
        "zeilen": [
@@ -10634,9 +10627,7 @@
          "Büro",
          {
           "loesung": [
-           "10.72.2.0",
-           "10.72.2.0/25",
-           "10.72.2.0 /25"
+           "10.72.2.1"
           ],
           "punkte": 1
          },
@@ -10651,9 +10642,7 @@
          "Drucker und Waagen",
          {
           "loesung": [
-           "10.72.2.128",
-           "10.72.2.128/26",
-           "10.72.2.128 /26"
+           "10.72.2.129"
           ],
           "punkte": 1
          },
@@ -10668,9 +10657,7 @@
          "Server",
          {
           "loesung": [
-           "10.72.2.192",
-           "10.72.2.192/27",
-           "10.72.2.192 /27"
+           "10.72.2.193"
           ],
           "punkte": 1
          },
@@ -10684,9 +10671,9 @@
        ]
       },
       "loesung": [
-       "Büro 10.72.2.0/25, Broadcast 10.72.2.127",
-       "Drucker und Waagen 10.72.2.128/26, Broadcast 10.72.2.191",
-       "Server 10.72.2.192/27, Broadcast 10.72.2.223",
+       "Büro 10.72.2.0/25, erste Hostadresse 10.72.2.1, Broadcast 10.72.2.127",
+       "Drucker und Waagen 10.72.2.128/26, erste Hostadresse 10.72.2.129, Broadcast 10.72.2.191",
+       "Server 10.72.2.192/27, erste Hostadresse 10.72.2.193, Broadcast 10.72.2.223",
        "Transfernetz 10.72.2.224/30, Broadcast 10.72.2.227"
       ]
      },
@@ -10839,7 +10826,7 @@
       ],
       "hinweise": [
        {
-        "text": "10.72.0.0/22 umfasst auch 10.72.2.0 bis 10.72.3.255, dort liegen schon Büro, Drucker, Server und Transfernetz; Umplanung nötig (Scanner /22, übrige Netze ab 10.72.4.0)",
+        "text": "ein /22 ab 10.72.0.0 reicht bis 10.72.3.255, dort liegen schon Büro, Drucker, Server und Transfernetz; Umplanung nötig (Scanner /22, übrige Netze ab 10.72.4.0)",
         "punkte": 3
        }
       ]
@@ -11075,7 +11062,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für jedes Netz das kleinste passende Präfix."
+       "Ermitteln Sie für jedes Netz das Präfix, das gerade noch ausreicht."
       ],
       "punkte": 4,
       "antwort": {
@@ -11126,7 +11113,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Die Steuerungen erhalten 172.18.0.0/24. Ergänzen Sie die Tabelle mit Netzadresse und Broadcast-Adresse der übrigen Netze."
+       "Die Steuerungen erhalten 172.18.0.0/24. Ergänzen Sie die Tabelle mit Netzadresse und erster Hostadresse der übrigen Netze."
       ],
       "punkte": 6,
       "antwort": {
@@ -11134,7 +11121,7 @@
        "spalten": [
         "Netz",
         "Netzadresse",
-        "Broadcast-Adresse"
+        "erste Hostadresse"
        ],
        "zeilen": [
         [
@@ -11147,7 +11134,7 @@
          },
          {
           "loesung": [
-           "172.18.1.63"
+           "172.18.1.1"
           ],
           "punkte": 1
          }
@@ -11162,7 +11149,7 @@
          },
          {
           "loesung": [
-           "172.18.1.79"
+           "172.18.1.65"
           ],
           "punkte": 1
          }
@@ -11177,7 +11164,7 @@
          },
          {
           "loesung": [
-           "172.18.1.83"
+           "172.18.1.81"
           ],
           "punkte": 1
          }
@@ -11185,9 +11172,9 @@
        ]
       },
       "loesung": [
-       "HMI 172.18.1.0/26, Broadcast 172.18.1.63",
-       "Engineering 172.18.1.64/28, Broadcast 172.18.1.79",
-       "Transfernetz 172.18.1.80/30, Broadcast 172.18.1.83"
+       "HMI 172.18.1.0/26, erste Hostadresse 172.18.1.1, Broadcast 172.18.1.63",
+       "Engineering 172.18.1.64/28, erste Hostadresse 172.18.1.65, Broadcast 172.18.1.79",
+       "Transfernetz 172.18.1.80/30, erste Hostadresse 172.18.1.81, Broadcast 172.18.1.83"
       ]
      },
      {
@@ -11807,7 +11794,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein: 420 Mbit/s liegen über den 400 Mbit/s des Gateways, in der Spitze kommt es zu Engpässen",
+        "text": "nein: die Last aus Teil aa liegt über den 400 Mbit/s des Gateways, in der Spitze kommt es zu Engpässen",
         "punkte": 3
        }
       ]
@@ -12261,7 +12248,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein: der Bedarf von 1 380 Mbit/s liegt über den 1 000 Mbit/s des Anschlusses, in der Spitze kommt es zu Engpässen",
+        "text": "nein: der Bedarf aus Teil ac liegt über den 1 000 Mbit/s des Anschlusses, in der Spitze kommt es zu Engpässen",
         "punkte": 3
        }
       ]
@@ -12580,7 +12567,7 @@
    ],
    "aufgabe": {
     "titel": "Zweites Gebäude über eine öffentliche Straße anbinden",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Sie vergleichen die Varianten."
     ],
@@ -12690,26 +12677,24 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie die Kosten der günstigsten Kombination aus zwei Varianten über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Begründen Sie mit den Ergebnissen aus Teil a, welche Kombination aus zwei Varianten über 5 Jahre am günstigsten ist."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 33200.0,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "A + B = 64 100,00 Euro, A + C = 80 700,00 Euro, B + C = 33 200,00 Euro",
-       "günstigste Kombination B + C: 33 200,00 Euro"
+       "A + B = 64 100,00 Euro, A + C = 80 700,00 Euro, B + C = 33 200,00 Euro.",
+       "Am günstigsten ist die Kombination B + C mit 33 200,00 Euro über 5 Jahre."
       ],
       "hinweise": [
        {
-        "text": "alle drei Kombinationen verglichen",
-        "punkte": 1
+        "text": "B + C mit Begründung: alle drei Paare aus den Kosten der Teilaufgabe a gebildet und verglichen, B + C ist das günstigste Paar",
+        "punkte": 3
        }
       ]
      },
@@ -12820,12 +12805,12 @@
        "einheit": "h",
        "ergebnis": 61.2,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 61.3,
+       "ersatz_ergebnis": 70.1,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit der gerundeten Verfügbarkeit 99,30 %."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit der gerundeten Verfügbarkeit 99,20 %."
       },
       "loesung": [
        "8 760 · (1 - 0,993011) = 61,2 h"
@@ -12899,7 +12884,12 @@
        "einheit": "min",
        "ergebnis": 14,
        "toleranz": 0,
+       "ersatz_ergebnis": 53,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer Verfügbarkeit von 99,990 %."
       },
       "loesung": [
        "8 760 · 60 · (1 - 0,999973) = 14 min"
@@ -13294,7 +13284,7 @@
       ],
       "hinweise": [
        {
-        "text": "Hallenmitte: 87 m liegen knapp unter 90 m, an der Stirnseite 162 m fast doppelt so viel wie erlaubt (Alternative zwei Verteiler mit Glasfaser)",
+        "text": "Hallenmitte: die Strecke aus Teil ab bleibt unter 90 m, die Strecke von der Stirnseite (Teil aa) ist fast doppelt so lang wie erlaubt (Alternative zwei Verteiler mit Glasfaser)",
         "punkte": 3
        }
       ]
@@ -13612,7 +13602,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf mit 30 % Reserve."
+       "Berechnen Sie die nötige Poolgröße mit 30 % Reserve."
       ],
       "punkte": 2,
       "antwort": {
@@ -13936,7 +13926,7 @@
       ],
       "hinweise": [
        {
-        "text": "24 Mbit/s liegen nur knapp unter 25 Mbit/s, LTE schwankt stark; ohne Maßnahmen nicht sicher",
+        "text": "die Last aus Teil eb liegt nur knapp unter 25 Mbit/s, LTE schwankt stark; ohne Maßnahmen nicht sicher",
         "punkte": 3
        }
       ]
@@ -14281,7 +14271,7 @@
           "loesung": [
            "10.10.178.34"
           ],
-          "punkte": 1
+          "punkte": 2
          },
          {
           "loesung": [
@@ -14292,12 +14282,7 @@
         ],
         [
          "beim Server (Labor)",
-         {
-          "loesung": [
-           "10.10.178.34"
-          ],
-          "punkte": 1
-         },
+         "unverändert wie im Tunnel",
          {
           "loesung": [
            "192.168.178.20"
@@ -14330,7 +14315,7 @@
       ],
       "hinweise": [
        {
-        "text": "Server antwortet an 10.10.178.34 über sein Gateway in den Tunnel; Laborrouter übersetzt die Quelle in 10.20.178.20, Praxisrouter das Ziel in 192.168.178.34",
+        "text": "Server antwortet an die Tunnel-Adresse des Scan-PCs über sein Gateway in den Tunnel; der Laborrouter setzt die Quelle wieder auf die Tunnel-Adresse des Servers, der Praxisrouter das Ziel zurück auf 192.168.178.34",
         "punkte": 3
        }
       ]
@@ -14741,7 +14726,7 @@
       ],
       "hinweise": [
        {
-        "text": "Switch behandelt Multicast wie Broadcast und flutet ihn an alle Ports im VLAN, auch an Access Points und Notrufgeräte (bis 320 Mbit/s je Port)",
+        "text": "Switch behandelt Multicast wie Broadcast und flutet ihn an alle Ports im VLAN, auch an Access Points und Notrufgeräte (im ungünstigsten Fall die volle Last aus Teil ac je Port)",
         "punkte": 3
        },
        {
@@ -17108,7 +17093,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein: 39 dBm liegen 9 dB über dem Grenzwert von 30 dBm EIRP, die Sendeleistung muss gesenkt werden",
+        "text": "nein: die EIRP aus Teil a liegt über dem Grenzwert von 30 dBm EIRP, die Sendeleistung muss gesenkt werden",
         "punkte": 3
        }
       ]
@@ -17165,7 +17150,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Empfangspegel mit der zulässigen Sendeleistung (30 dBm EIRP). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Empfangspegel mit der zulässigen Sendeleistung (30 dBm EIRP). Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in dBm an."
       ],
       "punkte": 2,
       "antwort": {
@@ -17181,7 +17166,7 @@
        "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 105 dB."
       },
       "loesung": [
-       "30 dBm - 105,31 dB + 23 dBi - 1 dB = -53,3 dBm"
+       "30 dBm - 105,3 dB + 23 dBi - 1 dB = -53,3 dBm"
       ],
       "hinweise": [
        {
@@ -17210,7 +17195,7 @@
        "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit -55 dBm."
       },
       "loesung": [
-       "-53,31 - (-65) = 11,7 dB, das erfüllt die geforderten 10 dB knapp"
+       "-53,3 - (-65) = 11,7 dB, das erfüllt die geforderten 10 dB knapp"
       ],
       "hinweise": [
        {
@@ -17693,7 +17678,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Maßnahmen, je eine gegen das Risiko der schwachen MAC-Anmeldung und eine für einen RADIUS-Ausfall."
+       "Erläutern Sie zwei Maßnahmen: eine gegen das Risiko der schwachen MAC-Anmeldung und eine für einen RADIUS-Ausfall."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -17890,7 +17875,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Lösung Sie empfehlen."
+       "Begründen Sie mit Bezug auf Aufwand, Auslastung und Laufzeit, welche Lösung Sie empfehlen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19002,7 +18987,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten, warum der Teehandel sein /24 nicht in kleinere Präfixe aufgeteilt ankündigt."
+       "Erläutern Sie zwei Gründe, warum der Teehandel sein /24 nicht in kleinere Präfixe aufgeteilt ankündigt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -19011,16 +18996,16 @@
        "zeilen": 6
       },
       "loesung": [
-       "Provider nehmen in der Regel keine Präfixe an, die länger als /24 sind; kleinere Ankündigungen würden verworfen.",
-       "Deshalb wird das /24 als Ganzes angekündigt und nur intern aufgeteilt, z. B. per VLSM."
+       "Präfixfilter: Provider nehmen in der Regel keine Präfixe an, die länger als /24 sind; kleinere Ankündigungen würden verworfen.",
+       "Aggregation: Ein zusammengefasstes /24 hält die globale Routingtabelle klein. Aufgeteilt wird nur intern, z. B. per VLSM."
       ],
       "hinweise": [
        {
-        "text": "Provider filtern Präfixe, die länger als /24 sind; kleinere Ankündigungen würden verworfen",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Präfixfilter der Provider: Präfixe länger als /24 werden verworfen, kleinere Ankündigungen kämen nicht an",
         "punkte": 2
        },
        {
-        "text": "das /24 wird als Ganzes angekündigt und intern beliebig aufgeteilt, z. B. per VLSM",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Aggregation: ein zusammengefasstes /24 hält die globale Routingtabelle klein, aufgeteilt wird nur intern per VLSM",
         "punkte": 2
        }
       ]
@@ -19109,7 +19094,7 @@
    "ausgangssituation": [
     "Die Betreibergesellschaft des Güterverkehrszentrums Kranhafen stellt den Firmen auf dem Gelände ein gemeinsames Netz bereit: einem Kühllogistiker, einem Paketdienst und der Zollstelle. Kühllogistiker und Paketdienst nutzen beide 192.168.10.0/24. Alle sollen das Torportal 10.60.15.20 erreichen, aber sich gegenseitig nicht. Die Zollstelle nutzt 10.60.8.0/24 in einer eigenen VRF, zwischen den Mieter-VRFs und der VRF des Portals steht eine Firewall.",
     "Auf dem Core-Switch sind VRFs eingerichtet (Anlage 1).",
-    "Ein neuer Mieter, eine Werkstatt, erhält 10.60.4.0/23: Büro 120 Geräte, Kameras 45, Steuerungen 30, jedes Netz zusätzlich mit Gatewayadresse, größtes Netz zuerst.",
+    "Ein neuer Mieter, eine Werkstatt, erhält 10.60.4.0/23: Büro 120 Geräte, Kameras 45, Steuerungen 30, jedes Netz zusätzlich mit Gatewayadresse. Ein Kollege hat die Netze schon geplant (Anlage 2).",
     "Für den Zugriff auf das Portal wird der Paketdienst per 1:1-NAT auf 10.99.2.0/24 und der Kühllogistiker auf 10.99.1.0/24 umgesetzt, der Hostteil bleibt gleich."
    ],
    "anlagen": [
@@ -19126,6 +19111,33 @@
       "interface Vlan120",
       " vrf forwarding PAKET",
       " ip address 192.168.10.1 255.255.255.0"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Plan des Kollegen für die Werkstatt",
+     "spalten": [
+      "Netz",
+      "Netzadresse",
+      "Präfixlänge"
+     ],
+     "zeilen": [
+      [
+       "Büro",
+       "10.60.4.0",
+       "/25"
+      ],
+      [
+       "Kameras",
+       "10.60.4.128",
+       "/26"
+      ],
+      [
+       "Steuerungen",
+       "10.60.4.192",
+       "/27"
+      ]
      ]
     }
    ],
@@ -19184,78 +19196,71 @@
       ]
      },
      {
-      "nr": "c",
-      "operator": "ergaenzen",
+      "nr": "ca",
+      "operator": "ermitteln",
       "text": [
-       "Ergänzen Sie die Tabelle mit den Netzen der Werkstatt."
+       "Ermitteln Sie je Netz der Werkstatt die Zahl der benötigten Adressen einschließlich Gateway-, Netz- und Broadcast-Adresse."
       ],
-      "punkte": 6,
+      "punkte": 3,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Netz",
-        "Präfixlänge",
-        "Gatewayadresse (erste Hostadresse)"
-       ],
-       "zeilen": [
-        [
-         "Büro",
-         {
-          "loesung": [
-           "/25",
-           "25",
-           "255.255.255.128"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "10.60.4.1"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Kameras",
-         {
-          "loesung": [
-           "/26",
-           "26",
-           "255.255.255.192"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "10.60.4.129"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Steuerungen",
-         {
-          "loesung": [
-           "/26",
-           "26",
-           "255.255.255.192"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "10.60.4.193"
-          ],
-          "punkte": 1
-         }
-        ]
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Büro (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "123"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kameras (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Steuerungen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "33"
+         ],
+         "punkte": 1
+        }
        ]
       },
       "loesung": [
-       "Büro 121 Adressen: 10.60.4.0/25, Gateway 10.60.4.1",
-       "Kameras 46: 10.60.4.128/26, Gateway 10.60.4.129",
-       "Steuerungen 31 Adressen: ein /27 hat nur 30 nutzbare, also 10.60.4.192/26, Gateway 10.60.4.193",
-       "frei bleibt 10.60.5.0/24"
+       "Büro: 120 + 1 + 2 = 123",
+       "Kameras: 45 + 1 + 2 = 48",
+       "Steuerungen: 30 + 1 + 2 = 33"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Netz im Plan der Anlage 2 zu klein geplant ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Die Steuerungen brauchen 33 Adressen (30 Geräte, Gateway, Netz- und Broadcast-Adresse). Ein /27 hat nur 32 Adressen mit 30 nutzbaren. Richtig wäre 10.60.4.192/26 mit Gateway 10.60.4.193.",
+       "Büro (/25, 128 Adressen für 123) und Kameras (/26, 64 Adressen für 48) passen."
+      ],
+      "hinweise": [
+       {
+        "text": "Steuerungen zu klein: ein /27 bietet nur 30 nutzbare Hostadressen, gebraucht werden 30 Geräte plus Gateway; richtig wäre ein /26 (10.60.4.192/26)",
+        "punkte": 3
+       }
       ]
      },
      {
