@@ -597,7 +597,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Ein Modul DDR4-3200 führt 3 200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte) (eine Nachkommastelle)."
+       "Ein Modul DDR4-3200 führt 3.200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte) (eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -609,7 +609,7 @@
       },
       "loesung": [
        "64 Bit = 8 Byte",
-       "3 200 · 10⁶ /s · 8 Byte = 25,6 · 10⁹ Byte/s = 25,6 GB/s"
+       "3.200 · 10⁶ /s · 8 Byte = 25,6 · 10⁹ Byte/s = 25,6 GB/s"
       ],
       "hinweise": [
        {
@@ -1444,7 +1444,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Die Vollsicherung läuft mit 100 MB/s. Berechnen Sie ihre Dauer in Minuten, auf zwei Nachkommastellen gerundet (1 GB = 1 000 MB)."
+       "Die Vollsicherung läuft mit 100 MB/s. Berechnen Sie ihre Dauer in Minuten, auf zwei Nachkommastellen gerundet (1 GB = 1.000 MB)."
       ],
       "punkte": 2,
       "antwort": {
@@ -1455,8 +1455,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "200 000 MB / 100 MB/s = 2 000 s",
-       "2 000 s / 60 = 33,33 min"
+       "200.000 MB / 100 MB/s = 2.000 s",
+       "2.000 s / 60 = 33,33 min"
       ],
       "hinweise": [
        {
@@ -2797,7 +2797,7 @@
    "herkunft": 9,
    "firma": "Druckerei Albrecht",
    "ausgangssituation": [
-    "Die Druckerei Albrecht vergleicht zwei Wartungsverträge für ihre Server. Vertrag A kostet einmalig 200 € Einrichtung und 40 € je Monat. Vertrag B kostet einmalig 500 € Einrichtung und 15 € je Monat.",
+    "Die Druckerei Albrecht vergleicht zwei Wartungsverträge für ihre Server. Vertrag A kostet einmalig 200,00 € Einrichtung und 40,00 € je Monat. Vertrag B kostet einmalig 500,00 € Einrichtung und 15,00 € je Monat.",
     "Die Server sollen noch drei Jahre (36 Monate) genutzt werden. Alle Beträge sind netto."
    ],
    "aufgabe": {
@@ -2825,11 +2825,11 @@
       ],
       "hinweise": [
        {
-        "text": "K_A(n) = 200 € + 40 € · n",
+        "text": "K_A(n) = 200,00 € + 40,00 € · n",
         "punkte": 1
        },
        {
-        "text": "K_B(n) = 500 € + 15 € · n",
+        "text": "K_B(n) = 500,00 € + 15,00 € · n",
         "punkte": 1
        }
       ]
@@ -2951,9 +2951,9 @@
        ]
       },
       "loesung": [
-       "6 Monate: A 200 + 40 · 6 = 440 €, B 500 + 15 · 6 = 590 €",
-       "18 Monate: A 920 €, B 770 €",
-       "24 Monate: A 1.160,00 €, B 860 €"
+       "6 Monate: A 200 + 40 · 6 = 440,00 €, B 500 + 15 · 6 = 590,00 €",
+       "18 Monate: A 920,00 €, B 770,00 €",
+       "24 Monate: A 1.160,00 €, B 860,00 €"
       ]
      },
      {
@@ -3083,16 +3083,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Einmalige Kosten wie die Einrichtung (200 € bei A, 500 € bei B) fallen nur zu Beginn an.",
-       "Laufende Kosten (40 € bzw. 15 € je Monat) fallen jeden Monat an und wachsen deshalb mit der Nutzungsdauer, die einmaligen Kosten nicht."
+       "Einmalige Kosten wie die Einrichtung (200,00 € bei A, 500,00 € bei B) fallen nur zu Beginn an.",
+       "Laufende Kosten (40,00 € bzw. 15,00 € je Monat) fallen jeden Monat an und wachsen deshalb mit der Nutzungsdauer, die einmaligen Kosten nicht."
       ],
       "hinweise": [
        {
-        "text": "einmalige Kosten fallen nur einmal an, hier die Einrichtung (200 € bzw. 500 €)",
+        "text": "einmalige Kosten fallen nur einmal an, hier die Einrichtung (200,00 € bzw. 500,00 €)",
         "punkte": 1
        },
        {
-        "text": "laufende Kosten fallen jeden Monat an (40 € bzw. 15 €)",
+        "text": "laufende Kosten fallen jeden Monat an (40,00 € bzw. 15,00 €)",
         "punkte": 1
        },
        {
@@ -3132,8 +3132,8 @@
    "herkunft": 10,
    "firma": "Computerladen Nordstern",
    "ausgangssituation": [
-    "Eine Kundin des Computerladens Nordstern wundert sich über Größenangaben an ihrem Computer. Ihr Internetanschluss hat 100 Mbit/s im Download und 20 Mbit/s im Upload. Ihre neue Festplatte ist mit 1 TB beschriftet, Windows zeigt aber deutlich weniger als 1 000 GB an.",
-    "Rechnen Sie, wenn nicht anders angegeben, mit 1 MB = 1 000 000 Byte und 1 Byte = 8 Bit."
+    "Eine Kundin des Computerladens Nordstern wundert sich über Größenangaben an ihrem Computer. Ihr Internetanschluss hat 100 Mbit/s im Download und 20 Mbit/s im Upload. Ihre neue Festplatte ist mit 1 TB beschriftet, Windows zeigt aber deutlich weniger als 1.000 GB an.",
+    "Rechnen Sie, wenn nicht anders angegeben, mit 1 MB = 1.000.000 Byte und 1 Byte = 8 Bit."
    ],
    "aufgabe": {
     "titel": "Speichergrößen und Übertragungsdauer",
@@ -3157,8 +3157,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "750 MB · 8 = 6 000 Mbit",
-       "6 000 Mbit / 100 Mbit/s = 60 s"
+       "750 MB · 8 = 6.000 Mbit",
+       "6.000 Mbit / 100 Mbit/s = 60 s"
       ],
       "hinweise": [
        {
@@ -3187,7 +3187,7 @@
       },
       "loesung": [
        "100 Mbit/s · 0,8 = 80 Mbit/s",
-       "6 000 Mbit / 80 Mbit/s = 75 s"
+       "6.000 Mbit / 80 Mbit/s = 75 s"
       ],
       "hinweise": [
        {
@@ -3211,8 +3211,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 25 MB = 750 MB = 6 000 Mbit",
-       "6 000 Mbit / 20 Mbit/s = 300 s = 5 min"
+       "30 · 25 MB = 750 MB = 6.000 Mbit",
+       "6.000 Mbit / 20 Mbit/s = 300 s = 5 min"
       ],
       "hinweise": [
        {
@@ -3229,7 +3229,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Windows die 1-TB-Festplatte mit weniger als 1 000 GB anzeigt."
+       "Erläutern Sie, warum Windows die 1-TB-Festplatte mit weniger als 1.000 GB anzeigt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3238,7 +3238,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Hersteller rechnet dezimal: 1 TB = 10¹² Byte. Windows teilt durch 2³⁰ = 1 073 741 824 und zeigt das Ergebnis als „GB“ an, gemeint sind GiB. Es fehlt kein Speicher."
+       "Der Hersteller rechnet dezimal: 1 TB = 10¹² Byte. Windows teilt durch 2³⁰ = 1.073.741.824 und zeigt das Ergebnis als „GB“ an, gemeint sind GiB. Es fehlt kein Speicher."
       ],
       "hinweise": [
        {
@@ -3294,7 +3294,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 · 2³⁰ Byte = 4 · 1 073 741 824 Byte = 4 294 967 296 Byte"
+       "4 · 2³⁰ Byte = 4 · 1.073.741.824 Byte = 4.294.967.296 Byte"
       ],
       "hinweise": [
        {
@@ -3319,7 +3319,7 @@
        "zeilen": [
         [
          "1 KiB (Beispiel)",
-         "1 024"
+         "1.024"
         ],
         [
          "1 MiB",
@@ -3368,7 +3368,7 @@
        ]
       },
       "loesung": [
-       "1 MiB = 2²⁰ = 1 048 576 Byte, 1 GiB = 2³⁰ = 1 073 741 824 Byte, 1 GB = 10⁹ Byte, 1 TB = 10¹² Byte"
+       "1 MiB = 2²⁰ = 1.048.576 Byte, 1 GiB = 2³⁰ = 1.073.741.824 Byte, 1 GB = 10⁹ Byte, 1 TB = 10¹² Byte"
       ]
      },
      {
@@ -3448,28 +3448,28 @@
        "8",
        "1 Gbit/s",
        "nein",
-       "60 €"
+       "60,00 €"
       ],
       [
        "S2",
        "16",
        "1 Gbit/s",
        "ja, 2 Anschlüsse",
-       "180 €"
+       "180,00 €"
       ],
       [
        "S3",
        "16",
        "100 Mbit/s",
        "ja",
-       "120 €"
+       "120,00 €"
       ],
       [
        "S4",
        "48",
        "1 Gbit/s",
        "ja, alle",
-       "900 €"
+       "900,00 €"
       ]
      ]
     }
@@ -4034,7 +4034,7 @@
    "firma": "Möbelhaus Brückner",
    "ausgangssituation": [
     "Im Möbelhaus Brückner sollen 20 veraltete Arbeitsplatzrechner in Buchhaltung und Vertrieb durch neue Geräte ersetzt werden. Die Geschäftsleitung hat ein Budget von 25.000,00 € netto freigegeben.",
-    "Ein neuer Rechner kostet 980 € netto. Für Einrichtung und Datenübernahme rechnen Sie je Gerät 1,5 Stunden zu 65 € je Stunde."
+    "Ein neuer Rechner kostet 980,00 € netto. Für Einrichtung und Datenübernahme rechnen Sie je Gerät 1,5 Stunden zu 65,00 € je Stunde."
    ],
    "anlagen": [
     {
@@ -4293,8 +4293,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Hardware: 20 · 980 € = 19.600,00 €",
-       "Einrichtung: 20 · 1,5 h · 65 €/h = 1.950,00 €",
+       "Hardware: 20 · 980,00 € = 19.600,00 €",
+       "Einrichtung: 20 · 1,5 h · 65,00 €/h = 1.950,00 €",
        "Summe 21.550,00 €"
       ],
       "hinweise": [
@@ -4360,8 +4360,8 @@
      "zeilen": [
       [
        "Preis je Monitor",
-       "250 €",
-       "240 €"
+       "250,00 €",
+       "240,00 €"
       ],
       [
        "Rabatt",
@@ -4380,7 +4380,7 @@
       ],
       [
        "Versandkosten",
-       "30 €",
+       "30,00 €",
        "versandkostenfrei"
       ]
      ]
@@ -4411,10 +4411,10 @@
        "1"
       ],
       "loesung": [
-       "Listenpreis 12 · 250 € = 3.000,00 €",
+       "Listenpreis 12 · 250,00 € = 3.000,00 €",
        "− 10 % Rabatt = 2.700,00 €",
        "− 2 % Skonto = 2.646,00 €",
-       "+ 30 € Versand = 2.676,00 €"
+       "+ 30,00 € Versand = 2.676,00 €"
       ],
       "hinweise": [
        {
@@ -4449,9 +4449,9 @@
        "1"
       ],
       "loesung": [
-       "Listenpreis 12 · 240 € = 2.880,00 €",
+       "Listenpreis 12 · 240,00 € = 2.880,00 €",
        "− 3 % Skonto = 2.793,60 €",
-       "Versand 0 €: Bezugspreis 2.793,60 €"
+       "Versand 0,00 €: Bezugspreis 2.793,60 €"
       ],
       "hinweise": [
        {
@@ -4907,12 +4907,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "50 Pakete/s · 60 s = 3 000 Pakete",
-       "3 000 · 0,02 = 60 Pakete"
+       "50 Pakete/s · 60 s = 3.000 Pakete",
+       "3.000 · 0,02 = 60 Pakete"
       ],
       "hinweise": [
        {
-        "text": "Pakete je Minute (3 000) berechnet",
+        "text": "Pakete je Minute (3.000) berechnet",
         "punkte": 1
        }
       ]
@@ -6024,7 +6024,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62⁸ = 218 340 105 584 896 ≈ 218,34 Billionen"
+       "62⁸ = 218.340.105.584.896 ≈ 218,34 Billionen"
       ],
       "hinweise": [
        {
@@ -6072,7 +6072,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62¹² / 62⁸ = 62⁴ = 14 776 336"
+       "62¹² / 62⁸ = 62⁴ = 14.776.336"
       ],
       "hinweise": [
        {
@@ -6096,8 +6096,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62⁸ / 10¹¹ /s ≈ 2 183,40 s",
-       "2 183,40 s / 60 = 36,39 min"
+       "62⁸ / 10¹¹ /s ≈ 2.183,40 s",
+       "2.183,40 s / 60 = 36,39 min"
       ],
       "hinweise": [
        {
@@ -6248,7 +6248,7 @@
    "firma": "Metallbau Krüger",
    "ausgangssituation": [
     "Die Metallbau Krüger GmbH beschafft neue PCs für die Konstruktionsabteilung (CAD) und für die Buchhaltung. Drei Angebote stehen in Anlage 1.",
-    "Ein CAD-Projekt ist 6 GB groß (1 GB = 1 000 MB)."
+    "Ein CAD-Projekt ist 6 GB groß (1 GB = 1.000 MB)."
    ],
    "anlagen": [
     {
@@ -6283,7 +6283,7 @@
       [
        "Speicher",
        "NVMe-SSD 512 GB",
-       "NVMe-SSD 2 TB, 3 000 MB/s",
+       "NVMe-SSD 2 TB, 3.000 MB/s",
        "Festplatte 1 TB, 150 MB/s"
       ],
       [
@@ -6294,7 +6294,7 @@
       ],
       [
        "Preis netto",
-       "690 €",
+       "690,00 €",
        "2.900,00 €",
        "1.800,00 €"
       ]
@@ -6484,8 +6484,8 @@
        "1"
       ],
       "loesung": [
-       "Festplatte: 6 000 MB / 150 MB/s = 40 s",
-       "NVMe-SSD: 6 000 MB / 3 000 MB/s = 2 s",
+       "Festplatte: 6.000 MB / 150 MB/s = 40 s",
+       "NVMe-SSD: 6.000 MB / 3.000 MB/s = 2 s",
        "Unterschied 38 s"
       ],
       "hinweise": [
@@ -6559,7 +6559,7 @@
    "herkunft": 22,
    "firma": "Parkhaus Weststadt",
    "ausgangssituation": [
-    "Das Parkhaus Weststadt überwacht die Einfahrt mit einer Kamera. Sie speichert Einzelbilder mit 1 920 × 1 080 Pixeln und 24 Bit Farbtiefe, unkomprimiert, ein Bild je Sekunde an 8 Stunden am Tag.",
+    "Das Parkhaus Weststadt überwacht die Einfahrt mit einer Kamera. Sie speichert Einzelbilder mit 1.920 × 1.080 Pixeln und 24 Bit Farbtiefe, unkomprimiert, ein Bild je Sekunde an 8 Stunden am Tag.",
     "Es gilt 1 MiB = 2²⁰ Byte, 1 GiB = 2³⁰ Byte und 1 TB = 10¹² Byte. Rechnen Sie mit ungerundeten Zwischenergebnissen."
    ],
    "aufgabe": {
@@ -6584,13 +6584,13 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 920 · 1 080 = 2 073 600 Pixel",
+       "1.920 · 1.080 = 2.073.600 Pixel",
        "24 Bit = 3 Byte",
-       "2 073 600 · 3 = 6 220 800 Byte"
+       "2.073.600 · 3 = 6.220.800 Byte"
       ],
       "hinweise": [
        {
-        "text": "Pixelzahl 2 073 600",
+        "text": "Pixelzahl 2.073.600",
         "punkte": 1
        },
        {
@@ -6614,7 +6614,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 220 800 / 1 048 576 = 5,93 MiB"
+       "6.220.800 / 1.048.576 = 5,93 MiB"
       ],
       "hinweise": [
        {
@@ -6638,7 +6638,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 h · 3 600 s = 28 800 Bilder"
+       "8 h · 3.600 s = 28.800 Bilder"
       ],
       "hinweise": [
        {
@@ -6662,8 +6662,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "28 800 · 6 220 800 Byte = 179 159 040 000 Byte",
-       "179 159 040 000 / 2³⁰ = 166,85 GiB"
+       "28.800 · 6.220.800 Byte = 179.159.040.000 Byte",
+       "179.159.040.000 / 2³⁰ = 166,85 GiB"
       ],
       "hinweise": [
        {
@@ -6715,8 +6715,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Tagesbedarf komprimiert: 179 159 040 000 Byte · 0,1 = 17 915 904 000 Byte",
-       "2 · 10¹² / 17 915 904 000 = 111,6",
+       "Tagesbedarf komprimiert: 179.159.040.000 Byte · 0,1 = 17.915.904.000 Byte",
+       "2 · 10¹² / 17.915.904.000 = 111,6",
        "111 volle Tage"
       ],
       "hinweise": [
@@ -6745,7 +6745,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2²⁴ = 16 777 216 Farben"
+       "2²⁴ = 16.777.216 Farben"
       ],
       "hinweise": [
        {
@@ -7161,8 +7161,8 @@
    "herkunft": 24,
    "firma": "Stadtverwaltung Erlenbrück",
    "ausgangssituation": [
-    "In der Stadtverwaltung Erlenbrück soll für 40 Beschäftigte ein Ticketsystem eingeführt werden, über das IT-Störungen gemeldet und bearbeitet werden. Eine Lizenz kostet 180 € netto je Benutzer und Jahr.",
-    "Jeder Beschäftigte wird 1,5 Stunden geschult. Ein Trainer schult immer 10 Personen gleichzeitig und kostet 70 € netto je Stunde."
+    "In der Stadtverwaltung Erlenbrück soll für 40 Beschäftigte ein Ticketsystem eingeführt werden, über das IT-Störungen gemeldet und bearbeitet werden. Eine Lizenz kostet 180,00 € netto je Benutzer und Jahr.",
+    "Jeder Beschäftigte wird 1,5 Stunden geschult. Ein Trainer schult immer 10 Personen gleichzeitig und kostet 70,00 € netto je Stunde."
    ],
    "aufgabe": {
     "titel": "Projektstrukturplan für ein Ticketsystem",
@@ -7388,8 +7388,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Lizenzen: 40 · 180 € = 7.200,00 €",
-       "Schulung: 6 h · 70 € = 420 €",
+       "Lizenzen: 40 · 180,00 € = 7.200,00 €",
+       "Schulung: 6 h · 70,00 € = 420,00 €",
        "Summe 7.620,00 €"
       ],
       "hinweise": [
@@ -7398,7 +7398,7 @@
         "punkte": 1
        },
        {
-        "text": "Schulungskosten (420 €)",
+        "text": "Schulungskosten (420,00 €)",
         "punkte": 1
        }
       ]
@@ -7435,7 +7435,7 @@
    "firma": "Versandhandel Grünholz",
    "ausgangssituation": [
     "Der Versandhandel Grünholz tauscht an den Packplätzen im Lager 40 Etikettendrucker aus. Je Drucker werden 20 Minuten für die Montage, 30 Minuten für die Einbindung in das Lagerverwaltungssystem und 10 Minuten für einen Testdruck mit dem Lagerpersonal gebraucht.",
-    "Eine Technikerstunde kostet intern 55 €."
+    "Eine Technikerstunde kostet intern 55,00 €."
    ],
    "aufgabe": {
     "titel": "Aufwand für den Austausch von 40 Etikettendruckern",
@@ -7483,7 +7483,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 · 60 min = 2 400 min = 40 h"
+       "40 · 60 min = 2.400 min = 40 h"
       ],
       "hinweise": [
        {
@@ -7507,7 +7507,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 h · 55 € = 2.200,00 €"
+       "40 h · 55,00 € = 2.200,00 €"
       ],
       "hinweise": [
        {
@@ -7515,7 +7515,7 @@
         "punkte": 1
        },
        {
-        "text": "mit dem Stundensatz von 55 € multipliziert",
+        "text": "mit dem Stundensatz von 55,00 € multipliziert",
         "punkte": 1
        }
       ]
@@ -7536,7 +7536,7 @@
       },
       "loesung": [
        "40 h · 1,2 = 48 h",
-       "48 h · 55 € = 2.640,00 €"
+       "48 h · 55,00 € = 2.640,00 €"
       ],
       "hinweise": [
        {
@@ -8281,7 +8281,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3.200,00 € − 640 € − 384 € = 2.176,00 €"
+       "3.200,00 € − 640,00 € − 384,00 € = 2.176,00 €"
       ],
       "hinweise": [
        {
@@ -8364,12 +8364,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Arbeitgeberanteil 3.200,00 € · 20 % = 640 €",
-       "3.200,00 € + 640 € = 3.840,00 €"
+       "Arbeitgeberanteil 3.200,00 € · 20 % = 640,00 €",
+       "3.200,00 € + 640,00 € = 3.840,00 €"
       ],
       "hinweise": [
        {
-        "text": "Arbeitgeberanteil 640 €",
+        "text": "Arbeitgeberanteil 640,00 €",
         "punkte": 1
        },
        {
@@ -8733,7 +8733,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 000 / 30 000 = 60 %",
+       "18.000 / 30.000 = 60 %",
        "60.000,00 € · 60 % = 36.000,00 €"
       ],
       "hinweise": [
@@ -9922,12 +9922,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 65 m = 1 560 m",
-       "1 560 m · 1,1 = 1 716 m"
+       "24 · 65 m = 1.560 m",
+       "1.560 m · 1,1 = 1.716 m"
       ],
       "hinweise": [
        {
-        "text": "Grundmenge 1 560 m",
+        "text": "Grundmenge 1.560 m",
         "punkte": 1
        },
        {
@@ -10611,7 +10611,7 @@
    "firma": "Planungsbüro Kranzberg",
    "ausgangssituation": [
     "Ein neuer Netzwerkdrucker soll für alle 15 Beschäftigten des Planungsbüros Kranzberg nutzbar sein. Die PCs erhalten ihre Adressen per DHCP. Anlage 1 zeigt einen Auszug aus der Statusseite des Druckers.",
-    "Eine Tonerkartusche reicht für 9 000 Seiten. Jede beschäftigte Person druckt im Monat etwa 400 Seiten."
+    "Eine Tonerkartusche reicht für 9.000 Seiten. Jede beschäftigte Person druckt im Monat etwa 400 Seiten."
    ],
    "anlagen": [
     {
@@ -10848,7 +10848,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "15 · 400 = 6 000 Seiten"
+       "15 · 400 = 6.000 Seiten"
       ],
       "hinweise": [
        {
@@ -10872,12 +10872,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 000 Seiten · 12 = 72 000 Seiten im Jahr",
-       "72 000 / 9 000 = 8 Tonerkartuschen"
+       "6.000 Seiten · 12 = 72.000 Seiten im Jahr",
+       "72.000 / 9.000 = 8 Tonerkartuschen"
       ],
       "hinweise": [
        {
-        "text": "Jahresmenge von 72 000 Seiten",
+        "text": "Jahresmenge von 72.000 Seiten",
         "punkte": 1
        },
        {
@@ -11931,7 +11931,7 @@
        "form": "auswahl",
        "optionen": [
         "nichts",
-        "5 € Bearbeitungsgebühr",
+        "5,00 € Bearbeitungsgebühr",
         "die Kosten nach Aufwand",
         "die Portokosten"
        ],
@@ -12149,7 +12149,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "340 · 12 = 4 080 Datensätze"
+       "340 · 12 = 4.080 Datensätze"
       ],
       "hinweise": [
        {
@@ -12786,7 +12786,7 @@
    "firma": "Buchhaltungsservice Ostermann",
    "ausgangssituation": [
     "Eine Buchhalterin beim Buchhaltungsservice Ostermann erhält eine Mail „Offene Rechnung“ mit einer Word-Datei im Anhang. Beim Öffnen erscheint: „Inhalt aktivieren, um das Dokument anzuzeigen“.",
-    "Das Unternehmen plant für alle 25 Beschäftigten eine Awareness-Schulung von 1,5 Stunden; eine Arbeitsstunde kostet intern 40 €."
+    "Das Unternehmen plant für alle 25 Beschäftigten eine Awareness-Schulung von 1,5 Stunden; eine Arbeitsstunde kostet intern 40,00 €."
    ],
    "aufgabe": {
     "titel": "Verdächtiger Anhang mit Makros",
@@ -13002,7 +13002,7 @@
       },
       "loesung": [
        "25 · 1,5 h = 37,5 h",
-       "37,5 h · 40 € = 1.500,00 €"
+       "37,5 h · 40,00 € = 1.500,00 €"
       ],
       "hinweise": [
        {
@@ -14285,8 +14285,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10⁶ MB / 150 MB/s = 6 666,7 s",
-       "6 666,7 s / 3 600 = 1,85 h"
+       "10⁶ MB / 150 MB/s = 6.666,7 s",
+       "6.666,7 s / 3.600 = 1,85 h"
       ],
       "hinweise": [
        {
@@ -15185,7 +15185,7 @@
    "herkunft": 53,
    "firma": "Grafikstudio Farbwerk",
    "ausgangssituation": [
-    "Ein Grafiker im Grafikstudio Farbwerk erhält einen 4K-Monitor mit 3840 x 2160 Pixeln, 60 Hz und 24 Bit Farbtiefe. Er arbeitet an einem Notebook mit USB-C-Anschluss. Für die Rechnung gilt 1 Gbit = 10^9 Bit; berechnet wird nur die reine Bildinformation. Anlage 1 zeigt Datenraten von Bildschnittstellen."
+    "Ein Grafiker im Grafikstudio Farbwerk erhält einen 4K-Monitor mit 3.840 x 2.160 Pixeln, 60 Hz und 24 Bit Farbtiefe. Er arbeitet an einem Notebook mit USB-C-Anschluss. Für die Rechnung gilt 1 Gbit = 10^9 Bit; berechnet wird nur die reine Bildinformation. Anlage 1 zeigt Datenraten von Bildschnittstellen."
    ],
    "anlagen": [
     {
@@ -15242,9 +15242,9 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3840 · 2160 = 8 294 400 Pixel je Bild",
-       "8 294 400 · 24 Bit = 199 065 600 Bit je Bild",
-       "199 065 600 Bit · 60 = 11 943 936 000 Bit/s = 11,94 Gbit/s"
+       "3.840 · 2.160 = 8.294.400 Pixel je Bild",
+       "8.294.400 · 24 Bit = 199.065.600 Bit je Bild",
+       "199.065.600 Bit · 60 = 11.943.936.000 Bit/s = 11,94 Gbit/s"
       ],
       "hinweise": [
        {
@@ -15359,7 +15359,7 @@
        "1"
       ],
       "loesung": [
-       "10 200 000 000 Bit/s / 199 065 600 Bit je Bild = 51,24",
+       "10.200.000.000 Bit/s / 199.065.600 Bit je Bild = 51,24",
        "abgerundet 51 Hz"
       ],
       "hinweise": [
@@ -17497,7 +17497,7 @@
    "firma": "Gebäudereinigung Blitzblank",
    "ausgangssituation": [
     "Ein Büro-PC der Gebäudereinigung Blitzblank hat vier DIMM-Steckplätze (A1, A2, B1, B2). Eingebaut ist ein einzelnes Modul mit 8 GB DDR4-3200 in A2. Die Anwenderin klagt über lange Wartezeiten, wenn Browser, Videokonferenz und Warenwirtschaft gleichzeitig laufen.",
-    "Variante A: ein zusätzliches 16-GB-Modul in Steckplatz B2 (Kanal B) einsetzen. Variante B: zwei neue 16-GB-Module als Kit, das alte Modul wird ausgebaut. DDR4-3200 überträgt 3 200 Millionen Mal je Sekunde 64 Bit je Kanal (1 GB = 10⁹ Byte)."
+    "Variante A: ein zusätzliches 16-GB-Modul in Steckplatz B2 (Kanal B) einsetzen. Variante B: zwei neue 16-GB-Module als Kit, das alte Modul wird ausgebaut. DDR4-3200 überträgt 3.200 Millionen Mal je Sekunde 64 Bit je Kanal (1 GB = 10⁹ Byte)."
    ],
    "aufgabe": {
     "titel": "Arbeitsspeicher eines Büro-PCs aufrüsten",
@@ -17522,7 +17522,7 @@
       },
       "loesung": [
        "64 Bit = 8 Byte",
-       "3 200 · 10⁶ /s · 8 Byte = 25,6 GB/s"
+       "3.200 · 10⁶ /s · 8 Byte = 25,6 GB/s"
       ],
       "hinweise": [
        {
@@ -17707,7 +17707,7 @@
       "nr": "i",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was passiert, wenn Module mit 2666 MT/s und 3200 MT/s gemischt werden."
+       "Erläutern Sie, was passiert, wenn Module mit 2.666 MT/s und 3.200 MT/s gemischt werden."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -17716,7 +17716,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Alle Module laufen dann mit dem Takt des langsamsten Moduls, also mit 2666 MT/s."
+       "Alle Module laufen dann mit dem Takt des langsamsten Moduls, also mit 2.666 MT/s."
       ],
       "hinweise": [
        {
@@ -17758,7 +17758,7 @@
    "herkunft": 62,
    "firma": "Werbeagentur Funkenflug",
    "ausgangssituation": [
-    "Die Werbeagentur Funkenflug kauft für den Videoschnitt eine NVMe-SSD mit 2 TB. Laut Datenblatt verträgt sie 1 200 TBW (Terabytes Written) bei 5 Jahren Garantie; die Garantie endet, wenn eine der beiden Grenzen erreicht ist. Die Workstation schreibt je Arbeitstag etwa 350 GB auf die SSD, gearbeitet wird an 220 Tagen im Jahr (1 TB = 1 000 GB).",
+    "Die Werbeagentur Funkenflug kauft für den Videoschnitt eine NVMe-SSD mit 2 TB. Laut Datenblatt verträgt sie 1.200 TBW (Terabytes Written) bei 5 Jahren Garantie; die Garantie endet, wenn eine der beiden Grenzen erreicht ist. Die Workstation schreibt je Arbeitstag etwa 350 GB auf die SSD, gearbeitet wird an 220 Tagen im Jahr (1 TB = 1.000 GB).",
     "Nach zwei Jahren zeigt S.M.A.R.T. 160 TB geschriebene Daten an."
    ],
    "aufgabe": {
@@ -17783,7 +17783,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "350 GB · 220 = 77 000 GB = 77 TB"
+       "350 GB · 220 = 77.000 GB = 77 TB"
       ],
       "hinweise": [
        {
@@ -17807,7 +17807,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 TB / 77 TB je Jahr = 15,58 Jahre"
+       "1.200 TB / 77 TB je Jahr = 15,58 Jahre"
       ],
       "hinweise": [
        {
@@ -17837,7 +17837,7 @@
         "punkte": 1
        },
        {
-        "text": "nach 5 Jahren sind erst 5 · 77 TB = 385 TB geschrieben, weit unter 1 200 TBW",
+        "text": "nach 5 Jahren sind erst 5 · 77 TB = 385 TB geschrieben, weit unter 1.200 TBW",
         "punkte": 2
        }
       ]
@@ -17879,7 +17879,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "160 TB / 1 200 TB · 100 % = 13,33 %"
+       "160 TB / 1.200 TB · 100 % = 13,33 %"
       ],
       "hinweise": [
        {
@@ -17957,12 +17957,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 TB − 160 TB = 1 040 TB",
-       "1 040 TB / 90 TB je Jahr = 11,56 Jahre"
+       "1.200 TB − 160 TB = 1.040 TB",
+       "1.040 TB / 90 TB je Jahr = 11,56 Jahre"
       ],
       "hinweise": [
        {
-        "text": "Rest-TBW von 1 040 TB",
+        "text": "Rest-TBW von 1.040 TB",
         "punkte": 1
        },
        {
@@ -18023,7 +18023,7 @@
    "herkunft": 63,
    "firma": "Architektenpartner Steinmetz & Rau",
    "ausgangssituation": [
-    "Bei Architektenpartner Steinmetz & Rau wird täglich ein Projektordner mit 90 GB lokal kopiert. Anlage 1 zeigt die sequenziellen Übertragungsraten von drei Laufwerken (1 GB = 1 000 MB). SATA III überträgt 6 Gbit/s mit 8b/10b-Kodierung."
+    "Bei Architektenpartner Steinmetz & Rau wird täglich ein Projektordner mit 90 GB lokal kopiert. Anlage 1 zeigt die sequenziellen Übertragungsraten von drei Laufwerken (1 GB = 1.000 MB). SATA III überträgt 6 Gbit/s mit 8b/10b-Kodierung."
    ],
    "anlagen": [
     {
@@ -18045,7 +18045,7 @@
       ],
       [
        "NVMe-SSD (PCIe 4.0 x4)",
-       "7 000 MB/s"
+       "7.000 MB/s"
       ]
      ]
     }
@@ -18075,7 +18075,7 @@
        "1"
       ],
       "loesung": [
-       "90 000 MB / 200 MB/s = 450 s"
+       "90.000 MB / 200 MB/s = 450 s"
       ],
       "hinweise": [
        {
@@ -18102,7 +18102,7 @@
        "1"
       ],
       "loesung": [
-       "90 000 MB / 540 MB/s = 166,67 s"
+       "90.000 MB / 540 MB/s = 166,67 s"
       ],
       "hinweise": [
        {
@@ -18129,7 +18129,7 @@
        "1"
       ],
       "loesung": [
-       "90 000 MB / 7 000 MB/s = 12,86 s"
+       "90.000 MB / 7.000 MB/s = 12,86 s"
       ],
       "hinweise": [
        {
@@ -18156,8 +18156,8 @@
        "1"
       ],
       "loesung": [
-       "(450 s − 12,86 s) · 5 = 2 185,7 s",
-       "2 185,7 s / 60 = 36,43 min"
+       "(450 s − 12,86 s) · 5 = 2.185,7 s",
+       "2.185,7 s / 60 = 36,43 min"
       ],
       "hinweise": [
        {
@@ -18185,8 +18185,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 000 Mbit/s · 8/10 = 4 800 Mbit/s",
-       "4 800 Mbit/s / 8 = 600 MB/s"
+       "6.000 Mbit/s · 8/10 = 4.800 Mbit/s",
+       "4.800 Mbit/s / 8 = 600 MB/s"
       ],
       "hinweise": [
        {
@@ -18335,7 +18335,7 @@
    "firma": "Konstruktionsbüro Achterberg",
    "ausgangssituation": [
     "Für eine CAD-Workstation des Konstruktionsbüros Achterberg sind die maximalen Leistungsaufnahmen in Anlage 1 bekannt. Ein Netzteil soll höchstens zu 80 % ausgelastet werden. Lieferbar sind Netzteile mit 550 W, 650 W, 750 W und 850 W.",
-    "Im Alltag zieht der PC 350 W auf der Gleichstromseite. Netzteil A hat dabei 85 % Wirkungsgrad, Netzteil B 90 %. Der PC läuft 1 760 Stunden im Jahr, 1 kWh kostet 0,30 €."
+    "Im Alltag zieht der PC 350 W auf der Gleichstromseite. Netzteil A hat dabei 85 % Wirkungsgrad, Netzteil B 90 %. Der PC läuft 1.760 Stunden im Jahr, 1 kWh kostet 0,30 €."
    ],
    "anlagen": [
     {
@@ -18566,7 +18566,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "22,8758 W · 1 760 h = 40,26 kWh",
+       "22,8758 W · 1.760 h = 40,26 kWh",
        "40,26 kWh · 0,30 € = 12,08 €"
       ],
       "hinweise": [
@@ -18655,7 +18655,7 @@
    "herkunft": 65,
    "firma": "Versicherungsagentur Kampmann",
    "ausgangssituation": [
-    "Die Versicherungsagentur Kampmann hat 30 Arbeitsplätze. Im Betrieb braucht ein PC durchschnittlich 45 W, ein Monitor 20 W. Gearbeitet wird 9 Stunden an 220 Tagen im Jahr. Außerhalb der Arbeitszeit bleiben bisher alle PCs eingeschaltet: PC im Leerlauf 30 W, Monitor im Standby 0,5 W. Ein Jahr hat 8 760 Stunden, 1 kWh kostet 0,30 €.",
+    "Die Versicherungsagentur Kampmann hat 30 Arbeitsplätze. Im Betrieb braucht ein PC durchschnittlich 45 W, ein Monitor 20 W. Gearbeitet wird 9 Stunden an 220 Tagen im Jahr. Außerhalb der Arbeitszeit bleiben bisher alle PCs eingeschaltet: PC im Leerlauf 30 W, Monitor im Standby 0,5 W. Ein Jahr hat 8.760 Stunden, 1 kWh kostet 0,30 €.",
     "Künftig sollen die PCs außerhalb der Arbeitszeit in den Energiesparmodus mit 2 W gehen, der Monitor bleibt bei 0,5 W."
    ],
    "aufgabe": {
@@ -18680,7 +18680,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 h · 220 = 1 980 h"
+       "9 h · 220 = 1.980 h"
       ],
       "hinweise": [
        {
@@ -18704,7 +18704,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · (45 W + 20 W) = 1 950 W"
+       "30 · (45 W + 20 W) = 1.950 W"
       ],
       "hinweise": [
        {
@@ -18728,8 +18728,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 950 W · 1 980 h = 3 861 kWh",
-       "3 861 kWh · 0,30 € = 1.158,30 €"
+       "1.950 W · 1.980 h = 3.861 kWh",
+       "3.861 kWh · 0,30 € = 1.158,30 €"
       ],
       "hinweise": [
        {
@@ -18757,7 +18757,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8 760 h − 1 980 h = 6 780 h"
+       "8.760 h − 1.980 h = 6.780 h"
       ],
       "hinweise": [
        {
@@ -18782,8 +18782,8 @@
       },
       "loesung": [
        "30 · (30 W + 0,5 W) = 915 W",
-       "915 W · 6 780 h = 6 203,7 kWh",
-       "6 203,7 kWh · 0,30 € = 1.861,11 €"
+       "915 W · 6.780 h = 6.203,7 kWh",
+       "6.203,7 kWh · 0,30 € = 1.861,11 €"
       ],
       "hinweise": [
        {
@@ -18812,8 +18812,8 @@
       },
       "loesung": [
        "30 · (2 W + 0,5 W) = 75 W",
-       "(915 W − 75 W) · 6 780 h = 5 695,2 kWh",
-       "5 695,2 kWh · 0,30 € = 1.708,56 €"
+       "(915 W − 75 W) · 6.780 h = 5.695,2 kWh",
+       "5.695,2 kWh · 0,30 € = 1.708,56 €"
       ],
       "hinweise": [
        {
@@ -18839,7 +18839,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Außerhalb der Arbeitszeit liegen viel mehr Stunden (6 780 statt 1 980 h). Das gleicht die kleinere Leistung im Leerlauf mehr als aus."
+       "Außerhalb der Arbeitszeit liegen viel mehr Stunden (6.780 statt 1.980 h). Das gleicht die kleinere Leistung im Leerlauf mehr als aus."
       ],
       "hinweise": [
        {
@@ -18927,7 +18927,7 @@
    "herkunft": 66,
    "firma": "Hausverwaltung Grundstein",
    "ausgangssituation": [
-    "Die Hausverwaltung Grundstein druckt 2 500 Schwarzweißseiten im Monat, also 30 000 Seiten im Jahr. Zwei Geräte stehen zur Wahl, die Daten stehen in Anlage 1. Papier ist bei beiden gleich und wird nicht betrachtet."
+    "Die Hausverwaltung Grundstein druckt 2.500 Schwarzweißseiten im Monat, also 30.000 Seiten im Jahr. Zwei Geräte stehen zur Wahl, die Daten stehen in Anlage 1. Papier ist bei beiden gleich und wird nicht betrachtet."
    ],
    "anlagen": [
     {
@@ -18942,18 +18942,18 @@
      "zeilen": [
       [
        "Kaufpreis",
-       "420 €",
-       "190 €"
+       "420,00 €",
+       "190,00 €"
       ],
       [
        "Toner bzw. Tintenpatrone",
-       "110 € für 7 500 Seiten",
-       "38 € für 2 000 Seiten"
+       "110,00 € für 7.500 Seiten",
+       "38,00 € für 2.000 Seiten"
       ],
       [
        "Trommel bzw. Wartungsbox",
-       "85 € für 50 000 Seiten",
-       "15 € für 30 000 Seiten"
+       "85,00 € für 50.000 Seiten",
+       "15,00 € für 30.000 Seiten"
       ]
      ]
     }
@@ -18983,8 +18983,8 @@
        "1"
       ],
       "loesung": [
-       "Toner: 110 € / 7 500 = 1,4667 ct",
-       "Trommel: 85 € / 50 000 = 0,17 ct",
+       "Toner: 110,00 € / 7.500 = 1,4667 ct",
+       "Trommel: 85,00 € / 50.000 = 0,17 ct",
        "zusammen 1,6367 ct, gerundet 1,64 ct"
       ],
       "hinweise": [
@@ -19016,8 +19016,8 @@
        "1"
       ],
       "loesung": [
-       "Tinte: 38 € / 2 000 = 1,90 ct",
-       "Wartungsbox: 15 € / 30 000 = 0,05 ct",
+       "Tinte: 38,00 € / 2.000 = 1,90 ct",
+       "Wartungsbox: 15,00 € / 30.000 = 0,05 ct",
        "zusammen 1,95 ct"
       ],
       "hinweise": [
@@ -19050,7 +19050,7 @@
        "1"
       ],
       "loesung": [
-       "420 € + 30 000 · 1,6367 ct = 420 € + 491 € = 911,00 €"
+       "420,00 € + 30.000 · 1,6367 ct = 420,00 € + 491,00 € = 911,00 €"
       ],
       "hinweise": [
        {
@@ -19077,7 +19077,7 @@
        "1"
       ],
       "loesung": [
-       "190 € + 30 000 · 1,95 ct = 190 € + 585 € = 775,00 €"
+       "190,00 € + 30.000 · 1,95 ct = 190,00 € + 585,00 € = 775,00 €"
       ],
       "hinweise": [
        {
@@ -19109,11 +19109,11 @@
        "1"
       ],
       "loesung": [
-       "420 € + 90 000 · 1,6367 ct = 420 € + 1.473,00 € = 1.893,00 €"
+       "420,00 € + 90.000 · 1,6367 ct = 420,00 € + 1.473,00 € = 1.893,00 €"
       ],
       "hinweise": [
        {
-        "text": "Verbrauch für 90 000 Seiten",
+        "text": "Verbrauch für 90.000 Seiten",
         "punkte": 1
        }
       ]
@@ -19136,11 +19136,11 @@
        "1"
       ],
       "loesung": [
-       "190 € + 90 000 · 1,95 ct = 190 € + 1.755,00 € = 1.945,00 €"
+       "190,00 € + 90.000 · 1,95 ct = 190,00 € + 1.755,00 € = 1.945,00 €"
       ],
       "hinweise": [
        {
-        "text": "Verbrauch für 90 000 Seiten",
+        "text": "Verbrauch für 90.000 Seiten",
         "punkte": 1
        }
       ]
@@ -19168,13 +19168,13 @@
        "1"
       ],
       "loesung": [
-       "Mehrpreis von A: 420 € − 190 € = 230 €",
-       "Ersparnis je Seite: 1,95 ct − 1,6367 ct = 0,3133 ct",
-       "230 € / 0,0031333 € = 73 404,3, also ab 73 405 Seiten"
+       "Mehrpreis von A: 420,00 € − 190,00 € = 230,00 €",
+       "Ersparnis je Seite: 1,95 ct − 1,6367 ct = 0,3133 ct (genau 0,31333 ct)",
+       "230,00 € = 23.000 ct; 23.000 ct / 0,31333 ct = 73.404,3, also ab 73.405 Seiten"
       ],
       "hinweise": [
        {
-        "text": "Mehrpreis von 230 €",
+        "text": "Mehrpreis von 230,00 €",
         "punkte": 1
        },
        {
@@ -19200,7 +19200,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Drucker A: Nach drei Jahren ist er günstiger, weil die niedrigeren Verbrauchskosten den höheren Kaufpreis nach rund 73 400 Seiten ausgleichen."
+       "Drucker A: Nach drei Jahren ist er günstiger, weil die niedrigeren Verbrauchskosten den höheren Kaufpreis nach rund 73.400 Seiten ausgleichen."
       ],
       "hinweise": [
        {
@@ -19208,7 +19208,7 @@
         "punkte": 1
        },
        {
-        "text": "in drei Jahren werden 90 000 Seiten gedruckt, mehr als die Seitenzahl aus g, ab der A günstiger ist",
+        "text": "in drei Jahren werden 90.000 Seiten gedruckt, mehr als die Seitenzahl aus g, ab der A günstiger ist",
         "punkte": 2
        }
       ]
@@ -20143,7 +20143,7 @@
    "herkunft": 70,
    "firma": "Pflegedienst Sonnenweg",
    "ausgangssituation": [
-    "Beim Pflegedienst Sonnenweg sollen beim PC-Tausch 240 GB Benutzerdaten übertragen werden (1 GB = 1 000 MB). Der alte PC hat nur USB 2.0 (brutto 480 Mbit/s), real werden dort 35 MB/s erreicht. Am neuen PC schafft eine externe SSD über USB 3.2 Gen 1 real 400 MB/s. Beide PCs hängen außerdem mit 1 Gbit/s am Netzwerk, dort sind real 100 MB/s möglich."
+    "Beim Pflegedienst Sonnenweg sollen beim PC-Tausch 240 GB Benutzerdaten übertragen werden (1 GB = 1.000 MB). Der alte PC hat nur USB 2.0 (brutto 480 Mbit/s), real werden dort 35 MB/s erreicht. Am neuen PC schafft eine externe SSD über USB 3.2 Gen 1 real 400 MB/s. Beide PCs hängen außerdem mit 1 Gbit/s am Netzwerk, dort sind real 100 MB/s möglich."
    ],
    "aufgabe": {
     "titel": "Benutzerdaten per USB auf den neuen Rechner übertragen",
@@ -20167,7 +20167,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "240 000 MB / 35 MB/s = 6 857,14 s"
+       "240.000 MB / 35 MB/s = 6.857,14 s"
       ],
       "hinweise": [
        {
@@ -20191,7 +20191,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 857,1429 s / 60 = 114,29 min"
+       "6.857,1429 s / 60 = 114,29 min"
       ],
       "hinweise": [
        {
@@ -20215,7 +20215,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kopie auf den neuen PC: 240 000 MB / 400 MB/s = 600 s = 10 min",
+       "Kopie auf den neuen PC: 240.000 MB / 400 MB/s = 600 s = 10 min",
        "114,2857 min + 10 min = 124,29 min (mit dem gerundeten Wert aus b ebenfalls 124,29 min)"
       ],
       "hinweise": [
@@ -20295,8 +20295,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "240 000 MB / 100 MB/s = 2 400 s",
-       "2 400 s / 60 = 40 min"
+       "240.000 MB / 100 MB/s = 2.400 s",
+       "2.400 s / 60 = 40 min"
       ],
       "hinweise": [
        {
@@ -20389,7 +20389,7 @@
    "herkunft": 71,
    "firma": "Fensterbau Lichtkante",
    "ausgangssituation": [
-    "Ein Controller der Fensterbau Lichtkante arbeitet an zwei 24-Zoll-Monitoren mit Full HD (1920 x 1080). Geplant sind zwei 27-Zoll-Monitore mit WQHD (2560 x 1440). Er befürchtet, dass die Schrift dann zu klein wird. Sein Notebook hat nur einen USB-C-Anschluss mit DisplayPort-Alt-Mode."
+    "Ein Controller der Fensterbau Lichtkante arbeitet an zwei 24-Zoll-Monitoren mit Full HD (1.920 x 1.080). Geplant sind zwei 27-Zoll-Monitore mit WQHD (2.560 x 1.440). Er befürchtet, dass die Schrift dann zu klein wird. Sein Notebook hat nur einen USB-C-Anschluss mit DisplayPort-Alt-Mode."
    ],
    "aufgabe": {
     "titel": "Pixeldichte und Skalierung am Mehrschirm-Arbeitsplatz",
@@ -20413,7 +20413,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "√(1920² + 1080²) = 2 202,91 Pixel"
+       "√(1.920² + 1.080²) = 2.202,91 Pixel"
       ],
       "hinweise": [
        {
@@ -20461,8 +20461,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "√(2560² + 1440²) = 2 937,21 Pixel",
-       "2 937,21 / 27 Zoll = 108,79 ppi"
+       "√(2.560² + 1.440²) = 2.937,21 Pixel",
+       "2.937,21 / 27 Zoll = 108,79 ppi"
       ],
       "hinweise": [
        {
@@ -20534,7 +20534,7 @@
        ]
       },
       "loesung": [
-       "2560 / 1,25 = 2 048 Bildpunkte breit, 1440 / 1,25 = 1 152 Bildpunkte hoch"
+       "2.560 / 1,25 = 2.048 Bildpunkte breit, 1.440 / 1,25 = 1.152 Bildpunkte hoch"
       ]
      },
      {
@@ -20552,8 +20552,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2560 · 1440 = 3 686 400; 1920 · 1080 = 2 073 600",
-       "3 686 400 / 2 073 600 = 1,7778, also 77,78 % mehr"
+       "2.560 · 1.440 = 3.686.400; 1.920 · 1.080 = 2.073.600",
+       "3.686.400 / 2.073.600 = 1,7778, also 77,78 % mehr"
       ],
       "hinweise": [
        {
@@ -20581,7 +20581,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 2560 · 1440 = 7 372 800 Bildpunkte"
+       "2 · 2.560 · 1.440 = 7.372.800 Bildpunkte"
       ],
       "hinweise": [
        {
@@ -20671,7 +20671,7 @@
    "firma": "Medizinbedarf Albers",
    "ausgangssituation": [
     "Ein Außendienstmitarbeiter von Medizinbedarf Albers beschwert sich, dass sein zwei Jahre altes Notebook keinen Arbeitstag mehr durchhält. Der Akku hat 60 Wh Nennkapazität, die Akkudiagnose zeigt 85 % Restkapazität. Im Mittel nimmt das Notebook 9 W auf. Ein Arbeitstag dauert 8 Stunden.",
-    "Zur Wahl steht eine Powerbank mit 10 000 mAh bei 3,7 V und 80 % Wirkungsgrad. Der Mitarbeiter fliegt oft."
+    "Zur Wahl steht eine Powerbank mit 10.000 mAh bei 3,7 V und 80 % Wirkungsgrad. Der Mitarbeiter fliegt oft."
    ],
    "aufgabe": {
     "titel": "Akkulaufzeit eines Außendienst-Notebooks",
@@ -21204,7 +21204,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 GB · 8 = 32 Gbit = 32 000 Mbit"
+       "4 GB · 8 = 32 Gbit = 32.000 Mbit"
       ],
       "hinweise": [
        {
@@ -21228,7 +21228,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "32 000 Mbit / 100 Mbit/s = 320 s"
+       "32.000 Mbit / 100 Mbit/s = 320 s"
       ],
       "hinweise": [
        {
@@ -21252,11 +21252,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "32 000 Mbit / 1 000 Mbit/s = 32 s"
+       "32.000 Mbit / 1.000 Mbit/s = 32 s"
       ],
       "hinweise": [
        {
-        "text": "1 Gbit/s als 1 000 Mbit/s angesetzt",
+        "text": "1 Gbit/s als 1.000 Mbit/s angesetzt",
         "punkte": 1
        }
       ]
@@ -21527,8 +21527,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2¹² = 4 096 Werte",
-       "ohne 0 und 4095: 4 094 nutzbare VLAN-IDs"
+       "2¹² = 4.096 Werte",
+       "ohne 0 und 4095: 4.094 nutzbare VLAN-IDs"
       ],
       "hinweise": [
        {
@@ -21536,7 +21536,7 @@
         "punkte": 1
        },
        {
-        "text": "4 096 Werte",
+        "text": "4.096 Werte",
         "punkte": 1
        },
        {
@@ -22096,13 +22096,13 @@
        "text": "Wer mit dem Vorgabewert (250 W) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "207 W · 250 · 10 h = 517 500 Wh = 517,5 kWh",
+       "207 W · 250 · 10 h = 517.500 Wh = 517,5 kWh",
        "517,5 kWh · 0,30 € = 155,25 €",
-       "Mit dem Vorgabewert (250 W): 250 W · 2 500 h = 625 kWh; 625 kWh · 0,30 € = 187,50 €"
+       "Mit dem Vorgabewert (250 W): 250 W · 2.500 h = 625 kWh; 625 kWh · 0,30 € = 187,50 €"
       ],
       "hinweise": [
        {
-        "text": "Betriebsstunden im Jahr 2 500 h",
+        "text": "Betriebsstunden im Jahr 2.500 h",
         "punkte": 1
        },
        {
@@ -22474,7 +22474,7 @@
    "herkunft": 79,
    "firma": "Getränkegroßhandel Quellgrund",
    "ausgangssituation": [
-    "Der Getränkegroßhandel Quellgrund hatte mehrere Diebstähle im Lager. Er möchte 4 Kameras installieren, die rund um die Uhr aufzeichnen. Jede Kamera erzeugt 4 Mbit/s. Die Aufnahmen sollen 72 Stunden gespeichert werden (1 GB = 1 000 MB, 1 Byte = 8 Bit)."
+    "Der Getränkegroßhandel Quellgrund hatte mehrere Diebstähle im Lager. Er möchte 4 Kameras installieren, die rund um die Uhr aufzeichnen. Jede Kamera erzeugt 4 Mbit/s. Die Aufnahmen sollen 72 Stunden gespeichert werden (1 GB = 1.000 MB, 1 Byte = 8 Bit)."
    ],
    "aufgabe": {
     "titel": "Videoüberwachung im Warenlager datenschutzkonform planen",
@@ -22655,7 +22655,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "72 · 3 600 s = 259 200 s"
+       "72 · 3.600 s = 259.200 s"
       ],
       "hinweise": [
        {
@@ -22679,8 +22679,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "16 Mbit/s · 259 200 s = 4 147 200 Mbit",
-       "4 147 200 Mbit / 8 = 518 400 MB = 518,4 GB"
+       "16 Mbit/s · 259.200 s = 4.147.200 Mbit",
+       "4.147.200 Mbit / 8 = 518.400 MB = 518,4 GB"
       ],
       "hinweise": [
        {
@@ -24380,36 +24380,29 @@
      },
      {
       "nr": "f",
-      "operator": "ermitteln",
+      "operator": "nennen",
       "text": [
-       "Ermitteln Sie die Projektdauer, wenn Vorgang C 6 statt 4 Tage dauert."
+       "Nennen Sie zwei Vorgänge, die für den IT-Umzug zusätzlich zu Anlage 1 eingeplant werden sollten."
       ],
       "punkte": 2,
+      "angaben": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 12,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "angaben"
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "C endet bei 2 + 6 = 8, D läuft von 8 bis 10, F von 10 bis 12. Projektdauer 12 Tage."
-      ],
-      "hinweise": [
-       {
-        "text": "neues Ende von C bei 8",
-        "punkte": 1
-       }
+       "Internetanschluss am neuen Standort rechtzeitig beauftragen",
+       "Telefonanlage umziehen und testen",
+       "Beschäftigte über Ablauf und Termine informieren",
+       "Netzwerkdosen und Kabel in den neuen Räumen beschriften",
+       "Drucker und Multifunktionsgeräte umziehen und einrichten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, wie sich die Projektdauer ändert, wenn nur Vorgang B einen Tag länger dauert."
+       "Begründen Sie, warum vor dem Server-Umzug (D) eine vollständige Datensicherung erstellt werden sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -24417,23 +24410,20 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "B endet bei 6, also zur selben Zeit wie C. D kann weiter bei 6 beginnen, die Projektdauer bleibt gleich. B hat danach keinen Puffer mehr und liegt ebenfalls auf einem kritischen Pfad."
+       "Beim Abbau und Transport kann der Server beschädigt werden, etwa durch Stöße auf die Festplatten. Mit einer vollständigen Sicherung lassen sich die Daten auf dem reparierten Server oder einem Ersatzsystem wiederherstellen. Ohne Sicherung könnte das Steuerbüro Mandantendaten verlieren und Abgabefristen nicht einhalten."
       ],
       "hinweise": [
        {
-        "text": "B endet dann bei 6, zur selben Zeit wie C",
+        "text": "beim Abbau und Transport kann der Server beschädigt werden, z. B. die Festplatten",
         "punkte": 1
        },
        {
-        "text": "D kann weiter bei 6 beginnen, die Projektdauer bleibt gleich",
+        "text": "mit der Sicherung lassen sich die Daten auf dem reparierten Server oder einem Ersatzsystem wiederherstellen",
         "punkte": 1
        },
        {
-        "text": "B hat danach keinen Puffer mehr und wird kritisch",
+        "text": "ohne Sicherung könnte das Steuerbüro Mandantendaten verlieren und Fristen nicht einhalten",
         "punkte": 1
        }
       ]
@@ -24740,7 +24730,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie ein Mindestanspruch, z. B. eine Akkulaufzeit von mindestens 8 Stunden, in der Auswahl berücksichtigt wird."
+       "Beschreiben Sie, wie die Fachabteilung die Bewertungspunkte für die Akkulaufzeit nachvollziehbar vergibt."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -24749,11 +24739,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Als Ausschlusskriterium (K.-o.-Kriterium) vor der Bewertung: Modelle, die den Mindestanspruch nicht erfüllen, scheiden aus und werden nicht weiter bewertet."
+       "Vor der Bewertung wird eine Punkteskala mit messbaren Grenzen festgelegt, z. B. die höchste Wertung ab 12 Stunden, die zweithöchste ab 10 Stunden usw. Jedes Modell wird mit der gemessenen oder angegebenen Laufzeit eingeordnet; so kommt jede Person zum selben Ergebnis."
       ],
       "hinweise": [
        {
-        "text": "als Ausschlusskriterium vor der Nutzwertanalyse: Modelle, die ihn nicht erfüllen, scheiden aus",
+        "text": "vorab eine Bewertungsskala mit messbaren Grenzen festlegen, z. B. die Höchstwertung ab 12 Stunden Laufzeit",
         "punkte": 2
        }
       ]
@@ -24847,7 +24837,14 @@
            "5.670,00",
            "5670.00",
            "5670",
-           "5.670"
+           "5.670",
+           "5 670,00 €",
+           "5 670 €",
+           "5670,00 €",
+           "5.670,00 €",
+           "5670.00 €",
+           "5670 €",
+           "5.670 €"
           ],
           "punkte": 1
          },
@@ -24859,7 +24856,14 @@
            "5.160,00",
            "5160.00",
            "5160",
-           "5.160"
+           "5.160",
+           "5 160,00 €",
+           "5 160 €",
+           "5160,00 €",
+           "5.160,00 €",
+           "5160.00 €",
+           "5160 €",
+           "5.160 €"
           ],
           "punkte": 1
          }
@@ -24871,7 +24875,11 @@
            "4 819,50",
            "4819,50",
            "4.819,50",
-           "4819.50"
+           "4819.50",
+           "4 819,50 €",
+           "4819,50 €",
+           "4.819,50 €",
+           "4819.50 €"
           ],
           "punkte": 1
          },
@@ -24883,7 +24891,14 @@
            "4.902,00",
            "4902.00",
            "4902",
-           "4.902"
+           "4.902",
+           "4 902,00 €",
+           "4 902 €",
+           "4902,00 €",
+           "4.902,00 €",
+           "4902.00 €",
+           "4902 €",
+           "4.902 €"
           ],
           "punkte": 1
          }
@@ -24895,7 +24910,11 @@
            "4 723,11",
            "4723,11",
            "4.723,11",
-           "4723.11"
+           "4723.11",
+           "4 723,11 €",
+           "4723,11 €",
+           "4.723,11 €",
+           "4723.11 €"
           ],
           "punkte": 1
          },
@@ -24907,7 +24926,14 @@
            "4.961,00",
            "4961.00",
            "4961",
-           "4.961"
+           "4.961",
+           "4 961,00 €",
+           "4 961 €",
+           "4961,00 €",
+           "4.961,00 €",
+           "4961.00 €",
+           "4961 €",
+           "4.961 €"
           ],
           "punkte": 1
          }
@@ -25391,7 +25417,7 @@
    "herkunft": 89,
    "firma": "Systemhaus Ellerbrock",
    "ausgangssituation": [
-    "Lena hat ihre Ausbildung zur Fachinformatikerin im Systemhaus Ellerbrock am 01.08.2025 begonnen; die Probezeit beträgt 4 Monate. Im März 2026 entscheidet sie sich für ein Studium und gibt die Ausbildung auf. Laut Vertrag hat sie 30 Arbeitstage Urlaub im Jahr; 2026 hat sie noch keinen Urlaub genommen.",
+    "Lena (17 Jahre) hat ihre Ausbildung zur Fachinformatikerin im Systemhaus Ellerbrock am 01.08.2025 begonnen; die Probezeit beträgt 4 Monate. Im März 2026 entscheidet sie sich für ein Studium. Lena und der Betrieb beenden die Ausbildung mit einem Aufhebungsvertrag zum 15.04.2026. Laut Vertrag hat sie 30 Arbeitstage Urlaub im Jahr; 2026 hat sie noch keinen Urlaub genommen.",
     "Ihr Kollege Jonas hat Abitur, begann am selben Tag und möchte seine dreijährige Ausbildung um 12 Monate verkürzen. Regulär würde sie am 31.07.2028 enden."
    ],
    "anlagen": [
@@ -25416,8 +25442,8 @@
     }
    ],
    "aufgabe": {
-    "titel": "Ausbildung aufgeben oder verkürzen",
-    "punkte": 24,
+    "titel": "Ausbildung vorzeitig beenden oder verkürzen",
+    "punkte": 25,
     "einleitung": [
      "Sie beantworten Fragen zur Ausbildung."
     ],
@@ -25473,59 +25499,60 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wann das Ausbildungsverhältnis geendet hätte, wenn Lena am 20.11.2025 schriftlich ohne weiteres Datum gekündigt hätte."
+       "Ermitteln Sie, wer am Aufhebungsvertrag mitwirken muss, damit er wirksam ist."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Datum",
-         "art": "text",
-         "loesung": [
-          "20.11.2025",
-          "20.11.25"
-         ],
-         "punkte": 2
-        }
+       "form": "auswahl",
+       "optionen": [
+        "Lena und der Betrieb, dazu müssen Lenas gesetzliche Vertreter zustimmen",
+        "nur Lena und der Betrieb",
+        "nur Lenas gesetzliche Vertreter und der Betrieb",
+        "Lena, der Betrieb und die IHK"
+       ],
+       "richtig": [
+        0
        ]
       },
       "loesung": [
-       "In der Probezeit ist keine Frist einzuhalten: Das Ausbildungsverhältnis endet mit Zugang der Kündigung am 20.11.2025."
+       "Lena ist minderjährig. Der Aufhebungsvertrag ist für sie nicht lediglich rechtlich vorteilhaft; er braucht deshalb die Zustimmung ihrer gesetzlichen Vertreter, meist der Eltern (§§ 107, 108 BGB)."
       ]
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
+      "operator": "begruenden",
       "text": [
-       "Lena übergibt am 10.03.2026 ihre schriftliche Kündigung mit dem Grund „Aufgabe der Berufsausbildung“. Ermitteln Sie das Ende des Ausbildungsverhältnisses."
+       "Begründen Sie, ob der Betrieb von Lena Schadensersatz verlangen kann, weil die Ausbildung vorzeitig endet."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Datum",
-         "art": "text",
-         "loesung": [
-          "07.04.2026",
-          "7.4.2026",
-          "07.04.26"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Nach der Probezeit gilt bei Aufgabe der Berufsausbildung eine Frist von vier Wochen (§ 22 Abs. 2 Nr. 2 BBiG): 10.03.2026 plus vier Wochen = 07.04.2026."
+       "Nein. Lena und der Betrieb beenden die Ausbildung einvernehmlich durch den Aufhebungsvertrag. Schadensersatz nach § 23 BBiG setzt voraus, dass die andere Seite den Grund für die vorzeitige Auflösung zu vertreten hat; das ist hier nicht der Fall."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, kein Schadensersatz",
+        "punkte": 1
+       },
+       {
+        "text": "die Ausbildung endet einvernehmlich durch den Aufhebungsvertrag",
+        "punkte": 1
+       },
+       {
+        "text": "Schadensersatz nach § 23 BBiG setzt voraus, dass die andere Seite den Grund der Auflösung zu vertreten hat",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit Anlage 1 Lenas Urlaubsanspruch für das Jahr 2026 in Arbeitstagen.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit einem Ende der Ausbildung am 15.05.2026."
+       "Berechnen Sie mit Anlage 1 Lenas Urlaubsanspruch für das Jahr 2026 in Arbeitstagen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25533,20 +25560,14 @@
        "einheit": "Arbeitstage",
        "ergebnis": 8,
        "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10
-      },
-      "ersatzwert": {
-       "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (einem Ende der Ausbildung am 15.05.2026) rechnet, erhält bei richtigem Weg volle Punkte."
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "volle Monate 2026 bis zum Ende: Januar bis März = 3",
-       "30 · 3 / 12 = 7,5 Tage, aufgerundet 8 Arbeitstage",
-       "Mit dem Vorgabewert (einem Ende der Ausbildung am 15.05.2026): volle Monate Januar bis April = 4; 30 · 4 / 12 = 10 Arbeitstage"
+       "volle Monate 2026 bis zum Ende am 15.04.2026: Januar bis März = 3",
+       "30 · 3 / 12 = 7,5 Tage, aufgerundet 8 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -25582,7 +25603,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie einen Vorteil, den ein Aufhebungsvertrag statt der Kündigung für Lena haben kann."
+       "Begründen Sie einen Vorteil, den der Aufhebungsvertrag statt einer Kündigung für Lena hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -25694,7 +25715,8 @@
    "firma": "Rechenzentrum Nordlicht",
    "ausgangssituation": [
     "Ein Systemadministrator (28 Jahre) des Rechenzentrums Nordlicht hat eine Woche Rufbereitschaft. Er muss telefonisch erreichbar sein und kann seinen Aufenthaltsort frei wählen.",
-    "Am Montag arbeitet er von 8:00 bis 16:45 Uhr mit 45 Minuten Pause. Von 22:30 bis 0:30 Uhr behebt er von zu Hause per Fernzugriff eine Serverstörung. Normalerweise beginnt er um 8:00 Uhr. Einsätze werden mit 32,00 € je Stunde vergütet; für Einsätze, die nach 22:00 Uhr beginnen, gilt für den ganzen Einsatz ein Nachtzuschlag von 25 %."
+    "Am Montag arbeitet er von 8:00 bis 16:45 Uhr mit 45 Minuten Pause. Von 22:30 bis 0:30 Uhr behebt er von zu Hause per Fernzugriff eine Serverstörung. Einsätze werden mit 32,00 € je Stunde vergütet; für Einsätze, die nach 22:00 Uhr beginnen, gilt für den ganzen Einsatz ein Nachtzuschlag von 25 %.",
+    "Am Sonntag derselben Woche hat er einen weiteren Einsatz wegen einer Störung."
    ],
    "aufgabe": {
     "titel": "Rufbereitschaft und nächtlicher Störungseinsatz",
@@ -25761,30 +25783,30 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie seine Arbeitszeit am Montag einschließlich des Einsatzes in Stunden."
+       "Begründen Sie, ob der Einsatz am Montag Nachtarbeit im Sinne des ArbZG ist."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 10,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Tagdienst: 8:00 bis 16:45 Uhr = 8,75 h − 0,75 h Pause = 8 h",
-       "Einsatz: 2 h",
-       "Gesamt: 10 h (die Höchstgrenze von 10 Stunden ist gerade eingehalten)"
+       "Nein. Nachtzeit ist die Zeit von 23 bis 6 Uhr (§ 2 Abs. 3 ArbZG). Der Einsatz von 22:30 bis 0:30 Uhr umfasst nur 1,5 Stunden der Nachtzeit; Nachtarbeit liegt erst vor, wenn die Arbeit mehr als 2 Stunden der Nachtzeit umfasst (§ 2 Abs. 4 ArbZG). Der tarifliche Nachtzuschlag ist davon unabhängig."
       ],
       "hinweise": [
        {
-        "text": "Tagdienst ohne Pause 8 h",
+        "text": "nein, keine Nachtarbeit",
         "punkte": 1
        },
        {
-        "text": "Einsatz 2 h",
+        "text": "Nachtzeit ist die Zeit von 23 bis 6 Uhr",
+        "punkte": 1
+       },
+       {
+        "text": "der Einsatz umfasst nur 1,5 Stunden der Nachtzeit, Nachtarbeit erst bei mehr als 2 Stunden (§ 2 ArbZG)",
         "punkte": 1
        }
       ]
@@ -25793,25 +25815,23 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Stunden sich sein Arbeitsbeginn am Dienstag gegenüber dem normalen Beginn wegen der Ruhezeit nach § 5 ArbZG mindestens verschiebt (eine Nachkommastelle)."
+       "Ermitteln Sie die Stelle, die überwacht, ob das Rechenzentrum das ArbZG einhält."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 3.5,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "form": "auswahl",
+       "optionen": [
+        "die nach Landesrecht zuständige Arbeitsschutzbehörde, z. B. das Gewerbeaufsichtsamt",
+        "die Industrie- und Handelskammer",
+        "die Krankenkasse des Administrators",
+        "das Arbeitsgericht"
+       ],
+       "richtig": [
+        0
+       ]
       },
       "loesung": [
-       "Die Ruhezeit von 11 Stunden beginnt nach dem Einsatz neu: 0:30 Uhr + 11 h = 11:30 Uhr",
-       "11:30 Uhr − 8:00 Uhr = 3,5 h"
-      ],
-      "hinweise": [
-       {
-        "text": "Ruhezeit beginnt nach dem Einsatz neu, frühester Beginn 11:30 Uhr",
-        "punkte": 1
-       }
+       "Die Einhaltung des ArbZG überwachen die nach Landesrecht zuständigen Aufsichtsbehörden für den Arbeitsschutz, z. B. das Gewerbeaufsichtsamt (§ 17 ArbZG)."
       ]
      },
      {
@@ -25867,23 +25887,23 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "Am Sonntag hat er ebenfalls einen Einsatz wegen einer Störung. Ermitteln Sie die Regelung des ArbZG."
+       "Am Montag hat er insgesamt mehr als 8 Stunden gearbeitet. Ermitteln Sie, wie lange der Arbeitgeber die Nachweise über solche Arbeitszeiten mindestens aufbewahren muss."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "grundsätzlich verboten, für unaufschiebbare Arbeiten wie Störungen erlaubt",
-        "immer erlaubt, wenn ein Zuschlag gezahlt wird",
-        "nur mit Genehmigung der Aufsichtsbehörde im Einzelfall erlaubt",
-        "ausnahmslos verboten"
+        "mindestens zwei Jahre",
+        "mindestens sechs Monate",
+        "mindestens ein Jahr",
+        "mindestens zehn Jahre"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "Sonntagsarbeit ist grundsätzlich verboten; für Notfälle und unaufschiebbare Arbeiten wie Störungen in IT-Systemen gibt es Ausnahmen (§ 10 ArbZG)."
+       "Der Arbeitgeber muss die über 8 Stunden werktäglich hinausgehende Arbeitszeit aufzeichnen und die Nachweise mindestens zwei Jahre aufbewahren (§ 16 Abs. 2 ArbZG)."
       ]
      },
      {
@@ -26246,7 +26266,9 @@
          {
           "loesung": [
            "92,75",
-           "92.75"
+           "92.75",
+           "92,75 €",
+           "92.75 €"
           ],
           "punkte": 1
          }
@@ -26256,7 +26278,9 @@
          {
           "loesung": [
            "98,58",
-           "98.58"
+           "98.58",
+           "98,58 €",
+           "98.58 €"
           ],
           "punkte": 1
          }
@@ -26266,7 +26290,9 @@
          {
           "loesung": [
            "13,78",
-           "13.78"
+           "13.78",
+           "13,78 €",
+           "13.78 €"
           ],
           "punkte": 1
          }
@@ -26276,7 +26302,9 @@
          {
           "loesung": [
            "19,08",
-           "19.08"
+           "19.08",
+           "19,08 €",
+           "19.08 €"
           ],
           "punkte": 1
          }
@@ -26289,30 +26317,30 @@
      },
      {
       "nr": "b",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie den Auszahlungsbetrag mit dem Gesamtsatz der vier Arbeitnehmeranteile in € (zwei Nachkommastellen)."
+       "Begründen Sie, ob Paul zusätzlich den Beitragszuschlag für Kinderlose zur Pflegeversicherung zahlen muss."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 835.81,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Gesamtsatz: 8,75 % + 9,3 % + 1,3 % + 1,8 % = 21,15 %",
-       "1.060,00 € · 21,15 % = 224,19 €",
-       "1.060,00 € − 224,19 € = 835,81 €"
+       "Nein. Der Beitragszuschlag für Kinderlose wird erst ab dem vollendeten 23. Lebensjahr erhoben (§ 55 Abs. 3 SGB XI). Paul ist 19 Jahre alt und zahlt nur den normalen Arbeitnehmeranteil."
       ],
       "hinweise": [
        {
-        "text": "Gesamtsatz 21,15 %",
+        "text": "nein, kein Zuschlag",
         "punkte": 1
        },
        {
-        "text": "Abzug 224,19 €",
+        "text": "der Zuschlag für Kinderlose gilt erst ab dem vollendeten 23. Lebensjahr",
+        "punkte": 1
+       },
+       {
+        "text": "Paul ist 19 Jahre alt",
         "punkte": 1
        }
       ]
@@ -26495,9 +26523,9 @@
    "herkunft": 93,
    "firma": "IT-Dienstleister Brakelmann",
    "ausgangssituation": [
-    "Jonas ist am 10.11.2009 geboren und Auszubildender zum Fachinformatiker beim IT-Dienstleister Brakelmann. Im Betrieb gilt die 5-Tage-Woche (Montag bis Freitag). Sein Vertrag sieht nur den gesetzlichen Mindesturlaub vor, ein Tarifvertrag gilt nicht.",
+    "Jonas ist jugendlicher Auszubildender zum Fachinformatiker beim IT-Dienstleister Brakelmann. Im Betrieb gilt die 5-Tage-Woche (Montag bis Freitag). Sein Vertrag sieht nur den gesetzlichen Mindesturlaub vor, ein Tarifvertrag gilt nicht.",
     "Der Betrieb rechnet Werktage (Montag bis Samstag) mit dem Faktor 5/6 in Arbeitstage um und rundet Bruchteile ab einem halben Tag auf.",
-    "2026 nimmt Jonas zum ersten Mal Urlaub, und zwar 10 Arbeitstage. An 3 dieser Tage ist er krank und legt eine ärztliche Bescheinigung vor."
+    "Im Sommer 2026 nimmt Jonas 10 Arbeitstage Urlaub. An 3 dieser Tage ist er krank und legt eine ärztliche Bescheinigung vor."
    ],
    "aufgabe": {
     "titel": "Urlaubsanspruch eines jugendlichen Auszubildenden",
@@ -26510,7 +26538,7 @@
       "nr": "a",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welches Alter für Jonas' Urlaubsanspruch 2026 maßgeblich ist."
+       "Wegen eines großen Kundenprojekts im Dezember 2026 gewährt der Betrieb Jonas 5 beantragte Urlaubstage nicht mehr. Begründen Sie, ob Jonas diese Tage 2027 noch nehmen kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -26519,15 +26547,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Maßgeblich ist das Alter zu Beginn des Kalenderjahres (§ 19 JArbSchG). Am 01.01.2026 ist Jonas 16 Jahre alt."
+       "Ja. Urlaub ist grundsätzlich im laufenden Jahr zu nehmen; bei dringenden betrieblichen Gründen, wie dem Kundenprojekt, wird er übertragen. Der übertragene Urlaub muss in den ersten drei Monaten des Folgejahres, also bis zum 31.03.2027, gewährt und genommen werden (§ 7 Abs. 3 BUrlG)."
       ],
       "hinweise": [
        {
-        "text": "maßgeblich ist das Alter zu Beginn des Kalenderjahres",
-        "punkte": 2
+        "text": "ja, der Urlaub wird ins nächste Jahr übertragen",
+        "punkte": 1
        },
        {
-        "text": "am 01.01.2026 ist Jonas 16 Jahre alt",
+        "text": "eine Übertragung ist bei dringenden betrieblichen Gründen erlaubt, das Kundenprojekt ist ein solcher Grund",
+        "punkte": 1
+       },
+       {
+        "text": "der übertragene Urlaub muss bis zum 31.03.2027 gewährt und genommen werden (§ 7 Abs. 3 BUrlG)",
         "punkte": 1
        }
       ]
@@ -27662,7 +27694,7 @@
    "herkunft": 97,
    "firma": "IT-Service Nordkamm",
    "ausgangssituation": [
-    "Leon ist Fachinformatiker beim IT-Service Nordkamm mit einem Grundgehalt von 2.850,00 € brutto im Monat. Im Oktober hat er 12 Überstunden geleistet. Vereinbart sind 18,00 € je Überstunde und ein Zuschlag von 25 %.",
+    "Leon ist Fachinformatiker beim IT-Service Nordkamm mit einem Grundgehalt von 2.850,00 € brutto im Monat. Seine regelmäßige Arbeitszeit beträgt 160 Stunden im Monat. Im Oktober hat er 12 Überstunden geleistet. Vereinbart sind 18,00 € je Überstunde und ein Zuschlag von 25 %.",
     "Vereinfachte Annahmen: Arbeitnehmeranteil zur Sozialversicherung insgesamt 21 %, Lohnsteuer laut Tabelle 342,00 €, Kirchensteuer 9 % der Lohnsteuer, kein Solidaritätszuschlag."
    ],
    "aufgabe": {
@@ -27793,34 +27825,26 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil aller Abzüge am Bruttogehalt in Prozent (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit Abzügen von insgesamt 1.000,00 € bei einem Bruttogehalt von 3.200,00 €."
+       "Berechnen Sie Leons Stundenlohn aus dem Grundgehalt in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 32.95,
+       "einheit": "€",
+       "ergebnis": 17.81,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 31.25
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (Abzügen von insgesamt 1.000,00 € bei einem Bruttogehalt von 3.200,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Abzüge: 655,20 € + 342,00 € + 30,78 € = 1.027,98 €",
-       "1.027,98 € / 3.120,00 € · 100 % = 32,95 %",
-       "Mit dem Vorgabewert (Abzügen von insgesamt 1.000,00 € bei einem Bruttogehalt von 3.200,00 €): 1.000,00 € / 3.200,00 € · 100 % = 31,25 %"
+       "2.850,00 € / 160 h = 17,8125 (€ je Stunde), gerundet 17,81 € je Stunde"
       ],
       "hinweise": [
        {
-        "text": "Summe der Abzüge 1.027,98 €",
+        "text": "Grundgehalt ohne Überstundenvergütung als Grundlage",
         "punkte": 1
        },
        {
-        "text": "durch das Bruttogehalt geteilt",
+        "text": "durch die 160 Monatsstunden geteilt",
         "punkte": 1
        }
       ]
@@ -28009,10 +28033,7 @@
          "art": "zahl",
          "loesung": [
           "120000,00",
-          "120000.00",
-          "120.000,00",
-          "120000",
-          "120.000"
+          "120000.00"
          ],
          "punkte": 2
         },
@@ -28031,10 +28052,7 @@
          "art": "zahl",
          "loesung": [
           "20000,00",
-          "20000.00",
-          "20.000,00",
-          "20000",
-          "20.000"
+          "20000.00"
          ],
          "punkte": 1
         }
@@ -28431,36 +28449,27 @@
      },
      {
       "nr": "h",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Betrag, den die Kanzlei am 30.09.2026 aus Kaufpreis und Verzugszinsen schuldet in € (zwei Nachkommastellen).",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit Verzugszinsen von 100,00 €."
+       "Erläutern Sie, wie ein verlängerter Eigentumsvorbehalt das Systemhaus schützt, wenn es an Händler liefert, die die Ware weiterverkaufen."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 4883.22,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4860.00
-      },
-      "ersatzwert": {
-       "bezug": "1c",
-       "text": "Wer mit dem Vorgabewert (Verzugszinsen von 100,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "4.760,00 € + 123,22 € = 4.883,22 € (dazu kommt die Pauschale aus d)",
-       "Mit dem Vorgabewert (Verzugszinsen von 100,00 €): 4.760,00 € + 100,00 € = 4.860,00 €"
+       "Verkauft der Händler die Ware weiter, erwirbt der Kunde des Händlers das Eigentum; der einfache Eigentumsvorbehalt erlischt. Beim verlängerten Eigentumsvorbehalt tritt der Händler die Kaufpreisforderung aus dem Weiterverkauf im Voraus an das Systemhaus ab. Zahlt der Händler nicht, kann sich das Systemhaus an diese Forderung halten."
       ],
       "hinweise": [
        {
-        "text": "Kaufpreis brutto als Grundlage",
+        "text": "der einfache Eigentumsvorbehalt erlischt, wenn der Händler die Ware an einen Dritten weiterverkauft",
         "punkte": 1
        },
        {
-        "text": "Verzugszinsen aus c addiert",
-        "punkte": 1
+        "text": "beim verlängerten Eigentumsvorbehalt tritt der Händler die Forderung aus dem Weiterverkauf im Voraus an das Systemhaus ab",
+        "punkte": 2
        }
       ]
      },
@@ -28506,7 +28515,7 @@
    "firma": "Systemhaus Rabenstein",
    "ausgangssituation": [
     "Am Montag, 16.11.2026, prüft die Buchhaltung des Systemhauses Rabenstein die offenen Rechnungen (Anlage 1).",
-    "Außerdem reklamiert Kunde D am selben Tag einen defekten Server. Er hat ihn beim Systemhaus gekauft; geliefert wurde am 15.09.2024."
+    "Außerdem reklamiert Privatkunde D am selben Tag ein Notebook, das er beim Systemhaus gekauft hat: Das Display flackert. Geliefert wurde am 10.03.2026."
    ],
    "anlagen": [
     {
@@ -28545,7 +28554,7 @@
     "titel": "Alte Forderungen vor der Verjährung sichern",
     "punkte": 24,
     "einleitung": [
-     "Sie prüfen die Verjährung der Ansprüche."
+     "Sie prüfen die Ansprüche."
     ],
     "teile": [
      {
@@ -28659,7 +28668,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das Systemhaus den Server von Kunde D noch kostenlos reparieren oder ersetzen muss."
+       "Begründen Sie, wer beweisen muss, dass der Mangel am Notebook von Kunde D schon bei der Lieferung vorlag."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28668,19 +28677,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Mängelansprüche beim Kauf verjähren in 2 Jahren ab Ablieferung (§ 438 BGB). Die Frist lief vom 15.09.2024 bis 15.09.2026 und ist abgelaufen; das Systemhaus kann die Einrede der Verjährung erheben."
+       "Das Systemhaus. Beim Verbrauchsgüterkauf wird vermutet, dass ein Mangel, der sich innerhalb eines Jahres nach der Übergabe zeigt, schon bei der Übergabe vorlag (§ 477 BGB). Das Display flackert nach gut acht Monaten; will das Systemhaus nicht haften, muss es beweisen, dass der Mangel erst später entstand, z. B. durch einen Sturz."
       ],
       "hinweise": [
        {
-        "text": "nein, keine Pflicht mehr",
+        "text": "das Systemhaus muss das Gegenteil beweisen",
         "punkte": 1
        },
        {
-        "text": "Mängelansprüche beim Kauf verjähren in 2 Jahren ab Ablieferung (§ 438 BGB)",
+        "text": "beim Verbrauchsgüterkauf wird vermutet, dass ein Mangel, der sich innerhalb eines Jahres nach Übergabe zeigt, schon bei Übergabe vorlag (§ 477 BGB)",
         "punkte": 1
        },
        {
-        "text": "die Frist endete am 15.09.2026, also vor der Reklamation",
+        "text": "der Mangel zeigt sich nach gut acht Monaten, also innerhalb dieses Jahres",
         "punkte": 1
        }
       ]
@@ -28689,7 +28698,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Möglichkeiten, Kunde D trotzdem zu helfen."
+       "Nennen Sie zwei Angaben, die das Systemhaus bei der Annahme der Reklamation von Kunde D aufnehmen sollte."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -28697,9 +28706,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Kulanzlösung anbieten",
-       "prüfen, ob eine Herstellergarantie noch läuft",
-       "kostenpflichtige Reparatur zu einem günstigen Preis anbieten",
+       "Kaufdatum und Rechnungsnummer",
+       "Seriennummer des Notebooks",
+       "genaue Fehlerbeschreibung",
+       "Zustand des Geräts und mitgegebenes Zubehör",
+       "Kontaktdaten des Kunden",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -28846,7 +28857,7 @@
    "firma": "Computerladen Wiesner",
    "ausgangssituation": [
     "Der Computerladen Wiesner repariert das Notebook einer Privatkundin. Die Rechnung über 595,00 € brutto, zahlbar sofort, geht ihr am 03.08.2026 zu. Die Rechnung enthält keinen Hinweis auf die Folgen einer späten Zahlung.",
-    "Die Kundin zahlt nicht. Am 01.09.2026 geht ihr eine Mahnung zu. Angenommener Basiszinssatz: 1,27 %. Ein Mahnbescheid wird der Kundin am Dienstag, 08.12.2026, zugestellt."
+    "Die Kundin zahlt nicht. Am 01.09.2026 geht ihr eine Mahnung zu. Ein Mahnbescheid wird der Kundin am Dienstag, 08.12.2026, zugestellt."
    ],
    "aufgabe": {
     "titel": "Privatkundin zahlt die Reparaturrechnung nicht",
@@ -28906,33 +28917,30 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie die Verzugszinsen für 90 Zinstage ab Verzugsbeginn (365 Tage im Jahr) in € (zwei Nachkommastellen)."
+       "Begründen Sie, ob der Laden von der Kundin die Kosten für die Mahnung vom 01.09.2026 verlangen kann."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 9.20,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Verbraucher: 5 Prozentpunkte über dem Basiszinssatz: 1,27 % + 5 % = 6,27 %",
-       "595,00 € · 6,27 % · 90 / 365 = 9,20 €"
+       "Nein. Erst die Mahnung vom 01.09.2026 setzt die Kundin in Verzug (§ 286 Abs. 1 BGB). Ihre Kosten entstehen vor dem Verzug und sind deshalb kein Verzugsschaden; ersetzt werden nur Kosten, die nach Verzugsbeginn entstehen, z. B. für weitere Mahnungen."
       ],
       "hinweise": [
        {
-        "text": "Zinssatz 6,27 %",
+        "text": "nein, diese Kosten kann er nicht verlangen",
         "punkte": 1
        },
        {
-        "text": "90 Zinstage durch 365 geteilt",
+        "text": "erst diese Mahnung setzt die Kundin in Verzug",
         "punkte": 1
        },
        {
-        "text": "Rechnungsbetrag brutto als Grundlage",
+        "text": "Kosten, die vor dem Verzug entstehen, sind kein Verzugsschaden",
         "punkte": 1
        }
       ]
@@ -29017,11 +29025,11 @@
       "text": [
        "Erläutern Sie, was nach einem Widerspruch der Kundin geschieht."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Mit dem Widerspruch endet das Mahnverfahren; auf Antrag geht die Sache in das normale Gerichtsverfahren über, in dem das Gericht über die Forderung entscheidet."
@@ -29030,6 +29038,10 @@
        {
         "text": "die Sache geht in das normale (streitige) Gerichtsverfahren über",
         "punkte": 2
+       },
+       {
+        "text": "dort entscheidet das Gericht durch Urteil über die Forderung",
+        "punkte": 1
        }
       ]
      },
@@ -29068,10 +29080,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "Porto für Mahnungen nach Verzugsbeginn",
        "Gerichtskosten des Mahnverfahrens",
        "Kosten der Zwangsvollstreckung",
        "Verzugszinsen",
+       "Kosten eines Inkassobüros oder Anwalts nach Verzugsbeginn",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -29087,7 +29099,7 @@
    "firma": "IT-Haus Lindenkamp",
    "ausgangssituation": [
     "Mia ist 17 Jahre alt und Auszubildende zur Fachinformatikerin beim IT-Haus Lindenkamp. Anlage 1 zeigt ihren geplanten Wochenplan.",
-    "Am Freitag soll Mia zusätzlich bis 21:30 Uhr beim Kundenabend auf einer Messe helfen."
+    "Am Freitag soll Mia beim Kundenabend auf einer Messe helfen, der bis 21:30 Uhr dauert. Für den Rollout neuer Kassensysteme zahlt der Betrieb den Technikern eine Prämie je fertig eingerichtetem Gerät."
    ],
    "anlagen": [
     {
@@ -29103,12 +29115,17 @@
       [
        "Montag",
        "7:45 bis 13:00 Uhr, 6 Unterrichtsstunden zu 45 Minuten",
-       "14:00 bis 17:00 Uhr"
+       "keine"
       ],
       [
-       "Dienstag, Mittwoch, Freitag",
+       "Dienstag, Freitag",
        "keine",
        "8:00 bis 17:00 Uhr, 60 Minuten Pause"
+      ],
+      [
+       "Mittwoch",
+       "keine",
+       "8:00 bis 17:30 Uhr, 60 Minuten Pause"
       ],
       [
        "Donnerstag",
@@ -29129,7 +29146,7 @@
       "nr": "a",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob Mia am Montag nach der Berufsschule im Betrieb arbeiten darf."
+       "Am Donnerstag arbeitet Mia einschließlich der Berufsschule weniger als 8 Stunden. Begründen Sie, ob sie am Mittwoch nach Anlage 1 8,5 Stunden arbeiten darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29141,19 +29158,19 @@
        "1"
       ],
       "loesung": [
-       "Nein. An einem Berufsschultag mit mehr als 5 Unterrichtsstunden von mindestens 45 Minuten ist sie einmal in der Woche für den ganzen Tag freizustellen (§ 9 Abs. 1 JArbSchG)."
+       "Ja. Am Donnerstag ist die Arbeitszeit auf weniger als 8 Stunden verkürzt. Dann dürfen Jugendliche an den übrigen Werktagen derselben Woche bis zu 8,5 Stunden beschäftigt werden (§ 8 Abs. 2a JArbSchG); Mittwoch 8:00 bis 17:30 Uhr mit 1 h Pause ergibt genau 8,5 Stunden."
       ],
       "hinweise": [
        {
-        "text": "nein, keine Beschäftigung nach der Berufsschule",
+        "text": "ja, zulässig",
         "punkte": 1
        },
        {
-        "text": "bei mehr als 5 Unterrichtsstunden von mindestens 45 Minuten ist sie für den ganzen Tag freizustellen",
+        "text": "an einem anderen Werktag derselben Woche ist die Arbeitszeit auf weniger als 8 Stunden verkürzt",
         "punkte": 1
        },
        {
-        "text": "das gilt einmal in der Woche (§ 9 Abs. 1 JArbSchG)",
+        "text": "dann dürfen Jugendliche an den übrigen Werktagen bis zu 8,5 Stunden arbeiten (§ 8 Abs. 2a JArbSchG)",
         "punkte": 1
        }
       ]
@@ -29212,7 +29229,7 @@
        "1"
       ],
       "loesung": [
-       "Dienstag: 9 h Anwesenheit − 1 h Pause = 8 h (ebenso Mittwoch und Freitag)",
+       "Dienstag: 9 h Anwesenheit − 1 h Pause = 8 h (ebenso Freitag)",
        "Donnerstag: die Unterrichtszeit wird einschließlich der Pausen angerechnet, 8:00 bis 11:30 Uhr = 3,5 h",
        "Donnerstag im Betrieb: 12:30 bis 16:30 Uhr = 4 h"
       ]
@@ -29221,7 +29238,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Der Betrieb setzt Mia am Montagnachmittag nicht ein. Begründen Sie, ob ihre Wochenarbeitszeit dann ohne den Messeeinsatz zulässig ist."
+       "Der Betrieb möchte Mia am Donnerstag vor dem Unterricht von 6:30 bis 7:15 Uhr in der Warenannahme einsetzen. Begründen Sie, ob das zulässig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29233,19 +29250,19 @@
        "1"
       ],
       "loesung": [
-       "Ja. Der Montag zählt als Berufsschultag mit 8 h; zusammen ergeben sich 8 h + 3 · 8 h + 7,5 h = 39,5 h. Das liegt unter der Grenze von 40 Stunden je Woche (§ 8 JArbSchG)."
+       "Nein. Der Unterricht beginnt am Donnerstag um 8:00 Uhr, also vor 9 Uhr. Vor einem Unterricht, der vor 9 Uhr beginnt, darf der Betrieb Jugendliche nicht beschäftigen (§ 9 Abs. 1 JArbSchG)."
       ],
       "hinweise": [
        {
-        "text": "ja, zulässig",
+        "text": "nein, unzulässig",
         "punkte": 1
        },
        {
-        "text": "die Woche ergibt 8 + 8 + 8 + 7,5 + 8 = 39,5 Stunden",
+        "text": "der Unterricht beginnt am Donnerstag vor 9 Uhr",
         "punkte": 1
        },
        {
-        "text": "Jugendliche dürfen höchstens 40 Stunden in der Woche arbeiten (§ 8 JArbSchG)",
+        "text": "vor einem Unterricht, der vor 9 Uhr beginnt, darf Mia nicht beschäftigt werden (§ 9 Abs. 1 JArbSchG)",
         "punkte": 1
        }
       ]
@@ -29287,7 +29304,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der zusätzliche Einsatz am Freitag bis 21:30 Uhr mit der täglichen Höchstarbeitszeit vereinbar ist."
+       "Begründen Sie, ob Mia an der Prämienregelung für den Rollout teilnehmen darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29295,23 +29312,20 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Nein. Von 8:00 bis 21:30 Uhr mit 1 h Pause käme Mia auf 12,5 h Arbeitszeit. Erlaubt sind höchstens 8 h am Tag (§ 8 JArbSchG). Außerdem dürfen Jugendliche nur bis 20 Uhr beschäftigt werden (§ 14 JArbSchG)."
+       "Nein. Bei einer Prämie je fertig eingerichtetem Gerät kann durch ein höheres Arbeitstempo ein höheres Entgelt erzielt werden. Solche Akkord- und Tempoarbeiten sind für Jugendliche verboten (§ 23 JArbSchG), weil sie zu Hast und Unfällen verleiten."
       ],
       "hinweise": [
        {
-        "text": "nein, nicht vereinbar",
+        "text": "nein, nicht zulässig",
         "punkte": 1
        },
        {
-        "text": "Mia käme auf 12,5 Stunden Arbeitszeit",
+        "text": "bei einer Prämie je Gerät steigt das Entgelt mit dem Arbeitstempo",
         "punkte": 1
        },
        {
-        "text": "Jugendliche dürfen höchstens 8 Stunden am Tag arbeiten (§ 8 JArbSchG)",
+        "text": "solche Akkord- und Tempoarbeiten sind für Jugendliche verboten (§ 23 JArbSchG)",
         "punkte": 1
        }
       ]
@@ -29426,8 +29440,7 @@
    "herkunft": 103,
    "firma": "Systemhaus Felsmann Netzwerktechnik",
    "ausgangssituation": [
-    "Das Systemhaus Felsmann Netzwerktechnik erneuert die Etagenverteiler eines Kunden und braucht 6 Netzwerkschränke (42 HE). Drei Angebote liegen vor (Anlage 1, alle Preise netto). Fracht und Zuschläge werden nicht rabattiert und nicht skontiert.",
-    "Das Geschäftskonto ist gerade leer. Für die Zahlung bei Anbieter B innerhalb der Skontofrist müsste ein Kontokorrentkredit zu 12 % im Jahr aufgenommen werden (360 Zinstage)."
+    "Das Systemhaus Felsmann Netzwerktechnik erneuert die Etagenverteiler eines Kunden und braucht 6 Netzwerkschränke (42 HE). Drei Angebote liegen vor (Anlage 1, alle Preise netto). Fracht und Zuschläge werden nicht rabattiert und nicht skontiert. Das Systemhaus zahlt immer innerhalb der Skontofrist."
    ],
    "anlagen": [
     {
@@ -29449,7 +29462,7 @@
       ],
       [
        "Rabatt",
-       "12 %",
+       "12 %, ab 8 Stück 15 %",
        "5 %",
        "kein Rabatt"
       ],
@@ -29502,7 +29515,11 @@
            "4 156,03",
            "4156,03",
            "4.156,03",
-           "4156.03"
+           "4156.03",
+           "4 156,03 €",
+           "4156,03 €",
+           "4.156,03 €",
+           "4156.03 €"
           ],
           "punkte": 2
          }
@@ -29514,7 +29531,11 @@
            "4 088,88",
            "4088,88",
            "4.088,88",
-           "4088.88"
+           "4088.88",
+           "4 088,88 €",
+           "4088,88 €",
+           "4.088,88 €",
+           "4088.88 €"
           ],
           "punkte": 2
          }
@@ -29529,7 +29550,14 @@
            "4.200,00",
            "4200.00",
            "4200",
-           "4.200"
+           "4.200",
+           "4 200,00 €",
+           "4 200 €",
+           "4200,00 €",
+           "4.200,00 €",
+           "4200.00 €",
+           "4200 €",
+           "4.200 €"
           ],
           "punkte": 2
          }
@@ -29547,36 +29575,30 @@
      },
      {
       "nr": "b",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie den Abstand des teuersten zum günstigsten Angebot in € (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit Bezugspreisen von 4.100,00 € für das günstigste und 4.250,00 € für das teuerste Angebot."
+       "Begründen Sie, warum das Systemhaus die Bezugspreise mit Nettopreisen ohne Umsatzsteuer ermittelt."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 111.12,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 150.00
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (Bezugspreisen von 4.100,00 € für das günstigste und 4.250,00 € für das teuerste Angebot) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "teuerstes Angebot C 4.200,00 €, günstigstes B 4.088,88 €",
-       "4.200,00 € − 4.088,88 € = 111,12 €",
-       "Mit dem Vorgabewert (Bezugspreisen von 4.100,00 € für das günstigste und 4.250,00 € für das teuerste Angebot): 4.250,00 € − 4.100,00 € = 150,00 €"
+       "Das Systemhaus ist ein Unternehmen und kann die gezahlte Umsatzsteuer als Vorsteuer abziehen. Es verrechnet sie mit der Umsatzsteuer aus seinen eigenen Verkäufen oder erhält sie vom Finanzamt zurück. Die Umsatzsteuer ist für das Systemhaus deshalb ein durchlaufender Posten und kein Kostenbestandteil."
       ],
       "hinweise": [
        {
-        "text": "teuerstes und günstigstes Angebot richtig bestimmt",
+        "text": "das Systemhaus kann die gezahlte Umsatzsteuer als Vorsteuer abziehen",
         "punkte": 1
        },
        {
-        "text": "Differenz gebildet",
+        "text": "es verrechnet sie mit der Umsatzsteuer aus seinen eigenen Verkäufen oder erhält sie vom Finanzamt zurück",
+        "punkte": 1
+       },
+       {
+        "text": "die Umsatzsteuer ist deshalb für das Systemhaus kein Kostenbestandteil",
         "punkte": 1
        }
       ]
@@ -29585,7 +29607,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Kredit bei Anbieter B nur für 20 Tage benötigt wird."
+       "Anbieter A gewährt ab 8 Stück 15 % Rabatt. Begründen Sie, warum das Systemhaus trotzdem nur die benötigten 6 Schränke bestellen sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29593,102 +29615,68 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Ohne Skonto zahlt das Systemhaus erst nach 30 Tagen. Der Kredit wird nur gebraucht, um früher, am 10. Tag, zu zahlen; er überbrückt also 30 − 10 = 20 Tage."
+       "Für 2 zusätzliche Schränke würde schon jetzt Geld gebunden, das an anderer Stelle fehlt. Die Lagerung kostet Platz und Geld. Außerdem ist nicht sicher, dass die Schränke später gebraucht werden und dann noch zum Bedarf passen."
       ],
       "hinweise": [
        {
-        "text": "ohne Skonto müsste erst am Ende des Zahlungsziels gezahlt werden",
+        "text": "für 2 zusätzliche Schränke wird Geld gebunden, das an anderer Stelle fehlt",
         "punkte": 1
        },
        {
-        "text": "der Kredit überbrückt nur die Zeit von der Skontofrist bis zum Zahlungsziel",
+        "text": "die Lagerung kostet Platz und Geld",
         "punkte": 1
        },
        {
-        "text": "30 Tage − 10 Tage = 20 Tage",
+        "text": "es ist nicht sicher, dass die zusätzlichen Schränke später gebraucht werden und dann noch passen",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "nennen",
       "text": [
-       "Berechnen Sie die Kreditzinsen für die Zahlung bei Anbieter B innerhalb der Skontofrist in € (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Bezugspreis von Anbieter B von 4.000,00 €."
+       "Nennen Sie drei Quellen, über die das Systemhaus weitere Anbieter für Netzwerkschränke finden kann."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 27.26,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 26.67
+       "form": "angaben"
       },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einem Bezugspreis von Anbieter B von 4.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
-      },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Kreditbetrag = Zahlung am 10. Tag: 3.980,88 € + 108,00 € = 4.088,88 €",
-       "4.088,88 € · 12 % · 20 / 360 = 27,26 €",
-       "Mit dem Vorgabewert (einem Bezugspreis von Anbieter B von 4.000,00 €): 4.000,00 € · 12 % · 20 / 360 = 26,67 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Kreditbetrag = Bezugspreis von B",
-        "punkte": 1
-       },
-       {
-        "text": "20 Tage durch 360 geteilt",
-        "punkte": 1
-       }
+       "eigene Lieferantendatei",
+       "Suche im Internet oder auf B2B-Plattformen",
+       "Fachmessen",
+       "Fachzeitschriften und Kataloge",
+       "Branchenverzeichnisse",
+       "Besuche von Vertretern",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "e",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Vorteil, der nach Abzug der Kreditzinsen durch das Skonto bei Anbieter B bleibt, in € (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit Kreditzinsen von 30,00 €."
+       "Erläutern Sie den Unterschied zwischen den Lieferbedingungen „frei Haus“ und „ab Werk“."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 95.86,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 93.12
+       "form": "zeilen",
+       "zeilen": 5
       },
-      "ersatzwert": {
-       "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (Kreditzinsen von 30,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
-      },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Skontoertrag: 4.104,00 € · 3 % = 123,12 €",
-       "123,12 € − 27,26 € = 95,86 €",
-       "Mit dem Vorgabewert (Kreditzinsen von 30,00 €): 123,12 € − 30,00 € = 93,12 €"
+       "Bei „frei Haus“ trägt der Verkäufer die Transportkosten bis zum Käufer, wie bei Anbieter C. Bei „ab Werk“ trägt der Käufer alle Kosten für Verladen und Transport ab dem Werk oder Lager des Verkäufers."
       ],
       "hinweise": [
        {
-        "text": "Skontobetrag 123,12 €",
+        "text": "frei Haus: der Verkäufer trägt die Transportkosten bis zum Käufer",
         "punkte": 1
        },
        {
-        "text": "Kreditzinsen abgezogen",
-        "punkte": 1
+        "text": "ab Werk: der Käufer trägt alle Transportkosten ab dem Werk oder Lager des Verkäufers",
+        "punkte": 2
        }
       ]
      },
@@ -29776,7 +29764,7 @@
    "firma": "Maschinenbau Hollerbach",
    "ausgangssituation": [
     "Die IT-Abteilung der Maschinenbau Hollerbach GmbH sucht eine Helpdesk-Software. Muss-Kriterien sind: Die Daten werden in der EU gespeichert, und die Anmeldung läuft über das vorhandene Active Directory (AD).",
-    "Anlage 1 zeigt die Prüfung der Muss-Kriterien und die Bewertung der drei Produkte mit Punkten von 1 (schlecht) bis 10 (sehr gut)."
+    "Anlage 1 zeigt die Prüfung der Muss-Kriterien und die Bewertung der drei Produkte mit Punkten von 1 (schlecht) bis 10 (sehr gut). Anlage 2 zeigt die Kosten der drei Produkte. Im Helpdesk arbeiten 15 Beschäftigte (Agents); die Software soll 3 Jahre genutzt werden."
    ],
    "anlagen": [
     {
@@ -29825,6 +29813,37 @@
        "8",
        "7",
        "6"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Kosten der Produkte",
+     "spalten": [
+      "Produkt",
+      "Lizenz",
+      "einmalige Kosten",
+      "laufende Kosten"
+     ],
+     "zeilen": [
+      [
+       "X",
+       "Mietlizenz",
+       "Einrichtung 900,00 €",
+       "10,00 € je Agent und Monat"
+      ],
+      [
+       "Y",
+       "Mietlizenz",
+       "Einrichtung 1.800,00 €",
+       "12,00 € je Agent und Monat"
+      ],
+      [
+       "Z",
+       "Kauflizenz",
+       "Kaufpreis 4.800,00 €",
+       "Wartung 20 % des Kaufpreises je Jahr"
       ]
      ]
     }
@@ -29959,31 +29978,31 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Die Fachabteilung möchte den Funktionsumfang mit 35 % und die Kosten mit 15 % gewichten. Berechnen Sie, um wie viel sich der Nutzwert von Y dadurch ändert in Bewertungspunkten (zwei Nachkommastellen)."
+       "Berechnen Sie mit Anlage 2 die Kosten von Produkt Y für 3 Jahre in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Bewertungspunkte",
-       "ergebnis": 0.20,
-       "toleranz": 0.005,
+       "einheit": "€",
+       "ergebnis": 8280.00,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "1"
+       "2"
       ],
       "loesung": [
-       "Funktionsumfang: 8 · 0,10 = +0,80",
-       "Kosten: 6 · 0,10 = −0,60",
-       "Änderung: +0,80 − 0,60 = +0,20 (neu 7,20)"
+       "Miete je Monat: 15 · 12,00 € = 180,00 €",
+       "36 Monate: 180,00 € · 36 = 6.480,00 €",
+       "6.480,00 € + Einrichtung 1.800,00 € = 8.280,00 €"
       ],
       "hinweise": [
        {
-        "text": "Mehrgewicht beim Funktionsumfang bewertet",
+        "text": "Monatsmiete für 15 Agents",
         "punkte": 1
        },
        {
-        "text": "Mindergewicht bei den Kosten abgezogen",
+        "text": "36 Monate und einmalige Einrichtung berücksichtigt",
         "punkte": 1
        }
       ]
@@ -29992,29 +30011,31 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie bei der Gewichtung der Fachabteilung den neuen Nutzwert von Z in Bewertungspunkten (zwei Nachkommastellen)."
+       "Berechnen Sie mit Anlage 2 die Kosten von Produkt Z für 3 Jahre in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Bewertungspunkte",
-       "ergebnis": 6.90,
-       "toleranz": 0.005,
+       "einheit": "€",
+       "ergebnis": 7680.00,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
-       "1"
+       "2"
       ],
       "loesung": [
-       "Z: 8 · 0,30 + 6 · 0,35 + 8 · 0,15 + 6 · 0,20 = 2,40 + 2,10 + 1,20 + 1,20 = 6,90"
+       "Wartung je Jahr: 4.800,00 € · 20 % = 960,00 €",
+       "3 Jahre Wartung: 2.880,00 €",
+       "4.800,00 € + 2.880,00 € = 7.680,00 €"
       ],
       "hinweise": [
        {
-        "text": "neue Gewichte 35 % und 15 % verwendet",
+        "text": "Wartung je Jahr 960,00 €",
         "punkte": 1
        },
        {
-        "text": "Teilnutzen addiert",
+        "text": "Kaufpreis und drei Jahre Wartung addiert",
         "punkte": 1
        }
       ]
@@ -30023,7 +30044,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welches Produkt bei der Gewichtung der Fachabteilung vorn liegt."
+       "Begründen Sie, warum die Produkte Y und Z über die gesamte Nutzungsdauer und nicht nur nach dem Preis im ersten Jahr verglichen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -30032,19 +30053,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Y liegt vorn. Y ist im Funktionsumfang stärker als Z, und dieses Kriterium zählt jetzt mehr; der Vorteil von Z bei den Kosten zählt dagegen weniger."
+       "Y wird gemietet: Am Anfang fallen nur die Einrichtung und eine Monatsmiete an, danach jeden Monat weitere Gebühren. Z wird gekauft: Am Anfang ist der Kaufpreis hoch, danach fällt nur die Wartung an. Erst der Vergleich über die gesamte Nutzungsdauer zeigt, welches Produkt wirtschaftlich günstiger ist."
       ],
       "hinweise": [
        {
-        "text": "Produkt Y liegt vorn",
+        "text": "die Mietlizenz von Y kostet am Anfang wenig, dafür jeden Monat laufende Gebühren",
         "punkte": 1
        },
        {
-        "text": "Y ist im Funktionsumfang stärker als Z, und der Funktionsumfang zählt jetzt mehr",
+        "text": "die Kauflizenz von Z kostet am Anfang viel, danach nur die Wartung",
         "punkte": 1
        },
        {
-        "text": "Z ist bei den Kosten besser, und die Kosten zählen jetzt weniger",
+        "text": "erst der Vergleich über die ganze Nutzungsdauer zeigt, welches Produkt wirtschaftlich günstiger ist",
         "punkte": 1
        }
       ]
@@ -30064,7 +30085,7 @@
        "Teststellung beider Produkte",
        "Befragung der späteren Nutzer",
        "Referenzkunden befragen",
-       "Kosten über die gesamte Laufzeit vergleichen",
+       "Vorführung mit eigenen Testfällen beim Anbieter",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -30277,42 +30298,29 @@
      },
      {
       "nr": "d",
-      "operator": "begruenden",
+      "operator": "nennen",
       "text": [
-       "Das Migrationskonzept (C) dauert 2 Arbeitstage länger. Begründen Sie, ob sich dadurch der Endtermin verschiebt."
+       "Nennen Sie drei Risiken einer Servermigration in der Kanzlei."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Nein. C liegt nicht auf dem kritischen Pfad A-B-E-F-G-I; die Verlängerung um 2 Tage ist kleiner als der Gesamtpuffer von 4 Tagen. Das Projekt endet weiter am 19.03.2027."
-      ],
-      "hinweise": [
-       {
-        "text": "nein, der Endtermin bleibt",
-        "punkte": 1
-       },
-       {
-        "text": "C liegt nicht auf dem kritischen Pfad",
-        "punkte": 1
-       },
-       {
-        "text": "die Verlängerung ist kleiner als der Gesamtpuffer von C",
-        "punkte": 1
-       }
+       "Datenverlust bei der Übertragung",
+       "längerer Ausfall der Arbeitsplätze",
+       "Fachanwendungen laufen auf dem neuen Server nicht",
+       "Berechtigungen werden falsch übernommen, Unbefugte sehen Mandantendaten",
+       "Lieferverzug der Hardware",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum sich Vorgang D durch die Verlängerung von C trotzdem verschiebt."
+       "Die Kanzlei möchte die Schulung (H) erst nach der Testmigration (F) durchführen, damit die Mitarbeiter am neuen System üben. Begründen Sie mit Anlage 1, wie sich dadurch das Projektende ändert."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -30324,19 +30332,19 @@
        "1"
       ],
       "loesung": [
-       "C hat keinen freien Puffer: D folgt direkt auf C und beginnt deshalb 2 Arbeitstage später. Der Puffer von C und D sinkt auf 2 Tage."
+       "F endet bei Tag 13; H läuft dann von 13 bis 15. Die Abnahme (I) braucht G (Ende 14) und H (Ende 15) und läuft von 15 bis 16. Das Projekt dauert 16 statt 15 Arbeitstage, das Ende verschiebt sich um einen Arbeitstag auf Montag, 22.03.2027."
       ],
       "hinweise": [
        {
-        "text": "C hat keinen freien Puffer",
+        "text": "H beginnt erst nach F bei Tag 13 und endet bei Tag 15",
         "punkte": 1
        },
        {
-        "text": "D kann erst nach dem Ende von C beginnen",
+        "text": "die Abnahme (I) kann erst nach H beginnen",
         "punkte": 1
        },
        {
-        "text": "D beginnt deshalb 2 Arbeitstage später",
+        "text": "das Projektende verschiebt sich um einen Arbeitstag",
         "punkte": 1
        }
       ]
@@ -30345,16 +30353,16 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Unabhängig davon verzögert sich die Lieferung (B) um 3 Arbeitstage. Ermitteln Sie mit Anlage 1 den Tag, an dem das Projekt dann endet."
+       "Ermitteln Sie die Art der Abhängigkeit zwischen den Vorgängen B und E in Anlage 1."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "Mittwoch, 24.03.2027",
-        "Montag, 22.03.2027",
-        "Dienstag, 23.03.2027",
-        "Donnerstag, 25.03.2027"
+        "Normalfolge: E beginnt, wenn B beendet ist",
+        "Anfangsfolge: E beginnt, wenn B beginnt",
+        "Endfolge: E endet, wenn B endet",
+        "Sprungfolge: E endet, wenn B beginnt"
        ],
        "richtig": [
         0
@@ -30364,38 +30372,35 @@
        "1"
       ],
       "loesung": [
-       "B liegt auf dem kritischen Pfad ohne Puffer; das Projekt dauert 18 Arbeitstage. AT 1 bis 15 reichen bis Freitag, 19.03.2027; AT 16 bis 18 sind Montag bis Mittwoch, Ende Mittwoch, 24.03.2027."
+       "Im Vorgangsknotennetzplan ist die übliche Abhängigkeit die Normalfolge (Ende-Anfang-Beziehung): Der Server kann erst installiert werden, wenn die Hardware geliefert ist."
       ]
      },
      {
       "nr": "g",
-      "operator": "ermitteln",
+      "operator": "begruenden",
       "text": [
-       "Ermitteln Sie mit Anlage 1 den Gesamtpuffer von Vorgang C nach der Lieferverzögerung aus f (ohne die Verlängerung aus d) in Arbeitstagen."
+       "Begründen Sie, warum vor der Datenmigration (G) eine Testmigration (F) eingeplant ist."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Arbeitstage",
-       "ergebnis": 7,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "neue Vorwärtsrechnung: B 2-11, E 11-14, F 14-16, G 16-17, I 17-18",
-       "Rückwärtsrechnung: F beginnt spätestens bei 14, H bei 15; D endet spätestens bei 14 und beginnt spätestens bei 12; C endet spätestens bei 12 und beginnt spätestens bei 9",
-       "Gesamtpuffer C = SAZ − FAZ = 9 − 2 = 7 Arbeitstage"
+       "Bei der Testmigration werden Fehler bei der Übertragung erkannt, bevor die echten Daten umziehen. Die gemessene Dauer zeigt, wie lange die echte Migration braucht. Außerdem werden die Fachanwendungen mit echten Daten geprüft, ohne den laufenden Kanzleibetrieb zu stören."
       ],
       "hinweise": [
        {
-        "text": "spätesten Anfang von C rückwärts ab F ermittelt",
+        "text": "Fehler bei der Übertragung werden erkannt, bevor die echten Daten umziehen",
         "punkte": 1
        },
        {
-        "text": "Gesamtpuffer = SAZ − FAZ",
+        "text": "die Dauer der echten Migration lässt sich abschätzen",
+        "punkte": 1
+       },
+       {
+        "text": "die Fachanwendungen werden mit echten Daten geprüft, ohne den Kanzleibetrieb zu stören",
         "punkte": 1
        }
       ]
@@ -30404,7 +30409,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum es den Verzug verringert, wenn die Datenmigration (G) an einem Wochenende stattfindet."
+       "Erläutern Sie, warum die Datenmigration (G) oft an einem Wochenende stattfindet."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -30412,19 +30417,16 @@
        "form": "zeilen",
        "zeilen": 4
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Findet G am Wochenende statt, belegt der Vorgang keinen der geplanten Arbeitstage. Der kritische Pfad wird um einen Arbeitstag kürzer, das Ende verschiebt sich nur noch um 2 statt 3 Tage."
+       "Am Wochenende arbeitet die Kanzlei nicht; die Daten ändern sich während der Übertragung nicht. Treten Störungen auf, behindern sie den Betrieb nicht, und am Montag steht das neue System bereit."
       ],
       "hinweise": [
        {
-        "text": "G liegt dann außerhalb der geplanten Arbeitstage",
+        "text": "die Kanzlei arbeitet dann nicht, die Daten ändern sich während der Übertragung nicht",
         "punkte": 1
        },
        {
-        "text": "der kritische Pfad wird um einen Arbeitstag kürzer",
+        "text": "Störungen behindern den Betrieb nicht, am Montag steht das neue System bereit",
         "punkte": 1
        }
       ]
@@ -30901,7 +30903,14 @@
            "3.000,00",
            "3000.00",
            "3000",
-           "3.000"
+           "3.000",
+           "3 000,00 €",
+           "3 000 €",
+           "3000,00 €",
+           "3.000,00 €",
+           "3000.00 €",
+           "3000 €",
+           "3.000 €"
           ],
           "punkte": 1
          }
@@ -30916,7 +30925,14 @@
            "3.968,00",
            "3968.00",
            "3968",
-           "3.968"
+           "3.968",
+           "3 968,00 €",
+           "3 968 €",
+           "3968,00 €",
+           "3.968,00 €",
+           "3968.00 €",
+           "3968 €",
+           "3.968 €"
           ],
           "punkte": 1
          }
@@ -30931,7 +30947,14 @@
            "2.240,00",
            "2240.00",
            "2240",
-           "2.240"
+           "2.240",
+           "2 240,00 €",
+           "2 240 €",
+           "2240,00 €",
+           "2.240,00 €",
+           "2240.00 €",
+           "2240 €",
+           "2.240 €"
           ],
           "punkte": 1
          }
@@ -30946,7 +30969,14 @@
            "2.640,00",
            "2640.00",
            "2640",
-           "2.640"
+           "2.640",
+           "2 640,00 €",
+           "2 640 €",
+           "2640,00 €",
+           "2.640,00 €",
+           "2640.00 €",
+           "2640 €",
+           "2.640 €"
           ],
           "punkte": 1
          }
@@ -30961,7 +30991,14 @@
            "7.000,00",
            "7000.00",
            "7000",
-           "7.000"
+           "7.000",
+           "7 000,00 €",
+           "7 000 €",
+           "7000,00 €",
+           "7.000,00 €",
+           "7000.00 €",
+           "7000 €",
+           "7.000 €"
           ],
           "punkte": 1
          }
@@ -31386,13 +31423,13 @@
        "1"
       ],
       "loesung": [
-       "208 · 8 h = 1 664 h Anwesenheit",
-       "1 664 h · 75 % = 1 248 h",
-       "Mit dem Vorgabewert (200 Arbeitstagen): 200 · 8 h · 75 % = 1 200 h"
+       "208 · 8 h = 1.664 h Anwesenheit",
+       "1.664 h · 75 % = 1.248 h",
+       "Mit dem Vorgabewert (200 Arbeitstagen): 200 · 8 h · 75 % = 1.200 h"
       ],
       "hinweise": [
        {
-        "text": "Anwesenheit 1 664 h",
+        "text": "Anwesenheit 1.664 h",
         "punkte": 1
        },
        {
@@ -31406,7 +31443,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Selbstkosten je abrechenbarer Stunde in € (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit Selbstkosten von 80.000,00 € und 1 200 abrechenbaren Stunden."
+       "Falls Sie d nicht gelöst haben, rechnen Sie mit Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -31419,11 +31456,11 @@
       },
       "ersatzwert": {
        "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1 200 abrechenbaren Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "85.571,20 € / 1 248 h = 68,57 €",
-       "Mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1 200 abrechenbaren Stunden): 80.000,00 € / 1 200 h = 66,67 €"
+       "85.571,20 € / 1.248 h = 68,57 €",
+       "Mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden): 80.000,00 € / 1.200 h = 66,67 €"
       ],
       "hinweise": [
        {
@@ -31590,7 +31627,9 @@
          {
           "loesung": [
            "653,04",
-           "653.04"
+           "653.04",
+           "653,04 €",
+           "653.04 €"
           ],
           "punkte": 2
          }
@@ -31602,7 +31641,11 @@
            "2 829,84",
            "2829,84",
            "2.829,84",
-           "2829.84"
+           "2829.84",
+           "2 829,84 €",
+           "2829,84 €",
+           "2.829,84 €",
+           "2829.84 €"
           ],
           "punkte": 1
          }
@@ -31612,7 +31655,9 @@
          {
           "loesung": [
            "339,58",
-           "339.58"
+           "339.58",
+           "339,58 €",
+           "339.58 €"
           ],
           "punkte": 2
          }
@@ -31624,7 +31669,11 @@
            "3 169,42",
            "3169,42",
            "3.169,42",
-           "3169.42"
+           "3169.42",
+           "3 169,42 €",
+           "3169,42 €",
+           "3.169,42 €",
+           "3169.42 €"
           ],
           "punkte": 1
          }
