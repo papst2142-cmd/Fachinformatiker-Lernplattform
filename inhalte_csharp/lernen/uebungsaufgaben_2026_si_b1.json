@@ -18759,6 +18759,780 @@
    }
   },
   {
+   "kennung": "si_b1_u159",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 159,
+   "firma": "Teeversand Aufgussrunde GmbH",
+   "ausgangssituation": [
+    "Die Teeversand Aufgussrunde GmbH betreibt 35 öffentlich erreichbare Dienste (Webshop, Schnittstellen, Mail, VPN) mit Zertifikaten einer öffentlichen Zertifizierungsstelle. Bisher werden sie von Hand erneuert; jede Erneuerung eines Dienstes dauert mit Einspielen und Test 45 Minuten.",
+    "Die maximale Laufzeit öffentlicher TLS-Zertifikate sinkt schrittweise: bis März 2026 398 Tage, seitdem 200 Tage, ab März 2027 100 Tage und ab März 2029 47 Tage. Im letzten Jahr war der Webshop wegen eines abgelaufenen Zertifikats 5 Stunden gestört; der Umsatzausfall betrug 1.800 € je Stunde."
+   ],
+   "aufgabe": {
+    "titel": "Kürzere Zertifikatslaufzeiten mit automatischer Erneuerung bewältigen",
+    "punkte": 21,
+    "einleitung": [
+     "Rechnen Sie vereinfacht mit 365 / Laufzeit Erneuerungen je Jahr (aufgerundet) und einem internen Stundensatz von 65 €. Eine Automatisierung per ACME kostet einmalig 40 Stunden Einrichtung, danach 2 Stunden je Monat für Kontrolle."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für die Erneuerung von Hand (Angaben in Stunden und Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Aufwand je Erneuerungsrunde aller Dienste in h",
+         "art": "zahl",
+         "loesung": [
+          "26,25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Erneuerungen je Jahr bei 47 Tagen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten je Jahr bei 100 Tagen in €",
+         "art": "zahl",
+         "loesung": [
+          "6825"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten je Jahr bei 47 Tagen in €",
+         "art": "zahl",
+         "loesung": [
+          "13650"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "35 · 0,75 h = 26,25 h je Runde",
+       "365 / 47 = 7,77, aufgerundet 8 Erneuerungen",
+       "100 Tage: 365 / 100 = 3,65, also 4 Runden: 105 h · 65 € = 6.825,00 €",
+       "47 Tage: 8 · 26,25 h = 210 h · 65 € = 13.650,00 €"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Automatisierung im ersten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4160,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Einrichtung 40 h · 65 € = 2.600 €",
+       "Kontrolle 2 h · 12 · 65 € = 1.560 €",
+       "zusammen 4.160,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Einrichtung mit dem Stundensatz bewertet",
+        "punkte": 1
+       },
+       {
+        "text": "Kontrolle für zwölf Monate addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis der Automatisierung ab dem zweiten Jahr gegenüber der Erneuerung von Hand bei 47 Tagen in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12090,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13.650 € − 1.560 € = 12.090,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "nur noch laufende Kosten der Automatisierung abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Schaden durch die Störung im letzten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 9000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 h · 1.800 € = 9.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden mal Umsatzausfall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Ausfallrisiko bei kürzeren Laufzeiten ohne Automatisierung steigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Statt einer Erneuerung je Dienst und Jahr sind es bei 47 Tagen acht; jede Erneuerung von Hand ist eine Gelegenheit, einen Dienst zu vergessen oder falsch einzuspielen."
+      ],
+      "hinweise": [
+       {
+        "text": "viel mehr Erneuerungen von Hand, jede eine Fehlergelegenheit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Sicherheitsfragen, die bei der Automatisierung zu klären sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zugangsdaten für die DNS-Verwaltung (DNS-01-Prüfung) nur für die Einträge _acme-challenge freigeben und sicher speichern, sonst könnte ein Angreifer die Domain umleiten.",
+       "Private Schlüssel auf dem jeweiligen Server erzeugen, sie verlassen ihn nicht; der ACME-Client läuft mit möglichst wenig Rechten.",
+       "CAA-Einträge legen fest, welche Zertifizierungsstellen ausstellen dürfen; Certificate Transparency zeigt unberechtigte Zertifikate."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Sicherheitsfrage mit Beschreibung, z. B. beschränkte DNS-Zugangsdaten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sicherheitsfrage mit Beschreibung, z. B. private Schlüssel bleiben auf dem Server",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die verhindern, dass ein Zertifikat unbemerkt abläuft."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verzeichnis aller Zertifikate mit Verantwortlichen",
+       "Ablaufdaten von außen überwachen",
+       "Alarm z. B. 30 und 14 Tage vorher",
+       "nach jeder Erneuerung prüfen, ob der Dienst das neue Zertifikat ausliefert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u160",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 160,
+   "firma": "Verpackungsanlagen Siegelnaht GmbH",
+   "ausgangssituation": [
+    "Die Verpackungsanlagen Siegelnaht GmbH schickt Konstruktionsdaten (CAD-Modelle, Zeichnungen, Stücklisten) an einen Fertigungspartner, bisher auf einer USB-Festplatte per Kurier. Künftig sollen die Daten jede Nacht zwischen 20:00 und 6:00 Uhr automatisch übertragen werden."
+   ],
+   "aufgabe": {
+    "titel": "Konstruktionsdaten nachts an einen Fertigungspartner übertragen",
+    "punkte": 22,
+    "einleitung": [
+     "Täglich fallen 18 GB an. Der Upload beträgt 50 Mbit/s, die Übertragung darf 80 % davon nutzen. Rechnen Sie mit 1 GB = 1.000 MB und 1 Byte = 8 Bit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte der Übertragung (Angaben in Mbit/s, Stunden und GB)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nutzbare Datenrate in Mbit/s",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer der täglichen Übertragung in h",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "höchstens übertragbare Menge im Nachtfenster in GB",
+         "art": "zahl",
+         "loesung": [
+          "180"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "50 Mbit/s · 0,8 = 40 Mbit/s",
+       "18 GB = 18.000 MB = 144.000 Mbit; 144.000 Mbit / 40 Mbit/s = 3.600 s = 1 h",
+       "Nachtfenster 10 h = 36.000 s; 36.000 s · 40 Mbit/s = 1.440.000 Mbit = 180.000 MB = 180 GB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl eines Übertragungsverfahrens."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "SFTP (über SSH) auf einen Server des Partners, Anmeldung mit Schlüsselpaar statt Passwort und nur von der festen IP-Adresse des Herstellers: verschlüsselt und automatisierbar. Unverschlüsselte E-Mail oder FTP scheiden aus. (Auch HTTPS-Upload oder Site-to-Site-VPN sind richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "verschlüsseltes, automatisierbares Verfahren mit Schlüsselanmeldung begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, unter welcher Bedingung die Konstruktionsdaten nach dem Geschäftsgeheimnisgesetz geschützt sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Geschäftsgeheimnisse sind nur geschützt, wenn der Inhaber angemessene Geheimhaltungsmaßnahmen trifft, z. B. Verschlüsselung, Zugriffsbeschränkung und eine Geheimhaltungsvereinbarung mit dem Partner."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz nur bei angemessenen Geheimhaltungsmaßnahmen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die eine Geheimhaltungsvereinbarung mit dem Partner regelt."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Nutzung nur für den Auftrag",
+       "keine Weitergabe an Dritte",
+       "Löschung nach Auftragsende",
+       "Haftung und Vertragsstrafe",
+       "Laufzeit der Geheimhaltung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie geprüft wird, dass die Daten vollständig und unverändert angekommen sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vor dem Versand für jede Datei einen Hashwert (z. B. SHA-256) bilden und mitschicken; der Partner berechnet ihn neu und vergleicht, bei Abweichung wird die Datei neu angefordert."
+      ],
+      "hinweise": [
+       {
+        "text": "Hashwert vor dem Versand, Vergleich beim Empfänger",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte des automatischen nächtlichen Ablaufs."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Skript startet um 20:00 Uhr, packt die freigegebenen Tagesdaten und verschlüsselt sie zusätzlich mit dem öffentlichen Schlüssel des Partners.",
+       "Es überträgt die Daten und wartet auf die Empfangsbestätigung.",
+       "Ergebnis und Dauer werden protokolliert, Fehler per Mail gemeldet; lokale Kopien erst nach Bestätigung löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Daten packen und verschlüsseln",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. übertragen und Bestätigung abwarten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. protokollieren und Fehler melden",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u161",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 161,
+   "firma": "Großbäckerei Teigling GmbH",
+   "ausgangssituation": [
+    "Die Großbäckerei Teigling GmbH mit 250 Beschäftigten führt einen Web-Proxy ein, um Schadseiten zu blockieren. Die private Internetnutzung ist per Betriebsvereinbarung verboten."
+   ],
+   "aufgabe": {
+    "titel": "Proxy-Protokolle speichern und datenschutzkonform auswerten",
+    "punkte": 21,
+    "einleitung": [
+     "Je Beschäftigtem fallen je Arbeitstag etwa 3.000 Protokolleinträge mit durchschnittlich 350 Byte an. Die Protokolle sollen 60 Arbeitstage aufbewahrt und im Verhältnis 8 zu 1 komprimiert werden. Rechnen Sie mit 1 MB = 1.000.000 Byte und 1 GB = 1.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Protokollmengen (Angaben in MB und GB). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Einträge je Arbeitstag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "750000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Protokollmenge je Arbeitstag in MB",
+         "art": "zahl",
+         "loesung": [
+          "262,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Speicher für 60 Arbeitstage unkomprimiert in GB",
+         "art": "zahl",
+         "loesung": [
+          "15,75"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Speicher für 60 Arbeitstage komprimiert in GB",
+         "art": "zahl",
+         "loesung": [
+          "1,97"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "250 · 3.000 = 750.000 Einträge",
+       "750.000 · 350 Byte = 262.500.000 Byte = 262,5 MB",
+       "262,5 MB · 60 = 15.750 MB = 15,75 GB",
+       "15,75 GB / 8 = 1,97 GB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Betriebsrat der Protokollierung zustimmen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Proxy ist geeignet, Verhalten und Leistung der Beschäftigten zu überwachen; dafür hat der Betriebsrat ein Mitbestimmungsrecht (§ 87 Abs. 1 Nr. 6 BetrVG), am besten in einer Betriebsvereinbarung geregelt."
+      ],
+      "hinweise": [
+       {
+        "text": "Eignung zur Verhaltens- und Leistungskontrolle, Mitbestimmungsrecht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei organisatorische Datenschutzanforderungen, die vor dem Start erfüllt sein müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zweck festlegen und dokumentieren",
+       "Eintrag im Verzeichnis der Verarbeitungstätigkeiten",
+       "Speicherdauer festlegen",
+       "Beschäftigte informieren",
+       "Rechtsgrundlage festhalten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei technische Maßnahmen, die die Protokolle schützen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Benutzer pseudonymisiert protokollieren.",
+       "Zugriff auf die Protokolle nur für wenige Administratoren.",
+       "Protokolle nach 60 Arbeitstagen automatisch löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. pseudonymisierte Protokollierung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Löschung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Die Geschäftsführung möchte monatlich eine Liste der Beschäftigten, die am meisten surfen. Begründen Sie, warum Sie davon abraten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine regelmäßige Rangliste einzelner Personen wäre eine anlasslose Leistungs- und Verhaltenskontrolle und passt nicht zum festgelegten Zweck (IT-Sicherheit)."
+      ],
+      "hinweise": [
+       {
+        "text": "anlasslose Verhaltenskontrolle außerhalb des festgelegten Zwecks",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Auswertungen, die vertretbar sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zusammengefasste Statistiken ohne Personenbezug, z. B. Datenvolumen je Abteilung ab einer Mindestgröße.",
+       "Auswertung von Sicherheitsereignissen wie blockierten Schadseiten.",
+       "Personenbezogene Auswertung nur bei konkretem, dokumentiertem Verdacht im Vier-Augen-Prinzip mit Betriebsrat und Datenschutzbeauftragtem."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Auswertung mit Beschreibung, z. B. Statistik je Abteilung ohne Personenbezug",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Auswertung mit Beschreibung, z. B. blockierte Schadseiten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u162",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 162,
+   "firma": "Druckmaschinen Walzenspiel GmbH",
+   "ausgangssituation": [
+    "Die Druckmaschinen Walzenspiel GmbH verteilt Windows-Updates bisher an alle 400 Clients gleichzeitig. Nach einem fehlerhaften Druckertreiber-Update konnte im Frühjahr niemand drucken. Künftig wird in Ringen verteilt:",
+    "Ring 0: die 12 Clients der IT-Abteilung, am Tag nach dem Patchday. Ring 1: 10 % der übrigen Clients (Pilotnutzer aus allen Abteilungen, aufgerundet). Ring 2: alle restlichen Clients."
+   ],
+   "aufgabe": {
+    "titel": "Monatliche Sicherheitsupdates in Ringen verteilen",
+    "punkte": 21,
+    "einleitung": [
+     "Jeder Ring startet 3 Arbeitstage (Montag bis Freitag) nach dem vorherigen. Der Patchday im Oktober 2026 ist Dienstag, der 13.10. Ein Update ist 1,2 GB groß, der Verteilserver liefert nutzbar 100 MB/s. Rechnen Sie mit 1 GB = 1.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Größe der Ringe."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "übrige Clients ohne IT-Abteilung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "388"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ring 1 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "39"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ring 2 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "349"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "400 − 12 = 388",
+       "388 · 0,1 = 38,8, aufgerundet 39 Clients",
+       "388 − 39 = 349 Clients"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Starttage der drei Ringe mit Wochentag und Datum."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ring 0: Mittwoch, 14.10.2026",
+       "Ring 1: drei Arbeitstage später (Do, Fr, Mo): Montag, 19.10.2026",
+       "Ring 2: wieder drei Arbeitstage später (Di, Mi, Do): Donnerstag, 22.10.2026"
+      ],
+      "hinweise": [
+       {
+        "text": "Ring 0 Mittwoch, 14.10.",
+        "punkte": 2
+       },
+       {
+        "text": "Ring 1 Montag, 19.10.",
+        "punkte": 2
+       },
+       {
+        "text": "Ring 2 Donnerstag, 22.10.",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange der Verteilserver für Ring 2 braucht, wenn alle Clients direkt von ihm laden, in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 69.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "349 · 1,2 GB = 418,8 GB = 418.800 MB",
+       "418.800 MB / 100 MB/s = 4.188 s = 69,8 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge aller Clients von Ring 2",
+        "punkte": 1
+       },
+       {
+        "text": "durch 100 MB/s geteilt und in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Möglichkeiten, die Last des Verteilservers zu senken."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gestaffelte Installationsfenster je Gruppe",
+       "Peer-to-Peer-Verteilung zwischen den Clients (Übermittlungsoptimierung)",
+       "Zwischenspeicher an Außenstellen",
+       "Delta-Updates",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Eine Lücke wird bereits aktiv ausgenutzt. Beschreiben Sie, wie Sie vom Ringplan abweichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Plan wird verkürzt: Ring 0 und ein kleiner Pilot am selben Tag, nach wenigen Stunden ohne Auffälligkeiten alle übrigen Clients, als Notfalländerung (Emergency Change) mit dokumentierter Risikoabwägung."
+      ],
+      "hinweise": [
+       {
+        "text": "verkürzter Ablauf am selben Tag als dokumentierte Notfalländerung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die beim Patchen von Servern zusätzlich zu beachten sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vorher Sicherung oder Snapshot",
+       "Installation im Wartungsfenster",
+       "Clusterknoten nacheinander aktualisieren",
+       "Dienste danach prüfen",
+       "gleichartige kritische Server nicht gleichzeitig",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u169",
    "fachrichtung": "si",
    "bereich": "b1",
@@ -19942,6 +20716,1048 @@
        "getrennte Sitzungen nach Leerlaufzeit abmelden",
        "Virenschutz für den Mehrbenutzerbetrieb konfigurieren",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u198",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 198,
+   "firma": "Praxisverbund Stethoskop eG",
+   "ausgangssituation": [
+    "Im Praxisverbund Stethoskop eG tauschen 30 Arztpraxen und Labore Befunde untereinander aus. Bisher werden die PDFs per E-Mail mit einem Passwort geschützt, das telefonisch durchgegeben wird."
+   ],
+   "aufgabe": {
+    "titel": "Laborbefunde in einem Praxisverbund verschlüsselt austauschen",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Befund mit Bildern ist bis zu 40 MB groß. Vereinfachte Messwerte: Ein asymmetrisches Verfahren verschlüsselt 0,5 MB/s, ein symmetrisches 800 MB/s."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Schlüssel im Verbund."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "symmetrische Schlüssel, je Paar ein eigener (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "435"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlüssel bei asymmetrischer Verschlüsselung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "60"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "symmetrische Schlüssel, wenn eine Praxis hinzukommt (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "465"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "n · (n − 1) / 2 = 30 · 29 / 2 = 435",
+       "je Teilnehmer ein Schlüsselpaar: 30 · 2 = 60 Schlüssel",
+       "31 · 30 / 2 = 465"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der rein asymmetrischen Verschlüsselung eines Befunds in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 80,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 MB / 0,5 MB/s = 80 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Größe durch Geschwindigkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der rein symmetrischen Verschlüsselung eines Befunds in Sekunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 0.05,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 MB / 800 MB/s = 0,05 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Größe durch Geschwindigkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Schritte eines hybriden Verfahrens beim Sender."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Sender erzeugt einen zufälligen Sitzungsschlüssel und verschlüsselt den Befund damit symmetrisch (schnell).",
+       "Nur den kurzen Sitzungsschlüssel verschlüsselt er asymmetrisch mit dem öffentlichen Schlüssel des Empfängers (sicherer Austausch)."
+      ],
+      "hinweise": [
+       {
+        "text": "Befund symmetrisch mit zufälligem Sitzungsschlüssel",
+        "punkte": 2
+       },
+       {
+        "text": "Sitzungsschlüssel mit dem öffentlichen Schlüssel des Empfängers",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Schritte, mit denen der Empfänger Herkunft und Unverändertheit eines Befunds prüfen kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Labor bildet einen Hashwert des Befunds und signiert ihn mit seinem privaten Schlüssel.",
+       "Der Empfänger bildet den Hashwert selbst und prüft die Signatur mit dem öffentlichen Schlüssel des Labors; stimmen beide überein, ist der Befund unverändert und stammt vom Labor."
+      ],
+      "hinweise": [
+       {
+        "text": "Labor signiert den Hashwert mit seinem privaten Schlüssel",
+        "punkte": 2
+       },
+       {
+        "text": "Empfänger prüft mit dem öffentlichen Schlüssel und eigenem Hashwert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe eines Zertifikats beim Austausch der öffentlichen Schlüssel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Zertifikat einer vertrauenswürdigen Stelle bestätigt, dass ein öffentlicher Schlüssel wirklich zum Labor gehört; ohne diese Bestätigung könnte ein Angreifer seinen eigenen Schlüssel unterschieben."
+      ],
+      "hinweise": [
+       {
+        "text": "bestätigt die Zugehörigkeit des öffentlichen Schlüssels zum Inhaber",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schwächen des bisherigen Verfahrens."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Passwortweitergabe per Telefon ist aufwendig und fehleranfällig",
+       "schwache PDF-Verschlüsselung",
+       "Passwörter werden oft wiederverwendet",
+       "keine Prüfung der Herkunft",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u199",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 199,
+   "firma": "Kanzlei Paragrafenreiter & Partner",
+   "ausgangssituation": [
+    "Die Kanzlei Paragrafenreiter & Partner mit 60 Beschäftigten druckt auf 4 Multifunktionsgeräten im Flur, in dem auch Mandanten warten. Bei einer Prüfung lagen Schriftsätze stundenlang im Ausgabefach.",
+    "Laut Auswertung werden 12 % der Druckaufträge nie abgeholt. Je Monat werden 9.000 Seiten gedruckt, eine Seite kostet 2,7 Cent (Toner, Papier, Wartung)."
+   ],
+   "aufgabe": {
+    "titel": "Liegengebliebene Ausdrucke in einer Anwaltskanzlei",
+    "punkte": 20,
+    "einleitung": [
+     "Geplant ist Follow-Me-Printing: Aufträge landen auf einem Druckserver und werden erst gedruckt, wenn sich die Person mit ihrem Mitarbeiterausweis am Gerät anmeldet; nicht abgeholte Aufträge werden nach 24 Stunden gelöscht. Kosten: Lizenz 6 € je Benutzer und Jahr, Kartenleser 180 € je Gerät (einmalig)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Schutzziel beim bisherigen Verfahren vor allem gefährdet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Vertraulichkeit: Mandanten und Besucher können fremde Schriftsätze lesen oder mitnehmen; Schweigepflicht und DSGVO verlangen Schutz."
+      ],
+      "hinweise": [
+       {
+        "text": "Vertraulichkeit, weil Dritte Schriftsätze lesen oder mitnehmen können",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Follow-Me-Printing die Lage verbessert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Gedruckt wird erst, wenn die berechtigte Person vor dem Gerät steht und sich anmeldet; Ausdrucke liegen nicht mehr offen herum, nicht abgeholte Aufträge verfallen."
+      ],
+      "hinweise": [
+       {
+        "text": "Druck erst nach Anmeldung der berechtigten Person am Gerät",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für ein Jahr in Euro und Seiten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nicht abgeholte Seiten je Jahr (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12960"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis an Druckkosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "349,92"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten des Follow-Me-Printing im ersten Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "1080"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "9.000 · 0,12 = 1.080 Seiten je Monat; · 12 = 12.960 Seiten",
+       "12.960 · 0,027 € = 349,92 €",
+       "60 · 6 € = 360 € plus 4 · 180 € = 720 €, zusammen 1.080 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Kanzlei Follow-Me-Printing einführen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Über die Druckkosten rechnet es sich im ersten Jahr nicht, entscheidend ist aber der Schutz der Mandantendaten (Schweigepflicht, DSGVO)."
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten übersteigen die Ersparnis, Schutz der Mandantendaten entscheidet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf weitere Maßnahmen für die Multifunktionsgeräte."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Standardpasswort der Verwaltung ändern",
+       "Firmware aktuell halten",
+       "nicht benötigte Dienste (FTP, Telnet) abschalten",
+       "Scan-to-Mail nur an die eigene Adresse",
+       "eigenes VLAN, Zugriff nur vom Druckserver",
+       "Protokollierung, abgestimmt mit dem Betriebsrat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Festplatten der Geräte verschlüsselt und bei Rückgabe gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Multifunktionsgeräte speichern Druck- und Scanaufträge auf einer internen Festplatte. Ohne Verschlüsselung und Löschung könnten Mandantendaten nach der Rückgabe beim Händler ausgelesen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "interne Festplatte speichert Aufträge, Auslesen nach Rückgabe verhindert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u201",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 201,
+   "firma": "App-Schmiede Pulsschlag GmbH",
+   "ausgangssituation": [
+    "Die App-Schmiede Pulsschlag GmbH entwickelt eine Fitness-App. Ein Entwickler hat versehentlich eine Konfigurationsdatei mit einem Zugangsschlüssel zum Cloud-Konto in ein öffentliches Git-Repository hochgeladen. Der Schlüssel hat Administratorrechte. Im selben Konto liegt ein Speicher mit Profildaten der App-Nutzer.",
+    "20 Minuten später starteten Unbekannte 40 GPU-Instanzen zum Schürfen von Kryptowährung; jede kostet 3,10 € je Stunde. Eine Budgetwarnung fiel am Freitag, 13.02.2026, um 16:40 Uhr auf, 14 Stunden nach dem Start der Instanzen."
+   ],
+   "aufgabe": {
+    "titel": "Cloud-Zugangsschlüssel eines App-Start-ups veröffentlicht",
+    "punkte": 22,
+    "einleitung": [
+     "Die Protokolle zeigen auch Zugriffe auf den Speicher mit Nutzerdaten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Instanzen bis zur Entdeckung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1736,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 3,10 € · 14 h = 1.736,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Instanzen mal Stundenpreis mal 14 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Laufzeit in Stunden, wenn die Warnung erst am Montag um 8:40 Uhr bemerkt worden wäre."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Start Freitag 2:40 Uhr (16:40 Uhr − 14 h)",
+       "bis Montag 8:40 Uhr: 3 Tage und 6 Stunden = 78 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Startzeit Freitag 2:40 Uhr ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Zeit bis Montag 8:40 Uhr gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten für diese Laufzeit in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 9672,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 3,10 € · 78 h = 9.672,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Instanzen mal Stundenpreis mal Laufzeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Sofortmaßnahmen in sinnvoller Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Zuerst den Schlüssel sperren und einen neuen erzeugen; erst dann ist er für die Angreifer wertlos.",
+       "Alle fremden Instanzen und Ressourcen beenden, auch in anderen Regionen.",
+       "Protokolle auswerten: welche Aktionen, welche neuen Zugänge oder Schlüssel; diese entfernen, Beweise sichern, Cloud-Anbieter informieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme in passender Reihenfolge, z. B. zuerst Schlüssel sperren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme in passender Reihenfolge, z. B. fremde Instanzen beenden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme in passender Reihenfolge, z. B. Protokolle auswerten und weitere Zugänge entfernen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum es nicht reicht, die Datei aus dem Repository zu löschen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Datei bleibt in der Versionsgeschichte, und öffentliche Repositorys werden automatisch nach Schlüsseln durchsucht und kopiert; der Schlüssel ist bekannt, bis er gesperrt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Versionsgeschichte und automatische Suche, Schlüssel bleibt bekannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Fristende für die Meldung an die Datenschutzaufsicht mit Datum und Uhrzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "72 Stunden ab Kenntnis (Art. 33 DSGVO), auch über das Wochenende: Freitag, 13.02.2026, 16:40 Uhr plus 72 Stunden = Montag, 16.02.2026, 16:40 Uhr."
+      ],
+      "hinweise": [
+       {
+        "text": "72 Stunden ab Kenntnis, auch über das Wochenende",
+        "punkte": 1
+       },
+       {
+        "text": "Montag, 16.02.2026, 16:40 Uhr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, die solche Fehler künftig verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schlüssel nie im Code, sondern im Secret-Speicher",
+       "automatische Suche nach Geheimnissen vor jedem Commit",
+       "Schlüssel mit geringsten Rechten und kurzer Laufzeit",
+       "MFA für das Cloud-Konto",
+       "Budgetwarnung auf das Bereitschaftshandy",
+       "Schulung der Entwickler",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u228",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 228,
+   "firma": "Immobilienverwaltung Schlüsselbrett GmbH",
+   "ausgangssituation": [
+    "Die Immobilienverwaltung Schlüsselbrett GmbH betreut 4.000 Mietwohnungen. Die Mitarbeiter melden sich an einem Cloud-Dienst für E-Mail und Dateien an. Das SIEM zeigt die Einträge aus Anlage 1.",
+    "Frau Krause arbeitet in Hamburg. Herr Berg arbeitet in Kiel und nutzt das Firmen-VPN, dessen Internetausgang in einem Rechenzentrum in Frankfurt liegt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Einträge des SIEM am 12.05.2026",
+     "spalten": [
+      "Uhrzeit",
+      "Konto",
+      "Ereignis",
+      "Ort",
+      "MFA"
+     ],
+     "zeilen": [
+      [
+       "08:14:03",
+       "m.krause",
+       "Anmeldung erfolgreich",
+       "Hamburg (DE)",
+       "per App bestätigt"
+      ],
+      [
+       "08:52:47",
+       "m.krause",
+       "Anmeldung erfolgreich",
+       "Lissabon (PT)",
+       "durch Sitzungstoken erfüllt"
+      ],
+      [
+       "08:55:10",
+       "m.krause",
+       "neue Posteingangsregel: Mails mit \"Kaution\" oder \"IBAN\" in den Ordner \"RSS-Feeds\" verschieben",
+       "–",
+       "–"
+      ],
+      [
+       "09:10:00",
+       "j.berg",
+       "Anmeldung erfolgreich",
+       "Kiel (DE)",
+       "per App bestätigt"
+      ],
+      [
+       "09:40:00",
+       "j.berg",
+       "Anmeldung erfolgreich",
+       "Frankfurt (DE)",
+       "per App bestätigt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unmögliche Reise im Anmeldeprotokoll einer Immobilienverwaltung",
+    "punkte": 23,
+    "einleitung": [
+     "Entfernungen laut Geodatenbank: Hamburg bis Lissabon 2.200 km, Kiel bis Frankfurt 490 km. Die SIEM-Regel alarmiert ab einer rechnerischen Reisegeschwindigkeit von 900 km/h. Die Regel prüft täglich 1.300 Anmeldungen; 0,8 % davon lösen Fehlalarme aus, drei Viertel der Fehlalarme entstehen durch das VPN."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Reisegeschwindigkeit im Fall Krause in km/h. Runden Sie auf ganze km/h."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "km/h",
+       "ergebnis": 3408,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "08:14:03 bis 08:52:47 = 38 min 44 s = 2.324 s = 0,6456 h",
+       "2.200 km / 0,6456 h = 3.408 km/h"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitdifferenz in Stunden umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Entfernung durch Zeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Reisegeschwindigkeit im Fall Berg in km/h."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "km/h",
+       "ergebnis": 980,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "09:10 bis 09:40 = 0,5 h",
+       "490 km / 0,5 h = 980 km/h"
+      ],
+      "hinweise": [
+       {
+        "text": "Entfernung durch eine halbe Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit den Einträgen aus Anlage 1, welcher Alarm echt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fall Krause: Die zweite Anmeldung erfüllt MFA nur durch ein Sitzungstoken, kurz danach wird eine Posteingangsregel angelegt, die Mails versteckt. Fall Berg ist ein Fehlalarm: Frankfurt ist der Internetausgang des Firmen-VPN."
+      ],
+      "hinweise": [
+       {
+        "text": "Krause echt wegen Sitzungstoken und versteckender Regel, Berg über den VPN-Ausgang erklärt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Angriff, der vermutlich hinter dem Fall Krause steckt, obwohl MFA aktiv ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Phishing über einen zwischengeschalteten Proxy (Adversary in the Middle): Frau Krause hat sich auf einer gefälschten Seite angemeldet und die MFA bestätigt; der Angreifer hat das Sitzungstoken abgegriffen und nutzt es ohne eigene MFA. Die Regel soll Mails zu Kautionen und Bankdaten verbergen (Rechnungsbetrug)."
+      ],
+      "hinweise": [
+       {
+        "text": "Adversary in the Middle mit gestohlenem Sitzungstoken",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Sofortmaßnahmen im Fall Krause."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Sitzungen beenden und Tokens widerrufen",
+       "Passwort zurücksetzen",
+       "hinterlegte MFA-Methoden prüfen",
+       "Posteingangsregel und Weiterleitungen löschen",
+       "Protokolle sichern und auswerten",
+       "Buchhaltung und Mieter vor Kontoänderungen per Mail warnen",
+       "Datenschutzbeauftragten einbinden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Fehlalarme je Tag vor der Anpassung. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehlalarme",
+       "ergebnis": 10.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.300 · 0,008 = 10,4 Fehlalarme"
+      ],
+      "hinweise": [
+       {
+        "text": "Anmeldungen mal Fehlalarmquote",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Fehlalarme je Tag, wenn die VPN-Fehlalarme entfallen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehlalarme",
+       "ergebnis": 2.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10,4 · 0,25 = 2,6 Fehlalarme"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Viertel bleibt übrig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Anpassungen der Regel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bekannte Internetausgänge der Firma (VPN, Rechenzentrum) als vertrauenswürdige Standorte hinterlegen und nicht in die Geschwindigkeitsrechnung einbeziehen.",
+       "Den Alarm höher bewerten, wenn weitere Merkmale dazukommen, etwa Anmeldung ohne neue MFA, unbekanntes Gerät oder neue Posteingangsregel."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Anpassung mit Beschreibung, z. B. VPN-Ausgang als vertrauenswürdig hinterlegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anpassung mit Beschreibung, z. B. weitere Merkmale einbeziehen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u229",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 229,
+   "firma": "Messtechnik Nonius GmbH",
+   "ausgangssituation": [
+    "Die Messtechnik Nonius GmbH betreibt eine zweistufige PKI. Die Root-CA ist offline und wird nur zum Signieren eingeschaltet; die ausstellende CA (Issuing CA) ist online. PCs melden sich per 802.1X mit Zertifikat (EAP-TLS) am WLAN an.",
+    "Die Root-CA hat ihre Sperrliste (CRL) am Samstag, 14.03.2026, um 10:00 Uhr veröffentlicht, Gültigkeit 26 Wochen. Danach wurde die Root-CA nicht mehr eingeschaltet. Am Montag, 14.09.2026, melden die ersten Mitarbeiter, dass sich kein PC mehr am WLAN anmelden kann."
+   ],
+   "aufgabe": {
+    "titel": "Abgelaufene Sperrliste legt das WLAN eines Messtechnikherstellers lahm",
+    "punkte": 22,
+    "einleitung": [
+     "Der RADIUS-Server protokolliert: \"Die Sperrfunktion konnte die Sperrung nicht überprüfen, da der Sperrserver offline war. (0x80092013)\". Das Zertifikat der Issuing CA ist bis 01.02.2027 gültig. Neue PC-Zertifikate werden mit 2 Jahren Laufzeit beantragt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie Datum und Uhrzeit, zu denen die Root-CRL abgelaufen ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "26 Wochen = 26 · 7 = 182 Tage",
+       "14.03.2026 + 182 Tage = Samstag, 12.09.2026, 10:00 Uhr (Wert \"Nächste Aktualisierung\")"
+      ],
+      "hinweise": [
+       {
+        "text": "26 Wochen als 182 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "Samstag, 12.09.2026, 10:00 Uhr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zusammenhang zwischen der abgelaufenen Root-CRL und dem Fehler."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der RADIUS-Server prüft die ganze Kette: das PC-Zertifikat gegen die CRL der Issuing CA und das Zertifikat der Issuing CA gegen die CRL der Root-CA. Ist eine CRL abgelaufen, kann er die Sperrung nicht prüfen und lehnt die Anmeldung ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung der ganzen Kette, abgelaufene CRL führt zur Ablehnung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Abschalten der Sperrprüfung keine Lösung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne Sperrprüfung würde auch ein gestohlenes, gesperrtes Zertifikat angenommen; genau diese Lücke soll die Prüfung schließen."
+      ],
+      "hinweise": [
+       {
+        "text": "gesperrte Zertifikate würden wieder angenommen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte zur Behebung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Root-CA einschalten, Uhrzeit prüfen und eine neue CRL erzeugen.",
+       "Die CRL an allen Verteilpunkten (CDP) veröffentlichen und die Root-CA wieder ausschalten.",
+       "Auf dem RADIUS-Server den CRL-Zwischenspeicher leeren oder das Neuladen abwarten und die Anmeldung testen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. neue CRL auf der Root-CA erzeugen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. CRL an allen Verteilpunkten veröffentlichen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Zwischenspeicher leeren und testen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Zeitplan, der den Fehler künftig verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Gültigkeit der Root-CRL auf 52 Wochen setzen und sie alle 26 Wochen neu veröffentlichen (ein halbes Jahr Puffer); Termine mit Verantwortlichem und Vertretung eintragen und den Next-Update-Wert mit Warnung 30 Tage vorher überwachen."
+      ],
+      "hinweise": [
+       {
+        "text": "Veröffentlichung deutlich vor Ablauf mit Puffer und Überwachung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "ermitteln",
+      "text": [
+       "Ein PC erhält am 14.09.2026 ein neues Zertifikat. Ermitteln Sie seine tatsächliche Gültigkeit in Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 140,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ein Zertifikat gilt höchstens so lange wie das Zertifikat der ausstellenden CA: 14.09.2026 bis 01.02.2027 = 140 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Ende durch die Gültigkeit der Issuing CA begrenzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wann das Zertifikat der Issuing CA erneuert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rechtzeitig, üblich zur Hälfte seiner Laufzeit: Die Restlaufzeit der CA muss immer länger sein als die Laufzeit der ausgestellten Zertifikate, bei 2 Jahren also mehr als 2 Jahre."
+      ],
+      "hinweise": [
+       {
+        "text": "Restlaufzeit der CA länger als die Laufzeit der ausgestellten Zertifikate",
+        "punkte": 3
+       }
       ]
      }
     ]
