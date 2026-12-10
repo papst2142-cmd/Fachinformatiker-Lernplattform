@@ -962,123 +962,13 @@
       "                {\"sku\": \"T-11\", \"menge\": 1, \"preis\": 14.90},",
       "                {\"sku\": \"K-02\", \"menge\": 2, \"preis\": 2.95}]}"
      ]
-    },
-    {
-     "nr": "2",
-     "art": "datenbank",
-     "titel": "Analysedatenbank Teewerk",
-     "heute": "2026-10-15",
-     "zeigen": "modell",
-     "tabellen": [
-      {
-       "name": "bestellung",
-       "spalten": [
-        {
-         "name": "bestell_id",
-         "typ": "TEXT",
-         "pk": true
-        },
-        {
-         "name": "kunde_id",
-         "typ": "TEXT"
-        },
-        {
-         "name": "datum",
-         "typ": "TEXT"
-        },
-        {
-         "name": "summe_shop",
-         "typ": "REAL"
-        }
-       ],
-       "zeilen": [
-        [
-         "B-501",
-         "K-17",
-         "2026-10-02",
-         59.7
-        ],
-        [
-         "B-502",
-         "K-09",
-         "2026-10-02",
-         45.0
-        ]
-       ]
-      },
-      {
-       "name": "position",
-       "spalten": [
-        {
-         "name": "bestell_id",
-         "typ": "TEXT",
-         "pk": true,
-         "fk": "bestellung.bestell_id"
-        },
-        {
-         "name": "pos_nr",
-         "typ": "INTEGER",
-         "pk": true
-        },
-        {
-         "name": "sku",
-         "typ": "TEXT"
-        },
-        {
-         "name": "menge",
-         "typ": "INTEGER"
-        },
-        {
-         "name": "preis",
-         "typ": "REAL"
-        }
-       ],
-       "zeilen": [
-        [
-         "B-501",
-         1,
-         "T-11",
-         2,
-         14.9
-        ],
-        [
-         "B-501",
-         2,
-         "M-04",
-         1,
-         29.9
-        ],
-        [
-         "B-502",
-         1,
-         "S-30",
-         3,
-         8.5
-        ],
-        [
-         "B-502",
-         2,
-         "T-11",
-         1,
-         14.9
-        ],
-        [
-         "B-502",
-         3,
-         "K-02",
-         2,
-         2.95
-        ]
-       ]
-      }
-     ]
     }
    ],
    "aufgabe": {
     "titel": "Bestellungen eines Onlineshops aus JSON in Kopf- und Positionstabellen überführen",
     "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt zwei Bestellungen aus der Lieferung. Anlage 2 zeigt die Analysedatenbank, nachdem die beiden Bestellungen übernommen wurden."
+     "Anlage 1 zeigt zwei Bestellungen aus der Lieferung."
     ],
     "teile": [
      {
@@ -1174,33 +1064,31 @@
       "nr": "ca",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die für jede Bestellung die Summe aus den Positionen berechnet und als Differenz mit dem Feld summe_shop vergleicht (Spalten bestell_id, summe_shop, summe_pos, differenz)."
+       "Erstellen Sie eine SQL-Abfrage auf Ihre Tabellen, die für jede Bestellung die Summe aus den Positionen berechnet und als Differenz mit der übernommenen Summe des Shops vergleicht."
       ],
       "punkte": 6,
+      "angaben": 1,
       "antwort": {
-       "form": "sql",
-       "datenbank": "2",
-       "muster": "SELECT b.bestell_id, b.summe_shop, SUM(p.menge * p.preis) AS summe_pos, b.summe_shop - SUM(p.menge * p.preis) AS differenz FROM bestellung b JOIN position p ON p.bestell_id = b.bestell_id GROUP BY b.bestell_id, b.summe_shop",
-       "reihenfolge": false,
-       "pruefe": [],
-       "punkte_ergebnis": 4,
-       "gegenproben": [
-        "SELECT b.bestell_id, b.summe_shop, SUM(p.preis) AS summe_pos, b.summe_shop - SUM(p.preis) AS differenz FROM bestellung b JOIN position p ON p.bestell_id = b.bestell_id GROUP BY b.bestell_id, b.summe_shop",
-        "SELECT b.bestell_id, b.summe_shop, p.menge * p.preis AS summe_pos, b.summe_shop - p.menge * p.preis AS differenz FROM bestellung b JOIN position p ON p.bestell_id = b.bestell_id"
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
-      "anlagen": [
-       "2"
-      ],
       "loesung": [
        "SELECT b.bestell_id, b.summe_shop, SUM(p.menge * p.preis) AS summe_pos,",
-       "b.summe_shop - SUM(p.menge * p.preis) AS differenz",
+       "  b.summe_shop - SUM(p.menge * p.preis) AS differenz",
        "FROM bestellung b JOIN position p ON p.bestell_id = b.bestell_id",
        "GROUP BY b.bestell_id, b.summe_shop;"
       ],
       "hinweise": [
        {
+        "text": "Join von Kopf und Positionen über bestell_id",
+        "punkte": 2
+       },
+       {
         "text": "Summe aus Menge mal Preis je Bestellung gruppiert",
+        "punkte": 2
+       },
+       {
+        "text": "Differenz zur Shop-Summe gebildet",
         "punkte": 2
        }
       ]
