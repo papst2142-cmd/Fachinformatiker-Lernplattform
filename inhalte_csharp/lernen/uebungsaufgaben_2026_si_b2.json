@@ -1760,7 +1760,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Adressen des 6. Subnetzes. Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit dem Präfix /26."
+       "Ergänzen Sie die Adressen des 6. Subnetzes. Falls Sie a) nicht lösen konnten, rechnen Sie mit dem Präfix /26."
       ],
       "punkte": 4,
       "antwort": {
@@ -9166,7 +9166,7 @@
       "nr": "da",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Hostadressen eines /27 und die freien Adressen nach Belegung durch alle Geräte und das Gateway. Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 20 Ports."
+       "Ermitteln Sie die Hostadressen eines /27 und die freien Adressen nach Belegung durch alle Geräte und das Gateway. Falls Sie c) nicht lösen konnten, rechnen Sie mit 20 Ports."
       ],
       "punkte": 2,
       "antwort": {
@@ -9306,7 +9306,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Ende der Arbeiten und den spätesten Zeitpunkt für die Entscheidung über den Rückbau. Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 210 min."
+       "Ermitteln Sie das Ende der Arbeiten und den spätesten Zeitpunkt für die Entscheidung über den Rückbau. Falls Sie a) nicht lösen konnten, rechnen Sie mit 210 min."
       ],
       "punkte": 4,
       "antwort": {
@@ -9399,7 +9399,7 @@
       "nr": "db",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das neue Ende der Arbeiten. Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 160 min."
+       "Ermitteln Sie das neue Ende der Arbeiten. Falls Sie da) nicht lösen konnten, rechnen Sie mit 160 min."
       ],
       "punkte": 2,
       "antwort": {
@@ -11151,7 +11151,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für den neuen Standort 12 die folgenden Werte. Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit der Präfixlänge /52 je Standort."
+       "Ermitteln Sie für den neuen Standort 12 die folgenden Werte. Falls Sie a) nicht lösen konnten, rechnen Sie mit der Präfixlänge /52 je Standort."
       ],
       "punkte": 6,
       "antwort": {
@@ -11245,7 +11245,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Sammelroute, die die Zentrale für die Standorte 8 bis 15 einträgt. Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit der Präfixlänge /52 je Standort."
+       "Ermitteln Sie die Sammelroute, die die Zentrale für die Standorte 8 bis 15 einträgt. Falls Sie a) nicht lösen konnten, rechnen Sie mit der Präfixlänge /52 je Standort."
       ],
       "punkte": 3,
       "antwort": {
@@ -13457,7 +13457,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für den Bedarf aus Teil db das kleinste passende Netz, das im freien Bereich möglichst weit vorn liegt. Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit 1 500 Adressen."
+       "Ermitteln Sie für den Bedarf aus Teil db das kleinste passende Netz, das im freien Bereich möglichst weit vorn liegt. Falls Sie db) nicht lösen konnten, rechnen Sie mit 1 500 Adressen."
       ],
       "punkte": 4,
       "antwort": {
@@ -19162,6 +19162,2198 @@
         "text": "in der VRF des Portals nur Routen zu 10.99.1.0/24, 10.99.2.0/24 und zur Zollstelle 10.60.8.0/24, keine Routen zwischen den Mietern; die Firewall erlaubt nur die nötigen Ports zum Portal",
         "punkte": 3
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u8",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 8,
+   "firma": "Weinkontor Rebenhang",
+   "ausgangssituation": [
+    "Das Weinkontor Rebenhang stellt seinen Webshop-Server (172.16.50.10) in die DMZ. Der Shop liest Bestellungen aus einer Datenbank im internen Netz (10.1.5.30, TCP 5432).",
+    "Das interne Netz ist 10.1.0.0/16. Die Administratoren arbeiten am Admin-PC 10.1.9.20 und verwalten den Server per SSH."
+   ],
+   "aufgabe": {
+    "titel": "Webshop-Server in der DMZ härten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen die Absicherung des Servers."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die drei Firewall-Regeln, die für den Betrieb sinnvoll sind."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Internet zum Webshop-Server, TCP 443, erlauben",
+        "Internet zum Webshop-Server, TCP 22, erlauben",
+        "Webshop-Server zur Datenbank 10.1.5.30, TCP 5432, erlauben",
+        "Webshop-Server zu 10.1.0.0/16, alle Dienste, erlauben",
+        "Admin-PC 10.1.9.20 zum Webshop-Server, TCP 22, erlauben",
+        "Internet zur ganzen DMZ, alle Dienste, erlauben"
+       ],
+       "richtig": [
+        0,
+        2,
+        4
+       ]
+      },
+      "loesung": [
+       "Sinnvoll: HTTPS aus dem Internet zum Shop, Datenbankzugriff nur auf den einen Port, SSH nur vom Admin-PC.",
+       "Nicht sinnvoll: SSH aus dem Internet, Vollzugriff ins interne Netz und Vollzugriff auf die ganze DMZ."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Webshop-Server nicht im internen Netz steht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wird der Server aus dem Internet übernommen, hätte der Angreifer im internen Netz direkten Zugriff auf alle Systeme. In der DMZ lässt die Firewall nur den Weg zur Datenbank zu."
+      ],
+      "hinweise": [
+       {
+        "text": "ein übernommener Server hätte im internen Netz direkten Zugriff auf alle Systeme; in der DMZ begrenzt die Firewall den Weg nach innen auf die Datenbank",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei technische Maßnahmen, die die Anmeldung der Administratoren am Server schützen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "SSH nur mit Schlüssel statt Passwort, die direkte Anmeldung als root ist abgeschaltet.",
+       "Zweiter Faktor (MFA) für die Anmeldung; Zugriff nur vom Admin-PC oder über einen Jump-Host."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. SSH nur mit Schlüssel statt Passwort, direkte Anmeldung als root abgeschaltet",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. zweiter Faktor (MFA) für die Anmeldung, Zugriff nur über den Admin-PC bzw. einen Jump-Host",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Härtungsmaßnahmen für das Betriebssystem des Servers."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nicht benötigte Dienste und Pakete entfernen",
+       "Updates zeitnah einspielen",
+       "Protokolle an einen zentralen Server senden",
+       "Dateirechte minimal halten, Webserver ohne Administratorrechte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schutzwirkungen von TLS zwischen Kunde und Webshop."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Daten werden verschlüsselt übertragen und können unterwegs nicht mitgelesen werden.",
+       "Das Zertifikat einer anerkannten Stelle belegt die Identität des Shops; Prüfsummen zeigen jede Veränderung der Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "Vertraulichkeit: die Daten werden verschlüsselt übertragen und können unterwegs nicht mitgelesen werden",
+        "punkte": 2
+       },
+       {
+        "text": "Echtheit und Unverfälschtheit: das Zertifikat belegt die Identität des Shops, Prüfsummen zeigen jede Veränderung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u25",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 25,
+   "firma": "Bergbahnen Gipfelblick",
+   "ausgangssituation": [
+    "Die Bergbahnen Gipfelblick betreiben einen Webserver (10.0.50.10) und ein Mail-Relay (10.0.50.20) in der DMZ. Das interne Netz ist 10.0.10.0/24, der interne Mailserver hat 10.0.10.25.",
+    "Mails aus dem Internet nimmt das Relay an, prüft sie und leitet sie an den internen Mailserver weiter. Die Firewall wendet die erste passende Regel an."
+   ],
+   "aufgabe": {
+    "titel": "Regelwerk für Webserver und Mail-Relay in der DMZ",
+    "punkte": 21,
+    "einleitung": [
+     "Sie erstellen das Regelwerk."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Regelwerk für den Zugriff aus dem Internet und den Mailweg nach innen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Nr.",
+        "Quelle",
+        "Ziel",
+        "Dienst",
+        "Aktion"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "Internet",
+         "10.0.50.10",
+         {
+          "loesung": [
+           "TCP 443",
+           "HTTPS",
+           "443"
+          ],
+          "punkte": 1
+         },
+         "erlauben"
+        ],
+        [
+         "2",
+         "Internet",
+         "10.0.50.20",
+         {
+          "loesung": [
+           "TCP 25",
+           "SMTP",
+           "25"
+          ],
+          "punkte": 1
+         },
+         "erlauben"
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "10.0.50.20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.0.10.25"
+          ],
+          "punkte": 1
+         },
+         "TCP 25",
+         "erlauben"
+        ],
+        [
+         "4",
+         "beliebig",
+         "beliebig",
+         "alle",
+         {
+          "loesung": [
+           "verweigern",
+           "verwerfen",
+           "sperren",
+           "ablehnen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1: Internet zum Webserver HTTPS (TCP 443)",
+       "2: Internet zum Relay SMTP (TCP 25)",
+       "3: Relay 10.0.50.20 zum internen Mailserver 10.0.10.25, TCP 25",
+       "4: alles Übrige verweigern"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Mails aus dem Internet zuerst beim Relay in der DMZ ankommen und nicht direkt beim internen Mailserver."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Relay prüft die Mails auf Spam und Schadsoftware, bevor sie ins interne Netz gelangen. Aus dem Internet ist damit kein Server im internen Netz direkt erreichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "das Relay prüft Mails auf Spam und Schadsoftware, bevor sie ins interne Netz gelangen; aus dem Internet ist kein Server im internen Netz erreichbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gefahren, wenn die DMZ beliebig ins interne Netz zugreifen darf."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Ein übernommener Server in der DMZ dient als Sprungbrett zu internen Servern und Clients.",
+       "Schadsoftware breitet sich aus der DMZ ins interne Netz aus, oder interne Daten werden abgezogen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. ein übernommener Server dient als Sprungbrett zu internen Servern und Clients",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. Schadsoftware breitet sich aus der DMZ ins interne Netz aus oder Daten werden abgezogen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Ein Kollege schlägt vor, in Regel 2 als Ziel 10.0.50.0/24 einzutragen. Begründen Sie, warum das ungünstig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Freigabe gälte dann für alle Server der DMZ, auch für solche, die keinen Maildienst anbieten sollen. Freigaben werden nur so weit wie nötig erteilt (Least Privilege)."
+      ],
+      "hinweise": [
+       {
+        "text": "die Freigabe gälte für alle Server der DMZ, auch für solche ohne Maildienst; Freigaben nur so weit wie nötig (Least Privilege)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Regel, die eine Verbindung von 198.51.100.7 zu 10.0.50.20 auf TCP 22 behandelt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Regel 1",
+        "Regel 2",
+        "Regel 3",
+        "Regel 4"
+       ],
+       "richtig": [
+        3
+       ]
+      },
+      "loesung": [
+       "Regel 2 gilt nur für TCP 25, Regel 3 nur für das Relay als Quelle: erst Regel 4 passt und verweigert."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die zu jeder Regel dokumentiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zweck bzw. Begründung",
+       "Antragsteller bzw. Verantwortlicher",
+       "Datum und Ablaufdatum",
+       "Ticketnummer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u50",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 50,
+   "firma": "Kunststoffwerk Formfluss",
+   "ausgangssituation": [
+    "Der Hersteller einer Spritzgussmaschine im Kunststoffwerk Formfluss braucht für die Wartung Zugriff auf den Steuerungsrechner im Produktionsnetz. Bisher ist dafür eine Fernwartungssoftware dauerhaft freigeschaltet; alle Techniker des Herstellers nutzen ein gemeinsames Konto.",
+    "Der Hersteller wartet im Mittel 2 Stunden im Monat. Rechnen Sie mit 30 Tagen je Monat."
+   ],
+   "aufgabe": {
+    "titel": "Sichere Fernwartung für eine Spritzgussmaschine",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen eine sichere Fernwartung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken des bisherigen Zugangs."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der dauerhaft offene Zugang ist ein Angriffsweg ins Produktionsnetz, z. B. mit gestohlenen Zugangsdaten des Herstellers.",
+       "Ohne Kontrolle und Protokoll ist nicht nachvollziehbar, wer wann etwas an der Maschine geändert hat."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. der dauerhaft offene Zugang ist ein Angriffsweg ins Produktionsnetz, z. B. mit gestohlenen Zugangsdaten des Herstellers",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. ohne Kontrolle und Protokoll ist nicht nachvollziehbar, wer wann etwas an der Maschine geändert hat",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Bestandteile einer sicheren Fernwartungslösung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Zugang nur über VPN oder ein Fernwartungsportal auf einen Jump-Host in einer eigenen Zone; der Jump-Host erreicht nur die Steuerung mit den nötigen Ports.",
+       "Freischaltung nur auf Anfrage und zeitlich begrenzt durch eigene Mitarbeiter; persönliche Konten mit MFA.",
+       "Die Sitzungen werden protokolliert oder aufgezeichnet und können beobachtet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Zugang nur über VPN bzw. Fernwartungsportal auf einen Jump-Host in eigener Zone, nicht direkt ins Produktionsnetz",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Freischaltung nur auf Anfrage und zeitlich begrenzt durch eigene Mitarbeiter, persönliche Konten mit MFA",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Sitzungen werden protokolliert bzw. aufgezeichnet und können beobachtet werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent die Zeit mit offenem Zugang sinkt, wenn er nur während der Wartung freigeschaltet ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "30 · 24 h = 720 h im Monat",
+       "(720 − 2) / 720 · 100 % = 99,72 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden je Monat bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei vertragliche oder organisatorische Punkte, die mit dem Hersteller zu regeln sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Auftragsverarbeitung nach DSGVO, wenn personenbezogene Daten erreichbar sind",
+       "Geheimhaltung",
+       "Haftung bei Schäden",
+       "Meldepflicht bei Sicherheitsvorfällen",
+       "Ansprechpartner und Freigabeablauf",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Techniker des Herstellers persönliche Konten statt des gemeinsamen Kontos erhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Anmeldung ist dann einer Person zuzuordnen. Scheidet ein Techniker aus, wird nur sein Konto gesperrt."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Anmeldung ist einer Person zuzuordnen (Nachvollziehbarkeit); ausgeschiedene Techniker lassen sich einzeln sperren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u51",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 51,
+   "firma": "Unternehmensberatung Weitblick",
+   "ausgangssituation": [
+    "In der Unternehmensberatung Weitblick sind alle Netzwerkdosen aktiv, auch in den Besprechungsräumen mit Besucherzugang. Ein Besucher hat einen eigenen Router angeschlossen, der als DHCP-Server Adressen verteilt hat.",
+    "Die Access-Switches haben eine MAC-Tabelle mit 8 192 Einträgen, davon sind 1 792 belegt."
+   ],
+   "aufgabe": {
+    "titel": "Switchports im Büro absichern",
+    "punkte": 20,
+    "einleitung": [
+     "Sie sichern die Switchports ab."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen des fremden DHCP-Servers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Clients erhalten falsche Adressen oder ein falsches Gateway und verlieren die Verbindung.",
+       "Ein Angreifer kann sich als Gateway oder DNS-Server eintragen und den Verkehr mitlesen oder umleiten (Man-in-the-Middle)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. Clients erhalten falsche Adressen oder ein falsches Gateway und verlieren die Verbindung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. ein Angreifer trägt sich als Gateway oder DNS-Server ein und kann Verkehr mitlesen oder umleiten (Man-in-the-Middle)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Switch-Funktionen, die solche Probleme verhindern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "DHCP Snooping: DHCP-Antworten werden nur an vertrauenswürdigen Ports (Uplink zum DHCP-Server) angenommen.",
+       "Port Security: je Port sind nur bestimmte oder wenige MAC-Adressen erlaubt.",
+       "802.1X: der Port wird erst nach erfolgreicher Anmeldung des Geräts freigegeben. Auch richtig: Dynamic ARP Inspection, BPDU Guard."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Funktion mit Erläuterung, z. B. DHCP Snooping: DHCP-Antworten nur von vertrauenswürdigen Ports",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Funktion mit Erläuterung, z. B. Port Security: nur bestimmte bzw. wenige MAC-Adressen je Port",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Funktion mit Erläuterung, z. B. 802.1X: Port erst nach Anmeldung des Geräts frei",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Ports in den Besprechungsräumen behandeln."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ungenutzte Ports werden abgeschaltet oder in ein Gäste-VLAN gelegt, das nur ins Internet darf. Eigene Geräte erhalten über 802.1X ihr VLAN."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Behandlung mit Beschreibung, z. B. ungenutzte Ports abschalten bzw. ins Gäste-VLAN mit nur Internetzugang, eigene Geräte per 802.1X",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Ein Angreifer erzeugt 2 000 Pakete pro Sekunde mit zufälliger Absender-MAC. Berechnen Sie, nach wie vielen Sekunden die MAC-Tabelle voll ist. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 3.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "frei: 8 192 − 1 792 = 6 400 Einträge",
+       "6 400 / 2 000 = 3,2 s"
+      ],
+      "hinweise": [
+       {
+        "text": "freie Einträge bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was der Switch bei voller MAC-Tabelle tut und warum das gefährlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Switch flutet Rahmen an unbekannte Ziele an alle Ports, wie ein Hub. Der Angreifer kann so fremden Verkehr mitlesen."
+      ],
+      "hinweise": [
+       {
+        "text": "Rahmen an unbekannte Ziele werden an alle Ports geflutet wie bei einem Hub; der Angreifer kann fremden Verkehr mitlesen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Einstellungen der Port Security."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "höchste Zahl an MAC-Adressen je Port",
+       "feste bzw. gelernte MAC-Adressen (Sticky)",
+       "Aktion bei Verstoß, z. B. Port abschalten",
+       "Alterungszeit der Einträge",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u52",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 52,
+   "firma": "Hausverwaltung Torbogen",
+   "ausgangssituation": [
+    "Mieter der Hausverwaltung Torbogen erhalten gefälschte Mails mit der Absenderdomain torbogen-verwaltung.example. Die Verwaltung versendet über ihren eigenen Mailserver (198.51.100.25) und einen Newsletter-Dienst.",
+    "Der Newsletter-Dienst gibt für SPF den Eintrag include:_spf.newsletterdienst.example vor."
+   ],
+   "aufgabe": {
+    "titel": "E-Mail-Domain mit SPF, DKIM und DMARC schützen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie schützen die Domain gegen Fälschung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Verfahren SPF, DKIM und DMARC jeweils in einem Satz."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "SPF: Ein DNS-Eintrag listet die Server, die für die Domain Mails senden dürfen.",
+       "DKIM: Der Server signiert jede Mail, der Empfänger prüft die Signatur mit dem öffentlichen Schlüssel aus dem DNS.",
+       "DMARC: Legt fest, was mit Mails geschieht, die SPF und DKIM nicht bestehen, und wohin Berichte gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "SPF: ein DNS-Eintrag listet die Server, die für die Domain Mails senden dürfen",
+        "punkte": 2
+       },
+       {
+        "text": "DKIM: der Server signiert jede Mail, der Empfänger prüft die Signatur mit dem öffentlichen Schlüssel aus dem DNS",
+        "punkte": 2
+       },
+       {
+        "text": "DMARC: legt fest, was mit Mails geschieht, die SPF und DKIM nicht bestehen, und wohin Berichte gehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Einträge des SPF-Datensatzes."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Eintrag für den eigenen Mailserver",
+         "art": "text",
+         "loesung": [
+          "ip4:198.51.100.25"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Eintrag für den Newsletter-Dienst",
+         "art": "text",
+         "loesung": [
+          "include:_spf.newsletterdienst.example"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Abschluss für alle übrigen Absender",
+         "art": "text",
+         "loesung": [
+          "-all",
+          "~all"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "v=spf1 ip4:198.51.100.25 include:_spf.newsletterdienst.example -all (in der Einführung auch ~all)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die DMARC-Richtlinie für den Start der Einführung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "p=none",
+        "p=quarantine",
+        "p=reject"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Zum Start p=none: Mails werden nicht abgewiesen, die Berichte zeigen alle Absender."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die weitere Einführung von DMARC in zwei Schritten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Berichte einige Wochen auswerten und fehlende legitime Absender in SPF oder DKIM ergänzen.",
+       "Danach schrittweise verschärfen: erst p=quarantine, ggf. nur für einen Teil der Mails, zuletzt p=reject."
+      ],
+      "hinweise": [
+       {
+        "text": "Berichte einige Wochen auswerten und fehlende legitime Absender in SPF bzw. DKIM ergänzen",
+        "punkte": 2
+       },
+       {
+        "text": "schrittweise verschärfen: erst p=quarantine, ggf. nur für einen Teil der Mails, danach p=reject",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Ein Wochenbericht zeigt 48 000 Mails mit der Absenderdomain, davon bestehen 45 600 die Prüfung. Berechnen Sie den Anteil der Mails, die nicht bestehen. Geben Sie das Ergebnis in Prozent an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 000 − 45 600 = 2 400 Mails",
+       "2 400 / 48 000 · 100 % = 5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf alle Mails bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie vor p=reject prüfen, von welchen Servern die nicht bestandenen Mails stammen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Darunter können legitime Absender sein, z. B. ein vergessener Dienst für den Rechnungsversand. Ihre Mails würden mit p=reject abgewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "darunter können legitime Absender sein, z. B. ein vergessener Dienst für den Rechnungsversand, deren Mails sonst abgewiesen würden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u54",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 54,
+   "firma": "Gebäudeverwaltung Sonnhalde",
+   "ausgangssituation": [
+    "Im Bürohaus der Gebäudeverwaltung Sonnhalde hängen Heizungssteuerung, Zutrittskontrolle und 24 Überwachungskameras im selben Netz wie die Arbeitsplatz-PCs. Viele Geräte haben noch Standardpasswörter.",
+    "Die Kameras senden je 4 Mbit/s zum Videoserver. Der Uplink des Büronetzes hat 1 Gbit/s."
+   ],
+   "aufgabe": {
+    "titel": "Haustechnik vom Büronetz trennen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie trennen die Haustechnik vom Büronetz."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken der heutigen Lösung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Geräte mit Standardpasswort sind leicht zu übernehmen und dienen als Einstieg ins Büronetz.",
+       "Ein infizierter PC kann Heizung oder Zutrittskontrolle manipulieren, z. B. Türen öffnen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. Geräte mit Standardpasswort sind leicht zu übernehmen und dienen als Einstieg ins Büronetz",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. ein infizierter PC kann Heizung oder Zutrittskontrolle manipulieren, z. B. Türen öffnen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie Sie die Geräte netzwerktechnisch trennen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Eigene VLANs je Geräteart (Heizung, Zutritt, Kameras); Verkehr zwischen den Netzen läuft nur über die Firewall.",
+       "Die Firewall erlaubt nur nötige Verbindungen, z. B. Kameras nur zum Videoserver und die Verwaltung der Geräte nur von Admin-PCs."
+      ],
+      "hinweise": [
+       {
+        "text": "eigene VLANs je Geräteart (Heizung, Zutritt, Kameras), Verkehr zwischen den Netzen nur über die Firewall",
+        "punkte": 3
+       },
+       {
+        "text": "die Firewall erlaubt nur nötige Verbindungen, z. B. Kameras nur zum Videoserver, Verwaltung der Geräte nur von Admin-PCs",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil des Uplinks, den die Kameras heute belegen. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Prozent an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 9.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 4 Mbit/s = 96 Mbit/s",
+       "96 / 1 000 · 100 % = 9,6 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bandbreite aller Kameras bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Maßnahmen zur Absicherung der Geräte."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Standardpasswörter ändern",
+       "Firmware aktualisieren",
+       "nicht benötigte Dienste wie Telnet oder UPnP abschalten",
+       "Verzeichnis aller Geräte führen",
+       "Herstellerzugriff nur über kontrollierte Fernwartung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Geräte keinen direkten Internetzugang erhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Geräte werden selten aktualisiert. Mit Internetzugang können sie angegriffen oder Teil eines Botnetzes werden. Nötige Cloud-Dienste werden gezielt freigegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "die Geräte werden selten aktualisiert, sie können aus dem Internet angegriffen oder Teil eines Botnetzes werden; Cloud-Dienste nur gezielt freigeben",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u103",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 103,
+   "firma": "Elektrogroßhandel Funkenflug",
+   "ausgangssituation": [
+    "Im Elektrogroßhandel Funkenflug wurde mehrfach Schadsoftware über HTTPS-Webseiten geladen. Die Firewall sieht nur verschlüsselten Verkehr. Geplant ist, am Web-Proxy den TLS-Verkehr aufzubrechen und zu prüfen (TLS-Inspection).",
+    "Der Proxy schafft ohne Inspection 2 Gbit/s, mit Inspection nur 35 % davon. In der Spitze fallen 600 Mbit/s HTTPS-Verkehr an."
+   ],
+   "aufgabe": {
+    "titel": "TLS-Inspection am Web-Proxy einführen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bereiten die Einführung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie TLS-Inspection technisch arbeitet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Proxy baut zwei TLS-Verbindungen auf: zum Client mit einem selbst erzeugten Zertifikat für die Zielseite, zum Webserver als Client.",
+       "Dazwischen liegt der Verkehr entschlüsselt vor. Er wird auf Schadsoftware geprüft und danach neu verschlüsselt."
+      ],
+      "hinweise": [
+       {
+        "text": "der Proxy baut zwei TLS-Verbindungen auf: zum Client mit einem selbst erzeugten Zertifikat für die Zielseite, zum Webserver als Client",
+        "punkte": 2
+       },
+       {
+        "text": "dazwischen liegt der Verkehr entschlüsselt vor, wird auf Schadsoftware geprüft und danach neu verschlüsselt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Voraussetzung auf den Clients erfüllt sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Stammzertifikat der Proxy-CA muss auf allen Clients als vertrauenswürdig verteilt sein, z. B. per Gruppenrichtlinie. Sonst melden die Browser bei jeder Seite einen Zertifikatsfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "das Stammzertifikat der Proxy-CA muss auf allen Clients als vertrauenswürdig verteilt sein, z. B. per Gruppenrichtlinie, sonst melden die Browser Zertifikatsfehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zwei Arten von Verbindungen, die Sie von der Inspection ausnehmen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Online-Banking und Gesundheitsportale",
+        "Updates von Anwendungen mit Certificate Pinning",
+        "allgemeine Nachrichtenseiten",
+        "Downloadportale für Software"
+       ],
+       "richtig": [
+        0,
+        1
+       ]
+      },
+      "loesung": [
+       "Online-Banking und Gesundheitsportale (besonders schützenswerte private Daten)",
+       "Anwendungen mit Certificate Pinning (akzeptieren nur das echte Zertifikat und brechen sonst ab)"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Auswahl aus Teil c."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bank- und Gesundheitsseiten enthalten besonders schützenswerte private Daten der Beschäftigten. Anwendungen mit Certificate Pinning akzeptieren nur das echte Zertifikat und brechen sonst ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Bank- und Gesundheitsseiten enthalten besonders schützenswerte private Daten; Anwendungen mit Certificate Pinning akzeptieren nur das echte Zertifikat und brechen sonst ab",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei rechtliche oder organisatorische Punkte, die vor der Einführung zu klären sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Betriebsrat beteiligen",
+       "Datenschutzbeauftragten einbinden bzw. Folgenabschätzung",
+       "Beschäftigte informieren, Richtlinie zur Internetnutzung",
+       "Regelung zur privaten Nutzung",
+       "Zugriff auf Protokolle beschränken",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Proxys mit Inspection in der Spitze. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 85.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2 000 Mbit/s · 0,35 = 700 Mbit/s",
+       "600 / 700 · 100 % = 85,71 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Durchsatz mit Inspection bestimmt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u158",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 158,
+   "firma": "Kühllogistik Frostweg",
+   "ausgangssituation": [
+    "Bei der Kühllogistik Frostweg hat ein früherer Dienstleister den Terminalserver per Portweiterleitung (TCP 3389) aus dem Internet erreichbar gemacht, damit Disponenten von zu Hause arbeiten können.",
+    "Die Protokolle der letzten 24 Stunden zeigen 36 000 fehlgeschlagene Anmeldungen von 900 verschiedenen IP-Adressen gegen 300 verschiedene Benutzernamen, gleichmäßig verteilt.",
+    "Die Kontosperre greift nach 5 Fehlversuchen und hebt sich nach 30 Minuten selbst auf."
+   ],
+   "aufgabe": {
+    "titel": "Offener RDP-Zugang wird angegriffen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten den Angriff und sichern den Zugang."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Angriffsart."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "verteilter Angriff auf Passwörter vieler Konten (Password Spraying bzw. Brute Force)",
+        "Überlastungsangriff (DDoS)",
+        "SQL-Injection",
+        "Phishing"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Viele Adressen probieren Passwörter gegen viele Konten: verteilter Angriff auf Passwörter (Password Spraying bzw. Brute Force)."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kennzahlen des Angriffs."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Versuche je Benutzername (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Versuche je Angreifer-Adresse (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "36 000 / 300 = 120 Versuche je Konto",
+       "36 000 / 900 = 40 Versuche je Adresse; wenige Versuche je Adresse umgehen Sperren nach Adresse"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Passwortversuche die Kontosperre je Konto und Tag höchstens zulässt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Versuche",
+       "ergebnis": 240,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 h · 60 / 30 min = 48 Sperrzyklen",
+       "48 · 5 = 240 Versuche"
+      ],
+      "hinweise": [
+       {
+        "text": "Sperrzyklen je Tag bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Tagen ein Angreifer die 1 000 häufigsten Passwörter für ein Konto durchprobiert hat. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4.17,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 5.00,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 200 Versuchen."
+      },
+      "loesung": [
+       "1 000 / 240 = 4,17 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Liste durch die Versuche je Tag geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Sofortmaßnahmen in sinnvoller Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "1. Portweiterleitung TCP 3389 sofort schließen.",
+       "2. Protokolle auf erfolgreiche Anmeldungen prüfen, betroffene Konten sperren und Passwörter ändern.",
+       "3. Terminalserver auf Kompromittierung prüfen, den Vorfall dokumentieren und melden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Sofortmaßnahme in sinnvoller Reihenfolge, z. B. Portweiterleitung TCP 3389 sofort schließen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme in sinnvoller Reihenfolge, z. B. Protokolle auf erfolgreiche Anmeldungen prüfen, betroffene Konten sperren und Passwörter ändern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme in sinnvoller Reihenfolge, z. B. Terminalserver auf Kompromittierung prüfen, Vorfall dokumentieren und melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie die Disponenten künftig von zu Hause auf den Terminalserver zugreifen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Verbindung läuft nur über ein VPN mit MFA; der Terminalserver ist aus dem Internet nicht mehr erreichbar.",
+       "Zugang nur für berechtigte Disponenten; Anmeldungen werden überwacht, Häufungen lösen einen Alarm aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindung nur über VPN mit MFA, der Terminalserver ist aus dem Internet nicht mehr erreichbar",
+        "punkte": 2
+       },
+       {
+        "text": "Zugang nur für berechtigte Disponenten, Anmeldungen werden überwacht und Häufungen lösen einen Alarm aus",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u197",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 197,
+   "firma": "Obsthof Apfelgrund",
+   "ausgangssituation": [
+    "Der Obsthof Apfelgrund betreibt seit 8 Jahren ein Mitarbeiter-WLAN mit WPA2-Personal. Der Schlüssel besteht aus 8 Ziffern. Über dieses WLAN laufen auch Kasse, Warenwirtschaft und die Steuerung der Kühlräume.",
+    "Jedes Jahr erhalten 35 Erntehelfer den Schlüssel, dazu kennen ihn 12 feste Mitarbeiter. Geändert wurde er nie.",
+    "Ein Sicherheitsdienstleister zeichnet vom Parkplatz aus die Anmeldung eines Geräts (4-Wege-Handshake) auf und errät den Schlüssel danach offline. Angenommene Rate: 400 000 Schlüssel pro Sekunde, ein Jahr hat 365 Tage."
+   ],
+   "aufgabe": {
+    "titel": "WLAN-Schlüssel offline geknackt",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten das WLAN und planen es neu."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange es höchstens dauert, alle 8-stelligen Zifferncodes durchzuprobieren. Geben Sie das Ergebnis in Sekunden an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10^8 = 100 000 000 Codes",
+       "100 000 000 / 400 000 = 250 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Codes bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Millionen Jahre es höchstens dauert, einen zufälligen Schlüssel aus 12 Zeichen (Groß- und Kleinbuchstaben, Ziffern) zu erraten. Runden Sie auf ganze Millionen Jahre."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Millionen Jahre",
+       "ergebnis": 256,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "62^12 ≈ 3,23 · 10^21 Schlüssel",
+       "3,23 · 10^21 / 400 000 ≈ 8,07 · 10^15 s",
+       "8,07 · 10^15 / 31 536 000 ≈ 256 Millionen Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "62 Zeichen je Stelle angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Jahre umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Personen den Schlüssel im ungünstigsten Fall kennen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Personen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "292"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "8 · 35 Erntehelfer + 12 Mitarbeiter = 292 Personen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum der Angriff offline möglich ist und warum WPA3-Personal (SAE) dagegen hilft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Aus dem mitgeschnittenen 4-Wege-Handshake lässt sich jeder geratene Schlüssel ohne Kontakt zum Access Point prüfen.",
+       "SAE handelt den Schlüssel so aus, dass ein Mitschnitt keine Prüfung erlaubt. Jeder Rateversuch braucht eine echte Anmeldung am Access Point."
+      ],
+      "hinweise": [
+       {
+        "text": "aus dem mitgeschnittenen 4-Wege-Handshake lässt sich jeder geratene Schlüssel ohne Kontakt zum Access Point prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "SAE handelt den Schlüssel so aus, dass ein Mitschnitt keine Prüfung erlaubt; jeder Rateversuch braucht eine Anmeldung am Access Point",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein WLAN-Konzept für drei Gruppen: Mitarbeiter, Erntehelfer und Gäste sowie die Technik."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Mitarbeiter: WPA2- oder WPA3-Enterprise mit persönlicher Anmeldung (802.1X), eigenes VLAN.",
+       "Erntehelfer und Gäste: eigene SSID mit Captive Portal oder befristeten Zugangsdaten, nur Internet, Client-Isolation.",
+       "Technik: eigene SSID oder Kabel in einem getrennten VLAN, Zugriff nur auf die nötigen Server."
+      ],
+      "hinweise": [
+       {
+        "text": "Mitarbeiter: WPA2- bzw. WPA3-Enterprise mit persönlicher Anmeldung (802.1X), eigenes VLAN",
+        "punkte": 2
+       },
+       {
+        "text": "Erntehelfer und Gäste: eigene SSID mit Captive Portal oder befristeten Zugangsdaten, nur Internet, Client-Isolation",
+        "punkte": 2
+       },
+       {
+        "text": "Kasse, Warenwirtschaft und Kühlräume: eigene SSID oder Kabel in getrenntem VLAN, Zugriff nur auf die nötigen Server",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anforderungen an den neuen Schlüssel des Technik-WLANs."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mindestens 20 zufällige Zeichen",
+       "Wechsel, wenn jemand ausscheidet",
+       "nur wenigen Personen bekannt",
+       "keine Wörter aus dem Wörterbuch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u200",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 200,
+   "firma": "Pflanzenversand Grünzweig",
+   "ausgangssituation": [
+    "Der Pflanzenversand Grünzweig macht in den 5 Tagen vor dem Valentinstag 1,2 Mio. Euro Umsatz, rund um die Uhr gleich verteilt. Der Deckungsbeitrag beträgt 35 % des Umsatzes. Der Webshop läuft bei einem Hoster mit 1 Gbit/s Anbindung.",
+    "Am 12. Februar war der Shop 6 Stunden nicht erreichbar. Die Analyse zeigt: 40 Gbit/s DNS-Antworten aus dem Internet trafen den Shop. Kurz vorher kam eine E-Mail mit einer Lösegeldforderung.",
+    "Eine DNS-Anfrage ist 64 Byte groß, die Antwort 3 200 Byte. Ein DDoS-Schutzdienst des Hosters kostet 490 Euro pro Monat."
+   ],
+   "aufgabe": {
+    "titel": "DDoS-Angriff vor dem Valentinstag",
+    "punkte": 20,
+    "einleitung": [
+     "Sie werten den Angriff aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie dieser Angriff funktioniert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Angreifer schickt DNS-Anfragen mit der gefälschten Absenderadresse des Shops an offene DNS-Server (Reflection).",
+       "Die Antworten sind viel größer als die Anfragen und überlasten die Anbindung des Shops (Amplification)."
+      ],
+      "hinweise": [
+       {
+        "text": "der Angreifer schickt DNS-Anfragen mit der gefälschten Absenderadresse des Shops an offene DNS-Server (Reflection)",
+        "punkte": 2
+       },
+       {
+        "text": "die Antworten sind viel größer als die Anfragen und überlasten die Anbindung des Shops (Amplification)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Verstärkungsfaktor."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Verstärkungsfaktor (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "3 200 Byte / 64 Byte = 50"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite, die der Angreifer selbst aufbringen musste. Geben Sie das Ergebnis in Mbit/s an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 800,
+       "toleranz": 0,
+       "ersatz_ergebnis": 1000,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit dem Faktor 40."
+      },
+      "loesung": [
+       "40 Gbit/s / 50 = 0,8 Gbit/s = 800 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Angriffsbandbreite durch den Faktor geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Verlust an Deckungsbeitrag durch den Ausfall. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 21000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 3
+      },
+      "loesung": [
+       "1 200 000,00 Euro / (5 · 24 h) = 10 000,00 Euro Umsatz je Stunde",
+       "6 h · 10 000,00 Euro = 60 000,00 Euro Umsatz",
+       "60 000,00 Euro · 0,35 = 21 000,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Umsatz je Stunde bestimmt",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil des Deckungsbeitrags angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihrem Ergebnis aus Teil d, ob sich der Schutzdienst lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Die Jahreskosten betragen 12 · 490 = 5 880 Euro und liegen deutlich unter dem Verlust aus Teil d. Der Dienst lohnt sich schon bei einem einzigen Angriff."
+      ],
+      "hinweise": [
+       {
+        "text": "ja: die Jahreskosten von 12 · 490 = 5 880 Euro liegen deutlich unter dem Verlust aus Teil d, der Dienst lohnt sich schon bei einem Angriff",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schritte im Umgang mit der Lösegeldforderung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nicht zahlen",
+       "Anzeige bei der Polizei",
+       "Beweise sichern (E-Mail, Protokolle)",
+       "Hoster bzw. Schutzdienst informieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u230",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 230,
+   "firma": "Verkehrsbetrieb Schienenstern",
+   "ausgangssituation": [
+    "Der Verkehrsbetrieb Schienenstern betreibt 350 Fahrkartenautomaten im Netz 10.77.0.0/16. Sie brauchen HTTPS zum Tarifserver 172.20.1.10, HTTPS zum Zahlungsdienstleister 203.0.113.50 und NTP zum Zeitserver 172.20.1.5.",
+    "Die Techniker (10.99.5.0/24) warten die Automaten per SSH. Anlage 1 zeigt das aktuelle Regelwerk; die erste passende Regel gilt.",
+    "Die Firewall schreibt je protokollierter Verbindung 250 Byte. Regel 5 verwirft im Mittel 2 Mio. Verbindungen pro Tag."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aktuelles Regelwerk",
+     "spalten": [
+      "Nr.",
+      "Quelle",
+      "Ziel",
+      "Dienst",
+      "Aktion",
+      "Protokoll"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "10.77.0.0/16",
+       "172.20.1.10",
+       "TCP 443",
+       "erlauben",
+       "nein"
+      ],
+      [
+       "2",
+       "beliebig",
+       "10.77.0.0/16",
+       "alle",
+       "verwerfen",
+       "ja"
+      ],
+      [
+       "3",
+       "10.99.5.0/24",
+       "10.77.0.0/16",
+       "TCP 22",
+       "erlauben",
+       "ja"
+      ],
+      [
+       "4",
+       "10.77.0.0/16",
+       "beliebig",
+       "TCP 443",
+       "erlauben",
+       "nein"
+      ],
+      [
+       "5",
+       "beliebig",
+       "beliebig",
+       "alle",
+       "verwerfen",
+       "ja"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Regelwerk für Fahrkartenautomaten korrigieren",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen und korrigieren das Regelwerk."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Regel, die die folgenden Verbindungen behandelt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Techniker 10.99.5.14 zu einem Automaten, TCP 22 (Nummer)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Automat zum Zahlungsdienstleister, TCP 443 (Nummer)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Automat zum Zeitserver, UDP 123 (Nummer)",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Automat zu 198.51.100.9, TCP 443 (Nummer)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Techniker SSH: Regel 2 verwirft, bevor Regel 3 geprüft wird",
+       "Zahlungsdienstleister: Regel 4",
+       "Zeitserver: keine Freigabe, Regel 5",
+       "beliebiges Ziel TCP 443: Regel 4"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler, der die Techniker aussperrt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Regel 2 verwirft alle Verbindungen zu den Automaten, bevor Regel 3 geprüft wird. Regel 3 muss vor Regel 2 stehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Regel 2 verwirft alle Verbindungen zu den Automaten, bevor Regel 3 geprüft wird; Regel 3 muss vor Regel 2 stehen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Risiko von Regel 4."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen. Schadsoftware kann so Daten abfließen lassen oder Befehle holen. Das Ziel wird auf den Zahlungsdienstleister begrenzt."
+      ],
+      "hinweise": [
+       {
+        "text": "die Automaten dürfen per HTTPS jedes Ziel im Internet erreichen, Schadsoftware kann Daten abfließen lassen oder Befehle holen; Ziel auf den Zahlungsdienstleister begrenzen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die fehlenden Freigaben für das neue Regelwerk."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zweck",
+        "Quelle",
+        "Ziel",
+        "Dienst"
+       ],
+       "zeilen": [
+        [
+         "Zahlung",
+         "10.77.0.0/16",
+         {
+          "loesung": [
+           "203.0.113.50"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "TCP 443",
+           "HTTPS",
+           "443"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zeit",
+         "10.77.0.0/16",
+         {
+          "loesung": [
+           "172.20.1.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "UDP 123",
+           "NTP",
+           "123"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zahlung: 10.77.0.0/16 zu 203.0.113.50, TCP 443",
+       "Zeit: 10.77.0.0/16 zu 172.20.1.5, UDP 123 (NTP)"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Protokollmenge von Regel 5 in 90 Tagen (1 GB = 10^9 Byte). Geben Sie das Ergebnis in GB an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 45,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2 000 000 · 250 Byte = 500 000 000 Byte pro Tag",
+       "90 · 0,5 GB = 45 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Menge pro Tag bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gründe, verworfene Verbindungen zu protokollieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Angriffe und Scans erkennen",
+       "Fehlersuche bei fehlenden Freigaben",
+       "Nachweis bei Sicherheitsvorfällen",
+       "Auswertung, welche Regeln greifen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u231",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 231,
+   "firma": "Spielwarenfabrik Kreiselwind",
+   "ausgangssituation": [
+    "Die Spielwarenfabrik Kreiselwind bereitet ihre Neuheiten für die nächste Spielwarenmesse vor. Im Protokoll des internen DNS-Servers fällt eine Häufung auf (Anlage 1).",
+    "Der Rechner 10.8.3.57 gehört zur Produktentwicklung. Er stellt seit 9 Tagen rund um die Uhr im Mittel 22 solcher Anfragen pro Sekunde. Der Teil vor x7.datasync-cdn.example ist jeweils 180 Zeichen lang und besteht nur aus Kleinbuchstaben und den Ziffern 2 bis 7 (Base32, 5 Bit je Zeichen). Normale Clients stellen im Mittel 0,5 Anfragen pro Sekunde.",
+    "Die Firewall erlaubt DNS ins Internet nur vom internen DNS-Server."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus dem Protokoll des DNS-Servers",
+     "zeilen": [
+      "10:14:02.118 client 10.8.3.57 query: mfzwk3tfon2gk4tb...q.x7.datasync-cdn.example TXT",
+      "10:14:02.162 client 10.8.3.57 query: nbswy3dpeb3w64tm...a.x7.datasync-cdn.example TXT",
+      "10:14:02.207 client 10.8.3.57 query: ojsxg5dfnfxgc3tb...m.x7.datasync-cdn.example TXT"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Auffällige DNS-Anfragen vor der Messe",
+    "punkte": 21,
+    "einleitung": [
+     "Sie untersuchen den Vorfall."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, woran Sie DNS-Tunneling erkennen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lange, zufällig wirkende Namen aus Base32-Zeichen unter derselben Domain; die Daten stecken im Namen.",
+       "Ungewöhnlich viele TXT-Anfragen eines Rechners rund um die Uhr, weit über dem Wert normaler Clients."
+      ],
+      "hinweise": [
+       {
+        "text": "lange, zufällig wirkende Namen aus Base32-Zeichen unter derselben Domain; die Daten stecken im Namen",
+        "punkte": 2
+       },
+       {
+        "text": "ungewöhnlich viele TXT-Anfragen eines Rechners rund um die Uhr, weit über dem Wert normaler Clients",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Firewall-Regel den Abfluss nicht verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Rechner fragt den internen DNS-Server. Dieser leitet die Anfrage rekursiv an den Nameserver der Angreiferdomain weiter. Die Daten verlassen das Netz also über den erlaubten Weg."
+      ],
+      "hinweise": [
+       {
+        "text": "der Rechner fragt den internen DNS-Server, der die Anfrage an den Nameserver der Angreiferdomain weiterleitet; die Daten verlassen das Netz über den erlaubten Weg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nutzdaten je Anfrage. Geben Sie das Ergebnis in Byte mit einer Nachkommastelle an."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 112.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 Zeichen · 5 Bit = 900 Bit",
+       "900 / 8 = 112,5 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "Bit je Zeichen in Byte umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge, die in 9 Tagen abgeflossen sein kann (1 GB = 10^9 Byte). Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in GB an."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1.92,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 1.71,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 100 Byte."
+      },
+      "loesung": [
+       "22 · 86 400 s · 9 = 17 107 200 Anfragen",
+       "17 107 200 · 112,5 Byte = 1 924 560 000 Byte = 1,92 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Anfragen in 9 Tagen bestimmt",
+        "punkte": 1
+       },
+       {
+        "text": "in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen gegen den Abfluss."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Rechner 10.8.3.57 vom Netz trennen und forensisch sichern, Vorfall melden.",
+       "Die Domain datasync-cdn.example am internen DNS-Server sperren.",
+       "DNS-Überwachung mit Alarm bei langen Namen und hoher Anfragerate einrichten, TXT-Anfragen einschränken."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Rechner 10.8.3.57 vom Netz trennen und forensisch sichern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. die Domain datasync-cdn.example am internen DNS-Server sperren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. DNS-Überwachung mit Alarm bei langen Namen und hoher Anfragerate, TXT-Anfragen einschränken",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Stellen, die nach dem Vorfall informiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geschäftsleitung",
+       "Informationssicherheitsbeauftragter",
+       "Datenschutzbeauftragter, falls personenbezogene Daten betroffen sind",
+       "Polizei",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
