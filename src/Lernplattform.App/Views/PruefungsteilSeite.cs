@@ -275,7 +275,7 @@ public sealed class PruefungsteilSeite : UserControl
 
     /// <summary>Lernstand-Stellen der alten Übungsaufgaben dieses Teils (noch angebotene und schon ersetzte).</summary>
     private static HashSet<long> AlteStellen(PruefungsteilDaten.Daten d, string t) =>
-        [.. d.Teile[t].Szenarien.Select(e => (long)(e.Nummer - 1)), .. (d.Uebungen.GetValueOrDefault(t) ?? []).Select(u => Uebung2026.Stelle(u, d.Ap2Bisher))];
+        [.. d.Teile[t].Szenarien.Select(e => (long)(e.Nummer - 1)), .. (d.Uebungen.GetValueOrDefault(t) ?? []).Select(u => Uebung2026.Stelle(u, d.Ap2Bisher)).OfType<long>()];
 
     /// <summary>P12-764: alte Ergebnisse der Seite AP1 und der AP1-Aufgaben im Teil WiSo stehen in ap1_events.</summary>
     private static bool AlteAp1(string t) => t is Pruefungsteile.Teil1 or Pruefungsteile.Wiso;
@@ -316,7 +316,8 @@ public sealed class PruefungsteilSeite : UserControl
                 var stand = letzte.TryGetValue(aufgabe.Kennung, out var e)
                     ? Beschriftungen.Einsetzen(EchtTexte.UebungZuletzt, e.Erreicht, e.Hoechst, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, Uebung2026.Prozent(e.Erreicht, e.Hoechst)), Uebung2026.Tag(e.Zeit))
                     : EchtTexte.UebungOffen;
-                if (alt.FirstOrDefault(a => a.Stelle == d.Ap2Bisher + aufgabe.Herkunft) is { } frueher)
+                // U525-20: dieselbe Stelle wie AlteStellen (FISI und AP1 ohne Ap2Bisher); eine neue Aufgabe (P12-819) hat keine alte Form
+                if (Uebung2026.Stelle(aufgabe, d.Ap2Bisher) is { } stelle && alt.FirstOrDefault(a => a.Stelle == stelle) is { } frueher)
                 {
                     stand += Beschriftungen.Einsetzen(EchtTexte.UebungAlteFormAm, Uebung2026.Tag(frueher.Zeit));
                 }

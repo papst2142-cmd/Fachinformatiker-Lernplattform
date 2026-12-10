@@ -7,9 +7,13 @@ using Lernplattform.Core.Daten;
 namespace Lernplattform.Core.Pruefung.Echt;
 
 /// <summary>Eine Übungsaufgabe im Format 2026: Kennung, Fachrichtung, Bereich (b1, b2), Thema, alte Stelle und der Satz zum Laufen.</summary>
-/// <param name="Herkunft">Stelle der alten Übungsaufgabe in inhalte_csharp/lernen/szenarien_ap2.json (ab 0), die sie ersetzt.</param>
-public sealed record Uebungsaufgabe(string Kennung, string Fachrichtung, string Bereich, string Thema, int Herkunft, EchtSatz Satz)
+/// <param name="Herkunft">Stelle der alten Übungsaufgabe in inhalte_csharp/lernen/szenarien_ap2.json (ab 0), die sie ersetzt; null = ganz neue
+/// Aufgabe nach Strukturblatt (Feld <c>"neu": true</c>, P12-819), sie ersetzt nichts und hat keinen alten Lernstand.</param>
+public sealed record Uebungsaufgabe(string Kennung, string Fachrichtung, string Bereich, string Thema, int? Herkunft, EchtSatz Satz)
 {
+    /// <summary>P12-819: ganz neue Aufgabe ohne alte Stelle.</summary>
+    public bool Neu => Herkunft is null;
+
     public EchtAufgabe Aufgabe => Satz.Aufgaben[0];
 }
 
@@ -245,7 +249,8 @@ public static class Uebung2026
     /// Lernstand-Stelle der ersetzten alten Aufgabe: FIAE/FIDP/FIDV hinter den bisherigen AP2-Szenarien (<paramref name="ap2Bisher"/>
     /// + Herkunft), FISI (bisherige Inhalte) und AP1 = Herkunft.
     /// </summary>
-    public static long Stelle(Uebungsaufgabe a, int ap2Bisher) => a.Fachrichtung is "ae" or "dpa" or "dv" ? ap2Bisher + a.Herkunft : a.Herkunft;
+    public static long? Stelle(Uebungsaufgabe a, int ap2Bisher) => a.Herkunft is not { } h ? null
+        : a.Fachrichtung is "ae" or "dpa" or "dv" ? ap2Bisher + h : h;
 
     /// <summary>Fachrichtung einer AP1-Übungsaufgabe (gilt fuer alle).</summary>
     public const string Alle = "alle";
@@ -341,11 +346,28 @@ public static class Uebung2026
             throw new EchtLadefehler("Kennung doppelt");
         }
         var thema = EchtSaetze.Pflicht(u, "thema");
-        var herkunft = EchtSaetze.Ganz(u["herkunft"]) is { } h && h >= 0 ? h
-            : throw new EchtLadefehler("\"herkunft\" muss die Stelle der alten Übungsaufgabe sein (ganze Zahl ab 0)");
-        if (!herkunftBisher.Add(herkunft))
+        // P12-819 (Frage herkunft = b): eine ganz neue Aufgabe traegt "neu": true und KEINE herkunft; jede andere braucht die alte Stelle
+        int? herkunft;
+        if (u.ContainsKey("neu"))
         {
-            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"die alte Stelle {herkunft} ist schon ersetzt"));
+            if (u["neu"] is not JsonValue n || n.GetValueKind() != JsonValueKind.True)
+            {
+                throw new EchtLadefehler("\"neu\" darf nur true sein (sonst das Feld weglassen)");
+            }
+            if (u.ContainsKey("herkunft"))
+            {
+                throw new EchtLadefehler("eine neue Aufgabe (\"neu\": true) hat keine \"herkunft\"");
+            }
+            herkunft = null;
+        }
+        else
+        {
+            herkunft = EchtSaetze.Ganz(u["herkunft"]) is { } h && h >= 0 ? h
+                : throw new EchtLadefehler("\"herkunft\" muss die Stelle der alten Übungsaufgabe sein (ganze Zahl ab 0) oder die Aufgabe ist \"neu\": true");
+            if (!herkunftBisher.Add(herkunft.Value))
+            {
+                throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"die alte Stelle {herkunft} ist schon ersetzt"));
+            }
         }
         return new(kennung, fachrichtung, bereich, thema, herkunft, EchtSaetze.UebungSatz(kennung, fachrichtung, bereich, thema, u, format));
     }

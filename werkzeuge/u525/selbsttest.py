@@ -217,6 +217,12 @@ ZUSATZ = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-34 3/UP-37 5/UQ-02 auf ganze aufgerundet braucht 0", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server, auf ganze Server aufgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-58 'Runden Sie auf ganze Pakete ab.' braucht 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Pakete. Runden Sie auf ganze Pakete ab."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Pakete"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-58 auf ganze abgerundet braucht 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Pakete, auf ganze Pakete abgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Pakete"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-28 1 Betrag ohne zwei Stellen im Rechenweg", _set(["aufgabe", "a", "loesung"], ["45 € + 3 € = 48 €"])),
@@ -260,6 +266,9 @@ NEGATIV = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UQ-02 'Runden Sie auf ganze Server auf.' mit 0", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server. Runden Sie auf ganze Server auf."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-58 'Runden Sie auf ganze Pakete ab.' mit 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Pakete. Runden Sie auf ganze Pakete ab."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Pakete"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
 ]
 
 

@@ -144,6 +144,39 @@ public class Uebung2026Tests
         Assert.Contains(meldung, Assert.Single(bestand.Fehler).Meldung, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// P12-819 (Frage herkunft = b): "neu": true ohne herkunft = ganz neue Aufgabe (keine alte Stelle, kein alter Lernstand).
+    /// Gegenproben: "neu" zusammen mit herkunft, "neu": false, "neu": "ja" und eine Aufgabe ganz ohne beides sind klare Fehler.
+    /// </summary>
+    [Fact]
+    public void Ladepruefung_Neu_OhneHerkunft_UndJederFehlfall()
+    {
+        var neu = Mit(u =>
+        {
+            u.Remove("herkunft");
+            u["neu"] = true;
+        });
+        Assert.Empty(neu.Fehler);
+        var a = Assert.Single(neu.Aufgaben);
+        Assert.True(a.Neu);
+        Assert.Null(a.Herkunft);
+        Assert.Null(Uebung2026.Stelle(a, 330));
+        Assert.Equal(330 + 701, Uebung2026.Stelle(Probe.Aufgaben[0], 330));
+        foreach (var (name, aendern, meldung) in new (string, Action<JsonObject>, string)[]
+        {
+            ("neu mit herkunft", u => u["neu"] = true, "hat keine \"herkunft\""),
+            ("neu false", u => { u.Remove("herkunft"); u["neu"] = false; }, "darf nur true sein"),
+            ("neu Text", u => { u.Remove("herkunft"); u["neu"] = "ja"; }, "darf nur true sein"),
+            ("ohne beides", u => u.Remove("herkunft"), "oder die Aufgabe ist \"neu\": true"),
+        })
+        {
+            var bestand = Mit(aendern);
+            Assert.Empty(bestand.Aufgaben);
+            Assert.Contains(meldung, Assert.Single(bestand.Fehler).Meldung, StringComparison.Ordinal);
+            _ = name;
+        }
+    }
+
     [Fact]
     public void Ladepruefung_Punkte_20Bis30_TeileDreiBisSechs()
     {
@@ -204,25 +237,36 @@ public class Uebung2026Tests
         Assert.NotEmpty(alle);
         foreach (var a in alle)
         {
+            // P12-819: eine ganz neue Aufgabe ("neu": true) hat keine alte Stelle, ihr Thema muss eines der Themen des Bereichs sein;
+            // jede Aufgabe OHNE "neu" braucht weiter eine alte Stelle (unten, nichts gelockert)
+            if (a.Neu)
+            {
+                Assert.Null(Uebung2026.Stelle(a, 330));
+                Assert.Contains(a.Thema, a.Fachrichtung == "si" ? siThemen[a.Bereich]
+                    : a.Bereich == Uebung2026.Ap1Teil ? [.. ap1Alt.Select(x => (string?)x!["theme"] ?? "")]
+                    : [.. zusatz[a.Fachrichtung]![a.Bereich]!["themen"]!.AsArray().Select(x => (string?)x ?? "")]);
+                continue;
+            }
+            var h = a.Herkunft!.Value;
             if (a.Bereich == Uebung2026.Ap1Teil)
             {
-                Assert.Equal(a.Thema, (string?)ap1Alt[a.Herkunft]!["theme"]);
+                Assert.Equal(a.Thema, (string?)ap1Alt[h]!["theme"]);
                 continue;
             }
             if (a.Fachrichtung == "si")
             {
-                Assert.InRange(a.Herkunft, 0, 329);
-                Assert.Equal(a.Thema, (string?)siAlt[a.Herkunft]!["theme"]);
+                Assert.InRange(h, 0, 329);
+                Assert.Equal(a.Thema, (string?)siAlt[h]!["theme"]);
                 Assert.Contains(a.Thema, siThemen[a.Bereich]);
                 continue;
             }
-            var eintrag = alt[a.Herkunft]!;
+            var eintrag = alt[h]!;
             Assert.Equal(a.Fachrichtung, (string?)eintrag["fachrichtung"]);
             Assert.Equal(a.Thema, (string?)eintrag["theme"]);
             Assert.Contains(a.Thema, zusatz[a.Fachrichtung]![a.Bereich]!["themen"]!.AsArray().Select(x => (string?)x));
         }
         // IT-Sicherheit steht in beiden FISI-Bereichen: jede alte Stelle hoechstens einmal ersetzt (P12-764 Frage 1 = a)
-        var si = alle.Where(a => a.Fachrichtung == "si").Select(a => a.Herkunft).ToList();
+        var si = alle.Where(a => a.Fachrichtung == "si" && !a.Neu).Select(a => a.Herkunft).ToList();
         Assert.Equal(si.Count, si.Distinct().Count());
     }
 

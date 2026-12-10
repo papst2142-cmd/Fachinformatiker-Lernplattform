@@ -169,7 +169,14 @@ def pruefen(teil):
         if not re.fullmatch(teil + r"_u[0-9]{1,4}", k):
             funde.append(f"{k}: Kennung muss mit {teil}_u beginnen")
         h = u.get("herkunft")
-        if h not in erlaubt:
+        if "neu" in u:
+            # P12-819 (Frage herkunft = b): ganz neue Aufgabe nach Strukturblatt = "neu": true OHNE herkunft; Thema eines des Bereichs
+            # (unten), Punkte nach Strukturblatt (unten); "neu" mit herkunft oder "neu" ungleich true ist ein Fund
+            if u["neu"] is not True:
+                funde.append(f"{k}: \"neu\" darf nur true sein")
+            if "herkunft" in u:
+                funde.append(f"{k}: neue Aufgabe (\"neu\": true) hat keine herkunft")
+        elif h not in erlaubt:
             funde.append(f"{k}: herkunft {h} ist keine alte Stelle dieses Teils")
         elif h in gesehen:
             funde.append(f"{k}: herkunft {h} schon von {gesehen[h]} ersetzt")
@@ -234,9 +241,10 @@ def pruefdatei(teil, aus):
     z = [f"# Pruefdatei U525 {teil}: {len(daten['aufgaben'])} Uebungsaufgaben im Format 2026", ""]
     for u in daten["aufgaben"]:
         a = u["aufgabe"]
-        e = alt.get(u["herkunft"], {})
+        e = alt.get(u.get("herkunft"), {})
+        herkunft = "neu nach Strukturblatt" if u.get("neu") is True else f"Stelle {u.get('herkunft')} \"{e.get('title', '?')}\""
         z += [f"## {u['kennung']} · {a['titel']} · {a['punkte']} Punkte", "",
-              f"- Herkunft: Stelle {u['herkunft']} \"{e.get('title', '?')}\" · Thema {u['thema']} · Firma {u.get('firma', '')}",
+              f"- Herkunft: {herkunft} · Thema {u['thema']} · Firma {u.get('firma', '')}",
               f"- Ausgangssituation: {text(u.get('ausgangssituation', ''))}", ""]
         for an in u.get("anlagen", []):
             z.append(f"- Anlage {an.get('nr')}: {an.get('titel', '')} ({an.get('art', '')})")
