@@ -75,7 +75,10 @@ public sealed class GodotP2KameraTests
         {
             for (var j = 0; j < 4; j++)
             {
-                Assert.Equal(soll[i, j], sicht[i, j], 4);
+                // Abstand hoechstens eine halbe Einheit der 4. Nachkommastelle. Nicht Assert.Equal(.., 4): das rundet
+                // beide Werte und wird rot, wenn sie nur um ein Bit auf verschiedenen Seiten einer Rundungsgrenze liegen
+                // (macos-15 arm64, Lauf 1538: -55,1175461 gegen -55,1175537, Abstand 0,0000076).
+                Assert.True(MathF.Abs(soll[i, j] - sicht[i, j]) <= 5e-5f, $"Sicht[{i},{j}]: soll {soll[i, j]}, ist {sicht[i, j]}");
             }
         }
         Assert.Equal(k.SichtfeldJetzt(16f / 9f), l.Sichtfeld, 5);
