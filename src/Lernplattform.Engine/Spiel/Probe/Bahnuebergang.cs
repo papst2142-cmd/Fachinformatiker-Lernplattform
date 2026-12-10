@@ -22,7 +22,7 @@ public static class Bahnuebergang
     public const float LichtraumHalb = (BreitesterWagen / 2) + 0.15f;
 
     /// <summary>Abstand des Masts von der Strassenmitte: Schranke und Antrieb bleiben ausserhalb von Fahrbahn und Rand.</summary>
-    public const float Seitlich = Nachtlicht.Rand + 0.23f;
+    public const float Seitlich = Nachtlicht.Rand + 0.23f;   // A 1.57.1: Rand bleibt 0,50 (Laternen an Strassen mit Gehweg: Nachtlicht.Abstand)
 
     /// <summary>
     /// Welle A 1.59.0 (Nico P12-765/777, Bilder P3-06 "Ja, so bauen"): vorderste Kante der Ausstattung zur Strasse hin, vom Mast

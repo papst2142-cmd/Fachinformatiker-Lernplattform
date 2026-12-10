@@ -43,9 +43,12 @@ public sealed partial class StadtSzene
         var andreaskreuze = new List<Bahnuebergang.Kreuz>();
         var landschaft = ListeOderLeer(welt, "landschaft").Select(Objekt).ToList();
         var strassen = landschaft.Where(t => Py.Gleich(t["typ"], "strasse")).Select(t => Vektoren(t["punkte"])).ToList();
+        // A 1.57.1 (Sammelliste 530, Nico P12-734 Frage 1 = b): Gehweg je Strasse (gleiche Reihenfolge wie strassen) fuer den
+        // Abstand der Laternen (Nachtlicht.Abstand)
+        var gehwegJeStrasse = landschaft.Where(t => Py.Gleich(t["typ"], "strasse")).Select(GehwegBreite).ToList();
         // Phase 13 Welle 4a (Weisung P12-28): Strassen mit Gehweg (Feld "gehweg" = Breite je Seite, nur aus dem Stadtbau-
-        // Werkzeug; Fassung 0 hat keine): Gehweg gezeichnet, frei zum Gehen, kein Kleingruen darauf (Laternen stehen wie
-        // bisher 0,5 neben der Strassenmitte, also auf dem Gehweg)
+        // Werkzeug; Fassung 0 hat keine): Gehweg gezeichnet, frei zum Gehen, kein Kleingruen darauf (Laternen bis A 1.57.0
+        // 0,5 neben der Strassenmitte, mitten auf dem Gehweg; seit A 1.57.1 an seiner Hausseite, Nachtlicht.Abstand)
         var gehwege = landschaft.Where(t => Py.Gleich(t["typ"], "strasse") && GehwegBreite(t) > 0)
             .Select(t => (Linie: Vektoren(t["punkte"]), Halb: (StrassenBreite / 2) + GehwegBreite(t))).ToList();
         // Welle A 0.54.0 (Weisung P12-115, Sammelliste 254/255): Zebrastreifen aus stadtdaten.zebrastreifen; die Fahrbahn
@@ -910,7 +913,7 @@ public sealed partial class StadtSzene
             }
             var haeuserKaesten = haeuser.Select(h => (h.Min, h.Max)).ToList();
             // W11 (Weisung P8-47): die Laternenplaetze aus Nicos Skizze bleiben frei von Kleingruen
-            var laternenPlaetze = Nachtlicht.Wunschplaetze(strassen, breite, tiefe, laternenSkizze).ToList();
+            var laternenPlaetze = Nachtlicht.Wunschplaetze(strassen, breite, tiefe, laternenSkizze, gehwegJeStrasse).ToList();
             // Welle Nachladen A 0.82.0: dieselbe Pruefung ueber Raster (nur nahe Eintraege, gleiches Ergebnis; Radius ueber
             // FreiRMax: ganze Listen wie bisher). Die Raster entstehen beim ersten Aufruf (alle Listen stehen dann fest).
             NahRaster<int>? linienNah = null, punkteNah = null;
@@ -1108,6 +1111,7 @@ public sealed partial class StadtSzene
             Spieltag = stadt.VerkehrTag ?? stand?.Tag ?? 1,
             GruenKlein = gruen,
             Strassen = strassen,
+            StrassenGehweg = gehwegJeStrasse,
             LaternenSkizze = laternenSkizze,
             // W10 (Nico 3b): Fenster mit Licht (nicht die dunklen und nicht die an der Tuer in Wandfarbe)
             // W11: dazu das Zifferblatt der Bahnhofsuhr

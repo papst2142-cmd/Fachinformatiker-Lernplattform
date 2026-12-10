@@ -96,7 +96,9 @@ public static class StadtRechnen
         if (schere)
         {
             var vorSchere = uhr.ElapsedMilliseconds;
-            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll);
+            // A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke, Modellteile schneidet die Schere nie
+            var modelle = Schere.Modelle.Aus(szene);
+            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll, modelle);
             foreach (var r in neu)
             {
                 d.Netze[r.Nr] = d.Netze[r.Nr] with { Ecken = r.Ecken, Indizes = MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray() };
@@ -104,6 +106,9 @@ public static class StadtRechnen
             if (stellen)
             {
                 schichten = sch;
+                // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
+                d.Modelle = Modellzeile(zaehlung);
+                protokoll?.Invoke("Modelle: " + d.Modelle);
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
@@ -230,6 +235,13 @@ public static class StadtRechnen
             $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
         return d;
     }
+
+    /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle": Dreiecke von Modellen im Hoehenband der Schichten und davon
+    /// geschnittene, dazu die Modelle mit den meisten geschnittenen Dreiecken (nur wenn welche geschnitten wurden).</summary>
+    internal static string Modellzeile(Schere.Zaehlung z) =>
+        string.Create(CultureInfo.InvariantCulture, $"im Band {z.ModellBand}, geschnitten {z.ModellGeschnitten}")
+        + (z.GeschnittenJeModell.Count == 0 ? "" : " (" + string.Join(", ", z.GeschnittenJeModell.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal)
+            .Take(12).Select(k => string.Create(CultureInfo.InvariantCulture, $"{k.Key} {k.Value}"))) + ")");
 
     /// <summary>GP-33 Pruefung "nichts schwebt": je Art (Laternen, Ampelmasten, Haltestellen) wie viele auf einer absinkenden
     /// Schicht stehen (soll) und wie viele davon nach der Schere auf ihr stehen oder in den Boden reichen (ist: ein Ding mit Fuss

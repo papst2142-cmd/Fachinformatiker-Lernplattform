@@ -23,7 +23,7 @@ runde() { # $1 Name
 }
 runde runde1
 runde runde2
-grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
+grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
 python3 -I - "$a" "$aus" <<'PY'
@@ -52,7 +52,12 @@ print("Tuerwege: " + ("Tueren %s, mit Fehler %s, Pflasterstuecke am Boden %s" % 
 ws = re.findall(r"Wege-Stoss: Stossstellen (\d+) \(.*?\), mit Strich (\d+), Spalt (\d+), Stufe (\d+), Luecke (\d+), Loch (\d+)", r2)
 wegestoss_ok = bool(ws) and int(ws[-1][0]) > 0 and ws[-1][1:] == ("0", "0", "0", "0", "0")
 print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Luecke %s, Loch %s" % ws[-1] if ws else "keine Zeile"))
-ok = schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# A 1.57.1 (Sammelliste 561, Geschenk schwebt): kein Dreieck eines Modells wird als Schicht geschnitten (Herkunft statt
+# Hoehe); Gegenprobe Schere.HerkunftAltFuerProbe (geschnitten > 0)
+mo = re.findall(r"Modelle: im Band (\d+), geschnitten (\d+)", r2)
+modelle_ok = bool(mo) and int(mo[-1][0]) > 0 and mo[-1][1] == "0"
+print("Modelle: " + ("im Band %s, geschnitten %s" % mo[-1] if mo else "keine Zeile"))
+ok = modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

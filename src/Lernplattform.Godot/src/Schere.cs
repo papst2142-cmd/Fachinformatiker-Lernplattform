@@ -13,6 +13,10 @@
 //    nimmt ihre Hoehe aus den neuen Schichten (Schichten.Oben).
 // 6. GP-72/GP-76: Stuecke auf Gehweghoehe je Kachel vereint, Bordsteinkante nur am echten Rand, Fuge unter Naehten; kleine
 //    Sockel ohne Pflaster ganz auf dem Gehweg (Laternenfuss) auf Gehweghoehe statt auf den Boden.
+// 7. A 1.57.1 (Sammelliste 561, Weisung P12-746): Herkunft statt Hoehe. Dreiecke eines Modells (CC0-Stuecke und eigene
+//    Formen, z. B. Fest-Geschenke, Schneeballhaufen, Fuesse von Fest-Laterne und Schneemann) sind nie Schicht oder Schicht-Kante,
+//    auch wenn sie im Hoehenband liegen; sie bleiben ganz und kommen als Ding mit der Schicht darunter herunter. Vorher
+//    entfielen ihre niedrigen Seiten, ihre niedrigen Oberseiten kamen flach auf den Boden (Geschenk schwebt, GP-86).
 // Netze der Engine bleiben unveraendert (das Spiel der App zeichnet weiter wie heute); StadtRechnen ersetzt im Godot-Teil Boden
 // und Stadtteile durch die Ergebnisse.
 using System.Numerics;
@@ -84,6 +88,13 @@ public static class Schere
     {
         public int Dinge, Abgesenkt;
 
+        /// <summary>A 1.57.1: Dreiecke von Modellen im Hoehenband der Schichten (gefunden in den Stadtteilen) und davon die, die
+        /// als Schicht oder Schicht-Kante behandelt wurden (geschnitten, flach gelegt oder weggelassen; soll 0).</summary>
+        public long ModellBand, ModellGeschnitten;
+
+        /// <summary>A 1.57.1: je Modell (Name) die geschnittenen Dreiecke (nur fuer die Pruefzeile und die Meldung).</summary>
+        public readonly Dictionary<string, long> GeschnittenJeModell = new(StringComparer.Ordinal);
+
         /// <summary>Je Fassung alle Dinge: Mitte des Fusses und Unterkante nach dem Absenken.</summary>
         public readonly Dictionary<int, List<(Vector2 Fuss, float Unten)>> Fuesse = new() { [12] = [], [13] = [] };
     }
@@ -93,8 +104,10 @@ public static class Schere
         Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y);
 
     public static (List<Ergebnis> Netze, Schichten Schichten, Zaehlung Zaehlung) Bauen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze,
-        bool stellen, Action<string>? zeile)
+        bool stellen, Action<string>? zeile, Modelle? modelle = null)
     {
+        // A 1.57.1: ohne Modell-Liste (Gegenprobe HerkunftAltFuerProbe) wie bis A 1.57.0 nur nach Hoehe
+        var herkunft = HerkunftAltFuerProbe ? null : modelle;
         // Decken aller Stadtteile je Fassung (12 mit Kleingruen, 13 ohne), auch ueber Kachelgrenzen. Jeder Stadtteil wird nur
         // mit den Decken seiner Fassung geschnitten, der Boden (beiden gemeinsam) nur mit denen ohne Kleingruen: sonst fehlte
         // ohne Kleingruen der Boden unter den Kleingruen-Flaechen (Fund 08.12., 18 Loecher)
@@ -115,6 +128,11 @@ public static class Schere
             {
                 foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
                 {
+                    if (herkunft?.Enthaelt(e, d.A, d.B, d.C) == true)
+                    {
+                        // A 1.57.1: Oberseite eines Modells ist keine Decke (schnitte sonst ein Loch in die Schicht darunter)
+                        continue;
+                    }
                     decken[art].Add(d);
                     if (!Pflaster(Farbe(e, d.A)) && d.Y > GehwegY + 0.0005f && !Bleibt(d.Y) && !Schraeg(e, d.A, d.B, d.C))
                     {
@@ -187,7 +205,7 @@ public static class Schere
             var ix = indizes[n];
             var z = teilZaehlung[k] = new Zaehlung();
             var r = art == 10 ? BodenSchneiden(e, ix, gitter[13])
-                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art]);
+                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art], herkunft, modelle);
             ergebnisse[k] = new Ergebnis(n, r.Ecken, r.Indizes);
             if (DingeDatei is not null)
             {
@@ -204,12 +222,18 @@ public static class Schere
         {
             zaehlung.Dinge += z.Dinge;
             zaehlung.Abgesenkt += z.Abgesenkt;
+            zaehlung.ModellBand += z.ModellBand;
+            zaehlung.ModellGeschnitten += z.ModellGeschnitten;
+            foreach (var (name, zahl) in z.GeschnittenJeModell)
+            {
+                zaehlung.GeschnittenJeModell[name] = zaehlung.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
+            }
             zaehlung.Fuesse[12].AddRange(z.Fuesse[12]);
             zaehlung.Fuesse[13].AddRange(z.Fuesse[13]);
         }
         var aus = ergebnisse.ToList();
         long vorher = arbeit.Sum(n => (long)indizes[n].Length / 3), nachher = aus.Sum(r => (long)r.Indizes.Length / 3);
-        zeile?.Invoke($"Schere: {aus.Count} Netze, Dreiecke vorher {vorher}, nachher {nachher}, Decken mit Kleingruen {decken[12].Count}, ohne {decken[13].Count}, Dinge {zaehlung.Dinge}, davon abgesenkt {zaehlung.Abgesenkt}");
+        zeile?.Invoke($"Schere: {aus.Count} Netze, Dreiecke vorher {vorher}, nachher {nachher}, Decken mit Kleingruen {decken[12].Count}, ohne {decken[13].Count}, Dinge {zaehlung.Dinge}, davon abgesenkt {zaehlung.Abgesenkt}, Modell-Dreiecke im Band {zaehlung.ModellBand}, davon geschnitten {zaehlung.ModellGeschnitten}");
         return (aus, stellHoehen[13], zaehlung);
     }
 
@@ -384,7 +408,7 @@ public static class Schere
     /// <summary>Ein Stadtteil: Schichten im Absenk-Band verlieren, was hoehere Schichten bedecken, und kommen auf den Boden
     /// (Gehweg eine Bordsteinhoehe hoeher, mit Kante); Rand- und Seitenflaechen der Schichten fallen weg; alles andere bleibt.</summary>
     private static (float[] Ecken, uint[] Indizes) StadtteilSchneiden(float[] e, uint[] ix, Gitter decken, Schichten? stellen, Zaehlung zaehlung,
-        List<(Vector2 Fuss, float Unten)> fuesse)
+        List<(Vector2 Fuss, float Unten)> fuesse, Modelle? herkunft, Modelle? modelle)
     {
         var o = new Ausgabe(stellen?.Rampe);
         var rest = new List<int>();
@@ -416,6 +440,24 @@ public static class Schere
             var ymax = Math.Max(ya, Math.Max(yb, yc));
             var ymin = Math.Min(ya, Math.Min(yb, yc));
             var oben = e[(a * Z) + 4] > 0.9f;
+            // A 1.57.1: Dreieck eines Modells im Band (Zaehlung auch in der Gegenprobe, dort mit "geschnitten")
+            var imBand = ymax <= AbsenkenBis && ymin >= -0.0025f;
+            var modell = imBand && modelle is not null && stellen is not null ? modelle.Name(e, a, b, c) : null;
+            if (modell is not null)
+            {
+                zaehlung.ModellBand++;
+                if (herkunft is not null)
+                {
+                    rest.Add(t);
+                    continue;
+                }
+                if ((oben && ymin >= DeckeVon && ymax - ymin < 0.0005f) || (oben && ymin >= StadtSzene.Hoehe.Park - 0.0005f && ymax - ymin >= 0.0005f)
+                    || (!oben && ymax > StadtSzene.Hoehe.Park + 0.0005f && !Bleibt(ymax) && !(stellen?.Rampe.Abstand(Mitte(e, a, b, c)) < 0.01f)))
+                {
+                    zaehlung.ModellGeschnitten++;
+                    zaehlung.GeschnittenJeModell[modell] = zaehlung.GeschnittenJeModell.GetValueOrDefault(modell) + 1;
+                }
+            }
             if (oben && ymin >= DeckeVon && ymax <= AbsenkenBis && ymax - ymin < 0.0005f)
             {
                 // flache Schichten: im Absenk-Band (Weg bis Uebergang) auf den Boden, darunter (Park, Ufer, Wasser, Gleisbett)
@@ -728,6 +770,83 @@ public static class Schere
                 o.Kopie(e, a, b, c);
             }
         }
+    }
+
+    /// <summary>A 1.57.1 Gegenprobe (Sammelliste 561): Schere wie bis A 1.57.0 nur nach Hoehe (Modellteile im Band werden
+    /// geschnitten); die Pruefzeile "Modelle" muss dann geschnittene Dreiecke zeigen. Nur fuer die Gegenprobe.</summary>
+    public static bool HerkunftAltFuerProbe;
+
+    /// <summary>
+    /// A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke. Alle Dreiecke der Modelle der Stadt (Stuecke draussen, gesetzt wie
+    /// StadtSzene sie ins feste Netz legt: <see cref="StadtSzene.ZeichenAn"/> an <c>Stuecke[i].Lage</c>, gleiche Rechnung der
+    /// Ecken wie <c>Netz.Hinzu</c>), soweit sie im Hoehenband der Schichten liegen. Ein Dreieck eines Stadtteils gehoert zu einem
+    /// Modell, wenn seine drei Ecken genau (bitgleich, Reihenfolge egal) einem solchen Dreieck gleichen.
+    /// </summary>
+    public sealed class Modelle
+    {
+        private readonly Dictionary<(Vector3, Vector3, Vector3), int> _dreiecke = [];
+        private readonly List<string> _namen = [];
+
+        /// <summary>So viele Dreiecke im Band (fuer das Protokoll).</summary>
+        public int Anzahl => _dreiecke.Count;
+
+        public static Modelle Aus(StadtSzene szene)
+        {
+            var m = new Modelle();
+            var nummer = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < szene.Stuecke.Count; i++)
+            {
+                if (szene.ZeichenAn(i) is not { } modell)
+                {
+                    continue;
+                }
+                var lage = szene.Stuecke[i].Lage;
+                var ecken = modell.Ecken;
+                for (var d = 0; d < modell.Dreiecke; d++)
+                {
+                    var a = Vector3.Transform(new Vector3(ecken[d * 9], ecken[(d * 9) + 1], ecken[(d * 9) + 2]), lage);
+                    var b = Vector3.Transform(new Vector3(ecken[(d * 9) + 3], ecken[(d * 9) + 4], ecken[(d * 9) + 5]), lage);
+                    var c = Vector3.Transform(new Vector3(ecken[(d * 9) + 6], ecken[(d * 9) + 7], ecken[(d * 9) + 8]), lage);
+                    if (MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) > AbsenkenBis + 0.001f || MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) < -0.01f)
+                    {
+                        continue;
+                    }
+                    if (!nummer.TryGetValue(modell.Name, out var nr))
+                    {
+                        nummer[modell.Name] = nr = m._namen.Count;
+                        m._namen.Add(modell.Name);
+                    }
+                    m._dreiecke.TryAdd(Schluessel(a, b, c), nr);
+                }
+            }
+            return m;
+        }
+
+        private static (Vector3, Vector3, Vector3) Schluessel(Vector3 a, Vector3 b, Vector3 c)
+        {
+            static bool Vor(Vector3 p, Vector3 q) => p.X < q.X || (p.X == q.X && (p.Y < q.Y || (p.Y == q.Y && p.Z < q.Z)));
+            if (Vor(b, a))
+            {
+                (a, b) = (b, a);
+            }
+            if (Vor(c, b))
+            {
+                (b, c) = (c, b);
+                if (Vor(b, a))
+                {
+                    (a, b) = (b, a);
+                }
+            }
+            return (a, b, c);
+        }
+
+        private static Vector3 Punkt(float[] e, int i) => new(e[i * Z], e[(i * Z) + 1], e[(i * Z) + 2]);
+
+        /// <summary>Name des Modells, zu dem das Dreieck (Ecken a, b, c des Netzes) gehoert, sonst null.</summary>
+        public string? Name(float[] e, int a, int b, int c) =>
+            _dreiecke.TryGetValue(Schluessel(Punkt(e, a), Punkt(e, b), Punkt(e, c)), out var nr) ? _namen[nr] : null;
+
+        public bool Enthaelt(float[] e, int a, int b, int c) => _dreiecke.ContainsKey(Schluessel(Punkt(e, a), Punkt(e, b), Punkt(e, c)));
     }
 
     /// <summary>Nur zur Pruefung: Liste aller Dinge (Fuss, Hoehen, Kasten, Versatz) in diese Datei (GP_SCHERE_DINGE).</summary>

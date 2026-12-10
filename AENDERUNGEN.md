@@ -1,5 +1,14 @@
 # Änderungen
 
+## A 1.57.1
+Laternen und Fest-Deko in der neuen Darstellung des Spiels.
+
+- Die Straßenlaternen stehen jetzt ganz hinten am Gehweg, mit dem Fuß bündig an der Kante zum Schnee oder Gras. Vorher standen sie mitten auf dem Gehweg, und die Spielfigur kam kaum an ihnen vorbei; jetzt bleibt der Gehweg zur Straße hin frei.
+- An Straßen ohne Gehweg, am Bahnübergang und an Haustüren bleiben die Laternen, wo sie waren.
+- Fest-Deko wie Geschenke, Schneeballhaufen und die Weihnachtsbahn steht wieder vollständig auf dem Boden.
+- Die Willkommen-Karte beim Anlegen der Spielfigur bricht am Handy im Hochformat wie in der App um, und das Namensfeld sitzt an derselben Stelle wie in der App.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.57.0
 Die neue Darstellung des Spiels (Optionen, „Spiel: neue Darstellung (Test)“) ist jetzt ein richtiges Spiel und nicht mehr nur eine Stadt zum Anschauen.
 

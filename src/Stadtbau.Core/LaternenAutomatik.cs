@@ -162,6 +162,10 @@ public static class LaternenAutomatik
     public const float AnStrasse = 1.0f;
 
     /// <summary>Gegenprobe Sammelliste 296: Knopf wie bis S 0.41.0 (nur die automatischen neu, nur Tests, je Ablauf).</summary>
+    /// <summary>Gegenprobe A 1.57.1 (nur Tests, je Ablauf): Regeln des Spiels am Wunschplatz statt am Platz im Spiel wie bis S 0.80.4.</summary>
+    public static bool SpielPlatzAltFuerTests { get => SpielPlatzAlt.Value; set => SpielPlatzAlt.Value = value; }
+    private static readonly AsyncLocal<bool> SpielPlatzAlt = new();
+
     public static bool NurAutomatischeAltFuerTests { get => NurAutomatischeAlt.Value; set => NurAutomatischeAlt.Value = value; }
     private static readonly AsyncLocal<bool> NurAutomatischeAlt = new();
 
@@ -309,9 +313,26 @@ public static class LaternenAutomatik
             return szeneBauen(kopie) is { } szene ? new Platz(aussen, szene) : null;
         }
 
-        private bool Frei(Vector2 q, IReadOnlyList<Vector2> eigene)
+        /// <summary>
+        /// A 1.57.1 (Sammelliste 530, Weisung P12-750 Frage 2 = b): das Werkzeug schreibt den Wunschplatz bei
+        /// <see cref="Nachtlicht.Rand"/>, das Spiel stellt den Mast an einer Strasse mit Gehweg weiter hinten auf
+        /// (<see cref="Nachtlicht.Abstand"/>); die Regeln des Spiels gelten dort. Ergebnis: der Platz im Spiel.
+        /// </summary>
+        private Vector2 ImSpiel(Vector2 q, Vector2 mitte, IReadOnlyList<Vector2> eigene)
         {
-            if (!_regeln.Pruefen(q).Frei
+            if (SpielPlatzAlt.Value)
+            {
+                return q;
+            }
+            var i = _szene.Strassen.ToList().FindIndex(l => l.SequenceEqual(eigene));
+            var abstand = Nachtlicht.Abstand(i >= 0 && i < _szene.StrassenGehweg.Count ? _szene.StrassenGehweg[i] : 0);
+            return abstand == Nachtlicht.Rand || q == mitte ? q : mitte + (Vector2.Normalize(q - mitte) * abstand);
+        }
+
+        private bool Frei(Vector2 q, IReadOnlyList<Vector2> eigene, Vector2 mitte)
+        {
+            var spiel = ImSpiel(q, mitte, eigene);
+            if (!_regeln.Pruefen(spiel).Frei
                 || _kreuzungen.Any(k => Vector2.Distance(q, k) < ZuKreuzung)
                 || _ringe.Any(r => Vector2.Distance(q, r.Mitte) < r.Rand + ZuKreuzung)
                 || _szene.Gleise.Any(g => Kurve.Abstand(q, g) < Bahnuebergang.LichtraumHalb + Nachtlicht.AbstandModell + 0.05f)
@@ -346,7 +367,7 @@ public static class LaternenAutomatik
                     var (p, d) = Punkt(linie, s);
                     var q = p + (new Vector2(-d.Y, d.X) * (Aussenseite(linie, s) ?? seite) * Nachtlicht.Rand);
                     q = new Vector2(MathF.Round(q.X, 3), MathF.Round(q.Y, 3));
-                    if (Frei(q, linie))
+                    if (Frei(q, linie, p))
                     {
                         return q;
                     }
@@ -379,7 +400,7 @@ public static class LaternenAutomatik
                         {
                             var q = m + (new Vector2(-d.Y, d.X) * sd * Nachtlicht.Rand);
                             q = new Vector2(MathF.Round(q.X, 3), MathF.Round(q.Y, 3));
-                            if (Frei(q, linie))
+                            if (Frei(q, linie, m))
                             {
                                 yield return q;
                             }
@@ -465,7 +486,7 @@ public static class LaternenAutomatik
                 _auto.Remove(g);
                 var (strasse, _, _) = Nachtlicht.StrasseVon(_alleStrassen, g);
                 var linie = strassen.FirstOrDefault(l => l.SequenceEqual(strasse));
-                if (linie is not null && Frei(g, linie))
+                if (linie is not null && Frei(g, linie, Punkt(linie, Lot(linie, g).S).Punkt))
                 {
                     _auto.Add(g);
                     continue;
