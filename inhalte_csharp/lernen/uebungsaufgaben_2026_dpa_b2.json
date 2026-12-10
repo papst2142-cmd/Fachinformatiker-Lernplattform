@@ -310,7 +310,7 @@
        "ergebnis": 67.28,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 73.0
+       "ersatz_ergebnis": 73.00
       },
       "loesung": [
        "Messwerte pro Jahr: 4 608 000 · 365 = 1 681 920 000",
@@ -330,7 +330,7 @@
       ],
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Mit dem Vorgabewert (5 000 000 Messwerten pro Tag): 5 000 000 · 40 Byte · 365 = 73 000 000 000 Byte = 73,00 GB."
+       "text": "Folgefehler: Wer da nicht gelöst hat, rechnet mit 5 000 000 Messwerten pro Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -1216,7 +1216,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": -1.3,
+       "ergebnis": -1.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -1423,7 +1423,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 274.0,
+       "ergebnis": 274.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -1447,7 +1447,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 113.0,
+       "ergebnis": 113.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
@@ -2181,7 +2181,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (25 000 000 Zeilen pro Tag): 25 000 000 · 38 Byte · 365 = 346 750 000 000 Byte = 346,75 GB."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 25 000 000 Zeilen pro Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -3066,7 +3066,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 60.0,
+       "ergebnis": 60.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -3528,7 +3528,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 13.5,
+       "ergebnis": 13.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -3572,7 +3572,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (14 GB pro Monat): 14 GB · 12 = 168 GB."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 14 GB pro Monat und erhält die volle Punktzahl."
       }
      },
      {
@@ -4092,7 +4092,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (100 Abrufen): 100 / 60 = 1,67, aufgerundet 2 Minutenfenster."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 100 Abrufen und erhält die volle Punktzahl."
       }
      },
      {
@@ -4627,7 +4627,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 38.5,
+       "ergebnis": 38.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5605,7 +5605,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1240.1,
+       "ergebnis": 1240.10,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6955,7 +6955,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (12,5 MB/s): 45 000 MB / 12,5 MB/s = 3 600 s = 60 Minuten."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
       }
      },
      {
@@ -6985,7 +6985,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (12,5 MB/s): 270 000 MB / 12,5 MB/s = 21 600 s = 360 Minuten."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
       }
      },
      {
@@ -7037,7 +7037,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (12,5 MB/s): 90 000 MB / 12,5 MB/s = 7 200 s = 120 Minuten."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
       }
      },
      {
@@ -7254,7 +7254,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (6 000 Aufträgen pro Jahr): 6 000 · 4,2 = 25 200 Positionen."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 6 000 Aufträgen pro Jahr und erhält die volle Punktzahl."
       }
      },
      {
@@ -7794,7 +7794,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 3199,
+       "ergebnis": 3199.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8732,7 +8732,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "kg",
-       "ergebnis": 11224.5,
+       "ergebnis": 11224.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8783,7 +8783,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (einer Gesamtmenge von 11 000 kg): 45 856,15 / 11 000 = 4,17 %."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer Gesamtmenge von 11 000 kg und erhält die volle Punktzahl."
       }
      },
      {
@@ -8905,7 +8905,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 4,
+       "ergebnis": 4.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8960,7 +8960,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 6,
+       "ergebnis": 6.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -10972,7 +10972,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 1.8,
+       "ergebnis": 1.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -11000,10 +11000,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 0.3,
+       "ergebnis": 0.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 0.4
+       "ersatz_ergebnis": 0.40
       },
       "loesung": [
        "1,8 GB / 6 = 0,3 GB pro Monat",
@@ -11017,7 +11017,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (2,4 GB pro Monat): 2,4 GB / 6 = 0,40 GB."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2,4 GB pro Monat und erhält die volle Punktzahl."
       }
      },
      {
@@ -12804,8 +12804,7 @@
            "100,0%",
            "100.0",
            "100.0 %",
-           "100.0%",
-           "100"
+           "100.0%"
           ],
           "punkte": 1
          }
@@ -12833,8 +12832,7 @@
            "100,0%",
            "100.0",
            "100.0 %",
-           "100.0%",
-           "100"
+           "100.0%"
           ],
           "punkte": 1
          }
@@ -13335,7 +13333,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 37.5,
+       "ergebnis": 37.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -14232,7 +14230,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (einer Quote von 40 %): 480 · 40 % = 192 veraltete Anschriften."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit einer Quote von 40 % und erhält die volle Punktzahl."
       }
      },
      {
@@ -14262,7 +14260,7 @@
       ],
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Mit dem Vorgabewert (einer Quote von 20 %): 480 · 20 % = 96 Rückläufer je Versand."
+       "text": "Folgefehler: Wer b nicht gelöst hat, rechnet mit einer Quote von 20 % und erhält die volle Punktzahl."
       }
      },
      {
@@ -14275,10 +14273,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 456,
+       "ergebnis": 456.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 380
+       "ersatz_ergebnis": 380.00
       },
       "loesung": [
        "120 · 4 · 0,95 Euro = 456 Euro im Jahr",
@@ -14292,7 +14290,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 Euro = 380,00 Euro."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 100 Heften je Versand und erhält die volle Punktzahl."
       }
      },
      {
@@ -14619,7 +14617,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 2.6,
+       "ergebnis": 2.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15179,7 +15177,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 90.7,
+       "ergebnis": 90.70,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15324,10 +15322,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 98.1,
+       "ergebnis": 98.10,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 95.4
+       "ersatz_ergebnis": 95.40
       },
       "loesung": [
        "90,7 + 5,0 + 2,4 = 98,1 % und damit über dem Zielwert",
@@ -15341,7 +15339,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (einem Index von 88 %): 88,0 + 5,0 + 2,4 = 95,4 %."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit einem Index von 88 % und erhält die volle Punktzahl."
       }
      },
      {
@@ -15484,7 +15482,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Jahre",
-       "ergebnis": 34.5,
+       "ergebnis": 34.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15552,14 +15550,14 @@
       ],
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Mit dem Vorgabewert (einem Mittelwert von 40 Jahren): Abweichungsquadrate zu 40: 289, 81, 25, 169, 484, 121, 25; Summe 1 194; Varianz 1 194 / 6 = 199; Standardabweichung 14,11 Jahre."
+       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit einem Mittelwert von 40 Jahren und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Standardabweichung der zehn Werte nach Ersetzung durch den Mittelwert als Stichprobe (n - 1, Angabe in Jahren). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Standardabweichung der zehn Werte in Jahren nach Ersetzung durch den Mittelwert, als Stichprobe mit n - 1. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15755,8 +15753,7 @@
          {
           "loesung": [
            "32,0",
-           "32.0",
-           "32"
+           "32.0"
           ],
           "punkte": 1
          }
@@ -15772,8 +15769,7 @@
          {
           "loesung": [
            "34,0",
-           "34.0",
-           "34"
+           "34.0"
           ],
           "punkte": 1
          }
@@ -18234,7 +18230,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 15552,
+       "ergebnis": 15552.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -18488,10 +18484,7 @@
            "27,00m²",
            "27.00",
            "27.00 m²",
-           "27.00m²",
-           "27",
-           "27 m²",
-           "27m²"
+           "27.00m²"
           ],
           "punkte": 1
          }
@@ -21032,7 +21025,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 160,
+       "ergebnis": 160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -21059,7 +21052,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 16,
+       "ergebnis": 16.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -21644,13 +21637,13 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Median der Bearbeitungszeit. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Median der Bearbeitungszeit in Sekunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 287.5,
+       "ergebnis": 287.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -21681,7 +21674,7 @@
        "ergebnis": 95.83,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 100
+       "ersatz_ergebnis": 100.00
       },
       "loesung": [
        "287,5 / 3 = 95,83 s",
@@ -21695,7 +21688,7 @@
       ],
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Mit dem Vorgabewert (einem Median von 300 s): 300 / 3 = 100,00 s."
+       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit einem Median von 300 s und erhält die volle Punktzahl."
       }
      },
      {
@@ -21799,7 +21792,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 3.6,
+       "ergebnis": 3.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -22789,7 +22782,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 75,
+       "ergebnis": 75.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -24284,7 +24277,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 10.5,
+       "ergebnis": 10.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25075,7 +25068,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 65,
+       "ergebnis": 65.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25102,7 +25095,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 50,
+       "ergebnis": 50.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -26003,7 +25996,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bc",
-       "text": "Mit dem Vorgabewert (9 500 000 kWh): 9 500 000 kWh - 8 550 000 kWh = 950 000 kWh."
+       "text": "Folgefehler: Wer bc nicht gelöst hat, rechnet mit 9 500 000 kWh und erhält die volle Punktzahl."
       }
      },
      {
@@ -27139,7 +27132,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 98.9,
+       "ergebnis": 98.90,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -27183,7 +27176,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Wer mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit rechnet, erhält 96,4 Stunden; auch dieser Wert gilt als richtig."
+       "text": "Wer mit dem gerundeten Ergebnis aus ba weiterrechnet, erhält ebenfalls die volle Punktzahl."
       }
      },
      {
@@ -27245,7 +27238,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.4,
+       "ergebnis": 99.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -27289,7 +27282,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Wer mit der auf zwei Nachkommastellen gerundeten neuen Gesamtverfügbarkeit rechnet, erhält 52,6 Stunden; auch dieser Wert gilt als richtig."
+       "text": "Wer mit dem gerundeten Ergebnis aus cb weiterrechnet, erhält ebenfalls die volle Punktzahl."
       }
      },
      {
@@ -28177,7 +28170,7 @@
        "ergebnis": 1814.4,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2000
+       "ersatz_ergebnis": 2000.0
       },
       "loesung": [
        "8 · 226,8 GB = 1 814,4 GB",
@@ -28191,7 +28184,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (250 GB je Jahr): 8 · 250 GB = 2 000,0 GB."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 250 GB je Jahr und erhält die volle Punktzahl."
       }
      },
      {
@@ -28207,7 +28200,7 @@
        "ergebnis": 2177.28,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2400
+       "ersatz_ergebnis": 2400.00
       },
       "anlagen": [
        "1"
@@ -28224,7 +28217,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 Euro · 12 = 2 400,00 Euro."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2 000 GB und erhält die volle Punktzahl."
       }
      },
      {
@@ -28240,7 +28233,7 @@
        "ergebnis": 217.73,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 240
+       "ersatz_ergebnis": 240.00
       },
       "anlagen": [
        "1"
@@ -28258,7 +28251,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 Euro · 12 = 240,00 Euro."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2 000 GB und erhält die volle Punktzahl."
       }
      },
      {
@@ -29117,7 +29110,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (4 000 Messwerten je Tag): 4 000 · 365 = 1 460 000 Messwerte."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 4 000 Messwerten je Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -29133,7 +29126,7 @@
        "ergebnis": 176.6,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 180
+       "ersatz_ergebnis": 180.0
       },
       "loesung": [
        "1 471 680 · 120 Byte = 176 601 600 Byte, also rund 176,6 MB je Jahr.",
@@ -29148,7 +29141,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Mit dem Vorgabewert (1 500 000 Messwerten je Jahr): 1 500 000 · 120 Byte = 180 000 000 Byte = 180,0 MB."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1 500 000 Messwerten je Jahr und erhält die volle Punktzahl."
       }
      }
     ]
@@ -30819,7 +30812,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.9,
+       "ergebnis": 99.90,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -30846,7 +30839,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 180,
+       "ergebnis": 180.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -30873,7 +30866,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.8,
+       "ergebnis": 99.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31121,7 +31114,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 505 = 0,996678, also 99,67 %."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1 500 Stunden und erhält die volle Punktzahl."
       }
      },
      {
@@ -31151,7 +31144,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 502 = 0,998668, also 99,87 %."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1 500 Stunden und erhält die volle Punktzahl."
       }
      },
      {
@@ -31371,7 +31364,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit aus bb die erwartete Ausfallzeit je Jahr (8 760 Stunden). Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die erwartete Ausfallzeit in Stunden je Jahr (8 760 Stunden) mit der gerundeten Gesamtverfügbarkeit aus bb. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -31394,7 +31387,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 8 760 = 43,8 Stunden."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer Gesamtverfügbarkeit von 99,5 % und erhält die volle Punktzahl."
       }
      },
      {
@@ -31633,7 +31626,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (25 Medien): 25 · 80 GB = 2 000 GB."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 25 Medien und erhält die volle Punktzahl."
       }
      },
      {
@@ -31823,7 +31816,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 149.5,
+       "ergebnis": 149.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -31850,7 +31843,7 @@
        "ergebnis": 273.75,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 300
+       "ersatz_ergebnis": 300.00
       },
       "loesung": [
        "zu Beginn 2 000 · 0,02 Euro = 40,00 Euro; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
@@ -31864,7 +31857,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (160 Euro): 160 / 40 = 4, also 300,00 % höher."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 160 Euro und erhält die volle Punktzahl."
       }
      },
      {
@@ -32110,7 +32103,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (2 Tagen und 4 Tagen): 0,6 · 2 + 0,4 · 4 = 1,2 + 1,6 = 2,8 Tage."
+       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 2 Tagen und 4 Tagen und erhält die volle Punktzahl."
       }
      },
      {
@@ -33274,7 +33267,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 1200,
+       "ergebnis": 1200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -33301,7 +33294,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 252,
+       "ergebnis": 252.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -33333,10 +33326,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 11376,
+       "ergebnis": 11376.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 12000
+       "ersatz_ergebnis": 12000.00
       },
       "loesung": [
        "(1 200 - 252) · 12 = 948 · 12 = 11 376 Euro je Jahr",
@@ -33350,7 +33343,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (1 300 Euro und 300 Euro): (1 300 - 300) · 12 = 12 000,00 Euro."
+       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 1 300 Euro und 300 Euro und erhält die volle Punktzahl."
       }
      },
      {
@@ -35893,7 +35886,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (240 Stunden Servicezeit und 4 Stunden Ausfall): 1 - 4 / 240 = 0,98333, also 98,33 %."
+       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 240 Stunden Servicezeit und 4 Stunden Ausfall und erhält die volle Punktzahl."
       }
      },
      {
@@ -35909,7 +35902,7 @@
        "ergebnis": 2.52,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.4
+       "ersatz_ergebnis": 2.40
       },
       "loesung": [
        "1 % von 252 Stunden = 2,52 Stunden",
@@ -35923,7 +35916,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (240 Stunden Servicezeit): 1 % von 240 Stunden = 2,40 Stunden."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 240 Stunden Servicezeit und erhält die volle Punktzahl."
       }
      },
      {
@@ -36128,7 +36121,7 @@
        "ergebnis": 4.75,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5.5
+       "ersatz_ergebnis": 5.50
       },
       "loesung": [
        "216 KB · 22 = 4 752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen",
@@ -36142,7 +36135,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (250 KB je Tag): 250 KB · 22 = 5 500 KB = 5,50 MB."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 250 KB je Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -36431,7 +36424,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (80 GB je Tag): 80 · 21 = 1 680 GB."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 80 GB je Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -37069,7 +37062,7 @@
        "ergebnis": 19.71,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 20
+       "ersatz_ergebnis": 20.00
       },
       "loesung": [
        "985 500 · 20 Byte = 19 710 000 Byte = 19,71 MB",
@@ -37083,7 +37076,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (1 000 000 Messpunkten): 1 000 000 · 20 Byte = 20 000 000 Byte = 20,00 MB."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 1 000 000 Messpunkten und erhält die volle Punktzahl."
       }
      },
      {
@@ -37785,7 +37778,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 3.2,
+       "ergebnis": 3.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -38791,7 +38784,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (2 500 Zeitfenstern je Standort): 2 500 · 3 = 7 500 Zeitfenster."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2 500 Zeitfenstern je Standort und erhält die volle Punktzahl."
       }
      },
      {
@@ -38821,7 +38814,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Mit dem Vorgabewert (7 500 Zeitfenstern): 38 000 / 7 500 = 5,07 Termine je Zeitfenster."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 7 500 Zeitfenstern und erhält die volle Punktzahl."
       }
      },
      {
@@ -39104,7 +39097,7 @@
        "ergebnis": 98.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 96
+       "ersatz_ergebnis": 96.0
       },
       "anlagen": [
        "1"
@@ -39121,7 +39114,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Mit dem Vorgabewert (2 500 GB): 2 400 / 2 500 = 0,96, also 96,0 %."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2 500 GB und erhält die volle Punktzahl."
       }
      },
      {
@@ -41257,7 +41250,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (4 übernommenen Spalten des bisherigen Exports): 10 / 14 = 0,714286, also 71,43 %."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 4 übernommenen Spalten des bisherigen Exports und erhält die volle Punktzahl."
       }
      },
      {
@@ -43176,7 +43169,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (360 Zellen): 46 080 / 360 = 128 Fahrten je Startzelle."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 360 Zellen und erhält die volle Punktzahl."
       }
      },
      {
@@ -44335,7 +44328,7 @@
        "ergebnis": 0.31,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 0.3
+       "ersatz_ergebnis": 0.30
       },
       "loesung": [
        "308 915 776 / 1 000 000 000 = 0,31 Sekunden",
@@ -44349,7 +44342,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (300 000 000 Passwörtern): 300 000 000 / 1 000 000 000 = 0,30 Sekunden."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 300 000 000 Passwörtern und erhält die volle Punktzahl."
       }
      },
      {
@@ -44586,7 +44579,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 4150.0,
+       "ergebnis": 4150.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -44632,7 +44625,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 5800.0,
+       "ergebnis": 5800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -46805,7 +46798,7 @@
       ],
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Mit dem Vorgabewert (einer Ladedauer von 150 Minuten): 150 / 180 = 0,83, also 83 %."
+       "text": "Folgefehler: Wer da nicht gelöst hat, rechnet mit einer Ladedauer von 150 Minuten und erhält die volle Punktzahl."
       }
      },
      {
@@ -47001,7 +46994,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (80 000 Sendungen): 80 000 / 250 = 320 Aufrufe."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 80 000 Sendungen und erhält die volle Punktzahl."
       }
      },
      {
@@ -47034,7 +47027,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (345 Seitenaufrufen): 345 / 30 = 11,5, aufgerundet 12 Minuten."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 345 Seitenaufrufen und erhält die volle Punktzahl."
       }
      },
      {
@@ -48821,7 +48814,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Mit dem Vorgabewert (370 Verbindungen): 370 / 400 = 0,925, also 92,5 %."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 370 Verbindungen und erhält die volle Punktzahl."
       }
      },
      {
