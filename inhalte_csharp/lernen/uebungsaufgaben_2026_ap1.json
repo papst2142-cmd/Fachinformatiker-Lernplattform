@@ -596,7 +596,7 @@
        "form": "rechnen",
        "einheit": "GB/s",
        "ergebnis": 25.6,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4234,7 +4234,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 13.8,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6882,7 +6882,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 37.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -12578,7 +12578,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 43.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13693,7 +13693,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 4.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
