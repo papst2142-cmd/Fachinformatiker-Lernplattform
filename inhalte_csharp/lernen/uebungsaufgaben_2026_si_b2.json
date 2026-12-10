@@ -3657,13 +3657,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei gleichen Kosten verteilt OSPF die Verbindungen gleichmäßig auf beide Wege. Der 10-Gbit/s-Weg ist dann zuerst ausgelastet, obwohl der 40-Gbit/s-Weg noch viel Reserve hat.",
-       "Die Kosten sollten die unterschiedliche Bandbreite abbilden, z. B. über eine höhere Referenzbandbreite. Dann ist der 40-Gbit/s-Weg günstiger und wird bevorzugt."
+       "Bei gleichen Kosten verteilt OSPF die Verbindungen gleichmäßig auf beide Wege. Der 10-Gbit/s-Weg ist dann zuerst voll, obwohl der 40-Gbit/s-Weg noch viel Reserve hat.",
+       "Die Kosten sollten die unterschiedliche Bandbreite abbilden, z. B. durch manuell gesetzte Kosten je Schnittstelle. Dann ist der 40-Gbit/s-Weg günstiger und wird bevorzugt."
       ],
       "hinweise": [
        {
-        "text": "bei gleichen Kosten verteilt OSPF die Verbindungen gleichmäßig auf beide Wege, der 10-Gbit/s-Weg ist dann zuerst ausgelastet, während der 40-Gbit/s-Weg noch Reserve hat; die Kosten sollten die Bandbreite abbilden, damit der schnellere Weg bevorzugt wird",
-        "punkte": 3
+        "text": "gleichmäßige Verteilung auf beide Wege, der 10-Gbit/s-Weg ist zuerst voll, während der 40-Gbit/s-Weg noch Reserve hat",
+        "punkte": 2
+       },
+       {
+        "text": "Kosten nach Bandbreite anpassen, damit der schnellere Weg bevorzugt wird (z. B. manuell je Schnittstelle)",
+        "punkte": 1
        }
       ]
      }
@@ -16989,7 +16993,7 @@
        "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 105 dB."
       },
       "loesung": [
-       "30 dBm - 105,3 dB + 23 dBi - 1 dB = −53,3 dBm"
+       "30 dBm − 105,3 dB + 23 dBi − 1 dB = −53,3 dBm"
       ],
       "hinweise": [
        {
