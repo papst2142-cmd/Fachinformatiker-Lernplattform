@@ -407,12 +407,14 @@ public sealed class FachrichtungsPaketTests : IDisposable
     public async Task A3_Lernstand_Bytegleich_BeiLadenEntfernenFehler_RuhenUndZurueck()
     {
         var bisher = Lerninhalte.Laden(Pfade.Inhalte);
-        var ae = Laden(RepoOrdner.Value, ["si", "ae"]).Ap2SzenarienFuer("ae");
+        // U525 (P12-819): die alten AP2-Uebungsaufgaben FIAE sind ersetzt (Platzhalter "entfernt", nie sichtbar); die Probe nimmt
+        // deshalb ein FIAE-Testprojekt (gleiche Regel: Stelle im Lernstand, nur mit dem Paket sichtbar)
+        var ae = Laden(RepoOrdner.Value, ["si", "ae"]).Alle.Testprojekte.Where(e => e.Zugehoerigkeit == "ae" && !e.Entfernt).ToList();
         var pfad = Path.Combine(_tmp, "lernplattform.db");
         var szenario = ae[3];
         {
             var lernstand = new Lernstand(pfad);
-            Assert.True(lernstand.Schreiben("INSERT INTO scenario_events (timestamp, scenario_index, title, theme, correct) VALUES ($z, $i, $t, 'x', 1)",
+            Assert.True(lernstand.Schreiben("INSERT INTO project_events (timestamp, project_index, title, category, correct) VALUES ($z, $i, $t, 'x', 1)",
                 ("$z", "2026-11-18T09:00:00"), ("$i", (long)(szenario.Nummer - 1)), ("$t", szenario.Titel ?? "")));
         }
         var vorher = Sha(File.ReadAllBytes(pfad));
@@ -427,7 +429,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         {
             var lernstand = new Lernstand(pfad);
             var ohne = Lerninhalte.MitLernen(bisher, ohneOrdner, ["si", "ae"]);
-            Assert.DoesNotContain(ohne.Fuer("ae").Ap2Szenarien, e => e.Nummer == szenario.Nummer);
+            Assert.DoesNotContain(ohne.Fuer("ae").Testprojekte, e => e.Nummer == szenario.Nummer);
             Assert.Equal(["ae"], FachrichtungsPaket.FehlenNachAbgleich(lernstand, ohne, ohneOrdner, "si"));
             Assert.Empty(Bereinigung.Suchen(lernstand, ohne));
         }
@@ -442,7 +444,7 @@ public sealed class FachrichtungsPaketTests : IDisposable
         {
             var lernstand = new Lernstand(pfad);
             var mit = Lerninhalte.MitLernen(bisher, mitOrdner, ["si", "ae"]);
-            Assert.Contains(mit.Fuer("ae").Ap2Szenarien, e => e.Nummer == szenario.Nummer && e.Titel == szenario.Titel);
+            Assert.Contains(mit.Fuer("ae").Testprojekte, e => e.Nummer == szenario.Nummer && e.Titel == szenario.Titel);
             Assert.Empty(FachrichtungsPaket.FehlenNachAbgleich(lernstand, mit, mitOrdner, "ae"));
         }
         Assert.True(v.Entfernen("lernen_ae"));

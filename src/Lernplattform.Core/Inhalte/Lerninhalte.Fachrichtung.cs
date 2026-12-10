@@ -439,6 +439,8 @@ public sealed partial class Lerninhalte
             NeueThemen = alle.NeueThemen,
             RahmenplanZusatz = alle.RahmenplanZusatz,
             NeueFachfragen = [.. alle.NeueFachfragen.Where(f => f.Zugehoerigkeit != fachrichtung)],
+            // U525: entfernt_bisher.json gehoert zur App (nicht zum Paket) und bleibt
+            EntferntBisher = alle.EntferntBisher,
         };
         return MitLernen(alle.Bisher, ordner, [.. geladen, fachrichtung], ohne);
     }
