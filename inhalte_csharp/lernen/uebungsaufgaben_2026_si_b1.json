@@ -34802,6 +34802,783 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u266",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 266,
+   "firma": "Aquaristik Seerose Versand GmbH",
+   "ausgangssituation": [
+    "Die Aquaristik Seerose Versand GmbH verkauft Aquarien, Futter, Wasserpflege und Arzneimittel für Zierfische. Drei Scrum-Teams mit zusammen 24 Personen arbeiten an Webshop, Warenwirtschaft und Versand. Bisher plant jedes Team für sich; Abhängigkeiten fallen oft erst im Sprint Review auf.",
+    "Künftig planen alle Teams gemeinsam für ein Planungsintervall (PI) von 5 Sprints zu je 2 Wochen. Der letzte Sprint dient Innovation und Planung (IP-Sprint); dort werden keine Features geplant."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Features des PI",
+     "spalten": [
+      "Feature",
+      "Größe in SP",
+      "Verzögerungskosten (CoD, relative Punkte)"
+     ],
+     "zeilen": [
+      [
+       "F1 Futter-Abo",
+       "90",
+       "20"
+      ],
+      [
+       "F2 neue Schnittstelle zum Paketdienst",
+       "60",
+       "18"
+      ],
+      [
+       "F3 Shop auf Französisch",
+       "80",
+       "12"
+      ],
+      [
+       "F4 Chargenrückverfolgung für Tierarzneimittel",
+       "50",
+       "30"
+      ],
+      [
+       "F5 Händlerportal",
+       "70",
+       "14"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Drei Scrum-Teams gemeinsam für ein Planungsintervall planen",
+    "punkte": 21,
+    "einleitung": [
+     "Velocity je Sprint: Team A (Webshop) 32, Team B (Warenwirtschaft) 28, Team C (Versand) 24 Story Points (SP). Verplant werden nur 80 % der Velocity. Die Features stehen in Anlage 1; priorisiert wird nach WSJF = Verzögerungskosten (CoD) / Jobgröße mit Jobgröße = SP / 10.",
+     "F2 setzt Team C um. Ein Teil davon braucht eine Versandschnittstelle der Warenwirtschaft, die Team B am Ende von Sprint 2 liefert."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum man nicht ein großes Team mit allen 24 Personen bildet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Scrum empfiehlt Teams mit höchstens etwa 10 Personen. Bei 24 Personen gäbe es 24 · 23 / 2 = 276 Kommunikationsbeziehungen; Daily und Planung würden unübersichtlich und langsam."
+      ],
+      "hinweise": [
+       {
+        "text": "zu viele Kommunikationsbeziehungen, Scrum-Ereignisse unübersichtlich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Elemente, mit denen sich mehrere Scrum-Teams abstimmen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gemeinsames Product Backlog mit einem verantwortlichen Product Owner",
+       "synchronisierte Sprints mit gleichem Start und Ende",
+       "gemeinsame Definition of Done",
+       "Scrum of Scrums mit Vertretern aller Teams",
+       "gemeinsames PI Planning mit Übersicht der Abhängigkeiten",
+       "gemeinsames Review mit integriertem Produkt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die planbare Kapazität des PI in Story Points. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Story Points",
+       "ergebnis": 268.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Sprints mit Features: 5 − 1 = 4",
+       "Velocity gesamt: 32 + 28 + 24 = 84 SP je Sprint",
+       "84 · 4 · 0,8 = 268,8 SP"
+      ],
+      "hinweise": [
+       {
+        "text": "IP-Sprint abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "Velocity der Teams addiert",
+        "punkte": 1
+       },
+       {
+        "text": "nur 80 % verplant",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den WSJF-Wert jedes Features. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "WSJF F1 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2,22"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "WSJF F2 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "WSJF F3 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1,50"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "WSJF F4 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "6,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "WSJF F5 (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F1 20 / 9 = 2,22; F2 18 / 6 = 3,00; F3 12 / 8 = 1,50; F4 30 / 5 = 6,00; F5 14 / 7 = 2,00",
+       "Reihenfolge F4, F2, F1, F5, F3"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Features fest zugesagt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In der WSJF-Reihenfolge: F4 50, mit F2 110, mit F1 200, mit F5 270 SP. 270 SP liegen über der Kapazität. Fest zugesagt werden F4, F2 und F1; F5 wird als nicht fest zugesagtes Ziel geplant, F3 kommt ins nächste PI."
+      ],
+      "hinweise": [
+       {
+        "text": "Features nach WSJF aufsummiert und mit der Kapazität aus c) verglichen (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Story Points, die Team C nach der Lieferung von Team B in den übrigen Sprints mit Features für F2 einplanen kann. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Story Points",
+       "ergebnis": 38.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 0,8 = 19,2 SP je Sprint",
+       "nach Sprint 2 bleiben Sprint 3 und 4: 2 · 19,2 = 38,4 SP; reicht nicht für 60 SP",
+       "Lösung: F2 teilen, den unabhängigen Teil (Paketdienst-API, Etikettendruck) schon in Sprint 1 und 2"
+      ],
+      "hinweise": [
+       {
+        "text": "80 % der Velocity von Team C",
+        "punkte": 1
+       },
+       {
+        "text": "nur Sprint 3 und 4 gezählt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u267",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 267,
+   "firma": "Kochschule Pfeffermühle GmbH",
+   "ausgangssituation": [
+    "Die Kochschule Pfeffermühle GmbH bietet Kurse und Firmenevents an und beauftragt Ihr Systemhaus mit einer Buchungsplattform. Budget 24.000,00 €, ein Personentag (PT) kostet 800 €. Die Plattform muss am 1. November starten, weil dann das Weihnachtsgeschäft beginnt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Anforderungen mit Aufwand in PT und Einstufung",
+     "spalten": [
+      "Anforderung",
+      "Aufwand in PT",
+      "Einstufung"
+     ],
+     "zeilen": [
+      [
+       "R1 Kurskalender mit Online-Buchung",
+       "8",
+       "Must"
+      ],
+      [
+       "R2 Online-Zahlung",
+       "5",
+       "Must"
+      ],
+      [
+       "R3 Gutscheine verkaufen und einlösen",
+       "6",
+       "Should"
+      ],
+      [
+       "R4 Allergien und Unverträglichkeiten bei der Buchung angeben",
+       "2",
+       "Must"
+      ],
+      [
+       "R5 Warteliste für ausgebuchte Kurse",
+       "3",
+       "Should"
+      ],
+      [
+       "R6 Anfrageformular für Firmenevents",
+       "2",
+       "Could"
+      ],
+      [
+       "R7 Rezepte als PDF nach dem Kurs",
+       "3",
+       "Could"
+      ],
+      [
+       "R8 Bewertungen",
+       "4",
+       "Could"
+      ],
+      [
+       "R9 eigene App für iOS und Android",
+       "12",
+       "Won't"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Buchungsplattform mit MoSCoW ins Budget bringen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Anforderungen mit Aufwand und Einstufung nach MoSCoW durch die Kochschule stehen in Anlage 1. Als Faustregel soll der Must-Anteil höchstens 60 % der verfügbaren PT betragen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu die Could-Anforderungen bei festem Budget und Termin dienen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie sind der Puffer des Projekts: Sie werden zuletzt begonnen und fallen zuerst weg, wenn Must- oder Should-Anforderungen mehr Aufwand brauchen. So bleiben Budget und Termin, und das Wichtigste wird fertig."
+      ],
+      "hinweise": [
+       {
+        "text": "Puffer: zuletzt begonnen, zuerst gestrichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die verfügbaren PT, den Aufwand der Must-Anforderungen und den Must-Anteil. Alle Werte werden in Personentagen und Prozent angegeben."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "verfügbare Personentage in PT",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Aufwand der Must-Anforderungen in PT",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Must-Anteil in %",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "24.000,00 € / 800 € = 30 PT",
+       "Must: 8 + 5 + 2 = 15 PT",
+       "15 / 30 = 50 %, unter 60 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Anforderungen umgesetzt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Must und Should zusammen 24 PT; frei bleiben 6 PT. Davon passen die Could-Anforderungen R6 und R7 mit 5 PT, zusammen 29 PT. R8 passt nicht mehr, R9 ist Won't."
+      ],
+      "hinweise": [
+       {
+        "text": "Must und Should vollständig, dazu R6 und R7, R8 und R9 nicht (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Zur Halbzeit braucht R1 3 PT mehr, und die Inhaberin stuft die Gutscheine (R3) zum Must hoch, weil sie 40 % des Umsatzes im Dezember bringen. Ergänzen Sie den neuen Aufwand der Must-Anforderungen und den neuen Must-Anteil. Falls Sie b) nicht lösen konnten, rechnen Sie mit 32 verfügbaren PT. Alle Werte werden in Personentagen angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "neuer Aufwand der Must-Anforderungen in PT",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "neuer Must-Anteil in %",
+         "art": "zahl",
+         "loesung": [
+          "80",
+          "75"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 11 + R2 5 + R4 2 + R3 6 = 24 PT",
+       "24 / 30 = 80 %, deutlich über 60 %",
+       "mit dem Vorgabewert: 24 / 32 = 75 %"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Anforderungen nach der Änderung im Umfang bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nach den Must-Anforderungen bleiben 6 PT. R5 (3 PT) bleibt als Should; die restlichen 3 PT bleiben Reserve, weil der Must-Umfang kaum Puffer hat. R6, R7 und R8 entfallen in diesem Release."
+      ],
+      "hinweise": [
+       {
+        "text": "Warteliste bleibt, Rest als Reserve, Could-Anforderungen entfallen (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, wie Sie der Inhaberin mitteilen, dass Bewertungen und Rezepte entfallen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Früh, sachlich und mit Zahlen: Die Hochstufung der Gutscheine kostet 6 PT, dafür entfallen die Could-Anforderungen.",
+       "Alternativen anbieten: Rezepte und Bewertungen als Folgeauftrag im Januar, oder mehr Budget.",
+       "Die Entscheidung schriftlich festhalten (Änderung des Umfangs)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. früh und mit Zahlen begründen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Folgeauftrag als Alternative anbieten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u268",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 268,
+   "firma": "Biomarkt Grünkorb GmbH",
+   "ausgangssituation": [
+    "Die Biomarkt Grünkorb GmbH mit 14 Märkten testet in einem Pilotmarkt 4 Selbstbedienungskassen; danach entscheidet die Geschäftsführung über den Rollout. Vereinbartes Kriterium: höchstens 5 Eingriffe durch Personal je 1.000 Kassiervorgänge."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Eingriffe im Pilot",
+     "spalten": [
+      "Ursache",
+      "Eingriffe",
+      "mittlere Dauer in Minuten"
+     ],
+     "zeilen": [
+      [
+       "Gewichtsabweichung an der Kontrollwaage",
+       "64",
+       "0,5"
+      ],
+      [
+       "lose Ware (Obst, Gemüse) nicht gefunden",
+       "38",
+       "1"
+      ],
+      [
+       "Altersprüfung bei Wein und Bier",
+       "26",
+       "0,5"
+      ],
+      [
+       "Kartenzahlung abgebrochen",
+       "14",
+       "3"
+      ],
+      [
+       "Papierstau am Bondrucker",
+       "8",
+       "4"
+      ],
+      [
+       "Sonstiges",
+       "10",
+       "1"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Pilot mit Selbstbedienungskassen per Pareto auswerten",
+    "punkte": 20,
+    "einleitung": [
+     "In 6 Wochen Pilot gab es 25.000 Kassiervorgänge an den Selbstbedienungskassen und 160 Eingriffe. Ursachen, Häufigkeit und mittlere Dauer stehen in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Pareto-Auswertung nach Häufigkeit die Anteile der beiden häufigsten Ursachen und den kumulierten Anteil der drei häufigsten Ursachen. Alle Werte werden in Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Anteil Gewichtsabweichung in %",
+         "art": "zahl",
+         "loesung": [
+          "40,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Anteil lose Ware nicht gefunden in %",
+         "art": "zahl",
+         "loesung": [
+          "23,75"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "kumulierter Anteil der drei häufigsten Ursachen in %",
+         "art": "zahl",
+         "loesung": [
+          "80,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gewicht 64 / 160 = 40,00 %",
+       "lose Ware 38 / 160 = 23,75 % (kumuliert 63,75 %)",
+       "Alter 26 / 160 = 16,25 %, kumuliert 128 / 160 = 80,00 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Folgerung Sie aus der Pareto-Auswertung ziehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wenige Ursachen (Gewicht, lose Ware, Alter) verursachen den größten Teil der Eingriffe; dort lohnt sich die Arbeit am meisten. Sonstiges steht als Sammelposten immer am Ende."
+      ],
+      "hinweise": [
+       {
+        "text": "wenige Ursachen machen den größten Teil aus, dort zuerst ansetzen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Eingriffe je 1.000 Kassiervorgänge im Pilot. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Eingriffe",
+       "ergebnis": 6.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "160 / 25.000 · 1.000 = 6,4 Eingriffe je 1.000 Vorgänge; über 5, Kriterium nicht erfüllt"
+      ],
+      "hinweise": [
+       {
+        "text": "Eingriffe durch Kassiervorgänge geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "auf 1.000 Vorgänge bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Geplant sind eine angepasste Waagentoleranz mit Taschenablage (75 % weniger Gewichtsabweichungen) und eine Bildauswahl für lose Ware (50 % weniger Eingriffe dort). Berechnen Sie die Eingriffe je 1.000 Kassiervorgänge nach den Maßnahmen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Eingriffe",
+       "ergebnis": 3.72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gewicht 64 · 0,25 = 16; lose Ware 38 · 0,5 = 19",
+       "160 − 64 − 38 + 16 + 19 = 93 Eingriffe",
+       "93 / 25.000 · 1.000 = 3,72; Kriterium wäre erfüllt, Wirkung in einer zweiten Pilotphase messen"
+      ],
+      "hinweise": [
+       {
+        "text": "Wirkung der Maßnahmen auf beide Ursachen",
+        "punkte": 1
+       },
+       {
+        "text": "neue Summe auf 1.000 Vorgänge bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Personalzeit für Kartenzahlung und Papierstau sowie für alle Eingriffe in Minuten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Personalzeit Kartenzahlung in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "42"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Personalzeit Papierstau in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "32"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Personalzeit aller Eingriffe in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "167"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kartenzahlung 14 · 3 = 42 min; Papierstau 8 · 4 = 32 min",
+       "Gewicht 32, lose Ware 38, Alter 13, Sonstiges 10: zusammen 167 min",
+       "nach Personalzeit: Kartenzahlung vorn, obwohl selten; Pareto nur nach Häufigkeit übersieht das"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Eingriffe bei der Altersprüfung kein Ziel für eine technische Vermeidung sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Jugendschutz verlangt bei Wein und Bier die Kontrolle durch Personal. Diese Eingriffe lassen sich nicht wegoptimieren, nur beschleunigen, z. B. Freigabe per Handgerät."
+      ],
+      "hinweise": [
+       {
+        "text": "Jugendschutz verlangt Kontrolle durch Personal, nur beschleunigen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
