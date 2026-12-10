@@ -21673,39 +21673,32 @@
    ],
    "aufgabe": {
     "titel": "Beitragsgruppen nach Alter am Stichtag testen",
-    "punkte": 22,
+    "punkte": 24,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Äquivalenzklassen für alter und wie viele davon ungültig sind."
+       "Das Team testet mit der dreiwertigen Grenzwertanalyse: je Grenze der letzte Wert davor, der erste Wert der neuen Gruppe und der Wert danach. Ermitteln Sie die Zahl der Testwerte für alle fünf Grenzen aus Anlage 1."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Äquivalenzklassen (Anzahl)",
+         "name": "Testwerte (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "6"
+          "15"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "davon ungültig (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "2"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Es gibt sechs Äquivalenzklassen: unter 0 (ungültig), Kinder, Jugend, Erwachsene, Senioren, über 120 (ungültig)."
+       "Fünf Grenzen (ungültig/Kinder, Kinder/Jugend, Jugend/Erwachsene, Erwachsene/Senioren, Senioren/ungültig) mit je drei Werten: 5 · 3 = 15 Testwerte.",
+       "Kein Wert gehört zu zwei Grenzen, weil die Grenzen mehr als zwei Jahre auseinander liegen."
       ],
       "anlagen": [
        "1"
@@ -21715,33 +21708,18 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle nach der Grenzwertanalyse mit dem letzten Wert vor und dem ersten Wert nach jeder Grenze."
+       "Ergänzen Sie die Tabelle nach der dreiwertigen Grenzwertanalyse."
       ],
-      "punkte": 10,
+      "punkte": 12,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Grenze",
         "letzter Wert davor",
-        "erster Wert danach"
+        "erster Wert der neuen Gruppe",
+        "Wert danach"
        ],
        "zeilen": [
-        [
-         "ungültig / Kinder",
-         {
-          "loesung": [
-           "-1",
-           "−1"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "0"
-          ],
-          "punkte": 1
-         }
-        ],
         [
          "Kinder / Jugend",
          {
@@ -21753,6 +21731,12 @@
          {
           "loesung": [
            "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7"
           ],
           "punkte": 1
          }
@@ -21770,6 +21754,12 @@
            "18"
           ],
           "punkte": 1
+         },
+         {
+          "loesung": [
+           "19"
+          ],
+          "punkte": 1
          }
         ],
         [
@@ -21783,6 +21773,12 @@
          {
           "loesung": [
            "65"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "66"
           ],
           "punkte": 1
          }
@@ -21800,17 +21796,22 @@
            "121"
           ],
           "punkte": 1
+         },
+         {
+          "loesung": [
+           "122"
+          ],
+          "punkte": 1
          }
         ]
        ]
       },
       "loesung": [
-       "-1 Fehler, 0 kostet 0 Euro",
-       "5 kostet 0 Euro, 6 kostet 45 Euro",
-       "17 kostet 45 Euro, 18 kostet 96 Euro",
-       "64 kostet 96 Euro, 65 kostet 70 Euro",
-       "120 kostet 70 Euro, 121 Fehler",
-       "Fünf Grenzen mit je zwei Werten ergeben 10 Testwerte."
+       "Kinder / Jugend: 5, 6, 7",
+       "Jugend / Erwachsene: 17, 18, 19",
+       "Erwachsene / Senioren: 64, 65, 66",
+       "Senioren / ungültig: 120, 121, 122",
+       "Der dritte Wert deckt Fehler wie == statt >= auf, die die zweiwertige Analyse nicht findet."
       ],
       "anlagen": [
        "1"
@@ -36679,9 +36680,9 @@
    "bereich": "b2",
    "thema": "Datenabfragen",
    "herkunft": 302,
-   "firma": "Programmkino Lichtburg Musterstadt",
+   "firma": "Programmkino Nachtfalter Musterstadt",
    "ausgangssituation": [
-    "Das Programmkino Lichtburg Musterstadt will Filme mit schwacher Auslastung früher absetzen. Für die Entwicklung der Auswertung gibt es eine verkleinerte Testdatenbank (Anlage 1, SQLite). Freikarten werden ohne Preis (NULL) gespeichert.",
+    "Das Programmkino Nachtfalter Musterstadt will Filme mit schwacher Auslastung früher absetzen. Für die Entwicklung der Auswertung gibt es eine verkleinerte Testdatenbank (Anlage 1, SQLite). Freikarten werden ohne Preis (NULL) gespeichert.",
     "Ein Kollege hat für den Kassenbericht die Abfrage aus Anlage 2 geschrieben."
    ],
    "anlagen": [
@@ -39349,9 +39350,9 @@
      },
      {
       "nr": "c",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, warum das Markieren der Lieferungen als gebucht in derselben Transaktion wie die Bestandsbuchung laufen muss."
+       "Erläutern Sie, wie der Bestellvorschlag die noch nicht gebuchten Lieferungen berücksichtigen sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39360,12 +39361,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bricht der Vorgang zwischen den beiden Anweisungen ab, wären die Mengen im Bestand, die Lieferungen aber nicht markiert; der nächste Lauf würde sie doppelt buchen.",
-       "In der umgekehrten Reihenfolge gingen Mengen verloren. Die Transaktion führt beide Änderungen ganz oder gar nicht aus."
+       "Ungebuchte Lieferungen sind schon im Haus und werden abends gebucht; ohne sie bestellt der Vorschlag Mengen doppelt.",
+       "Die Bestellmenge sollte daher 2 · mindest - bestand - offene Liefermenge betragen, mindestens 0; die offene Menge kommt aus SUM(menge) der Lieferungen mit gebucht = 0."
       ],
       "hinweise": [
        {
-        "text": "bricht der Vorgang dazwischen ab, wären Mengen gebucht, aber nicht markiert (beim nächsten Lauf doppelt) oder umgekehrt verloren; die Transaktion macht beides ganz oder gar nicht",
+        "text": "offene Liefermengen vom Bedarf abziehen (Bestellmenge = 2 · mindest - bestand - offene Menge, nicht unter 0), sonst wird doppelt bestellt",
         "punkte": 3
        }
       ]
@@ -39649,35 +39650,35 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die alle Chargen mit abgeschlossener Gärung ausgibt."
+       "Erstellen Sie ohne Fensterfunktion eine SQL-Abfrage, die alle Chargen mit abgeschlossener Gärung ausgibt."
       ],
       "punkte": 5,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE nr = 1 AND vorher - extrakt < 0.1",
+       "muster": "SELECT a.charge FROM messung a JOIN messung b ON b.charge = a.charge AND b.tag = a.tag - 1 WHERE a.tag = (SELECT MAX(tag) FROM messung WHERE charge = a.charge) AND b.extrakt - a.extrakt < 0.1",
        "reihenfolge": false,
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT DISTINCT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE vorher - extrakt < 0.1",
-        "SELECT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE nr = 1 AND extrakt - vorher < 0.1"
+        "SELECT DISTINCT a.charge FROM messung a JOIN messung b ON b.charge = a.charge AND b.tag = a.tag - 1 WHERE b.extrakt - a.extrakt < 0.1",
+        "SELECT a.charge FROM messung a JOIN messung b ON b.charge = a.charge AND b.tag = a.tag - 1 WHERE a.tag = (SELECT MAX(tag) FROM messung WHERE charge = a.charge) AND a.extrakt - b.extrakt < 0.1"
        ]
       },
       "loesung": [
-       "SELECT charge FROM (",
-       "  SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher,",
-       "    ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung)",
-       "WHERE nr = 1 AND vorher - extrakt < 0.1;",
+       "SELECT a.charge FROM messung a",
+       "JOIN messung b ON b.charge = a.charge AND b.tag = a.tag - 1",
+       "WHERE a.tag = (SELECT MAX(tag) FROM messung WHERE charge = a.charge)",
+       "  AND b.extrakt - a.extrakt < 0.1;",
        "Ergebnis: C-41.",
-       "Falle der Testdaten: C-42 hatte am Tag 2 noch keinen Abfall (Anlaufphase) und gärt am Tag 4 weiter; wer jede Messung prüft statt der neuesten, meldet sie falsch. Vertauschte Differenz (extrakt - vorher) meldet jede sinkende Charge."
+       "Falle der Testdaten: C-42 hatte am Tag 2 noch keinen Abfall (Anlaufphase) und gärt am Tag 4 weiter; wer jede Messung prüft statt der neuesten, meldet sie falsch. Vertauschte Differenz meldet jede sinkende Charge."
       ],
       "hinweise": [
        {
-        "text": "vorherigen Extrakt mit LAG ... OVER (PARTITION BY charge ORDER BY tag) bestimmen",
+        "text": "Selbstverknüpfung jeder Messung mit der Messung des Vortags derselben Charge",
         "punkte": 1
        },
        {
-        "text": "nur die neueste Messung je Charge prüfen, Abfall unter 0,1",
+        "text": "nur die neueste Messung je Charge (MAX(tag)) prüfen, Abfall unter 0,1",
         "punkte": 1
        }
       ],
@@ -40044,7 +40045,7 @@
    "firma": "Hausverwaltung Uferblick Musterstadt",
    "ausgangssituation": [
     "Die Hausverwaltung Uferblick in Musterstadt betreut ein Mehrfamilienhaus mit vier Wohnungen. Mietzahlungen werden aus dem Kontoauszug in die Tabelle zahlung übernommen, je Zahlung mit dem Monat, für den sie gilt (Anlage 1, SQLite).",
-    "Ausgewertet wird der Zeitraum Juli bis Oktober 2026 (4 Monate); die Tabelle monat enthält genau diese Monate. Frau Ivanova ist im Juli eingezogen und hat noch nichts überwiesen."
+    "Ausgewertet wird der Zeitraum Juli bis Oktober 2026 (4 Monate); die Tabelle zahlung enthält nur Zahlungen dieses Zeitraums, die Tabelle monat genau diese Monate. Frau Ivanova ist im Juli eingezogen und hat noch nichts überwiesen."
    ],
    "anlagen": [
     {
@@ -40125,12 +40126,6 @@
         }
        ],
        "zeilen": [
-        [
-         1,
-         1,
-         "2026-06",
-         650.0
-        ],
         [
          2,
          1,
@@ -40229,25 +40224,25 @@
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10' GROUP BY m.mieter_id, m.name, m.miete",
+       "muster": "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id GROUP BY m.mieter_id, m.name, m.miete",
        "reihenfolge": false,
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id WHERE z.monat BETWEEN '2026-07' AND '2026-10' GROUP BY m.mieter_id, m.name, m.miete",
-        "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id GROUP BY m.mieter_id, m.name, m.miete"
+        "SELECT m.name, 4 * m.miete, SUM(z.betrag), 4 * m.miete - SUM(z.betrag) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id GROUP BY m.mieter_id, m.name, m.miete",
+        "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m JOIN zahlung z ON z.mieter_id = m.mieter_id GROUP BY m.mieter_id, m.name, m.miete"
        ]
       },
       "loesung": [
        "SELECT m.name, 4 * m.miete AS soll, COALESCE(SUM(z.betrag), 0) AS ist,",
        "  4 * m.miete - COALESCE(SUM(z.betrag), 0) AS rueckstand FROM mieter m",
-       "LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10'",
+       "LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id",
        "GROUP BY m.mieter_id, m.name, m.miete;",
        "Ergebnis: Grün 2 600,00 / 2 600,00 / 0,00; Hartmann 2 880,00 / 1 940,00 / 940,00; Ivanova 2 760,00 / 0,00 / 2 760,00; Jost 2 320,00 / 1 160,00 / 1 160,00 €.",
-       "Fallen der Testdaten: Grün hat auch für Juni gezahlt (außerhalb des Zeitraums); steht der Zeitraum im WHERE, fällt Frau Ivanova heraus."
+       "Falle der Testdaten: Frau Ivanova hat keine Zahlung; mit JOIN fehlt sie, ohne COALESCE stehen bei ihr NULL statt 0,00 € und kein Rückstand."
       ],
       "hinweise": [
        {
-        "text": "LEFT JOIN mit dem Zeitraum in der JOIN-Bedingung",
+        "text": "LEFT JOIN von mieter auf zahlung, gruppiert je Mieter",
         "punkte": 1
        },
        {
@@ -40337,7 +40332,7 @@
        "SELECT name, CASE WHEN rueckstand >= 2 * miete THEN 'Kündigung prüfen'",
        "  WHEN rueckstand > 0 THEN 'Mahnung' ELSE 'ok' END AS stufe",
        "FROM (SELECT m.name, m.miete, 4 * m.miete - COALESCE(SUM(z.betrag), 0) AS rueckstand FROM mieter m",
-       "  LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10'",
+       "  LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id",
        "  GROUP BY m.mieter_id, m.name, m.miete);",
        "Die Stufe ist nur ein Hinweis; ob eine Kündigung rechtlich möglich ist, prüft die Sachbearbeitung im Einzelfall."
       ],
@@ -40392,7 +40387,7 @@
    "herkunft": 313,
    "firma": "Fitnessstudio Muskelwerk Musterstadt",
    "ausgangssituation": [
-    "Das Fitnessstudio Muskelwerk in Musterstadt erfasst jeden Besuch beim Einchecken mit der Mitgliedskarte (Anlage 1, SQLite). Die Studioleitung möchte die Personalplanung an den Stoßzeiten ausrichten und Mitglieder ansprechen, die länger nicht da waren.",
+    "Das Fitnessstudio Muskelwerk in Musterstadt erfasst jeden Besuch beim Einchecken mit der Mitgliedskarte (Anlage 1, SQLite). Die Studioleitung möchte die Personalplanung an den Stoßzeiten ausrichten und Mitglieder einordnen, die länger nicht da waren.",
     "Stichtag ist Freitag, der 30.10.2026. In SQLite liefert strftime('%w', zeit) den Wochentag als Text von 0 (Sonntag) bis 6 (Samstag)."
    ],
    "anlagen": [
@@ -40439,6 +40434,16 @@
         [
          4,
          "Dana Noll",
+         "Basis"
+        ],
+        [
+         5,
+         "Emil Fuchs",
+         "Flex"
+        ],
+        [
+         6,
+         "Frieda Gut",
          "Basis"
         ]
        ]
@@ -40511,6 +40516,16 @@
          10,
          2,
          "2026-10-27 18:15"
+        ],
+        [
+         11,
+         5,
+         "2026-10-16 08:40"
+        ],
+        [
+         12,
+         6,
+         "2026-09-30 17:10"
         ]
        ]
       }
@@ -40519,7 +40534,7 @@
    ],
    "aufgabe": {
     "titel": "Besuchszeiten und inaktive Mitglieder eines Fitnessstudios auswerten",
-    "punkte": 20,
+    "punkte": 23,
     "einleitung": [],
     "teile": [
      {
@@ -40544,7 +40559,7 @@
        "SELECT CASE strftime('%w', zeit) WHEN '0' THEN 'Sonntag' WHEN '1' THEN 'Montag' WHEN '2' THEN 'Dienstag'",
        "  WHEN '3' THEN 'Mittwoch' WHEN '4' THEN 'Donnerstag' WHEN '5' THEN 'Freitag' ELSE 'Samstag' END AS tag,",
        "  COUNT(*) AS besuche FROM checkin GROUP BY strftime('%w', zeit);",
-       "Ergebnis: Montag 5, Mittwoch 2, Dienstag 1, Samstag 1, Sonntag 1.",
+       "Ergebnis: Montag 5, Mittwoch 3, Dienstag 1, Freitag 1, Samstag 1, Sonntag 1.",
        "Falle: Die Woche beginnt in SQLite mit 0 = Sonntag, nicht mit Montag."
       ],
       "hinweise": [
@@ -40598,34 +40613,40 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage für alle Mitglieder, die in den 30 Tagen vor dem Stichtag nicht eingecheckt haben, mit Name, letztem Besuch (Datum) und Zahl der Tage seit dem letzten Besuch."
+       "Erstellen Sie eine SQL-Abfrage, die für jedes Mitglied den Namen und einen Status ausgibt: aktiv (letzter Besuch höchstens 14 Tage vor dem Stichtag), gefährdet (15 bis 30 Tage), inaktiv (mehr als 30 Tage), nie (kein Besuch)."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name HAVING MAX(c.zeit) IS NULL OR MAX(c.zeit) < date('2026-10-30', '-30 days')",
+       "muster": "SELECT m.name, CASE WHEN MAX(c.zeit) IS NULL THEN 'nie' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 14 THEN 'aktiv' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 30 THEN 'gefährdet' ELSE 'inaktiv' END FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name",
        "reihenfolge": false,
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name HAVING MAX(c.zeit) < date('2026-10-30', '-30 days')",
-        "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id WHERE c.zeit < date('2026-10-30', '-30 days') GROUP BY m.mitglied_id, m.name"
+        "SELECT m.name, CASE WHEN MAX(c.zeit) IS NULL THEN 'nie' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) < 14 THEN 'aktiv' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) < 30 THEN 'gefährdet' ELSE 'inaktiv' END FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name",
+        "SELECT m.name, CASE WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 14 THEN 'aktiv' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 30 THEN 'gefährdet' ELSE 'inaktiv' END FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name",
+        "SELECT m.name, CASE WHEN MAX(c.zeit) IS NULL THEN 'nie' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 14 THEN 'aktiv' WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 30 THEN 'gefährdet' ELSE 'inaktiv' END FROM mitglied m JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name"
        ]
       },
       "loesung": [
-       "SELECT m.name, date(MAX(c.zeit)) AS letzter, CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) AS tage",
-       "FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name",
-       "HAVING MAX(c.zeit) IS NULL OR MAX(c.zeit) < date('2026-10-30', '-30 days');",
-       "Ergebnis: Carlo Merz, letzter Besuch 2026-09-20, vor 40 Tagen; Dana Noll ohne Besuch (beide Werte NULL).",
-       "Fallen der Testdaten: Dana Noll hat nie eingecheckt; mit JOIN oder einer Bedingung im WHERE fehlt sie."
+       "SELECT m.name, CASE WHEN MAX(c.zeit) IS NULL THEN 'nie'",
+       "  WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 14 THEN 'aktiv'",
+       "  WHEN julianday('2026-10-30') - julianday(date(MAX(c.zeit))) <= 30 THEN 'gefährdet' ELSE 'inaktiv' END AS status",
+       "FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name;",
+       "Ergebnis: Arne Kolb aktiv, Bea Lang aktiv, Carlo Merz inaktiv, Dana Noll nie, Emil Fuchs aktiv, Frieda Gut gefährdet.",
+       "Fallen der Testdaten: Emil Fuchs genau 14 Tage, Frieda Gut genau 30 Tage (Grenzen einschließlich); ohne eigenen Zweig für NULL landet Dana Noll bei inaktiv, mit JOIN fehlt sie."
       ],
       "hinweise": [
        {
-        "text": "LEFT JOIN, letzter Besuch mit MAX in HAVING verglichen, auch ohne Besuch (NULL)",
+        "text": "LEFT JOIN, letzter Besuch je Mitglied mit MAX",
         "punkte": 1
        },
        {
-        "text": "Tage mit julianday-Differenz zum Stichtag",
+        "text": "Tage als julianday-Differenz zum Stichtag",
+        "punkte": 1
+       },
+       {
+        "text": "CASE mit NULL zuerst und den Grenzen 14 und 30 einschließlich",
         "punkte": 1
        }
       ],
@@ -40635,25 +40656,40 @@
      },
      {
       "nr": "d",
-      "operator": "erlaeutern",
+      "operator": "erstellen",
       "text": [
-       "Erläutern Sie eine datenschutzrechtliche Anforderung an die Auswertung der Besuchszeiten."
+       "Erstellen Sie eine SQL-Abfrage, die je Tarif die Zahl der Mitglieder und die Zahl der Besuche ausgibt. Tarife mit Mitgliedern ohne Besuch zählen diese Mitglieder mit."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 5,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.tarif, COUNT(DISTINCT m.mitglied_id), COUNT(c.checkin_id) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.tarif",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.tarif, COUNT(m.mitglied_id), COUNT(c.checkin_id) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.tarif",
+        "SELECT m.tarif, COUNT(DISTINCT m.mitglied_id), COUNT(c.checkin_id) FROM mitglied m JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.tarif"
+       ]
       },
       "loesung": [
-       "Besuchszeiten mit Mitgliedskarte sind personenbezogene Daten; die Auswertung braucht einen festgelegten Zweck und eine Rechtsgrundlage (Art. 5 und 6 DSGVO).",
-       "Für die Personalplanung genügen Auswertungen ohne Namen; nur die Ansprache inaktiver Mitglieder braucht den Personenbezug."
+       "SELECT m.tarif, COUNT(DISTINCT m.mitglied_id) AS mitglieder, COUNT(c.checkin_id) AS besuche",
+       "FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.tarif;",
+       "Ergebnis: Basis 3 Mitglieder 2 Besuche; Flex 2 Mitglieder 5 Besuche; Premium 1 Mitglied 5 Besuche.",
+       "Fallen: Der Join vervielfacht die Mitgliederzeilen je Besuch (ohne DISTINCT: Premium 5 Mitglieder); mit JOIN fehlt Dana Noll im Tarif Basis."
       ],
       "hinweise": [
        {
-        "text": "Besuchszeiten sind personenbezogen: fester Zweck und Rechtsgrundlage nötig; für die Personalplanung genügen Auswertungen ohne Namen (Datenminimierung)",
-        "punkte": 3
+        "text": "LEFT JOIN und Gruppierung je Tarif",
+        "punkte": 1
+       },
+       {
+        "text": "Mitglieder mit COUNT(DISTINCT ...), Besuche mit COUNT einer Spalte von checkin",
+        "punkte": 1
        }
+      ],
+      "anlagen": [
+       "1"
       ]
      },
      {
