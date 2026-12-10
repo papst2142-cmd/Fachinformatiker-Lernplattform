@@ -80,6 +80,20 @@ def _themendoppel(liste):
     liste.append(zweite)
 
 
+def _mechanikdoppel(liste, zweite_gruppe=True):
+    """UP-50 2/6: zwei Aufgaben mit gleicher Mechanik in ANDEREN Woertern (Kontrollsatz ~ Abstimmsumme, Ladevorgang ~ Ladeprotokoll)."""
+    u = liste[0]
+    zweite = copy.deepcopy(u)
+    zweite["kennung"], zweite["herkunft"], zweite["firma"] = "dv_b1_u701", 701, "Auental Pumpen KG"
+    u["aufgabe"]["teile"][1]["text"] = "Nennen Sie zwei Angaben im Kontrollsatz, mit denen der Ladevorgang geprüft wird."
+    zweite["aufgabe"]["teile"][1]["text"] = ("Nennen Sie zwei Angaben, die neben der Abstimmsumme im Ladeprotokoll stehen."
+                                             if zweite_gruppe else "Nennen Sie zwei Angaben, die neben der Abstimmsumme stehen.")
+    for x in (u, zweite):
+        x["aufgabe"]["teile"][0]["text"] = "Berechnen Sie den Mittelwert in Watt. Runden Sie auf zwei Nachkommastellen."
+    zweite["aufgabe"]["teile"][0]["antwort"]["ergebnis"] = 13.5
+    liste.append(zweite)
+
+
 # Regel -> Aenderung an der Probe (Funktion auf die Aufgabe; Themendoppel auf die Liste)
 GEGENPROBEN = {
     "R-A1/P12-769 A1/UP-01 A1 Toleranz": _set(["aufgabe", "a", "antwort", "toleranz"], 0.01),
@@ -111,6 +125,7 @@ GEGENPROBEN = {
         u["aufgabe"].update(punkte=24)),
     "P12-775 A3 Haekchen-Kern": lambda u: teil(u, "e")["hinweise"][0].update(text="z. B. Messwert"),
     "P12-775 A5/P12-781 A4 Themendoppel": None,
+    "UP-50 2/6 gleiche Mechanik": _mechanikdoppel,
     "P12-778 A2a verraten": _set(["aufgabe", "b", "text"], "Nennen Sie zwei Maßnahmen, damit die 12,35 W sinken."),
     "P12-778 A2b erste/zweite": lambda u: teil(u, "e")["hinweise"][0].update(text="erste Begründung, z. B. Messwert"),
     "P12-778 A2d Trennschaerfe": lambda u: teil(u, "c")["antwort"].update(zeilen=[
@@ -171,6 +186,10 @@ ZUSATZ = [
      _folgeteil(["3 W + 12,35 W = 15,35 W"])),
     ("P12-781 A2 Doppelbewertung", "UP-08 1 Differenz, ein Summand", _folgeteil(["20 W − 12,35 W = 7,65 W"], 7.65)),
     ("P12-781 A2 Doppelbewertung", "UP-08 1 Einheit zwischen Zahl und +", _folgeteil(["12,35 W + 3 W = 15,35 W"])),
+    ("P12-781 A2 Doppelbewertung", "UP-45 2 Rechnung in Worten ('dazu ... :')",
+     _folgeteil(["12,35 W Grundlast bei 230 V, dazu 3 W Reserve: 15,35 W"], 15.35)),
+    ("P12-781 A2 Doppelbewertung", "UP-45 2 Rechnung in Worten, mehrere Zeilen",
+     _folgeteil(["Grundlast aus a)", "zuzüglich 12,35 W fuer den zweiten Sensor ergibt 24,70 W"], 24.7)),
     ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-08 2 Zaehlergebnis aus Luecke", _folgeteil(["48 / 2 = 24"], 24.0, _luecke("48"))),
     ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-08 2 Ergebnis 2 aus Tabelle", _mehrere(
         _folgeteil(["2 · 7 = 14"], 14.0, _tabelle("2")),  # Sensor-Nummern 11-13, damit die 2 nicht schon in der Anlage steht
@@ -205,6 +224,13 @@ ZUSATZ = [
     ("UP-17/UP-28 Geld und Zahlen", "UP-28 5 Tabelle in € im Titel", lambda u: u["anlagen"].append(
         {"nr": "2", "art": "tabelle", "titel": "Kosten in €", "spalten": ["Posten", "Betrag"], "zeilen": [["Wartung", "380"]]})),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Zelle 2,00 ohne Vorgabe", _zwei_zellen(["2,00", "2.00"])),
+    # UP-48 Punkt 5 / UP-50 Punkt 1: Haekchen "ein richtiges ...", "eine richtige ..." wie "je richtige ..." erkennen
+    ("P12-778 A4 gleichwertig", "UP-48 5 'eine richtige' ohne gleichwertig", lambda u: teil(u, "b").update(
+        antwort={"form": "zeilen", "zeilen": 4}, angaben=1, loesung=["Schirmung der Leitung"],
+        hinweise=[{"text": "eine richtige Maßnahme, z. B. Schirmung", "punkte": 4}])),
+    ("P12-771 A4 je richtige gleichwertig", "UP-48 5 'ein richtiges' mit anderen Punkten", lambda u: teil(u, "b").update(
+        antwort={"form": "zeilen", "zeilen": 4}, angaben=1, hinweise=[{"text": "ein richtiges Merkmal, z. B. Schirmung", "punkte": 1},
+                                                                     {"text": "eine richtige Begründung, z. B. weniger Störungen", "punkte": 3}])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Lueckenfeld 2,00 Tage ohne Vorgabe", lambda u: (u["aufgabe"]["teile"].append(_luecke("2,00 Tage")),
                                                                                          u["aufgabe"].update(punkte=22))),
 ]
@@ -219,6 +245,9 @@ NEGATIV = [
     ("P12-782 A3/R-A7 feste Massnahme", "UP-18 A4 'je richtige ..., z. B.' ist erfuellt", lambda u: teil(u, "b").update(
         antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
         hinweise=[{"text": "je richtige Maßnahme, z. B. Schirmung", "punkte": 2}, {"text": "je richtige Maßnahme, z. B. Filter", "punkte": 2}])),
+    ("P12-782 A3/R-A7 feste Massnahme", "UP-48 5 'eine richtige ..., z. B.' ist erfuellt", lambda u: teil(u, "b").update(
+        antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
+        hinweise=[{"text": "eine richtige Maßnahme, z. B. Schirmung", "punkte": 2}, {"text": "eine richtige Maßnahme, z. B. Filter", "punkte": 2}])),
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet mit 0,5", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
@@ -240,6 +269,8 @@ def lauf():
         liste = [probe()]
         if GEGENPROBEN[r] is None:
             _themendoppel(liste)
+        elif GEGENPROBEN[r] is _mechanikdoppel:
+            _mechanikdoppel(liste)
         else:
             GEGENPROBEN[r](liste[0])
         F, _ = regeln.pruefe(liste, "dv_b1")
@@ -269,5 +300,13 @@ def lauf():
             print(f"FEHLER: erlaubter Fall gefunden: {name}: {F[r][0]}")
         else:
             print(f"gut  {name}: kein Fund")
+    liste = [probe()]
+    _mechanikdoppel(liste, zweite_gruppe=False)
+    F, _ = regeln.pruefe(liste, "dv_b1")
+    if F["UP-50 2/6 gleiche Mechanik"]:
+        fehler += 1
+        print("FEHLER: erlaubter Fall gefunden: UP-50 2 nur eine gemeinsame Mechanik: " + F["UP-50 2/6 gleiche Mechanik"][0])
+    else:
+        print("gut  UP-50 2 nur eine gemeinsame Mechanik (Kontrollsumme): kein Fund")
     print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {len(NEGATIV)} erlaubte Faelle, {fehler} Fehler")
     return 1 if fehler else 0

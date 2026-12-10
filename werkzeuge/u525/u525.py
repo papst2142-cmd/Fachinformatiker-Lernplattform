@@ -13,6 +13,7 @@ Aufruf immer aus der Wurzel des Repos mit python3 -I:
                                                               (13.5 -> 13.50, P12-779 A5); sonst bleibt die Datei Zeichen fuer Zeichen
   python3 -I werkzeuge/u525/u525.py themen <teil>              Themenliste: je Aufgabe und Teil Operator + Schlagworte, danach die
                                                               aehnlichen Paare der ganzen Datei (UP-08 4, P12-789 F9)
+                                                              und die Paare mit gleicher Mechanik (UP-50 2/6)
   python3 -I werkzeuge/u525/u525.py selbsttest                 Gegenprobe je Regel (jede Regel findet ihren eingebauten Fehler)
 
 "pruefen" prueft zusaetzlich die harten Regeln aus regeln.py (Toleranz R-A1/P12-769 A1/P12-782 A1, Punkte je Teilaufgabe
@@ -291,6 +292,10 @@ def main(argv):
         print(f"\n# {len(paare)} aehnliche Paare (Themendoppel, von Hand pruefen)")
         for (a, b), w in paare.items():
             print(f"{a} ~ {b}: {', '.join(w)}")
+        mp = regeln.mechanik_paare(alle)
+        print(f"\n# {len(mp)} Paare mit gleicher Mechanik (UP-50 2/6, jede gegen jede der {len(alle)} Aufgaben, von Hand pruefen)")
+        for (a, b), g in mp.items():
+            print(f"{a} ~ {b}: {', '.join(g)}")
         return 0
     if argv == ["selbsttest"]:
         return gegenprobe.lauf()

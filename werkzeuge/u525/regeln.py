@@ -71,6 +71,7 @@ REGELN = {
     "P12-775 A5/P12-781 A4 Themendoppel": (False, "zwei Aufgaben der ganzen Datei mit mindestens drei gleichen Rechenergebnissen (ohne 0-5 und 100) "
                                                   "ODER mindestens zwei Teilpaare mit gleichem Operator und gemeinsamem seltenem Schlagwort (in hoechstens 4 Aufgaben; staerkste zuerst; "
                                                   "alle Formen, auch Erklaerfragen; Themenliste: u525.py themen <teil>)"),
+    "UP-50 2/6 gleiche Mechanik": (False, "zwei Aufgaben der ganzen Datei mit mindestens zwei gemeinsamen Rechen-Mechaniken aus MECHANIK (Wortfamilien und Rechenformen, auch mit anderen Woertern; UP-50 Punkt 2 und 6, UP-49 Punkt 3)"),
     "P12-778 A2a verraten": (False, "Rechenergebnis/Zellenwert (Zahl >= 10 oder mit Komma, Text >= 6 Zeichen) woertlich in Text eines anderen Teils oder Lage"),
     "P12-778 A2b erste/zweite": (False, "kein Haekchen 'erste/zweite/dritte ... z. B.' statt 'richtige ..., z. B.'"),
     "P12-778 A2d Trennschaerfe": (False, "Tabellenspalte mit >= 3 offenen Zellen nicht nur ein Loesungswert; Auswahl nicht alle oder keine Option richtig"),
@@ -158,6 +159,61 @@ def themen_paare(alle, selten=4, mind=2):
     return {k: v[1] + ["Teile " + " ".join(v[2])] for k, v in sorted(paare.items(), key=lambda kv: -kv[1][0])}
 
 
+# UP-50 Punkt 2 und 6, UP-49 Punkt 3 (Skriptluecke Kontrollsatz/Kontrollsumme): gleiche Rechen-Mechanik mit anderen Woertern.
+# Je Gruppe eine Wortfamilie oder Rechenform; gesucht in Titel, Situation, Teiltexten, Musterloesungen und Haekchen der Aufgabe.
+MECHANIK = {
+    "Amortisation": r"amortis|nutzen[- /]kosten|kosten[- /]nutzen|ersparnis|einsparung",
+    "Kosten vorher/nachher": r"kosten (?:ohne|mit|heute|bisher|vorher|nachher)|(?:jährlichen|monatlichen) kosten|fehlerkosten",
+    "DPMO/Sigma": r"dpmo|million möglichkeiten|sigma",
+    "Fehlerquote": r"fehlermöglichkeit|fehler je|fehlerquote|\bdpu\b|fehlerhafte[nr]? (?:anträge|aufträge|datensätze|teile)",
+    "Gewinnschwelle/Gleichsetzen": r"gewinnschwelle|break[- ]even|gleichsetz|kostengleich",
+    "Median": r"\bmedian",
+    "Auslastung": r"auslastung|planungsgrenze|spitzenlast",
+    "Buendelung": r"link aggregation|\blacp\b|gebündelt|bündel",
+    "Bitrate/Leitungslaenge": r"bitrate|datenrate|mbit/s|gbit/s|leitungslänge|kabellänge",
+    "Kontrollsumme": r"kontrollsatz|kontrollsumme|abstimmsumme|abstimmung der summe|betragssumme|prüfsumme|hashwert|\bhash\b",
+    "Laden/Abgleich Quelle-Ziel": r"ladevorgang|ladeprozess|ladeprotokoll|ladung|geladen|quelle und ziel|data warehouse|\betl\b|übernahme|migration",
+    "Verfuegbarkeit/Ausfall": r"verfügbarkeit|ausfallzeit|ausfall\b|ausfällt|\(1\s*[-−–]\s*0?[,.]\d+\s*\)\s*[·*×x]",
+    "Pruefziffer/Modulo": r"prüfziffer|modulo|\bmod\b",
+    "Klasse/Objekt": r"\bklasse|\bobjekt|attribut|methode|kapselung|vererb|polymorph|oberklasse",
+    "Datentyp/Bitbreite": r"datentyp|bitzahl|wertebereich|\bint\d+|\bu?int(?:eger)?\b",
+    # UP-45 Auflage 2: seltene Kernbegriffe (Unit Load, Totband, Topic-Filter, Datentyp, GiB), Gegenprobe dv_b2 e0d906a 984 ~ 834
+    "Unit Load/Buslast": r"unit loads?\b|\bul\b|lastfaktor|buslast",
+    "Abfragezyklus": r"abfragezyklus|zykluszeit|polling",
+    "Totband/Hysterese": r"totband|hysterese",
+    "Topic-Filter": r"topic|wildcard",
+    "GiB/Binaerpraefix": r"\b[kmgt]ib\b|binärpräfix",
+}
+
+
+def mechanik(u):
+    """Gruppen aus MECHANIK, die in der Aufgabe vorkommen (UP-50 Punkt 2 und 6)."""
+    a = u["aufgabe"]
+    teile = [tx(t.get("text")) + " " + tx(t.get("loesung")) + " " + " ".join(tx(h.get("text")) for h in t.get("hinweise", []))
+             for t in a["teile"]]
+    s = " ".join([tx(a.get("titel")), tx(a.get("einleitung")), tx(u.get("ausgangssituation"))] + teile).lower()
+    return {g for g, m in MECHANIK.items() if re.search(m, s)}
+
+
+def mechanik_paare(alle, mind=2):
+    """UP-50 Punkt 2/5/6: Paare der GANZEN Datei (jede gegen jede) mit mindestens mind gemeinsamen Mechanik-Gruppen, davon
+    mindestens eine selten (in hoechstens einem Zehntel der Aufgaben, wie bei den Themen-Schlagworten); staerkste zuerst."""
+    m = {u["kennung"]: mechanik(u) for u in alle}
+    df = {}
+    for g in m.values():
+        for x in g:
+            df[x] = df.get(x, 0) + 1
+    selten = max(2, len(alle) // 10)
+    keys = list(m)
+    paare = {}
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            g = m[a] & m[b]
+            if len(g) >= mind and any(df[x] <= selten for x in g):
+                paare[(a, b)] = sorted(g)
+    return dict(sorted(paare.items(), key=lambda kv: -len(kv[1])))
+
+
 GELD_BETRAG = re.compile(r"(?<![\d.,])(-?\d[\d.\u00a0\u202f ]*\d(?:,\d+)?|-?\d(?:,\d+)?)\s?(€|Euro\b|EUR\b)")
 
 
@@ -219,7 +275,14 @@ EINHEIT_DAZWISCHEN = r"(?:\s*[A-Za-zÄÖÜäöüßµ/€%°]+(?:/[A-Za-z]+)?)?"
 def summand(v, loes):
     """UP-08 1: Ergebnis steht als Summand/Minuend/Subtrahend in der Rechnung, Einheit dazwischen erlaubt ("132 W + 75 W")."""
     z = zahl_rx(v)
-    return bool(re.search(z + EINHEIT_DAZWISCHEN + r"\s*[+\-−]\s*\d", loes) or re.search(r"\d" + EINHEIT_DAZWISCHEN + r"\s*[+\-−]\s*" + z, loes))
+    return bool(re.search(z + EINHEIT_DAZWISCHEN + r"\s*[+\-−]\s*\d", loes) or re.search(r"\d" + EINHEIT_DAZWISCHEN + r"\s*[+\-−]\s*" + z, loes)
+                or re.search(z + r"[^;:=]{0,40}?" + WORT_SUMME + r"[^.;:]{0,40}?\d", loes, re.I)
+                or re.search(WORT_SUMME + r"[^.;:]{0,40}?" + z, loes, re.I)
+                or re.search(r"summe (?:aus|von) [^.;:]{0,30}?" + z, loes, re.I))
+
+
+# UP-45 Auflage 2 (aus UP-44 U6): Rechnung in Worten ("8 Minuten bis 6,0 °C, dazu 5 Minuten Verzögerung: 13 Minuten")
+WORT_SUMME = r"\b(?:dazu|plus|zuzüglich|zzgl\.|abzüglich|abzgl\.|minus|weniger|addiert|zusammen mit)\b"
 
 
 def zahl_von(x):
@@ -370,15 +433,15 @@ def aufgabe(u, teil, F):
             if (not re.search(r"\b(zwei|drei|vier|je|beide[nr]?|und)\b", text) and re.search(r"; |\bsowie\b", ht)
                     and not re.match(r"(ja|nein|nicht|kein)\b", ht)):
                 F["P12-782 A3 zwei Antworten je Haekchen"].append(f"{k} {n}: {ht[:50]}")
-        richtige = [h["punkte"] for h in hs if re.match(r"(?:je )?richtig", h["text"])]
+        richtige = [h["punkte"] for h in hs if re.match(r"(?:\S+ )?richtig", h["text"])]
         if len(set(richtige)) > 1:
             F["P12-771 A4 je richtige gleichwertig"].append(f"{k} {n}: {richtige}")
         if (re.search(r"\b(?:eine[nr]?|ein|zwei|drei|vier|je)\s+(?:\w+e[nr]?\s+)?(Maßnahmen?|Vorteile?|Nachteile?|Gründe?|Risiken|Risiko|"
                       r"Ursachen?|Vorschläge?|Möglichkeiten?|Verbesserung(?:en)?)\b", text)
-                and an["form"] in ("zeilen", "angaben") and hs and not all(re.match(r"(?:je )?(?:richtig|passend)", h["text"]) for h in hs)
+                and an["form"] in ("zeilen", "angaben") and hs and not all(re.match(r"(?:\S+ )?(?:richtig|passend)", h["text"]) for h in hs)
                 and not text.startswith("Begründen")):
             F["P12-782 A3/R-A7 feste Massnahme"].append(f"{k} {n}: {text[:50]}")
-        if (an["form"] == "angaben" or any(re.match(r"(?:je )?richtig", h["text"]) for h in hs)) and not any("gleichwertig" in x for x in t.get("loesung", [])):
+        if (an["form"] == "angaben" or any(re.match(r"(?:\S+ )?richtig", h["text"]) for h in hs)) and not any("gleichwertig" in x for x in t.get("loesung", [])):
             F["P12-778 A4 gleichwertig"].append(f"{k} {n}")
         for mw in re.finditer(r"\bin ([A-ZÄÖÜ][a-zäöüß]+e)\b(?! [a-zäöü])", text):
             if mw.group(1) in NICHT_DATIV:
@@ -567,6 +630,9 @@ def aufgabe(u, teil, F):
                         F["P12-783 Frage 1 Geldspalten"].append(f"{k}: Anlage {x.get('nr')} {tb.get('name')}.{sp.get('name')}")
 
 
+GESAMT = {}
+
+
 def pruefe(alle, teil, von=None, bis=None):
     """Alle Regeln fuer die Aufgaben des Teils (wahlweise nur Herkunft von..bis); Rueckgabe Regel -> Liste der Funde."""
     F = {r: [] for r in REGELN}
@@ -576,6 +642,7 @@ def pruefe(alle, teil, von=None, bis=None):
     erg = {u["kennung"]: {t["antwort"]["ergebnis"] for t in u["aufgabe"]["teile"]
                           if t["antwort"]["form"] == "rechnen" and t["antwort"]["ergebnis"] not in (0, 1, 2, 3, 4, 5, 100)} for u in alle}
     gewaehlt = {u["kennung"] for u in auswahl}
+    GESAMT[teil] = len(alle)
     for u in auswahl:
         for k2, e2 in erg.items():
             gleich = erg[u["kennung"]] & e2
@@ -584,6 +651,9 @@ def pruefe(alle, teil, von=None, bis=None):
     for (a, b), worte in themen_paare(alle).items():
         if a in gewaehlt or b in gewaehlt:
             F["P12-775 A5/P12-781 A4 Themendoppel"].append(f"{a} ~ {b}: Thema {worte}")
+    for (a, b), gruppen in mechanik_paare(alle).items():
+        if a in gewaehlt or b in gewaehlt:
+            F["UP-50 2/6 gleiche Mechanik"].append(f"{a} ~ {b}: {gruppen}")
     return F, len(auswahl)
 
 
@@ -594,7 +664,8 @@ def tabelle(F, anzahl, teil, ok, von=None, bis=None):
         geprueft += [(r, f, ok[f]) for f in F[r] if f in ok]
         F[r] = [f for f in F[r] if f not in ok]
     bereich = f" {von}-{bis}" if von is not None else ""
-    print(f"Skript-Pruefung {teil}{bereich} ({anzahl} Aufgaben, werkzeuge/u525/regeln.py)\n")
+    print(f"Skript-Pruefung {teil}{bereich} ({anzahl} Aufgaben, werkzeuge/u525/regeln.py)")
+    print(f"Doppel-Regeln: jede gepruefte Aufgabe gegen alle {GESAMT.get(teil, '?')} Aufgaben der Datei (UP-50 Punkt 5)\n")
     print("| Regel | hart | Funde | von Hand geprueft | Skript |\n|---|---|---|---|---|")
     for r, (hart, s) in REGELN.items():
         print(f"| {r} | {'ja' if hart else 'nein'} | {len(F[r])} | {sum(1 for g in geprueft if g[0] == r)} | {s} |")
