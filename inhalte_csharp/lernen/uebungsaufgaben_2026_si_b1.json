@@ -37,7 +37,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 5: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 5: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -53,7 +53,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 6: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -69,7 +69,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 10: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 10: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -309,7 +309,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Server A: Stromkosten je Jahr in € in €",
+         "name": "Server A: Stromkosten je Jahr in €",
          "art": "zahl",
          "loesung": [
           "1182,60"
@@ -317,7 +317,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Stromkosten in fünf Jahren in € in €",
+         "name": "Server A: Stromkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "5913"
@@ -325,7 +325,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Wartungskosten in fünf Jahren in € in €",
+         "name": "Server A: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "2400"
@@ -333,7 +333,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Gesamtkosten in fünf Jahren in € in €",
+         "name": "Server A: Gesamtkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "14313"
@@ -341,7 +341,7 @@
          "punkte": 2
         },
         {
-         "name": "Server B: Stromkosten je Jahr in € in €",
+         "name": "Server B: Stromkosten je Jahr in €",
          "art": "zahl",
          "loesung": [
           "735,84"
@@ -349,7 +349,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Stromkosten in fünf Jahren in € in €",
+         "name": "Server B: Stromkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "3679,20"
@@ -357,7 +357,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Wartungskosten in fünf Jahren in € in €",
+         "name": "Server B: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "0"
@@ -365,7 +365,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Gesamtkosten in fünf Jahren in € in €",
+         "name": "Server B: Gesamtkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
           "11479,20"
@@ -496,7 +496,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 5: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 5: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -512,7 +512,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 6: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -528,7 +528,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 10: sicher verkraftete Ausfälle in TB",
+         "name": "RAID 10: sicher verkraftete Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -2507,7 +2507,7 @@
          "punkte": 1
         },
         {
-         "name": "vCPU gesamt",
+         "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "120"
@@ -2515,7 +2515,7 @@
          "punkte": 1
         },
         {
-         "name": "physische Kerne bei 3:1",
+         "name": "physische Kerne bei 3:1 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "40"
@@ -2767,7 +2767,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "eigener Server: Gesamtkosten in € in €",
+         "name": "eigener Server: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
           "11400"
@@ -2775,7 +2775,7 @@
          "punkte": 2
         },
         {
-         "name": "Cloud-Dienst: Gesamtkosten in € in €",
+         "name": "Cloud-Dienst: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
           "13200"
@@ -4011,7 +4011,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Hardware (Verkaufspreis beider Firewalls) in € in €",
+         "name": "Hardware (Verkaufspreis beider Firewalls) in €",
          "art": "zahl",
          "loesung": [
           "10500"
@@ -4019,7 +4019,7 @@
          "punkte": 2
         },
         {
-         "name": "Sicherheitslizenzen für die gesamte Laufzeit in € in €",
+         "name": "Sicherheitslizenzen für die gesamte Laufzeit in €",
          "art": "zahl",
          "loesung": [
           "6600"
@@ -4027,7 +4027,7 @@
          "punkte": 2
         },
         {
-         "name": "Dienstleistung in € in €",
+         "name": "Dienstleistung in €",
          "art": "zahl",
          "loesung": [
           "1760"
@@ -4056,7 +4056,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Nettobetrag in € in €",
+         "name": "Nettobetrag in €",
          "art": "zahl",
          "loesung": [
           "18860"
@@ -4064,7 +4064,7 @@
          "punkte": 1
         },
         {
-         "name": "Umsatzsteuer in € in €",
+         "name": "Umsatzsteuer in €",
          "art": "zahl",
          "loesung": [
           "3583,40"
@@ -4072,7 +4072,7 @@
          "punkte": 1
         },
         {
-         "name": "Bruttobetrag in € in €",
+         "name": "Bruttobetrag in €",
          "art": "zahl",
          "loesung": [
           "22443,40"
@@ -4507,7 +4507,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: Nutzungsgrad in % in TB",
+         "name": "RAID 6: Nutzungsgrad in %",
          "art": "zahl",
          "loesung": [
           "83,33"
@@ -4523,7 +4523,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 50: Nutzungsgrad in % in TB",
+         "name": "RAID 50: Nutzungsgrad in %",
          "art": "zahl",
          "loesung": [
           "83,33"
@@ -4539,7 +4539,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 60: Nutzungsgrad in % in TB",
+         "name": "RAID 60: Nutzungsgrad in %",
          "art": "zahl",
          "loesung": [
           "66,67"
@@ -4566,7 +4566,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 6 ungünstig",
+         "name": "RAID 6 ungünstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4574,7 +4574,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6 günstig",
+         "name": "RAID 6 günstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4582,7 +4582,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 50 ungünstig",
+         "name": "RAID 50 ungünstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "1"
@@ -4590,7 +4590,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 50 günstig",
+         "name": "RAID 50 günstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4598,7 +4598,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 60 ungünstig",
+         "name": "RAID 60 ungünstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4606,7 +4606,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 60 günstig",
+         "name": "RAID 60 günstig: Ausfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
           "4"
@@ -4967,7 +4967,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 10",
+         "name": "RAID 10: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
           "40"
@@ -4975,7 +4975,7 @@
          "punkte": 2
         },
         {
-         "name": "RAID 5",
+         "name": "RAID 5: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
           "57"
@@ -4983,7 +4983,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6",
+         "name": "RAID 6: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
           "75"
@@ -5309,7 +5309,7 @@
       ],
       "hinweise": [
        {
-        "text": "NAS: dateibasiert, SMB/NFS über das LAN",
+        "text": "NAS: dateibasiert, Gerät verwaltet das Dateisystem, Zugriff auf Freigaben über das LAN",
         "punkte": 3
        },
        {
@@ -5475,7 +5475,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "iSCSI 10 GbE",
+         "name": "iSCSI 10 GbE: Ports (Anzahl)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -5483,7 +5483,7 @@
          "punkte": 2
         },
         {
-         "name": "iSCSI 25 GbE",
+         "name": "iSCSI 25 GbE: Ports (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -5491,7 +5491,7 @@
          "punkte": 1
         },
         {
-         "name": "16GFC",
+         "name": "16GFC: Ports (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -5689,7 +5689,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Arten von Daten, bei denen die Deduplizierung kaum wirkt."
+       "Nennen Sie vier Arten von Daten, die Kompression und Deduplizierung beim ersten Speichern kaum verkleinern."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -5702,14 +5702,15 @@
        "ZIP-Archive bzw. komprimierte Dateien",
        "verschlüsselte Datenbanken",
        "von Ransomware verschlüsselte Dateien",
-       "PDF-Dateien mit eingebetteten Bildern"
+       "PDF-Dateien mit eingebetteten Bildern",
+       "(Unveränderte Kopien solcher Dateien in späteren Vollsicherungen werden dagegen weiter dedupliziert.)"
       ]
      },
      {
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Folgen, die das für die Planung des Backupspeichers hat."
+       "Erläutern Sie zwei Folgen, die ein hoher Anteil solcher Daten für die Planung des Backupspeichers hat."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5719,7 +5720,8 @@
       },
       "loesung": [
        "Den versprochenen Faktor nicht ungeprüft übernehmen, sondern mit eigenen Daten testen und Reserve einplanen.",
-       "Verschlüsselung erst im Backupziel nach der Deduplizierung einsetzen; außerdem dauert die Rücksicherung länger, weil die Daten wieder zusammengesetzt werden."
+       "Neue Bilder und PDF-Dateien wachsen fast ohne Einsparung; das Wachstum mit einem Faktor nahe 1:1 planen.",
+       "Verschlüsselung erst im Backupziel nach der Deduplizierung einsetzen, sonst sinkt der Faktor weiter."
       ],
       "hinweise": [
        {
@@ -5727,7 +5729,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Folge mit Erläuterung, z. B. Reihenfolge der Verschlüsselung oder Dauer der Rücksicherung",
+        "text": "je richtige Folge mit Erläuterung, z. B. Wachstum fast ohne Einsparung planen",
         "punkte": 2
        }
       ]
@@ -5992,18 +5994,17 @@
        "form": "auswahl",
        "optionen": [
         "3 Kopien",
-        "2 Medien",
         "1 Kopie außer Haus",
         "1 Kopie offline oder unveränderbar",
         "0 Fehler bei der Wiederherstellung"
        ],
        "richtig": [
-        3,
-        4
+        2,
+        3
        ]
       },
       "loesung": [
-       "Erfüllt: drei Kopien (Server, NAS, USB-Platte), zwei Medien (formal), eine außer Haus (wöchentlich).",
+       "Erfüllt: drei Kopien (Server, NAS, USB-Platte), eine außer Haus (wöchentlich).",
        "Nicht erfüllt: offline (USB-Platte hängt dauernd am Notebook) und 0 Fehler (nie getestet)."
       ]
      },
@@ -6171,7 +6172,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate in Gbit/s, die der Backupserver für drei Laufwerke liefern muss. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Datenrate in Gbit/s, die der Backupserver für die Laufwerke aus bb) liefern muss. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -6179,7 +6180,12 @@
        "einheit": "Gbit/s",
        "ergebnis": 9.6,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12.8
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit vier Laufwerken."
       },
       "loesung": [
        "3 · 400 MB/s = 1.200 MB/s",
@@ -6286,7 +6292,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "vCPU gesamt",
+         "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "228"
@@ -6302,7 +6308,7 @@
          "punkte": 1
         },
         {
-         "name": "physische Kerne der drei Hosts",
+         "name": "physische Kerne der drei Hosts (Anzahl)",
          "art": "zahl",
          "loesung": [
           "96"
@@ -6502,7 +6508,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Reserve in Prozent",
+         "name": "Reserve in %",
          "art": "zahl",
          "loesung": [
           "25"
@@ -6552,7 +6558,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Reserve in Prozent",
+         "name": "Reserve in %",
          "art": "zahl",
          "loesung": [
           "20"
@@ -6899,7 +6905,7 @@
          "punkte": 1
         },
         {
-         "name": "Ersparnis in Prozent",
+         "name": "Ersparnis in %",
          "art": "zahl",
          "loesung": [
           "72"
@@ -6936,7 +6942,7 @@
         "punkte": 3
        },
        {
-        "text": "Container mit geteiltem Kernel, getrennt durch Namespaces/cgroups",
+        "text": "Container mit geteiltem Kernel des Hosts, Image nur mit Anwendung und Bibliotheken",
         "punkte": 3
        }
       ]
@@ -7093,7 +7099,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Standard je Host",
+         "name": "Standard: Kernlizenzen je Host (Anzahl)",
          "art": "zahl",
          "loesung": [
           "120"
@@ -7101,7 +7107,7 @@
          "punkte": 2
         },
         {
-         "name": "Standard für den Cluster",
+         "name": "Standard: Kernlizenzen für den Cluster (Anzahl)",
          "art": "zahl",
          "loesung": [
           "240"
@@ -7109,7 +7115,7 @@
          "punkte": 1
         },
         {
-         "name": "Datacenter für den Cluster",
+         "name": "Datacenter: Kernlizenzen für den Cluster (Anzahl)",
          "art": "zahl",
          "loesung": [
           "48"
@@ -7245,8 +7251,7 @@
        "Zugriffslizenzen (CALs) für Benutzer oder Geräte",
        "RDS-CALs für Remotedesktop",
        "Übertragung auf andere Hardware nur alle 90 Tage ohne Zusatzrechte",
-       "Software Assurance für flexible Übertragung",
-       "Lizenzen eines anderen Hypervisors kommen dazu"
+       "Software Assurance für flexible Übertragung"
       ]
      }
     ]
@@ -7296,7 +7301,7 @@
          "punkte": 1
         },
         {
-         "name": "Hosts für den Arbeitsspeicher",
+         "name": "Hosts für den Arbeitsspeicher (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -7304,7 +7309,7 @@
          "punkte": 1
         },
         {
-         "name": "vCPU gesamt",
+         "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "240"
@@ -7312,7 +7317,7 @@
          "punkte": 1
         },
         {
-         "name": "nötige Kerne bei 5 : 1",
+         "name": "nötige Kerne bei 5 : 1 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "48"
@@ -7320,7 +7325,7 @@
          "punkte": 1
         },
         {
-         "name": "Hosts für die CPU",
+         "name": "Hosts für die CPU (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -7454,9 +7459,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 91,
-   "firma": "Handelshaus Aurich & Co. KG",
+   "firma": "Handelshaus Auenried & Co. KG",
    "ausgangssituation": [
-    "Das Handelshaus Aurich & Co. KG will drei Systeme in die Cloud verlagern: den eigenen Exchange-Mailserver, eine selbst entwickelte Webanwendung mit MySQL-Datenbank und ein älteres Warenwirtschaftssystem, das nur unter Windows Server 2019 mit speziell angepassten Einstellungen läuft."
+    "Das Handelshaus Auenried & Co. KG will drei Systeme in die Cloud verlagern: den eigenen Exchange-Mailserver, eine selbst entwickelte Webanwendung mit MySQL-Datenbank und ein älteres Warenwirtschaftssystem, das nur unter Windows Server 2019 mit speziell angepassten Einstellungen läuft."
    ],
    "aufgabe": {
     "titel": "Drei Systeme in die Cloud verlagern",
@@ -7480,7 +7485,8 @@
          "art": "text",
          "loesung": [
           "SaaS",
-          "Software as a Service"
+          "Software as a Service",
+          "Software-as-a-Service"
          ],
          "punkte": 1
         },
@@ -7489,7 +7495,8 @@
          "art": "text",
          "loesung": [
           "PaaS",
-          "Platform as a Service"
+          "Platform as a Service",
+          "Platform-as-a-Service"
          ],
          "punkte": 1
         },
@@ -7498,7 +7505,8 @@
          "art": "text",
          "loesung": [
           "IaaS",
-          "Infrastructure as a Service"
+          "Infrastructure as a Service",
+          "Infrastructure-as-a-Service"
          ],
          "punkte": 1
         }
@@ -7606,10 +7614,8 @@
        "Standort der Rechenzentren und Übermittlung in Drittländer",
        "technische und organisatorische Maßnahmen des Anbieters",
        "SLA und Verfügbarkeit",
-       "ausreichende, redundante Internetanbindung",
        "Kosten",
-       "Ausstiegsstrategie gegen Abhängigkeit",
-       "Anmeldung mit MFA"
+       "Ausstiegsstrategie gegen Abhängigkeit"
       ]
      }
     ]
@@ -7702,7 +7708,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, ab wie vielen Nutzungsstunden im Monat sich die Reservierung lohnt."
+       "Ermitteln Sie die Nutzungsstunden im Monat, bei denen Reservierung und Abrechnung nach Stunden gleich viel kosten."
       ],
       "punkte": 2,
       "antwort": {
@@ -8353,8 +8359,7 @@
        "zusätzliche Lizenzkosten (z. B. Windows Server Datacenter, Hypervisor)",
        "Schulung der Administratoren",
        "Restwert oder Entsorgung der Altgeräte",
-       "weniger Platzbedarf im Serverraum",
-       "Cluster und Backup für die wenigen Hosts"
+       "weniger Platzbedarf im Serverraum"
       ]
      },
      {
@@ -8555,7 +8560,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Appliance im Vergleich mit 3.600 € je Jahr angesetzt wird."
+       "Erläutern Sie, warum die Appliance im Vergleich mit ihrer jährlichen Abschreibung statt mit dem Kaufpreis angesetzt wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -8684,10 +8689,11 @@
          "punkte": 1
         },
         {
-         "name": "voraussichtliche Gesamtkosten in Euro",
+         "name": "voraussichtliche Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
-          "75555,56"
+          "75555,56",
+          "75949,37"
          ],
          "punkte": 2
         },
@@ -8897,7 +8903,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Dokumente in zehn Jahren",
+         "name": "Dokumente nach zehn Jahren (Anzahl)",
          "art": "zahl",
          "loesung": [
           "108000"
@@ -9166,13 +9172,19 @@
        "einheit": "€",
        "ergebnis": 18633.65,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 18633.66
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie mit dem gerundeten Zielverkaufspreis aus b), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
       "loesung": [
-       "Rabatt im Hundert: 16.770,2857 € / 0,90 = 18.633,65 €"
+       "Rabatt im Hundert: 16.770,2857 € / 0,90 = 18.633,65 €",
+       "(mit dem gerundeten Zielverkaufspreis 16.770,29 €: 18.633,66 €)"
       ],
       "hinweise": [
        {
@@ -9248,7 +9260,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der zusätzliche Rabatt halbiert den Gewinn mehr als; besser Mehrwert statt Preisnachlass anbieten, z. B. verlängerte Gewährleistung, Schulung oder einen kleineren Umfang zum niedrigeren Preis."
+       "Der zusätzliche Rabatt verringert den Gewinn um mehr als die Hälfte; besser Mehrwert statt Preisnachlass anbieten, z. B. verlängerte Gewährleistung, Schulung oder einen kleineren Umfang zum niedrigeren Preis."
       ],
       "hinweise": [
        {
@@ -9324,6 +9336,58 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
+       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "SaaS-Gebühr im Jahr 2 in €",
+         "art": "zahl",
+         "loesung": [
+          "14976"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "SaaS-Gebühr im Jahr 3 in €",
+         "art": "zahl",
+         "loesung": [
+          "15575,04"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "SaaS-Gebühr im Jahr 4 in €",
+         "art": "zahl",
+         "loesung": [
+          "16198,04"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "SaaS-Gebühr im Jahr 5 in €",
+         "art": "zahl",
+         "loesung": [
+          "16845,96"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jahr 1: 40 · 30 € · 12 = 14.400 €",
+       "jedes Jahr · 1,04: 14.976 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
        "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
@@ -9353,59 +9417,7 @@
       ],
       "loesung": [
        "eigen: 16.000 + 24.000 = 40.000 € sofort; je Jahr 24.000 · 0,2 = 4.800 € Pflege + 3.000 € Betrieb = 7.800 €; 40.000 + 5 · 7.800 = 79.000 €",
-       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe b), plus 5.000 € Einrichtung = 82.995,04 €"
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Jahr 2 in €",
-         "art": "zahl",
-         "loesung": [
-          "14976"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Jahr 3 in €",
-         "art": "zahl",
-         "loesung": [
-          "15575,04"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Jahr 4 in €",
-         "art": "zahl",
-         "loesung": [
-          "16198,04"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Jahr 5 in €",
-         "art": "zahl",
-         "loesung": [
-          "16845,96"
-         ],
-         "punkte": 1
-        }
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Jahr 1: 40 · 30 € · 12 = 14.400 €",
-       "jedes Jahr · 1,04: 14.976 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
+       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe a), plus 5.000 € Einrichtung = 82.995,04 €"
       ]
      },
      {
@@ -10532,7 +10544,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Desktop-PCs je Arbeitsplatz und Jahr in € in €",
+         "name": "Desktop-PCs je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
           "366"
@@ -10540,7 +10552,7 @@
          "punkte": 1
         },
         {
-         "name": "Thin Clients je Arbeitsplatz und Jahr in € in €",
+         "name": "Thin Clients je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
           "272"
@@ -10548,7 +10560,7 @@
          "punkte": 1
         },
         {
-         "name": "Einsparung in % in €",
+         "name": "Einsparung in %",
          "art": "zahl",
          "loesung": [
           "25,68"
@@ -10942,7 +10954,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Deckungsbeitrag je Arbeitsplatz bei 42 € in €",
+         "name": "Deckungsbeitrag je Arbeitsplatz beim Neukunden in €",
          "art": "zahl",
          "loesung": [
           "9"
@@ -11842,7 +11854,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Kostenabweichung in € in €",
+         "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
           "-2500"
@@ -11850,7 +11862,7 @@
          "punkte": 1
         },
         {
-         "name": "Terminabweichung in € in €",
+         "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
           "-2000"
@@ -11858,7 +11870,7 @@
          "punkte": 1
         },
         {
-         "name": "Kostenindex in €",
+         "name": "Kostenindex",
          "art": "zahl",
          "loesung": [
           "0,90"
@@ -11866,7 +11878,7 @@
          "punkte": 1
         },
         {
-         "name": "Terminindex in €",
+         "name": "Terminindex",
          "art": "zahl",
          "loesung": [
           "0,92"
@@ -12767,7 +12779,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "normaler Sprint in PT in %",
+         "name": "normaler Sprint in PT",
          "art": "zahl",
          "loesung": [
           "50"
@@ -12775,7 +12787,7 @@
          "punkte": 1
         },
         {
-         "name": "nächster Sprint in PT in %",
+         "name": "nächster Sprint in PT",
          "art": "zahl",
          "loesung": [
           "42"
@@ -12783,7 +12795,7 @@
          "punkte": 1
         },
         {
-         "name": "Anteil in % in %",
+         "name": "Anteil in %",
          "art": "zahl",
          "loesung": [
           "84"
@@ -13212,7 +13224,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Hardware in % in %",
+         "name": "Hardware in %",
          "art": "zahl",
          "loesung": [
           "5"
@@ -13220,7 +13232,7 @@
          "punkte": 1
         },
         {
-         "name": "externe Dienstleistung in % in %",
+         "name": "externe Dienstleistung in %",
          "art": "zahl",
          "loesung": [
           "20"
@@ -13228,7 +13240,7 @@
          "punkte": 1
         },
         {
-         "name": "interne Arbeitszeit in % in %",
+         "name": "interne Arbeitszeit in %",
          "art": "zahl",
          "loesung": [
           "20,83"
@@ -13236,7 +13248,7 @@
          "punkte": 1
         },
         {
-         "name": "Schulung in % in %",
+         "name": "Schulung in %",
          "art": "zahl",
          "loesung": [
           "-25"
@@ -13244,7 +13256,7 @@
          "punkte": 1
         },
         {
-         "name": "gesamt in % in %",
+         "name": "gesamt in %",
          "art": "zahl",
          "loesung": [
           "10,18"
@@ -13395,7 +13407,7 @@
          "punkte": 2
         },
         {
-         "name": "Replikation: Nutzungsgrad in % in TB",
+         "name": "Replikation: Nutzungsgrad in %",
          "art": "zahl",
          "loesung": [
           "33,33"
@@ -13411,7 +13423,7 @@
          "punkte": 2
         },
         {
-         "name": "Erasure Coding: Nutzungsgrad in % in TB",
+         "name": "Erasure Coding: Nutzungsgrad in %",
          "art": "zahl",
          "loesung": [
           "72,73"
@@ -13478,7 +13490,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl verkrafteter Ausfälle bei Replikation",
+         "name": "verkraftete Ausfälle bei Replikation (Anzahl)",
          "art": "zahl",
          "loesung": [
           "2"
@@ -13486,7 +13498,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl verkrafteter Ausfälle bei Erasure Coding",
+         "name": "verkraftete Ausfälle bei Erasure Coding (Anzahl)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -13494,7 +13506,7 @@
          "punkte": 1
         },
         {
-         "name": "Mindestzahl der Knoten bei Erasure Coding",
+         "name": "Knoten bei Erasure Coding mindestens (Anzahl)",
          "art": "zahl",
          "loesung": [
           "11"
@@ -13652,7 +13664,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 10 in DWPD in TB",
+         "name": "RAID 10 in DWPD",
          "art": "zahl",
          "loesung": [
           "0,20"
@@ -13660,7 +13672,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6 in DWPD in TB",
+         "name": "RAID 6 in DWPD",
          "art": "zahl",
          "loesung": [
           "0,29"
@@ -13810,7 +13822,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "vorher: vCPU gesamt",
+         "name": "vorher: vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "176"
@@ -13826,7 +13838,7 @@
          "punkte": 2
         },
         {
-         "name": "nachher: vCPU gesamt",
+         "name": "nachher: vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "88"
@@ -13859,7 +13871,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl physischer Kerne",
+         "name": "physische Kerne (Anzahl)",
          "art": "zahl",
          "loesung": [
           "64"
@@ -13867,7 +13879,7 @@
          "punkte": 1
         },
         {
-         "name": "Verhältnis vorher",
+         "name": "Verhältnis vorher in vCPU je Kern",
          "art": "zahl",
          "loesung": [
           "2,75"
@@ -13875,7 +13887,7 @@
          "punkte": 1
         },
         {
-         "name": "Verhältnis nachher",
+         "name": "Verhältnis nachher in vCPU je Kern",
          "art": "zahl",
          "loesung": [
           "1,375"
@@ -15025,7 +15037,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl Datenplatten",
+         "name": "Datenplatten (Anzahl)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -15033,7 +15045,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Platten gesamt",
+         "name": "Platten gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "5"
@@ -15181,7 +15193,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl Sitzungen je VM nach CPU",
+         "name": "Sitzungen je VM nach CPU (Anzahl)",
          "art": "zahl",
          "loesung": [
           "40"
@@ -15189,7 +15201,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Sitzungen je VM nach RAM",
+         "name": "Sitzungen je VM nach RAM (Anzahl)",
          "art": "zahl",
          "loesung": [
           "80"
@@ -15197,7 +15209,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl Sitzungen je VM",
+         "name": "Sitzungen je VM (Anzahl)",
          "art": "zahl",
          "loesung": [
           "40"
@@ -15223,7 +15235,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Anzahl VMs ohne Reserve",
+         "name": "VMs ohne Reserve (Anzahl)",
          "art": "zahl",
          "loesung": [
           "3"
@@ -15231,7 +15243,7 @@
          "punkte": 1
         },
         {
-         "name": "Anzahl VMs mit N+1",
+         "name": "VMs mit N+1 (Anzahl)",
          "art": "zahl",
          "loesung": [
           "4"
@@ -15239,7 +15251,7 @@
          "punkte": 1
         },
         {
-         "name": "vCPU gesamt",
+         "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
           "32"
