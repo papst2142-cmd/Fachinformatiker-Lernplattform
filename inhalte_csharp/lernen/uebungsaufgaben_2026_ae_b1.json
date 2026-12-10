@@ -109,15 +109,15 @@
       ],
       "hinweise": [
        {
-        "text": "erster Bestandteil mit Nutzen beschrieben",
+        "text": "je richtiger Bestandteil mit Nutzen (2 P.), z. B. Debugger: Haltepunkte und Variablenwerte",
         "punkte": 2
        },
        {
-        "text": "zweiter Bestandteil mit Nutzen beschrieben",
+        "text": "je richtiger Bestandteil mit Nutzen (2 P.), z. B. Syntaxhervorhebung und Autovervollständigung",
         "punkte": 2
        },
        {
-        "text": "dritter Bestandteil mit Nutzen beschrieben",
+        "text": "je richtiger Bestandteil mit Nutzen (2 P.), z. B. Git-Anbindung zeigt Änderungen und Konflikte",
         "punkte": 2
        }
       ]
@@ -723,11 +723,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Maßnahme beschrieben",
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. package-lock.json einchecken",
         "punkte": 3
        },
        {
-        "text": "zweite Maßnahme beschrieben",
+        "text": "je richtige Maßnahme mit Beschreibung (3 P.), z. B. npm ci auf Build-Server und neuen Rechnern",
         "punkte": 3
        }
       ]
@@ -941,15 +941,15 @@
       ],
       "hinweise": [
        {
-        "text": "erste Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. npm audit in der CI mit Abbruch",
         "punkte": 2
        },
        {
-        "text": "zweite Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. automatische Pull Requests für Aktualisierungen",
         "punkte": 2
        },
        {
-        "text": "dritte Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. SBOM je Release oder feste Frist für kritische Lücken",
         "punkte": 2
        }
       ]
@@ -1316,7 +1316,27 @@
          "beitrag(20, True)",
          {
           "loesung": [
-           "60"
+           "60",
+           "60,00",
+           "60.00",
+           "60 Euro",
+           "60Euro",
+           "60 €",
+           "60€",
+           "60 EUR",
+           "60EUR",
+           "60,00 Euro",
+           "60,00Euro",
+           "60,00 €",
+           "60,00€",
+           "60,00 EUR",
+           "60,00EUR",
+           "60.00 Euro",
+           "60.00Euro",
+           "60.00 €",
+           "60.00€",
+           "60.00 EUR",
+           "60.00EUR"
           ],
           "punkte": 1
          }
@@ -1325,7 +1345,27 @@
          "beitrag(25, True)",
          {
           "loesung": [
-           "90"
+           "90",
+           "90,00",
+           "90.00",
+           "90 Euro",
+           "90Euro",
+           "90 €",
+           "90€",
+           "90 EUR",
+           "90EUR",
+           "90,00 Euro",
+           "90,00Euro",
+           "90,00 €",
+           "90,00€",
+           "90,00 EUR",
+           "90,00EUR",
+           "90.00 Euro",
+           "90.00Euro",
+           "90.00 €",
+           "90.00€",
+           "90.00 EUR",
+           "90.00EUR"
           ],
           "punkte": 1
          }
@@ -1334,7 +1374,27 @@
          "beitrag(30, False)",
          {
           "loesung": [
-           "120"
+           "120",
+           "120,00",
+           "120.00",
+           "120 Euro",
+           "120Euro",
+           "120 €",
+           "120€",
+           "120 EUR",
+           "120EUR",
+           "120,00 Euro",
+           "120,00Euro",
+           "120,00 €",
+           "120,00€",
+           "120,00 EUR",
+           "120,00EUR",
+           "120.00 Euro",
+           "120.00Euro",
+           "120.00 €",
+           "120.00€",
+           "120.00 EUR",
+           "120.00EUR"
           ],
           "punkte": 1
          }
@@ -1343,7 +1403,27 @@
          "beitrag(18, False)",
          {
           "loesung": [
-           "60"
+           "60",
+           "60,00",
+           "60.00",
+           "60 Euro",
+           "60Euro",
+           "60 €",
+           "60€",
+           "60 EUR",
+           "60EUR",
+           "60,00 Euro",
+           "60,00Euro",
+           "60,00 €",
+           "60,00€",
+           "60,00 EUR",
+           "60,00EUR",
+           "60.00 Euro",
+           "60.00Euro",
+           "60.00 €",
+           "60.00€",
+           "60.00 EUR",
+           "60.00EUR"
           ],
           "punkte": 1
          }
@@ -2006,7 +2086,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis in Prozent."
+       "Berechnen Sie die Ersparnis in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2295,11 +2375,11 @@
       ],
       "hinweise": [
        {
-        "text": "zweiter Container mit fester Version, gemeinsam per Compose gestartet",
+        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. zweiter Container mit fester Version, gemeinsam per Compose gestartet",
         "punkte": 3
        },
        {
-        "text": "Zugangsdaten außerhalb des Repositorys bzw. Testdaten per Skript",
+        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. Zugangsdaten außerhalb des Repositorys bzw. Testdaten per Skript",
         "punkte": 3
        }
       ]
@@ -2385,11 +2465,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Funktion mit Einsatz beschrieben",
+        "text": "je richtige Funktion mit Einsatz (2 P.), z. B. Haltepunkt: Zustand an einer Zeile untersuchen",
         "punkte": 2
        },
        {
-        "text": "zweite Funktion mit Einsatz beschrieben",
+        "text": "je richtige Funktion mit Einsatz (2 P.), z. B. Watch oder Aufrufstapel",
         "punkte": 2
        }
       ]
@@ -2552,7 +2632,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Ergebnis, wenn nur der Fehler in der Schleife behoben würde."
+       "Berechnen Sie das Ergebnis, wenn nur der Fehler in der Schleife behoben würde. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2770,15 +2850,15 @@
       ],
       "hinweise": [
        {
-        "text": "erste Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. einmal ganzen Bestand formatieren, eigener Commit",
         "punkte": 2
        },
        {
-        "text": "zweite Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Regeln in Konfigurationsdatei, Formatieren beim Speichern",
         "punkte": 2
        },
        {
-        "text": "dritte Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Pre-Commit-Hook bzw. Prüfung in der CI",
         "punkte": 2
        }
       ]
@@ -2839,7 +2919,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tägliche Wartezeit beim Start aller Kassen mit JIT in Minuten."
+       "Berechnen Sie die tägliche Wartezeit beim Start aller Kassen mit JIT in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2868,7 +2948,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tägliche Wartezeit mit AOT in Minuten."
+       "Berechnen Sie die tägliche Wartezeit mit AOT in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2892,14 +2972,14 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis in Minuten pro Tag."
+       "Berechnen Sie die Ersparnis in Minuten pro Tag. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 13.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2930,11 +3010,11 @@
       ],
       "hinweise": [
        {
-        "text": "geringer Gewinn je Start eingeordnet",
+        "text": "je stichhaltiges Argument (3 P.), z. B. geringer Gewinn je Start eingeordnet",
         "punkte": 3
        },
        {
-        "text": "eigenes Programm je Plattform bei AOT",
+        "text": "je stichhaltiges Argument (3 P.), z. B. eigenes Programm je Plattform bei AOT",
         "punkte": 3
        }
       ]
@@ -3786,14 +3866,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im ersten Jahr mit Generator."
+       "Berechnen Sie den Aufwand im ersten Jahr mit Generator. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 22.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3814,14 +3894,14 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im ersten Jahr."
+       "Berechnen Sie die Ersparnis im ersten Jahr. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 153.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4079,14 +4159,14 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe INFO (einschließlich der WARN-Zeilen) in GB."
+       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe INFO (einschließlich der WARN-Zeilen) in GB. Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 2.1672,
-       "toleranz": 0.001,
+       "toleranz": 5e-05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4109,14 +4189,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe WARN in MB. Die wenigen ERROR- und FATAL-Zeilen vernachlässigen Sie."
+       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe WARN in MB. Die wenigen ERROR- und FATAL-Zeilen vernachlässigen Sie. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 7.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4133,18 +4213,18 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für 30 Tage auf Stufe INFO in GB."
+       "Berechnen Sie den Speicherbedarf für 30 Tage auf Stufe INFO in GB. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 65.016,
-       "toleranz": 0.005,
+       "toleranz": 0.0005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 2,1672 GB = 65,016 GB, rund 65,0 GB"
+       "30 · 2,1672 GB = 65,016 GB"
       ],
       "hinweise": [
        {
@@ -4173,15 +4253,15 @@
       ],
       "hinweise": [
        {
-        "text": "erster Vorteil",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. Stufe ohne Codeänderung umstellbar",
         "punkte": 2
        },
        {
-        "text": "zweiter Vorteil",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. Zeitstempel, Stufe, Herkunft automatisch",
         "punkte": 2
        },
        {
-        "text": "dritter Vorteil",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. Ausgabe in Dateien mit Wechsel oder zentralen Dienst",
         "punkte": 2
        }
       ]
@@ -4311,7 +4391,38 @@
            "163,00",
            "163",
            "163.00",
-           "163.0"
+           "163.0",
+           "163,0",
+           "163,00 Euro",
+           "163,00Euro",
+           "163,00 €",
+           "163,00€",
+           "163,00 EUR",
+           "163,00EUR",
+           "163 Euro",
+           "163Euro",
+           "163 €",
+           "163€",
+           "163 EUR",
+           "163EUR",
+           "163.00 Euro",
+           "163.00Euro",
+           "163.00 €",
+           "163.00€",
+           "163.00 EUR",
+           "163.00EUR",
+           "163.0 Euro",
+           "163.0Euro",
+           "163.0 €",
+           "163.0€",
+           "163.0 EUR",
+           "163.0EUR",
+           "163,0 Euro",
+           "163,0Euro",
+           "163,0 €",
+           "163,0€",
+           "163,0 EUR",
+           "163,0EUR"
           ],
           "punkte": 1
          }
@@ -4324,7 +4435,31 @@
            "202,20",
            "202,2",
            "202.20",
-           "202.2"
+           "202.2",
+           "202,20 Euro",
+           "202,20Euro",
+           "202,20 €",
+           "202,20€",
+           "202,20 EUR",
+           "202,20EUR",
+           "202,2 Euro",
+           "202,2Euro",
+           "202,2 €",
+           "202,2€",
+           "202,2 EUR",
+           "202,2EUR",
+           "202.20 Euro",
+           "202.20Euro",
+           "202.20 €",
+           "202.20€",
+           "202.20 EUR",
+           "202.20EUR",
+           "202.2 Euro",
+           "202.2Euro",
+           "202.2 €",
+           "202.2€",
+           "202.2 EUR",
+           "202.2EUR"
           ],
           "punkte": 1
          }
@@ -4337,7 +4472,38 @@
            "145,00",
            "145",
            "145.00",
-           "145.0"
+           "145.0",
+           "145,0",
+           "145,00 Euro",
+           "145,00Euro",
+           "145,00 €",
+           "145,00€",
+           "145,00 EUR",
+           "145,00EUR",
+           "145 Euro",
+           "145Euro",
+           "145 €",
+           "145€",
+           "145 EUR",
+           "145EUR",
+           "145.00 Euro",
+           "145.00Euro",
+           "145.00 €",
+           "145.00€",
+           "145.00 EUR",
+           "145.00EUR",
+           "145.0 Euro",
+           "145.0Euro",
+           "145.0 €",
+           "145.0€",
+           "145.0 EUR",
+           "145.0EUR",
+           "145,0 Euro",
+           "145,0Euro",
+           "145,0 €",
+           "145,0€",
+           "145,0 EUR",
+           "145,0EUR"
           ],
           "punkte": 1
          }
@@ -4575,7 +4741,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer eines inkrementellen Builds."
+       "Berechnen Sie die Dauer eines inkrementellen Builds. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4604,14 +4770,14 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tägliche Zeitersparnis des Teams in Stunden."
+       "Berechnen Sie die tägliche Zeitersparnis des Teams in Stunden. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 7.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4690,11 +4856,11 @@
       ],
       "hinweise": [
        {
-        "text": "Versionen und Abhängigkeiten automatisch aufgelöst",
+        "text": "je richtiger Vorteil mit Beschreibung (2 P.), z. B. Abhängigkeiten automatisch aufgelöst",
         "punkte": 2
        },
        {
-        "text": "verwendete Version sichtbar, gezielt aktualisierbar",
+        "text": "je richtiger Vorteil mit Beschreibung (2 P.), z. B. Version sichtbar, gezielt aktualisierbar, Zugriffsrechte",
         "punkte": 2
        }
       ]
@@ -4717,11 +4883,11 @@
       ],
       "hinweise": [
        {
-        "text": "unabhängig von Störungen bzw. schneller",
+        "text": "je richtiger Vorteil mit Beschreibung (2 P.), z. B. unabhängig von Störungen bzw. schneller",
         "punkte": 2
        },
        {
-        "text": "Kontrolle über fremde Pakete",
+        "text": "je richtiger Vorteil mit Beschreibung (2 P.), z. B. Kontrolle über fremde Pakete",
         "punkte": 2
        }
       ]
@@ -5310,15 +5476,15 @@
       ],
       "hinweise": [
        {
-        "text": "erste Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Umgebungsvariablen oder Tresor, nur Vorlage im Repository",
         "punkte": 2
        },
        {
-        "text": "zweite Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Pre-Commit-Hook mit Geheimnis-Erkennung",
         "punkte": 2
        },
        {
-        "text": "dritte Maßnahme",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Push-Scan auf dem Git-Server",
         "punkte": 2
        }
       ]
@@ -5652,7 +5818,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten Behebungsaufwand in Stunden."
+       "Berechnen Sie den gesamten Behebungsaufwand in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5683,7 +5849,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Schuldenquote in Prozent."
+       "Berechnen Sie die Schuldenquote in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6049,7 +6215,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Nach der Änderung braucht ist_gesperrt nur noch 1 % der bisherigen Zeit. Berechnen Sie die neue Gesamtdauer."
+       "Nach der Änderung braucht ist_gesperrt nur noch 1 % der bisherigen Zeit. Berechnen Sie die neue Gesamtdauer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6077,7 +6243,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Beschleunigungsfaktor."
+       "Berechnen Sie den Beschleunigungsfaktor. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6446,14 +6612,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im Polyrepo für ein Jahr in Stunden."
+       "Berechnen Sie den Aufwand im Polyrepo für ein Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 72.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6470,14 +6636,14 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im Monorepo für ein Jahr in Stunden."
+       "Berechnen Sie den Aufwand im Monorepo für ein Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 17.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -6536,15 +6702,15 @@
       ],
       "hinweise": [
        {
-        "text": "Teilbuilds nur der betroffenen Teile",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung (2 P.), z. B. Teilbuilds nur der betroffenen Teile",
         "punkte": 2
        },
        {
-        "text": "Code-Verantwortliche je Ordner",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung (2 P.), z. B. Code-Verantwortliche je Ordner",
         "punkte": 2
        },
        {
-        "text": "Historie beim Umzug erhalten",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung (2 P.), z. B. Historie beim Umzug erhalten",
         "punkte": 2
        }
       ]
@@ -6781,11 +6947,11 @@
       ],
       "hinweise": [
        {
-        "text": "Open Source wegen AGPL und Eigenentwicklung wegen Kosten und Risiko verworfen",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Open Source wegen AGPL und Eigenentwicklung wegen Kosten und Risiko verworfen",
         "punkte": 3
        },
        {
-        "text": "kommerzielle Bibliothek mit Vor- und Nachteilen empfohlen",
+        "text": "je stichhaltiges Argument (3 P.), z. B. kommerzielle Bibliothek mit Vor- und Nachteilen empfohlen",
         "punkte": 3
        }
       ]
@@ -6926,7 +7092,46 @@
           "loesung": [
            "63 000",
            "63000",
-           "63.000"
+           "63.000",
+           "63 000,00",
+           "63000.00",
+           "63000,00",
+           "63 000 Euro",
+           "63 000Euro",
+           "63 000 €",
+           "63 000€",
+           "63 000 EUR",
+           "63 000EUR",
+           "63000 Euro",
+           "63000Euro",
+           "63000 €",
+           "63000€",
+           "63000 EUR",
+           "63000EUR",
+           "63.000 Euro",
+           "63.000Euro",
+           "63.000 €",
+           "63.000€",
+           "63.000 EUR",
+           "63.000EUR",
+           "63 000,00 Euro",
+           "63 000,00Euro",
+           "63 000,00 €",
+           "63 000,00€",
+           "63 000,00 EUR",
+           "63 000,00EUR",
+           "63000.00 Euro",
+           "63000.00Euro",
+           "63000.00 €",
+           "63000.00€",
+           "63000.00 EUR",
+           "63000.00EUR",
+           "63000,00 Euro",
+           "63000,00Euro",
+           "63000,00 €",
+           "63000,00€",
+           "63000,00 EUR",
+           "63000,00EUR"
           ],
           "punkte": 1
          },
@@ -6934,7 +7139,46 @@
           "loesung": [
            "81 900",
            "81900",
-           "81.900"
+           "81.900",
+           "81 900,00",
+           "81900.00",
+           "81900,00",
+           "81 900 Euro",
+           "81 900Euro",
+           "81 900 €",
+           "81 900€",
+           "81 900 EUR",
+           "81 900EUR",
+           "81900 Euro",
+           "81900Euro",
+           "81900 €",
+           "81900€",
+           "81900 EUR",
+           "81900EUR",
+           "81.900 Euro",
+           "81.900Euro",
+           "81.900 €",
+           "81.900€",
+           "81.900 EUR",
+           "81.900EUR",
+           "81 900,00 Euro",
+           "81 900,00Euro",
+           "81 900,00 €",
+           "81 900,00€",
+           "81 900,00 EUR",
+           "81 900,00EUR",
+           "81900.00 Euro",
+           "81900.00Euro",
+           "81900.00 €",
+           "81900.00€",
+           "81900.00 EUR",
+           "81900.00EUR",
+           "81900,00 Euro",
+           "81900,00Euro",
+           "81900,00 €",
+           "81900,00€",
+           "81900,00 EUR",
+           "81900,00EUR"
           ],
           "punkte": 2
          }
@@ -6945,7 +7189,46 @@
           "loesung": [
            "39 000",
            "39000",
-           "39.000"
+           "39.000",
+           "39 000,00",
+           "39000.00",
+           "39000,00",
+           "39 000 Euro",
+           "39 000Euro",
+           "39 000 €",
+           "39 000€",
+           "39 000 EUR",
+           "39 000EUR",
+           "39000 Euro",
+           "39000Euro",
+           "39000 €",
+           "39000€",
+           "39000 EUR",
+           "39000EUR",
+           "39.000 Euro",
+           "39.000Euro",
+           "39.000 €",
+           "39.000€",
+           "39.000 EUR",
+           "39.000EUR",
+           "39 000,00 Euro",
+           "39 000,00Euro",
+           "39 000,00 €",
+           "39 000,00€",
+           "39 000,00 EUR",
+           "39 000,00EUR",
+           "39000.00 Euro",
+           "39000.00Euro",
+           "39000.00 €",
+           "39000.00€",
+           "39000.00 EUR",
+           "39000.00EUR",
+           "39000,00 Euro",
+           "39000,00Euro",
+           "39000,00 €",
+           "39000,00€",
+           "39000,00 EUR",
+           "39000,00EUR"
           ],
           "punkte": 1
          },
@@ -6953,7 +7236,46 @@
           "loesung": [
            "50 700",
            "50700",
-           "50.700"
+           "50.700",
+           "50 700,00",
+           "50700.00",
+           "50700,00",
+           "50 700 Euro",
+           "50 700Euro",
+           "50 700 €",
+           "50 700€",
+           "50 700 EUR",
+           "50 700EUR",
+           "50700 Euro",
+           "50700Euro",
+           "50700 €",
+           "50700€",
+           "50700 EUR",
+           "50700EUR",
+           "50.700 Euro",
+           "50.700Euro",
+           "50.700 €",
+           "50.700€",
+           "50.700 EUR",
+           "50.700EUR",
+           "50 700,00 Euro",
+           "50 700,00Euro",
+           "50 700,00 €",
+           "50 700,00€",
+           "50 700,00 EUR",
+           "50 700,00EUR",
+           "50700.00 Euro",
+           "50700.00Euro",
+           "50700.00 €",
+           "50700.00€",
+           "50700.00 EUR",
+           "50700.00EUR",
+           "50700,00 Euro",
+           "50700,00Euro",
+           "50700,00 €",
+           "50700,00€",
+           "50700,00 EUR",
+           "50700,00EUR"
           ],
           "punkte": 2
          }
@@ -6964,7 +7286,46 @@
           "loesung": [
            "28 500",
            "28500",
-           "28.500"
+           "28.500",
+           "28 500,00",
+           "28500.00",
+           "28500,00",
+           "28 500 Euro",
+           "28 500Euro",
+           "28 500 €",
+           "28 500€",
+           "28 500 EUR",
+           "28 500EUR",
+           "28500 Euro",
+           "28500Euro",
+           "28500 €",
+           "28500€",
+           "28500 EUR",
+           "28500EUR",
+           "28.500 Euro",
+           "28.500Euro",
+           "28.500 €",
+           "28.500€",
+           "28.500 EUR",
+           "28.500EUR",
+           "28 500,00 Euro",
+           "28 500,00Euro",
+           "28 500,00 €",
+           "28 500,00€",
+           "28 500,00 EUR",
+           "28 500,00EUR",
+           "28500.00 Euro",
+           "28500.00Euro",
+           "28500.00 €",
+           "28500.00€",
+           "28500.00 EUR",
+           "28500.00EUR",
+           "28500,00 Euro",
+           "28500,00Euro",
+           "28500,00 €",
+           "28500,00€",
+           "28500,00 EUR",
+           "28500,00EUR"
           ],
           "punkte": 1
          },
@@ -6972,7 +7333,46 @@
           "loesung": [
            "37 050",
            "37050",
-           "37.050"
+           "37.050",
+           "37 050,00",
+           "37050.00",
+           "37050,00",
+           "37 050 Euro",
+           "37 050Euro",
+           "37 050 €",
+           "37 050€",
+           "37 050 EUR",
+           "37 050EUR",
+           "37050 Euro",
+           "37050Euro",
+           "37050 €",
+           "37050€",
+           "37050 EUR",
+           "37050EUR",
+           "37.050 Euro",
+           "37.050Euro",
+           "37.050 €",
+           "37.050€",
+           "37.050 EUR",
+           "37.050EUR",
+           "37 050,00 Euro",
+           "37 050,00Euro",
+           "37 050,00 €",
+           "37 050,00€",
+           "37 050,00 EUR",
+           "37 050,00EUR",
+           "37050.00 Euro",
+           "37050.00Euro",
+           "37050.00 €",
+           "37050.00€",
+           "37050.00 EUR",
+           "37050.00EUR",
+           "37050,00 Euro",
+           "37050,00Euro",
+           "37050,00 €",
+           "37050,00€",
+           "37050,00 EUR",
+           "37050,00EUR"
           ],
           "punkte": 2
          }
@@ -7006,11 +7406,11 @@
       ],
       "hinweise": [
        {
-        "text": "Nativ zu teuer, PWA wegen Benachrichtigungen auf iOS schwach",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Nativ zu teuer, PWA wegen Benachrichtigungen auf iOS schwach",
         "punkte": 3
        },
        {
-        "text": "Framework mit Kosten und Anforderungen empfohlen",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Framework mit Kosten und Anforderungen empfohlen",
         "punkte": 3
        }
       ]
@@ -7448,14 +7848,14 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Fehlerquote der neuen Fassung am ersten Tag in Prozent."
+       "Berechnen Sie die Fehlerquote der neuen Fassung am ersten Tag in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 1.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7556,15 +7956,15 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Prinzip",
+        "text": "je richtiges Prinzip mit Beschreibung (2 P.), z. B. Arbeit sichtbar machen",
         "punkte": 2
        },
        {
-        "text": "zweites Prinzip",
+        "text": "je richtiges Prinzip mit Beschreibung (2 P.), z. B. WIP begrenzen, Pull-Prinzip",
         "punkte": 2
        },
        {
-        "text": "drittes Prinzip",
+        "text": "je richtiges Prinzip mit Beschreibung (2 P.), z. B. Fluss messen und verbessern, Regeln festhalten",
         "punkte": 2
        }
       ]
@@ -7655,14 +8055,14 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange der Rückstand bei gleichem Durchsatz reicht."
+       "Berechnen Sie, wie lange der Rückstand bei gleichem Durchsatz reicht. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Arbeitstage",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7833,7 +8233,46 @@
           "loesung": [
            "12 000",
            "12000",
-           "12.000"
+           "12.000",
+           "12 000,00",
+           "12000.00",
+           "12000,00",
+           "12 000 Euro",
+           "12 000Euro",
+           "12 000 €",
+           "12 000€",
+           "12 000 EUR",
+           "12 000EUR",
+           "12000 Euro",
+           "12000Euro",
+           "12000 €",
+           "12000€",
+           "12000 EUR",
+           "12000EUR",
+           "12.000 Euro",
+           "12.000Euro",
+           "12.000 €",
+           "12.000€",
+           "12.000 EUR",
+           "12.000EUR",
+           "12 000,00 Euro",
+           "12 000,00Euro",
+           "12 000,00 €",
+           "12 000,00€",
+           "12 000,00 EUR",
+           "12 000,00EUR",
+           "12000.00 Euro",
+           "12000.00Euro",
+           "12000.00 €",
+           "12000.00€",
+           "12000.00 EUR",
+           "12000.00EUR",
+           "12000,00 Euro",
+           "12000,00Euro",
+           "12000,00 €",
+           "12000,00€",
+           "12000,00 EUR",
+           "12000,00EUR"
           ],
           "punkte": 2
          },
@@ -7850,7 +8289,46 @@
           "loesung": [
            "15 000",
            "15000",
-           "15.000"
+           "15.000",
+           "15 000,00",
+           "15000.00",
+           "15000,00",
+           "15 000 Euro",
+           "15 000Euro",
+           "15 000 €",
+           "15 000€",
+           "15 000 EUR",
+           "15 000EUR",
+           "15000 Euro",
+           "15000Euro",
+           "15000 €",
+           "15000€",
+           "15000 EUR",
+           "15000EUR",
+           "15.000 Euro",
+           "15.000Euro",
+           "15.000 €",
+           "15.000€",
+           "15.000 EUR",
+           "15.000EUR",
+           "15 000,00 Euro",
+           "15 000,00Euro",
+           "15 000,00 €",
+           "15 000,00€",
+           "15 000,00 EUR",
+           "15 000,00EUR",
+           "15000.00 Euro",
+           "15000.00Euro",
+           "15000.00 €",
+           "15000.00€",
+           "15000.00 EUR",
+           "15000.00EUR",
+           "15000,00 Euro",
+           "15000,00Euro",
+           "15000,00 €",
+           "15000,00€",
+           "15000,00 EUR",
+           "15000,00EUR"
           ],
           "punkte": 2
          },
@@ -7867,7 +8345,46 @@
           "loesung": [
            "4 000",
            "4000",
-           "4.000"
+           "4.000",
+           "4 000,00",
+           "4000.00",
+           "4000,00",
+           "4 000 Euro",
+           "4 000Euro",
+           "4 000 €",
+           "4 000€",
+           "4 000 EUR",
+           "4 000EUR",
+           "4000 Euro",
+           "4000Euro",
+           "4000 €",
+           "4000€",
+           "4000 EUR",
+           "4000EUR",
+           "4.000 Euro",
+           "4.000Euro",
+           "4.000 €",
+           "4.000€",
+           "4.000 EUR",
+           "4.000EUR",
+           "4 000,00 Euro",
+           "4 000,00Euro",
+           "4 000,00 €",
+           "4 000,00€",
+           "4 000,00 EUR",
+           "4 000,00EUR",
+           "4000.00 Euro",
+           "4000.00Euro",
+           "4000.00 €",
+           "4000.00€",
+           "4000.00 EUR",
+           "4000.00EUR",
+           "4000,00 Euro",
+           "4000,00Euro",
+           "4000,00 €",
+           "4000,00€",
+           "4000,00 EUR",
+           "4000,00EUR"
           ],
           "punkte": 2
          },
@@ -8321,7 +8838,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass ein nächtlicher Build ohne echten Fehler grün ist."
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass ein nächtlicher Build ohne echten Fehler grün ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -8352,7 +8869,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Zahl roter Nächte in 30 Nächten."
+       "Berechnen Sie die erwartete Zahl roter Nächte in 30 Nächten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8376,14 +8893,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Die Pipeline soll einen fehlgeschlagenen Test einmal wiederholen. Berechnen Sie die Wahrscheinlichkeit in Prozent für einen grünen Build."
+       "Die Pipeline soll einen fehlgeschlagenen Test einmal wiederholen. Berechnen Sie die Wahrscheinlichkeit in Prozent für einen grünen Build. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 99.7,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8408,7 +8925,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwarteten roten Nächte in 30 Nächten mit Wiederholung."
+       "Berechnen Sie die erwarteten roten Nächte in 30 Nächten mit Wiederholung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8446,11 +8963,11 @@
       ],
       "hinweise": [
        {
-        "text": "wirksam, aber keine Ursache behoben bzw. echte Fehler verdeckt",
+        "text": "je stichhaltiges Argument (3 P.), z. B. wirksam, aber keine Ursache behoben bzw. echte Fehler verdeckt",
         "punkte": 3
        },
        {
-        "text": "nur als markierte Übergangslösung",
+        "text": "je stichhaltiges Argument (3 P.), z. B. nur als markierte Übergangslösung",
         "punkte": 3
        }
       ]
@@ -8691,11 +9208,11 @@
       ],
       "hinweise": [
        {
-        "text": "Staging weicht vom Betrieb ab (Datenbank, Debug)",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Staging weicht vom Betrieb ab (Datenbank, Debug)",
         "punkte": 3
        },
        {
-        "text": "fehlende appsettings.Staging.json als Abhilfe",
+        "text": "je stichhaltiges Argument (3 P.), z. B. fehlende appsettings.Staging.json als Abhilfe",
         "punkte": 3
        }
       ]
@@ -8917,14 +9434,14 @@
       "nr": "fa",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Wert von schnitt nach der Korrektur."
+       "Ermitteln Sie den Wert von schnitt nach der Korrektur. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 6.25,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -9034,7 +9551,9 @@
          "Tarife",
          {
           "loesung": [
-           "80"
+           "80",
+           "80 %",
+           "80%"
           ],
           "punkte": 1
          }
@@ -9043,7 +9562,9 @@
          "Zaehlerstaende",
          {
           "loesung": [
-           "80"
+           "80",
+           "80 %",
+           "80%"
           ],
           "punkte": 1
          }
@@ -9055,7 +9576,15 @@
            "33,3",
            "33,33",
            "33.3",
-           "33.33"
+           "33.33",
+           "33,3 %",
+           "33,3%",
+           "33,33 %",
+           "33,33%",
+           "33.3 %",
+           "33.3%",
+           "33.33 %",
+           "33.33%"
           ],
           "punkte": 1
          }
@@ -9064,7 +9593,9 @@
          "Mahnwesen",
          {
           "loesung": [
-           "75"
+           "75",
+           "75 %",
+           "75%"
           ],
           "punkte": 1
          }
@@ -9085,7 +9616,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtabdeckung in Prozent."
+       "Berechnen Sie die Gesamtabdeckung in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -9116,7 +9647,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den einfachen Mittelwert der vier Prozentwerte."
+       "Berechnen Sie den einfachen Mittelwert der vier Prozentwerte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9214,7 +9745,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abdeckung dieses Moduls nach 250 zusätzlich getesteten Zeilen."
+       "Berechnen Sie die Abdeckung dieses Moduls nach 250 zusätzlich getesteten Zeilen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9255,11 +9786,11 @@
       ],
       "hinweise": [
        {
-        "text": "Ausführung ist keine Prüfung der Ergebnisse",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Ausführung ist keine Prüfung der Ergebnisse",
         "punkte": 3
        },
        {
-        "text": "Ergänzung durch Zweigabdeckung bzw. Reviews",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Ergänzung durch Zweigabdeckung bzw. Reviews",
         "punkte": 3
        }
       ]
@@ -11124,11 +11655,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Festlegung",
+        "text": "je richtige Festlegung mit Beschreibung (3 P.), z. B. Zeitüberschreitung mit Verhalten danach",
         "punkte": 3
        },
        {
-        "text": "zweite Festlegung",
+        "text": "je richtige Festlegung mit Beschreibung (3 P.), z. B. Idempotenzschlüssel oder Ergebnis per Webhook",
         "punkte": 3
        }
       ]
@@ -12210,11 +12741,11 @@
       ],
       "hinweise": [
        {
-        "text": "Was gegenüber Wie, Lösungsentscheidungen fehlen",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Was gegenüber Wie, Lösungsentscheidungen fehlen",
         "punkte": 3
        },
        {
-        "text": "Präzisierung und messbare Abnahmekriterien fehlen",
+        "text": "je stichhaltiges Argument (3 P.), z. B. Präzisierung und messbare Abnahmekriterien fehlen",
         "punkte": 3
        }
       ]
@@ -12812,7 +13343,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf mit Indizes für ein Jahr."
+       "Berechnen Sie den Speicherbedarf mit Indizes für ein Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12846,7 +13377,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf mit Indizes für eine Aufbewahrung von 3 Jahren."
+       "Berechnen Sie den Speicherbedarf mit Indizes für eine Aufbewahrung von 3 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12870,7 +13401,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Die Fachabteilung braucht Viertelstundenwerte nur 90 Tage, danach reicht ein Tageswert je Zähler mit derselben Datensatzgröße. Berechnen Sie den Speicherbedarf mit Indizes für diese Lösung bei 3 Jahren Aufbewahrung der Tageswerte."
+       "Die Fachabteilung braucht Viertelstundenwerte nur 90 Tage, danach reicht ein Tageswert je Zähler mit derselben Datensatzgröße. Berechnen Sie den Speicherbedarf mit Indizes für diese Lösung bei 3 Jahren Aufbewahrung der Tageswerte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -12904,7 +13435,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viel Prozent der Speicherbedarf für 3 Jahre durch diese Lösung sinkt."
+       "Ermitteln Sie, um wie viel Prozent der Speicherbedarf für 3 Jahre durch diese Lösung sinkt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13414,14 +13945,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Normalstunden von Frau Arslan."
+       "Berechnen Sie die Normalstunden von Frau Arslan. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 162.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -13441,7 +13972,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Überstunden von Frau Arslan."
+       "Berechnen Sie die Überstunden von Frau Arslan. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -14461,11 +14992,11 @@
       ],
       "hinweise": [
        {
-        "text": "eigene Attribute, gehört zu zwei Klassen",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. eigene Attribute, gehört zu zwei Klassen",
         "punkte": 2
        },
        {
-        "text": "mehrere Bewertungen je Paar",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. mehrere Bewertungen je Paar",
         "punkte": 2
        }
       ]
@@ -15242,7 +15773,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf je Foto."
+       "Berechnen Sie den Speicherbedarf je Foto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15269,14 +15800,14 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf je Jahr auf dem Server."
+       "Berechnen Sie den Speicherbedarf je Jahr auf dem Server. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 167.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15298,14 +15829,14 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für 3 Jahre auf dem Server."
+       "Berechnen Sie den Speicherbedarf für 3 Jahre auf dem Server. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 502.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15322,7 +15853,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten Speicherbedarf für 3 Jahre einschließlich beider Sicherungskopien."
+       "Berechnen Sie den gesamten Speicherbedarf für 3 Jahre einschließlich beider Sicherungskopien. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15346,14 +15877,14 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Die Originale werden beim Hochladen auf 2,4 MB verkleinert. Berechnen Sie den gesamten Speicherbedarf für 3 Jahre einschließlich beider Sicherungskopien."
+       "Die Originale werden beim Hochladen auf 2,4 MB verkleinert. Berechnen Sie den gesamten Speicherbedarf für 3 Jahre einschließlich beider Sicherungskopien. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 858.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15497,7 +16028,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittliche Zahl der Anfragen pro Sekunde."
+       "Berechnen Sie die durchschnittliche Zahl der Anfragen pro Sekunde. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15583,7 +16114,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die für die Auslegungslast nötige ausgehende Bandbreite."
+       "Berechnen Sie die für die Auslegungslast nötige ausgehende Bandbreite. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -15683,11 +16214,11 @@
       ],
       "hinweise": [
        {
-        "text": "zwischenspeicherbare Endpunkte und Dauer (Cache-Control)",
+        "text": "je richtige Festlegung mit Beschreibung (2 P.), z. B. zwischenspeicherbare Endpunkte und Dauer (Cache-Control)",
         "punkte": 2
        },
        {
-        "text": "höchstens 30 s alte Daten, vom Auftraggeber bestätigt",
+        "text": "je richtige Festlegung mit Beschreibung (2 P.), z. B. höchstens 30 s alte Daten, vom Auftraggeber bestätigt",
         "punkte": 2
        }
       ]
@@ -16321,7 +16852,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten für Bestellung 1: Paket, 12,3 kg, Warenwert 60,00 Euro."
+       "Berechnen Sie die Versandkosten für Bestellung 1: Paket, 12,3 kg, Warenwert 60,00 Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16376,7 +16907,7 @@
       "nr": "cc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Versandkosten für Bestellung 3: Paket, 10 kg, Warenwert 74,99 Euro."
+       "Ermitteln Sie die Versandkosten für Bestellung 3: Paket, 10 kg, Warenwert 74,99 Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16494,14 +17025,14 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Ausfallzeit pro Jahr bei 99,9 % Verfügbarkeit."
+       "Berechnen Sie die zulässige Ausfallzeit pro Jahr bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 525.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16518,14 +17049,14 @@
       "nr": "ad",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Ausfallzeit pro Monat bei 99,9 % Verfügbarkeit."
+       "Berechnen Sie die zulässige Ausfallzeit pro Monat bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 43.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16542,14 +17073,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit der beiden parallelen Anwendungsserver."
+       "Berechnen Sie die Verfügbarkeit der beiden parallelen Anwendungsserver. Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 99.9975,
-       "toleranz": 0.0001,
+       "toleranz": 5e-05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16566,14 +17097,14 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit der gesamten Lösung mit der Datenbank in Reihe."
+       "Berechnen Sie die Verfügbarkeit der gesamten Lösung mit der Datenbank in Reihe. Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 99.8975,
-       "toleranz": 0.0001,
+       "toleranz": 5e-05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16590,7 +17121,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Ausfallzeit der Lösung pro Jahr."
+       "Berechnen Sie die erwartete Ausfallzeit der Lösung pro Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16756,11 +17287,11 @@
       ],
       "hinweise": [
        {
-        "text": "Verschachtelung, beliebig viele Werte",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. Verschachtelung, beliebig viele Werte",
         "punkte": 2
        },
        {
-        "text": "Prüfung von Datentypen und Pflichtfeldern",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. Prüfung von Datentypen und Pflichtfeldern",
         "punkte": 2
        }
       ]
@@ -17686,6 +18217,2401 @@
        },
        {
         "text": "Kriterium nach Fristende mit Ablehnung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u75",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 75,
+   "firma": "Konditorei Zuckerhut",
+   "ausgangssituation": [
+    "Die Konditorei Zuckerhut will den Einkauf mit einer Rezepturverwaltung planen. Ein Produkt kann aus Zutaten und aus Zwischenprodukten bestehen, die selbst wieder aus Zutaten bestehen. Einen Ausschnitt der Rezepturen zeigt Anlage 1.",
+    "Für Samstag sind 20 Kirschtorten bestellt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausschnitt der Rezepturen",
+     "zeilen": [
+      "Kirschtorte (1 Stück) = 1 Mürbeteigboden + 0,8 kg Kirschfüllung + 0,3 kg Sahnecreme",
+      "Mürbeteigboden (1 Stück) = 0,25 kg Mehl + 0,15 kg Butter + 0,1 kg Zucker",
+      "Kirschfüllung (1 kg) = 0,7 kg Kirschen + 0,2 kg Zucker + 0,1 kg Stärke",
+      "Sahnecreme (1 kg) = 0,8 kg Sahne + 0,2 kg Zucker"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rekursive Stückliste für Rezepturen modellieren",
+    "punkte": 21,
+    "einleitung": [
+     "Sie modellieren die Rezepturverwaltung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Datenmodell in Textform mit einem Entitätstyp für alle Artikel, der Beziehung „besteht aus“ samt Attribut und der Tabelle für diese Beziehung mit Primär- und Fremdschlüsseln."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Entitätstyp Artikel (ArtikelID, Name, Einheit) für Endprodukte, Zwischenprodukte und Zutaten.",
+       "Beziehung besteht aus: Artikel m —— n Artikel mit dem Attribut Menge.",
+       "Tabelle Stueckliste (Oberteil FK, Unterteil FK, Menge), Primärschlüssel aus Oberteil und Unterteil; beide Fremdschlüssel verweisen auf Artikel.",
+       "Eine Grundzutat kommt in Stueckliste nie als Oberteil vor."
+      ],
+      "hinweise": [
+       {
+        "text": "Entitätstyp Artikel mit Attributen",
+        "punkte": 1
+       },
+       {
+        "text": "Beziehung m:n auf sich selbst mit Menge",
+        "punkte": 1
+       },
+       {
+        "text": "Tabelle mit zwei Fremdschlüsseln auf Artikel",
+        "punkte": 1
+       },
+       {
+        "text": "Primärschlüssel aus Oberteil und Unterteil",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine rekursive Beziehung nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Artikel besteht aus anderen Artikeln derselben Art (Zwischenprodukte bestehen wieder aus Zutaten), und die Tiefe der Verschachtelung ist nicht fest. Getrennte Tabellen je Stufe könnten das nicht abbilden."
+      ],
+      "hinweise": [
+       {
+        "text": "Artikel aus Artikeln, Tiefe nicht fest",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf an Zucker für 20 Kirschtorten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 6.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zucker je Torte: Boden 0,1 kg + Füllung 0,8 · 0,2 = 0,16 kg + Creme 0,3 · 0,2 = 0,06 kg, zusammen 0,32 kg",
+       "20 · 0,32 kg = 6,4 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "Zucker im Boden",
+        "punkte": 1
+       },
+       {
+        "text": "Zucker in der Füllung",
+        "punkte": 1
+       },
+       {
+        "text": "Zucker in der Creme",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf an Kirschen für 20 Kirschtorten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 11.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 · 0,8 · 0,7 kg = 11,2 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "über die Füllung gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf an Mehl für 20 Kirschtorten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 · 0,25 kg = 5 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "über den Boden gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage auf die Tabelle stueckliste(oberteil, unterteil, menge), die die Stückliste für 20 Kirschtorten vollständig auflöst und den Bedarf je Grundzutat summiert. Die Artikelnamen dienen vereinfacht als Schlüssel."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WITH RECURSIVE aufl(teil, menge) AS (",
+       "  SELECT unterteil, menge * 20 FROM stueckliste WHERE oberteil = 'Kirschtorte'",
+       "  UNION ALL",
+       "  SELECT s.unterteil, a.menge * s.menge",
+       "  FROM aufl a JOIN stueckliste s ON s.oberteil = a.teil",
+       ")",
+       "SELECT teil, ROUND(SUM(menge), 2) AS bedarf FROM aufl",
+       "WHERE teil NOT IN (SELECT oberteil FROM stueckliste)",
+       "GROUP BY teil ORDER BY teil;",
+       "Ergebnis: Butter 3,0, Kirschen 11,2, Mehl 5,0, Sahne 4,8, Stärke 1,6 und Zucker 6,4 kg."
+      ],
+      "hinweise": [
+       {
+        "text": "rekursive Abfrage mit Startteil Kirschtorte, Menge mal 20",
+        "punkte": 2
+       },
+       {
+        "text": "rekursiver Teil mit Join und multiplizierter Menge",
+        "punkte": 2
+       },
+       {
+        "text": "nur Grundzutaten",
+        "punkte": 1
+       },
+       {
+        "text": "Summe je Zutat mit GROUP BY",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u76",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 76,
+   "firma": "Parkhausgesellschaft am Rathausplatz",
+   "ausgangssituation": [
+    "Die Parkhausgesellschaft am Rathausplatz beschreibt ihre neue Software in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Beschreibung der Parkhausgesellschaft",
+     "zeilen": [
+      "„Unser Parkhaus hat fünf Ebenen mit insgesamt 420 Stellplätzen. Einige Stellplätze sind für Elektroautos mit Ladepunkt. Kurzparker ziehen bei der Einfahrt ein Ticket mit Einfahrtszeit. Dauerparker haben eine Karte mit Kennzeichen und Laufzeit.",
+      "Am Kassenautomaten wird die Parkgebühr bezahlt: Die erste Stunde kostet 2,00 Euro, jede weitere angefangene halbe Stunde 0,80 Euro, höchstens 15,00 Euro am Tag. Die Anzeige an der Einfahrt zeigt freie Plätze je Ebene.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klassen für ein Parkhaus aus dem Text ableiten",
+    "punkte": 27,
+    "einleitung": [
+     "Sie leiten das Klassenmodell aus dem Text ab."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Substantivmethode."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Substantive im Anforderungstext werden markiert. Substantive mit eigenen Daten und eigenem Verhalten werden Klassen, beschreibende Substantive werden Attribute, Verben werden Kandidaten für Methoden."
+      ],
+      "hinweise": [
+       {
+        "text": "Substantive markieren, Klassen, Attribute, Verben als Methoden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Kandidaten für Klassen aus dem Text."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Parkhaus",
+       "Ebene",
+       "Stellplatz",
+       "ElektroStellplatz",
+       "Ticket",
+       "Dauerparkkarte",
+       "Kassenautomat",
+       "Anzeige"
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für zwei Substantive aus dem Text, warum sie keine eigene Klasse werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Parkgebühr wird keine Klasse, weil sie nur ein berechneter Wert ist.",
+       "Kurzparker wird keine Klasse, weil die Software die Person nicht kennt, nur ihr Ticket.",
+       "Ebenso möglich: Einfahrtszeit, Kennzeichen, Laufzeit und Ladepunkt sind Attribute."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Substantiv mit Grund (3 P.), z. B. Parkgebühr: berechneter Wert",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Substantiv mit Grund (3 P.), z. B. Kurzparker: Person unbekannt, nur Ticket",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit Parkhaus, Ebene, Stellplatz, ElektroStellplatz als Unterklasse, Ticket, Dauerparkkarte, Kassenautomat und Anzeige, mit Beziehungen und Multiplizitäten."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Parkhaus (gefüllte Raute) 1 —— 1..* Ebene: Komposition",
+       "Ebene (gefüllte Raute) 1 —— 1..* Stellplatz: Komposition",
+       "ElektroStellplatz —|> Stellplatz, mit - ladeleistungKw: Decimal",
+       "Stellplatz: - nummer: Integer, - belegt: Boolean, + belegen(): void, + freigeben(): void",
+       "Ebene: + freiePlaetze(): Integer",
+       "Ticket: - ticketNr: Integer, - einfahrt: DateTime, - bezahltUm: DateTime",
+       "Dauerparkkarte: - kennzeichen: String, - gueltigBis: Date",
+       "Kassenautomat 1 —> 0..* Ticket, mit + berechneGebuehr(minuten: Integer): Decimal",
+       "Anzeige 1 —> 1..* Ebene, mit + aktualisieren(): void"
+      ],
+      "hinweise": [
+       {
+        "text": "Komposition Parkhaus – Ebene mit 1 und 1..*",
+        "punkte": 1
+       },
+       {
+        "text": "Komposition Ebene – Stellplatz mit 1 und 1..*",
+        "punkte": 1
+       },
+       {
+        "text": "ElektroStellplatz als Unterklasse",
+        "punkte": 1
+       },
+       {
+        "text": "Ticket und Dauerparkkarte mit Attributen",
+        "punkte": 1
+       },
+       {
+        "text": "Kassenautomat mit Beziehung zu Ticket",
+        "punkte": 1
+       },
+       {
+        "text": "Anzeige mit Beziehung zu Ebene",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode berechneGebuehr(minuten: Integer): Decimal als Pseudocode."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "methode berechneGebuehr(minuten)",
+       "  gebuehr = 2,00",
+       "  wenn minuten > 60 dann",
+       "    gebuehr = gebuehr + aufrunden((minuten - 60) / 30) · 0,80",
+       "  gib minimum(gebuehr, 15,00) zurück",
+       "ende"
+      ],
+      "hinweise": [
+       {
+        "text": "erste Stunde 2,00 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "angefangene halbe Stunden aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "Tageshöchstbetrag 15,00 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gebühr für 2 Stunden 50 Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 5.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "170 Minuten; nach der ersten Stunde bleiben 110 Minuten, 110 / 30 = 3,67, also 4 angefangene halbe Stunden",
+       "2,00 + 4 · 0,80 = 5,20 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "4 angefangene halbe Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gebühr für 10 Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "600 Minuten; es bleiben 540 Minuten, also 18 halbe Stunden",
+       "2,00 + 18 · 0,80 = 16,40 Euro, gedeckelt auf 15,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstbetrag angewendet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u77",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 77,
+   "firma": "Reisebüro Weltenbummler",
+   "ausgangssituation": [
+    "Das Reisebüro Weltenbummler verwendet seit Jahren eine selbst entwickelte Buchungssoftware. Bisher wurden nur Reisen in Euro angeboten. Den Ausschnitt aus dem Klassendiagramm und die neue Anforderung zeigt Anlage 1.",
+    "Beispiel: Eine Reise kostet 1 250,00 CHF pro Person, der Tageskurs ist 1 EUR = 0,94 CHF."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bisheriges Klassenmodell und neue Anforderung",
+     "zeilen": [
+      "Klasse Reise: - reiseNr: String, - ziel: String, - preis: Double",
+      "Klasse Buchung: - buchungsNr: String, - personen: Integer, + gesamtpreis(): Double",
+      "Buchung 0..* —> 1 Reise",
+      "Neu: Partnerhotels in der Schweiz und in Norwegen rechnen in CHF und NOK ab. Der Preis einer Reise wird in der Währung des Anbieters gespeichert. Für Kunden wird zum Tageskurs in Euro umgerechnet. Der bei der Buchung verwendete Kurs muss später nachvollziehbar sein."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klassenmodell für Preise in Fremdwährung anpassen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie passen das Klassenmodell an."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Schwächen des bisherigen Attributs preis: Double, die durch die neue Anforderung sichtbar werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Double enthält keine Währung, 1250 kann Euro oder Franken bedeuten. Das führt zu falschen Rechnungen, sobald mehrere Währungen vorkommen.",
+       "Double ist eine binäre Gleitkommazahl und kann viele Dezimalbeträge nicht exakt darstellen. Für Geldbeträge ist ein Dezimaltyp nötig, sonst entstehen Rundungsfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Erläuterung (3 P.), z. B. keine Währung im Wert",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Punkt mit Erläuterung (3 P.), z. B. Gleitkomma ungenau, Dezimaltyp nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die geänderten und neuen Klassen in UML-Textnotation: ein Wertobjekt Geldbetrag mit Betrag, Währung und Rechenmethoden samt Regel für verschiedene Währungen, eine Klasse Wechselkurs sowie Reise und Buchung mit dem bei der Buchung gespeicherten Kurs."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Geldbetrag (Wertobjekt, unveränderlich): - betrag: Decimal, - waehrung: String (ISO 4217, z. B. EUR, CHF, NOK), + plus(g: Geldbetrag): Geldbetrag, + mal(faktor: Integer): Geldbetrag, + umrechnen(kurs: Wechselkurs): Geldbetrag",
+       "plus wirft eine Ausnahme, wenn die Währungen nicht übereinstimmen.",
+       "Wechselkurs: - von: String, - nach: String, - kurs: Decimal, - datum: Date",
+       "Reise: - reiseNr: String, - ziel: String, - preis: Geldbetrag",
+       "Buchung: - buchungsNr: String, - personen: Integer, - kursBeiBuchung: Wechselkurs, + gesamtpreisEur(): Geldbetrag"
+      ],
+      "hinweise": [
+       {
+        "text": "Geldbetrag mit Decimal und Währung",
+        "punkte": 2
+       },
+       {
+        "text": "Rechenmethoden",
+        "punkte": 1
+       },
+       {
+        "text": "Ausnahme bei verschiedenen Währungen",
+        "punkte": 1
+       },
+       {
+        "text": "Wechselkurs mit Datum",
+        "punkte": 1
+       },
+       {
+        "text": "Reise mit preis: Geldbetrag",
+        "punkte": 1
+       },
+       {
+        "text": "Buchung speichert den Kurs",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Euro-Preis für 2 Personen zum genannten Kurs. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2659.57,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 250,00 CHF · 2 = 2 500,00 CHF",
+       "2 500,00 / 0,94 = 2 659,574…, gerundet 2 659,57 EUR"
+      ],
+      "hinweise": [
+       {
+        "text": "Preis für 2 Personen in CHF",
+        "punkte": 1
+       },
+       {
+        "text": "durch den Kurs geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum Buchung den Kurs selbst speichert und ihn nicht bei jedem Aufruf neu holt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Kurs ändert sich täglich. Würde Buchung den aktuellen Kurs bei jedem Aufruf neu holen, änderte sich der Preis einer bestehenden Buchung nachträglich.",
+       "Der gespeicherte Kurs macht die Rechnung nachvollziehbar und unveränderlich, wie es für Belege nötig ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. Preis bliebe sonst nicht fest",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. Beleg nachvollziehbar",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u78",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 78,
+   "firma": "Kreiswerke Sandau",
+   "ausgangssituation": [
+    "Die Kreiswerke Sandau betreiben 80 Ladesäulen für Elektroautos. Für die neue Steuerungssoftware gelten die Regeln in Anlage 1 je Ladepunkt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln je Ladepunkt",
+     "zeilen": [
+      "Ein freier Ladepunkt kann per App für 15 Minuten reserviert werden. Kommt in dieser Zeit niemand, wird er wieder frei.",
+      "Steckt ein Fahrzeug an und wird die Ladekarte akzeptiert, beginnt das Laden. Bei Reservierung darf nur die reservierende Karte laden.",
+      "Ist der Akku voll oder beendet der Fahrer das Laden, ist der Ladepunkt „belegt ohne Ladung“, bis der Stecker gezogen wird.",
+      "Wer ab Ladebeginn länger als 240 Minuten am Ladepunkt steht, zahlt eine Blockiergebühr von 0,10 Euro pro Minute über 240 Minuten, höchstens 12,00 Euro.",
+      "Meldet die Hardware einen Fehler, ist der Ladepunkt „gestört“, egal in welchem Zustand. Erst ein Techniker setzt ihn zurück auf „frei“."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zustände einer Ladesäule mit Blockiergebühr spezifizieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie spezifizieren das Verhalten eines Ladepunkts."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die fünf Zustände eines Ladepunkts."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "frei",
+       "reserviert",
+       "lädt",
+       "belegt ohne Ladung",
+       "gestört"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Zustandsdiagramm in Textform mit Ereignissen, Bedingungen in eckigen Klammern und Aktionen nach dem Schrägstrich."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Start -> frei",
+       "frei -> reserviert: Reservierung per App / Zeitgeber 15 min starten",
+       "reserviert -> frei: after(15 min)",
+       "reserviert -> lädt: Stecker und Karte [Karte = reservierende Karte] / Ladebeginn speichern",
+       "frei -> lädt: Stecker und Karte [Karte gültig] / Ladebeginn speichern",
+       "lädt -> belegt ohne Ladung: Akku voll oder Laden beendet",
+       "lädt -> frei und belegt ohne Ladung -> frei: Stecker gezogen / Abrechnung, mit Blockiergebühr [Standzeit > 240 min]",
+       "jeder Zustand -> gestört: Hardwarefehler",
+       "gestört -> frei: Rücksetzen durch Techniker"
+      ],
+      "hinweise": [
+       {
+        "text": "Reservierung mit Zeitgeber",
+        "punkte": 1
+       },
+       {
+        "text": "Ablauf nach 15 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "Laden aus reserviert nur mit reservierender Karte",
+        "punkte": 1
+       },
+       {
+        "text": "Laden aus frei mit gültiger Karte",
+        "punkte": 1
+       },
+       {
+        "text": "belegt ohne Ladung bei vollem Akku oder Ende",
+        "punkte": 1
+       },
+       {
+        "text": "Stecker ziehen mit Abrechnung und Blockiergebühr",
+        "punkte": 1
+       },
+       {
+        "text": "gestört aus jedem Zustand, Rücksetzen nur durch Techniker",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Blockiergebühr für eine Standzeit von 5 Stunden 10 Minuten ab Ladebeginn."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "310 Minuten; gebührenpflichtig 310 - 240 = 70 Minuten",
+       "70 · 0,10 = 7,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "gebührenpflichtige Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Blockiergebühr für eine Standzeit von 8 Stunden 30 Minuten ab Ladebeginn."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 12,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "510 Minuten; gebührenpflichtig 510 - 240 = 270 Minuten, 270 · 0,10 = 27,00 Euro",
+       "gedeckelt auf 12,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstbetrag angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie vier Testfälle für die Zustandsübergänge mit Ausgangszustand, Ereignis und erwartetem Ergebnis, darunter einen für einen nicht erlaubten Übergang."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1: reserviert, nach 15 Minuten kein Fahrzeug. Erwartet: frei.",
+       "2: reserviert, eine fremde Ladekarte wird vorgehalten. Erwartet: Ladung startet nicht, Zustand bleibt reserviert (nicht erlaubter Übergang).",
+       "3: lädt, Akku voll. Erwartet: belegt ohne Ladung, die Standzeit für die Blockiergebühr läuft weiter.",
+       "4: belegt ohne Ladung, Hardwarefehler. Erwartet: gestört, kein Übergang nach frei ohne Techniker."
+      ],
+      "hinweise": [
+       {
+        "text": "erster Testfall vollständig",
+        "punkte": 1
+       },
+       {
+        "text": "zweiter Testfall vollständig",
+        "punkte": 1
+       },
+       {
+        "text": "dritter Testfall vollständig",
+        "punkte": 1
+       },
+       {
+        "text": "vierter Testfall vollständig",
+        "punkte": 1
+       },
+       {
+        "text": "ein Testfall prüft einen nicht erlaubten Übergang",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u79",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 79,
+   "firma": "Online-Druckerei Papierflug",
+   "ausgangssituation": [
+    "Die Online-Druckerei Papierflug nimmt täglich bis zu 1 800 Druckaufträge über ihren Webshop an. Jede hochgeladene PDF-Datei wird in der Druckvorstufe automatisch geprüft (Auflösung, Beschnitt, Farbraum). Eine Prüfung dauert im Mittel 40 Sekunden.",
+    "Bisher prüft der Webshop sofort nach dem Hochladen, Kunden warten dabei und brechen bei Lastspitzen ab. Den neuen Ablauf beschreibt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Neuer Ablauf",
+     "zeilen": [
+      "Der Webshop speichert jeden Auftrag und stellt ihn in eine Nachrichtenwarteschlange; der Kunde bekommt sofort eine Bestätigung.",
+      "Prüfdienste (Worker) holen die Aufträge ab, prüfen die PDF, setzen den Status im Webshop und bestätigen die Nachricht.",
+      "Der Mailservice meldet dem Kunden das Ergebnis.",
+      "Die Prüfungen eines Tages sollen in 8 Stunden Betriebszeit erledigt sein."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nachrichtenwarteschlange für die Druckvorstufe spezifizieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie spezifizieren die Entkopplung über eine Warteschlange."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "zeichnen",
+      "text": [
+       "Zeichnen Sie das Sequenzdiagramm für Kunde, Webshop, Warteschlange, Prüfdienst und Mailservice mit synchronen und asynchronen Nachrichten. Lebenslinien und die erste Nachricht sind vorgegeben."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeichnen",
+       "diagramm": "sequenz",
+       "vorgabe": {
+        "art": "sequenz",
+        "teilnehmer": [
+         {
+          "id": "k",
+          "typ": "akteur",
+          "text": "Kunde"
+         },
+         {
+          "id": "w",
+          "typ": "objekt",
+          "text": ":Webshop"
+         },
+         {
+          "id": "q",
+          "typ": "objekt",
+          "text": ":Warteschlange"
+         },
+         {
+          "id": "p",
+          "typ": "objekt",
+          "text": ":Prüfdienst"
+         },
+         {
+          "id": "m",
+          "typ": "objekt",
+          "text": ":Mailservice"
+         }
+        ],
+        "nachrichten": [
+         {
+          "von": "k",
+          "nach": "w",
+          "text": "pdfHochladen(datei)",
+          "typ": "synchron"
+         }
+        ]
+       },
+       "muster": {
+        "art": "sequenz",
+        "teilnehmer": [
+         {
+          "id": "k",
+          "typ": "akteur",
+          "text": "Kunde"
+         },
+         {
+          "id": "w",
+          "typ": "objekt",
+          "text": ":Webshop"
+         },
+         {
+          "id": "q",
+          "typ": "objekt",
+          "text": ":Warteschlange"
+         },
+         {
+          "id": "p",
+          "typ": "objekt",
+          "text": ":Prüfdienst"
+         },
+         {
+          "id": "m",
+          "typ": "objekt",
+          "text": ":Mailservice"
+         }
+        ],
+        "nachrichten": [
+         {
+          "von": "k",
+          "nach": "w",
+          "text": "pdfHochladen(datei)",
+          "typ": "synchron"
+         },
+         {
+          "von": "w",
+          "nach": "q",
+          "text": "auftragEinstellen(nachricht)",
+          "typ": "asynchron"
+         },
+         {
+          "von": "w",
+          "nach": "k",
+          "text": "Bestätigung \"Datei wird geprüft\"",
+          "typ": "antwort"
+         },
+         {
+          "von": "p",
+          "nach": "q",
+          "text": "holeNaechsten()",
+          "typ": "synchron"
+         },
+         {
+          "von": "q",
+          "nach": "p",
+          "text": "nachricht",
+          "typ": "antwort"
+         },
+         {
+          "von": "p",
+          "nach": "w",
+          "text": "statusSetzen(auftragNr, ergebnis)",
+          "typ": "synchron"
+         },
+         {
+          "von": "p",
+          "nach": "q",
+          "text": "bestaetigen(nachricht)",
+          "typ": "synchron"
+         },
+         {
+          "von": "p",
+          "nach": "m",
+          "text": "ergebnisMelden(auftragNr)",
+          "typ": "asynchron"
+         }
+        ]
+       }
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kunde -> Webshop: pdfHochladen(datei) (synchron); der Webshop speichert den Auftrag mit Status „in Prüfung“",
+       "Webshop ->> Warteschlange: auftragEinstellen(nachricht) (asynchron); Webshop --> Kunde: Bestätigung „Datei wird geprüft“",
+       "Prüfdienst -> Warteschlange: holeNaechsten() (synchron), Antwort nachricht; der Prüfdienst prüft die PDF",
+       "Prüfdienst -> Webshop: statusSetzen(auftragNr, ergebnis) (synchron); Prüfdienst -> Warteschlange: bestaetigen(nachricht) (synchron)",
+       "Prüfdienst ->> Mailservice: ergebnisMelden(auftragNr) (asynchron). Der Kunde wartet nur auf das Hochladen, nicht auf die Prüfung."
+      ],
+      "hinweise": [
+       {
+        "text": "Einstellen in die Warteschlange asynchron",
+        "punkte": 2
+       },
+       {
+        "text": "Bestätigung an den Kunden vor der Prüfung",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfdienst holt synchron mit Antwort",
+        "punkte": 2
+       },
+       {
+        "text": "Status an den Webshop",
+        "punkte": 1
+       },
+       {
+        "text": "Bestätigung an die Warteschlange",
+        "punkte": 1
+       },
+       {
+        "text": "Mail asynchron",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Aufträge ein Prüfdienst in 8 Stunden schafft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Aufträge",
+       "ergebnis": 720,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 3 600 s / 40 s = 720 Aufträge"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebszeit in Sekunden durch Prüfdauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Prüfdienste mindestens parallel laufen müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Prüfdienste",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 800 / 720 = 2,5, also mindestens 3 Prüfdienste",
+       "Weil die Warteschlange Lastspitzen ausgleicht, reicht die Auslegung auf die Tagesmenge."
+      ],
+      "hinweise": [
+       {
+        "text": "2,5 aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Nachricht in der Warteschlange als JSON mit eindeutiger Kennung, Auftragsnummer, Verweis auf die Datei und Zeitpunkt des Einstellens."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "{\"nachrichtId\": \"m-20261105-0042\", \"auftragNr\": 884213, \"datei\": \"auftraege/884213/druck.pdf\", \"format\": \"A5\", \"seiten\": 4, \"eingestellt\": \"2026-11-05T09:14:00+01:00\"}",
+       "Die Nachricht enthält nur einen Verweis auf die Datei und nicht die PDF selbst, damit sie klein bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "eindeutige Kennung",
+        "punkte": 1
+       },
+       {
+        "text": "Auftragsnummer als Zahl",
+        "punkte": 1
+       },
+       {
+        "text": "Verweis auf die Datei statt der PDF",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitpunkt im ISO-Format",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Begriffe „mindestens einmal zustellen“ und „Dead-Letter-Queue“ für diesen Fall."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mindestens einmal zustellen: Eine Nachricht wird erst gelöscht, wenn der Prüfdienst sie bestätigt. Stürzt er vorher ab, erhält ein anderer sie erneut. Die Prüfung muss deshalb mehrfach ausführbar sein, ohne Schaden anzurichten.",
+       "Dead-Letter-Queue: nimmt Nachrichten auf, die nach mehreren Versuchen, zum Beispiel 3, nicht verarbeitet werden konnten, etwa wegen einer beschädigten PDF. So blockieren sie die Warteschlange nicht und ein Mitarbeiter kann sie prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "erst nach Bestätigung gelöscht, Prüfung wiederholbar",
+        "punkte": 3
+       },
+       {
+        "text": "Ablage nach mehreren Fehlversuchen, blockiert nichts",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u80",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 80,
+   "firma": "Landhandelsgenossenschaft Ährenfeld",
+   "ausgangssituation": [
+    "Die Landhandelsgenossenschaft Ährenfeld kauft Getreide von 650 Landwirten an. Ein Altsystem liefert jeden Abend Lieferscheine als Textdatei mit festen Feldlängen (Anlage 1).",
+    "Eine neue Web-Anwendung soll diese Daten über das Interface Lieferquelle mit der Methode alleLieferungen(): List<Lieferung> lesen. Das Altsystem kann nicht geändert werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Satzaufbau der Lieferscheine",
+     "zeilen": [
+      "Stelle 1 bis 6: Mitgliedsnummer, mit führenden Nullen",
+      "Stelle 7 bis 26: Name, rechts mit Leerzeichen aufgefüllt",
+      "Stelle 27 bis 34: Lieferdatum im Format TTMMJJJJ",
+      "Stelle 35 bis 41: Gewicht in Kilogramm, mit führenden Nullen",
+      "Stelle 42 bis 43: Getreideart (WW Winterweizen, GE Gerste, RA Raps)",
+      "Beispielsatz (43 Zeichen, nach dem Namen stehen 6 Leerzeichen): 004711Bauer Hinrichs······010820260018240WW (· = Leerzeichen)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Adapter für Satzdaten aus dem Altsystem entwerfen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie entwerfen die Anbindung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Problem das Adapter-Muster hier löst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Web-Anwendung erwartet das Interface Lieferquelle, das Altsystem liefert aber Textzeilen mit festen Längen; beide sollen nicht voneinander abhängen. Der Adapter setzt das erwartete Interface um und übersetzt intern die Satzdaten. Die Web-Anwendung bleibt unabhängig vom Dateiformat."
+      ],
+      "hinweise": [
+       {
+        "text": "unpassende Schnittstellen, Adapter übersetzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit dem Interface Lieferquelle, einem Adapter, der Datei des Altsystems und der Klasse Lieferung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "<<interface>> Lieferquelle: + alleLieferungen(): List<Lieferung>",
+       "AltsystemAdapter ..|> Lieferquelle, mit - datei: AltsystemDatei, - satzLesen(zeile: String): Lieferung",
+       "AltsystemAdapter —> AltsystemDatei (benutzt, 1 zu 1)",
+       "Lieferung: - mitgliedNr: Integer, - name: String, - datum: Date, - tonnen: Decimal, - art: String"
+      ],
+      "hinweise": [
+       {
+        "text": "Interface mit alleLieferungen",
+        "punkte": 1
+       },
+       {
+        "text": "Adapter realisiert das Interface",
+        "punkte": 1
+       },
+       {
+        "text": "Adapter benutzt die Datei des Altsystems",
+        "punkte": 1
+       },
+       {
+        "text": "Lieferung mit Attributen und Datentypen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den umgewandelten Werten des Beispielsatzes: Mitgliedsnummer als Zahl, Name ohne Füllzeichen, Datum im ISO-Format, Gewicht in Tonnen mit drei Nachkommastellen, Getreideart ausgeschrieben."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Feld",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "Mitgliedsnummer",
+         {
+          "loesung": [
+           "4711"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Name",
+         {
+          "loesung": [
+           "Bauer Hinrichs"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Lieferdatum",
+         {
+          "loesung": [
+           "2026-08-01"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gewicht in t",
+         {
+          "loesung": [
+           "18,240",
+           "18.240"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Getreideart",
+         {
+          "loesung": [
+           "Winterweizen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Stellen 1-6: 004711 → 4711; Stellen 7-26: „Bauer Hinrichs“ ohne die Leerzeichen am Ende; Stellen 27-34: 01082026 → 2026-08-01; Stellen 35-41: 0018240 kg = 18,240 t; Stellen 42-43: WW → Winterweizen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Lieferung als JSON-Objekt mit den Feldern mitgliedNr, name, datum, tonnen und art."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "{\"mitgliedNr\": 4711, \"name\": \"Bauer Hinrichs\", \"datum\": \"2026-08-01\", \"tonnen\": \"18.240\", \"art\": \"Winterweizen\"}",
+       "tonnen als Zeichenkette mit drei Nachkommastellen (auch als Zahl 18.24 vertretbar, dann ohne feste Stellen)."
+      ],
+      "hinweise": [
+       {
+        "text": "alle fünf Felder mit den Werten",
+        "punkte": 1
+       },
+       {
+        "text": "Zahl und Datum im passenden Typ und Format",
+        "punkte": 1
+       },
+       {
+        "text": "gültiges JSON",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Fehlerfälle, die der Adapter beim Einlesen erkennen muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Zeile hat nicht genau 43 Zeichen.",
+       "Das Datum ist ungültig, etwa 31022026.",
+       "Die Getreideart ist unbekannt.",
+       "Das Gewicht enthält keine Ziffern."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Adapter auf diese Fehlerfälle reagiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Satz wird abgewiesen, Zeilennummer und Grund werden in ein Fehlerprotokoll geschrieben, damit keine falschen Daten entstehen. Nach dem Einlesen meldet der Adapter die Zahl der gelesenen und der abgewiesenen Sätze, damit die Genossenschaft fehlende Lieferscheine nachfordern kann."
+      ],
+      "hinweise": [
+       {
+        "text": "Satz abweisen, protokollieren, Zahlen melden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u81",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Programmspezifikation",
+   "herkunft": 81,
+   "firma": "Fitnessstudio Kraftwerk",
+   "ausgangssituation": [
+    "Das Fitnessstudio Kraftwerk mit 1 400 Mitgliedern führt ein Check-in mit Mitgliedskarte ein. Die Wünsche der Geschäftsführung und die Mengen stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wünsche und Mengen",
+     "zeilen": [
+      "Am Eingang wird geprüft, ob die Mitgliedschaft gültig ist.",
+      "Die Trainer wollen sehen, zu welchen Uhrzeiten das Studio voll ist, um Kurse zu planen.",
+      "Geschäftsführung: „Am besten speichern wir jeden Check-in für immer, man weiß ja nie.“",
+      "Im Mittel 650 Check-ins pro Tag an 362 Öffnungstagen. Ein Check-in-Datensatz (Mitgliedsnummer, Zeitpunkt, Eingang, Verwaltungsdaten) belegt 48 Byte.",
+      "Öffnungszeit täglich 6 bis 23 Uhr. Für die Auswertung reicht ein Zählwert je Öffnungsstunde mit 12 Byte je Wert."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Check-in-Daten datensparsam spezifizieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie spezifizieren die Speicherung der Check-ins."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung des Wunsches, jeden Check-in für immer zu speichern, nach der DSGVO."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Personenbezogene Daten dürfen nur für einen festgelegten Zweck und nur so lange gespeichert werden, wie der Zweck es erfordert; ewiges Speichern verstößt dagegen.",
+       "Für die Kursplanung reichen anonyme Zählwerte, die Zuordnung zu Personen wird dafür nicht gebraucht; für die Zugangskontrolle reicht die Prüfung im Moment des Check-ins."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument (3 P.), z. B. Speicherung nur so lange wie der Zweck",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument (3 P.), z. B. Zwecke brauchen keinen dauerhaften Personenbezug",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei betroffene Grundsätze nach Art. 5 DSGVO."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenminimierung",
+       "Speicherbegrenzung",
+       "Zweckbindung"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Anforderung für das Pflichtenheft zur Speicherung und Löschung der Check-ins mit 30 Tagen Aufbewahrung der Rohdaten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das System muss Check-ins mit Mitgliedsnummer höchstens 30 Tage speichern, etwa zur Klärung von Streitfällen.",
+       "Ältere Datensätze müssen täglich automatisch gelöscht werden.",
+       "Für Auswertungen dürfen nur Zählwerte je Öffnungsstunde ohne Personenbezug dauerhaft gespeichert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "höchstens 30 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "tägliche automatische Löschung",
+        "punkte": 1
+       },
+       {
+        "text": "dauerhaft nur Zählwerte ohne Personenbezug",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der personenbezogenen Rohdaten bei 30 Tagen Aufbewahrung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 936000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "650 · 30 · 48 Byte = 936 000 Byte, rund 0,94 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Check-ins mal Tage mal Satzgröße",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der Stundenwerte für ein Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 73848,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Öffnungsstunden pro Tag: 23 - 6 = 17",
+       "17 · 362 · 12 Byte = 73 848 Byte, rund 74 KB",
+       "Zum Vergleich: alle Rohdaten eines Jahres 650 · 362 · 48 Byte = 11 294 400 Byte; nicht die Größe ist das Problem, sondern der Personenbezug."
+      ],
+      "hinweise": [
+       {
+        "text": "17 Öffnungsstunden je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Tabellen für Rohdaten und Stundenwerte mit Schlüsseln in Textform."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Checkin (CheckinID PK, MitgliedNr FK, Zeitpunkt, Eingang)",
+       "Auslastung (Datum, Stunde, Anzahl), Primärschlüssel aus Datum und Stunde, ohne Bezug zu Mitgliedern"
+      ],
+      "hinweise": [
+       {
+        "text": "Checkin mit Primär- und Fremdschlüssel",
+        "punkte": 1
+       },
+       {
+        "text": "Auslastung mit Schlüssel aus Datum und Stunde",
+        "punkte": 1
+       },
+       {
+        "text": "Auslastung ohne Personenbezug",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die zwei Schritte der nächtlichen Verdichtung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein nächtlicher Auftrag zählt die Check-ins des Vortags je Stunde und schreibt die Zählwerte in Auslastung, etwa mit INSERT … SELECT und GROUP BY Stunde.",
+       "Danach löscht der Auftrag alle Check-ins, die älter als 30 Tage sind. Beide Schritte laufen in einer Transaktion und werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Zählen je Stunde und Speichern",
+        "punkte": 2
+       },
+       {
+        "text": "Löschen älter als 30 Tage",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u82",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 82,
+   "firma": "Physiotherapiepraxis Mühlbach",
+   "ausgangssituation": [
+    "Die Physiotherapiepraxis Mühlbach bietet seit einem Jahr eine Online-Terminbuchung an und beauftragt Ihr Softwarehaus, die Buchungsmaske zu überarbeiten. Die Mängel aus einer ersten Sichtung stehen in Anlage 1.",
+    "Auswertung des letzten Monats: 600 Buchungen. Bei 30 % der Buchungen schlug der erste Versuch fehl, und die Patienten mussten alles neu eingeben (im Mittel 3 Minuten). Nach dem Umbau rechnen Sie mit 5 % fehlerhaften Versuchen, die mit im Mittel 0,5 Minuten Korrektur erledigt sind."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Mängel aus der ersten Sichtung",
+     "zeilen": [
+      "Das Geburtsdatum wird in drei freien Textfeldern ohne Hinweis auf das Format abgefragt.",
+      "Die Auswahlliste „Behandlung“ zeigt nur interne Kürzel wie KG, MT, MLD und KGG.",
+      "Nach dem Klick auf „Abschicken“ lädt die Seite bei einem Fehler neu, und alle Eingaben sind gelöscht.",
+      "Die einzige Fehlermeldung lautet „Fehler 17: Ungültige Eingabe“.",
+      "Ein gebuchter Termin kann online weder verschoben noch abgesagt werden.",
+      "Der Knopf „Abschicken“ ist grau wie ein deaktivierter Knopf, ist aber jederzeit klickbar."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Online-Terminbuchung nach DIN EN ISO 9241-110 bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bewerten die Maske und planen den Umbau."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Mängel 1 bis 4 den verletzten Grundsatz der Interaktion nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mangel",
+        "Grundsatz"
+       ],
+       "zeilen": [
+        [
+         "1 Kürzel KG, MT, MLD ohne Erklärung",
+         {
+          "loesung": [
+           "Selbstbeschreibungsfähigkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2 Eingaben gehen nach einem Fehler verloren",
+         {
+          "loesung": [
+           "Robustheit gegen Benutzungsfehler",
+           "Robustheit",
+           "Fehlertoleranz"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3 Termin kann online weder verschoben noch abgesagt werden",
+         {
+          "loesung": [
+           "Aufgabenangemessenheit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4 grauer, aber aktiver Knopf",
+         {
+          "loesung": [
+           "Erwartungskonformität",
+           "Konformität mit Benutzererwartungen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 Selbstbeschreibungsfähigkeit, 2 Robustheit gegen Benutzungsfehler (früher Fehlertoleranz), 3 Aufgabenangemessenheit, 4 Erwartungskonformität.",
+       "Ebenso: „Fehler 17“ ohne Hinweis = Robustheit gegen Benutzungsfehler; Geburtsdatum ohne Formathinweis = Selbstbeschreibungsfähigkeit."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Zuordnung für die Mängel 2 und 4."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2: Ein kleiner Fehler darf nicht zu großem Korrekturaufwand führen; hier ist alles neu einzugeben.",
+       "4: Grau bedeutet üblicherweise „nicht verfügbar“; der Knopf verhält sich anders als erwartet."
+      ],
+      "hinweise": [
+       {
+        "text": "Mangel 2: großer Korrekturaufwand bei kleinem Fehler",
+        "punkte": 3
+       },
+       {
+        "text": "Mangel 4: Grau widerspricht der Erwartung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die Mängel 1 bis 3 je eine konkrete Verbesserung der Maske."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1: Die Auswahlliste zeigt Klartext, z. B. „Krankengymnastik (KG)“ und „Manuelle Lymphdrainage (MLD)“, mit kurzer Erklärung.",
+       "2: Die Eingaben werden vor dem Absenden im Browser geprüft; bei einem Fehler auf dem Server bleiben alle Eingaben erhalten, die Meldung steht am Feld.",
+       "3: Die Bestätigungsmail enthält einen Link, über den der Termin verschoben oder abgesagt werden kann.",
+       "Ebenso: Knopf in der Hauptfarbe mit eindeutiger Beschriftung wie „Termin verbindlich buchen“; Geburtsdatum in einem Feld mit Platzhalter TT.MM.JJJJ."
+      ],
+      "hinweise": [
+       {
+        "text": "Klartext in der Auswahlliste",
+        "punkte": 2
+       },
+       {
+        "text": "Eingaben bleiben erhalten",
+        "punkte": 2
+       },
+       {
+        "text": "Verschieben und Absagen online",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit in Stunden, die die Patienten nach dem Umbau pro Monat zusammen sparen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 8.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Vorher: 600 · 0,30 · 3 min = 540 min",
+       "Nachher: 600 · 0,05 · 0,5 min = 15 min",
+       "Ersparnis: 525 min = 8,75 Stunden pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeit vorher",
+        "punkte": 1
+       },
+       {
+        "text": "Zeit nachher",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Vorteile des Umbaus für die Praxis."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "weniger Anrufe am Empfang wegen gescheiterter Buchungen",
+       "weniger leere Termine, weil Patienten online absagen und die Praxis den Termin neu vergeben kann"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u83",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 83,
+   "firma": "Stadtwerk Lindenau",
+   "ausgangssituation": [
+    "Das Stadtwerk Lindenau gehört vollständig der Stadt und gilt hier vereinfacht angenommen als öffentliche Stelle. Sein Kundenportal muss deshalb die BITV 2.0 erfüllen, die auf die Erfolgskriterien der WCAG verweist (Stufe AA).",
+    "Die gewählten Farben, die relativen Leuchtdichten und die Formel stehen in Anlage 1. Alle Texte sind 16 px groß."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Farben, Leuchtdichten und Formel",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Fließtext 16 px",
+       "Grau #999999 auf Weiß #FFFFFF"
+      ],
+      [
+       "Knopf „Zählerstand senden“, 16 px fett",
+       "Weiß #FFFFFF auf Orange #F39200"
+      ],
+      [
+       "Fehlermeldung 16 px",
+       "Weiß #FFFFFF auf Rot #E2001A"
+      ],
+      [
+       "relative Leuchtdichten (gerundet)",
+       "#FFFFFF = 1,0; #999999 = 0,3185; #F39200 = 0,3961; #E2001A = 0,1624; #767676 = 0,1812; #000000 = 0,0"
+      ],
+      [
+       "Kontrastverhältnis",
+       "K = (L1 + 0,05) / (L2 + 0,05), L1 hellere, L2 dunklere Farbe"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Farbkontraste im Kundenportal berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen die Farbkontraste."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Mindestwerte für das Kontrastverhältnis von Text nach Stufe AA."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Normaler Text braucht mindestens 4,5 : 1.",
+       "Großer Text (ab 24 px oder ab 18,66 px fett) braucht mindestens 3 : 1. Alle drei Texte hier sind 16 px und gelten als normaler Text."
+      ],
+      "hinweise": [
+       {
+        "text": "normaler Text 4,5 : 1",
+        "punkte": 2
+       },
+       {
+        "text": "großer Text 3 : 1 mit Grenze der Schriftgröße",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis für Grau auf Weiß. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(1,0 + 0,05) / (0,3185 + 0,05) = 1,05 / 0,3685 = 2,85"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit heller Farbe oben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis für Weiß auf Orange. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.35,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,05 / (0,3961 + 0,05) = 1,05 / 0,4461 = 2,35"
+      ],
+      "hinweise": [
+       {
+        "text": "Leuchtdichte Orange eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis für Weiß auf Rot. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 4.94,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,05 / (0,1624 + 0,05) = 1,05 / 0,2124 = 4,94"
+      ],
+      "hinweise": [
+       {
+        "text": "Leuchtdichte Rot eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ae",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Farbpaare die Anforderung der Stufe AA erfüllen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Grau auf Weiß",
+        "Weiß auf Orange",
+        "Weiß auf Rot"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nur Weiß auf Rot (4,94) erfüllt 4,5 : 1; Grau auf Weiß (2,85) und Weiß auf Orange (2,35) reichen nicht."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Für den Fließtext wird Grau #767676 vorgeschlagen. Berechnen Sie das Kontrastverhältnis auf Weiß. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 4.54,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,05 / (0,1812 + 0,05) = 1,05 / 0,2312 = 4,54; erfüllt 4,5 : 1 knapp"
+      ],
+      "hinweise": [
+       {
+        "text": "Leuchtdichte #767676 eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Für den Knopf wird schwarzer Text #000000 auf Orange vorgeschlagen. Berechnen Sie das Kontrastverhältnis. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 8.92,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(0,3961 + 0,05) / (0,0 + 0,05) = 0,4461 / 0,05 = 8,92; erfüllt AA und sogar AAA (7 : 1)",
+       "Alternativ: dunklere Hintergrundfarbe für den Knopf, Orange bleibt als Rahmen oder Akzent."
+      ],
+      "hinweise": [
+       {
+        "text": "Orange ist hier die hellere Farbe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Anforderungen der WCAG an Farbe und Darstellung, die Sie im Portal prüfen würden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Farbe ist nicht das einzige Mittel, um Information zu vermitteln (Fehlerfelder zusätzlich mit Text oder Symbol).",
+       "Bedienelemente und grafische Objekte wie Feld- und Fokusrahmen haben mindestens 3 : 1 Kontrast zur Umgebung.",
+       "Der Tastaturfokus ist sichtbar und wird nicht verdeckt.",
+       "Text ist bis 200 % vergrößerbar, ohne dass Inhalte oder Funktionen verloren gehen.",
+       "Inhalte passen sich bei 320 px Breite ohne waagerechtes Scrollen an (Reflow)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u84",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 84,
+   "firma": "Hollweg Logistik",
+   "ausgangssituation": [
+    "Die Spedition Hollweg Logistik hat eine neue App für Handscanner im Lager einführen lassen. Nach einem Probebetrieb haben drei Lagermitarbeitende den System Usability Scale (SUS) ausgefüllt (Anlage 1).",
+    "Die Lagerleitung sagt: „Ein Mittelwert über 70 heißt, die App ist fertig.“"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "SUS-Antworten (1 = stimme gar nicht zu, 5 = stimme voll zu; ungerade Aussagen positiv, gerade negativ formuliert)",
+     "spalten": [
+      "Person",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9",
+      "A10"
+     ],
+     "zeilen": [
+      [
+       "P1",
+       "4",
+       "2",
+       "4",
+       "1",
+       "5",
+       "2",
+       "4",
+       "2",
+       "4",
+       "2"
+      ],
+      [
+       "P2",
+       "3",
+       "3",
+       "3",
+       "2",
+       "4",
+       "3",
+       "3",
+       "3",
+       "3",
+       "4"
+      ],
+      [
+       "P3",
+       "5",
+       "1",
+       "4",
+       "2",
+       "4",
+       "1",
+       "5",
+       "2",
+       "4",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "SUS-Fragebogen zur Scanner-App auswerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie werten den Fragebogen aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Rechenverfahren des SUS."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Für jede ungerade Aussage wird der Wert minus 1 gerechnet, für jede gerade Aussage 5 minus Wert. Die zehn Beiträge (je 0 bis 4) werden addiert und mit 2,5 multipliziert. Das Ergebnis liegt zwischen 0 und 100."
+      ],
+      "hinweise": [
+       {
+        "text": "ungerade minus 1, gerade 5 minus Wert, Summe mal 2,5",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den SUS-Wert von Person P1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 80,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ungerade 3 + 3 + 4 + 3 + 3 = 16, gerade 3 + 4 + 3 + 3 + 3 = 16, Summe 32",
+       "32 · 2,5 = 80"
+      ],
+      "hinweise": [
+       {
+        "text": "Beiträge richtig gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den SUS-Wert von Person P2. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 52.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ungerade 2 + 2 + 3 + 2 + 2 = 11, gerade 2 + 3 + 2 + 2 + 1 = 10, Summe 21",
+       "21 · 2,5 = 52,5"
+      ],
+      "hinweise": [
+       {
+        "text": "Beiträge richtig gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den SUS-Wert von Person P3. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 82.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ungerade 4 + 3 + 3 + 4 + 3 = 17, gerade 4 + 3 + 4 + 3 + 2 = 16, Summe 33",
+       "33 · 2,5 = 82,5"
+      ],
+      "hinweise": [
+       {
+        "text": "Beiträge richtig gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ae",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der drei SUS-Werte. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 71.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(80 + 52,5 + 82,5) / 3 = 215 / 3 = 71,67"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch 3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung der Aussage der Lagerleitung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein SUS-Wert um 68 gilt als durchschnittlich, 71,67 liegt nur leicht darüber. Drei Personen sind zu wenige für einen belastbaren Mittelwert; P2 vergibt nur 52,5 Punkte, ihre Probleme müssen untersucht werden.",
+       "Der SUS zeigt nur die Zufriedenheit insgesamt, aber nicht, an welcher Stelle der App die Probleme liegen. Vor der Freigabe sind deshalb Beobachtungen und Interviews nötig. Die Aussage ist zu stark vereinfacht."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument (3 P.), z. B. zu wenige Personen, niedriger Einzelwert",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument (3 P.), z. B. SUS zeigt nicht, wo Probleme liegen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Kriterien der Gebrauchstauglichkeit nach DIN EN ISO 9241-11, jeweils mit einer Messgröße für den nächsten Test der Scanner-App."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Effektivität: Erreichen die Nutzer ihr Ziel vollständig und richtig? Messgröße: Anteil fehlerfrei gebuchter Wareneingänge.",
+       "Effizienz: Wie viel Aufwand ist dafür nötig? Messgröße: mittlere Zeit oder Zahl der Tastendrücke je Buchung.",
+       "Zufriedenheit: Wie erleben die Nutzer die Arbeit mit der App? Messgröße: SUS-Wert mit mindestens acht bis zehn Personen."
+      ],
+      "hinweise": [
+       {
+        "text": "Effektivität mit Messgröße",
+        "punkte": 2
+       },
+       {
+        "text": "Effizienz mit Messgröße",
+        "punkte": 2
+       },
+       {
+        "text": "Zufriedenheit mit Messgröße",
         "punkte": 2
        }
       ]
