@@ -377,7 +377,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für Bibliothek S über drei Jahre."
+       "Berechnen Sie die Kosten für Bibliothek S über drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -1441,7 +1441,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Jahresbeitrag einer Familie mit Mitgliedern im Alter von 45, 43 und 19 Jahren."
+       "Berechnen Sie den Jahresbeitrag einer Familie mit Mitgliedern im Alter von 45, 43 und 19 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2264,7 +2264,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis in Euro."
+       "Berechnen Sie die jährliche Ersparnis in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2294,7 +2294,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, was im ersten Jahr nach Abzug des einmaligen Aufwands übrig bleibt, und ob sich die Einführung lohnt."
+       "Berechnen Sie, was im ersten Jahr nach Abzug des einmaligen Aufwands übrig bleibt, und ob sich die Einführung lohnt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2608,7 +2608,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das richtige Ergebnis nach beiden Korrekturen."
+       "Berechnen Sie das richtige Ergebnis nach beiden Korrekturen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3174,7 +3174,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tatsächlichen Kosten der 12 Anforderungsfehler."
+       "Berechnen Sie die tatsächlichen Kosten der 12 Anforderungsfehler. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3205,7 +3205,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten, wenn alle 12 Fehler schon in der Anforderungsprüfung gefunden worden wären."
+       "Berechnen Sie die Kosten, wenn alle 12 Fehler schon in der Anforderungsprüfung gefunden worden wären. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3232,7 +3232,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mehrkosten durch die späte Entdeckung."
+       "Berechnen Sie die Mehrkosten durch die späte Entdeckung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3346,7 +3346,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Abonnements für 12 Plätze über vier Jahre."
+       "Berechnen Sie die Kosten des Abonnements für 12 Plätze über vier Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3374,7 +3374,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Kauflizenz für 12 Plätze über vier Jahre."
+       "Berechnen Sie die Kosten der Kauflizenz für 12 Plätze über vier Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3407,7 +3407,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel die Kauflizenz über vier Jahre günstiger ist."
+       "Berechnen Sie, um wie viel die Kauflizenz über vier Jahre günstiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5569,7 +5569,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwarteten Kosten im Betrieb, wenn der Pull Request so bleibt."
+       "Berechnen Sie die erwarteten Kosten im Betrieb, wenn der Pull Request so bleibt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5598,7 +5598,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwarteten Kosten im Betrieb bei drei Pull Requests zu je 400 Zeilen."
+       "Berechnen Sie die erwarteten Kosten im Betrieb bei drei Pull Requests zu je 400 Zeilen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5627,7 +5627,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Ersparnis durch die Aufteilung."
+       "Berechnen Sie die erwartete Ersparnis durch die Aufteilung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6786,7 +6786,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Eigenentwicklung über drei Jahre."
+       "Berechnen Sie die Kosten der Eigenentwicklung über drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6819,7 +6819,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der kommerziellen Bibliothek über drei Jahre."
+       "Berechnen Sie die Kosten der kommerziellen Bibliothek über drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6852,7 +6852,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel die kommerzielle Bibliothek günstiger ist."
+       "Berechnen Sie, um wie viel die kommerzielle Bibliothek günstiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6906,7 +6906,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Open-Source-Bibliothek über drei Jahre."
+       "Berechnen Sie die Kosten der Open-Source-Bibliothek über drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8412,7 +8412,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Erwartungswert von R2 mit Prototyp."
+       "Berechnen Sie den Erwartungswert von R2 mit Prototyp. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8439,7 +8439,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel der Nutzen des Prototyps seine Kosten übersteigt."
+       "Berechnen Sie, um wie viel der Nutzen des Prototyps seine Kosten übersteigt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -13103,7 +13103,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für Must und Should zusammen mit einem Risikopuffer von 10 % auf den Aufwand."
+       "Berechnen Sie die Kosten für Must und Should zusammen mit einem Risikopuffer von 10 % auf den Aufwand. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13140,7 +13140,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viel Euro das Budget überschritten wird."
+       "Ermitteln Sie, um wie viel Euro das Budget überschritten wird. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16901,7 +16901,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Versandkosten für Bestellung 2: Paket, 8 kg, Warenwert 75,00 Euro."
+       "Ermitteln Sie die Versandkosten für Bestellung 2: Paket, 8 kg, Warenwert 75,00 Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18704,7 +18704,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für 10 Stunden."
+       "Berechnen Sie die Gebühr für 10 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19015,7 +19015,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Blockiergebühr für eine Standzeit von 5 Stunden 10 Minuten ab Ladebeginn."
+       "Berechnen Sie die Blockiergebühr für eine Standzeit von 5 Stunden 10 Minuten ab Ladebeginn. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19043,7 +19043,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Blockiergebühr für eine Standzeit von 8 Stunden 30 Minuten ab Ladebeginn."
+       "Berechnen Sie die Blockiergebühr für eine Standzeit von 8 Stunden 30 Minuten ab Ladebeginn. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21124,7 +21124,7 @@
      "zeilen": [
       "Aufgaben je Testperson: A Foto eines Rezepts hochladen, B Abholzeit wählen, C Zuzahlung online bezahlen, D Bestellung stornieren.",
       "Erfolgreich gelöst (von 8 Personen): A 7, B 8, C 3, D 5.",
-      "Bearbeitungszeit der drei erfolgreichen Personen bei Aufgabe C: 210 s, 240 s und 180 s.",
+      "Bearbeitungszeit der drei erfolgreichen Personen bei Aufgabe C: 200 s, 240 s und 175 s.",
       "Aufwandsentschädigung: 40 Euro je Testperson.",
       "Je Sitzung arbeiten zwei Personen Ihres Teams 1,5 Stunden (Moderation und Protokoll); die Auswertung dauert 12 Stunden; Stundensatz 55 Euro.",
       "Raum und Technik: pauschal 150 Euro."
@@ -21327,7 +21327,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 210,
+       "ergebnis": 205,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -21335,7 +21335,7 @@
        "1"
       ],
       "loesung": [
-       "(210 + 240 + 180) / 3 = 630 / 3 = 210 s"
+       "(200 + 240 + 175) / 3 = 615 / 3 = 205 s"
       ],
       "hinweise": [
        {
@@ -21370,7 +21370,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Tests."
+       "Berechnen Sie die Kosten des Tests. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -23059,7 +23059,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Prüfung des ganzen Shops."
+       "Berechnen Sie die Kosten der Prüfung des ganzen Shops. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -24952,7 +24952,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den zusätzlichen Umsatz pro Monat."
+       "Berechnen Sie den zusätzlichen Umsatz pro Monat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -25122,7 +25122,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit ungerundeten Zwischenwerten die jährlichen Kosten der Fehlbedienungen."
+       "Berechnen Sie mit ungerundeten Zwischenwerten die jährlichen Kosten der Fehlbedienungen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25159,7 +25159,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Einsparung durch den Styleguide."
+       "Berechnen Sie die jährliche Einsparung durch den Styleguide. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -25526,7 +25526,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten je versehentlicher Löschung."
+       "Berechnen Sie die Kosten je versehentlicher Löschung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25559,7 +25559,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der versehentlichen Löschungen."
+       "Berechnen Sie die jährlichen Kosten der versehentlichen Löschungen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -25864,7 +25864,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis durch die kürzere Schulung."
+       "Berechnen Sie die jährliche Ersparnis durch die kürzere Schulung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -26418,6 +26418,1130 @@
         "text": "Befragung und Einarbeitung vor der Programmierung",
         "punkte": 2
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u110",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 110,
+   "firma": "Kfz-Werkstatt Ölwechsel Jahnke",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Ölwechsel Jahnke hat 4 Hebebühnen und arbeitet von 8 bis 17 Uhr. Ein Termin belegt eine Hebebühne für eine volle Stunde. Kunden sollen künftig online einen Termin buchen.",
+    "Die Werkstatt lässt eine Webanwendung in Java entwickeln, die nach dem Muster Model View Controller (MVC) aufgebaut wird. Die Regeln stehen in Anlage 1.",
+    "Ein Kollege möchte die Prüfung der freien Hebebühnen direkt in die HTML-Vorlage schreiben, „weil sie dort sowieso angezeigt wird“."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln der Terminbuchung",
+     "zeilen": [
+      "Sonntags und an Feiertagen gibt es keine Termine.",
+      "Zu jeder vollen Stunde sind höchstens so viele Termine möglich, wie Hebebühnen frei sind.",
+      "Das Kennzeichen ist Pflicht."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Online-Terminbuchung nach dem Muster MVC aufteilen",
+    "punkte": 27,
+    "einleitung": [
+     "Sie entwerfen den Aufbau der Anwendung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufgaben der drei Teile Model, View und Controller in dieser Anwendung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Model: fachliche Daten und Regeln, also Termin, Kunde, Fahrzeug, die Prüfung freier Hebebühnen, Feiertage und das Speichern.",
+       "View: Darstellung der Seiten, z. B. Kalender mit freien Zeiten, Formular und Bestätigung; sie enthält keine Regeln.",
+       "Controller: nimmt Anfragen des Browsers an, liest die Eingaben, ruft das Model auf und wählt die passende View."
+      ],
+      "hinweise": [
+       {
+        "text": "Model: Daten und Regeln der Terminbuchung",
+        "punkte": 2
+       },
+       {
+        "text": "View: nur Darstellung",
+        "punkte": 2
+       },
+       {
+        "text": "Controller: Anfragen annehmen, Model aufrufen, View wählen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der möglichen Termine an einem Werktag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Termine",
+       "ergebnis": 36,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "17 - 8 = 9 Stunden",
+       "9 · 4 Hebebühnen = 36 Termine je Werktag"
+      ],
+      "hinweise": [
+       {
+        "text": "9 Stunden mal 4 Hebebühnen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf der Buchung als Folge von Nachrichten in Textform zwischen Browser, TerminController, TerminService, TerminRepository und View, einschließlich des Falls einer ausgebuchten Stunde."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Browser sendet POST /termine mit Datum, Stunde und Kennzeichen an den TerminController.",
+       "TerminController prüft die Pflichtfelder und ruft buchen(anfrage) am TerminService auf.",
+       "TerminService prüft Sonntag und Feiertag und fragt zaehleTermine(datum, stunde) beim TerminRepository ab.",
+       "Ist die Zahl kleiner als 4, speichert der TerminService den Termin über das TerminRepository und gibt den Termin zurück; der TerminController wählt die View „Bestätigung“.",
+       "Ist die Stunde ausgebucht, wirft der TerminService die Ausnahme StundeAusgebucht. Der TerminController fängt sie ab und zeigt die View „Formular“ erneut mit der Meldung „Diese Stunde ist ausgebucht“ und freien Stunden; die Eingaben bleiben erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "POST mit den Daten an den Controller",
+        "punkte": 1
+       },
+       {
+        "text": "Controller prüft Pflichtfelder, ruft den Service",
+        "punkte": 1
+       },
+       {
+        "text": "Service prüft Arbeitstag und zählt Termine im Repository",
+        "punkte": 2
+       },
+       {
+        "text": "Speichern bei freier Hebebühne, View Bestätigung",
+        "punkte": 2
+       },
+       {
+        "text": "ausgebucht: Ausnahme, Formular mit Meldung und Eingaben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung des Vorschlags des Kollegen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Regeln gehören in das Model. In der Vorlage wären sie nicht testbar und würden bei einer App oder Telefonbuchung fehlen.",
+       "Sie könnten durch direkte Anfragen an den Server umgangen werden; die View zeigt nur das Ergebnis an, das ihr übergeben wird. Der Vorschlag ist abzulehnen."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Regel nicht testbar bzw. fehlt in anderen Zugängen (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. Prüfung durch direkte Anfragen umgehbar (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klassen TerminController und TerminService in UML-Textnotation mit Attributen und Methoden."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "TerminController: - service: TerminService, + formularZeigen(datum: Date): View, + buchen(anfrage: TerminAnfrage): View",
+       "TerminService: - repository: TerminRepository, - anzahlHebebuehnen: int, + freieStunden(datum: Date): List<int>, + buchen(anfrage: TerminAnfrage): Termin, - istArbeitstag(datum: Date): boolean"
+      ],
+      "hinweise": [
+       {
+        "text": "Controller mit Verweis auf den Service",
+        "punkte": 1
+       },
+       {
+        "text": "Controller-Methoden für Formular und Buchung",
+        "punkte": 1
+       },
+       {
+        "text": "Service mit Repository und Zahl der Hebebühnen",
+        "punkte": 1
+       },
+       {
+        "text": "Service-Methoden für freie Stunden, Buchung und Arbeitstag",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u111",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 111,
+   "firma": "Landhandel Kornfeld",
+   "ausgangssituation": [
+    "Der Landhandel Kornfeld kauft Getreide von Landwirten an. Die Anlieferungen werden seit 20 Jahren in einer Desktop-Anwendung erfasst; die Maske zeigt 38 Felder auf einem Bildschirm. Sie soll durch eine Webanwendung ersetzt werden, die auch auf einem Tablet an der Waage läuft.",
+    "Wie oft die Felder in einem Jahr gefüllt wurden, steht in Anlage 1.",
+    "Die langjährigen Mitarbeitenden springen mit der Eingabetaste von Feld zu Feld und kennen die Reihenfolge auswendig. Sie befürchten, dass die neue Anwendung langsamer ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Füllgrad der 38 Felder in einem Jahr",
+     "spalten": [
+      "Gruppe",
+      "Felder",
+      "gefüllt bei",
+      "Beispiele"
+     ],
+     "zeilen": [
+      [
+       "häufig",
+       "12",
+       "mehr als 90 % der Anlieferungen",
+       "Landwirt, Getreideart, Gewicht, Feuchte"
+      ],
+      [
+       "gelegentlich",
+       "9",
+       "10 % bis 90 %",
+       "Besatz, Fallzahl, Lagerplatz"
+      ],
+      [
+       "selten",
+       "17",
+       "weniger als 10 %",
+       "einige seit Jahren gar nicht mehr"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erfassungsmaske einer alten Desktop-Anwendung ins Web übertragen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie gestalten die neue Erfassungsmaske."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Anteil jeder Gruppe an allen Feldern in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gruppe",
+        "Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "häufige Felder",
+         {
+          "loesung": [
+           "31,6",
+           "31.6",
+           "31,6 %",
+           "31,6%",
+           "31.6 %",
+           "31.6%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gelegentliche Felder",
+         {
+          "loesung": [
+           "23,7",
+           "23.7",
+           "23,7 %",
+           "23,7%",
+           "23.7 %",
+           "23.7%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "seltene Felder",
+         {
+          "loesung": [
+           "44,7",
+           "44.7",
+           "44,7 %",
+           "44,7%",
+           "44.7 %",
+           "44.7%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12 / 38 = 31,6 %",
+       "9 / 38 = 23,7 %",
+       "17 / 38 = 44,7 %"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufteilung der neuen Maske für die drei Gruppen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die 12 häufigen Felder stehen auf der Hauptmaske in der Reihenfolge des Ablaufs an der Waage.",
+       "Die 9 gelegentlichen Felder stehen in einem aufklappbaren Bereich „Qualitätswerte“, der sich bei bestimmten Getreidearten automatisch öffnet.",
+       "Die 17 seltenen Felder werden mit dem Fachbereich geprüft; was nicht mehr gebraucht wird, entfällt, der Rest steht auf einer Seite „Weitere Angaben“ (schrittweise Offenlegung)."
+      ],
+      "hinweise": [
+       {
+        "text": "häufige Felder auf der Hauptmaske in Ablaufreihenfolge",
+        "punkte": 2
+       },
+       {
+        "text": "gelegentliche Felder aufklappbar",
+        "punkte": 2
+       },
+       {
+        "text": "seltene Felder geprüft, gestrichen oder auf eigener Seite",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Gestaltungsentscheidungen, mit denen Sie die Befürchtung der erfahrenen Mitarbeitenden berücksichtigen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Eingabetaste springt wie bisher zum nächsten Feld; die Reihenfolge der häufigen Felder entspricht möglichst der alten Maske.",
+       "Die Maske ist vollständig per Tastatur bedienbar, die Tastenkürzel der alten Anwendung werden übernommen.",
+       "Werte werden vorbelegt, z. B. das Gewicht direkt von der Waage und der letzte Lagerplatz des Landwirts.",
+       "Erfahrene Mitarbeitende werden früh an Prototypen beteiligt, ihre Erfassungszeit wird mit der alten Anwendung verglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Eingabetaste und alte Reihenfolge (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Tastenkürzel übernommen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Vorbelegung von der Waage oder Beteiligung an Prototypen (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Grundsätze der DIN EN ISO 9241-110, denen diese Entscheidungen entsprechen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Erwartungskonformität",
+       "Aufgabenangemessenheit",
+       "Steuerbarkeit"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Vorgehen für die Umstellung von der alten auf die neue Anwendung in drei Schritten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Prototyp mit den häufigen Feldern erstellen und mit erfahrenen und neuen Mitarbeitenden testen.",
+       "Parallelbetrieb in einer ruhigen Zeit außerhalb der Ernte; beide Anwendungen schreiben in dieselbe Datenbank, oder es wird täglich abgeglichen.",
+       "Schulung, Umstellung und Abschaltung der alten Anwendung; die alten Daten bleiben lesbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Prototyp testen",
+        "punkte": 2
+       },
+       {
+        "text": "Parallelbetrieb außerhalb der Ernte",
+        "punkte": 2
+       },
+       {
+        "text": "Schulung, Umstellung, Abschaltung mit lesbaren Altdaten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u112",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 112,
+   "firma": "Wohnungsgenossenschaft Rosenhöhe",
+   "ausgangssituation": [
+    "Die Wohnungsgenossenschaft Rosenhöhe zeigt ihren 1 400 Mieterhaushalten im Mieterportal den monatlichen Verbrauch an Heizung, Warmwasser und Kaltwasser als Liniendiagramm.",
+    "Die Linien unterscheiden sich nur durch die Farbe: Heizung Orange #FFA500, Warmwasser Rot #D32F2F, Kaltwasser Grün #8BC34A. Alle Linien sind 1 Pixel dick und liegen auf weißem Grund. Die Legende steht unter dem Diagramm.",
+    "Annahmen und Leuchtdichten stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Annahmen und Werte",
+     "zeilen": [
+      "In jedem Haushalt nutzt eine Person das Portal, die Hälfte davon Männer.",
+      "Etwa 8 % der Männer und 0,5 % der Frauen haben eine Rot-Grün-Sehschwäche.",
+      "Grafische Objekte, die zum Verständnis nötig sind, brauchen nach WCAG mindestens 3 : 1 Kontrast zur Umgebung.",
+      "Relative Leuchtdichten: #FFFFFF = 1,0; #FFA500 = 0,4817; #D32F2F = 0,1609; #8BC34A = 0,4501; #1565C0 = 0,1327.",
+      "Kontrastverhältnis K = (L1 + 0,05) / (L2 + 0,05) mit L1 als hellerer Farbe."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verbrauchsdiagramm für Menschen mit Farbsehschwäche",
+    "punkte": 20,
+    "einleitung": [
+     "Sie machen das Diagramm für alle verständlich."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Nutzer des Portals vermutlich eine Rot-Grün-Sehschwäche haben. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personen",
+       "ergebnis": 59.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Männer: 700 · 0,08 = 56",
+       "Frauen: 700 · 0,005 = 3,5",
+       "Zusammen 59,5, also etwa 60 Nutzer"
+      ],
+      "hinweise": [
+       {
+        "text": "56 Männer",
+        "punkte": 1
+       },
+       {
+        "text": "3,5 Frauen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche beiden Linien für diese Nutzer schwer zu unterscheiden sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Orange und Grün: Beide haben fast die gleiche Helligkeit (0,4817 und 0,4501) und sind ohne Farbsinn kaum zu trennen; die Zuordnung über die Legende gelingt nicht sicher."
+      ],
+      "hinweise": [
+       {
+        "text": "Orange und Grün wegen fast gleicher Helligkeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Kontrastverhältnis jeder Farbe zu Weiß und Ihrer Bewertung, ob 3 : 1 erreicht ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Farbe",
+        "Kontrastverhältnis",
+        "3 : 1 erreicht"
+       ],
+       "zeilen": [
+        [
+         "Orange #FFA500",
+         {
+          "loesung": [
+           "1,97",
+           "1.97"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rot #D32F2F",
+         {
+          "loesung": [
+           "4,98",
+           "4.98"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Grün #8BC34A",
+         {
+          "loesung": [
+           "2,10",
+           "2,1",
+           "2.10",
+           "2.1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Blau #1565C0",
+         {
+          "loesung": [
+           "5,75",
+           "5.75"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Orange: 1,05 / 0,5317 = 1,97, nicht ausreichend",
+       "Rot: 1,05 / 0,2109 = 4,98, ausreichend",
+       "Grün: 1,05 / 0,5001 = 2,10, nicht ausreichend",
+       "Blau: 1,05 / 0,1827 = 5,75, ausreichend"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Änderungen am Diagramm, damit es ohne Farbe verständlich ist."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Jede Linie bekommt ein eigenes Muster (durchgezogen, gestrichelt, gepunktet) und eigene Markierungen wie Kreis, Quadrat und Dreieck.",
+       "Die Beschriftung steht direkt am Ende jeder Linie statt in einer getrennten Legende.",
+       "Farben unterscheiden sich auch in der Helligkeit und haben mindestens 3 : 1 Kontrast, z. B. Blau #1565C0, Rot #D32F2F und dunkles Grau.",
+       "Die Linien werden mindestens 3 Pixel dick; unter dem Diagramm steht eine Tabelle mit den Werten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. Linienmuster und Markierungen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. Beschriftung direkt an der Linie (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. kontrastreiche Farben, dickere Linien oder Wertetabelle (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u113",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 113,
+   "firma": "Stadttheater Hohenwalde",
+   "ausgangssituation": [
+    "Das Stadttheater Hohenwalde ist eine öffentliche Stelle und muss die BITV 2.0 einhalten. Ein Besucher mit Sehbehinderung meldet: Wenn er die Seite im Browser stark vergrößert, muss er beim Spielplan seitlich scrollen. Bei eigenen Einstellungen für Zeilenabstand werden Texte in den Knöpfen abgeschnitten.",
+    "Die Seite nutzt eine Schriftgröße von 16 px. Der Spielplan ist eine Liste von Vorstellungen, die nur aus Layoutgründen als Tabelle mit fester Breite von 960 px gebaut ist. Knöpfe haben eine feste Höhe von 32 px. Die Prüfwerte nach WCAG stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Prüfwerte nach WCAG",
+     "zeilen": [
+      "Umbruch (Reflow): Bei einer Breite von 320 CSS-Pixeln darf es kein seitliches Scrollen geben; ausgenommen sind Inhalte, die eine zweidimensionale Anordnung brauchen, z. B. echte Datentabellen.",
+      "Textabstände: Inhalt darf nicht verloren gehen, wenn Nutzer Zeilenhöhe auf das 1,5-Fache, Absatzabstand auf das 2-Fache, Zeichenabstand auf das 0,12-Fache und Wortabstand auf das 0,16-Fache der Schriftgröße setzen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vergrößerung und Textabstände auf der Theaterseite prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen und verbessern die Seite."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Vergrößerung in Prozent, bei der ein Fenster mit 1 280 CSS-Pixeln Breite nur noch 320 CSS-Pixel breit ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 400,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 280 / 320 = 4, also 400 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis der Breiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Tabelle mit fester Breite das Kriterium für den Umbruch verletzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei 400 % sind nur noch 320 CSS-Pixel sichtbar, die Tabelle mit 960 px ist dreimal so breit; der Besucher muss seitlich und senkrecht scrollen. Die Ausnahme für echte zweidimensionale Inhalte greift nicht, weil der Spielplan eine einfache Liste ist und untereinander dargestellt werden kann."
+      ],
+      "hinweise": [
+       {
+        "text": "seitliches Scrollen bei 320 px, Ausnahme greift nicht, weil nur eine Liste",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Werten der Textabstände in px bei 16 px Schrift."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Abstand",
+        "Wert in px"
+       ],
+       "zeilen": [
+        [
+         "Zeilenhöhe",
+         {
+          "loesung": [
+           "24"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Absatzabstand",
+         {
+          "loesung": [
+           "32"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zeichenabstand",
+         {
+          "loesung": [
+           "1,92",
+           "1.92"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Wortabstand",
+         {
+          "loesung": [
+           "2,56",
+           "2.56"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zeilenhöhe 1,5 · 16 px = 24 px",
+       "Absatzabstand 2 · 16 px = 32 px",
+       "Zeichenabstand 0,12 · 16 px = 1,92 px",
+       "Wortabstand 0,16 · 16 px = 2,56 px"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob ein einzeiliger Knopftext mit diesen Abständen sicher in einen Knopf mit 32 px Höhe passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Zeile braucht 24 px; sie passt nur, wenn der Innenabstand oben und unten zusammen höchstens 8 px beträgt. Wird der Text durch größeren Zeichen- und Wortabstand breiter und bricht um, braucht er 48 px und wird abgeschnitten. Sicher ist das also nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "24 px nur mit wenig Innenabstand, Umbruch braucht 48 px, nicht sicher",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Änderungen an Spielplan und Knöpfen, damit beide Kriterien erfüllt sind."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Spielplan wird bei schmaler Breite als Liste von Karten untereinander gezeigt (Datum, Titel, Uhrzeit, Ort, Knopf „Karten kaufen“), mit Media Query oder flexiblem Raster.",
+       "Breiten werden relativ angegeben, z. B. max-width: 100 % statt width: 960px.",
+       "Knöpfe bekommen statt fester Höhe eine Mindesthöhe, z. B. min-height: 44px, und Innenabstand; Text darf umbrechen.",
+       "Zeilenhöhe und Abstände werden in em oder ohne Einheit angegeben, damit sie mit der Schrift wachsen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. Spielplan als Karten untereinander (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. relative Breiten (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Änderung mit Beschreibung, z. B. Mindesthöhe statt fester Höhe (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfschritte nach dem Umbau."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Seite mit 400 % Zoom bzw. 320 CSS-Pixeln Breite prüfen",
+       "Textabstände mit einem Lesezeichen-Skript oder eigenem Stil setzen und prüfen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u114",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 114,
+   "firma": "Radkreis",
+   "ausgangssituation": [
+    "Die Stadtwerke einer Mittelstadt betreiben über ihre Tochter Radkreis Fahrradverleihstationen mit Terminal. Für die Ausleihe muss man Kundennummer und PIN eingeben, ein Rad wählen und die Ausleihe bestätigen.",
+    "Für eine neue Software-Version wurde ein Test mit je 20 Testpersonen gemacht (Anlage 1). Ein Teammitglied sagt: „V2 ist nur 30 Sekunden schneller, das lohnt den Aufwand nicht.“"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testergebnisse",
+     "spalten": [
+      "Version",
+      "Testpersonen",
+      "Ausleihe erfolgreich",
+      "mittlere Zeit der Erfolgreichen",
+      "Zufriedenheit (1 bis 5)"
+     ],
+     "zeilen": [
+      [
+       "V1",
+       "20",
+       "16",
+       "3,0 Minuten",
+       "3,1"
+      ],
+      [
+       "V2",
+       "20",
+       "19",
+       "2,5 Minuten",
+       "4,2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Effektivität und Effizienz zweier Versionen eines Verleih-Terminals vergleichen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie werten den Test aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe Effektivität, Effizienz und Zufriedenheit nach DIN EN ISO 9241-11 mit je der passenden Angabe aus Anlage 1."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Effektivität ist die Genauigkeit und Vollständigkeit, mit der Nutzer ihr Ziel erreichen, hier der Anteil erfolgreicher Ausleihen.",
+       "Effizienz ist der Aufwand im Verhältnis zum Ergebnis, hier die benötigte Zeit.",
+       "Zufriedenheit beschreibt, wie die Nutzer die Bedienung erleben, hier die Mittelwerte des Fragebogens."
+      ],
+      "hinweise": [
+       {
+        "text": "Effektivität mit erfolgreichen Ausleihen",
+        "punkte": 2
+       },
+       {
+        "text": "Effizienz mit der Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "Zufriedenheit mit dem Fragebogen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Effektivität in Prozent und der Effizienz als Effektivität je Minute für beide Versionen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Version",
+        "Effektivität in %",
+        "Effizienz in % je Minute"
+       ],
+       "zeilen": [
+        [
+         "V1",
+         {
+          "loesung": [
+           "80",
+           "80,00",
+           "80.00",
+           "80 %",
+           "80%",
+           "80,00 %",
+           "80,00%",
+           "80.00 %",
+           "80.00%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "26,67",
+           "26.67",
+           "26,67 %",
+           "26,67%",
+           "26.67 %",
+           "26.67%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V2",
+         {
+          "loesung": [
+           "95",
+           "95,00",
+           "95.00",
+           "95 %",
+           "95%",
+           "95,00 %",
+           "95,00%",
+           "95.00 %",
+           "95.00%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "38",
+           "38,00",
+           "38.00",
+           "38 %",
+           "38%",
+           "38,00 %",
+           "38,00%",
+           "38.00 %",
+           "38.00%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1: 16 / 20 = 80 %, 80 % / 3,0 min = 26,67 % je Minute",
+       "V2: 19 / 20 = 95 %, 95 % / 2,5 min = 38 % je Minute"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Werten die Veränderung der Effizienz von V1 zu V2 in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 42.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 42.48
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie mit dem gerundeten Wert aus ba), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "(38 - 26,667) / 26,667 = 42,50 % mehr Effizienz",
+       "Mit gerundeten 26,67: 42,48 % (als Ersatzwert ebenfalls richtig)"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz bezogen auf V1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung der Aussage des Teammitglieds."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Zeit ist nur ein Teil des Ergebnisses: Mit V2 scheitern statt 4 nur noch 1 von 20 Personen an der Ausleihe; jede gescheiterte Ausleihe ist ein verlorener Kunde oder ein Anruf bei der Hotline.",
+       "Die Effizienz steigt deutlich, und die Zufriedenheit steigt von 3,1 auf 4,2. Die Aussage ist zu kurz gedacht."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. weniger gescheiterte Ausleihen (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. höhere Zufriedenheit bzw. Effizienz (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schwächen des Tests, die bei der Auswertung zu beachten sind."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mit 20 Personen je Version ist der Unterschied nicht sicher statistisch belegt",
+       "Testbedingungen statt Regen, Sonne auf dem Bildschirm oder Zeitdruck",
+       "Lerneffekt, wenn dieselben Personen beide Versionen in gleicher Reihenfolge testen"
       ]
      }
     ]
