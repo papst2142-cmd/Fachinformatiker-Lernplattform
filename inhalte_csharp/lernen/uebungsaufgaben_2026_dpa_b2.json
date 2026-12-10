@@ -26079,6 +26079,1466 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u580",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 580,
+   "firma": "Gartenwelt Kraus",
+   "ausgangssituation": [
+    "Der Onlinehändler Gartenwelt Kraus verkauft künftig auch über einen Online-Marktplatz. Bisher schickt eine Mitarbeiterin jeden Montag eine Excel-Datei mit allen Artikeln per E-Mail. Nun soll der Marktplatz die Daten selbst über eine REST-API abrufen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Geplante Anfrage",
+     "zeilen": [
+      "GET /api/v1/artikel?seite=1&groesse=200",
+      "Authorization: Bearer <Token>",
+      "Antwort: JSON mit artikel_nr, bezeichnung, preis_eur, bestand, geaendert_am"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Artikeldaten eines Gartenversands über eine REST-API an einen Marktplatz liefern",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die geplante Anfrage. Der Bestand umfasst 18 450 Artikel; eine Seite liefert höchstens 200 Artikel. Die API erlaubt je Partner 60 Anfragen pro Minute. Täglich ändern sich etwa 2 % der Artikel; für den Änderungsabruf gibt es einen Filter geaendert_seit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Bestandteile der geplanten Anfrage."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "GET ist die HTTP-Methode zum Lesen.",
+       "/api/v1/artikel ist der Endpunkt für die Ressource Artikel; die Parameter seite und groesse steuern die Paginierung.",
+       "Der Header Authorization übergibt ein Token, über das der Händler den Partner erkennt und berechtigt."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Bestandteil mit Beschreibung, z. B. Methode GET zum Lesen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Bestandteil mit Beschreibung, z. B. Endpunkt mit Parametern für die Paginierung",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Bestandteil mit Beschreibung, z. B. Header mit Token zur Berechtigung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Bedeutung der Statuscodes für den Marktplatz."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Statuscode",
+        "Bedeutung"
+       ],
+       "zeilen": [
+        [
+         "200",
+         {
+          "loesung": [
+           "erfolgreich",
+           "OK",
+           "Anfrage erfolgreich",
+           "Erfolg"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "401",
+         {
+          "loesung": [
+           "nicht authentifiziert",
+           "Unauthorized",
+           "Token fehlt oder ungültig",
+           "Token ungültig",
+           "nicht autorisiert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "404",
+         {
+          "loesung": [
+           "nicht gefunden",
+           "Not Found",
+           "Ressource nicht gefunden",
+           "Seite nicht gefunden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "429",
+         {
+          "loesung": [
+           "zu viele Anfragen",
+           "Too Many Requests",
+           "Anfragelimit überschritten"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "200: Anfrage erfolgreich, Daten im Antwortkörper. 401: Token fehlt oder ist ungültig, neu authentifizieren.",
+       "404: Ressource oder Seite existiert nicht. 429: zu viele Anfragen, warten und später erneut anfragen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Anfragen ein vollständiger Abruf benötigt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 93,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 450 / 200 = 92,25, also 93 Anfragen"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Seiten aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, in wie vielen angefangenen Minuten der vollständige Abruf wegen der Begrenzung läuft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 Anfragen in der ersten und 33 in der zweiten Minute: 2 angefangene Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "60 je Minute, Rest in der zweiten Minute",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Anfragen für einen täglichen Abruf nur der geänderten Artikel."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 % von 18 450 = 369 Artikel; 369 / 200 = 1,845, also 2 Anfragen"
+      ],
+      "hinweise": [
+       {
+        "text": "369 geänderte Artikel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Vorteile der API gegenüber dem E-Mail-Versand."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Aktualität: Preise und Bestände können täglich oder öfter übernommen werden statt nur wöchentlich; das senkt Verkäufe von Artikeln, die nicht mehr vorrätig sind.",
+       "Interoperabilität: JSON mit fest benannten Feldern ist maschinenlesbar; Excel-Dateien mit wechselndem Aufbau sind fehleranfällig. Auch die Zugänglichkeit steigt: Der Marktplatz ruft selbst ab, der Zugriff ist über das Token geregelt und einzeln entziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualität: täglich statt wöchentlich, weniger Verkäufe ohne Bestand",
+        "punkte": 3
+       },
+       {
+        "text": "Interoperabilität oder Zugänglichkeit passend begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck von „v1“ im Pfad."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Versionsnummer erlaubt spätere, nicht abwärtskompatible Änderungen unter /api/v2, während bestehende Partner die alte Version weiter nutzen."
+      ],
+      "hinweise": [
+       {
+        "text": "spätere inkompatible Änderungen als neue Version",
+        "punkte": 2
+       },
+       {
+        "text": "bestehende Partner nutzen v1 weiter",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u581",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 581,
+   "firma": "Elektrogroßhandel Brandt",
+   "ausgangssituation": [
+    "Der Elektrogroßhandel Brandt speichert Kunden und Aufträge in einer relationalen Datenbank. Der Vertrieb Nord soll die Umsätze seiner Kunden im Jahr 2026 selbst auswerten. Er darf weder Kunden anderer Regionen noch das Kreditlimit sehen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabellen kunde und auftrag",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kd_nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "region",
+         "typ": "TEXT"
+        },
+        {
+         "name": "kreditlimit",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1001,
+         "Hansen Elektro",
+         "Nord",
+         50000
+        ],
+        [
+         1002,
+         "Meyer Haustechnik",
+         "Süd",
+         20000
+        ],
+        [
+         1003,
+         "Lichtbau Petersen",
+         "Nord",
+         30000
+        ],
+        [
+         1004,
+         "Kraft und Sohn",
+         "Nord",
+         15000
+        ]
+       ]
+      },
+      {
+       "name": "auftrag",
+       "spalten": [
+        {
+         "name": "auf_nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kd_nr",
+         "typ": "INTEGER",
+         "fk": "kunde.kd_nr"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "netto",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1001,
+         "2026-01-14",
+         1200.0
+        ],
+        [
+         2,
+         1003,
+         "2026-02-03",
+         850.5
+        ],
+        [
+         3,
+         1001,
+         "2026-03-20",
+         430.0
+        ],
+        [
+         4,
+         1002,
+         "2026-03-22",
+         990.0
+        ],
+        [
+         5,
+         1004,
+         "2025-12-30",
+         610.0
+        ],
+        [
+         6,
+         1003,
+         "2026-04-11",
+         1149.5
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Umsatzsicht für den Vertrieb Nord eines Elektrogroßhandels als View bereitstellen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabellen kunde und auftrag. Kunden ohne Auftrag in 2026 sollen mit Umsatz 0 erscheinen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Vorteile einer View für den Datenzugriff einer Fachabteilung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die View zeigt nur freigegebene Spalten und Zeilen; sensible Daten wie das Kreditlimit bleiben verborgen.",
+       "Die Fachabteilung muss Tabellenstruktur und JOINs nicht kennen, sie fragt eine einfache Sicht ab.",
+       "Die Berechnungslogik steht an einer Stelle und liefert für alle Nutzer dieselben Zahlen."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Vorteil mit Beschreibung, z. B. nur freigegebene Spalten und Zeilen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vorteil mit Beschreibung, z. B. einfache Abfrage ohne Kenntnis der Struktur",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vorteil mit Beschreibung, z. B. Logik an einer Stelle, gleiche Zahlen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Grenze einer View."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine View speichert keine Daten; aufwendige Views werden bei jeder Abfrage neu berechnet und können langsam sein. Views mit GROUP BY sind außerdem nicht änderbar."
+      ],
+      "hinweise": [
+       {
+        "text": "keine gespeicherten Daten, Neuberechnung kann langsam sein, mit GROUP BY nicht änderbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Abfrage, auf der die View v_umsatz_nord beruht (Spalten kd_nr, name, auftraege, umsatz_2026)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' WHERE k.region = 'Nord' GROUP BY k.kd_nr, k.name",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr WHERE k.region = 'Nord' AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY k.kd_nr, k.name",
+        "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY k.kd_nr, k.name"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE VIEW v_umsatz_nord AS",
+       "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026",
+       "FROM kunde k",
+       "LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31'",
+       "WHERE k.region = 'Nord'",
+       "GROUP BY k.kd_nr, k.name;",
+       "Ergebnis: 1001 Hansen Elektro 2 Aufträge 1 630,00; 1003 Lichtbau Petersen 2 Aufträge 2 000,00; 1004 Kraft und Sohn 0 Aufträge 0."
+      ],
+      "hinweise": [
+       {
+        "text": "Datumsbedingung in der JOIN-Bedingung des LEFT JOIN",
+        "punkte": 1
+       },
+       {
+        "text": "Region Nord und COALESCE für Umsatz 0",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Datumsbedingung in die JOIN-Bedingung gehört und nicht in die WHERE-Klausel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In der WHERE-Klausel würden die Zeilen von Kunden ohne Auftrag in 2026 wegfallen, weil a.datum dort NULL ist oder aus 2025 stammt; Kraft und Sohn würde fehlen. In der JOIN-Bedingung bleibt der Kunde durch den LEFT JOIN erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "in WHERE fällt Kraft und Sohn weg, in JOIN bleibt er erhalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Anweisung, mit der die Rolle rolle_vertrieb_nord nur Lesezugriff auf die View erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "GRANT SELECT ON v_umsatz_nord TO rolle_vertrieb_nord;"
+      ],
+      "hinweise": [
+       {
+        "text": "GRANT SELECT",
+        "punkte": 1
+       },
+       {
+        "text": "ON v_umsatz_nord",
+        "punkte": 1
+       },
+       {
+        "text": "TO rolle_vertrieb_nord",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Rolle kein Recht auf die Tabellen kunde und auftrag erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit Rechten auf die Tabellen könnte der Vertrieb Nord Kunden anderer Regionen und das Kreditlimit direkt lesen; der Schutz durch die View wäre umgangen."
+      ],
+      "hinweise": [
+       {
+        "text": "sonst andere Regionen und Kreditlimit sichtbar, View umgangen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u582",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 582,
+   "firma": "Versorgungszentrum am Lindenplatz",
+   "ausgangssituation": [
+    "Das Medizinische Versorgungszentrum am Lindenplatz führt eine neue Praxissoftware ein. Bisher haben alle 14 Beschäftigten dasselbe Benutzerkonto mit vollen Rechten genutzt. Künftig sollen Rechte über Rollen vergeben werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Rollen",
+     "spalten": [
+      "Rolle",
+      "Personen"
+     ],
+     "zeilen": [
+      [
+       "Ärztin/Arzt",
+       "4"
+      ],
+      [
+       "MFA Empfang",
+       "5"
+      ],
+      [
+       "Abrechnung",
+       "2"
+      ],
+      [
+       "Praxismanagement",
+       "1"
+      ],
+      [
+       "IT-Dienstleister",
+       "2"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Entwurf der Rechte-Matrix",
+     "spalten": [
+      "Rolle",
+      "Termine",
+      "Befunde",
+      "Abrechnungsdaten",
+      "Personaldaten",
+      "Systemkonfiguration"
+     ],
+     "zeilen": [
+      [
+       "Ärztin/Arzt",
+       "S",
+       "S",
+       "L",
+       "-",
+       "-"
+      ],
+      [
+       "MFA Empfang",
+       "S",
+       "-",
+       "-",
+       "-",
+       "-"
+      ],
+      [
+       "Abrechnung",
+       "?",
+       "?",
+       "?",
+       "?",
+       "?"
+      ],
+      [
+       "Praxismanagement",
+       "L",
+       "-",
+       "L",
+       "S",
+       "-"
+      ],
+      [
+       "IT-Dienstleister",
+       "-",
+       "-",
+       "-",
+       "-",
+       "S"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rollen und Rechte-Matrix für die Patientendaten eines Versorgungszentrums entwerfen",
+    "punkte": 27,
+    "einleitung": [
+     "Anlage 1 zeigt die Rollen mit der Zahl der Personen, Anlage 2 den Entwurf der Rechte-Matrix. Rechte: L (lesen), S (lesen und schreiben), - (kein Zugriff). Es gibt fünf Datenbereiche."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Grundsätze Need-to-know und minimale Rechte."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Need-to-know: Jede Person erhält nur Zugriff auf die Daten, die sie für ihre Aufgabe braucht.",
+       "Minimale Rechte: Auch innerhalb dieser Daten nur die nötige Stufe, also lesen statt schreiben, wenn lesen genügt."
+      ],
+      "hinweise": [
+       {
+        "text": "Need-to-know: nur die für die Aufgabe nötigen Daten",
+        "punkte": 2
+       },
+       {
+        "text": "minimale Rechte: nur nötige Stufe, lesen statt schreiben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen rollenbasierter Vergabe und Einzelrechten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei Einzelrechten wird jedes Recht jeder Person direkt zugewiesen. Bei rollenbasierter Vergabe (RBAC) erhält eine Rolle die Rechte, Personen werden nur der Rolle zugeordnet; das ist übersichtlicher und leichter zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Einzelrechte je Person, RBAC Rechte an Rolle und Person zur Rolle",
+        "punkte": 2
+       },
+       {
+        "text": "übersichtlicher, leichter zu prüfen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zeile der Rolle Abrechnung in der Rechte-Matrix."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rolle",
+        "Termine",
+        "Befunde",
+        "Abrechnungsdaten",
+        "Personaldaten",
+        "Systemkonfiguration"
+       ],
+       "zeilen": [
+        [
+         "Abrechnung",
+         {
+          "loesung": [
+           "L"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "kein Zugriff",
+           "kein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "S"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "kein Zugriff",
+           "kein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "kein Zugriff",
+           "kein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Abrechnung: Termine L, Befunde -, Abrechnungsdaten S, Personaldaten -, Systemkonfiguration -."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Abrechnung keinen Zugriff auf Befunde erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Abrechnung braucht Leistungsziffern, aber keine Befundtexte; nach Need-to-know erhält sie deshalb keinen Zugriff auf Befunde."
+      ],
+      "hinweise": [
+       {
+        "text": "Leistungsziffern genügen, Befundtexte nicht nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der IT-Dienstleister keinen Zugriff auf Patientendaten erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der IT-Dienstleister pflegt nur das System und braucht keine Patientendaten. Ein Zugriff im Fehlerfall erfolgt nur befristet und protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "pflegt nur das System, Zugriff im Fehlerfall nur befristet und protokolliert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Rechteentscheidungen bei Einzelvergabe zu pflegen sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Entscheidungen",
+       "ergebnis": 70,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "14 Personen · 5 Datenbereiche = 70"
+      ],
+      "hinweise": [
+       {
+        "text": "Personen mal Datenbereiche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Rollenrechte und Zuordnungen bei rollenbasierter Vergabe zu pflegen sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Einträge",
+       "ergebnis": 39,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "5 Rollen · 5 Datenbereiche = 25 Rollenrechte plus 14 Zuordnungen = 39"
+      ],
+      "hinweise": [
+       {
+        "text": "25 Rollenrechte plus 14 Zuordnungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Einträge, die bei rollenbasierter Vergabe für eine neue MFA anfallen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "1",
+        "5",
+        "6",
+        "25"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Eine Zuordnung zur Rolle MFA Empfang; bei Einzelvergabe wären es 5 Rechteentscheidungen."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Verfahren für Notfallzugriffe auf Befunde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine MFA ohne regulären Zugriff kann in einem Notfall Befunde über eine besondere Funktion öffnen. Sie muss einen Grund angeben, der Zugriff ist zeitlich begrenzt, wird protokolliert und von der ärztlichen Leitung nachträglich geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "besondere Funktion mit Grund, befristet",
+        "punkte": 2
+       },
+       {
+        "text": "Protokoll und nachträgliche Prüfung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u583",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 583,
+   "firma": "Spedition Kranz",
+   "ausgangssituation": [
+    "Die Spedition Kranz bietet Kunden eine Sendungsverfolgung im Internet an. Die Abfrage durchläuft vier Komponenten nacheinander; fällt eine aus, ist die Sendungsverfolgung nicht erreichbar."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Verfügbarkeiten",
+     "spalten": [
+      "Komponente",
+      "Verfügbarkeit"
+     ],
+     "zeilen": [
+      [
+       "Internetanbindung",
+       "99,8 %"
+      ],
+      [
+       "Firewall",
+       "99,9 %"
+      ],
+      [
+       "Applikationsserver",
+       "99,5 %"
+      ],
+      [
+       "Datenbankserver",
+       "99,7 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit der Sendungsverfolgung einer Spedition in Reihenschaltung berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Jahresverfügbarkeiten. Ein Großkunde verlangt im Vertrag eine Verfügbarkeit von mindestens 99,0 %. Rechnen Sie mit 8 760 Stunden je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Verfügbarkeit."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Verfügbarkeit ist der Anteil der vereinbarten Betriebszeit, in der ein System seine Funktion erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "Anteil der Betriebszeit mit erfüllter Funktion",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Gesamtverfügbarkeit einer Reihenschaltung kleiner ist als die der schwächsten Komponente."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Komponenten müssen gleichzeitig funktionieren, die Verfügbarkeiten werden deshalb multipliziert. Jeder Faktor ist kleiner als 1, das Produkt ist damit kleiner als jeder einzelne Faktor."
+      ],
+      "hinweise": [
+       {
+        "text": "Multiplikation, jeder Faktor kleiner 1",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtverfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,998 · 0,999 · 0,995 · 0,997 = 0,98904, also rund 98,90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Produkt der vier Verfügbarkeiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit der ungerundeten Gesamtverfügbarkeit die erwartete Ausfallzeit je Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 96.0,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 96.4
+      },
+      "loesung": [
+       "(1 - 0,98904) · 8 760 h = 96,0 Stunden je Jahr",
+       "Mit der gerundeten Gesamtverfügbarkeit 98,90 %: 0,011 · 8 760 h = 96,4 Stunden (ebenfalls richtig)."
+      ],
+      "hinweise": [
+       {
+        "text": "(1 - Verfügbarkeit) mal 8 760 h",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Wer mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit rechnet, erhält 96,4 Stunden; auch dieser Wert gilt als richtig."
+      }
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Vertragsanforderung erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Anforderung von 99,0 % wird mit 98,90 % knapp verfehlt; erlaubt wären 1 % von 8 760 h = 87,6 Stunden Ausfall, erwartet sind rund 96 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "98,90 % unter 99,0 %, 96 h statt höchstens 87,6 h",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Der Applikationsserver wird durch einen zweiten, gleich guten Server parallel ergänzt. Berechnen Sie die Verfügbarkeit des Serverpaars in Prozent. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.9975,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 - (1 - 0,995)² = 1 - 0,000025 = 0,999975, also 99,9975 %"
+      ],
+      "hinweise": [
+       {
+        "text": "1 minus Produkt der Ausfallwahrscheinlichkeiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die neue Gesamtverfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,998 · 0,999 · 0,999975 · 0,997 = 0,99399, also rund 99,40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Serverpaar statt Einzelserver im Produkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit der ungerundeten neuen Gesamtverfügbarkeit die erwartete Ausfallzeit je Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 52.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 52.6
+      },
+      "loesung": [
+       "(1 - 0,99399) · 8 760 h = 52,7 Stunden je Jahr; die Anforderung ist damit erfüllt.",
+       "Mit der gerundeten Gesamtverfügbarkeit 99,40 %: 0,006 · 8 760 h = 52,6 Stunden (ebenfalls richtig)."
+      ],
+      "hinweise": [
+       {
+        "text": "(1 - neue Verfügbarkeit) mal 8 760 h",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Wer mit der auf zwei Nachkommastellen gerundeten neuen Gesamtverfügbarkeit rechnet, erhält 52,6 Stunden; auch dieser Wert gilt als richtig."
+      }
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Voraussetzungen, damit die Rechnung für das Serverpaar gilt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "die beiden Server fallen unabhängig voneinander aus, etwa keine gemeinsame Stromversorgung",
+       "ein Lastverteiler schaltet bei Ausfall eines Servers automatisch um",
+       "jeder Server allein kann die volle Last tragen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u584",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 584,
+   "firma": "Kreisverwaltung Oberwald",
+   "ausgangssituation": [
+    "Die Kreisverwaltung Oberwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
+   ],
+   "aufgabe": {
+    "titel": "Zahl redundanter Datenbankserver für ein kommunales Fachverfahren bestimmen",
+    "punkte": 24,
+    "einleitung": [
+     "Die Server sollen parallel als Cluster betrieben werden: Das Verfahren läuft, solange mindestens ein Server arbeitet. Rechnen Sie mit einem Monat von 30 Tagen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie man die Verfügbarkeit einer Parallelschaltung berechnet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Parallelschaltung fällt nur aus, wenn alle Komponenten gleichzeitig ausfallen. Die Ausfallwahrscheinlichkeit ist das Produkt der Einzelausfälle, die Verfügbarkeit 1 minus dieses Produkt: A = 1 - (1 - a)^n."
+      ],
+      "hinweise": [
+       {
+        "text": "fällt nur aus, wenn alle ausfallen",
+        "punkte": 1
+       },
+       {
+        "text": "A = 1 - (1 - a)^n",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Redundanz die Verfügbarkeit erhöht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Produkt kleiner Ausfallwahrscheinlichkeiten wird mit jedem weiteren Server noch kleiner; deshalb steigt die Verfügbarkeit mit jedem zusätzlichen Server."
+      ],
+      "hinweise": [
+       {
+        "text": "Produkt der Ausfälle wird mit jedem Server kleiner",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Verfügbarkeit in Prozent. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "parallele Server",
+        "Verfügbarkeit in %"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "98"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "99,96",
+           "99.96"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "99,9992",
+           "99.9992"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Ein Server: 98 % (Ausfall 0,02).",
+       "Zwei Server: 1 - 0,02² = 0,9996, also 99,96 %.",
+       "Drei Server: 1 - 0,02³ = 0,999992, also 99,9992 %."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Server mindestens nötig sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Server",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Zwei Server erreichen 99,99 % nicht (99,96 %), nötig sind mindestens drei Server."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für 99,99 % die erlaubte Ausfallzeit je Monat in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 4.32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 24 · 60 = 43 200 Minuten; 0,0001 · 43 200 = 4,32 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "43 200 Minuten je Monat",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit je Monat in Minuten bei zwei Servern. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 17.28,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,0004 · 43 200 = 17,28 Minuten, das Vierfache des erlaubten Werts"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallwahrscheinlichkeit 0,0004",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Annahme unabhängiger Ausfälle für dieses Cluster realistisch ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur bedingt: In der Praxis gibt es gemeinsame Ursachen, die alle Server zugleich treffen; die tatsächliche Verfügbarkeit liegt daher unter dem berechneten Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "gemeinsame Ursachen, tatsächliche Verfügbarkeit niedriger",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei gemeinsame Fehlerursachen mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Stromausfall im Rechenzentrum: getrennte Stromkreise und unterbrechungsfreie Stromversorgung.",
+       "Fehlerhaftes Update der Datenbanksoftware: Updates zuerst in einer Testumgebung und dann nacheinander einspielen.",
+       "Ausfall des gemeinsamen Speichersystems oder Netzwerks: eigener Speicher je Server mit Replikation und doppelte Netzanbindung."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Fehlerursache mit Beschreibung, z. B. Strom: getrennte Kreise, USV",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Fehlerursache mit Beschreibung, z. B. Update: Testumgebung, nacheinander",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Fehlerursache mit Beschreibung, z. B. Speicher oder Netz: Replikation, doppelte Anbindung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
