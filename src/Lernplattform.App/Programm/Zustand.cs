@@ -757,6 +757,18 @@ public static class Zustand
 
     public static IReadOnlyList<Core.Pruefung.Wiso2026.WisoSatz> WisoSaetze => _wiso.Value;
 
+    /// <summary>
+    /// U525 U0: Übungsaufgaben im Format 2026 (inhalte_csharp/lernen/uebungsaufgaben_2026.json), einmal geladen; die Ladepruefung
+    /// meldet jeden Fehler (Tests <c>Uebung2026Tests</c>), im Programm nie ein Absturz.
+    /// </summary>
+    private static readonly Lazy<Core.Pruefung.Echt.UebungBestand> _uebung = new(() =>
+        Core.Pruefung.Echt.Uebung2026.Laden(LernenDatei(Core.Pruefung.Echt.Uebung2026.DateiName)));
+
+    public static Core.Pruefung.Echt.UebungBestand UebungBestand => UebungProbe ?? _uebung.Value;
+
+    /// <summary>Nur Start-Test und Fotos: Probe der Übungsaufgaben statt der Datei (null = die Datei); zeigt sie auch neben den alten.</summary>
+    internal static Core.Pruefung.Echt.UebungBestand? UebungProbe { get; set; }
+
     /// <summary>Saetze schon im Hintergrund lesen (die Karte zeigt sie dann ohne Warten).</summary>
     public static void EchtVorab() => _ = Task.Run(() => _echt.Value);
 

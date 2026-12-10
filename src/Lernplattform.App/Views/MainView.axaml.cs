@@ -1348,7 +1348,28 @@ public partial class MainView : UserControl
             k.Echt.SatzStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht), Core.Texte.Pruefungsteile.Rolle(seite), satz)),
         (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter),
         () => _ = TeilPruefenAsync(Core.Texte.Pruefungsteile.B1, Core.Texte.EchtTexte.AmStueckKnopf, k =>
-            k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))));
+            k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))),
+        (seite, aufgabe) => _ = TeilUebungAsync(seite, aufgabe));
+
+    /// <summary>
+    /// U525 U0 (Entwurf v2 Bild 4 bis 8): eine Übungsaufgabe im Format 2026 im Pruefungstrainer, eingebettet unter „Üben“ mit der
+    /// Zeile „Bereich n · Übungsaufgaben“; „Zurück“ und „Zurück zur Liste“ fuehren zur Liste der Übungsaufgaben des Teils.
+    /// </summary>
+    private async Task TeilUebungAsync(string seite, Core.Pruefung.Echt.Uebungsaufgabe aufgabe)
+    {
+        var haelfte = HaelfteVon(seite);
+        async Task ZurListeAsync()
+        {
+            await ZeigeTeilAsync(haelfte, Core.Texte.Pruefungsteile.Ueben);
+            if (_seiten.GetValueOrDefault(haelfte) is PruefungsteilSeite teil)
+            {
+                teil.UebungListeZeigen(seite);
+            }
+        }
+        await EingebettetAsync(Seiten.Trainer, haelfte, Core.Texte.Pruefungsteile.Ueben,
+            ZurueckTitel(Core.Texte.Pruefungsteile.BereichKurz(seite), Core.Texte.Pruefungsteile.Szenarien), ZurListeAsync, seite);
+        ((TrainerSeite)_seiten[Seiten.Trainer]).Pruefen(k => k.Echt.UebungStartenAsync(aufgabe, () => _ = ZurListeAsync()));
+    }
 
     private async Task TeilFragenAsync(string seite, IReadOnlyList<string> fragen)
     {

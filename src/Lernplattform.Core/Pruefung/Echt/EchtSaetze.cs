@@ -243,7 +243,7 @@ public sealed record EchtBestand(IReadOnlyList<EchtSatz> Saetze, IReadOnlyList<E
 /// verletzt, wird mit klarer Meldung abgewiesen; das Programm stuerzt nie ab und laesst nie still etwas weg.
 /// Regeln nach dem Strukturblatt P12-260 (Abschnitte 1 bis 3).
 /// </summary>
-public static class EchtSaetze
+public static partial class EchtSaetze
 {
     public const string DateiName = "pruefungssaetze";
     public const string Datei = "pruefungssaetze.json";

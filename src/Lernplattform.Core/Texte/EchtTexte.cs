@@ -351,6 +351,35 @@ public static class EchtTexte
     public const string ErgebnisAufgabenUntertitel = "Unter 50 Prozent rot";
     public const string AufgabePunkte = "%d von %d";
 
+    // -- U525 U0: Übungsaufgaben im Format 2026 (Entwurf v2 U525-04, Nico 10.12.2026 „Ja, so bauen“) --------------------
+    public const string ZwischenstandUebung = "Zwischenstand: %d von %d Punkten";
+    public const string UebungKopf = "Übungsaufgabe · ohne Uhr, ohne Note";
+    public const string UebungAuswerten = "Auswerten";
+    public const string UebungAuswertenFrage = "Übungsaufgabe jetzt auswerten? Danach kannst du die Antworten nicht mehr ändern.";
+    public const string UebungZurListe = "Zurück zur Liste";
+    public const string UebungErgebnis = "%d von %d Punkten";
+    public const string UebungErgebnisZusatz = "%s · ohne Note";
+    public const string ProzentWert = "%d %%";
+    public const string UebungAngabe = "%d Aufgaben für %s im Format 2026, mit Punkten";
+    public const string UebungWaehlen = "Übungsaufgabe wählen";
+    public const string UebungWaehlenUnter = "%d Aufgaben im Format 2026 · nach Themen";
+    public const string UebungZuletzt = "zuletzt %d von %d Punkten (%s) am %s";
+    public const string UebungOffen = "noch nicht bearbeitet";
+    public const string UebungAlteFormAm = " · alte Form am %s bearbeitet";
+    public const string AlteFormTitel = "Bisher bearbeitet (alte Form)";
+    public const string AlteFormUnter = "%d Einträge, die letzten %d";
+    public const string AlteFormUnterEins = "1 Eintrag";
+    public const string AlteFormRichtig = "selbst: richtig";
+    public const string AlteFormFalsch = "selbst: falsch";
+    public const string AlteFormAngesehen = "nur angesehen";
+    public const string UebungAlteFormHinweis = "Alte Form: Übungsaufgaben ohne Punkte (bis Dezember 2026). Sie sind durch die neuen Aufgaben ersetzt; "
+        + "deine Einträge bleiben hier stehen.";
+    public const string StandUebung = " · Übungsaufgaben %d von %d";
+    public const string StandUebungProzent = ", %s der Punkte";
+    public const string StandAlteForm = " · alte Form: %d bearbeitet";
+    public const string UebungOffenTitel = "Offene Übungsaufgabe";
+    public const string UebungVerwerfen = "Die Übungsaufgabe „%s“ ist noch nicht ausgewertet. Diese Aufgabe neu beginnen und die andere verwerfen?";
+
     /// <summary>"1 Punkt", sonst "%d Punkte".</summary>
     public static string PunkteText(int punkte) => punkte == 1 ? EinPunkt : Beschriftungen.Einsetzen(Punkte, punkte);
 }

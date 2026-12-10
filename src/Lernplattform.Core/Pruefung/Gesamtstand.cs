@@ -30,11 +30,21 @@ public static class Gesamtstand
     public const string GeloeschtFeld = "_geloescht";
     public const string AktivSchluessel = "aktives_projekt";
 
-    /// <summary>exams: alle Pruefungen, neueste zuerst; kaputte Daten gelten als leer.</summary>
-    public static List<KlausurEintrag> Verlauf(Lernstand lernstand)
+    /// <summary>
+    /// exams: alle Pruefungen, neueste zuerst; kaputte Daten gelten als leer. U525 U0: ohne die Übungsaufgaben im Format 2026
+    /// (Art <see cref="Echt.Uebung2026.Art"/>); sie sind keine Pruefung und stehen nur in <see cref="Uebungen"/>.
+    /// </summary>
+    public static List<KlausurEintrag> Verlauf(Lernstand lernstand) => Lesen(lernstand,
+        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS NOT $art ORDER BY timestamp DESC, id DESC");
+
+    /// <summary>U525 U0: nur die Ergebnisse der Übungsaufgaben im Format 2026, neueste zuerst.</summary>
+    public static List<KlausurEintrag> Uebungen(Lernstand lernstand) => Lesen(lernstand,
+        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS $art ORDER BY timestamp DESC, id DESC");
+
+    private static List<KlausurEintrag> Lesen(Lernstand lernstand, string sql)
     {
         var liste = new List<KlausurEintrag>();
-        foreach (var z in lernstand.Abfragen("SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen ORDER BY timestamp DESC, id DESC"))
+        foreach (var z in lernstand.Abfragen(sql, ("$art", Echt.Uebung2026.Art)))
         {
             JsonNode? daten;
             try

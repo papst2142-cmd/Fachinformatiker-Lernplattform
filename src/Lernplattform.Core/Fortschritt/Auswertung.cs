@@ -109,8 +109,9 @@ public sealed class Auswertung
         // exams (neueste zuerst) und latest_weak
         var pruefungen = new List<PruefungZeile>();
         var erste = (Daten: (JsonNode?)null, Art: (object?)null, Zeit: (object?)null, Da: false);
+        // U525 U0: Übungsaufgaben im Format 2026 (eigene Art) sind keine Pruefung und stehen nicht in dieser Liste
         foreach (var z in db.Abfrage("SELECT timestamp, art, punkte, note, dauer, daten, uid"
-                     + " FROM pruefungen ORDER BY timestamp DESC, id DESC") ?? [])
+                     + " FROM pruefungen WHERE art IS NOT '" + Lernplattform.Core.Pruefung.Echt.Uebung2026.Art + "' ORDER BY timestamp DESC, id DESC") ?? [])
         {
             var art = PyText.Str(z[1]);
             var bekannt = PruefungName(z[1]);

@@ -2,7 +2,9 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Lernplattform.Core.Pruefung.Echt;
 using Lernplattform.Core.Texte;
+using Lernplattform.Programm;
 using Lernplattform.Views;
 
 namespace Lernplattform.Messung;
@@ -346,6 +348,79 @@ public static partial class AutoMessung
             // die laufende Runde beenden, ohne etwas zu speichern (wie „Zurück“): nur die Seite wechseln
             await ansicht.ZeigeAsync(id);
         }
+        // U525 U0 (Entwurf v2 U525-04): Übungsaufgaben im Format 2026 mit der Probe DV-1 (je Fachrichtung und Bereich eine Kopie):
+        // Zeile im Bereich, Liste mit Karte „alte Form“, Lauf, Bewertung und Ergebnis; nichts gespeichert, danach wieder ohne Probe
+        Zustand.UebungProbe = UebungProbeAlle();
+        PruefungsteilDaten.Vergessen();
+        try
+        {
+            var u = await Teil(Pruefungsteile.Teil2, Pruefungsteile.Ueben);
+            await u.NeuLadenAsync();
+            await ansicht.BildFertigAsync();
+            yield return "teil2/uebungen-2026";
+            u.UebungListeZeigen(Pruefungsteile.B1);
+            await ansicht.BildFertigAsync();
+            yield return "teil2-b1/uebung-liste";
+            var knopf = Pruefungsteile.Ueben + " " + Beschriftungen.Einsetzen(Pruefungsteile.AufgabeZeile, 1, 24);
+            if (KnopfNamens(u, knopf) is not { IsEnabled: true } k)
+            {
+                throw new InvalidOperationException("Start-Test: Knopf „" + knopf + "“ der Übungsaufgaben fehlt");
+            }
+            k.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await ansicht.BildFertigAsync();
+            var trainer = (TrainerSeite)ansicht.GebauteSeiten[Seiten.Trainer];
+            await trainer.Geladen;
+            var echt = trainer.Klausur!.Echt;
+            for (var i = 0; i < 50 && !echt.Uebung; i++)
+            {
+                await Task.Delay(20);
+            }
+            await ansicht.BildFertigAsync();
+            if (!echt.Uebung || !echt.Aktiv)
+            {
+                throw new InvalidOperationException("Start-Test: die Übungsaufgabe wurde nicht gezeigt");
+            }
+            yield return "teil2-b1/uebung-lauf";
+            echt.UebungBewertungFuerTests();
+            await ansicht.BildFertigAsync();
+            yield return "teil2-b1/uebung-bewertung";
+            echt.UebungErgebnisFuerTests();
+            await ansicht.BildFertigAsync();
+            yield return "teil2-b1/uebung-ergebnis";
+            echt.UebungVerwerfenFuerTests();
+        }
+        finally
+        {
+            Zustand.UebungProbe = null;
+            PruefungsteilDaten.Vergessen();
+        }
+        var zurueck = await Teil(Pruefungsteile.Teil2, Pruefungsteile.Ueben);
+        await zurueck.NeuLadenAsync();
         await Teil(Pruefungsteile.Teil1, Pruefungsteile.Ueben);
+    }
+
+    /// <summary>U525 U0: Probe DV-1 als Kopie fuer jede Fachrichtung und jeden Bereich (nur Start-Test; Stellen nur zum Unterscheiden).</summary>
+    private static UebungBestand UebungProbeAlle()
+    {
+        var json = (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(Uebung2026.ProbeDatei())!;
+        var liste = (System.Text.Json.Nodes.JsonArray)json["aufgaben"]!;
+        var vorlage = liste[0]!.DeepClone();
+        liste.Clear();
+        var i = 0;
+        foreach (var fr in (string[])["si", "ae", "dpa", "dv"])
+        {
+            foreach (var b in (string[])[EchtSaetze.B1, EchtSaetze.B2])
+            {
+                var k = vorlage.DeepClone().AsObject();
+                k["kennung"] = fr + "_" + b + "_u" + (701 + i).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                k["fachrichtung"] = fr;
+                k["bereich"] = b;
+                k["herkunft"] = 701 + i++;
+                liste.Add(k);
+            }
+        }
+        var bestand = Uebung2026.Laden(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()));
+        return bestand.Fehler.Count == 0 ? bestand
+            : throw new InvalidOperationException("Start-Test: Probe der Übungsaufgaben fehlerhaft: " + bestand.Fehler[0].Meldung);
     }
 }

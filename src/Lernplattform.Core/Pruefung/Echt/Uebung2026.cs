@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using Lernplattform.Core.Daten;
+
+namespace Lernplattform.Core.Pruefung.Echt;
+
+/// <summary>Eine Übungsaufgabe im Format 2026: Kennung, Fachrichtung, Bereich (b1, b2), Thema, alte Stelle und der Satz zum Laufen.</summary>
+/// <param name="Herkunft">Stelle der alten Übungsaufgabe in inhalte_csharp/lernen/szenarien_ap2.json (ab 0), die sie ersetzt.</param>
+public sealed record Uebungsaufgabe(string Kennung, string Fachrichtung, string Bereich, string Thema, int Herkunft, EchtSatz Satz)
+{
+    public EchtAufgabe Aufgabe => Satz.Aufgaben[0];
+}
+
+/// <summary>Alle gueltigen Übungsaufgaben und jeder Fehler der Ladepruefung (nie still weggelassen).</summary>
+public sealed record UebungBestand(IReadOnlyList<Uebungsaufgabe> Aufgaben, IReadOnlyList<EchtFehler> Fehler)
+{
+    public static readonly UebungBestand Leer = new([], []);
+
+    /// <summary>Aufgaben eines Bereichs (b1, b2) einer Fachrichtung in der Reihenfolge der Datei.</summary>
+    public IReadOnlyList<Uebungsaufgabe> Fuer(string fachrichtung, string bereich) =>
+        [.. Aufgaben.Where(a => a.Fachrichtung == fachrichtung && a.Bereich == bereich)];
+
+    public Uebungsaufgabe? Aufgabe(string? kennung) => Aufgaben.FirstOrDefault(a => a.Kennung == kennung);
+
+    /// <summary>Saetze fuer den Ablauf im echten Format (je Aufgabe ein Satz mit einer Aufgabe).</summary>
+    public EchtBestand AlsSaetze() => new([.. Aufgaben.Select(a => a.Satz)], Fehler);
+}
+
+/// <summary>Letztes Ergebnis einer Übungsaufgabe (Punkte, Hoechstpunkte, Zeit „JJJJ-MM-TT hh:mm:ss“).</summary>
+public sealed record UebungErgebnis(int Erreicht, int Hoechst, string Zeit);
+
+/// <summary>Ein Eintrag der alten Form (scenario_events): Zeit, Stelle, gespeicherter Titel, richtig (null = nur angesehen).</summary>
+public sealed record AlteFormEintrag(string Zeit, long Stelle, string Titel, bool? Richtig);
+
+/// <summary>Stand der Übungsaufgaben eines Bereichs: bearbeitet, alle, Anteil der Punkte (ganze Prozent) und alte Form.</summary>
+public sealed record UebungStand(int Bearbeitet, int Alle, int Prozent, int AlteForm);
+
+/// <summary>
+/// U525 U0 (Weisung P12-754, Entwurf v2 U525-04 woertlich, Plan U525-01/02): Übungsaufgaben im Format 2026.
+/// <list type="bullet">
+/// <item>Datei <c>inhalte_csharp/lernen/uebungsaufgaben_2026.json</c> (nur angehaengt): {"format": 7, "aufgaben": [...]}, je Eintrag
+/// "kennung" (z. B. dv_b1_u701), "fachrichtung", "bereich", "thema" (Thema des Bereichs), "herkunft" (Stelle der alten Aufgabe),
+/// "firma", "ausgangssituation", "anlagen" und "aufgabe" (eine Pruefungsaufgabe, Ladepruefung wie im echten Format).</item>
+/// <item>Ergebnis in der Tabelle „pruefungen“ unter der eigenen Art <see cref="Art"/> (ohne Note, nie im Verlauf der Pruefungen,
+/// nie im Gesamtergebnis); die laufende Übung in einer eigenen Ablage (<see cref="Ablage"/>), damit eine Pruefung nie blockiert wird.</item>
+/// <item>In einem Bereich erscheinen die neuen Aufgaben erst, wenn keine alte Übungsaufgabe dieses Bereichs mehr angeboten wird
+/// (Plan U525-01 Abschnitt 3: „sobald alle 175 des Bereichs fertig sind“); vorher bleibt alles wie bisher.</item>
+/// </list>
+/// </summary>
+public static class Uebung2026
+{
+    public const string Art = "uebung_2026";
+    public const string DateiName = "uebungsaufgaben_2026";
+    public const string Datei = DateiName + ".json";
+
+    /// <summary>Schluessel der laufenden Übung in einstellungen.json (getrennt von der laufenden Pruefung).</summary>
+    public const string Ablage = "laufende_uebung_2026";
+
+    private static readonly Regex KennungMuster = new("^(si|ae|dpa|dv)_(b1|b2)_u[0-9]{1,4}$", RegexOptions.CultureInvariant);
+
+    public static bool IstUebung(string? art) => art == Art;
+
+    /// <summary>Datei lesen und pruefen; null = Datei fehlt (keine Aufgaben, kein Fehler).</summary>
+    public static UebungBestand Laden(byte[]? datei)
+    {
+        if (datei is null)
+        {
+            return UebungBestand.Leer;
+        }
+        JsonObject? wurzel;
+        try
+        {
+            wurzel = JsonNode.Parse(datei) as JsonObject;
+        }
+        catch (JsonException kaputt)
+        {
+            return new([], [new(Datei, "kein gültiges JSON: " + kaputt.Message)]);
+        }
+        if (wurzel is null)
+        {
+            return new([], [new(Datei, "die Datei ist kein Objekt mit \"format\" und \"aufgaben\"")]);
+        }
+        var format = EchtSaetze.Ganz(wurzel["format"]);
+        if (format is null)
+        {
+            return new([], [new(Datei, "\"format\" fehlt")]);
+        }
+        if (format > EchtSaetze.Format)
+        {
+            return new([], [new(Datei, string.Create(CultureInfo.InvariantCulture,
+                $"Format {format} ist neuer als dieses Programm (kennt Format {EchtSaetze.Format}); bitte das Programm aktualisieren"))]);
+        }
+        if (format < EchtSaetze.Format)
+        {
+            return new([], [new(Datei, string.Create(CultureInfo.InvariantCulture, $"Übungsaufgaben gibt es erst ab Format {EchtSaetze.Format}"))]);
+        }
+        if (wurzel["aufgaben"] is not JsonArray liste)
+        {
+            return new([], [new(Datei, "\"aufgaben\" ist keine Liste")]);
+        }
+        var aufgaben = new List<Uebungsaufgabe>();
+        var fehler = new List<EchtFehler>();
+        var herkunft = new HashSet<int>();
+        for (var i = 0; i < liste.Count; i++)
+        {
+            var knoten = liste[i] as JsonObject;
+            var kennung = EchtSaetze.Text(knoten?["kennung"]) ?? string.Create(CultureInfo.InvariantCulture, $"Übungsaufgabe Nr. {i + 1}");
+            try
+            {
+                aufgaben.Add(Eintrag(kennung, knoten ?? throw new EchtLadefehler("Eintrag ist kein Objekt"), format.Value, aufgaben, herkunft));
+            }
+            catch (EchtLadefehler f)
+            {
+                fehler.Add(new(kennung, f.Message));
+            }
+            catch (Exception f) when (f is not OutOfMemoryException)
+            {
+                fehler.Add(new(kennung, "unerwarteter Fehler: " + f.Message));
+            }
+        }
+        return new(aufgaben, fehler);
+    }
+
+    private static Uebungsaufgabe Eintrag(string kennung, JsonObject u, int format, List<Uebungsaufgabe> bisher, HashSet<int> herkunftBisher)
+    {
+        var treffer = KennungMuster.Match(kennung);
+        if (!treffer.Success)
+        {
+            throw new EchtLadefehler("Kennung muss wie \"dv_b1_u701\" aufgebaut sein");
+        }
+        var fachrichtung = EchtSaetze.Pflicht(u, "fachrichtung");
+        var bereich = EchtSaetze.Pflicht(u, "bereich");
+        if (fachrichtung != treffer.Groups[1].Value || bereich != treffer.Groups[2].Value)
+        {
+            throw new EchtLadefehler("Fachrichtung und Bereich passen nicht zur Kennung");
+        }
+        if (bisher.Any(a => a.Kennung == kennung))
+        {
+            throw new EchtLadefehler("Kennung doppelt");
+        }
+        var thema = EchtSaetze.Pflicht(u, "thema");
+        var herkunft = EchtSaetze.Ganz(u["herkunft"]) is { } h && h >= 0 ? h
+            : throw new EchtLadefehler("\"herkunft\" muss die Stelle der alten Übungsaufgabe sein (ganze Zahl ab 0)");
+        if (!herkunftBisher.Add(herkunft))
+        {
+            throw new EchtLadefehler(string.Create(CultureInfo.InvariantCulture, $"die alte Stelle {herkunft} ist schon ersetzt"));
+        }
+        return new(kennung, fachrichtung, bereich, thema, herkunft, EchtSaetze.UebungSatz(kennung, fachrichtung, bereich, thema, u, format));
+    }
+
+    /// <summary>
+    /// Zeigt ein Bereich die neuen Übungsaufgaben? Ja, wenn er welche hat und keine alte mehr angeboten wird; <paramref name="probe"/>
+    /// (nur Start-Test und Fotos) zeigt sie auch neben den alten.
+    /// </summary>
+    public static bool Sichtbar(int neu, int alteVerbleibend, bool probe = false) => neu > 0 && (alteVerbleibend == 0 || probe);
+
+    /// <summary>Letztes Ergebnis je Übungsaufgabe aus dem Verlauf (neueste zuerst).</summary>
+    public static Dictionary<string, UebungErgebnis> Letzte(IEnumerable<KlausurEintrag> uebungen)
+    {
+        var letzte = new Dictionary<string, UebungErgebnis>(StringComparer.Ordinal);
+        foreach (var e in uebungen)
+        {
+            if (IstUebung(e.Art) && e.Daten is JsonObject d && Json.Text(d["satz"]) is { } kennung && !letzte.ContainsKey(kennung)
+                && d["themen"] is JsonObject themen && themen.Select(t => t.Value).OfType<JsonArray>().FirstOrDefault() is { Count: 2 } paar
+                && Json.Zahl(paar[0]) is { } erreicht && Json.Zahl(paar[1]) is { } hoechst && hoechst > 0)
+            {
+                letzte[kennung] = new((int)erreicht, (int)hoechst, e.Zeit);
+            }
+        }
+        return letzte;
+    }
+
+    /// <summary>Ganze Prozent (kaufmaennisch wie Python round: zur geraden Zahl bei .5).</summary>
+    public static int Prozent(int erreicht, int hoechst) => hoechst <= 0 ? 0 : (int)Math.Round(erreicht * 100.0 / hoechst, MidpointRounding.ToEven);
+
+    /// <summary>
+    /// Stand eines Bereichs (Nico 4a: zaehlt in DEIN STAND): bearbeitete Aufgaben von allen, Anteil der Punkte ueber das letzte
+    /// Ergebnis jeder bearbeiteten Aufgabe, dazu die Eintraege der alten Form.
+    /// </summary>
+    public static UebungStand Stand(IReadOnlyList<Uebungsaufgabe> aufgaben, IReadOnlyDictionary<string, UebungErgebnis> letzte, int alteForm)
+    {
+        var bearbeitet = aufgaben.Where(a => letzte.ContainsKey(a.Kennung)).Select(a => letzte[a.Kennung]).ToList();
+        return new(bearbeitet.Count, aufgaben.Count, Prozent(bearbeitet.Sum(e => e.Erreicht), bearbeitet.Sum(e => e.Hoechst)), alteForm);
+    }
+
+    /// <summary>Alle Eintraege der alten Form an diesen Stellen (Lernstand-Stelle = Zahl der bisherigen Szenarien + Stelle), neueste zuerst.</summary>
+    public static List<AlteFormEintrag> AlteForm(Lernstand lernstand, IReadOnlySet<long> stellen)
+    {
+        var liste = new List<AlteFormEintrag>();
+        if (stellen.Count == 0)
+        {
+            return liste;
+        }
+        foreach (var z in lernstand.Abfragen("SELECT timestamp, scenario_index, title, correct FROM scenario_events ORDER BY timestamp DESC, rowid DESC"))
+        {
+            if (z[1] is long stelle && stellen.Contains(stelle))
+            {
+                liste.Add(new(Convert.ToString(z[0], CultureInfo.InvariantCulture) ?? "", stelle, z[2] as string ?? "",
+                    z[3] is long r ? r != 0 : null));
+            }
+        }
+        return liste;
+    }
+
+    /// <summary>
+    /// Nur Start-Test und Tests: Probe mit der Übungsaufgabe DV-1 aus dem Entwurf U525-03/04 (Bereich 1 FIDV, alte Stelle 701);
+    /// wird nie angeboten und nie gespeichert.
+    /// </summary>
+    public static byte[] ProbeDatei()
+    {
+        using var strom = typeof(Uebung2026).Assembly.GetManifestResourceStream("Lernplattform.Core.Pruefung.Echt.UebungProbe.json")!;
+        using var puffer = new MemoryStream();
+        strom.CopyTo(puffer);
+        return puffer.ToArray();
+    }
+
+    /// <summary>Datum „TT.MM.JJJJ“ aus einer Zeit „JJJJ-MM-TT …“.</summary>
+    public static string Tag(string zeit) => zeit.Length >= 10 ? zeit[8..10] + "." + zeit[5..7] + "." + zeit[..4] : zeit;
+}

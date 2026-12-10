@@ -39,7 +39,12 @@ public sealed partial class EchtFormatTeil
     private readonly Action _leeren;
     private readonly Action _zurAuswahl;
     private readonly Func<bool> _andereLaeuft;
-    private readonly EchtAblauf _a;
+    // U525 U0: Ablauf der Pruefung und eigener Ablauf der Übungsaufgaben (eigene Ablage, blockiert nie eine Pruefung); _a ist der gezeigte
+    private readonly EchtAblauf _pruefung;
+    private readonly EchtAblauf _uebung;
+    private EchtAblauf _a;
+    // U525 U0: wohin „Zurück zur Liste“ fuehrt (gesetzt beim Start einer Übungsaufgabe)
+    private Action? _zurListe;
     private readonly DispatcherTimer _takt = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _speichern = new() { Interval = TimeSpan.FromMilliseconds(1200) };
     private readonly Dictionary<string, TextBox> _felder = new(StringComparer.Ordinal);
@@ -83,9 +88,13 @@ public sealed partial class EchtFormatTeil
         _leeren = leeren;
         _zurAuswahl = zurAuswahl;
         _andereLaeuft = andereLaeuft;
-        _a = new EchtAblauf(() => _probeBestand ?? Zustand.EchtBestand,
+        _pruefung = new EchtAblauf(() => _probeBestand ?? Zustand.EchtBestand,
             new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere), () => Zustand.Schreiber,
             () => DateTimeOffset.Now, TimeZoneInfo.Local);
+        _uebung = new EchtAblauf(() => Zustand.UebungBestand.AlsSaetze(),
+            new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere, Uebung2026.Ablage), () => Zustand.Schreiber,
+            () => DateTimeOffset.Now, TimeZoneInfo.Local);
+        _a = _pruefung;
         _takt.Tick += (_, _) => Ticken();
         _speichern.Tick += (_, _) => Festhalten();
         _koerper.SizeChanged += (_, _) =>
@@ -101,7 +110,10 @@ public sealed partial class EchtFormatTeil
     }
 
     /// <summary>Gespeicherte Pruefung im echten Format (auch in der Bewertung)?</summary>
-    public bool Laeuft => _a.Laeuft || WisoLaeuft;
+    public bool Laeuft => _pruefung.Laeuft || WisoLaeuft;
+
+    /// <summary>U525 U0: wird gerade eine Übungsaufgabe im Format 2026 gezeigt (Lauf, Bewertung, Ergebnis)?</summary>
+    internal bool Uebung => _a == _uebung;
 
     /// <summary>Wird gerade eine Pruefung im echten Format gezeigt (Lauf, Bewertung, Ergebnis)?</summary>
     public bool Aktiv { get; private set; }
@@ -133,6 +145,7 @@ public sealed partial class EchtFormatTeil
     public bool Zeigen()
     {
         _probeBestand = null;
+        _a = _pruefung;
         if (WisoLaeuft)
         {
             return WisoZeigen();
@@ -180,7 +193,14 @@ public sealed partial class EchtFormatTeil
         switch (schritt.Ansicht)
         {
             case EchtAnsicht.Auswahl:
-                _zurAuswahl();
+                if (Uebung && _zurListe is { } liste)
+                {
+                    liste();
+                }
+                else
+                {
+                    _zurAuswahl();
+                }
                 break;
             case EchtAnsicht.Lauf:
                 _reiter = Ausgang;
@@ -196,7 +216,7 @@ public sealed partial class EchtFormatTeil
                 {
                     AbgleichDienst.NachDemLernen();
                 }
-                if (!_a.Probe && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
+                if (!_a.Probe && !Uebung && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
                 {
                     // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig); K4: Ergebnis merken
                     AmStueckBereichMerken(stand, _a.ErgebnisArt!, _a.Ergebnis!);
@@ -212,7 +232,7 @@ public sealed partial class EchtFormatTeil
         }
     }
 
-    private Pruefungsbereich Bereich => EchtArten.Bereich(_a.Art)!;
+    private Pruefungsbereich Bereich => Uebung && _a.Satz is { } u ? Fachrichtung.Nach(u.Fachrichtung).Bereich(u.Bereich) : EchtArten.Bereich(_a.Art)!;
 
     /// <summary>Aufgabe und Anlagen nebeneinander: breiter Koerper und Schrift unter der Stufe "untereinander".</summary>
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= ZweiSpaltenAb * Schrift.Faktor;
@@ -297,6 +317,7 @@ public sealed partial class EchtFormatTeil
     /// </summary>
     internal Task SatzStartenAsync(Fachrichtung fachrichtung, string rolle, EchtSatz? satz)
     {
+        _a = _pruefung;
         if (rolle == EchtAmStueck.Wiso)
         {
             return WisoEinzelnAsync();      // Pruefung 2026: WiSo im Format 2026 (ein Bestand fuer alle Fachrichtungen)
@@ -311,6 +332,7 @@ public sealed partial class EchtFormatTeil
     /// </summary>
     internal async Task AmStueckStartenAsync(Fachrichtung fachrichtung)
     {
+        _a = _pruefung;
         if (_andereLaeuft())
         {
             await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
@@ -433,10 +455,20 @@ public sealed partial class EchtFormatTeil
         var verbleibend = Schrift.Text(PruefungTexte.Verbleibend, "Klein", FontWeight.Normal, "Pinsel.muted");
         verbleibend.VerticalAlignment = VerticalAlignment.Bottom;
         verbleibend.Margin = new Thickness(10, 0, 0, 6);
-        var abgeben = LernTeile.Knopf(PruefungTexte.Abgeben, true);
+        var abgeben = LernTeile.Knopf(Uebung ? EchtTexte.UebungAuswerten : PruefungTexte.Abgeben, true);
         abgeben.Click += async (_, _) => await AbgebenAsync(auto: false);
-        var abbrechen = LernTeile.Knopf(PruefungTexte.Abbrechen);
-        abbrechen.Click += async (_, _) => await AbbrechenAsync();
+        var abbrechen = LernTeile.Knopf(Uebung ? EchtTexte.UebungZurListe : PruefungTexte.Abbrechen);
+        abbrechen.Click += async (_, _) =>
+        {
+            if (Uebung)
+            {
+                UebungZurListe();       // U525 U0: der Stand bleibt gespeichert, die Aufgabe geht spaeter weiter
+            }
+            else
+            {
+                await AbbrechenAsync();
+            }
+        };
         _fortschritt = Schrift.Text("", "Klein", FontWeight.Normal, "Pinsel.muted");
         var kopf = new StackPanel
         {
@@ -458,8 +490,15 @@ public sealed partial class EchtFormatTeil
             kopf.Children.Insert(0, new Border { Padding = new Thickness(10, 6), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 0, 6),
                 Child = new LernText(banner, "Klein", FontWeight.Bold, "Pinsel.text") }.Farbe(Border.BackgroundProperty, "Pinsel.card_alt"));
         }
-        _koerper.Children.Add(Schrift.KopfKarte(BereichName, satz.Firma, kopf));
-        _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: true), _reiter, w =>
+        if (Uebung)
+        {
+            // U525 U0 (Entwurf v2 Bild 4): ohne Uhr und ohne Zeitfrage; „Auswerten“ und „Zurück zur Liste“
+            _uhr.IsVisible = false;
+            verbleibend.IsVisible = false;
+            _uhr = null;
+        }
+        _koerper.Children.Add(Schrift.KopfKarte(Uebung ? EchtTexte.UebungKopf : BereichName, satz.Firma, kopf));
+        _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: !Uebung, ausgang: true), _reiter, w =>
         {
             Festhalten();
             _reiter = w;
@@ -479,15 +518,15 @@ public sealed partial class EchtFormatTeil
         _koerper.Children.Add(_inhalt);
         LaufMalen();
         Ticken();
-        if (_a.ImLauf && !_a.Probe)
+        if (_a.ImLauf && !_a.Probe && !Uebung)
         {
             _takt.Start();
         }
     }
 
-    private static IEnumerable<(string, string)> Reiter(EchtSatz satz, bool mitZeitfrage)
+    private static IEnumerable<(string, string)> Reiter(EchtSatz satz, bool mitZeitfrage, bool ausgang = false)
     {
-        if (mitZeitfrage)
+        if (mitZeitfrage || ausgang)
         {
             yield return (Ausgang, EchtTexte.Ausgangssituation);
         }
@@ -1107,12 +1146,14 @@ public sealed partial class EchtFormatTeil
         _abgeben = true;
         try
         {
-            var nein = !auto && await Dialog.Zeigen(PruefungTexte.AbgebenTitel, PruefungTexte.AbgebenFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0;
+            var nein = !auto && (Uebung
+                ? await Dialog.Zeigen(EchtTexte.UebungAuswerten, EchtTexte.UebungAuswertenFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0
+                : await Dialog.Zeigen(PruefungTexte.AbgebenTitel, PruefungTexte.AbgebenFrage, TrainerTexte.Ja, TrainerTexte.Nein) != 0);
             if (_a.Zustand != zustand || !_a.ImLauf)
             {
                 return;
             }
-            auto = auto || _a.Rest <= 0;    // keine Pause: lief die Zeit waehrend der Rueckfrage ab, wird abgegeben
+            auto = auto || (!Uebung && _a.Rest <= 0);    // keine Pause: lief die Zeit waehrend der Rueckfrage ab, wird abgegeben
             if (nein && !auto)
             {
                 return;
@@ -1541,11 +1582,18 @@ public sealed partial class EchtFormatTeil
     {
         _leeren();
         Aktiv = true;
-        var bereich = EchtArten.Bereich(art)!;
-        var punkte = Schrift.Text(Beschriftungen.Einsetzen(PruefungTexte.PunkteMuster, Nummer(ergebnis.Punkte)), "Zahl", FontWeight.Bold,
-            LernTeile.Pinsel(Gesamtstand.Notenfarbe(ergebnis.Punkte)));
+        var uebung = Uebung2026.IstUebung(art);
+        // nach dem Abschluss ist der Lauf weg: den Bereich der Übungsaufgabe aus ihrer Kennung im Ergebnis
+        var bereich = uebung && Zustand.UebungBestand.Aufgabe(Json.Text(ergebnis.Daten["satz"])) is { } u
+            ? Fachrichtung.Nach(u.Fachrichtung).Bereich(u.Bereich) : EchtArten.Bereich(art)!;
+        // U525 U0 (Entwurf v2 Bild 8, Fund U3): Übungsaufgabe „x von y Punkten“, Prozent, ohne Note, ohne Dauer
+        var gesamt = ergebnis.Aufgaben.Sum(a => a.Hoechst);
+        var punkte = Schrift.Text(uebung ? Beschriftungen.Einsetzen(EchtTexte.UebungErgebnis, ergebnis.Punkte, gesamt)
+                : Beschriftungen.Einsetzen(PruefungTexte.PunkteMuster, Nummer(ergebnis.Punkte)), "Zahl", FontWeight.Bold,
+            LernTeile.Pinsel(Gesamtstand.Notenfarbe(uebung ? Uebung2026.Prozent(ergebnis.Punkte, gesamt) : ergebnis.Punkte)));
         punkte.Margin = new Thickness(0, 0, 18, 0);
-        var note = Schrift.Text(Beschriftungen.Einsetzen(PruefungTexte.NoteDauer, Navigation.NoteKurz, ergebnis.Note, Klausur.Zeittext(ergebnis.Dauer)),
+        var note = Schrift.Text(uebung ? Beschriftungen.Einsetzen(EchtTexte.UebungErgebnisZusatz, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, Uebung2026.Prozent(ergebnis.Punkte, gesamt)))
+                : Beschriftungen.Einsetzen(PruefungTexte.NoteDauer, Navigation.NoteKurz, ergebnis.Note, Klausur.Zeittext(ergebnis.Dauer)),
             "Normal", FontWeight.Bold);
         note.VerticalAlignment = VerticalAlignment.Bottom;
         note.Margin = new Thickness(0, 0, 0, 6);
@@ -1571,10 +1619,88 @@ public sealed partial class EchtFormatTeil
             });
         }
         _koerper.Children.Add(Schrift.KopfKarte(EchtTexte.ErgebnisAufgaben, EchtTexte.ErgebnisAufgabenUntertitel, balken));
-        var zurueck = LernTeile.Knopf(PruefungTexte.ZurAuswahl);
+        var zurueck = LernTeile.Knopf(uebung ? EchtTexte.UebungZurListe : PruefungTexte.ZurAuswahl);
         zurueck.HorizontalAlignment = HorizontalAlignment.Left;
-        zurueck.Click += (_, _) => _zurAuswahl();
+        zurueck.Click += (_, _) =>
+        {
+            if (uebung && _zurListe is { } liste)
+            {
+                liste();
+            }
+            else
+            {
+                _zurAuswahl();
+            }
+        };
         _koerper.Children.Add(zurueck);
+    }
+
+    // -- U525 U0: Übungsaufgabe im Format 2026 ------------------------------------------------------
+
+    /// <summary>
+    /// Übungsaufgabe zeigen: ihr offener Stand geht weiter; ist eine andere offen (noch nicht ausgewertet), wird nach einer
+    /// Rueckfrage neu begonnen. Ohne Uhr, ohne Zeitfrage, ohne Note; „Zurück zur Liste“ fuehrt nach <paramref name="zurListe"/>.
+    /// </summary>
+    internal async Task UebungStartenAsync(Uebungsaufgabe aufgabe, Action zurListe)
+    {
+        _zurListe = zurListe;
+        _a = _uebung;
+        if (_uebung.Laeuft)
+        {
+            var offen = new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere, Uebung2026.Ablage).Laden();
+            var kennung = Json.Text(offen?["satz"]);
+            if (kennung == aufgabe.Kennung || Zustand.UebungBestand.Aufgabe(kennung) is not { } andere)
+            {
+                if (kennung == aufgabe.Kennung)
+                {
+                    await SchrittAsync(_uebung.Zeigen());
+                    return;
+                }
+            }
+            else if (await Dialog.Zeigen(EchtTexte.UebungOffenTitel, Beschriftungen.Einsetzen(EchtTexte.UebungVerwerfen, andere.Aufgabe.Titel),
+                         TrainerTexte.Ja, TrainerTexte.Nein) != 0)
+            {
+                zurListe();
+                return;
+            }
+            _uebung.Zeigen();
+            _uebung.Abbrechen();
+        }
+        _a = _uebung;
+        await SchrittAsync(_uebung.Starten(aufgabe.Satz, Uebung2026.Art));
+    }
+
+    /// <summary>Start-Test: offene Übungsaufgabe abgeben und die Bewertung zeigen (nichts gebucht).</summary>
+    internal void UebungBewertungFuerTests()
+    {
+        Festhalten();
+        _uebung.Abgeben(auto: false);
+        _reiter = "1";
+        BewertungZeigen();
+    }
+
+    /// <summary>Start-Test: Ergebnis der offenen Übungsaufgabe zeigen, ohne es zu buchen (gleiche Ansicht wie nach dem Abschluss).</summary>
+    internal void UebungErgebnisFuerTests()
+    {
+        if (_uebung.Satz is { } satz && _uebung.Zustand is { } zustand)
+        {
+            ErgebnisZeigen(Uebung2026.Art, EchtBewertung.Auswerten(satz, zustand) with { Note = "" });
+        }
+    }
+
+    /// <summary>Start-Test: offene Übungsaufgabe verwerfen (nichts gebucht), zurueck zum Ablauf der Pruefung.</summary>
+    internal void UebungVerwerfenFuerTests()
+    {
+        _uebung.Abbrechen();
+        _a = _pruefung;
+        _zurListe = null;
+    }
+
+    private void UebungZurListe()
+    {
+        Festhalten();
+        _takt.Stop();
+        _zurListe?.Invoke();
     }
 
     // -- Start ohne Bedienung -----------------------------------------------------------------------
@@ -1750,6 +1876,7 @@ public sealed partial class EchtFormatTeil
     /// <summary>Nur fuer den Start ohne Bedienung: Ansicht <paramref name="art"/> (siehe <see cref="ProbeNamen"/>) ohne Speichern.</summary>
     internal void Probe(int art)
     {
+        _a = _pruefung;
         _speichern.Stop();
         _takt.Stop();
         switch (art)
