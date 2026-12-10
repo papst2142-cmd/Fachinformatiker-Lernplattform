@@ -3,7 +3,7 @@ using System.Numerics;
 namespace Lernplattform.Core.Spiel.Probe;
 
 /// <summary>
-/// Welle A 1.59.0 (Plan P3 T3, Nico 3b und P12-777: "Drehen etwa 2 s, Blinken ab Zugannaeherung, Autos halten davor, nachts bei
+/// Welle A 1.58.0 (Plan P3 T3, Nico 3b und P12-777: "Drehen etwa 2 s, Blinken ab Zugannaeherung, Autos halten davor, nachts bei
 /// offener Schranke dunkle Lichter"): die Schranken der Bahnuebergaenge bewegen sich mit dem Zug. Je Ausstattung
 /// (<see cref="Bahnuebergang.Kreuz"/> mit <see cref="Bahnuebergang.Kreuz.Beweglich"/>) eine <see cref="Stelle"/> mit dem Bereich
 /// der Strasse auf der Linie des Zugs (<see cref="Zugbahn"/>). Kommt der Zug (er erreicht den Bereich in hoechstens

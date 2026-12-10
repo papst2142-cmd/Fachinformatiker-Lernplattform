@@ -231,11 +231,11 @@ public sealed class Zugbahn
         return Weg(s) ? null : s;
     }
 
-    /// <summary>Welle A 1.59.0 (Nico P12-736): Tempo des Stundenzugs ohne Halt (Einheiten je Sekunde; 4 = 20 m/s).</summary>
+    /// <summary>Welle A 1.58.0 (Nico P12-736): Tempo des Stundenzugs ohne Halt (Einheiten je Sekunde; 4 = 20 m/s).</summary>
     public const float StundenzugTempo = 4f;
 
     /// <summary>
-    /// Welle A 1.59.0 (Nico P12-736 "jede volle Spielstunde ein Zug", ohne Halt): Weg der Front <paramref name="sekunden"/> nach dem
+    /// Welle A 1.58.0 (Nico P12-736 "jede volle Spielstunde ein Zug", ohne Halt): Weg der Front <paramref name="sekunden"/> nach dem
     /// Start. Der Zug kommt von ausserhalb (Front <see cref="StundenzugAnlauf"/> vor dem Anfang der Linie, geradeaus verlaengert),
     /// damit die Schranke eines Uebergangs nahe am Anfang rechtzeitig unten ist, und faehrt mit festem Tempo
     /// <see cref="StundenzugTempo"/> ueber die ganze Linie, bis er hinter dem Ende weg ist (null). Nur an einem Durchgangsbahnhof
@@ -255,7 +255,7 @@ public sealed class Zugbahn
     public const float StundenzugAnlauf = (float)(Schranken.Vorlauf * StundenzugTempo) + 1f;
 
     /// <summary>
-    /// Welle A 1.59.0: Weg auf der Linie am Lot von <paramref name="p"/> und der Abstand dorthin (z. B. fuer einen Bahnuebergang).
+    /// Welle A 1.58.0: Weg auf der Linie am Lot von <paramref name="p"/> und der Abstand dorthin (z. B. fuer einen Bahnuebergang).
     /// </summary>
     public (float Weg, float Abstand) WegBei(Vector2 p)
     {

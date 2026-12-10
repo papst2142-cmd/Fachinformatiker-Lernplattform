@@ -25,20 +25,20 @@ public static class Bahnuebergang
     public const float Seitlich = Nachtlicht.Rand + 0.23f;   // A 1.57.1: Rand bleibt 0,50 (Laternen an Strassen mit Gehweg: Nachtlicht.Abstand)
 
     /// <summary>
-    /// Welle A 1.59.0 (Nico P12-765/777, Bilder P3-06 "Ja, so bauen"): vorderste Kante der Ausstattung zur Strasse hin, vom Mast
+    /// Welle A 1.58.0 (Nico P12-765/777, Bilder P3-06 "Ja, so bauen"): vorderste Kante der Ausstattung zur Strasse hin, vom Mast
     /// gemessen: der offene Baum (Drehpunkt 0,21 plus halbe Dicke 0,014; der Antrieb reicht bis 0,215).
     /// </summary>
     public const float VorneVomMast = -SchrankeX + 0.014f;
 
     /// <summary>
-    /// Welle A 1.59.0: Abstand des Masts von der Strassenmitte an einer Strasse mit <paramref name="gehweg"/>: die vorderste
+    /// Welle A 1.58.0: Abstand des Masts von der Strassenmitte an einer Strasse mit <paramref name="gehweg"/>: die vorderste
     /// Kante buendig an der hinteren Gehwegkante, der Gehweg bleibt frei (wie die Laternen hinten an der Gehwegkante, nur
     /// ragt nichts auf den Gehweg). Ohne Gehweg oder ohne <see cref="Neu"/> wie bisher <see cref="Seitlich"/>.
     /// </summary>
     public static float SeitlichBei(float gehweg) => Neu && gehweg > 0 ? (StadtSzene.StrassenBreite / 2) + gehweg + VorneVomMast : Seitlich;
 
     /// <summary>
-    /// Welle A 1.59.0 (Plan P3 Abschnitt 1 T3): neue Schranke (Lage hinter dem Gehweg, langer Baum). Vorgabe aus (das bisherige
+    /// Welle A 1.58.0 (Plan P3 Abschnitt 1 T3): neue Schranke (Lage hinter dem Gehweg, langer Baum). Vorgabe aus (das bisherige
     /// Spiel der App bleibt unveraendert); das Godot-Spiel schaltet sie mit <see cref="NeuImProzess"/> fuer seinen Prozess an.
     /// Tests setzen <see cref="NeuFuerTests"/> (AsyncLocal, Sammelliste 307).
     /// </summary>
@@ -70,9 +70,9 @@ public static class Bahnuebergang
 
     /// <summary>
     /// Eine Ausstattung: Fuss des Masts, Blickrichtung des Kreuzes (vom Gleis weg, zum kommenden Verkehr), Richtung zur
-    /// Strassenmitte, Drehpunkt der Schranke (fuer die Bewegung) und Laenge des Baums (Welle A 1.59.0: Drehpunkt bis
+    /// Strassenmitte, Drehpunkt der Schranke (fuer die Bewegung) und Laenge des Baums (Welle A 1.58.0: Drehpunkt bis
     /// Strassenmitte; bisher <see cref="SchrankeLaenge"/>).
-    /// <para>Welle A 1.59.0 (Plan P3 T3): <paramref name="Achse"/> = Abstand des Masts von der Strassenmitte, <paramref name="Beweglich"/> =
+    /// <para>Welle A 1.58.0 (Plan P3 T3): <paramref name="Achse"/> = Abstand des Masts von der Strassenmitte, <paramref name="Beweglich"/> =
     /// Baum und Lichter stehen nicht im festen Netz, sondern werden mit <see cref="BaumLage"/> und <see cref="LichterNetz"/> einzeln gezeichnet
     /// (die Schranke senkt sich, <see cref="Schranken"/>; nur mit <see cref="Neu"/>).</para>
     /// </summary>
@@ -84,14 +84,14 @@ public static class Bahnuebergang
         /// <summary>Drehpunkt der Schranke in der Welt (oben am Antrieb).</summary>
         public Vector2 Drehpunkt => Fuss + (ZurStrasse * -SchrankeX);
 
-        /// <summary>Welle A 1.59.0: wo die Linie der Schranke die Strassenmitte schneidet (Haltelinie der Autos bezieht sich darauf).</summary>
+        /// <summary>Welle A 1.58.0: wo die Linie der Schranke die Strassenmitte schneidet (Haltelinie der Autos bezieht sich darauf).</summary>
         public Vector2 Strassenpunkt => Fuss + (ZurStrasse * Achse);
 
-        /// <summary>Welle A 1.59.0: Fahrtrichtung der Autos, die diese Schranke sperrt (sie kommen aus der Blickrichtung des Kreuzes).</summary>
+        /// <summary>Welle A 1.58.0: Fahrtrichtung der Autos, die diese Schranke sperrt (sie kommen aus der Blickrichtung des Kreuzes).</summary>
         public Vector2 Gesperrt => -Blick;
 
         /// <summary>
-        /// Welle A 1.59.0: Lage des Baums (<see cref="BaumNetz"/>) in der Welt; <paramref name="zu"/> 0 = offen (senkrecht), 1 = geschlossen
+        /// Welle A 1.58.0: Lage des Baums (<see cref="BaumNetz"/>) in der Welt; <paramref name="zu"/> 0 = offen (senkrecht), 1 = geschlossen
         /// (waagrecht ueber der Fahrbahn bis zur Strassenmitte). Der Baum dreht in der Ebene des Kreuzes (quer zur Strasse).
         /// </summary>
         public Matrix4x4 BaumLage(float zu) =>
@@ -115,7 +115,7 @@ public static class Bahnuebergang
     /// </summary>
     public static IEnumerable<Kreuz> Plaetze(Vector2 mitte, Vector2 richtung, float sinus, IReadOnlyList<Vector2> gleis, float gehweg = 0)
     {
-        // Welle A 1.59.0: hinter dem Gehweg, der Baum reicht geschlossen vom Drehpunkt bis zur Strassenmitte
+        // Welle A 1.58.0: hinter dem Gehweg, der Baum reicht geschlossen vom Drehpunkt bis zur Strassenmitte
         var seitlich = SeitlichBei(gehweg);
         var baum = seitlich == Seitlich ? SchrankeLaenge : seitlich + SchrankeX;
         foreach (var vor in (float[])[-1f, 1f])
@@ -175,11 +175,11 @@ public static class Bahnuebergang
     /// <summary>Netz einer Ausstattung im eigenen Raum (x = von der Strasse weg, y = oben, z = Blick) und die Ecken der Lichter.</summary>
     public static (Netz Netz, int LichtVon, int LichtBis) Bauen() => Bauen(SchrankeLaenge);
 
-    /// <summary>Wie <see cref="Bauen()"/> mit einem Baum der Laenge <paramref name="baum"/> (Welle A 1.59.0).</summary>
+    /// <summary>Wie <see cref="Bauen()"/> mit einem Baum der Laenge <paramref name="baum"/> (Welle A 1.58.0).</summary>
     public static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum) => Bauen(baum, true);
 
     /// <summary>
-    /// Welle A 1.59.0: Netz einer Ausstattung; ohne <paramref name="mitBaumUndLicht"/> fehlen der Baum und die zwei Lichter (sie werden bei
+    /// Welle A 1.58.0: Netz einer Ausstattung; ohne <paramref name="mitBaumUndLicht"/> fehlen der Baum und die zwei Lichter (sie werden bei
     /// einer beweglichen Schranke einzeln gezeichnet, <see cref="BaumNetz"/>, <see cref="LichterNetz"/>); alles andere gleich.
     /// </summary>
     private static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum, bool mitBaumUndLicht)
@@ -230,7 +230,7 @@ public static class Bahnuebergang
     }
 
     /// <summary>
-    /// Welle A 1.59.0: der Baum allein im Raum seines Drehpunkts (x quer, y = laengs nach oben ab 0 bis <paramref name="baum"/>), rot-weiss
+    /// Welle A 1.58.0: der Baum allein im Raum seines Drehpunkts (x quer, y = laengs nach oben ab 0 bis <paramref name="baum"/>), rot-weiss
     /// in sechs Teilen wie bisher. In die Welt mit <see cref="Kreuz.BaumLage"/>.
     /// </summary>
     public static Netz BaumNetz(float baum)
@@ -246,7 +246,7 @@ public static class Bahnuebergang
     }
 
     /// <summary>
-    /// Welle A 1.59.0: die zwei Lichter allein im Raum des Kreuzes (<see cref="Kreuz.Lage"/>), Farbe <see cref="Licht"/>. Sie leuchten
+    /// Welle A 1.58.0: die zwei Lichter allein im Raum des Kreuzes (<see cref="Kreuz.Lage"/>), Farbe <see cref="Licht"/>. Sie leuchten
     /// nur, solange <see cref="Schranken.Stelle.LichtAn"/> ja sagt (tags dunkelrot, nachts rot); bei offener Schranke dunkel.
     /// </summary>
     public static Netz LichterNetz()
@@ -264,7 +264,7 @@ public static class Bahnuebergang
 
     private static readonly Dictionary<float, (Netz Netz, int LichtVon, int LichtBis)> MusterJeBaum = [];
 
-    /// <summary>Welle A 1.59.0: Muster je Laenge des Baums (einmal gebaut, nie geaendert, nur kopiert).</summary>
+    /// <summary>Welle A 1.58.0: Muster je Laenge des Baums (einmal gebaut, nie geaendert, nur kopiert).</summary>
     private static (Netz Netz, int LichtVon, int LichtBis) MusterLang(float baum)
     {
         lock (MusterJeBaum)
@@ -280,7 +280,7 @@ public static class Bahnuebergang
 
     private static readonly Dictionary<float, (Netz Netz, int LichtVon, int LichtBis)> MusterFestJeBaum = [];
 
-    /// <summary>Welle A 1.59.0: Muster ohne Baum und Lichter (bewegliche Schranke), je Laenge des Baums einmal gebaut.</summary>
+    /// <summary>Welle A 1.58.0: Muster ohne Baum und Lichter (bewegliche Schranke), je Laenge des Baums einmal gebaut.</summary>
     private static (Netz Netz, int LichtVon, int LichtBis) MusterFest(float baum)
     {
         lock (MusterFestJeBaum)

@@ -252,7 +252,7 @@ Regeln:
 - Freigabe: Nico 09.12.2026 17:29 MEZ (Karte, „Ja, Fassung 6 (Nr. 40)“), Weisung GP-75 zu Meldung GP-64 Frage 2 = a. Test: `SollwerteTests`, `StadtbauFassung6Tests` (Datei = Fassung 5 bis auf Nummer, Licht und Pruefsumme; Licht = Rechnung des Spiels, Gegenprobe Fassung 5; Schreiben bitgleich), `StadtbauFassung5Tests` und `StadtbauFassung4Tests` (Licht = Rechnung mit den Tuerplatten bis A 1.55.4, `Tuerfeld.PlatteAltFuerProbe`), Werkzeug `LichtExportTests`.
 
 ## Nr. 41
-- Was: Stadt 1 bekommt **Fassung 7** mit der neuen Uhr "15 Minuten Gehen = ein Tag" (A 1.59.0).
+- Was: Stadt 1 bekommt **Fassung 7** mit der neuen Uhr "15 Minuten Gehen = ein Tag" (A 1.58.0).
   - `inhalte_csharp/spiel/stadtbau/aktiv.json`: vorher `"stadt1": 6`, nachher `"stadt1": 7`.
   - neu `inhalte_csharp/spiel/stadtbau/stadt1_fassung7.fistadt` = `stadt1_fassung6.fistadt` Zeile fuer Zeile gleich, nur anders: `"formatversion"` vorher 6, nachher 8 (Uhr mit Nenner); `"fassung"` vorher 6, nachher 7; in `"stadtdaten"` nur die Uhr: vorher `"minuten_je_schritt": 1`, nachher `"minuten_je_schritt": 13` und neu `"schritte_je_minuten": 105` (13 Spielminuten je 105 Schritte, Tag 07:00-20:00 = 6 300 Schritte = 15 Minuten Gehen, ohne Drift); die Pruefsumme. Karte, Innenraeume, Laternen, Beete und gebackenes Licht unveraendert. Kopie fuer das Werkzeug `tests/Stadtbau.Tests/Testdaten/stadt1_fassung7_S0.81.0.fistadt`.
   - Fassung 0 bis 6 bleiben unveraendert liegen.

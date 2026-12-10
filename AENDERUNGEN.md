@@ -1,5 +1,16 @@
 # Änderungen
 
+## A 1.58.0
+In der neuen Darstellung des Spiels lebt die Stadt jetzt: Autos, Bus und Zug fahren, und am Bahnübergang senkt sich die Schranke.
+
+- Autos und Taxis fahren durch die Stadt wie im bisherigen Spiel, mit denselben Modellen und Farben; an Festtagen abends sind wie gewohnt die Fest-Gestalten unterwegs.
+- Der Bus fährt seine Linie und hält an den Haltestellen, an denen Leute warten. Du kannst einsteigen, mitfahren und aussteigen; „Mit dem Bus“ über die Karte zeigt die Fahrt.
+- Jede volle Spielstunde fährt ein Zug ohne Halt durch die Stadt. Vorher blinken am Bahnübergang die Lichter, die Schranke senkt sich bis zur Straßenmitte, Autos warten davor, und nach dem Zug geht sie wieder auf.
+- Personen in den Häusern stehen und sitzen jetzt als richtige Figuren mit ihrem Aussehen.
+- Licht nach der Spieluhr: es wird abends dunkel und morgens hell wie im bisherigen Spiel.
+- Neue Spielzeit in Stadt 1: ein Spieltag (7 bis 20 Uhr) dauert 15 Minuten reines Gehen. Die Uhr läuft nur, wenn du draußen gehst; Bus und Wartezeiten passen sich daran an.
+- Das bisherige Spiel bleibt unverändert; Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.57.1
 Laternen und Fest-Deko in der neuen Darstellung des Spiels.
 

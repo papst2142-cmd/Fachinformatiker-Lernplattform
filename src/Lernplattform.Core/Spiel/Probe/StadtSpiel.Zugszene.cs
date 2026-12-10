@@ -84,7 +84,7 @@ public sealed partial class StadtSpiel
     }
 
     /// <summary>
-    /// Welle A 1.59.0 (Nico P12-736 "jede volle Spielstunde ein Zug"): statt der Durchfahrt nach echter Zeit faehrt ein Zug ohne Halt
+    /// Welle A 1.58.0 (Nico P12-736 "jede volle Spielstunde ein Zug"): statt der Durchfahrt nach echter Zeit faehrt ein Zug ohne Halt
     /// (<see cref="Zugbahn.Durchzug"/>), sobald die Spieluhr eine volle Stunde ueberschreitet (am Kopfbahnhof die Durchfahrt mit Halt).
     /// Auch ohne Fahrplan. Vorgabe aus (das Spiel der App bleibt unveraendert); das Godot-Spiel schaltet ihn an. Nur Darstellung:
     /// kein Ereignis, keine Spielzeit.
@@ -401,7 +401,7 @@ public sealed partial class StadtSpiel
     }
 
     /// <summary>
-    /// Welle A 1.59.0: alle <see cref="StundenzugPruefen"/> Sekunden die Spieluhr ansehen; hat sie seit dem letzten Blick eine volle
+    /// Welle A 1.58.0: alle <see cref="StundenzugPruefen"/> Sekunden die Spieluhr ansehen; hat sie seit dem letzten Blick eine volle
     /// Stunde ueberschritten (am selben Spieltag), faehrt der Stundenzug los. Der erste Blick und ein neuer Tag merken sich nur die Stunde.
     /// </summary>
     private bool StundenzugStart(double echt, Zugbahn bahn)

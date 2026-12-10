@@ -7,7 +7,7 @@ using Xunit;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Welle A 1.59.0 (Weisungen P12-747 und P12-753, Nico 10.12.2026 "C aber 15min nicht 13min", Sammelliste 560): Spielzeit.
+/// Welle A 1.58.0 (Weisungen P12-747 und P12-753, Nico 10.12.2026 "C aber 15min nicht 13min", Sammelliste 560): Spielzeit.
 /// Abnahmesaetze (Plan P3 Fassung 4, Abschnitt 7): A1 die Uhr laeuft nur beim Gehen draussen; A2 ein Tag 07:00-20:00 = genau
 /// 15 Minuten reines Gehen (6 300 Schritte bei 7 Schritten je Sekunde); A3 13 Minuten je 105 Schritte ganzzahlig ohne Drift
 /// (viele kurze Wege = ein langer Weg); A4 dieselbe Regel fuer freies Gehen, Wege per Karte und den Fussanteil des Busses, der

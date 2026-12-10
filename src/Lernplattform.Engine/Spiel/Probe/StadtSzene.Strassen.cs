@@ -489,7 +489,7 @@ public sealed partial class StadtSzene
             for (var li = 0; li < linien.Count; li++)
             {
                 var linie = linien[li];
-                // Welle A 1.59.0: Gehweg der Strasse fuer die Lage der Schranke (Bahnuebergang.SeitlichBei)
+                // Welle A 1.58.0: Gehweg der Strasse fuer die Lage der Schranke (Bahnuebergang.SeitlichBei)
                 var gehweg = kreuze && li < strassenGehweg.Count ? strassenGehweg[li] : 0f;
                 foreach (var (mitte, richtung, sinus) in Kreuzungen(p, linie))
                 {

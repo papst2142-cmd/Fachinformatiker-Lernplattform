@@ -175,7 +175,7 @@ public sealed class StadtbauFassungTests
         // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
         // gilt Fassung 3 (Fassung 2 plus Licht), seit A 1.51.0 (Weisung P12-640, Nr. 37) Fassung 4 (Licht mit den neuen Tueren),
         // seit Weisung P12-648 (Nr. 38) Fassung 5 (Licht mit den Kaesten auf der Wand), seit A 1.56.1 (Weisung GP-75, Nr. 40)
-        // Fassung 6 (Licht mit den kleineren Tuerplatten), seit A 1.59.0 (Weisung P12-790, Nr. 41) Fassung 7 (Uhr 13 je 105
+        // Fassung 6 (Licht mit den kleineren Tuerplatten), seit A 1.58.0 (Weisung P12-790, Nr. 41) Fassung 7 (Uhr 13 je 105
         // Schritte); Fassung 0 bis 6 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
         Assert.Equal(7, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));

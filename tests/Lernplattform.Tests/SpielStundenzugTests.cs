@@ -4,7 +4,7 @@ using Lernplattform.Core.Spiel.Probe;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Welle A 1.59.0 (Nico P12-736 "jede volle Spielstunde ein Zug"): mit <see cref="StadtSpiel.Stundenzug"/> faehrt ein Zug ohne Halt,
+/// Welle A 1.58.0 (Nico P12-736 "jede volle Spielstunde ein Zug"): mit <see cref="StadtSpiel.Stundenzug"/> faehrt ein Zug ohne Halt,
 /// sobald die Spieluhr eine volle Stunde ueberschreitet; sonst nie (keine Durchfahrt nach echter Zeit mehr). Nur Darstellung: kein
 /// Ereignis, keine Spielzeit. Ohne Schalter (Spiel der App) bleibt alles wie bisher (Gegenprobe in <see cref="SpielZugszeneTests"/>).
 /// </summary>

@@ -3,7 +3,7 @@ using Lernplattform.Core.Daten;
 namespace Lernplattform.Core.Spiel.Probe;
 
 /// <summary>
-/// Welle A 1.59.0 (Weisung P12-747, Nico 10.12.2026 "C aber 15min nicht 13min", Sammelliste 560): wie viele Spielminuten das
+/// Welle A 1.58.0 (Weisung P12-747, Nico 10.12.2026 "C aber 15min nicht 13min", Sammelliste 560): wie viele Spielminuten das
 /// Gehen kostet, als Bruch <see cref="Minuten"/> je <see cref="Schritte"/> (Stadt 1 ab der neuen Fassung 13 je 105: ein Spieltag
 /// 07:00-20:00 = 780 Minuten = 6 300 Schritte = 15 Minuten reines Gehen bei 7 Schritten je Sekunde). Bis A 1.58.0 galt
 /// "1 Minute je Schritt" (Nenner 1; Fassung 0: 2 Minuten je Schritt).
@@ -58,7 +58,7 @@ public readonly record struct Gehuhr(long Minuten, long Schritte)
     public double TaktHoechstens => Schritte == 1 ? Busfahrt.TaktHoechstens : Busfahrt.TaktHoechstens * Minuten / Schritte;
 
     /// <summary>
-    /// Welle A 1.59.0 (Weisung P12-763 Frage 1 = b): Wert, mit dem ein Weg zu Fuss gegen <see cref="Busfahrt.Plan.Vergleich"/>
+    /// Welle A 1.58.0 (Weisung P12-763 Frage 1 = b): Wert, mit dem ein Weg zu Fuss gegen <see cref="Busfahrt.Plan.Vergleich"/>
     /// steht. Ohne Nenner die Minuten (wie bis A 1.58.0), mit Nenner die Schritte: so entscheidet der Bus in Bruchteilen von
     /// Minuten im selben Verhaeltnis wie mit einer Minute je Schritt; Anzeige und Buchung bleiben ganze Minuten.
     /// </summary>

@@ -8,7 +8,7 @@ using Lernplattform.Core.Stadtbau;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Welle A 1.59.0 (Plan P3 Abschnitt 3, Nico 3b, P12-777): die Schranke am Bahnuebergang bewegt sich mit dem Zug. Abnahmesaetze:
+/// Welle A 1.58.0 (Plan P3 Abschnitt 3, Nico 3b, P12-777): die Schranke am Bahnuebergang bewegt sich mit dem Zug. Abnahmesaetze:
 /// S1 kommt der Zug, blinken die Lichter, dann senkt sich der Baum in etwa 2 s und ist ganz unten, bevor der erste Wagen die Strasse
 /// erreicht; S2 solange ein Wagen im Bereich der Strasse ist, ist die Schranke unten; S3 kein Auto steht auf dem Gleis, solange die
 /// Schranke nicht offen ist, Autos warten davor; S4 nach dem letzten Wagen hebt sie sich, danach ist sie offen und dunkel (auch nachts);

@@ -67,7 +67,7 @@ public partial class Haupt
             _bildLog.Kopf.Add("Fenster: " + FensterText() + " | Stufe " + (_uebergabe?.Stufe ?? "Vorgabe") + " | App " + AppVersion(_uebergabe) + " | " + SystemStand());
             _bildLog.Kopf.Add(_grafikwegZeile.Length > 0 ? _grafikwegZeile : "Grafikweg: " + (_grafikweg?.Zeile() ?? "unbekannt"));
         }
-        // Welle A 1.59.0 (P12-776 Frage 2 = a): "Bewegtes ms" der ganzen Runde (bleibt stehen, wenn das Spiel endet)
+        // Welle A 1.58.0 (P12-776 Frage 2 = a): "Bewegtes ms" der ganzen Runde (bleibt stehen, wenn das Spiel endet)
         if (Bewegt is { Gemessen: > 0 } b)
         {
             var (mitte, p95) = b.Messwerte();

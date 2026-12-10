@@ -234,7 +234,7 @@ public sealed partial class StadtSpiel
     /// Welle A 0.83.0: <paramref name="merker"/> (nur die Karte „Laufzeiten“ des Werkzeugs, je Spiel einer) merkt sich die
     /// Wege zu Fuss zwischen Tuer und Haltestelle; das Ergebnis bleibt gleich.
     /// </remarks>
-    /// <remarks>Welle A 1.59.0 (Weisung P12-747): <paramref name="vorher"/> = heute schon gegangene Schritte (Gehuhr ohne Drift;
+    /// <remarks>Welle A 1.58.0 (Weisung P12-747): <paramref name="vorher"/> = heute schon gegangene Schritte (Gehuhr ohne Drift;
     /// das Werkzeug rechnet ab Tagesbeginn mit 0).</remarks>
     public (long ZuFuss, long Bus)? BusLohntVon(string von, string ziel, long uhr, Busfahrt.Merker? merker = null, long vorher = 0) =>
         Linie is { } linie ? BusLohntVon(Szene, linie, von, ziel, uhr, merker, vorher) : null;
@@ -259,7 +259,7 @@ public sealed partial class StadtSpiel
     public long? MinutenVon(string von, string ziel, long vorher = 0) =>
         von != ziel && Stadt.Weg(von, ziel) is { } w ? Stadt.Gehminuten(vorher, w.Schritte) : null;
 
-    /// <summary>Welle A 1.59.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (fuer die Gehuhr ohne Drift).</summary>
+    /// <summary>Welle A 1.58.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (fuer die Gehuhr ohne Drift).</summary>
     private long FussVorher => Stadt.SchritteHeute(Ablauf.Stand);
 
     /// <summary>Mit dem Bus zum Ort: Ereignis schreiben (Uhr springt), dann zur Haltestelle, fahren, zum Ziel gehen.</summary>

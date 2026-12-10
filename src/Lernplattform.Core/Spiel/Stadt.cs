@@ -49,7 +49,7 @@ public sealed record StadtWeg(IReadOnlyList<(long X, long Y)> Zellen)
 /// rechnet <see cref="OrtFrei"/> und <see cref="Orte"/> wie Python (place_unlocked, map_places,
 /// Vergleichswerte G48 Teil Stadt).
 /// Regeln der Tagesuhr: Jeder Arbeitstag beginnt zu Hause um <see cref="Beginn"/>. Ein Weg kostet
-/// Minuten nach der <see cref="Gehuhr"/> (seit A 1.59.0 13 je 105 Schritte ohne Drift, Weisung P12-747; bis dahin
+/// Minuten nach der <see cref="Gehuhr"/> (seit A 1.58.0 13 je 105 Schritte ohne Drift, Weisung P12-747; bis dahin
 /// Schritte mal <see cref="MinutenJeSchritt"/>). Seit W10 (Weisung P8-34, Nico 2c) geht jeder Weg auch abends
 /// weiter; um <see cref="UhrSteht"/> (23:00) bleibt die Uhr stehen (Minuten eines Wegs werden darauf gekappt),
 /// bis die Figur zu Hause schlafen geht. Betreten geht nur, solange der Ort offen ist; vor einem Ort, der heute
@@ -90,7 +90,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
         Beginn = Py.Int(uhr["beginn"]);
         Abend = Py.Int(uhr["abend"]);
         MinutenJeSchritt = Py.Int(uhr["minuten_je_schritt"]);
-        // Welle A 1.59.0 (Weisung P12-747): Nenner der Gehuhr; fehlt er (alle Fassungen bis 6), gilt 1 wie bisher
+        // Welle A 1.58.0 (Weisung P12-747): Nenner der Gehuhr; fehlt er (alle Fassungen bis 6), gilt 1 wie bisher
         SchritteJeMinuten = Py.Hat(uhr, SchritteJeMinutenSchluessel) ? Py.Int(uhr[SchritteJeMinutenSchluessel]) : 1;
         Gehuhr = new Gehuhr(MinutenJeSchritt, SchritteJeMinuten);
         Heim = Py.Str(uhr["heim"]);
@@ -314,17 +314,17 @@ public sealed partial class Stadt : Probe.IStadtSicht
     /// <summary>Schluessel des Nenners in der Uhr der Stadt-Datei (ab Formatversion 7).</summary>
     public const string SchritteJeMinutenSchluessel = "schritte_je_minuten";
 
-    /// <summary>Welle A 1.59.0 (Weisung P12-747): Nenner der Gehuhr (Stadt 1 neu 105; ohne Eintrag 1).</summary>
+    /// <summary>Welle A 1.58.0 (Weisung P12-747): Nenner der Gehuhr (Stadt 1 neu 105; ohne Eintrag 1).</summary>
     public long SchritteJeMinuten { get; }
 
-    /// <summary>Welle A 1.59.0 (Weisung P12-747): was Gehen kostet, ohne Rundungsdrift (<see cref="Probe.Gehuhr"/>).</summary>
+    /// <summary>Welle A 1.58.0 (Weisung P12-747): was Gehen kostet, ohne Rundungsdrift (<see cref="Probe.Gehuhr"/>).</summary>
     public Gehuhr Gehuhr { get; }
 
     /// <summary>Minuten fuer <paramref name="schritte"/> Schritte nach <paramref name="vorher"/> heute schon gegangenen (<see cref="Probe.Gehuhr.Kosten"/>).</summary>
     public long Gehminuten(long vorher, long schritte) => Gehuhr.Kosten(vorher, schritte);
 
     /// <summary>
-    /// Welle A 1.59.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (Feld "schritte" der Wege, frei gegangenen
+    /// Welle A 1.58.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (Feld "schritte" der Wege, frei gegangenen
     /// Strecken und des Fussanteils einer Busfahrt), aus demselben Durchlauf wie <see cref="Stand"/>. Damit rechnet ein neuer
     /// Weg seine Minuten ohne Drift (<see cref="Gehminuten"/>).
     /// </summary>
@@ -634,7 +634,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
                 }
                 ort = nach;
             }
-            // Welle A 1.59.0 (Weisung P12-747): Fussschritte des Tages fuer die Gehuhr ohne Drift (Wege, frei gegangen, Bus zu Fuss)
+            // Welle A 1.58.0 (Weisung P12-747): Fussschritte des Tages fuer die Gehuhr ohne Drift (Wege, frei gegangen, Bus zu Fuss)
             if (e.Art is Gegangen or Gelaufen && Get(e.Daten, "schritte") is var s && Py.IstNurInt(s) && Py.Int(s) > 0)
             {
                 schritte = checked(schritte + Py.Int(s));
@@ -757,7 +757,7 @@ public sealed partial class Stadt : Probe.IStadtSicht
 
     /// <summary>
     /// Kann die Figur <paramref name="schritte"/> frei durch die Stadt gehen (nicht zu einem Ort)? Wie
-    /// ein Weg kosten die Schritte Minuten nach der <see cref="Gehuhr"/> (seit A 1.59.0 ohne Drift), ab <see cref="UhrSteht"/> nichts mehr.
+    /// ein Weg kosten die Schritte Minuten nach der <see cref="Gehuhr"/> (seit A 1.58.0 ohne Drift), ab <see cref="UhrSteht"/> nichts mehr.
     /// </summary>
     public StadtErgebnis LaufenPruefen(Spielstand stand, long schritte)
     {

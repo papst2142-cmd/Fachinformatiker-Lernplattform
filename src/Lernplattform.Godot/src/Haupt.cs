@@ -46,7 +46,7 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
-        // Welle A 1.59.0 (Nico P12-777): neue Schranke am Bahnuebergang (hinter dem Gehweg, langer Baum) nur im Godot-Spiel
+        // Welle A 1.58.0 (Nico P12-777): neue Schranke am Bahnuebergang (hinter dem Gehweg, langer Baum) nur im Godot-Spiel
         Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;

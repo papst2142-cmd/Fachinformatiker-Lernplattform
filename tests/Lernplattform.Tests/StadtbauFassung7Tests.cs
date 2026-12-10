@@ -8,7 +8,7 @@ using Xunit;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// A 1.59.0 (Phase 3 Welle 3a, Nico P12-747 "15 Minuten Gehen = ein Tag", Weisung P12-790 A, Sollwert-Aenderung Nr. 41): die Uhr der
+/// A 1.58.0 (Phase 3 Welle 3a, Nico P12-747 "15 Minuten Gehen = ein Tag", Weisung P12-790 A, Sollwert-Aenderung Nr. 41): die Uhr der
 /// Stadt 1 laeuft 13 Spielminuten je 105 Schritte (Tag 07:00-20:00 = 6 300 Schritte = 15 min Gehen) statt 1 Minute je Schritt.
 /// Stadt 1 Fassung 7 = Fassung 6 bytegleich bis auf "formatversion" (8, Nenner der Uhr), "fassung", die Uhr in "stadtdaten"
 /// (<c>"minuten_je_schritt": 13</c>, neu <c>"schritte_je_minuten": 105</c>) und die Pruefsumme. Karte, Innenraeume, Laternen, Beete und

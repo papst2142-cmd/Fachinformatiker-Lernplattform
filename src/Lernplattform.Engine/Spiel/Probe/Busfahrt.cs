@@ -35,7 +35,7 @@ public static class Busfahrt
     /// <summary>
     /// Plan einer Fahrt; die Wege sind Punkte ohne den jeweiligen Startpunkt. <see cref="Vergleich"/> entscheidet, ob der Bus
     /// lohnt (<see cref="Gehuhr.Vergleichswert"/>): ohne Nenner der Uhr die Minuten, mit Nenner die Zeit in Schritten
-    /// (Welle A 1.59.0, Weisung P12-763 Frage 1 = b: in Bruchteilen von Minuten, Verhaeltnis wie heute).
+    /// (Welle A 1.58.0, Weisung P12-763 Frage 1 = b: in Bruchteilen von Minuten, Verhaeltnis wie heute).
     /// </summary>
     public sealed record Plan(
         int Ein, int Aus,
@@ -51,7 +51,7 @@ public static class Busfahrt
     /// <summary>
     /// Die beste Fahrt von <paramref name="start"/> zu <paramref name="ziel"/>; null ohne Linie, ohne zwei erreichbare
     /// Haltestellen oder ohne Weg zu Fuss. <paramref name="uhr"/> = Uhr beim Losgehen, <paramref name="beginn"/> = Beginn
-    /// des Tages (Minuten). Welle A 1.59.0 (Weisung P12-747/753): zu Fuss nach <paramref name="gehuhr"/> ab den heute schon
+    /// des Tages (Minuten). Welle A 1.58.0 (Weisung P12-747/753): zu Fuss nach <paramref name="gehuhr"/> ab den heute schon
     /// gegangenen <paramref name="vorher"/> Schritten (ohne Drift), im Bus <see cref="Gehuhr.BusMinutenJeZelle"/>.
     /// </summary>
     public static Plan? Planen(Buslinie.Linie? linie, IReadOnlyList<Haltestelle> haltestellen, Wegsuche raster,
@@ -105,7 +105,7 @@ public static class Busfahrt
                 var fahrt = (long)Math.Ceiling(fahrtGenau - 1e-9);
                 if (gehuhr.Schritte > 1)
                 {
-                    // Welle A 1.59.0 (Weisung P12-753): bei der langsameren Uhr sind Warten und Fahrt nur wenige Minuten; je fuer
+                    // Welle A 1.58.0 (Weisung P12-753): bei der langsameren Uhr sind Warten und Fahrt nur wenige Minuten; je fuer
                     // sich aufgerundet verlore der Bus bis zu 2 Minuten. Darum Warten abgerundet und die Fahrt bis zur aufgerundeten
                     // Summe (Summe = Warten und Fahrt zusammen aufgerundet); ohne Nenner wie bisher
                     warten = (long)Math.Floor(wartenGenau + 1e-9);

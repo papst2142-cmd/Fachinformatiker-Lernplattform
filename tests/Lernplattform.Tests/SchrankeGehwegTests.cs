@@ -8,7 +8,7 @@ using Lernplattform.Core.Stadtbau;
 namespace Lernplattform.Tests;
 
 /// <summary>
-/// Welle A 1.59.0 (Nico P12-765, Bau P12-777, Bilder P3-06): die Schranke am Bahnuebergang steht wie die Laternen hinten an
+/// Welle A 1.58.0 (Nico P12-765, Bau P12-777, Bilder P3-06): die Schranke am Bahnuebergang steht wie die Laternen hinten an
 /// der Gehwegkante, aber ganz dahinter: kein Teil von Mast, Antrieb, Kreuz, Blinklicht oder offenem Baum liegt im
 /// Gehweg-Streifen; der Baum reicht geschlossen vom Drehpunkt genau bis zur Strassenmitte. Geprueft an allen Ausstattungen
 /// der Stadt 1 (Fassung 6, Gehweg 0,35). Fehlerart "Teil auf dem Gehweg" und "Baum zu kurz/zu lang"; Gegenprobe: Mast

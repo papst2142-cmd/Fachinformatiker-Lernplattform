@@ -259,7 +259,7 @@ public sealed class Verkehr
         }
         if (FahrbahnAltFuerTests)
         {
-            // Welle A 1.59.0: Lambda in eigener Methode (sonst legte jeder Aufruf das Objekt fuer die gefangene Figur an)
+            // Welle A 1.58.0: Lambda in eigener Methode (sonst legte jeder Aufruf das Objekt fuer die gefangene Figur an)
             return AufFahrbahnAlt(FuerStrassen, figur);
         }
         // V3 (Weisung P12-460): Strassen, deren Umriss (um die halbe Breite groesser) die Figur nicht enthaelt, sind weiter als die
@@ -703,7 +703,7 @@ public sealed class Verkehr
                 && RingAutoAuf(a, Kreuzungen[feldVoraus]);
             // Welle A 0.60.0: vor der Haltelinie einer Ampel, die fuer diese Fahrtrichtung nicht Gruen zeigt
             var rot = ampelnAn && VorRot(ort, richtung);
-            // Welle A 1.59.0 (Nico 3b): vor einer Schranke, die nicht ganz offen ist (nur bewegliche Schranken, Godot-Spiel)
+            // Welle A 1.58.0 (Nico 3b): vor einer Schranke, die nicht ganz offen ist (nur bewegliche Schranken, Godot-Spiel)
             var schranke = Schranken is { } sch && sch.Sperrt(ort, richtung);
             a.Haelt = figur || vorne || kreuzung || anfang || vorfahrt || rot || schranke;
             if (a.Haelt)
@@ -771,7 +771,7 @@ public sealed class Verkehr
     }
 
     /// <summary>
-    /// Welle A 1.59.0 (Plan P3 T3): die beweglichen Schranken der Stadt (null = keine, z. B. im Spiel der App: dort stehen sie offen
+    /// Welle A 1.58.0 (Plan P3 T3): die beweglichen Schranken der Stadt (null = keine, z. B. im Spiel der App: dort stehen sie offen
     /// wie bisher). Wer den Verkehr bewegt, bewegt vorher die Schranken mit der Lage des Zugs (<see cref="Lernplattform.Core.Spiel.Probe.Schranken.Weiter"/>).
     /// </summary>
     public Schranken? Schranken { get; set; }
@@ -790,7 +790,7 @@ public sealed class Verkehr
     private bool AmRing(Vector2 feld) => NaheRing(feld, 0.1f);
 
     /// <summary>
-    /// Welle A 1.59.0 (Plan P3 T0, je Schritt keine neuen Objekte): liegt <paramref name="p"/> naeher als <paramref name="weite"/> an
+    /// Welle A 1.58.0 (Plan P3 T0, je Schritt keine neuen Objekte): liegt <paramref name="p"/> naeher als <paramref name="weite"/> an
     /// der Mittellinie eines Rings? Gleiche Rechnung wie vorher mit Any und Lambda (das legte je Aufruf ein Objekt an).
     /// </summary>
     private bool NaheRing(Vector2 p, float weite)
@@ -815,7 +815,7 @@ public sealed class Verkehr
     private static (float Weg, int Nr)? HaltVoraus(Auto a, float schritt)
     {
         var front = a.Weg + a.Halb;
-        // Welle A 1.59.0: mit Index (foreach ueber die Schnittstelle legte je Aufruf einen Aufzaehler an)
+        // Welle A 1.58.0: mit Index (foreach ueber die Schnittstelle legte je Aufruf einen Aufzaehler an)
         for (var i = 0; i < a.Halte.Count; i++)
         {
             var (h, nr) = a.Halte[i];

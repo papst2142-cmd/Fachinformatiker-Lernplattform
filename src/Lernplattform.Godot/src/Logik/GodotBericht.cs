@@ -23,12 +23,12 @@ public sealed class GodotBildLog
     private int _gc0, _gc1, _gc2;
 
     /// <summary>
-    /// Welle A 1.59.0 (P12-776 Frage 2 = a): Zeile "Bewegtes ms" dieser Runde (Rechenzeit fuer Zug, Schranken, Verkehr je Bild, Mitte
+    /// Welle A 1.58.0 (P12-776 Frage 2 = a): Zeile "Bewegtes ms" dieser Runde (Rechenzeit fuer Zug, Schranken, Verkehr je Bild, Mitte
     /// und 95 %), null = nichts bewegt.
     /// </summary>
     public string? Bewegtes { get; set; }
 
-    /// <summary>Welle A 1.59.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
+    /// <summary>Welle A 1.58.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
     public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
         $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
 

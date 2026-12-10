@@ -276,12 +276,12 @@ public sealed partial class StadtSzene
         foreach (var k in Andreaskreuze)
         {
             kreuze.Append(Bits(k.Fuss)).Append(';').Append(Bits(k.Blick)).Append(';').Append(Bits(k.ZurStrasse));
-            // Welle A 1.59.0: Laenge des Baums nur, wenn sie von der bisherigen abweicht (Schluessel bisheriger Staedte gleich)
+            // Welle A 1.58.0: Laenge des Baums nur, wenn sie von der bisherigen abweicht (Schluessel bisheriger Staedte gleich)
             if (k.Baum != Bahnuebergang.SchrankeLaenge)
             {
                 kreuze.Append(";B").Append(Bits(k.Baum));
             }
-            // Welle A 1.59.0: Baum und Lichter beweglich (nicht im Paket-Netz)
+            // Welle A 1.58.0: Baum und Lichter beweglich (nicht im Paket-Netz)
             if (k.Beweglich)
             {
                 kreuze.Append(";M");

@@ -38,7 +38,7 @@ public sealed class StadtFassung
     /// S 0.77.0, Weisungen P12-576 c und P12-594): nur eine Stadt mit Texturwahl aus dem Werkzeug (<c>stadtdaten.texturen</c>
     /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>). 7 seit Welle G5c (A 1.51.0 / S 0.78.0, Weisung P12-619
     /// Punkt 3): nur eine Stadt mit einer Senke im Gelaende (gemalte Hoehe unter 0, <see cref="Gelaende.HatSenke"/>). 8 seit Welle
-    /// A 1.59.0 / S 0.81.0 (Weisungen P12-747 und P12-753): nur eine Stadt, deren Uhr einen Nenner hat (<c>stadtdaten.uhr</c> mit
+    /// A 1.58.0 / S 0.81.0 (Weisungen P12-747 und P12-753): nur eine Stadt, deren Uhr einen Nenner hat (<c>stadtdaten.uhr</c> mit
     /// <see cref="Spiel.Probe.Gehuhr.NennerSchluessel"/>, z. B. 13 Minuten je 105 Schritte); ein aelteres Programm wuerde den Nenner
     /// still uebergehen und 13 Minuten je Schritt rechnen, darum lehnt es die Datei klar ab.
     /// </summary>

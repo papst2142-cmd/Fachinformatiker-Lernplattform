@@ -200,7 +200,7 @@ public sealed partial class StadtSzene
                     case "bahn":
                     {
                         var glatt = Linienzug(item);
-                        // Welle A 1.59.0: Gehweg je Strasse (gleiche Reihenfolge wie strassen, wie bei den Bruecken)
+                        // Welle A 1.58.0: Gehweg je Strasse (gleiche Reihenfolge wie strassen, wie bei den Bruecken)
                         uebergaenge.AddRange(Gleis(teile, streifen, andreaskreuze, glatt, strassen, sichtbareWege, gehwegJeStrasse));
                         gleise.Add(glatt);
                         gleisWerkzeug.Add(Radien(item) is not null);

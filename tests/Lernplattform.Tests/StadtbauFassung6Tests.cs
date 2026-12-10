@@ -12,7 +12,7 @@ namespace Lernplattform.Tests;
 /// noch so gross wie Tuer samt Rahmen und enden unter Obergeschoss und Band; das gebackene Licht der Fassung 5 passte an diesen Tueren
 /// nicht mehr (Schatten und Saum der alten, breiten Platten). Stadt 1 Fassung 6 = Fassung 5 bytegleich bis auf "fassung", "licht" und
 /// die Pruefsumme (also Fassung 2 plus das Licht der Szene von heute). Nicos Stadt (Fassung 2) bleibt unveraendert.
-/// Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG6_SCHREIBEN=1</c> (nie von Hand). Seit A 1.59.0 (Weisung P12-790, Sollwert-Aenderung
+/// Neu schreiben nur mit <c>LERNPLATTFORM_FASSUNG6_SCHREIBEN=1</c> (nie von Hand). Seit A 1.58.0 (Weisung P12-790, Sollwert-Aenderung
 /// Nr. 41) gilt Fassung 7 (Uhr 13 je 105 Schritte); Fassung 6 bleibt unveraendert liegen.
 /// </summary>
 public sealed class StadtbauFassung6Tests

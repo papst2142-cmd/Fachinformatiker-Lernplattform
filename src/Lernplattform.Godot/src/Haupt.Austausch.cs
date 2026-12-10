@@ -369,7 +369,7 @@ public partial class Haupt
         {
             if (abstand > 0)
             {
-                // Welle A 1.59.0 (P12-776 Frage 2 = a): auch GPU-Zeit, Dreiecke und Aufrufe (hoechste) in den Bericht
+                // Welle A 1.58.0 (P12-776 Frage 2 = a): auch GPU-Zeit, Dreiecke und Aufrufe (hoechste) in den Bericht
                 _wegMessung.Bild(abstand, gpu, cpu, dreiecke, aufrufe, 0, 0);
             }
             if (jetzt - _messAb < MessDauerMs)
