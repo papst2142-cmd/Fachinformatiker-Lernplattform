@@ -26471,6 +26471,5713 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dv_b2_u930",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 930,
+   "firma": "Tiefkühllogistik Polarhafen",
+   "ausgangssituation": [
+    "Das Tiefkühllogistikzentrum Polarhafen verbindet acht Industrial Switches in einem Ring mit dem Media Redundancy Protocol (MRP). Switch SW1 ist Ring-Manager, die übrigen sind Ring-Clients. An den Switches hängen die Steuerungen der Regalbediengeräte und der Fördertechnik.",
+    "Die Ring-Umschaltzeit ist mit höchstens 200 ms angegeben, die Steuerungen tolerieren Unterbrechungen bis 300 ms. Für jeden Switch soll eine neue Firmware eingespielt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Arbeitsschritte je Switch",
+     "spalten": [
+      "Arbeitsschritt",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Übertragen der Firmware",
+       "2 min"
+      ],
+      [
+       "Neustart des Switches",
+       "1,5 min"
+      ],
+      [
+       "Kontrolle von Ringstatus und Ports",
+       "3 min"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Firmware der Switches im MRP-Ring eines Tiefkühllagers nacheinander aktualisieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen das Update der acht Switches (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zum Neustart eines Client-Switches: was der Ring-Manager tut und was die Steuerungen davon merken."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ring ist an der Stelle des Switches offen. Der Ring-Manager erkennt das und gibt seinen bisher gesperrten Ringport frei, sodass der Verkehr in die andere Richtung fließt.",
+       "Die Umschaltung dauert höchstens 200 ms und liegt unter den 300 ms, die die Steuerungen tolerieren; nur die Geräte am neu startenden Switch selbst sind kurz nicht erreichbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Ring-Manager: richtige Aussage, z. B. gibt den gesperrten Ringport frei",
+        "punkte": 2
+       },
+       {
+        "text": "Steuerungen: richtige Aussage, z. B. Umschaltung unter 300 ms, nur Geräte am Switch selbst kurz weg",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum nie zwei Switches des Rings gleichzeitig aktualisiert werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Fallen zwei Switches gleichzeitig aus, zerfällt der Ring in zwei Teile; die Geräte zwischen den beiden Switches sind vom Rest des Netzes getrennt, die Redundanz hilft dann nicht mehr.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Begründung, z. B. Ring zerfällt in zwei Teile, Geräte dazwischen getrennt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Updates je Switch in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 6.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 + 1,5 + 3 = 6,5 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der drei Arbeitsschritte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtdauer in Minuten, wenn die acht Switches nacheinander aktualisiert werden (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 52,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 56
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 7,0 min je Switch."
+      },
+      "loesung": [
+       "8 · 6,5 min = 52,0 min",
+       "Mit dem Ersatzwert: 8 · 7,0 min = 56,0 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer je Switch mal acht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Reihenfolge der Updates."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst ein Client-Switch mit wenigen oder unkritischen Geräten als Test, danach die übrigen Clients nacheinander und zuletzt der Ring-Manager SW1.",
+       "Vor jedem nächsten Switch muss der Ring wieder geschlossen sein; die Geräte am gerade startenden Switch werden vorher in einen sicheren Zustand gebracht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. erst ein Test-Client, Ring-Manager zuletzt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. erst weiter, wenn der Ring wieder geschlossen ist",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte, die das Monitoring während der Arbeiten zeigen soll."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ringstatus des Managers (geschlossen oder offen)",
+       "Zahl der Ringumschaltungen",
+       "Status der Ringports",
+       "Erreichbarkeit der Steuerungen",
+       "Firmwareversion je Switch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Angaben, die je Switch im Updateprotokoll dokumentiert werden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Switch-Name und Position im Ring, alte und neue Firmwareversion",
+       "Uhrzeit von Beginn und Ende",
+       "Ringstatus nach dem Update (geschlossen)",
+       "Auffälligkeiten, z. B. Einträge in den Diagnosepuffern der Steuerungen, Name und Unterschrift"
+      ],
+      "hinweise": [
+       {
+        "text": "Switch mit alter und neuer Version",
+        "punkte": 1
+       },
+       {
+        "text": "Uhrzeiten von Beginn und Ende",
+        "punkte": 1
+       },
+       {
+        "text": "Ringstatus nach dem Update",
+        "punkte": 1
+       },
+       {
+        "text": "Auffälligkeiten mit Name und Unterschrift",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u931",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 931,
+   "firma": "Kunststofftechnik Arnstal",
+   "ausgangssituation": [
+    "Die Kunststofftechnik Arnstal steuert eine Spritzgießmaschine mit einer SPS. Das gesamte Programm läuft heute in einem einzigen freien Zyklus mit einer Zykluszeit von 9 ms.",
+    "Vereinfacht beträgt die Reaktionszeit von einer Eingangsänderung bis zur Ausgangsänderung höchstens das Doppelte des Zyklus, in dem der Programmteil läuft. Für die Achsbewegung wird eine Reaktionszeit von höchstens 10 ms gefordert.",
+    "Vorschlag: Eine schnelle zyklische Task alle 4 ms enthält Achsbewegung und Systemaufgaben, eine langsame Task alle 100 ms den Rest."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gemessene Laufzeiten der Programmteile",
+     "spalten": [
+      "Programmteil",
+      "Laufzeit",
+      "nötige Aktualisierung"
+     ],
+     "zeilen": [
+      [
+       "Achsbewegung und Schutztür",
+       "1,5 ms",
+       "so schnell wie möglich"
+      ],
+      [
+       "Temperaturregelung der Heizzonen",
+       "3,0 ms",
+       "alle 100 ms"
+      ],
+      [
+       "Qualitätsdaten und Kommunikation",
+       "4,0 ms",
+       "alle 100 ms"
+      ],
+      [
+       "Systemaufgaben und Prozessabbild",
+       "0,5 ms",
+       "jeder Zyklus"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "SPS-Programm einer Spritzgießmaschine auf zwei Tasks verteilen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie prüfen den Vorschlag zur Aufteilung des Programms (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Reaktionszeit der Achsbewegung in Millisekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 9 ms = 18 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "doppelte Zykluszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die heutige Reaktionszeit die Forderung erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Reaktionszeit aus aa) liegt deutlich über den geforderten 10 ms; die Maschine reagiert zu langsam auf Achsbewegungen und die Schutztür. Die Forderung ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit den geforderten 10 ms",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: nicht erfüllt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Reaktionszeit der Achsbewegung mit dem Vorschlag in Millisekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 4 ms = 8 ms; die Forderung von 10 ms ist erfüllt"
+      ],
+      "hinweise": [
+       {
+        "text": "doppeltes Intervall der schnellen Task",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Prozessorauslastung der SPS mit dem Vorschlag in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 57,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schnelle Task: (1,5 + 0,5) ms / 4 ms = 0,5",
+       "Langsame Task: (3,0 + 4,0) ms / 100 ms = 0,07",
+       "Zusammen 0,57 = 57 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Auslastung der schnellen Task aus Laufzeit durch Intervall",
+        "punkte": 1
+       },
+       {
+        "text": "Auslastung der langsamen Task addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken der Aufteilung auf zwei Tasks."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beide Tasks nutzen gemeinsame Daten; die schnelle Task kann die langsame unterbrechen, sodass Daten in einem halb geschriebenen Zustand gelesen werden. Gemeinsame Werte müssen gezielt übergeben werden.",
+       "Es gibt keine einzige Zykluszeit mehr; jede Task kann ihr Intervall überschreiten und braucht eine eigene Überwachung auf Überlauf.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. Unterbrechung beim Schreiben gemeinsamer Daten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. jede Task kann ihr Intervall überschreiten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Überwachung der Tasks nach der Änderung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die SPS-Diagnose liefert die Laufzeit jeder Task und die Zahl der Überläufe; die Werte gehen an das Monitoring.",
+       "Eine Warnung erfolgt, wenn die schnelle Task mehr als 80 % ihres Intervalls braucht; jeder Überlauf löst einen Alarm aus.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Laufzeit und Überläufe je Task ins Monitoring",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Warnung bei hoher Laufzeit, Alarm bei Überlauf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der schnellen Task in Millisekunden, ab der eine Warnung bei 80 % ihres Intervalls ausgelöst wird (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 3.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,8 · 4 ms = 3,2 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "80 % des Intervalls",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u932",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 932,
+   "firma": "Netzbetrieb Haselgrund",
+   "ausgangssituation": [
+    "Im Umspannwerk der Netzbetrieb Haselgrund GmbH fragt ein Datenkonzentrator 32 Energiezähler über eine RS-485-Leitung mit Modbus RTU ab. Die Schnittstelle arbeitet mit 19 200 Bit/s und 8E1, also 11 Bit je Zeichen (Start, 8 Daten, Parität, Stopp).",
+    "Je Zähler wird eine Anfrage mit Funktionscode 03 über 20 Register gestellt. Vereinfacht kommen je Abfrage 20 ms für Antwortzeit des Zählers und Pausen hinzu. Der Netzbetreiber möchte jeden Zähler einmal pro Sekunde auslesen. Benötigt werden eigentlich nur 8 der 20 Register, sie liegen direkt hintereinander."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufbau der Telegramme",
+     "spalten": [
+      "Telegramm",
+      "Inhalt",
+      "Länge"
+     ],
+     "zeilen": [
+      [
+       "Anfrage",
+       "Adresse, Funktionscode, Startregister, Anzahl, CRC",
+       "8 Byte"
+      ],
+      [
+       "Antwort mit 20 Registern",
+       "Adresse, Funktionscode, Bytezahl, 40 Datenbyte, CRC",
+       "45 Byte"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abfragezyklus der Modbus-RTU-Energiezähler eines Umspannwerks optimieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie berechnen die Dauer der Abfragen (Anlage 1) und schlagen Verbesserungen vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der übertragenen Bit je Abfrage (Anfrage und Antwort) in Bit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bit",
+       "ergebnis": 583,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 + 45 = 53 Byte",
+       "53 · 11 Bit = 583 Bit"
+      ],
+      "hinweise": [
+       {
+        "text": "53 Zeichen mit 11 Bit je Zeichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer Abfrage einschließlich Antwortzeit und Pausen in Millisekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 50.36,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 51.25
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 600 Bit je Abfrage."
+      },
+      "loesung": [
+       "583 Bit / 19 200 Bit/s = 30,36 ms",
+       "30,36 ms + 20 ms = 50,36 ms",
+       "Mit dem Ersatzwert: 600 / 19 200 = 31,25 ms + 20 ms = 51,25 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Übertragungszeit aus Bit durch Bitrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem gerundeten Wert aus ab) die Dauer eines Durchlaufs über alle Zähler in Millisekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 1611.52,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1632
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 51,00 ms je Abfrage."
+      },
+      "loesung": [
+       "32 · 50,36 ms = 1 611,52 ms",
+       "Mit dem Ersatzwert: 32 · 51,25 ms = 1 640,00 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer je Abfrage mal 32 Zähler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Durchlaufs in Millisekunden, wenn nur die 8 benötigten Register gelesen werden (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 1171.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Antwort: 5 Byte + 16 Datenbyte = 21 Byte, mit Anfrage 29 Byte = 319 Bit",
+       "319 / 19 200 = 16,6146 ms + 20 ms = 36,6146 ms",
+       "32 · 36,6146 ms = 1 171,67 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Antwortlänge mit 16 Datenbyte",
+        "punkte": 1
+       },
+       {
+        "text": "Dauer je Abfrage mit Zuschlag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob einer der beiden Durchläufe die Anforderung des Netzbetreibers erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Beide Durchläufe dauern länger als eine Sekunde (rund 1,6 s und 1,2 s). Die Anforderung, jeden Zähler einmal pro Sekunde auszulesen, ist mit einer Leitung in beiden Fällen nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Durchläufe gegen eine Sekunde verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: nicht erfüllt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine weitere Optimierung, die die Anforderung erfüllt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Zähler werden auf zwei RS-485-Leitungen mit je 16 Zählern aufgeteilt, die der Konzentrator gleichzeitig abfragt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Optimierung, z. B. zwei Leitungen mit je 16 Zählern parallel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Durchlaufs je Leitung mit 20 Registern in Millisekunden, wenn je Leitung 16 Zähler abgefragt werden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 805.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 816
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 51,00 ms je Abfrage."
+      },
+      "loesung": [
+       "16 · 50,36 ms = 805,76 ms; die Anforderung von einer Sekunde ist erfüllt",
+       "Mit dem Ersatzwert: 16 · 51,00 ms = 816,00 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer je Abfrage mal 16 Zähler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte, die das Monitoring für die Busverbindung je Zähler erfassen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zahl der Zeitüberschreitungen",
+       "Zahl der CRC-Fehler",
+       "Zeitpunkt der letzten erfolgreichen Abfrage",
+       "Antwortzeit je Zähler",
+       "Dauer des Durchlaufs",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Ursachen für steigende CRC-Fehler auf dem Strang."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fehlender oder doppelter Abschlusswiderstand: Reflexionen am Leitungsende verfälschen die Zeichen.",
+       "Schlechte Schirmung oder Leitung neben Starkstromkabeln: Störungen werden eingekoppelt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Ursache mit Erläuterung, z. B. fehlender Abschlusswiderstand mit Reflexionen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Ursache mit Erläuterung, z. B. Einkopplung von Störungen bei schlechter Schirmung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u933",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 933,
+   "firma": "Landhandel Kornwiesen eG",
+   "ausgangssituation": [
+    "Die Landhandel Kornwiesen eG überwacht Temperatur und Füllstand ihrer Getreidesilos mit einem Einplatinenrechner als Gateway. Darauf laufen Node-RED, ein MQTT-Broker und eine kleine Datenbank. Das Gateway hat 4 GB Arbeitsspeicher (vereinfacht 1 GB = 1 000 MB).",
+    "Seit einer Erweiterung des Node-RED-Ablaufs um eine Wetterabfrage stürzt das Gateway etwa einmal im Monat ab. Unterschreitet der freie Speicher 200 MB, beginnt das System stark auszulagern und wird unbrauchbar."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Monitoring jeden Morgen um 06:00 Uhr",
+     "spalten": [
+      "Tag",
+      "freier Arbeitsspeicher",
+      "Speicher des Node-RED-Prozesses"
+     ],
+     "zeilen": [
+      [
+       "Montag",
+       "1 812 MB",
+       "310 MB"
+      ],
+      [
+       "Dienstag",
+       "1 764 MB",
+       "358 MB"
+      ],
+      [
+       "Mittwoch",
+       "1 716 MB",
+       "406 MB"
+      ],
+      [
+       "Donnerstag",
+       "1 668 MB",
+       "454 MB"
+      ],
+      [
+       "Freitag",
+       "1 620 MB",
+       "502 MB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Speicherleck auf dem Edge-Gateway eines Getreidesilos erkennen und beheben",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten das Monitoring (Anlage 1) aus und planen die Behebung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Abnahme des freien Arbeitsspeichers je Tag in MB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 812 − 1 764 = 48 MB, an jedem Tag gleich"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz zweier Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, worauf der Vergleich der beiden Spalten in Anlage 1 hinweist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Node-RED-Prozess wächst jeden Tag um genau so viel, wie der freie Speicher abnimmt. Der Verlust geht vollständig auf Node-RED zurück; es handelt sich um ein Speicherleck."
+      ],
+      "hinweise": [
+       {
+        "text": "Prozess wächst um denselben Betrag, um den der freie Speicher sinkt",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: Speicherleck in Node-RED",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Tagen ab Freitag die Grenze von 200 MB unterschritten wird (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 29.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 28.4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 MB je Tag."
+      },
+      "loesung": [
+       "1 620 MB − 200 MB = 1 420 MB",
+       "1 420 / 48 = 29,58 ≈ 29,6 Tage; das passt zu den Abstürzen etwa einmal im Monat",
+       "Mit dem Ersatzwert: 1 420 / 50 = 28,4 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "verbleibender Speicher bis zur Grenze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie die Ursache eingrenzen und beheben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Da das Wachstum mit der Erweiterung begann, wird zuerst der Ablauf der Wetterabfrage geprüft, z. B. auf gesammelte Antworten, die nie gelöscht werden.",
+       "Zum Test wird die Wetterabfrage abgeschaltet und beobachtet, ob der Speicher stabil bleibt.",
+       "Der Fehler wird behoben, z. B. nur der letzte Wert gespeichert, und die Korrektur an einem Testgerät geprüft.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Ablauf der Wetterabfrage prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Abfrage testweise abschalten und beobachten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Fehler beheben und am Testgerät prüfen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Überwachungsregel, die ein solches Speicherleck frühzeitig meldet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Aus den Werten der letzten Tage wird die Änderung je Tag berechnet; eine Warnung erfolgt, wenn der Speicher eines Prozesses sieben Tage stetig wächst oder der freie Speicher in 14 Tagen voraussichtlich unter 200 MB fällt.",
+       "Zusätzlich Alarm bei weniger als 400 MB freiem Speicher.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Trend: Änderung je Tag aus den letzten Tagen",
+        "punkte": 1
+       },
+       {
+        "text": "Warnung bei stetigem Wachstum oder Vorhersage unter die Grenze",
+        "punkte": 1
+       },
+       {
+        "text": "feste Alarmschwelle, z. B. unter 400 MB frei",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Übergangslösung bis zur Behebung mit ihrer Bedingung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Node-RED wird einmal pro Woche nachts geplant neu gestartet. Bedingung: Es gehen keine Messwerte verloren, z. B. weil Node-RED mit persistenter Sitzung und QoS 1 abonniert und der Broker die Nachrichten in dieser Zeit puffert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Übergangslösung mit Bedingung, z. B. wöchentlicher Neustart ohne Verlust von Messwerten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei typische Ursachen für ein Speicherleck in einem Ablauf wie der Wetterabfrage."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Antworten werden in einer Variable gesammelt und nie gelöscht",
+       "bei jedem Aufruf neue Verbindungen, die nicht geschlossen werden",
+       "bei jedem Aufruf neue Zeitgeber",
+       "wachsende Warteschlange bei gestörter Gegenstelle",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u934",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 934,
+   "firma": "Gesamtschule Am Lindenhof",
+   "ausgangssituation": [
+    "Die Gesamtschule Am Lindenhof überwacht CO2, Temperatur und Fensterstellung in 48 Klassenräumen. Ein Gateway mit einer industriellen Speicherkarte speichert die Daten lokal und schreibt alle Protokolle auf die Karte.",
+    "Laut Datenblatt verträgt die Karte 8 TB geschriebene Daten (TBW), vereinfacht 1 TB = 1 000 GB. Durch die interne Verwaltung der Karte wird vereinfacht doppelt so viel auf den Speicher geschrieben (Schreibverstärkung Faktor 2). Das Gateway läuft seit 426 Tagen. Die Karte meldet über ein Diagnosewerkzeug einen Verschleißwert in Prozent."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gemessene Schreibmengen",
+     "spalten": [
+      "Quelle",
+      "Daten pro Tag"
+     ],
+     "zeilen": [
+      [
+       "Protokolle (Systemprotokoll, Ablaufprotokolle)",
+       "2 GB"
+      ],
+      [
+       "Datenbank (jede Messung wird einzeln geschrieben)",
+       "6 GB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lebensdauer der Speicherkarte im Klima-Gateway einer Gesamtschule abschätzen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie schätzen die Lebensdauer der Karte ab (Anlage 1) und planen Maßnahmen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schreibmenge je Tag auf dem Speicher der Karte in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(2 + 6) GB · 2 = 16 GB je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Schreibverstärkung berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Lebensdauer der Karte in Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 500,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 400
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20 GB je Tag."
+      },
+      "loesung": [
+       "8 000 GB / 16 GB je Tag = 500 Tage",
+       "Mit dem Ersatzwert: 8 000 / 20 = 400 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "TBW durch Schreibmenge je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Lebensdauer der Karte in Jahren (1 Jahr = 365 Tage, zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 1.37,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.32
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 480 Tagen."
+      },
+      "loesung": [
+       "500 / 365 = 1,37 Jahre",
+       "Mit dem Ersatzwert: 480 / 365 = 1,32 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage durch 365",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die verbleibende Zeit bis zum Verschleiß in Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 74,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 54
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 480 Tagen."
+      },
+      "loesung": [
+       "500 − 426 = 74 Tage",
+       "Mit dem Ersatzwert: 480 − 426 = 54 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Die Protokolle werden künftig im Arbeitsspeicher gehalten und stündlich an einen Server übertragen; die Datenbank schreibt nur noch einmal pro Minute gesammelt mit 1,5 GB pro Tag. Berechnen Sie die neue Schreibmenge je Tag auf dem Speicher der Karte in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Die Protokolle schreiben nicht mehr auf die Karte.",
+       "1,5 GB · 2 = 3 GB je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Protokolle entfallen, Schreibverstärkung berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Lebensdauer einer neuen Karte mit der neuen Schreibmenge in Jahren (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 7.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.48
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 4 GB je Tag."
+      },
+      "loesung": [
+       "8 000 / 3 = 2 666,67 Tage",
+       "2 666,67 / 365 = 7,31 Jahre",
+       "Mit dem Ersatzwert: 8 000 / 4 = 2 000 Tage = 5,48 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "TBW durch neue Schreibmenge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Überwachung des Zustands der Karte im Monitoring."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Gateway liest den Verschleißwert regelmäßig mit dem Diagnosewerkzeug aus und überträgt ihn an das Monitoring; Warnung ab 70 %, Alarm ab 90 %, dann geplanter Tausch.",
+       "Die tägliche Schreibmenge wird als Kennzahl erfasst, damit ein Anstieg früh auffällt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Verschleißwert mit Warn- und Alarmschwelle",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. tägliche Schreibmenge als Kennzahl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Maßnahmen, damit ein Ausfall der Karte keine Daten kostet und schnell behoben ist."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "regelmäßige Sicherung der Daten auf einen Server",
+       "vorbereitete Ersatzkarte mit aktuellem Abbild",
+       "Karte mit höherem TBW-Wert einsetzen",
+       "Daten zusätzlich an einen Server übertragen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die alte Karte nach der Umstellung weiterverwendet werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die alte Karte hat nach 426 Tagen schon den größten Teil ihrer Lebensdauer verbraucht und hält nur noch wenige Wochen; sie wird bei der Umstellung getauscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf die verbleibende Zeit aus ad)",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: tauschen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u935",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 935,
+   "firma": "Fensterbau Kranzbühl GmbH",
+   "ausgangssituation": [
+    "Die Fensterbau Kranzbühl GmbH hat drei Fertigungshallen. Jede Halle hat einen eigenen Switch; alle drei sind über einen gemeinsamen Verteilerswitch mit einer Leitung von 1 Gbit/s (1 000 Mbit/s) an den Kernswitch im Serverraum angeschlossen. Dort stehen der Dateiserver mit den Fertigungsprogrammen der CNC-Bearbeitungszentren und der Prozessdatenserver.",
+    "Zur Spitzenzeit beim Schichtbeginn brechen Übertragungen von Fertigungsprogrammen ab, und der Uplink meldet verworfene Pakete. Verteilerswitch und Kernswitch haben je zwei freie 1-Gbit/s-Ports und einen freien 10-Gbit/s-Port für ein Glasfasermodul."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Spitzenlast in Richtung Serverraum",
+     "spalten": [
+      "Halle",
+      "Spitzenlast"
+     ],
+     "zeilen": [
+      [
+       "Halle 1 Profilbearbeitung",
+       "380 Mbit/s"
+      ],
+      [
+       "Halle 2 Glasverarbeitung",
+       "290 Mbit/s"
+      ],
+      [
+       "Halle 3 Beschlagmontage",
+       "410 Mbit/s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Überlasteten Uplink zum Kernswitch einer Fensterfabrik entlasten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten die Lastdaten (Anlage 1) aus und vergleichen zwei Lösungen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Spitzenlast auf dem Uplink in Mbit/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 1080,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "380 + 290 + 410 = 1 080 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Lasten der drei Hallen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Spitzenauslastung des Uplinks in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 108,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 105
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 050 Mbit/s."
+      },
+      "loesung": [
+       "1 080 / 1 000 = 1,08 = 108 %",
+       "Mit dem Ersatzwert: 1 050 / 1 000 = 105 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Last durch Kapazität des Uplinks",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie mit dem Ergebnis aus ab) die Störungen beim Schichtbeginn."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Last liegt über der Kapazität des Uplinks. Der Switch kann den Überhang nur kurz puffern und verwirft dann Pakete; dadurch brechen Übertragungen von Fertigungsprogrammen ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Last über der Kapazität, Puffer läuft über",
+        "punkte": 2
+       },
+       {
+        "text": "verworfene Pakete führen zu Abbrüchen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Zwei 1-Gbit/s-Leitungen werden per Link Aggregation gebündelt. Berechnen Sie die rechnerische Auslastung des Bündels in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 54,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 52.5
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 050 Mbit/s."
+      },
+      "loesung": [
+       "1 080 / 2 000 = 0,54 = 54,0 %",
+       "Mit dem Ersatzwert: 1 050 / 2 000 = 52,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität von 2 000 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung einer Leitung des Bündels in Prozent für den ungünstigen Fall, dass die Verkehrsflüsse von Halle 1 und Halle 3 auf derselben Leitung landen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 79,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "380 + 410 = 790 Mbit/s",
+       "790 / 1 000 = 79 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Last der Hallen 1 und 3 auf einer Leitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Link Aggregation die Last nicht gleichmäßig auf beide Leitungen verteilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Link Aggregation verteilt ganze Verkehrsflüsse nach einem Hashwert, z. B. über Adressen, auf die Leitungen. Ein einzelner Fluss nutzt immer nur eine Leitung und damit höchstens 1 Gbit/s; große Flüsse können zufällig auf derselben Leitung landen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verteilung ganzer Flüsse nach Hashwert",
+        "punkte": 2
+       },
+       {
+        "text": "ein Fluss höchstens eine Leitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung mit einem 10-Gbit/s-Uplink in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 10.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10.5
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 050 Mbit/s."
+      },
+      "loesung": [
+       "1 080 / 10 000 = 0,108 = 10,8 %",
+       "Mit dem Ersatzwert: 1 050 / 10 000 = 10,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität von 10 000 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche der beiden Lösungen Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Empfohlen wird der 10-Gbit/s-Glasfaser-Uplink: Er bietet reichlich Reserve für Wachstum, und kein Hashverfahren verteilt die Last ungleich. Die Bündelung hätte im ungünstigen Fall nur wenig Reserve."
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve und keine ungleiche Verteilung",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: 10-Gbit/s-Uplink",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Werte, die nach der Umstellung am Uplink weiter überwacht werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Auslastung des Uplinks",
+       "verworfene Pakete",
+       "Fehlerzähler der Ports",
+       "Spitzenlast je Halle",
+       "Portstatus",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u936",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 936,
+   "firma": "Spedition Hansekontor",
+   "ausgangssituation": [
+    "Die Spedition Hansekontor überwacht ihren Logistikhof mit Kameras und verbindet Torsteuerungen über einen PoE-Switch mit 24 Ports. Das PoE-Budget des Switches beträgt 370 W.",
+    "Geplant sind sechs Schwenkkameras mit Heizung für den Winterbetrieb. Jede braucht bis zu 25,5 W und meldet sich als Klasse 4 (Reservierung 30 W). Die Hausregel lautet: höchstens 80 % des PoE-Budgets im Betrieb nutzen. Der Switch vergibt die Leistung nach der Reservierung der Klasse."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Heute angeschlossene Geräte",
+     "spalten": [
+      "Gerät",
+      "Anzahl",
+      "gemessene Leistung je Gerät",
+      "PoE-Klasse",
+      "reservierte Leistung je Port"
+     ],
+     "zeilen": [
+      [
+       "Festkameras",
+       "8",
+       "9,5 W",
+       "0",
+       "15,4 W"
+      ],
+      [
+       "WLAN-Zugangspunkte",
+       "4",
+       "18 W",
+       "4",
+       "30 W"
+      ],
+      [
+       "RFID-Leser an den Toren",
+       "6",
+       "6 W",
+       "2",
+       "7 W"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "PoE-Budget eines Hofswitches vor dem Anschluss neuer Schwenkkameras prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen das PoE-Budget (Anlage 1) vor der Erweiterung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Leistungsaufnahme nach Messwert in W."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 184,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 · 9,5 + 4 · 18 + 6 · 6 = 76 + 72 + 36 = 184 W"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl mal Leistung je Gerätegruppe addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Auslastung des PoE-Budgets in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 49.73,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 51.35
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 190 W."
+      },
+      "loesung": [
+       "184 / 370 = 49,73 %",
+       "Mit dem Ersatzwert: 190 / 370 = 51,35 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung durch Budget",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die künftige Leistungsaufnahme nach Messwert mit den sechs Schwenkkameras in W (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 337,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 343
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 190 W."
+      },
+      "loesung": [
+       "6 · 25,5 W = 153 W",
+       "184 + 153 = 337,0 W",
+       "Mit dem Ersatzwert: 190 + 153 = 343,0 W"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung der neuen Kameras addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die künftige Auslastung des PoE-Budgets in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 91.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 91.89
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 340,0 W."
+      },
+      "loesung": [
+       "337 / 370 = 91,08 %",
+       "Mit dem Ersatzwert: 340 / 370 = 91,89 %"
+      ],
+      "hinweise": [
+       {
+        "text": "künftige Leistung durch Budget",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Reservierungen nach der Erweiterung in W (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 465.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "heute 8 · 15,4 + 4 · 30 + 6 · 7 = 123,2 + 120 + 42 = 285,2 W",
+       "dazu 6 · 30 W = 180 W, zusammen 465,2 W"
+      ],
+      "hinweise": [
+       {
+        "text": "heutige Reservierungen nach Klasse",
+        "punkte": 1
+       },
+       {
+        "text": "Reservierung der sechs Kameras addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge, wenn der Switch die Leistung nach Reservierung vergibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Reservierungen liegen über dem Budget von 370 W. Der Switch versorgt einige Ports nicht mehr, je nach Einstellung die mit der niedrigsten Priorität; Geräte fallen aus, obwohl die gemessene Leistung unter dem Budget liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Reservierungen über dem Budget",
+        "punkte": 1
+       },
+       {
+        "text": "Ports ohne Strom nach Priorität, Geräte fallen aus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Lösungen für den Anschluss der Schwenkkameras."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Schwenkkameras erhalten einen eigenen PoE-Switch oder PoE-Injektoren mit eigener Versorgung.",
+       "Ein Switch mit größerem PoE-Budget ersetzt den bisherigen; Toren und Zugangspunkten werden hohe Port-Prioritäten zugewiesen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. eigener PoE-Switch oder Injektoren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. Switch mit größerem Budget",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei PoE-Werte, die das Monitoring künftig per SNMP erfassen soll."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "genutzte PoE-Leistung des Switches",
+       "verfügbare PoE-Leistung (Budget)",
+       "Leistung je Port",
+       "Abschaltungen von Ports wegen fehlender Leistung",
+       "Warnung ab 80 % des Budgets",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Erweiterung die Hausregel einhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Hausregel erlaubt 80 % von 370 W, also 296 W. Die künftige Leistung aus ac) liegt darüber; die Hausregel wird nicht eingehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze 296 W mit der künftigen Leistung verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: nicht eingehalten",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u937",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 937,
+   "firma": "Versandhandel Nordlicht GmbH",
+   "ausgangssituation": [
+    "Im Kleinteilelager der Versandhandel Nordlicht GmbH fahren 120 Shuttles. Jedes Shuttle meldet 20-mal pro Sekunde seinen Zustand per MQTT über WLAN an einen Leitrechner. Der WLAN-Kanal liefert in der Halle eine nutzbare Datenrate von 12 Mbit/s für alle Shuttles zusammen.",
+    "Die Betriebsregel lautet: Telemetrie höchstens 10 % der nutzbaren Datenrate. Heute wird JSON gesendet, die Nutzdaten haben im Mittel 80 Byte. Vereinfacht kommen je Nachricht 40 Byte für Topic, MQTT-Kopf und Anteil der unteren Schichten hinzu. Vorgeschlagen wird ein binäres Format."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Beispiel einer Nachricht in JSON",
+     "zeilen": [
+      "{\"shuttle\":17,\"pos_x\":12.345,\"pos_y\":3.210,\"speed\":1.25,\"battery\":87,\"state\":2}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Vorschlag für das binäre Format (Python)",
+     "zeilen": [
+      "import struct",
+      "daten = struct.pack(\"<HfffBB\", 17, 12.345, 3.21, 1.25, 87, 2)",
+      "print(len(daten))"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Funklast der Shuttle-Telemetrie durch ein binäres Nachrichtenformat senken",
+    "punkte": 21,
+    "einleitung": [
+     "Sie berechnen die Funklast mit JSON (Anlage 1) und mit dem binären Format (Anlage 2)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate der Telemetrie mit JSON in Mbit/s (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 2.3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Je Nachricht 80 + 40 = 120 Byte",
+       "120 Byte · 8 · 20 je Sekunde · 120 Shuttles = 2 304 000 bit/s ≈ 2,30 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Nachrichtengröße mit Zuschlag",
+        "punkte": 1
+       },
+       {
+        "text": "Nachrichten je Sekunde aller Shuttles",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil an der nutzbaren Datenrate in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 19.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 2,40 Mbit/s."
+      },
+      "loesung": [
+       "2,30 / 12 = 19,2 % (ungerundet 2,304 / 12 = 19,2 %)",
+       "Mit dem Ersatzwert: 2,40 / 12 = 20,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenrate durch nutzbare Datenrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des Programms, also die Länge der binären Nachricht in Byte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "H = 2 Byte (ganze Zahl ohne Vorzeichen), dreimal f = je 4 Byte, zweimal B = je 1 Byte",
+       "2 + 12 + 2 = 16 Byte; mit < gibt es keine Füllbytes"
+      ],
+      "hinweise": [
+       {
+        "text": "Größen der Formatzeichen H, f und B",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung des Formatzeichens < im Programm."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Das Zeichen < legt die Byte-Reihenfolge Little Endian fest und verhindert Füllbytes. So deuten Sender und Empfänger die Bytes gleich, unabhängig vom Prozessor."
+      ],
+      "hinweise": [
+       {
+        "text": "Byte-Reihenfolge Little Endian",
+        "punkte": 2
+       },
+       {
+        "text": "keine Füllbytes, gleiche Deutung bei Sender und Empfänger",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate der Telemetrie mit dem binären Format in Mbit/s (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 1.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.15
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 20 Byte Nutzdaten."
+      },
+      "loesung": [
+       "Je Nachricht 16 + 40 = 56 Byte",
+       "56 · 8 · 20 · 120 = 1 075 200 bit/s ≈ 1,08 Mbit/s",
+       "Mit dem Ersatzwert: 60 · 8 · 20 · 120 = 1 152 000 bit/s ≈ 1,15 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Nachrichtengröße mit Zuschlag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil an der nutzbaren Datenrate mit dem binären Format in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 9,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,20 Mbit/s."
+      },
+      "loesung": [
+       "1,08 / 12 = 9,0 % (ungerundet 1,0752 / 12 = 9,0 %)",
+       "Mit dem Ersatzwert: 1,20 / 12 = 10,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenrate durch nutzbare Datenrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Betriebsregel mit JSON und mit dem binären Format eingehalten wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit JSON liegt der Anteil aus ab) fast beim Doppelten der erlaubten 10 %, die Regel wird verletzt. Mit dem binären Format liegt der Anteil aus cb) unter 10 %, die Regel wird eingehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Anteile gegen 10 % verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: JSON verletzt, binär eingehalten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Nachteile des binären Formats mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Beschreibung ist die Nachricht nicht lesbar; der Aufbau wird in einer Schnittstellenbeschreibung festgehalten.",
+       "Änderungen am Aufbau brechen alte Empfänger; ein Byte mit einer Formatversion wird vorangestellt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Nachteil mit Gegenmaßnahme, z. B. nicht lesbar, Schnittstellenbeschreibung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Nachteil mit Gegenmaßnahme, z. B. Änderungen brechen Empfänger, Formatversion",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u938",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 938,
+   "firma": "Autohof Ginsterhöhe GmbH",
+   "ausgangssituation": [
+    "Die Autohof Ginsterhöhe GmbH betreibt einen Schnellladepark. Die Ladesäulen werden über eine Leitstelle freigegeben, die aus vier hintereinander nötigen Komponenten besteht. Fällt eine aus, können keine Ladevorgänge gestartet werden.",
+    "Dem Betreiber wurde eine Verfügbarkeit von 99,95 % zugesagt. Ein Jahr hat 8 760 Stunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennwerte der Komponenten",
+     "spalten": [
+      "Komponente",
+      "MTBF",
+      "MTTR"
+     ],
+     "zeilen": [
+      [
+       "Mobilfunk-Router",
+       "40 000 h",
+       "10 h"
+      ],
+      [
+       "Firewall",
+       "60 000 h",
+       "6 h"
+      ],
+      [
+       "Backend-Server",
+       "25 000 h",
+       "10 h"
+      ],
+      [
+       "Speichersystem",
+       "80 000 h",
+       "16 h"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Formeln",
+     "zeilen": [
+      "Verfügbarkeit einer Komponente: A = MTBF / (MTBF + MTTR)",
+      "Reihenschaltung: A = A1 · A2 · ...",
+      "zwei gleiche Komponenten parallel: A = 1 − (1 − A1)²"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit der Leitstelle eines Schnellladeparks aus MTBF und MTTR berechnen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie berechnen die Verfügbarkeit der Leitstelle (Anlagen 1 und 2) und prüfen Verbesserungen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Verfügbarkeit jeder Komponente als Dezimalzahl (fünf Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Komponente",
+        "Verfügbarkeit als Dezimalzahl"
+       ],
+       "zeilen": [
+        [
+         "Mobilfunk-Router",
+         {
+          "loesung": [
+           "0,99975",
+           "0.99975"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Firewall",
+         {
+          "loesung": [
+           "0,99990",
+           "0.99990"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Backend-Server",
+         {
+          "loesung": [
+           "0,99960",
+           "0.99960"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Speichersystem",
+         {
+          "loesung": [
+           "0,99980",
+           "0.99980"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Router 40 000 / 40 010 = 0,99975; Firewall 60 000 / 60 006 = 0,99990; Server 25 000 / 25 010 = 0,99960; Speicher 80 000 / 80 016 = 0,99980"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der ganzen Leitstelle in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.905,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.885
+      },
+      "anlagen": [
+       "2"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,965 % (Router), 99,980 % (Firewall), 99,960 % (Server) und 99,980 % (Speicher)."
+      },
+      "loesung": [
+       "0,99975 · 0,99990 · 0,99960 · 0,99980 = 0,99905 = 99,905 %",
+       "Mit den Ersatzwerten: 0,99965 · 0,99980 · 0,99960 · 0,99980 = 99,885 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenschaltung: Werte multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 8.32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10.51
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,880 %."
+      },
+      "loesung": [
+       "8 760 · (1 − 0,99905) = 8,32 h",
+       "Mit dem Ersatzwert: 8 760 · (1 − 0,99880) = 10,51 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Der Backend-Server wird durch einen zweiten, gleichen Server parallel ergänzt. Berechnen Sie die neue Verfügbarkeit der Leitstelle in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.945,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.925
+      },
+      "anlagen": [
+       "2"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit den Ersatzwerten aus ab)."
+      },
+      "loesung": [
+       "Server parallel: 1 − (1 − 0,99960)² = 0,99999984",
+       "0,99975 · 0,99990 · 0,99999984 · 0,99980 = 99,945 %",
+       "Mit den Ersatzwerten aus ab): 0,99965 · 0,99980 · 0,99999984 · 0,99980 = 99,925 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel für zwei parallele Server",
+        "punkte": 1
+       },
+       {
+        "text": "Reihenschaltung mit dem parallelen Paar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchste Ausfallzeit pro Jahr in Stunden, die die Zusage erlaubt (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4.38,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 760 · (1 − 0,9995) = 4,38 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal erlaubte Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Leitstelle mit dem zweiten Server die Zusage erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Verfügbarkeit aus ba) liegt knapp unter den zugesagten 99,95 %; die Ausfallzeit wäre etwas höher als die erlaubte aus bb). Die Zusage wird knapp verfehlt."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 99,95 % oder der erlaubten Ausfallzeit",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: knapp verfehlt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Komponente zusätzlich zum zweiten Server doppelt ausgelegt die größte Wirkung hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die größte Wirkung hat die nun schwächste Komponente, der Mobilfunk-Router mit der geringsten Verfügbarkeit nach dem Server; z. B. ein zweiter Router über einen anderen Mobilfunkanbieter."
+      ],
+      "hinweise": [
+       {
+        "text": "schwächste verbleibende Komponente mit Werten aus aa) verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: Mobilfunk-Router",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der Leitstelle mit zweitem Server und zweitem Router in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.97,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.96
+      },
+      "anlagen": [
+       "2"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit den Ersatzwerten aus ab)."
+      },
+      "loesung": [
+       "Router parallel: 1 − (1 − 0,99975)² ≈ 0,99999994",
+       "0,99999994 · 0,99990 · 0,99999984 · 0,99980 = 99,970 %",
+       "Mit den Ersatzwerten aus ab): 0,99999988 · 0,99980 · 0,99999984 · 0,99980 = 99,960 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Router parallel berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Reihenschaltung der vier Glieder",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte, die das Monitoring für den Nachweis der Verfügbarkeit erfassen muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beginn und Ende jedes Ausfalls je Komponente",
+       "Beginn und Ende jedes Ausfalls der ganzen Leitstelle",
+       "Ursache des Ausfalls",
+       "Zeit bis zur Wiederherstellung",
+       "tatsächliche Verfügbarkeit je Monat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u939",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 939,
+   "firma": "Kreisklinikum Erlenstein",
+   "ausgangssituation": [
+    "Das Kreisklinikum Erlenstein überwacht seine Kältezentrale (Kältemaschinen, Pumpen, Rückkühlwerke) mit einem Edge-Gateway, das die Werte an die Gebäudeleittechnik weitergibt. Fällt das Gateway aus, erkennt die Haustechnik Störungen der Kühlung für Operationssäle und Serverräume nicht mehr.",
+    "Gefordert ist eine Verfügbarkeit der Überwachungsstrecke von mindestens 99,99 %. Ein Jahr hat 8 760 Stunden. Geplant ist ein zweites, gleiches Gateway, das parallel arbeitet; beide Gateways sollen am selben Switch hängen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Verfügbarkeit der Komponenten",
+     "spalten": [
+      "Komponente",
+      "Verfügbarkeit"
+     ],
+     "zeilen": [
+      [
+       "Edge-Gateway",
+       "99,5 %"
+      ],
+      [
+       "Switch in der Kältezentrale",
+       "99,95 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Redundante Gateways für die Überwachung der Kältezentrale eines Klinikums auslegen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie prüfen den Plan (Anlage 1) und schlagen eine Verbesserung vor. Für zwei gleiche Komponenten parallel gilt A = 1 − (1 − A1)², für eine Reihenschaltung A = A1 · A2."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ausfallzeit pro Jahr mit einem Gateway in Stunden (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 43.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 760 · (1 − 0,995) = 43,8 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit von zwei parallelen Gateways ohne Switch in Prozent (vier Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.9975,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 − 0,005² = 1 − 0,000025 = 99,9975 %"
+      ],
+      "hinweise": [
+       {
+        "text": "beide müssen gleichzeitig ausfallen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der Strecke aus den zwei Gateways und dem gemeinsamen Switch in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.948,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.94
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,9900 %."
+      },
+      "loesung": [
+       "0,999975 · 0,9995 = 0,999475 ≈ 99,948 %",
+       "Mit dem Ersatzwert: 0,9999 · 0,9995 = 99,940 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenschaltung mit dem Switch",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem gerundeten Wert aus ba) die Ausfallzeit der Strecke pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10.51
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 99,880 %."
+      },
+      "loesung": [
+       "8 760 · (1 − 0,99948) = 4,56 h",
+       "Mit dem Ersatzwert: 8 760 · (1 − 0,99880) = 10,51 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Plan die Forderung erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Verfügbarkeit aus ba) liegt unter 99,99 %, weil der gemeinsame Switch ein einzelner Ausfallpunkt ist; die Redundanz der Gateways bringt so wenig. Der Plan erfüllt die Forderung nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "gemeinsamer Switch als einzelner Ausfallpunkt",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: nicht erfüllt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Verbesserung des Plans."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jedes Gateway erhält einen eigenen Switch mit eigenem Weg zur Gebäudeleittechnik; es entstehen zwei parallele Wege aus Gateway und Switch.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Verbesserung, z. B. eigener Switch und eigener Weg je Gateway",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit von zwei parallelen Wegen aus je einem Gateway und einem Switch in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.997,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ein Weg: 0,995 · 0,9995 = 0,9945025",
+       "zwei Wege: 1 − (1 − 0,9945025)² = 99,997 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verfügbarkeit eines Weges in Reihe",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Wege parallel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Überwachung der beiden Gateways."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Gebäudeleittechnik prüft je Gateway einen Lebenszeichenwert, der sich regelmäßig ändert.",
+       "Fällt ein Gateway aus, wird ein Alarm erzeugt, obwohl die Werte über das zweite weiter ankommen; sonst bliebe der Ausfall unbemerkt und die Redundanz wäre verloren.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Lebenszeichen je Gateway",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Alarm beim Ausfall eines Gateways trotz zweitem Weg",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Maßnahmen, die gemeinsame Ausfallursachen der beiden Wege vermeiden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Versorgung aus getrennten Stromkreisen",
+       "eigene USV je Weg",
+       "getrennte Kabelwege",
+       "Aufstellung an getrennten Orten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u940",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 940,
+   "firma": "Wasserverband Ruhbachtal",
+   "ausgangssituation": [
+    "Der Wasserverband Ruhbachtal verbindet 26 Hochbehälter und Pumpwerke über ein Fernwirknetz mit seiner Leitwarte. Ein Dienstleister betreibt das Netz und hat eine Verfügbarkeit von 99,9 % im Kalenderjahr zugesagt. Ein Kalenderjahr hat 365 Tage.",
+    "Beobachtet wurde bis zum 31.10. (304 Tage). Ein Mitarbeiter meint, mit 99,9 % seien höchstens neun Minuten Ausfall pro Monat erlaubt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Störungen im laufenden Jahr",
+     "spalten": [
+      "Datum",
+      "Ursache",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "14.02.",
+       "Glasfaser bei Bauarbeiten beschädigt",
+       "3,2 h"
+      ],
+      [
+       "09.06.",
+       "Firmwarefehler im Router der Leitwarte",
+       "1,5 h"
+      ],
+      [
+       "22.08.",
+       "Blitzeinschlag, Netzteil eines Switches",
+       "0,7 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausfallbudget des Fernwirknetzes eines Wasserverbands bis zum Jahresende ermitteln",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten die Störungen (Anlage 1) gegen die Zusage aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erlaubte Ausfallzeit pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 8.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "365 · 24 = 8 760 h",
+       "8 760 · 0,001 = 8,76 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal 0,1 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erlaubte Ausfallzeit pro Monat mit 30 Tagen in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 43.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 24 = 720 h; 720 · 0,001 = 0,72 h = 43,2 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden des Monats mal 0,1 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Aussage des Mitarbeiters stimmt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Erlaubt sind nach ab) mehr als 40 Minuten pro Monat, nicht neun. Die Aussage ist falsch; neun Minuten pro Monat entsprechen ungefähr 99,98 %."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit dem Ergebnis aus ab)",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: Aussage falsch",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Störungen in Stunden (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 5.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3,2 + 1,5 + 0,7 = 5,4 h"
+      ],
+      "hinweise": [
+       {
+        "text": "drei Störungen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die bisherige Verfügbarkeit im Beobachtungszeitraum in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.926,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.918
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 6,0 h."
+      },
+      "loesung": [
+       "304 · 24 = 7 296 h",
+       "(7 296 − 5,4) / 7 296 = 99,926 %",
+       "Mit dem Ersatzwert: (7 296 − 6,0) / 7 296 = 99,918 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden des Beobachtungszeitraums",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das verbleibende Ausfallbudget bis zum Jahresende in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 3.36,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie aa) oder ba) nicht lösen konnten, rechnen Sie mit 9,00 h erlaubter Ausfallzeit und 5,00 h Störungen."
+      },
+      "loesung": [
+       "8,76 − 5,4 = 3,36 h",
+       "Mit den Ersatzwerten: 9,00 − 5,00 = 4,00 h"
+      ],
+      "hinweise": [
+       {
+        "text": "erlaubte Zeit minus Summe der Störungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für zwei der Störungen je eine Maßnahme, die die Ausfallzeit künftig senkt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Glasfaser: ein zweiter Weg, z. B. ein Ring oder eine Mobilfunk-Ersatzverbindung, die automatisch übernimmt, weil an der einzelnen Strecke das ganze Netz hängt.",
+       "Firmwarefehler: neue Firmware zuerst an einem Testgerät prüfen und die alte Version für einen schnellen Rückfall bereithalten.",
+       "Blitzeinschlag: Blitz- und Überspannungsschutz an den Außenstandorten und ein vorrätiges Ersatznetzteil.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. zweiter Weg für die Glasfaserstrecke",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Firmware erst am Testgerät prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die der Dienstleister monatlich berichten soll."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verfügbarkeit im Monat",
+       "Dauer und Ursache jeder Störung",
+       "verbrauchtes und verbleibendes Ausfallbudget",
+       "Zeit bis zur Wiederherstellung je Störung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u941",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 941,
+   "firma": "Tunnelbetrieb Bergrücken",
+   "ausgangssituation": [
+    "Die Lüftung des Straßentunnels Bergrücken wird von einer SPS mit einer besonderen Kommunikationsbaugruppe gesteuert. Fällt die Baugruppe aus, muss der Tunnel gesperrt werden. Ein Jahr hat 8 760 Stunden. Heute gibt es keine Ersatzbaugruppe im Lager."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennwerte",
+     "spalten": [
+      "Kennwert",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "MTBF der Baugruppe",
+       "20 000 h"
+      ],
+      [
+       "Lieferzeit einer neuen Baugruppe",
+       "48 h"
+      ],
+      [
+       "Einbau, Parametrierung und Test",
+       "4 h"
+      ],
+      [
+       "Kosten einer Tunnelsperrung (Umleitung, Personal)",
+       "1 500 Euro pro Stunde"
+      ],
+      [
+       "Preis einer Ersatzbaugruppe",
+       "3 200 Euro"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ersatzteilvorrat für die Lüftungssteuerung eines Straßentunnels wirtschaftlich bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bewerten eine Ersatzbaugruppe im Lager (Anlage 1). Verfügbarkeit A = MTBF / (MTBF + MTTR)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der Baugruppe ohne Ersatzbaugruppe im Lager in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.74,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "MTTR = 48 + 4 = 52 h",
+       "20 000 / 20 052 = 99,74 %"
+      ],
+      "hinweise": [
+       {
+        "text": "MTTR aus Lieferzeit und Einbau",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem gerundeten Wert aus aa) die erwartete Ausfallzeit pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 22.78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 26.28
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,70 %."
+      },
+      "loesung": [
+       "8 760 · (1 − 0,9974) = 22,78 h",
+       "Mit dem Ersatzwert: 8 760 · (1 − 0,9970) = 26,28 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit mit Ersatzbaugruppe im Lager in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.98,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "MTTR = 4 h",
+       "20 000 / 20 004 = 99,98 %"
+      ],
+      "hinweise": [
+       {
+        "text": "MTTR nur noch Einbau",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl der Ausfälle je Jahr (drei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ausfälle",
+       "ergebnis": 0.438,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 760 / 20 000 = 0,438 Ausfälle je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden durch MTBF",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die eingesparte Sperrzeit je Jahr durch die Ersatzbaugruppe in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 21.02,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 24
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,500 Ausfällen je Jahr."
+      },
+      "loesung": [
+       "je Ausfall entfallen 48 h Lieferzeit",
+       "0,438 · 48 = 21,02 h",
+       "Mit dem Ersatzwert: 0,500 · 48 = 24,00 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Lieferzeit je Ausfall eingespart",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem gerundeten Wert aus bb) die eingesparten Kosten je Jahr in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 31530,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 30000
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 20,00 h."
+      },
+      "loesung": [
+       "21,02 h · 1 500 Euro = 31.530,00 Euro",
+       "Mit dem Ersatzwert: 20,00 · 1 500 = 30.000,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Sperrzeit mal Kosten je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich die Anschaffung der Ersatzbaugruppe lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die eingesparten Kosten aus bc) liegen um ein Vielfaches über dem Preis von 3 200 Euro; die Baugruppe ist im Mittel nach wenigen Monaten bezahlt. Die Anschaffung lohnt sich."
+      ],
+      "hinweise": [
+       {
+        "text": "eingesparte Kosten gegen den Preis verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: lohnt sich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte, damit die Ersatzbaugruppe im Störfall sofort einsatzbereit ist."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Lagerung trocken, staubfrei und in ESD-Verpackung im Betriebsgebäude; der Lagerort steht in der Störungsanleitung.",
+       "Hardwarestand und Firmware werden dokumentiert und bei Updates mitgeführt; die aktuelle Parametrierung liegt als Sicherung bereit.",
+       "Einmal im Jahr wird die Ersatzbaugruppe im Wartungsfenster eingebaut und getestet; nach einem Einsatz wird sofort Ersatz bestellt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Lagerung trocken und in ESD-Verpackung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Firmware und Parametrierung aktuell halten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. jährlicher Test durch Einbau",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u942",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 942,
+   "firma": "Zementwerk Kalkhöhe",
+   "ausgangssituation": [
+    "Im Zementwerk Kalkhöhe verbindet ein Netz aus Industrial Switches den Leitstand mit der Steuerung des Drehofens. Heute liegen zwischen dem Switch am Leitstand (SW-L) und dem Switch am Ofen (SW-O) zwei weitere Switches in einer Linie. Geplant ist ein Ring mit zwei parallelen Wegen.",
+    "Jeder Switch hat eine Verfügbarkeit von 99,9 %, die Leitungen werden vereinfacht als immer verfügbar angenommen. Ein Jahr hat 8 760 Stunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Linie heute und geplanter Ring",
+     "zeilen": [
+      "Linie: SW-L → SW-A → SW-B → SW-O",
+      "Ring, Weg 1: SW-L → SW-A → SW-B → SW-O",
+      "Ring, Weg 2: SW-L → SW-C → SW-D → SW-O",
+      "Reihenschaltung: A = A1 · A2 · ...; zwei gleiche Wege parallel: A = 1 − (1 − A1)²"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit von Linien- und Ringverkabelung zwischen Leitstand und Drehofen vergleichen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie vergleichen die Verfügbarkeit der Linie mit der des Rings (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der Verbindung in der Linie in Prozent (vier Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.6006,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "vier Switches in Reihe: 0,999⁴ = 0,996006 = 99,6006 %"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Switches in Reihe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ausfallzeit der Linie pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 34.99,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 43.8
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,5000 %."
+      },
+      "loesung": [
+       "8 760 · (1 − 0,996006) = 34,99 h",
+       "Mit dem Ersatzwert: 8 760 · (1 − 0,995) = 43,80 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit eines Weges aus den zwei Zwischenswitches in Prozent (vier Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.8001,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,999² = 0,998001 = 99,8001 %"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Switches in Reihe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit der Verbindung im Ring in Prozent (vier Nachkommastellen). Beachten Sie, dass SW-L und SW-O in beiden Wegen liegen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.7997,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 99.7901
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 99,0000 % je Weg."
+      },
+      "loesung": [
+       "beide Wege parallel: 1 − (1 − 0,998001)² = 0,999996",
+       "mit SW-L und SW-O in Reihe: 0,999² · 0,999996 = 0,997997 = 99,7997 %",
+       "Mit dem Ersatzwert: 1 − 0,01² = 0,9999; 0,998001 · 0,9999 = 99,7901 %"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Wege parallel",
+        "punkte": 1
+       },
+       {
+        "text": "SW-L und SW-O in Reihe dazu",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem gerundeten Wert aus bb) die Ausfallzeit im Ring pro Jahr in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 17.55,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 26.28
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 99,7000 %."
+      },
+      "loesung": [
+       "8 760 · (1 − 0,997997) = 17,55 h",
+       "Mit dem Ersatzwert: 8 760 · (1 − 0,997) = 26,28 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden mal Nichtverfügbarkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Ring die Ausfallzeit nur etwa halbiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "SW-L und SW-O liegen in beiden Wegen und bleiben einzelne Ausfallpunkte; ihre Ausfallzeit macht fast den ganzen Rest aus. Der Ring schützt nur gegen den Ausfall der Zwischenswitches."
+      ],
+      "hinweise": [
+       {
+        "text": "SW-L und SW-O als einzelne Ausfallpunkte",
+        "punkte": 2
+       },
+       {
+        "text": "Ring schützt nur die Zwischenswitches",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Überwachung des Rings."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ring-Manager meldet per Trap, wenn der Ring offen ist; das Monitoring zeigt den Ringstatus dauerhaft an.",
+       "Ein offener Ring wird als Warnung behandelt und zeitnah behoben, denn solange er offen ist, verhält sich das Netz wie eine Linie.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Trap des Ring-Managers bei offenem Ring",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. offener Ring als Warnung zeitnah beheben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, mit der die Verfügbarkeit über die des Rings hinaus steigt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Leitstand und Ofensteuerung werden je an zwei Switches angeschlossen, z. B. mit zwei Netzanschlüssen, sodass SW-L und SW-O keine einzelnen Ausfallpunkte mehr sind.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme, z. B. Leitstand und Ofensteuerung je an zwei Switches",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u943",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 943,
+   "firma": "Studierendenwerk Lindgraben",
+   "ausgangssituation": [
+    "Das Studierendenwerk Lindgraben hat in einem Wohnheim mit 220 Zimmern batteriebetriebene Funksensoren für Temperatur und Fensterstellung installiert, einen je Zimmer. Die Sensoren senden heute alle 60 s. Die Hausverwaltung wünscht sich für die Heizungsregelung eine Messung alle 10 s.",
+    "Ein Jahr hat 8 760 Stunden. Ein Batterietausch kostet durch den Zugang zu den Zimmern im Mittel 15 Euro je Sensor. Mittlerer Strom = Ruhestrom + Strom beim Senden · Dauer je Senden / Intervall."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennwerte eines Sensors",
+     "spalten": [
+      "Kennwert",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Ruhestrom im Schlafzustand",
+       "5 µA"
+      ],
+      [
+       "Strom beim Messen und Senden",
+       "25 mA"
+      ],
+      [
+       "Dauer je Messen und Senden",
+       "50 ms"
+      ],
+      [
+       "Batteriekapazität",
+       "2 400 mAh"
+      ],
+      [
+       "nutzbarer Anteil der Kapazität (Kälte, Alterung)",
+       "80 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Batterielaufzeit der Funk-Raumsensoren eines Studierendenwohnheims abschätzen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie schätzen die Batterielaufzeit (Anlage 1) für beide Intervalle ab."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Strom eines Sensors beim Intervall von 60 s in mA (vier Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 0.0258,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,005 mA + 25 mA · 0,05 s / 60 s = 0,005 + 0,02083 = 0,0258 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Ruhestrom in mA umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Sendeanteil aus Dauer durch Intervall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nutzbare Kapazität der Batterie in mAh."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mAh",
+       "ergebnis": 1920,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 400 mAh · 0,8 = 1 920 mAh"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbarer Anteil angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit den gerundeten Werten aus aa) und ab) die Batterielaufzeit in Jahren (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 8.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7.61
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 0,0300 mA und 2 000 mAh."
+      },
+      "loesung": [
+       "1 920 / 0,0258 = 74 418,6 h",
+       "74 418,6 / 8 760 = 8,50 Jahre",
+       "Mit den Ersatzwerten: 2 000 / 0,03 = 66 666,7 h = 7,61 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität durch mittleren Strom",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Strom beim Intervall von 10 s in mA (vier Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 0.13,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,005 + 25 · 0,05 / 10 = 0,005 + 0,125 = 0,1300 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Sendeanteil mit 10 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Batterielaufzeit beim Intervall von 10 s in Jahren (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 1.69,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.52
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ab) oder ba) nicht lösen konnten, rechnen Sie mit 2 000 mAh und 0,1500 mA."
+      },
+      "loesung": [
+       "1 920 / 0,13 = 14 769,23 h",
+       "14 769,23 / 8 760 = 1,69 Jahre",
+       "Mit den Ersatzwerten: 2 000 / 0,15 = 13 333,3 h = 1,52 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität durch mittleren Strom",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Batteriewechsel je Sensor beim Intervall von 10 s in acht Jahren nötig sind (Anzahl der Wechsel)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wechsel",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 1,52 Jahren."
+      },
+      "loesung": [
+       "Wechsel nach 1,69, 3,38, 5,07 und 6,76 Jahren; der fünfte fiele erst nach 8,45 Jahren an",
+       "4 Wechsel (beim heutigen Intervall keiner)",
+       "Mit dem Ersatzwert: 8 / 1,52 = 5,3, also 5 Wechsel"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit wiederholt bis acht Jahre",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zusätzlichen Kosten für Batteriewechsel aller Sensoren in acht Jahren gegenüber dem heutigen Intervall in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 13200,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16500
+      },
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Falls Sie bc) nicht lösen konnten, rechnen Sie mit 5 Wechseln je Sensor."
+      },
+      "loesung": [
+       "220 · 4 · 15 Euro = 13.200,00 Euro",
+       "Mit dem Ersatzwert: 220 · 5 · 15 = 16.500,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Sensoren mal Wechsel mal Kosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte einer Lösung, die eine schnelle Reaktion der Heizung ermöglicht, ohne die Laufzeit stark zu verkürzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Sensor misst weiter alle 60 s, sendet aber sofort, wenn ein Fenster geöffnet oder geschlossen wird oder sich die Temperatur um mehr als 0,5 K ändert.",
+       "Der Fensterkontakt löst über einen Interrupt aus, sodass die Heizung beim Lüften ohne Verzögerung abgesenkt wird; die Zahl der Sendungen steigt nur wenig.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Senden bei Ereignis statt fester 10 s",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Fensterkontakt per Interrupt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Werte, mit denen das Monitoring den Batteriezustand der Sensoren überwacht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Batteriespannung in jeder Nachricht",
+       "Zeit seit der letzten Nachricht je Sensor",
+       "Funkqualität als Hinweis auf schwache Batterie",
+       "Zahl der Sensoren unter der Warnspannung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u944",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 944,
+   "firma": "Aluminiumgießerei Funkenhammer",
+   "ausgangssituation": [
+    "In der Aluminiumgießerei Funkenhammer steuert ein Industrie-PC in einem geschlossenen Schaltschrank die Bildverarbeitung zur Prüfung der Gussteile. Laut Datenblatt darf die Umgebungstemperatur des PCs höchstens 50 °C betragen. Ab 95 °C senkt der Prozessor seinen Takt (Drosselung); die Bildverarbeitung schafft dann nicht mehr alle Teile im Takt der Anlage.",
+    "Für Juli und August wird im Schaltschrank mit bis zu 9 K höheren Werten als im Juni gerechnet. Die Prozessorlast liegt gleichbleibend bei etwa 70 %. Im Schaltschrank arbeitet nur ein Filterlüfter, der Hallenluft ansaugt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mittelwerte der Tageshöchstwerte",
+     "spalten": [
+      "Monat",
+      "Schaltschrank innen",
+      "Prozessor"
+     ],
+     "zeilen": [
+      [
+       "März",
+       "38 °C",
+       "77 °C"
+      ],
+      [
+       "April",
+       "41 °C",
+       "80 °C"
+      ],
+      [
+       "Mai",
+       "44 °C",
+       "83 °C"
+      ],
+      [
+       "Juni",
+       "48 °C",
+       "87 °C"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Temperaturreserve der Industrie-PCs im Schaltschrank einer Gießerei überwachen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten die Temperaturen (Anlage 1) aus und legen die Überwachung fest."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, um wie viel Kelvin der Prozessor über der Schaltschranktemperatur liegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "K",
+       "ergebnis": 39,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In jedem Monat liegt der Prozessor 39 K über dem Schaltschrank, z. B. 87 − 48 = 39 K."
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz in jedem Monat gleich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schaltschranktemperatur im Hochsommer in °C."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": 57,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "48 °C + 9 K = 57 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "Juniwert plus Zuschlag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zu erwartende Prozessortemperatur im Hochsommer in °C."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": 96,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 94
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 38 K Abstand und 56 °C im Schaltschrank."
+      },
+      "loesung": [
+       "57 °C + 39 K = 96 °C",
+       "Mit den Ersatzwerten: 56 + 38 = 94 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "Schaltschranktemperatur plus Abstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchste Schaltschranktemperatur in °C, wenn eine Reserve von 5 K zur Drosselgrenze gefordert ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": 51,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 52
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 38 K Abstand."
+      },
+      "loesung": [
+       "Prozessor höchstens 95 − 5 = 90 °C",
+       "90 − 39 = 51 °C",
+       "Mit dem Ersatzwert: 90 − 38 = 52 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "Drosselgrenze minus Reserve",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit den Ergebnissen aus a) und ba), wie die Lage im Hochsommer zu bewerten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Im Hochsommer liegt der Prozessor über der Drosselgrenze von 95 °C und der Schaltschrank über der zulässigen Umgebungstemperatur von 50 °C und der Grenze aus ba). Es drohen Drosselung, ungeprüfte Teile und eine kürzere Lebensdauer des PCs; die Lage ist kritisch."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit Drosselgrenze und zulässiger Umgebungstemperatur",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: kritisch, Drosselung droht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die die Temperatur im Schaltschrank dauerhaft senken."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Schaltschrank-Kühlgerät wird eingebaut, das die Innentemperatur z. B. auf 35 °C hält; ein Filterlüfter kann den Schrank nicht unter die Hallentemperatur kühlen.",
+       "Die Filtermatten werden regelmäßig gereinigt oder getauscht, weil Staub aus der Gießerei sie zusetzt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Kühlgerät statt Filterlüfter",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Filtermatten regelmäßig reinigen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie Schwellenwerte für Warnung und Alarm für die Schaltschranktemperatur und die Prozessortemperatur."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Schaltschrank: Warnung ab 45 °C, Alarm ab 50 °C (zulässige Umgebungstemperatur)",
+       "Prozessor: Warnung ab 85 °C, Alarm ab 90 °C (5 K Reserve zur Drosselung)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Schaltschrank: Warnung unter der zulässigen Umgebungstemperatur, z. B. 45 °C",
+        "punkte": 1
+       },
+       {
+        "text": "Schaltschrank: Alarm spätestens bei 50 °C",
+        "punkte": 1
+       },
+       {
+        "text": "Prozessor: Warnung mit Abstand zur Reserve, z. B. 85 °C",
+        "punkte": 1
+       },
+       {
+        "text": "Prozessor: Alarm spätestens bei 90 °C",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Werte oder Ereignisse, die das Monitoring des Industrie-PCs erfassen soll."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Drosselung als eigenes Ereignis",
+       "Drehzahl oder Ausfall des Lüfters",
+       "Prozessorlast",
+       "Zahl der nicht geprüften Teile",
+       "Temperaturverlauf im monatlichen Statusbericht",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u945",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 945,
+   "firma": "Teigwaren Feldkorn GmbH",
+   "ausgangssituation": [
+    "Die Teigwaren Feldkorn GmbH produziert auf einer Nudellinie von Montag bis Freitag in drei Schichten. Für die Steuerung der Trocknungsanlage steht ein Update an, das die Linie 3 Stunden stillsetzt.",
+    "Bei Variante c) laufen zwischen den beiden Terminen eine Woche lang alte und neue Programmteile nebeneinander. Der Hersteller hat diese Mischung nicht getestet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mögliche Wartungsfenster",
+     "spalten": [
+      "Variante",
+      "Beschreibung"
+     ],
+     "zeilen": [
+      [
+       "a) Werktag",
+       "während der Produktion; entgangener Deckungsbeitrag 4 200 Euro pro Stunde"
+      ],
+      [
+       "b) Samstag",
+       "3 Techniker je 4 Stunden (3 Stunden Update, 1 Stunde Vor- und Nachbereitung), Stundensatz 65 Euro, Wochenendzuschlag 50 %, dazu 900 Euro für das erneute Aufheizen der Trocknung"
+      ],
+      [
+       "c) Reinigung",
+       "zwei freitägliche Reinigungsstillstände von je 2 Stunden, das Update wird in zwei Teile zu je 1,5 Stunden aufgeteilt, ohne Zusatzkosten"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kosten verschiedener Wartungsfenster für ein Steuerungsupdate einer Teigwarenfabrik vergleichen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie vergleichen die Wartungsfenster (Anlage 1) und empfehlen eines."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Variante a) in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 12600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 h · 4 200 Euro = 12.600,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Stillstand mal Deckungsbeitrag je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Stundensatz mit Wochenendzuschlag in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 97.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "65 Euro · 1,5 = 97,50 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Zuschlag von 50 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Variante b) in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2070,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2100
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 100,00 Euro je Stunde."
+      },
+      "loesung": [
+       "3 · 4 h · 97,50 Euro = 1.170,00 Euro",
+       "1.170,00 + 900,00 = 2.070,00 Euro",
+       "Mit dem Ersatzwert: 12 · 100,00 + 900,00 = 2.100,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Personal und Aufheizen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis der Variante b) gegenüber Variante a) in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 10530,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10000
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie aa) oder ac) nicht lösen konnten, rechnen Sie mit 12.000,00 Euro für a) und 2.000,00 Euro für b)."
+      },
+      "loesung": [
+       "12.600,00 − 2.070,00 = 10.530,00 Euro",
+       "Mit den Ersatzwerten: 12.000,00 − 2.000,00 = 10.000,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der beiden Varianten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Reserve je Reinigungsstillstand bei Variante c) in Stunden (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 0.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 h − 1,5 h = 0,5 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Stillstand minus Updateteil",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken der Variante c)."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Reserve aus ba) reicht kaum für einen Rückfall auf den alten Stand, wenn ein Problem auftritt.",
+       "Eine Woche läuft eine ungetestete Mischung aus alten und neuen Programmteilen; Fehlfunktionen der Trocknung und Ausschuss sind nicht abschätzbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. zu wenig Zeit für einen Rückfall",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko mit Erläuterung, z. B. ungetestete Mischung von Programmteilen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Empfohlen wird Variante b): Sie ist deutlich günstiger als a), das Update läuft in einem Stück mit Reserve bis Montag, und es entsteht kein ungetesteter Zwischenzustand wie bei c)."
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten gegenüber a) und Risiko gegenüber c) abgewogen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: Variante b)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die vor dem Update im Änderungsantrag dokumentiert werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "betroffene Steuerung mit alter und neuer Version",
+       "Rückfallplan mit gesichertem Programmstand und Abbruchzeitpunkt",
+       "Tests nach dem Update",
+       "verantwortliche Person",
+       "Freigabe durch die Produktionsleitung",
+       "Termin und Dauer des Wartungsfensters",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u946",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 946,
+   "firma": "Pharmawerk Talgrund GmbH",
+   "ausgangssituation": [
+    "In der Tablettenproduktion der Pharmawerk Talgrund GmbH stellt ein OPC-UA-Server die Daten von Tablettenpresse, Beschichtung und Verpackung bereit. Laut Hersteller schafft der Server höchstens 50 000 Abtastungen pro Sekunde.",
+    "Seit ein neuer Analyse-Client angebunden ist, meldet der Server Überlast, und Werte im Leitsystem werden verspätet aktualisiert. Die Analyse wertet die Daten nur einmal pro Schicht aus. Der Historian speichert jeden abgetasteten Wert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Diagnose des Servers: überwachte Werte (Monitored Items)",
+     "spalten": [
+      "Client",
+      "überwachte Werte",
+      "Abtastintervall"
+     ],
+     "zeilen": [
+      [
+       "Leitsystem",
+       "3 200",
+       "100 ms"
+      ],
+      [
+       "Historian",
+       "6 000",
+       "2 000 ms"
+      ],
+      [
+       "Produktionsleitsystem",
+       "1 200",
+       "500 ms"
+      ],
+      [
+       "Analyse-Client",
+       "2 500",
+       "100 ms"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abtastlast des OPC-UA-Servers einer Tablettenproduktion begrenzen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie berechnen die Abtastlast (Anlage 1) und entlasten den Server."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Abtastungen pro Sekunde je Client (Anzahl)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Client",
+        "Abtastungen pro Sekunde"
+       ],
+       "zeilen": [
+        [
+         "Leitsystem",
+         {
+          "loesung": [
+           "32000",
+           "32 000",
+           "32.000"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Historian",
+         {
+          "loesung": [
+           "3000",
+           "3 000",
+           "3.000"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Produktionsleitsystem",
+         {
+          "loesung": [
+           "2400",
+           "2 400",
+           "2.400"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Analyse-Client",
+         {
+          "loesung": [
+           "25000",
+           "25 000",
+           "25.000"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Leitsystem 3 200 · 10 = 32 000; Historian 6 000 · 0,5 = 3 000; Produktionsleitsystem 1 200 · 2 = 2 400; Analyse-Client 2 500 · 10 = 25 000"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Servers in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 124.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 120
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 60 000 Abtastungen pro Sekunde."
+      },
+      "loesung": [
+       "32 000 + 3 000 + 2 400 + 25 000 = 62 400 pro Sekunde",
+       "62 400 / 50 000 = 124,8 %",
+       "Mit dem Ersatzwert: 60 000 / 50 000 = 120,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch Leistungsgrenze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Das Abtastintervall des Analyse-Clients wird auf 500 ms erhöht. Berechnen Sie die neue Auslastung des Servers in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 84.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 82
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie für die übrigen drei Clients mit zusammen 36 000 Abtastungen pro Sekunde."
+      },
+      "loesung": [
+       "Analyse-Client: 2 500 · 2 = 5 000 pro Sekunde",
+       "32 000 + 3 000 + 2 400 + 5 000 = 42 400; 42 400 / 50 000 = 84,8 %",
+       "Mit dem Ersatzwert: (36 000 + 5 000) / 50 000 = 82,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Abtastungen des Analyse-Clients mit 500 ms",
+        "punkte": 1
+       },
+       {
+        "text": "neue Summe durch Leistungsgrenze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Alternative, die den Server noch stärker entlastet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Analyse-Client liest die Daten nicht live vom Server, sondern einmal pro Schicht aus dem Historian, der sie ohnehin speichert; seine Abtastungen entfallen ganz.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Alternative, z. B. Analyse liest einmal pro Schicht aus dem Historian",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Servers mit dieser Alternative in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 74.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 72
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie für die übrigen drei Clients mit zusammen 36 000 Abtastungen pro Sekunde."
+      },
+      "loesung": [
+       "32 000 + 3 000 + 2 400 = 37 400; 37 400 / 50 000 = 74,8 %",
+       "Mit dem Ersatzwert: 36 000 / 50 000 = 72,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe ohne den Analyse-Client",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Analyse-Client kein Abtastintervall von 100 ms braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Analyse wertet die Daten nur einmal pro Schicht aus; eine Aktualisierung zehnmal pro Sekunde bringt ihr keinen Nutzen, belastet aber den Server und verzögert das Leitsystem."
+      ],
+      "hinweise": [
+       {
+        "text": "Auswertung nur einmal pro Schicht",
+        "punkte": 2
+       },
+       {
+        "text": "unnötige Last zulasten des Leitsystems",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Diagnosewerte des OPC-UA-Servers, die dauerhaft überwacht werden sollen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zahl der aktiven Sitzungen",
+       "Zahl der Subscriptions",
+       "Zahl der abgewiesenen Sitzungen",
+       "Zahl der verworfenen Benachrichtigungen",
+       "Abtastungen pro Sekunde",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zu einem Totband beim Historian: wie es Ressourcen spart und was es nicht senkt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Server meldet einen Wert nur, wenn er sich um mehr als einen festgelegten Betrag ändert; der Historian erhält und speichert weniger Werte, Netz und Speicher werden entlastet.",
+       "Die Abtastung im Server bleibt gleich; die Abtastlast sinkt durch das Totband nicht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis: richtige Aussage, z. B. weniger gemeldete und gespeicherte Werte",
+        "punkte": 2
+       },
+       {
+        "text": "Grenze: richtige Aussage, z. B. Abtastlast im Server bleibt gleich",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u947",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 947,
+   "firma": "Getränkelogistik Brunnwiese",
+   "ausgangssituation": [
+    "Die Getränkelogistik Brunnwiese betreibt in ihrem Lager einen Edge-Rechner mit 4 Prozessorkernen und 8 GB Arbeitsspeicher (vereinfacht 8 000 MB). Darauf laufen Dienste in Containern. Für das Betriebssystem werden 1 000 MB Arbeitsspeicher eingeplant.",
+    "Neu hinzukommen soll eine Bilderkennung, die Paletten am Wareneingang zählt. Sie braucht 1,5 Kerne und 2 800 MB. Ein Kollege schlägt vor, die Bilderkennung mit halber Bildrate zu betreiben; dann braucht sie nur noch 0,75 Kerne, der Arbeitsspeicher bleibt gleich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gemessene Spitzenwerte",
+     "spalten": [
+      "Container",
+      "Prozessor (Kerne)",
+      "Arbeitsspeicher"
+     ],
+     "zeilen": [
+      [
+       "OPC-UA-Sammler",
+       "0,7",
+       "900 MB"
+      ],
+      [
+       "Node-RED",
+       "0,9",
+       "1 200 MB"
+      ],
+      [
+       "Zeitreihendatenbank",
+       "1,1",
+       "2 500 MB"
+      ],
+      [
+       "Dashboard",
+       "0,3",
+       "600 MB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rechen- und Speicherbedarf der Container auf dem Edge-Rechner eines Getränkelagers planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Ressourcen des Edge-Rechners (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Auslastung des Prozessors in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,7 + 0,9 + 1,1 + 0,3 = 3,0 Kerne",
+       "3,0 / 4 = 75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kerne der Container addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Auslastung des Arbeitsspeichers in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 77.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "900 + 1 200 + 2 500 + 600 = 5 200 MB",
+       "mit Betriebssystem 6 200 MB; 6 200 / 8 000 = 77,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Speicher der Container addiert",
+        "punkte": 1
+       },
+       {
+        "text": "Betriebssystem eingeplant",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Prozessors mit der Bilderkennung bei voller Bildrate in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 112.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 117.5
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie heute mit 3,2 Kernen."
+      },
+      "loesung": [
+       "3,0 + 1,5 = 4,5 Kerne; 4,5 / 4 = 112,5 %",
+       "Mit dem Ersatzwert: 3,2 + 1,5 = 4,7 Kerne = 117,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kerne der Bilderkennung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Prozessors mit der Bilderkennung bei halber Bildrate in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 93.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 98.75
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie heute mit 3,2 Kernen."
+      },
+      "loesung": [
+       "3,0 + 0,75 = 3,75 Kerne; 3,75 / 4 = 93,75 %",
+       "Mit dem Ersatzwert: 3,2 + 0,75 = 3,95 Kerne = 98,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "halber Prozessorbedarf addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Arbeitsspeichers mit der Bilderkennung in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 112.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 110
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie heute mit 6 000 MB einschließlich Betriebssystem."
+      },
+      "loesung": [
+       "6 200 + 2 800 = 9 000 MB; 9 000 / 8 000 = 112,5 % (bei voller und halber Bildrate gleich)",
+       "Mit dem Ersatzwert: 6 000 + 2 800 = 8 800 MB = 110,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Speicher der Bilderkennung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorschlag des Kollegen das Problem löst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit halber Bildrate reicht der Prozessor knapp, der Arbeitsspeicher bleibt aber überschritten. Das System würde auslagern oder Container beenden; der Vorschlag löst das Problem nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Prozessor knapp, Arbeitsspeicher weiter überschritten",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: löst das Problem nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Lösung für die Bilderkennung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Bilderkennung läuft auf einem eigenen Edge-Gerät am Wareneingang, möglichst mit Beschleuniger für Bildverarbeitung, und sendet nur die gezählten Paletten an Node-RED; der vorhandene Rechner behält Reserve.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Lösung, z. B. eigenes Edge-Gerät, nur Zählergebnis senden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zu Ressourcengrenzen je Container: warum sie gesetzt werden und wie sie überwacht werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Grenzen für Prozessor und Arbeitsspeicher je Container verhindern, dass ein fehlerhafter Dienst alle anderen verdrängt, z. B. die Datenbank.",
+       "Das Monitoring erfasst je Container Prozessor- und Speichernutzung im Verhältnis zur Grenze und die Neustarts; eine Warnung erfolgt ab 80 % der Grenze.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Zweck: richtige Aussage, z. B. ein fehlerhafter Dienst verdrängt nicht die anderen",
+        "punkte": 2
+       },
+       {
+        "text": "Überwachung: richtige Aussage, z. B. Nutzung im Verhältnis zur Grenze und Neustarts",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u948",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Netzinfrastruktur und Protokolle",
+   "herkunft": 948,
+   "firma": "Klärwerk Wiesengrund",
+   "ausgangssituation": [
+    "Das Klärwerk Wiesengrund reinigt das Abwasser von drei Gemeinden. Alle Geräte der Anlage hängen bisher in einem einzigen Netz 192.168.10.0/24 ohne VLANs. Die Leitwarte hat bei Störungen im Videonetz mehrfach die Verbindung zu den Steuerungen verloren.",
+    "Der Betriebsleiter beauftragt Sie, das Netz neu zu gliedern."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestand laut Inventarliste",
+     "spalten": [
+      "Gerätegruppe",
+      "Anzahl",
+      "Kommunikation"
+     ],
+     "zeilen": [
+      [
+       "Leitsystem-Server und Historian",
+       "2",
+       "OPC UA zu den SPS, SQL zu den Bedien-PCs"
+      ],
+      [
+       "SPS der Becken und Pumpwerke",
+       "6",
+       "Profinet zu den Feldgeräten, OPC UA zum Leitsystem"
+      ],
+      [
+       "Profinet-Feldgeräte (Frequenzumrichter, E/A-Stationen)",
+       "38",
+       "nur zur eigenen SPS"
+      ],
+      [
+       "Bedien-PCs in der Leitwarte",
+       "4",
+       "zum Leitsystem-Server"
+      ],
+      [
+       "Videokameras",
+       "12",
+       "Videostrom zum Rekorder"
+      ],
+      [
+       "Netzwerk-Videorekorder",
+       "1",
+       "zu den Kameras und den Bedien-PCs"
+      ],
+      [
+       "Fernwartungsrouter des Anlagenbauers",
+       "1",
+       "VPN aus dem Internet"
+      ],
+      [
+       "Büro-PCs und Drucker der Verwaltung",
+       "9",
+       "Internet, E-Mail"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Flaches Leitnetz eines Klärwerks mit VLANs in Zonen aufteilen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie gliedern das Netz (Anlage 1) in VLANs und legen die Verbindungen zwischen ihnen fest."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei technische oder sicherheitsrelevante Nachteile des bestehenden flachen Netzes."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Alle Broadcasts und Multicasts erreichen jedes Gerät; ein Broadcast-Sturm oder viel Videoverkehr kann die zyklische Profinet- und OPC-UA-Kommunikation stören.",
+       "Ein befallener Büro-PC oder ein Angreifer über den Fernwartungsrouter erreicht ohne Hindernis jede SPS und jedes Feldgerät.",
+       "Fehler lassen sich schlecht eingrenzen, weil alle Gerätegruppen im selben Netz liegen und keine Regeln den Verkehr nach Zweck trennen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Nachteil mit Erläuterung, z. B. Videoverkehr und Broadcasts stören die Steuerung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Nachteil mit Erläuterung, z. B. Angreifer erreicht über Büro oder Fernwartung jede SPS",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Nachteil mit Erläuterung, z. B. Fehler schwer einzugrenzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Aufteilung in VLANs als Tabelle mit Nummer, Name, zugeordneten Gerätegruppen und einem eigenen IPv4-Netz je VLAN."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "10 LEITSYSTEM: Leitsystem-Server, Historian, Bedien-PCs, 10.30.10.0/24",
+       "20 STEUERUNG: SPS (Schnittstelle zum Leitsystem), 10.30.20.0/24",
+       "21 FELD: Profinet-Feldgeräte und Feldschnittstellen der SPS, 10.30.21.0/24",
+       "30 VIDEO: Kameras und Videorekorder, 10.30.30.0/24",
+       "40 FERNWARTUNG: Fernwartungsrouter und Jump-Host, 10.30.40.0/24",
+       "50 BUERO: Büro-PCs und Drucker, 10.30.50.0/24 (besser ganz außerhalb des Leitnetzes)"
+      ],
+      "hinweise": [
+       {
+        "text": "Leitsystem und Bedien-PCs in einem eigenen VLAN",
+        "punkte": 1
+       },
+       {
+        "text": "SPS in einem eigenen VLAN",
+        "punkte": 1
+       },
+       {
+        "text": "Feldgeräte in einem eigenen VLAN",
+        "punkte": 1
+       },
+       {
+        "text": "Video in einem eigenen VLAN",
+        "punkte": 1
+       },
+       {
+        "text": "Fernwartung und Büro je eigenes VLAN",
+        "punkte": 1
+       },
+       {
+        "text": "je VLAN ein eigenes, passendes IPv4-Netz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, an welcher Stelle die VLANs miteinander verbunden werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die VLANs werden nur an einer Firewall oder einem Layer-3-Switch mit Zugriffsregeln verbunden, nicht an jedem Switch.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Stelle, z. B. zentrale Firewall mit Zugriffsregeln",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Verbindungen zwischen den VLANs, die erlaubt sein müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Leitsystem zu den SPS über OPC UA (TCP 4840)",
+       "Bedien-PCs zum Leitsystem-Server",
+       "Bedien-PCs zum Videorekorder",
+       "Fernwartung nur zum Jump-Host",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Feld-VLAN nicht geroutet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Profinet-Echtzeitverkehr bleibt auf Schicht 2 zwischen SPS und Feldgeräten und braucht kein Routing; ohne Routing ist das Feld-VLAN aus den anderen Netzen nicht erreichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Profinet-Echtzeit auf Schicht 2",
+        "punkte": 2
+       },
+       {
+        "text": "Feldgeräte von außen nicht erreichbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zum Einsatz von Ports an den Switches: Access-Ports und Trunk-Ports."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Endgeräte hängen an Access-Ports, die genau einem VLAN zugeordnet sind und ungetaggte Rahmen senden.",
+       "Verbindungen zwischen Switches und zur Firewall sind Trunk-Ports, die mehrere VLANs mit Tag nach IEEE 802.1Q übertragen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Access-Port: richtige Aussage, z. B. Endgerät, genau ein VLAN, ohne Tag",
+        "punkte": 2
+       },
+       {
+        "text": "Trunk-Port: richtige Aussage, z. B. zwischen Switches, mehrere VLANs mit 802.1Q-Tag",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u949",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Netzinfrastruktur und Protokolle",
+   "herkunft": 949,
+   "firma": "Brauerei Malzbühl",
+   "ausgangssituation": [
+    "Die Brauerei Malzbühl erweitert ihr Sudhaus und die Abfüllung. Sie erstellen ein Angebot für die neue Netzinfrastruktur. Der Kunde verlangt verwaltbare Industrial Switches auf Hutschiene, weil er die Ports überwachen und VLANs einrichten möchte.",
+    "Zwischen den Schaltschränken wird Lichtwellenleiter verlegt. Vereinbart sind 8 % Rabatt auf das Material (Positionen A bis D), nicht auf Arbeitszeit und Anfahrt. Die Mehrwertsteuer beträgt 19 %. Bei Zahlung innerhalb von 10 Tagen gewährt Ihr Betrieb 2 % Skonto auf den Bruttobetrag."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Positionen laut Planung",
+     "spalten": [
+      "Pos.",
+      "Artikel",
+      "Menge",
+      "Einzelpreis netto"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Industrial Switch managed, 8 Ports, davon 1 LWL-Port 1000BASE-SX fest eingebaut, Hutschiene",
+       "6 Stück",
+       "410,00 Euro"
+      ],
+      [
+       "B",
+       "Industrial Switch managed, 16 Ports, 4 SFP-Schächte",
+       "2 Stück",
+       "1 180,00 Euro"
+      ],
+      [
+       "C",
+       "SFP-Modul Multimode 1000BASE-SX",
+       "8 Stück",
+       "95,00 Euro"
+      ],
+      [
+       "D",
+       "LWL-Kabel 4 Fasern, Multimode OM3",
+       "600 m",
+       "2,40 Euro je m"
+      ],
+      [
+       "E",
+       "Montage und Inbetriebnahme",
+       "16 Stunden",
+       "78,00 Euro je Stunde"
+      ],
+      [
+       "F",
+       "Anfahrtspauschale",
+       "1",
+       "120,00 Euro"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Angebot für das Lichtwellenleiter-Netz einer Brauerei kalkulieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie kalkulieren das Angebot (Anlage 1) und begründen die Wahl der Switches."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Materialkosten der Positionen A bis D in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 7020,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 · 410,00 + 2 · 1.180,00 + 8 · 95,00 + 600 · 2,40",
+       "= 2.460,00 + 2.360,00 + 760,00 + 1.440,00 = 7.020,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Menge mal Einzelpreis je Position addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rabatt in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 561.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 560
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 7.000,00 Euro Material."
+      },
+      "loesung": [
+       "8 % von 7.020,00 Euro = 561,60 Euro",
+       "Mit dem Ersatzwert: 8 % von 7.000,00 Euro = 560,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "8 % auf das Material",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Materialkosten nach Rabatt in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 6458.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6450
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 7.000,00 Euro Material und 550,00 Euro Rabatt."
+      },
+      "loesung": [
+       "7.020,00 − 561,60 = 6.458,40 Euro",
+       "Mit den Ersatzwerten: 7.000,00 − 550,00 = 6.450,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nettobetrag des Angebots in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 7826.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7768
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6.400,00 Euro Material nach Rabatt."
+      },
+      "loesung": [
+       "Arbeitszeit 16 · 78,00 = 1.248,00 Euro, Anfahrt 120,00 Euro",
+       "6.458,40 + 1.248,00 + 120,00 = 7.826,40 Euro",
+       "Mit dem Ersatzwert: 6.400,00 + 1.248,00 + 120,00 = 7.768,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitszeit und Anfahrt ohne Rabatt addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mehrwertsteuer in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1487.02,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1482
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 7.800,00 Euro netto."
+      },
+      "loesung": [
+       "19 % von 7.826,40 Euro = 1.487,016 ≈ 1.487,02 Euro",
+       "Mit dem Ersatzwert: 19 % von 7.800,00 Euro = 1.482,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "19 % auf den Nettobetrag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bruttobetrag in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 9313.42,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9280
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie ba) oder bb) nicht lösen konnten, rechnen Sie mit 7.800,00 Euro netto und 1.480,00 Euro Mehrwertsteuer."
+      },
+      "loesung": [
+       "7.826,40 + 1.487,02 = 9.313,42 Euro",
+       "Mit den Ersatzwerten: 7.800,00 + 1.480,00 = 9.280,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Nettobetrag plus Mehrwertsteuer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Der Einkäufer der Brauerei fragt, warum nicht einfache Switches ohne Verwaltung genügen. Begründen Sie die Wahl verwaltbarer Switches mit zwei Argumenten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Verwaltbare Switches erlauben VLANs, sodass Produktion, Video und Verwaltung getrennt werden können.",
+       "Sie liefern Diagnosedaten über SNMP oder Syslog, z. B. Portfehler und Linkabbrüche, und unterstützen Redundanzverfahren wie MRP oder RSTP im Ring.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. VLANs zur Trennung der Netze",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Diagnose über SNMP für die Portüberwachung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Skontobetrag in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 186.27,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 186
+      },
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Falls Sie bc) nicht lösen konnten, rechnen Sie mit 9.300,00 Euro brutto."
+      },
+      "loesung": [
+       "2 % von 9.313,42 Euro = 186,27 Euro",
+       "Mit dem Ersatzwert: 2 % von 9.300,00 Euro = 186,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "2 % auf den Bruttobetrag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Zahlbetrag bei Abzug von Skonto in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 9127.15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9115
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie bc) oder da) nicht lösen konnten, rechnen Sie mit 9.300,00 Euro brutto und 185,00 Euro Skonto."
+      },
+      "loesung": [
+       "9.313,42 − 186,27 = 9.127,15 Euro",
+       "Mit den Ersatzwerten: 9.300,00 − 185,00 = 9.115,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Skonto vom Bruttobetrag abgezogen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
