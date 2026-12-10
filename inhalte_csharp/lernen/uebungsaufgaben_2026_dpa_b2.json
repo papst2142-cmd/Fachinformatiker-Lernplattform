@@ -36707,6 +36707,1306 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u620",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 620,
+   "firma": "Versicherung Fahrtwind AG",
+   "ausgangssituation": [
+    "Die Versicherung Fahrtwind AG bietet einen Telematiktarif an. Eine Box im Fahrzeug sendet einmal je Sekunde Position, Geschwindigkeit und Beschleunigung. Die Kunden haben eingewilligt, dass daraus ein Fahrstil-Wert für den Beitragsrabatt berechnet wird."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Anfragen",
+     "zeilen": [
+      "Schadenabteilung: Fahrdaten der letzten 60 Sekunden vor einem gemeldeten Unfall mit der Schadenmeldung verknüpfen, um Angaben zum Unfallhergang zu prüfen.",
+      "Marketing: alle Fahrten mit den Wohnadressen verknüpfen, um häufig besuchte Orte (Baumarkt, Sportverein) für Werbung zu erkennen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Telematikdaten einer Kfz-Versicherung mit anderen Beständen verknüpfen und datenschutzrechtlich prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Zwei Abteilungen stellen Anfragen (Anlage 1). Ein durchschnittlicher Kunde fährt 45 Minuten am Tag."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Verknüpfung für die Schadenabteilung zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nur unter Bedingungen: Die Einwilligung umfasst nur den Fahrstil-Wert, ein Vereinbarkeitstest für einen neuen Zweck ist bei Daten aus einer Einwilligung ausgeschlossen. Zulässig ist die Verknüpfung nur, wenn die Nutzung im Schadenfall ausdrücklich in der Einwilligung oder im Tarifvertrag steht und auf den kurzen Ausschnitt vor dem Unfall begrenzt bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "nur zulässig, wenn Schadenfall in Einwilligung oder Vertrag geregelt, begrenzt auf Ausschnitt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Verknüpfung für das Marketing zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: Die Auswertung aller Fahrten mit Wohnadressen ergibt ein Bewegungsprofil, das weit über den Fahrstil-Wert hinausgeht. Die Einwilligung deckt diesen Zweck nicht, und Kunden müssen damit nicht rechnen; nötig wäre eine eigene, ausdrückliche Einwilligung."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Bewegungsprofil für fremden Zweck, nicht von Einwilligung gedeckt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Messpunkte für einen durchschnittlichen Kunden in einem Jahr mit 365 Tagen entstehen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Messpunkte",
+       "ergebnis": 985500,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "45 · 60 = 2 700 Messpunkte je Tag; 2 700 · 365 = 985 500 Messpunkte je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Messpunkte je Tag aus Sekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf je Kunde und Jahr in MB bei 20 Byte je Messpunkt (1 MB = 10^6 Byte). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 19.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "985 500 · 20 Byte = 19 710 000 Byte = 19,71 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Messpunkte mal 20 Byte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken, die eine solche Datenmenge für die Betroffenen hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Aus den vielen Positionen lassen sich Wohnort, Arbeitsplatz und Tagesablauf ableiten.",
+       "Arztbesuche oder religiöse und politische Treffpunkte verraten indirekt besondere Kategorien; bei einem Datenleck sind die Folgen schwer.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiges Risiko mit Beschreibung, z. B. Wohnort, Arbeitsplatz, Tagesablauf ableitbar",
+        "punkte": 2
+       },
+       {
+        "text": "richtiges Risiko mit Beschreibung, z. B. indirekt besondere Kategorien, schwere Folgen bei Datenleck",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen der Telematikbestand geschützt und die Datenmenge verringert wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Fahrdaten werden in der Box oder direkt nach dem Empfang zu Kennzahlen je Fahrt verdichtet, die Rohpositionen nach kurzer Frist gelöscht.",
+       "Die Telematikdaten liegen getrennt vom Kundenbestand und tragen nur ein Pseudonym; zuordnen dürfen nur die Tarifberechnung und im Schadenfall die Schadenabteilung.",
+       "Jeder Zugriff wird protokolliert, die Daten sind verschlüsselt gespeichert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Verdichtung zu Kennzahlen, Rohdaten löschen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. getrennt und pseudonymisiert, Zuordnung nur für Berechtigte",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Protokollierung oder Verschlüsselung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Schadenabteilung ihre Daten erhält, obwohl die Rohpositionen nach kurzer Frist gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Box hält einen Ringpuffer von wenigen Minuten. Meldet die Box einen Aufprall oder der Kunde einen Unfall, wird nur dieser Ausschnitt gesichert und übertragen; alle übrigen Rohdaten werden weiter gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Ringpuffer, nur Ausschnitt beim Unfall gesichert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u621",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 621,
+   "firma": "Klinikum am Schilfweiher",
+   "ausgangssituation": [
+    "Das Klinikum am Schilfweiher möchte einer Hochschule Behandlungsdaten für ein Forschungsprojekt geben. Namen und Patientennummern wurden bereits entfernt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt Diagnosetabelle",
+     "spalten": [
+      "Nr.",
+      "Alter",
+      "PLZ",
+      "Geschlecht",
+      "Diagnose"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "30-39",
+       "541**",
+       "w",
+       "Asthma"
+      ],
+      [
+       "B",
+       "30-39",
+       "541**",
+       "w",
+       "Migräne"
+      ],
+      [
+       "C",
+       "30-39",
+       "541**",
+       "w",
+       "Diabetes"
+      ],
+      [
+       "D",
+       "40-49",
+       "541**",
+       "m",
+       "Asthma"
+      ],
+      [
+       "E",
+       "40-49",
+       "541**",
+       "m",
+       "Bluthochdruck"
+      ],
+      [
+       "F",
+       "40-49",
+       "542**",
+       "m",
+       "Diabetes"
+      ],
+      [
+       "G",
+       "50-59",
+       "542**",
+       "w",
+       "Migräne"
+      ],
+      [
+       "H",
+       "50-59",
+       "542**",
+       "w",
+       "Asthma"
+      ],
+      [
+       "I",
+       "50-59",
+       "542**",
+       "w",
+       "Bluthochdruck"
+      ],
+      [
+       "J",
+       "50-59",
+       "542**",
+       "m",
+       "Diabetes"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "k-Anonymität einer Diagnosetabelle für ein Forschungsprojekt herstellen",
+    "punkte": 22,
+    "einleitung": [
+     "Alter, Postleitzahl und Geschlecht gelten als Quasi-Identifikatoren, die Diagnose ist das sensible Merkmal. Anlage 1 zeigt einen Ausschnitt; die Hochschule verlangt k = 3."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff k-Anonymität."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Tabelle ist k-anonym, wenn jede Kombination der Quasi-Identifikatoren mindestens k-mal vorkommt. Jeder Datensatz ist dann von mindestens k - 1 anderen nicht zu unterscheiden."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Kombination der Quasi-Identifikatoren mindestens k-mal",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Größe jeder Gruppe gleicher Quasi-Identifikatoren."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Alter",
+        "PLZ",
+        "Geschlecht",
+        "Datensätze"
+       ],
+       "zeilen": [
+        [
+         "30-39",
+         "541**",
+         "w",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "40-49",
+         "541**",
+         "m",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "40-49",
+         "542**",
+         "m",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "50-59",
+         "542**",
+         "w",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "50-59",
+         "542**",
+         "m",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30-39/541**/w: A, B, C = 3. 40-49/541**/m: D, E = 2. 40-49/542**/m: F = 1. 50-59/542**/w: G, H, I = 3. 50-59/542**/m: J = 1."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Wert k der Tabelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Die kleinste Gruppe hat einen Datensatz, also k = 1."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei verschiedene Wege, um k = 3 zu erreichen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Weg A: PLZ auf 54*** verallgemeinern und Datensatz J unterdrücken; Gruppen 30-39 w, 40-49 m, 50-59 w mit je 3.",
+       "Weg B: PLZ auf 54*** verallgemeinern und das Geschlecht entfernen; Gruppen 30-39 mit 3, 40-49 mit 3, 50-59 mit 4.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Weg mit Beschreibung, z. B. PLZ verallgemeinern und J unterdrücken",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Weg mit Beschreibung, z. B. PLZ verallgemeinern und Geschlecht entfernen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher Ihrer beiden Wege den geringeren Informationsverlust hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das hängt von der Forschungsfrage: Weg A verliert einen von zehn Datensätzen und die PLZ-Bereiche, behält aber das Geschlecht. Weg B behält alle Datensätze, das Geschlecht fehlt dann aber für alle Auswertungen. Ist das Geschlecht für die Forschung wichtig, ist Weg A besser."
+      ],
+      "hinweise": [
+       {
+        "text": "Abwägung Datensatz unterdrücken gegen Merkmal entfernen, je nach Forschungsfrage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Risiken, die auch bei k = 3 bleiben."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Homogenität: Hat eine Gruppe überall dieselbe Diagnose, erfährt ein Angreifer sie trotzdem.",
+       "Zusatzwissen, z. B. dass eine bekannte Person dort behandelt wurde",
+       "Verknüpfung mit anderen veröffentlichten Daten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine vertragliche Maßnahme, die das verbleibende Risiko senkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Hochschule verpflichtet sich vertraglich, keine Re-Identifizierung zu versuchen, die Daten nicht weiterzugeben und nach Projektende zu löschen; Verstöße sind mit Vertragsstrafen belegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Verbot der Re-Identifizierung und Weitergabe, Löschung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u622",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 622,
+   "firma": "Gymnasium am Kiefernhang",
+   "ausgangssituation": [
+    "Das Gymnasium am Kiefernhang hat eine anonyme Online-Befragung zum Wohlbefinden durchgeführt (Werte 1 bis 5)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle befragung",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "befragung",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "klasse",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geschlecht",
+         "typ": "TEXT"
+        },
+        {
+         "name": "wohlbefinden",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "9a",
+         "w",
+         4
+        ],
+        [
+         2,
+         "9a",
+         "w",
+         5
+        ],
+        [
+         3,
+         "9a",
+         "w",
+         3
+        ],
+        [
+         4,
+         "9a",
+         "w",
+         4
+        ],
+        [
+         5,
+         "9a",
+         "m",
+         2
+        ],
+        [
+         6,
+         "9a",
+         "m",
+         3
+        ],
+        [
+         7,
+         "9a",
+         "m",
+         4
+        ],
+        [
+         8,
+         "9a",
+         "d",
+         5
+        ],
+        [
+         9,
+         "9b",
+         "w",
+         3
+        ],
+        [
+         10,
+         "9b",
+         "w",
+         3
+        ],
+        [
+         11,
+         "9b",
+         "w",
+         4
+        ],
+        [
+         12,
+         "9b",
+         "m",
+         2
+        ],
+        [
+         13,
+         "9b",
+         "m",
+         4
+        ],
+        [
+         14,
+         "10a",
+         "w",
+         5
+        ],
+        [
+         15,
+         "10a",
+         "w",
+         4
+        ],
+        [
+         16,
+         "10a",
+         "w",
+         4
+        ],
+        [
+         17,
+         "10a",
+         "w",
+         3
+        ],
+        [
+         18,
+         "10a",
+         "m",
+         3
+        ],
+        [
+         19,
+         "10a",
+         "m",
+         2
+        ],
+        [
+         20,
+         "10a",
+         "m",
+         4
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mindestfallzahl im Ergebnisbericht einer Schulbefragung per SQL umsetzen",
+    "punkte": 21,
+    "einleitung": [
+     "Der Datenschutzbeauftragte des Schulträgers verlangt, dass im Bericht keine Gruppe aus Klasse und Geschlecht mit weniger als 3 Antworten erscheint. Anlage 1 zeigt die Tabelle befragung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Gruppen mit sehr wenigen Antworten trotz anonymer Erhebung ein Datenschutzproblem sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "In einer Klasse weiß jeder, wer zu einer Gruppe gehört. Gibt es nur eine Person mit dem Geschlecht d in der 9a, ist ihr Wohlbefinden im Bericht direkt ablesbar; auch kleine Gruppen erlauben Rückschlüsse, besonders wenn alle ähnlich antworten."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppenmitglieder bekannt, Einzelwert ablesbar oder erschließbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Klasse und Geschlecht die Zahl der Antworten und den auf zwei Nachkommastellen gerundeten Mittelwert ausgibt, nur für zulässige Gruppen (Spalten klasse, geschlecht, antworten, mittel)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT klasse, geschlecht, COUNT(*) AS antworten, ROUND(AVG(wohlbefinden), 2) AS mittel FROM befragung GROUP BY klasse, geschlecht HAVING COUNT(*) >= 3",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT klasse, geschlecht, COUNT(*) AS antworten, ROUND(AVG(wohlbefinden), 2) AS mittel FROM befragung GROUP BY klasse, geschlecht",
+        "SELECT klasse, COUNT(*) AS antworten, ROUND(AVG(wohlbefinden), 2) AS mittel FROM befragung GROUP BY klasse HAVING COUNT(*) >= 3",
+        "SELECT klasse, geschlecht, COUNT(*) AS antworten, ROUND(AVG(wohlbefinden), 2) AS mittel FROM befragung GROUP BY klasse, geschlecht HAVING COUNT(*) > 3"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT klasse, geschlecht, COUNT(*) AS antworten, ROUND(AVG(wohlbefinden), 2) AS mittel",
+       "FROM befragung",
+       "GROUP BY klasse, geschlecht",
+       "HAVING COUNT(*) >= 3;",
+       "Ergebnis: 10a m 3 3.0; 10a w 4 4.0; 9a m 3 3.0; 9a w 4 4.0; 9b w 3 3.33."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung auf die Gruppengröße mit HAVING, nicht WHERE",
+        "punkte": 1
+       },
+       {
+        "text": "Grenze 3 eingeschlossen (>=)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Gruppen, die im Bericht erscheinen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gruppen",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "9a w, 9a m, 9b w, 10a w und 10a m: 5 Gruppen; 9a d (1) und 9b m (2) werden unterdrückt"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Antworten, die im Bericht nicht erscheinen, in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "unterdrückt 1 + 2 = 3 von 20 Antworten = 15 %"
+      ],
+      "hinweise": [
+       {
+        "text": "unterdrückte Antworten 9a d und 9b m gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert des Wohlbefindens der ganzen Klasse 9b. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(3 + 3 + 4 + 2 + 4) / 5 = 16 / 5 = 3,20; der Klassenwert enthält auch die unterdrückte Gruppe 9b m"
+      ],
+      "hinweise": [
+       {
+        "text": "alle fünf Antworten der 9b",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Wege, wie die unterdrückten Antworten trotzdem in den Bericht eingehen können."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ergebnisse werden zusätzlich je Klasse ohne Aufteilung nach Geschlecht ausgewiesen.",
+       "Kleine Gruppen werden zusammengefasst, z. B. Geschlecht d mit einer anderen Gruppe als „sonstige“ oder je Jahrgang statt je Klasse.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Weg mit Beschreibung, z. B. Klassenwert ohne Geschlecht",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Weg mit Beschreibung, z. B. Gruppen zusammenfassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Klassenwert und Teilgruppen einer Klasse mit unterdrückter Gruppe nicht beide im Bericht stehen dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Aus Klassenwert und Teilgruppen lässt sich die unterdrückte Gruppe durch Differenzbildung zurückrechnen, z. B. Summe der 9a minus Summen von 9a w und 9a m ergibt den Wert der einen Person mit d. Deshalb wird entweder nur der Klassenwert oder nur die Teilgruppen gezeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Differenzbildung legt unterdrückte Gruppe offen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u623",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 623,
+   "firma": "Stadtwerke Funkenau",
+   "ausgangssituation": [
+    "Die Stadtwerke Funkenau wollen Viertelstundenwerte von 18 000 intelligenten Stromzählern auswerten, um Lastspitzen im Netz vorherzusagen."
+   ],
+   "aufgabe": {
+    "titel": "Zählernummern von Smart Metern eines Stadtwerks sicher pseudonymisieren",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Analyst schlägt vor, die achtstellige Zählernummer (00000000 bis 99999999) durch ihren SHA-256-Hashwert zu ersetzen. Die Analyseplattform berechnet 50 Millionen SHA-256-Werte je Sekunde."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Pseudonymisierung und Anonymisierung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei der Pseudonymisierung werden Identifikatoren ersetzt; mit zusätzlichen, getrennt aufbewahrten Informationen ist die Zuordnung zur Person weiter möglich. Bei der Anonymisierung ist eine Zuordnung mit vertretbarem Aufwand für niemanden mehr möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "Pseudonym mit Zusatzwissen zuordenbar, anonym für niemanden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob pseudonymisierte Zählerdaten unter die DSGVO fallen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Pseudonymisierte Daten bleiben personenbezogen, weil die Stadtwerke die Zuordnung zum Anschluss und damit zum Kunden herstellen können. Nur anonyme Daten fallen nicht unter die DSGVO."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, bleiben personenbezogen, Zuordnung möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit, die ein Angreifer mit der Analyseplattform für die Hashwerte aller möglichen Zählernummern braucht, in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10^8 = 100 000 000 mögliche Nummern; 100 000 000 / 50 000 000 je Sekunde = 2 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "10^8 mögliche Nummern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie dieselbe Zeit für eine zwölfstellige Nummer in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 5.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10^12 / 5 · 10^7 = 20 000 Sekunden = 5,56 Stunden; auch längere Nummern schützen nicht"
+      ],
+      "hinweise": [
+       {
+        "text": "10^12 mögliche Nummern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorschlag des Analysten eine wirksame Pseudonymisierung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Ein Angreifer berechnet in Sekunden eine vollständige Tabelle aller Hashwerte und übersetzt jedes Pseudonym zurück. Ein ungesalzener Hash über einen so kleinen Wertebereich schützt praktisch nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, vollständige Tabelle in Sekunden, jedes Pseudonym zurückübersetzbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein besseres Verfahren für die Pseudonyme."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein schlüsselabhängiges Verfahren wie HMAC-SHA-256 mit geheimem Schlüssel von mindestens 256 Bit oder eine Zuordnungstabelle mit Zufallswerten; Schlüssel oder Tabelle verwaltet eine Stelle außerhalb des Analyseteams."
+      ],
+      "hinweise": [
+       {
+        "text": "HMAC mit geheimem Schlüssel oder Zufallstabelle, Verwaltung außerhalb des Analyseteams",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Maßnahmen, weil auch die Verbrauchswerte selbst Rückschlüsse zulassen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für die Lastprognose werden die Werte auf Ortsnetzstationen mit vielen Haushalten summiert.",
+       "Rohwerte einzelner Zähler werden nur so lange gespeichert, wie es die Abrechnung verlangt, und nur Berechtigte sehen sie.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Summen über viele Haushalte",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. kurze Speicherdauer der Rohwerte oder enger Zugriff",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u624",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 624,
+   "firma": "Haftpflicht Leuchtturm AG",
+   "ausgangssituation": [
+    "Die Haftpflicht Leuchtturm AG möchte die Notizen ihres Callcenters mit einem Textanalyseverfahren nach häufigen Beschwerdegründen auswerten. Insgesamt liegen 120 000 Notizen vor."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Beispielnotizen",
+     "zeilen": [
+      "N1: Frau Berger ruft an, Rückruf unter 0171 5550192, Erstattung fehlt.",
+      "N2: Kunde wegen Bandscheibenvorfall krankgeschrieben, Schaden später gemeldet.",
+      "N3: Bitte Beitrag von DE02 1203 0000 0000 2020 51 abbuchen, nicht mehr vom alten Konto."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Freitextnotizen eines Versicherungs-Callcenters vor der Textanalyse bereinigen",
+    "punkte": 23,
+    "einleitung": [
+     "Ein Werkzeug soll vor der Auswertung personenbezogene Angaben automatisch durch Platzhalter ersetzen. Anlage 1 zeigt drei Beispiele. In einer Stichprobe von 400 bereinigten Notizen fanden Prüfer noch 14 Notizen mit erkennbaren Angaben zu Personen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier personenbezogenen Angaben in den Notizen aus Anlage 1."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Name Frau Berger",
+       "Telefonnummer",
+       "Krankschreibung mit Diagnose Bandscheibenvorfall",
+       "IBAN",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Notiz, die eine besondere Kategorie personenbezogener Daten enthält."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "N1",
+        "N2",
+        "N3"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "N2: Die Diagnose ist ein Gesundheitsdatum nach Art. 9 DSGVO."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die IBAN in N3 ein personenbezogenes Datum ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die IBAN gehört zu einem Konto, das die Bank einer bestimmten Person zuordnen kann; zusammen mit der Vorgangsnummer der Notiz ist der Kunde ohnehin bekannt. Sie ist also zumindest bestimmbar personenbezogen."
+      ],
+      "hinweise": [
+       {
+        "text": "über Bank und Vorgang einer Person zuordenbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Verfahren, mit denen das Werkzeug solche Angaben erkennt, und je eine Grenze."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mustererkennung mit regulären Ausdrücken findet IBAN, Telefonnummer oder E-Mail-Adresse zuverlässig, versagt aber bei abweichender Schreibweise und bei Namen.",
+       "Erkennung benannter Einheiten mit einem trainierten Sprachmodell findet auch Namen, Orte und Krankheiten, macht aber Fehler bei seltenen Namen und Tippfehlern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiges Verfahren mit Grenze, z. B. reguläre Ausdrücke, versagen bei Namen",
+        "punkte": 2
+       },
+       {
+        "text": "richtiges Verfahren mit Grenze, z. B. Sprachmodell, Fehler bei seltenen Namen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerquote der Stichprobe in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 3.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 / 400 = 0,035 = 3,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Funde durch Stichprobengröße",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie hochgerechnet die Zahl der Notizen mit verbliebenen Personenangaben im Gesamtbestand."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Notizen",
+       "ergebnis": 4200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 000 · 0,035 = 4 200 Notizen"
+      ],
+      "hinweise": [
+       {
+        "text": "Quote auf den Gesamtbestand angewandt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die bereinigten Notizen als anonym gelten können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Rund 4 200 Notizen enthalten noch Angaben zu Personen, darunter möglicherweise Gesundheitsdaten. Die Daten bleiben personenbezogen und brauchen weiter den vollen Schutz."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, viele Notizen weiter personenbezogen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Vorgehen bis zur Auswertung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Erkennung wird mit den Fundstellen der Stichprobe verbessert, Gesundheitsbegriffe kommen auf eine eigene Liste, und eine neue Stichprobe wird geprüft. Bis dahin läuft die Auswertung nur in einer geschützten Umgebung mit wenigen berechtigten Personen."
+      ],
+      "hinweise": [
+       {
+        "text": "Erkennung verbessern, neue Stichprobe, bis dahin geschützte Umgebung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
