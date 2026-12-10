@@ -629,7 +629,7 @@
        "spalten": [
         "Filiale",
         "Warengruppe",
-        "Umsatz in Euro"
+        "Umsatz in €"
        ],
        "zeilen": [
         [
@@ -1210,12 +1210,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme), Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme), Angabe in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": -1.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -1417,18 +1417,18 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 274.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 · 48,00 + 2 · 65,00 = 274,00 Euro"
+       "3 · 48,00 + 2 · 65,00 = 274,00 €"
       ],
       "hinweise": [
        {
@@ -1441,18 +1441,18 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die richtige Frachtsumme in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die richtige Frachtsumme in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 113.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "48,00 + 65,00 = 113,00 Euro"
+       "48,00 + 65,00 = 113,00 €"
       ]
      },
      {
@@ -3060,12 +3060,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Bei Typ 1 stünde nur die aktuelle Region in der Dimension. Berechnen Sie, um wie viel Euro die Summe der Region Süd dann zu hoch wäre. Runden Sie auf zwei Nachkommastellen."
+       "Bei Typ 1 stünde nur die aktuelle Region in der Dimension. Berechnen Sie, um wie viel € die Summe der Region Süd dann zu hoch wäre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 60.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -3075,7 +3075,7 @@
       ],
       "loesung": [
        "Ergebnis Typ 1 (nur aktuelle Region): Nord 50,00 (A-80), Süd 92,00 (alle Zahlungen von A-77).",
-       "92,00 − 32,00 = 60,00 Euro; Typ 1 verschiebt die Zahlungen von Januar und Februar rückwirkend nach Süd und verfälscht den Vergleich der Regionen.",
+       "92,00 − 32,00 = 60,00 €; Typ 1 verschiebt die Zahlungen von Januar und Februar rückwirkend nach Süd und verfälscht den Vergleich der Regionen.",
        "Beim Laden der Fakten ist es noch einfacher, gleich den zum Zahlungstag gültigen sk in der Faktentabelle zu speichern."
       ],
       "hinweise": [
@@ -4405,7 +4405,7 @@
       "loesung": [
        "Die Spaltennamen sind verschieden (datum und bestelldatum, artikel und produkt).",
        "Das Datumsformat ist verschieden (JJJJ-MM-TT und TT.MM.JJJJ).",
-       "Der Betrag steht einmal in Euro und einmal in Cent.",
+       "Der Betrag steht einmal in € und einmal in Cent.",
        "Im Hofladen fehlt die Menge, sie ist immer 1.",
        "Im Onlineshop ist der Preis ein Stückpreis, der Umsatz ist Preis mal Menge.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -4494,7 +4494,7 @@
        "spalten": [
         "monat",
         "kanal",
-        "umsatz in Euro"
+        "umsatz in €"
        ],
        "zeilen": [
         [
@@ -4621,18 +4621,18 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Gesamtumsatz beider Kanäle im Oktober in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Gesamtumsatz beider Kanäle im Oktober in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 38.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Gesamt je Monat: September 30,20 Euro, Oktober 6,50 + 32,00 = 38,50 Euro"
+       "Gesamt je Monat: September 30,20 €, Oktober 6,50 + 32,00 = 38,50 €"
       ],
       "hinweise": [
        {
@@ -5428,7 +5428,7 @@
     "punkte": 27,
     "einleitung": [
      "Anlage 1 zeigt einen Auszug aus der Quelle und die Zielfelder.",
-     "In der Quelle stehen 6 820 Kunden mit offenen Posten von insgesamt 48 312,40 Euro."
+     "In der Quelle stehen 6 820 Kunden mit offenen Posten von insgesamt 48.312,40 €."
     ],
     "teile": [
      {
@@ -5581,7 +5581,7 @@
       "nr": "da",
       "operator": "ermitteln",
       "text": [
-       "Nach dem Testlauf meldet das CRM 6 790 übernommene Kunden und offene Posten von 47 072,30 Euro. Ermitteln Sie, wie viele Kunden fehlen."
+       "Nach dem Testlauf meldet das CRM 6 790 übernommene Kunden und offene Posten von 47.072,30 €. Ermitteln Sie, wie viele Kunden fehlen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5599,18 +5599,18 @@
       "nr": "db",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Abweichung der offenen Posten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Abweichung der offenen Posten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 1240.10,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "48 312,40 − 47 072,30 = 1 240,10 Euro fehlen"
+       "48.312,40 − 47.072,30 = 1.240,10 € fehlen"
       ],
       "hinweise": [
        {
@@ -7788,12 +7788,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Preise aller vier Buchungen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Preise aller vier Buchungen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 3199.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -7802,7 +7802,7 @@
        "1"
       ],
       "loesung": [
-       "899 + 640 + 1 250 + 410 = 3 199 Euro"
+       "899 + 640 + 1.250 + 410 = 3.199,00 €"
       ],
       "hinweise": [
        {
@@ -8857,7 +8857,7 @@
    "herkunft": 527,
    "firma": "Parkhaus am Theater GmbH",
    "ausgangssituation": [
-    "Die Parkhaus am Theater GmbH wertet Parkdauern aus. Die Schranken speichern Ein- und Ausfahrt in Ortszeit ohne Angabe der Zeitzone. Die Bezahlautomaten speichern Zahlungen in koordinierter Weltzeit (UTC). Der Tarif beträgt 2 Euro je angefangene Stunde."
+    "Die Parkhaus am Theater GmbH wertet Parkdauern aus. Die Schranken speichern Ein- und Ausfahrt in Ortszeit ohne Angabe der Zeitzone. Die Bezahlautomaten speichern Zahlungen in koordinierter Weltzeit (UTC). Der Tarif beträgt 2 € je angefangene Stunde."
    ],
    "anlagen": [
     {
@@ -8899,12 +8899,12 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden, Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden, Angabe in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 4.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -8913,7 +8913,7 @@
        "1"
       ],
       "loesung": [
-       "03:10 minus 01:50 = 1 Stunde 20 Minuten, also 2 angefangene Stunden und 4 Euro"
+       "03:10 minus 01:50 = 1 Stunde 20 Minuten, also 2 angefangene Stunden und 4 €"
       ],
       "hinweise": [
        {
@@ -8954,18 +8954,18 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Preis in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den richtigen Preis in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 6.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 Stunden 20 Minuten sind 3 angefangene Stunden, also 6 Euro"
+       "2 Stunden 20 Minuten sind 3 angefangene Stunden, also 6 €"
       ],
       "hinweise": [
        {
@@ -14042,7 +14042,7 @@
    "herkunft": 544,
    "firma": "Wanderverein Bergpfad",
    "ausgangssituation": [
-    "Der Wanderverein Bergpfad hat 480 Mitglieder und verschickt viermal im Jahr ein Heft per Post (0,95 Euro Porto je Sendung). Die Kassiererin vermutet viele veraltete Anschriften."
+    "Der Wanderverein Bergpfad hat 480 Mitglieder und verschickt viermal im Jahr ein Heft per Post (0,95 € Porto je Sendung). Die Kassiererin vermutet viele veraltete Anschriften."
    ],
    "anlagen": [
     {
@@ -14273,24 +14273,24 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen, Angabe in Euro. Falls Sie cb nicht gelöst haben, rechnen Sie mit 100 Heften je Versand. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen, Angabe in €. Falls Sie cb nicht gelöst haben, rechnen Sie mit 100 Heften je Versand. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 456.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 380.00
       },
       "loesung": [
-       "120 · 4 · 0,95 Euro = 456 Euro im Jahr",
-       "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 Euro = 380,00 Euro."
+       "120 · 4 · 0,95 € = 456 € im Jahr",
+       "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 € = 380,00 €."
       ],
       "hinweise": [
        {
-        "text": "vier Versände mit 0,95 Euro",
+        "text": "vier Versände mit 0,95 €",
         "punkte": 1
        }
       ],
@@ -16688,7 +16688,7 @@
     "titel": "Gewichtsangaben im Artikelstamm eines Versandhändlers für Gartenbedarf vereinheitlichen",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt. Versandstufen: bis 1 000 g 4,90 Euro, über 1 000 g bis 2 000 g 6,90 Euro.",
+     "Anlage 1 zeigt einen Ausschnitt. Versandstufen: bis 1 000 g 4,90 €, über 1 000 g bis 2 000 g 6,90 €.",
      "Ein Programm hat bisher nur die führende Zahl gelesen und als Kilogramm gedeutet (1,2 kg wurde also 1 kg, 800 g wurde 800 kg)."
     ],
     "teile": [
@@ -16859,7 +16859,7 @@
        "form": "tabelle",
        "spalten": [
         "Artikel",
-        "Versandstufe in Euro"
+        "Versandstufe in €"
        ],
        "zeilen": [
         [
@@ -17008,8 +17008,8 @@
        "1"
       ],
       "loesung": [
-       "Stufe 4,90 Euro: A2 (800 g), A3 (500 g), A6 (350 g).",
-       "Stufe 6,90 Euro: A1 (1 200 g), A5 (2 000 g, genau die Obergrenze)."
+       "Stufe 4,90 €: A2 (800 g), A3 (500 g), A6 (350 g).",
+       "Stufe 6,90 €: A1 (1 200 g), A5 (2 000 g, genau die Obergrenze)."
       ]
      },
      {
@@ -17038,7 +17038,7 @@
        "1"
       ],
       "loesung": [
-       "A1 als 1 kg, also 4,90 statt 6,90 Euro. A2 als 800 kg und A6 als 350 kg, beide weit über allen Stufen statt 4,90 Euro.",
+       "A1 als 1 kg, also 4,90 statt 6,90 €. A2 als 800 kg und A6 als 350 kg, beide weit über allen Stufen statt 4,90 €.",
        "A3 wurde als 0 kg gelesen (führende Zahl 0) und landete zufällig richtig; A5 als 2 kg war richtig. Falsch waren also A1, A2 und A6, 3 von 5 Artikeln."
       ]
      },
@@ -17264,7 +17264,7 @@
        "spalten": [
         "Tabelle",
         "Anzahl",
-        "Summe in Euro"
+        "Summe in €"
        ],
        "zeilen": [
         [
@@ -17288,7 +17288,9 @@
            "1233.91 €",
            "1233.91€",
            "1 233,91",
-           "1.233,91"
+           "1.233,91",
+           "1.233,91 €",
+           "1.233,91€"
           ],
           "punkte": 1
          }
@@ -17314,7 +17316,9 @@
            "2381.51 €",
            "2381.51€",
            "2 381,51",
-           "2.381,51"
+           "2.381,51",
+           "2.381,51 €",
+           "2.381,51€"
           ],
           "punkte": 1
          }
@@ -17325,8 +17329,8 @@
        "1"
       ],
       "loesung": [
-       "Quelle: 8 Datensätze, 120,00 - 45,50 + 300,00 - 12,99 + 89,90 + 1 000,00 + 12,50 - 230,00 = 1 233,91 Euro.",
-       "Ziel: 7 Datensätze, 1 233,91 - 89,90 - 12,50 + 1 250,00 = 2 381,51 Euro. Beide Kontrollsummen weichen ab, der Ladevorgang ist fehlerhaft."
+       "Quelle: 8 Datensätze, 120,00 - 45,50 + 300,00 - 12,99 + 89,90 + 1.000,00 + 12,50 - 230,00 = 1.233,91 €.",
+       "Ziel: 7 Datensätze, 1.233,91 - 89,90 - 12,50 + 1.250,00 = 2.381,51 €. Beide Kontrollsummen weichen ab, der Ladevorgang ist fehlerhaft."
       ]
      },
      {
@@ -17682,7 +17686,7 @@
        "1"
       ],
       "loesung": [
-       "Die Artikel kosten sehr unterschiedlich viel, z. B. Brötchen 0,45 Euro und Roggenbrot 3,80 Euro. Eine erlaubte Abweichung von 10 % ist deshalb je Artikel ein anderer Betrag; ein fester Grenzwert wäre für billige Artikel zu grob und für teure zu eng."
+       "Die Artikel kosten sehr unterschiedlich viel, z. B. Brötchen 0,45 € und Roggenbrot 3,80 €. Eine erlaubte Abweichung von 10 % ist deshalb je Artikel ein anderer Betrag; ein fester Grenzwert wäre für billige Artikel zu grob und für teure zu eng."
       ],
       "hinweise": [
        {
@@ -17725,7 +17729,7 @@
        "  END AS pruefung",
        "FROM position p JOIN artikel a ON a.artnr = p.artnr",
        "ORDER BY p.pos;",
-       "Ergebnis: P1 ok, P2 ok, P3 Fehler: Storno ohne Bezug, P4 ok, P5 Fehler: Uhrzeit, P6 Fehler: Preis, P7 Hinweis: Menge, P8 Fehler: Uhrzeit, P9 Fehler: Preis (0,38 statt 3,80 Euro)."
+       "Ergebnis: P1 ok, P2 ok, P3 Fehler: Storno ohne Bezug, P4 ok, P5 Fehler: Uhrzeit, P6 Fehler: Preis, P7 Hinweis: Menge, P8 Fehler: Uhrzeit, P9 Fehler: Preis (0,38 statt 3,80 €)."
       ],
       "hinweise": [
        {
@@ -18102,7 +18106,7 @@
    "herkunft": 556,
    "firma": "Flussland AG",
    "ausgangssituation": [
-    "Die Kfz-Versicherung Flussland AG erhält rund 1 200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12 Euro. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
+    "Die Kfz-Versicherung Flussland AG erhält rund 1 200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12 €. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
     "Niemand fühlt sich für die Datenqualität zuständig: Die Fachabteilung verweist auf die IT, die IT auf die Fachabteilung."
    ],
    "aufgabe": {
@@ -18232,19 +18236,19 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 15552.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Fehlende Schadendaten je Monat: 1 200 · 9 % = 108.",
-       "Kosten je Monat: 108 · 12 Euro = 1 296 Euro; je Jahr: 1 296 · 12 = 15 552 Euro"
+       "Kosten je Monat: 108 · 12 € = 1.296,00 €; je Jahr: 1.296 · 12 = 15.552,00 €"
       ],
       "hinweise": [
        {
@@ -18252,7 +18256,7 @@
         "punkte": 1
        },
        {
-        "text": "1 296 Euro je Monat mal 12",
+        "text": "1.296,00 € je Monat mal 12",
         "punkte": 1
        }
       ]
@@ -18345,8 +18349,8 @@
       "Whg",
       "Fläche in m²",
       "Zimmer",
-      "Kaltmiete in Euro",
-      "Miete je m² in Euro",
+      "Kaltmiete in €",
+      "Miete je m² in €",
       "Fläche je Zimmer in m²"
      ],
      "zeilen": [
@@ -18354,7 +18358,7 @@
        "W01",
        "62,5",
        "3",
-       "590",
+       "590,00",
        "9,44",
        "20,83"
       ],
@@ -18362,7 +18366,7 @@
        "W02",
        "48",
        "2",
-       "455",
+       "455,00",
        "9,48",
        "24,00"
       ],
@@ -18370,7 +18374,7 @@
        "W03",
        "7,8",
        "2",
-       "520",
+       "520,00",
        "?",
        "?"
       ],
@@ -18378,7 +18382,7 @@
        "W04",
        "85",
        "3",
-       "760",
+       "760,00",
        "8,94",
        "28,33"
       ],
@@ -18386,7 +18390,7 @@
        "W05",
        "110",
        "4",
-       "1050",
+       "1.050,00",
        "9,55",
        "27,50"
       ],
@@ -18394,7 +18398,7 @@
        "W06",
        "54",
        "2",
-       "54",
+       "54,00",
        "?",
        "?"
       ],
@@ -18402,7 +18406,7 @@
        "W07",
        "71",
        "3",
-       "690",
+       "690,00",
        "9,72",
        "23,67"
       ],
@@ -18410,7 +18414,7 @@
        "W08",
        "39",
        "5",
-       "400",
+       "400,00",
        "?",
        "?"
       ]
@@ -18421,7 +18425,7 @@
     "titel": "Wohnfläche und Kaltmiete im Bestand einer Wohnungsgenossenschaft plausibilisieren",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt; für fünf Wohnungen sind die Kennzahlen schon berechnet. Plausibel sind nach Erfahrung der Genossenschaft eine Kaltmiete von 6 bis 16 Euro je m² und mindestens 10 m² Fläche je Zimmer."
+     "Anlage 1 zeigt einen Ausschnitt; für fünf Wohnungen sind die Kennzahlen schon berechnet. Plausibel sind nach Erfahrung der Genossenschaft eine Kaltmiete von 6 bis 16 € je m² und mindestens 10 m² Fläche je Zimmer."
     ],
     "teile": [
      {
@@ -18435,7 +18439,7 @@
        "form": "tabelle",
        "spalten": [
         "Whg",
-        "Miete je m² in Euro",
+        "Miete je m² in €",
         "Fläche je Zimmer in m²"
        ],
        "zeilen": [
@@ -18540,9 +18544,9 @@
        "1"
       ],
       "loesung": [
-       "W03: 520 / 7,8 = 66,67 Euro je m², 7,8 / 2 = 3,90 m² je Zimmer.",
-       "W06: 54 / 54 = 1,00 Euro je m², 54 / 2 = 27,00 m² je Zimmer.",
-       "W08: 400 / 39 = 10,26 Euro je m², 39 / 5 = 7,80 m² je Zimmer."
+       "W03: 520 / 7,8 = 66,67 € je m², 7,8 / 2 = 3,90 m² je Zimmer.",
+       "W06: 54 / 54 = 1,00 € je m², 54 / 2 = 27,00 m² je Zimmer.",
+       "W08: 400 / 39 = 10,26 € je m², 39 / 5 = 7,80 m² je Zimmer."
       ]
      },
      {
@@ -18573,7 +18577,7 @@
        "1"
       ],
       "loesung": [
-       "W03 (66,67 Euro) liegt über 16 Euro, W06 (1,00 Euro) unter 6 Euro je m²."
+       "W03 (66,67 €) liegt über 16 €, W06 (1,00 €) unter 6 € je m²."
       ]
      },
      {
@@ -18611,12 +18615,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den einfachen Mittelwert der Quadratmetermieten aller acht Wohnungen in Euro je m². Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den einfachen Mittelwert der Quadratmetermieten aller acht Wohnungen in € je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro je m²",
+       "einheit": "€ je m²",
        "ergebnis": 15.63,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18625,7 +18629,7 @@
        "1"
       ],
       "loesung": [
-       "125,06 / 8 = 15,63 Euro"
+       "125,06 / 8 = 15,63 €"
       ],
       "hinweise": [
        {
@@ -18638,12 +18642,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Durchschnittsmiete als Summe der Mieten geteilt durch Summe der Flächen für alle Wohnungen in Euro je m². Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Durchschnittsmiete als Summe der Mieten geteilt durch Summe der Flächen für alle Wohnungen in € je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro je m²",
+       "einheit": "€ je m²",
        "ergebnis": 9.47,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18652,11 +18656,11 @@
        "1"
       ],
       "loesung": [
-       "4 519 / 477,3 = 9,47 Euro"
+       "4.519 / 477,3 = 9,47 €"
       ],
       "hinweise": [
        {
-        "text": "Summen 4 519 Euro und 477,3 m²",
+        "text": "Summen 4.519,00 € und 477,3 m²",
         "punkte": 1
        }
       ]
@@ -18665,12 +18669,12 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie diese Durchschnittsmiete ohne W03 und W06 in Euro je m². Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie diese Durchschnittsmiete ohne W03 und W06 in € je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro je m²",
+       "einheit": "€ je m²",
        "ergebnis": 9.49,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18679,11 +18683,11 @@
        "1"
       ],
       "loesung": [
-       "3 945 / 415,5 = 9,49 Euro"
+       "3.945 / 415,5 = 9,49 €"
       ],
       "hinweise": [
        {
-        "text": "Summen 3 945 Euro und 415,5 m²",
+        "text": "Summen 3.945,00 € und 415,5 m²",
         "punkte": 1
        }
       ]
@@ -18701,8 +18705,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der einfache Mittelwert wird durch W03 stark verfälscht (15,63 statt rund 9,5 Euro).",
-       "Auf Summenebene gleichen sich die Fehler fast aus (9,47 zu 9,49 Euro), weil W03 zu wenig Fläche und W06 zu wenig Miete hat; eine Prüfung nur über Summen oder Gesamtdurchschnitte würde die Fehler nicht zeigen, deshalb muss jeder Datensatz einzeln geprüft werden.",
+       "Der einfache Mittelwert wird durch W03 stark verfälscht (15,63 statt rund 9,5 €).",
+       "Auf Summenebene gleichen sich die Fehler fast aus (9,47 zu 9,49 €), weil W03 zu wenig Fläche und W06 zu wenig Miete hat; eine Prüfung nur über Summen oder Gesamtdurchschnitte würde die Fehler nicht zeigen, deshalb muss jeder Datensatz einzeln geprüft werden.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -18731,8 +18735,8 @@
        "1"
       ],
       "loesung": [
-       "W03: Komma verrutscht, gemeint sind wahrscheinlich 78 m² (dann 6,67 Euro je m² und 39 m² je Zimmer)",
-       "W06: Miete ohne Null erfasst, gemeint sind etwa 540 Euro (10,00 Euro je m²)",
+       "W03: Komma verrutscht, gemeint sind wahrscheinlich 78 m² (dann 6,67 € je m² und 39 m² je Zimmer)",
+       "W06: Miete ohne Null erfasst, gemeint sind etwa 540 € (10,00 € je m²)",
        "W08: Etage oder Hausnummer im Feld Zimmer, bei 39 m² ist eine Ein- oder Zweizimmerwohnung wahrscheinlich",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -20320,44 +20324,44 @@
       "Artikel",
       "Systembestand Bogen",
       "gezählt Bogen",
-      "Preis je 1000 Bogen in Euro"
+      "Preis je 1000 Bogen in €"
      ],
      "zeilen": [
       [
        "P1",
        "12000",
        "11950",
-       "45"
+       "45,00"
       ],
       [
        "P2",
        "8000",
        "8000",
-       "60"
+       "60,00"
       ],
       [
        "P3",
        "5500",
        "4400",
-       "38"
+       "38,00"
       ],
       [
        "P4",
        "20000",
        "20300",
-       "25"
+       "25,00"
       ],
       [
        "P5",
        "3000",
        "0",
-       "120"
+       "120,00"
       ],
       [
        "P6",
        "0",
        "2500",
-       "52"
+       "52,00"
       ]
      ]
     }
@@ -20554,14 +20558,14 @@
       "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Wertabweichung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit der Wertabweichung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Artikel",
-        "Wertabweichung in Euro"
+        "Wertabweichung in €"
        ],
        "zeilen": [
         [
@@ -20734,29 +20738,29 @@
        "1"
       ],
       "loesung": [
-       "P1: -50 · 0,045 = -2,25 Euro.",
-       "P3: -1100 · 0,038 = -41,80 Euro.",
-       "P4: +300 · 0,025 = +7,50 Euro.",
-       "P5: -3000 · 0,120 = -360,00 Euro.",
-       "P6: +2500 · 0,052 = +130,00 Euro."
+       "P1: -50 · 0,045 = -2,25 €.",
+       "P3: -1100 · 0,038 = -41,80 €.",
+       "P4: +300 · 0,025 = +7,50 €.",
+       "P5: -3000 · 0,120 = -360,00 €.",
+       "P6: +2500 · 0,052 = +130,00 €."
       ]
      },
      {
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Wertabweichungen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Wertabweichungen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": -266.55,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "-2,25 + 0 - 41,80 + 7,50 - 360,00 + 130,00 = -266,55 Euro"
+       "-2,25 + 0 - 41,80 + 7,50 - 360,00 + 130,00 = -266,55 €"
       ],
       "hinweise": [
        {
@@ -20769,18 +20773,18 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Wertabweichungen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Wertabweichungen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 541.55,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2,25 + 41,80 + 7,50 + 360,00 + 130,00 = 541,55 Euro"
+       "2,25 + 41,80 + 7,50 + 360,00 + 130,00 = 541,55 €"
       ],
       "hinweise": [
        {
@@ -20866,7 +20870,7 @@
    "herkunft": 564,
    "firma": "Abfallzweckverband Erlental",
    "ausgangssituation": [
-    "Der Abfallzweckverband Erlental rechnet Restmüll nach Gewicht ab, vereinfacht angenommen 0,25 Euro je kg. Das Fahrzeug wiegt jede Tonne beim Leeren und speichert die GPS-Position."
+    "Der Abfallzweckverband Erlental rechnet Restmüll nach Gewicht ab, vereinfacht angenommen 0,25 € je kg. Das Fahrzeug wiegt jede Tonne beim Leeren und speichert die GPS-Position."
    ],
    "anlagen": [
     {
@@ -21061,12 +21065,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -21075,11 +21079,11 @@
        "1"
       ],
       "loesung": [
-       "640 · 0,25 = 160,00 Euro"
+       "640 · 0,25 = 160,00 €"
       ],
       "hinweise": [
        {
-        "text": "Gewicht mal 0,25 Euro",
+        "text": "Gewicht mal 0,25 €",
         "punkte": 1
        }
       ]
@@ -21088,18 +21092,18 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 16.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "64 · 0,25 = 16,00 Euro; der Kunde würde 144,00 Euro zu viel zahlen"
+       "64 · 0,25 = 16,00 €; der Kunde würde 144,00 € zu viel zahlen"
       ],
       "hinweise": [
        {
@@ -21148,7 +21152,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sie dürfen nicht ungeprüft abgerechnet werden, weil die Gebühr sonst auf falschen Daten beruht (bei L3 144 Euro zu viel). Sie werden bis zur Klärung zurückgehalten."
+       "Sie dürfen nicht ungeprüft abgerechnet werden, weil die Gebühr sonst auf falschen Daten beruht (bei L3 144 € zu viel). Sie werden bis zur Klärung zurückgehalten."
       ],
       "hinweise": [
        {
@@ -22713,7 +22717,7 @@
     "titel": "Summen von Zuwendungsbestätigungen einer Stiftung mit ihren Einzelspenden abstimmen",
     "punkte": 22,
     "einleitung": [
-     "Anlage 1 zeigt die Tabellen bestaetigung und spende in SQLite. Beträge in Euro."
+     "Anlage 1 zeigt die Tabellen bestaetigung und spende in SQLite. Beträge in €."
     ],
     "teile": [
      {
@@ -22818,12 +22822,12 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen), Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen), Angabe in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 75.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -22832,7 +22836,7 @@
        "1"
       ],
       "loesung": [
-       "|80 - 70| + |35 - 0| + |60 - 90| = 10 + 35 + 30 = 75 Euro"
+       "|80 - 70| + |35 - 0| + |60 - 90| = 10 + 35 + 30 = 75 €"
       ],
       "hinweise": [
        {
@@ -22935,7 +22939,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Bei Q5 stehen drei gleiche Spenden von 30 Euro, aber nur 60 Euro in der Summe. Mit dem Kontoauszug wird geprüft, ob eine Spende doppelt erfasst wurde; die falsche Zeile oder die Summe wird mit Beleg berichtigt."
+       "Bei Q5 stehen drei gleiche Spenden von 30 €, aber nur 60 € in der Summe. Mit dem Kontoauszug wird geprüft, ob eine Spende doppelt erfasst wurde; die falsche Zeile oder die Summe wird mit Beleg berichtigt."
       ],
       "hinweise": [
        {
@@ -24991,7 +24995,7 @@
     "titel": "Kursbelegung und Lastschriften einer Musikschule zwischen zwei Systemen abgleichen",
     "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt (Monatsgebühren in Euro). Die Tabelle teilnahme enthält nur aktive Teilnahmen."
+     "Anlage 1 zeigt einen Ausschnitt (Monatsgebühren in €). Die Tabelle teilnahme enthält nur aktive Teilnahmen."
     ],
     "teile": [
      {
@@ -25057,7 +25061,7 @@
        "SELECT l.schueler FROM lastschrift l",
        "LEFT JOIN teilnahme t ON t.schueler = l.schueler",
        "WHERE t.schueler IS NULL;",
-       "Ergebnis: S5 (Lastschrift über 50 Euro ohne aktiven Kurs)."
+       "Ergebnis: S5 (Lastschrift über 50 € ohne aktiven Kurs)."
       ],
       "hinweise": [
        {
@@ -25107,12 +25111,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu wenig einzieht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die Musikschule monatlich zu wenig einzieht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 65.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -25121,7 +25125,7 @@
        "1"
       ],
       "loesung": [
-       "S4 60 Euro (keine Lastschrift) und S3 5 Euro, zusammen 65 Euro im Monat"
+       "S4 60 € (keine Lastschrift) und S3 5 €, zusammen 65 € im Monat"
       ],
       "hinweise": [
        {
@@ -25134,12 +25138,12 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu viel einzieht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die Musikschule monatlich zu viel einzieht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 50.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -25148,7 +25152,7 @@
        "1"
       ],
       "loesung": [
-       "S5 50 Euro im Monat ohne aktiven Kurs; der Betrag muss geprüft und gegebenenfalls erstattet werden"
+       "S5 50 € im Monat ohne aktiven Kurs; der Betrag muss geprüft und gegebenenfalls erstattet werden"
       ],
       "hinweise": [
        {
@@ -28120,8 +28124,8 @@
      "zeilen": [
       "je Mandant und Jahr durchschnittlich 1 800 Belege",
       "je Beleg durchschnittlich 0,3 MB (PDF)",
-      "Online-Speicher im Produktivsystem: 0,10 Euro je GB und Monat",
-      "Archivspeicher: 0,01 Euro je GB und Monat"
+      "Online-Speicher im Produktivsystem: 0,10 € je GB und Monat",
+      "Archivspeicher: 0,01 € je GB und Monat"
      ]
     }
    ],
@@ -28236,12 +28240,12 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in Euro. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 2177.28,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -28251,8 +28255,8 @@
        "1"
       ],
       "loesung": [
-       "1 814,4 GB · 0,10 Euro · 12 = 2 177,28 Euro",
-       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 Euro · 12 = 2 400,00 Euro."
+       "1 814,4 GB · 0,10 € · 12 = 2.177,28 €",
+       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 € · 12 = 2.400,00 €."
       ],
       "hinweise": [
        {
@@ -28269,12 +28273,12 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in Euro. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 217.73,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -28284,13 +28288,13 @@
        "1"
       ],
       "loesung": [
-       "1 814,4 GB · 0,01 Euro · 12 = 217,728 Euro, rund 217,73 Euro",
-       "Die Auslagerung spart rund 1 959,55 Euro je Jahr; zusätzlich werden Sicherungen kleiner und schneller.",
-       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 Euro · 12 = 240,00 Euro."
+       "1 814,4 GB · 0,01 € · 12 = 217,728 €, rund 217,73 €",
+       "Die Auslagerung spart rund 1.959,55 € je Jahr; zusätzlich werden Sicherungen kleiner und schneller.",
+       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 € · 12 = 240,00 €."
       ],
       "hinweise": [
        {
-        "text": "Archivpreis 0,01 Euro je GB und Monat verwendet",
+        "text": "Archivpreis 0,01 € je GB und Monat verwendet",
         "punkte": 1
        }
       ],
@@ -30788,7 +30792,7 @@
     "titel": "Verfügbarkeitszusage eines Cloud-Anbieters für die Lernplattform einer Fahrschulkette nachrechnen",
     "punkte": 21,
     "einleitung": [
-     "Der Vertrag (SLA) sichert 99,95 % Verfügbarkeit je Kalendermonat zu; Anlage 1 zeigt die Gutschriften auf die Monatsgebühr von 1 800 Euro. Angekündigte Wartungen zählen laut Vertrag nicht als Ausfall. Anlage 2 zeigt die Unterbrechungen im September (30 Tage)."
+     "Der Vertrag (SLA) sichert 99,95 % Verfügbarkeit je Kalendermonat zu; Anlage 1 zeigt die Gutschriften auf die Monatsgebühr von 1.800,00 €. Angekündigte Wartungen zählen laut Vertrag nicht als Ausfall. Anlage 2 zeigt die Unterbrechungen im September (30 Tage)."
     ],
     "teile": [
      {
@@ -30879,12 +30883,12 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gutschrift in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Gutschrift in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 180.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -30893,7 +30897,7 @@
        "1"
       ],
       "loesung": [
-       "99,90 % liegt im Bereich 99,0 % bis unter 99,95 %: 10 % von 1 800 Euro = 180 Euro"
+       "99,90 % liegt im Bereich 99,0 % bis unter 99,95 %: 10 % von 1.800,00 € = 180 €"
       ],
       "hinweise": [
        {
@@ -30945,7 +30949,7 @@
        "2"
       ],
       "loesung": [
-       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 Euro gleichen den Schaden für Kunden und Ruf nicht aus.",
+       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 € gleichen den Schaden für Kunden und Ruf nicht aus.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -31856,18 +31860,18 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Der Anbieter berechnet 0,02 Euro je GB und Monat; alle täglichen Änderungen werden als Versionen aufbewahrt. Berechnen Sie die monatlichen Speicherkosten nach einem Jahr mit 365 Tagen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Der Anbieter berechnet 0,02 € je GB und Monat; alle täglichen Änderungen werden als Versionen aufbewahrt. Berechnen Sie die monatlichen Speicherkosten nach einem Jahr mit 365 Tagen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 149.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 GB + 365 · 15 GB = 2 000 GB + 5 475 GB = 7 475 GB; 7 475 · 0,02 Euro = 149,50 Euro im Monat"
+       "2 000 GB + 365 · 15 GB = 2 000 GB + 5 475 GB = 7 475 GB; 7 475 · 0,02 € = 149,50 € im Monat"
       ],
       "hinweise": [
        {
@@ -31880,7 +31884,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die monatlichen Speicherkosten nach einem Jahr höher sind als zu Beginn. Falls Sie bb nicht gelöst haben, rechnen Sie mit 160 Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Prozent die monatlichen Speicherkosten nach einem Jahr höher sind als zu Beginn. Falls Sie bb nicht gelöst haben, rechnen Sie mit 160 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31892,8 +31896,8 @@
        "ersatz_ergebnis": 300.00
       },
       "loesung": [
-       "zu Beginn 2 000 · 0,02 Euro = 40,00 Euro; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
-       "Mit dem Vorgabewert (160 Euro): 160 / 40 = 4, also 300,00 % höher."
+       "zu Beginn 2 000 · 0,02 € = 40,00 €; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
+       "Mit dem Vorgabewert (160 €): 160 / 40 = 4, also 300,00 % höher."
       ],
       "hinweise": [
        {
@@ -31903,7 +31907,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 160 Euro und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 160 € und erhält die volle Punktzahl."
       }
      },
      {
@@ -33230,24 +33234,24 @@
      "titel": "Speicherklassen",
      "spalten": [
       "Speicherklasse",
-      "Euro je TB und Monat",
+      "€ je TB und Monat",
       "Zugriff"
      ],
      "zeilen": [
       [
        "heiß",
-       "20",
+       "20,00",
        "sofort"
       ],
       [
        "warm",
-       "10",
+       "10,00",
        "sofort, Abrufgebühr gering"
       ],
       [
        "kalt",
-       "2",
-       "Bereitstellung bis 12 Stunden, 3 Euro je abgerufenem TB"
+       "2,00",
+       "Bereitstellung bis 12 Stunden, 3 € je abgerufenem TB"
       ]
      ]
     }
@@ -33307,12 +33311,12 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten bei heutiger Speicherung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten bei heutiger Speicherung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 1200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -33321,7 +33325,7 @@
        "1"
       ],
       "loesung": [
-       "60 TB · 20 Euro = 1 200 Euro je Monat"
+       "60 TB · 20 € = 1.200,00 € je Monat"
       ],
       "hinweise": [
        {
@@ -33334,12 +33338,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten bei Verteilung nach Zugriffshäufigkeit einschließlich der Abrufgebühren in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten bei Verteilung nach Zugriffshäufigkeit einschließlich der Abrufgebühren in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 252.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -33349,7 +33353,7 @@
       ],
       "loesung": [
        "Aufteilung: heiß 5 % = 3 TB, warm 15 % = 9 TB, kalt 80 % = 48 TB.",
-       "Speicher: 3 · 20 + 9 · 10 + 48 · 2 = 60 + 90 + 96 = 246 Euro; Abruf 2 TB · 3 Euro = 6 Euro; zusammen 252 Euro je Monat."
+       "Speicher: 3 · 20 + 9 · 10 + 48 · 2 = 60 + 90 + 96 = 246 €; Abruf 2 TB · 3 € = 6 €; zusammen 252 € je Monat."
       ],
       "hinweise": [
        {
@@ -33357,7 +33361,7 @@
         "punkte": 1
        },
        {
-        "text": "Abrufgebühr 6 Euro",
+        "text": "Abrufgebühr 6 €",
         "punkte": 1
        }
       ]
@@ -33366,20 +33370,20 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis je Jahr in Euro. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 1 300 Euro und 300 Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis je Jahr in €. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 1.300,00 € und 300 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 11376.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12000.00
       },
       "loesung": [
-       "(1 200 - 252) · 12 = 948 · 12 = 11 376 Euro je Jahr",
-       "Mit dem Vorgabewert (1 300 Euro und 300 Euro): (1 300 - 300) · 12 = 12 000,00 Euro."
+       "(1.200 - 252) · 12 = 948 · 12 = 11.376,00 € je Jahr",
+       "Mit dem Vorgabewert (1.300,00 € und 300 €): (1.300 - 300) · 12 = 12.000,00 €."
       ],
       "hinweise": [
        {
@@ -33389,7 +33393,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 1 300 Euro und 300 Euro und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 1.300,00 € und 300 € und erhält die volle Punktzahl."
       }
      },
      {
@@ -42326,7 +42330,7 @@
     "titel": "Gemeinsame Verantwortlichkeit für die Auswertung einer regionalen Gästekarte",
     "punkte": 22,
     "einleitung": [
-     "Im letzten Sommer wurden 64 000 Scans von 9 200 Karten erfasst (Anlage 1). Die zentrale Auswertung kostet im Jahr 18 000 € und wird nach der Zahl der Scans auf die Partner umgelegt."
+     "Im letzten Sommer wurden 64 000 Scans von 9 200 Karten erfasst (Anlage 1). Die zentrale Auswertung kostet im Jahr 18.000,00 € und wird nach der Zahl der Scans auf die Partner umgelegt."
     ],
     "teile": [
      {
@@ -42400,14 +42404,14 @@
       "nr": "bb",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Kostenanteil jedes Partners in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit dem Kostenanteil jedes Partners in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Partner",
-        "Kosten in Euro"
+        "Kosten in €"
        ],
        "zeilen": [
         [
@@ -42428,7 +42432,10 @@
            "3600 Euro",
            "3600Euro",
            "3600 €",
-           "3600€"
+           "3600€",
+           "3.600,00",
+           "3.600,00 €",
+           "3.600,00€"
           ],
           "punkte": 1
          }
@@ -42451,7 +42458,10 @@
            "2700 Euro",
            "2700Euro",
            "2700 €",
-           "2700€"
+           "2700€",
+           "2.700,00",
+           "2.700,00 €",
+           "2.700,00€"
           ],
           "punkte": 1
          }
@@ -42474,7 +42484,10 @@
            "1800 Euro",
            "1800Euro",
            "1800 €",
-           "1800€"
+           "1800€",
+           "1.800,00",
+           "1.800,00 €",
+           "1.800,00€"
           ],
           "punkte": 1
          }
@@ -42497,7 +42510,10 @@
            "5400 Euro",
            "5400Euro",
            "5400 €",
-           "5400€"
+           "5400€",
+           "5.400,00",
+           "5.400,00 €",
+           "5.400,00€"
           ],
           "punkte": 1
          }
@@ -42520,7 +42536,10 @@
            "4500 Euro",
            "4500Euro",
            "4500 €",
-           "4500€"
+           "4500€",
+           "4.500,00",
+           "4.500,00 €",
+           "4.500,00€"
           ],
           "punkte": 1
          }
@@ -42531,8 +42550,8 @@
        "1"
       ],
       "loesung": [
-       "18 000 € / 64 000 Scans = 0,28125 € je Scan.",
-       "Moorwinkel 12 800 · 0,28125 = 3 600,00 €; Reetbach 2 700,00 €; Schilfhaven 1 800,00 €; Bergbahn 5 400,00 €; Schifffahrt 4 500,00 €."
+       "18.000,00 € / 64 000 Scans = 0,28125 € je Scan.",
+       "Moorwinkel 12.800 · 0,28125 = 3.600,00 €; Reetbach 2.700,00 €; Schilfhaven 1.800,00 €; Bergbahn 5.400,00 €; Schifffahrt 4.500,00 €."
       ]
      },
      {
@@ -44527,7 +44546,7 @@
     "titel": "Gehaltsspalten in der Personaldatenbank eines Möbelherstellers zusätzlich verschlüsseln",
     "punkte": 23,
     "einleitung": [
-     "Die Tabelle mitarbeiter hat die Spalten personal_nr, name, abteilung, gehalt, steuer_id, iban und krankheitstage. Die Personalanwendung muss nach Name und Abteilung suchen und gruppieren können. Die Geschäftsführung erhält monatlich das Durchschnittsgehalt je Abteilung. Monatsgehälter von vier Beschäftigten des Vertriebs (Ausschnitt): 3 400,00 Euro, 3 900,00 Euro, 4 100,00 Euro, 5 200,00 Euro. Der Einkauf hat nur zwei Beschäftigte; für ihn stünde im Bericht ein Durchschnitt von 5 200,00 Euro."
+     "Die Tabelle mitarbeiter hat die Spalten personal_nr, name, abteilung, gehalt, steuer_id, iban und krankheitstage. Die Personalanwendung muss nach Name und Abteilung suchen und gruppieren können. Die Geschäftsführung erhält monatlich das Durchschnittsgehalt je Abteilung. Monatsgehälter von vier Beschäftigten des Vertriebs (Ausschnitt): 3.400,00 €, 3.900,00 €, 4.100,00 €, 5.200,00 €. Der Einkauf hat nur zwei Beschäftigte; für ihn stünde im Bericht ein Durchschnitt von 5.200,00 €."
     ],
     "teile": [
      {
@@ -44660,18 +44679,18 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Durchschnittsgehalt der vier gezeigten Beschäftigten des Vertriebs in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Durchschnittsgehalt der vier gezeigten Beschäftigten des Vertriebs in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 4150.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(3 400 + 3 900 + 4 100 + 5 200) / 4 = 16 600 / 4 = 4 150,00 Euro"
+       "(3.400 + 3.900 + 4.100 + 5.200) / 4 = 16.600 / 4 = 4.150,00 €"
       ],
       "hinweise": [
        {
@@ -44706,18 +44725,18 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Eine Beschäftigte des Einkaufs verdient 4 600,00 Euro. Berechnen Sie das Gehalt, das sie aus dem Durchschnitt für die zweite Person ermitteln kann, Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Eine Beschäftigte des Einkaufs verdient 4.600,00 €. Berechnen Sie das Gehalt, das sie aus dem Durchschnitt für die zweite Person ermitteln kann, Angabe in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 5800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 200 · 2 - 4 600 = 10 400 - 4 600 = 5 800,00 Euro"
+       "5.200 · 2 - 4.600 = 10.400 - 4.600 = 5.800,00 €"
       ],
       "hinweise": [
        {
@@ -47452,7 +47471,7 @@
        "FROM waschvorgang w JOIN programm p ON p.programm_id = w.programm_id",
        "WHERE DATE(w.zeitpunkt) = '2026-11-27'",
        "GROUP BY w.anlage_id, DATE(w.zeitpunkt);",
-       "Ergebnis: Anlage 1 mit 4 Vorgängen und 57,90 Euro (Vorgang 108 um 23:58 Uhr gehört noch zum 27.11.), Anlage 2 mit 2 Vorgängen und 29,00 Euro."
+       "Ergebnis: Anlage 1 mit 4 Vorgängen und 57,90 € (Vorgang 108 um 23:58 Uhr gehört noch zum 27.11.), Anlage 2 mit 2 Vorgängen und 29,00 €."
       ],
       "hinweise": [
        {
@@ -47495,7 +47514,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Abfrage, die für November 2026 den Ort jeder Anlage und ihren durchschnittlichen Tagesumsatz (Spalte mittel, zwei Nachkommastellen) aus tageswert ausgibt, nur für Anlagen mit einem Durchschnitt unter 900 Euro, aufsteigend nach dem Durchschnitt sortiert."
+       "Erstellen Sie eine Abfrage, die für November 2026 den Ort jeder Anlage und ihren durchschnittlichen Tagesumsatz (Spalte mittel, zwei Nachkommastellen) aus tageswert ausgibt, nur für Anlagen mit einem Durchschnitt unter 900 €, aufsteigend nach dem Durchschnitt sortiert."
       ],
       "punkte": 5,
       "antwort": {
@@ -47566,7 +47585,7 @@
        "form": "tabelle",
        "spalten": [
         "Programm",
-        "neuer Preis in Euro"
+        "neuer Preis in €"
        ],
        "zeilen": [
         [
@@ -47626,7 +47645,7 @@
        ]
       },
       "loesung": [
-       "9,00 · 1,06 = 9,54; 14,50 · 1,06 = 15,37; 19,90 · 1,06 = 21,094, gerundet 21,09 Euro."
+       "9,00 · 1,06 = 9,54; 14,50 · 1,06 = 15,37; 19,90 · 1,06 = 21,094, gerundet 21,09 €."
       ]
      },
      {
