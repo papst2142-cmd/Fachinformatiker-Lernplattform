@@ -1,1 +1,5819 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "ae_b1_u0",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 0,
+   "firma": "Dentalsoft Weber GmbH",
+   "ausgangssituation": [
+    "Die Dentalsoft Weber GmbH entwickelt eine Verwaltungssoftware für Zahnarztpraxen in C#. Das Team aus acht Entwicklern arbeitet bisher mit unterschiedlichen Editoren. Künftig soll eine gemeinsame integrierte Entwicklungsumgebung (IDE) eingesetzt werden. Drei Produkte stehen zur Auswahl."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gewichtete Bewertung der drei IDEs",
+     "spalten": [
+      "Kriterium",
+      "Gewicht",
+      "IDE A",
+      "IDE B",
+      "IDE C"
+     ],
+     "zeilen": [
+      [
+       "Unterstützung C#",
+       "30 %",
+       "9",
+       "7",
+       "9"
+      ],
+      [
+       "Debugger",
+       "25 %",
+       "9",
+       "6",
+       "8"
+      ],
+      [
+       "Kosten",
+       "20 %",
+       "4",
+       "10",
+       "6"
+      ],
+      [
+       "Erweiterungen",
+       "15 %",
+       "7",
+       "9",
+       "8"
+      ],
+      [
+       "Einarbeitung",
+       "10 %",
+       "6",
+       "8",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gemeinsame Entwicklungsumgebung per Nutzwertanalyse wählen",
+    "punkte": 28,
+    "einleitung": [
+     "Das Team hat die Kriterien gewichtet und jedes Produkt mit 1 (schlecht) bis 10 (sehr gut) bewertet (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier typische Bestandteile einer integrierten Entwicklungsumgebung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Quelltext-Editor mit Syntaxhervorhebung und Autovervollständigung",
+       "Compiler bzw. Build-System",
+       "Debugger",
+       "Anbindung an die Versionsverwaltung (Git)",
+       "Refactoring-Werkzeuge",
+       "Testrunner für Unit-Tests"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für drei der genannten Bestandteile, wie sie die tägliche Arbeit des Teams erleichtern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Editor mit Syntaxhervorhebung und Autovervollständigung macht Tippfehler sofort sichtbar und spart Schreibarbeit.",
+       "Der eingebundene Compiler bzw. das Build-System übersetzt das Projekt per Tastendruck und zeigt Fehler direkt an der Codezeile.",
+       "Der Debugger hält das Programm an Haltepunkten an und zeigt die Werte der Variablen; Fehler werden schneller gefunden als mit Testausgaben.",
+       "Die Git-Anbindung zeigt Änderungen, Konflikte und Branches direkt in der Oberfläche."
+      ],
+      "hinweise": [
+       {
+        "text": "erster Bestandteil mit Nutzen beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "zweiter Bestandteil mit Nutzen beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "dritter Bestandteil mit Nutzen beschrieben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie den Nutzwert jeder IDE und ermitteln Sie die Rangfolge. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "IDE",
+        "Nutzwert",
+        "Rang"
+       ],
+       "zeilen": [
+        [
+         "IDE A",
+         {
+          "loesung": [
+           "7,40",
+           "7.40",
+           "7,4",
+           "7.4"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IDE B",
+         {
+          "loesung": [
+           "7,75",
+           "7.75"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IDE C",
+         {
+          "loesung": [
+           "7,80",
+           "7.80",
+           "7,8",
+           "7.8"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nutzwert = Summe aus Gewicht mal Punkte.",
+       "IDE A: 0,30 · 9 + 0,25 · 9 + 0,20 · 4 + 0,15 · 7 + 0,10 · 6 = 2,70 + 2,25 + 0,80 + 1,05 + 0,60 = 7,40",
+       "IDE B: 0,30 · 7 + 0,25 · 6 + 0,20 · 10 + 0,15 · 9 + 0,10 · 8 = 2,10 + 1,50 + 2,00 + 1,35 + 0,80 = 7,75",
+       "IDE C: 0,30 · 9 + 0,25 · 8 + 0,20 · 6 + 0,15 · 8 + 0,10 · 7 = 2,70 + 2,00 + 1,20 + 1,20 + 0,70 = 7,80",
+       "Rangfolge: IDE C (7,80) vor IDE B (7,75) vor IDE A (7,40)."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Geschäftsführung möchte die Kosten stärker gewichten: Kosten 30 %, Unterstützung C# 20 %, alle anderen Gewichte bleiben. Berechnen Sie die Nutzwerte erneut und ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "IDE",
+        "Nutzwert neu"
+       ],
+       "zeilen": [
+        [
+         "IDE A",
+         {
+          "loesung": [
+           "6,90",
+           "6.90",
+           "6,9",
+           "6.9"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "IDE B",
+         {
+          "loesung": [
+           "8,05",
+           "8.05"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "IDE C",
+         {
+          "loesung": [
+           "7,50",
+           "7.50",
+           "7,5",
+           "7.5"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "IDE A: 1,80 + 2,25 + 1,20 + 1,05 + 0,60 = 6,90",
+       "IDE B: 1,40 + 1,50 + 3,00 + 1,35 + 0,80 = 8,05",
+       "IDE C: 1,80 + 2,00 + 1,80 + 1,20 + 0,70 = 7,50",
+       "Jetzt liegt IDE B vorn."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was das Ergebnis aus d) über die Entscheidung aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Abstand zwischen IDE C und IDE B war vorher nur 0,05 Punkte; schon eine andere Gewichtung kehrt die Rangfolge um. Das Ergebnis ist nicht stabil, die Gewichte müssen vor der Bewertung verbindlich festgelegt werden, sonst lässt sich jedes gewünschte Ergebnis herbeirechnen. Empfehlung: beide Spitzenreiter in einer kurzen Testphase ausprobieren und die Lizenzkosten für acht Plätze über mehrere Jahre gegenüberstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "knapper Abstand bzw. Umkehr der Rangfolge erkannt und als unsichere Entscheidung begründet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u1",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 1,
+   "firma": "Stadtwerke Lindenau",
+   "ausgangssituation": [
+    "Die Stadtwerke Lindenau bauen ein Kundenportal im Browser. Kundinnen und Kunden sollen ihren Strom- und Wasserverbrauch als Diagramm sehen. Der JavaScript-Code des Portals wird an jeden Browser ausgeliefert. Der Quelltext des Portals soll nicht veröffentlicht werden. Im Team arbeiten vier Entwickler am Portal."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bibliotheken, die fachlich passen",
+     "spalten": [
+      "Bibliothek",
+      "Lizenz",
+      "Kosten"
+     ],
+     "zeilen": [
+      [
+       "P",
+       "MIT",
+       "keine"
+      ],
+      [
+       "Q",
+       "GPL-3.0",
+       "keine"
+      ],
+      [
+       "R",
+       "Apache 2.0",
+       "keine"
+      ],
+      [
+       "S",
+       "proprietär",
+       "1 200 Euro je Entwicklerplatz einmalig, ab dem zweiten Jahr Wartung 20 % des Kaufpreises jährlich"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Diagrammbibliothek für das Kundenportal nach Lizenz auswählen",
+    "punkte": 20,
+    "einleitung": [
+     "Vier Diagrammbibliotheken passen fachlich (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die wesentlichen Pflichten, die sich aus den Lizenzen MIT, Apache 2.0 und GPL-3.0 bei einer Weitergabe ergeben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "MIT: freie Nutzung, Änderung und Weitergabe auch in geschlossener Software; Pflicht ist nur, Urheberrechtshinweis und Lizenztext mitzuliefern.",
+       "Apache 2.0: ebenso freizügig; zusätzlich geänderte Dateien kennzeichnen und eine vorhandene NOTICE-Datei mitgeben; enthält eine ausdrückliche Patentlizenz.",
+       "GPL-3.0: starkes Copyleft; wer ein Programm mit GPL-Code weitergibt, muss das gesamte abgeleitete Werk unter der GPL weitergeben und den Quelltext zugänglich machen."
+      ],
+      "hinweise": [
+       {
+        "text": "MIT: Hinweis und Lizenztext mitliefern",
+        "punkte": 2
+       },
+       {
+        "text": "Apache 2.0: Änderungen kennzeichnen, NOTICE mitgeben (Patentlizenz)",
+        "punkte": 2
+       },
+       {
+        "text": "GPL-3.0: abgeleitetes Werk unter GPL, Quelltext offenlegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten für Bibliothek S über drei Jahre."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 6720,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kaufpreis: 4 · 1 200 Euro = 4 800 Euro im ersten Jahr.",
+       "Wartung je Jahr: 20 % von 4 800 Euro = 960 Euro, fällig im zweiten und dritten Jahr.",
+       "Summe: 4 800 + 2 · 960 = 6 720 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Kaufpreis 4 800 Euro für vier Plätze",
+        "punkte": 1
+       },
+       {
+        "text": "Wartung 960 Euro für zwei Jahre angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Bibliotheken das Portal einsetzen kann, ohne den Quelltext offenzulegen und ohne Lizenzkosten zu zahlen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Bibliothek P (MIT)",
+        "Bibliothek Q (GPL-3.0)",
+        "Bibliothek R (Apache 2.0)",
+        "Bibliothek S (proprietär)"
+       ],
+       "richtig": [
+        0,
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "P und R erlauben den Einsatz ohne Offenlegung und ohne Lizenzkosten."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Bibliothek Q für das Portal ausscheidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Weil der JavaScript-Code an die Browser ausgeliefert wird, liegt eine Weitergabe vor. Die GPL-3.0 würde verlangen, den Quelltext des Portals unter der GPL offenzulegen; das wollen die Stadtwerke nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Auslieferung an den Browser als Weitergabe erkannt und Offenlegungspflicht der GPL genannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für eine der Bibliotheken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Empfehlung: P oder R; bei gleicher Funktion R wegen der ausdrücklichen Patentlizenz. S kostet 6 720 Euro in drei Jahren und bindet an einen Hersteller."
+      ],
+      "hinweise": [
+       {
+        "text": "schlüssige Empfehlung P oder R mit Bezug auf Kosten, Offenlegung oder Patentlizenz",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die das Team vor der Entscheidung zusätzlich prüft."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Pflegezustand der Bibliothek",
+       "Sicherheitsmeldungen",
+       "Lizenzen der Abhängigkeiten der Bibliothek",
+       "Aufführen der Lizenzhinweise im Portal (Seite mit Hinweisen zu Drittsoftware)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u2",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 2,
+   "firma": "Hotel Seeblick",
+   "ausgangssituation": [
+    "Das Hotel Seeblick betreibt ein eigenes Buchungssystem auf Basis von Node.js. Eine Kollegin löscht die Datei package-lock.json und den Ordner node_modules und führt npm install aus."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auszug aus package.json",
+     "zeilen": [
+      "\"datumskit\": \"^2.3.1\",",
+      "\"pdfbau\": \"~1.4.2\",",
+      "\"mailversand\": \"3.0.0\""
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Veröffentlichte Versionen in der Paketquelle",
+     "spalten": [
+      "Paket",
+      "Versionen"
+     ],
+     "zeilen": [
+      [
+       "datumskit",
+       "2.3.0, 2.3.5, 2.9.0, 3.0.0"
+      ],
+      [
+       "pdfbau",
+       "1.4.1, 1.4.9, 1.5.0"
+      ],
+      [
+       "mailversand",
+       "3.0.0, 3.0.4, 3.1.0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abhängigkeiten des Buchungssystems nach Semantic Versioning",
+    "punkte": 27,
+    "einleitung": [
+     "Anlage 1 zeigt drei Abhängigkeiten aus package.json, Anlage 2 die veröffentlichten Versionen in der Paketquelle."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Aufbau einer Versionsnummer nach Semantic Versioning (MAJOR.MINOR.PATCH) und wann welche Stelle erhöht wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "MAJOR wird erhöht, wenn sich die Schnittstelle inkompatibel ändert, bestehender Code also angepasst werden muss.",
+       "MINOR wird erhöht, wenn neue Funktionen abwärtskompatibel hinzukommen.",
+       "PATCH wird erhöht bei abwärtskompatiblen Fehlerbehebungen. Wird eine Stelle erhöht, werden die Stellen rechts davon auf 0 gesetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "MAJOR: inkompatible Änderung",
+        "punkte": 2
+       },
+       {
+        "text": "MINOR: neue Funktion, abwärtskompatibel",
+        "punkte": 2
+       },
+       {
+        "text": "PATCH: Fehlerbehebung, abwärtskompatibel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie für jede der drei Abhängigkeiten, welche Version npm installiert. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Abhängigkeit",
+        "Angabe",
+        "installierte Version"
+       ],
+       "zeilen": [
+        [
+         "datumskit",
+         "^2.3.1",
+         {
+          "loesung": [
+           "2.9.0"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "pdfbau",
+         "~1.4.2",
+         {
+          "loesung": [
+           "1.4.9"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "mailversand",
+         "3.0.0",
+         {
+          "loesung": [
+           "3.0.0"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "datumskit: 2.9.0",
+       "pdfbau: 1.4.9",
+       "mailversand: 3.0.0"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der Angaben ^, ~ und einer festen Versionsangabe."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "^2.3.1 erlaubt alle Versionen ab 2.3.1 unter 3.0.0; npm nimmt die höchste passende (2.9.0).",
+       "~1.4.2 erlaubt nur Patch-Änderungen, also ab 1.4.2 unter 1.5.0.",
+       "Eine feste Angabe wie 3.0.0 erlaubt genau diese Version."
+      ],
+      "hinweise": [
+       {
+        "text": "^: Minor- und Patch-Änderungen bis unter die nächste Major-Version",
+        "punkte": 2
+       },
+       {
+        "text": "~: nur Patch-Änderungen",
+        "punkte": 2
+       },
+       {
+        "text": "feste Angabe: genau diese Version",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Nach der Installation funktioniert die Rechnungserstellung nicht mehr. Beschreiben Sie die Aufgabe der Datei package-lock.json."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Lockdatei hält für jede direkte und transitive Abhängigkeit die genau installierte Version mit Prüfsumme fest. Ohne sie hat npm innerhalb der erlaubten Bereiche die neuesten Versionen geholt, z. B. datumskit 2.9.0 statt der bisher getesteten Version; auch eine Minor-Version kann geändertes Verhalten oder Fehler enthalten."
+      ],
+      "hinweise": [
+       {
+        "text": "genaue Versionen aller (auch transitiven) Abhängigkeiten festgehalten, ohne sie neueste erlaubte Version geholt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen das Team künftig dafür sorgt, dass alle Rechner und der Build-Server dieselben Versionen verwenden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "package-lock.json wird in Git eingecheckt.",
+       "Auf dem Build-Server und bei neuen Rechnern wird npm ci verwendet; es installiert genau die Versionen aus der Lockdatei und bricht ab, wenn package.json und Lockdatei nicht zusammenpassen.",
+       "Aktualisierungen bewusst mit npm update in einem eigenen Branch, danach Tests, erst dann neue Lockdatei übernehmen."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme beschrieben",
+        "punkte": 3
+       },
+       {
+        "text": "zweite Maßnahme beschrieben",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u3",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 3,
+   "firma": "Speiche & Kette",
+   "ausgangssituation": [
+    "Der Fahrradhändler Speiche & Kette betreibt einen Webshop. Ein Prüfwerkzeug meldet eine kritische Sicherheitslücke (CVSS 9,8) im Paket kompress in Version 0.8.1. Behoben ist sie ab Version 0.8.3. Der Shop selbst verwendet kompress nirgends direkt. Für bildlader gibt es Version 1.2.4, die kompress ^0.8.3 verlangt. Für versandrechner gibt es noch keine neue Version."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausgabe von npm ls kompress",
+     "zeilen": [
+      "webshop@4.2.0",
+      "+-- bildzoom@3.1.0",
+      "|   +-- bildlader@1.2.0",
+      "|       +-- kompress@0.8.1",
+      "+-- versandrechner@2.0.4",
+      "    +-- kompress@0.8.1"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherheitslücke in einer transitiven Abhängigkeit schließen",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt die Ausgabe des Befehls npm ls kompress."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen direkter und transitiver Abhängigkeit am Beispiel des Webshops."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Direkte Abhängigkeiten stehen in package.json des Webshops, hier bildzoom und versandrechner.",
+       "Transitive Abhängigkeiten werden von diesen Paketen mitgebracht, hier bildlader (über bildzoom) und kompress (über bildlader und versandrechner). Der Shop hat kompress nie ausgewählt, ist aber von der Lücke betroffen, weil der Code mitgeladen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "direkte Abhängigkeit mit Beispiel aus dem Shop",
+        "punkte": 2
+       },
+       {
+        "text": "transitive Abhängigkeit mit Beispiel aus dem Shop",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Pakete aus Anlage 1 zu. Ergänzen Sie die Tabelle mit „direkt“ oder „transitiv“."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Paket",
+        "Art der Abhängigkeit"
+       ],
+       "zeilen": [
+        [
+         "bildzoom",
+         {
+          "loesung": [
+           "direkt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "versandrechner",
+         {
+          "loesung": [
+           "direkt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "bildlader",
+         {
+          "loesung": [
+           "transitiv"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "kompress",
+         {
+          "loesung": [
+           "transitiv"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "direkt: bildzoom, versandrechner",
+       "transitiv: bildlader, kompress"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Schritt für Schritt, wie Sie die Lücke auf beiden Pfaden schließen und das Ergebnis prüfen."
+      ],
+      "punkte": 9,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Eigenen Branch anlegen (git switch -c fix/kompress). Pfad über bildzoom: npm update bildlader holt bildlader 1.2.4, das kompress 0.8.3 oder höher mitbringt (sofern bildzoom bildlader ^1.2.0 zulässt).",
+       "Pfad über versandrechner: Da es keine neue Version gibt, die sichere Version per Eintrag overrides in package.json erzwingen.",
+       "npm install ausführen, mit npm ls kompress prüfen, dass nur noch 0.8.3 vorkommt; npm audit erneut ausführen, alle Tests laufen lassen und package-lock.json einchecken. Der Override ist eine Übergangslösung; der Hersteller von versandrechner wird informiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Pfad über bildzoom: bildlader aktualisieren",
+        "punkte": 3
+       },
+       {
+        "text": "Pfad über versandrechner: Version erzwingen (Override)",
+        "punkte": 3
+       },
+       {
+        "text": "Prüfung mit npm ls bzw. npm audit und Tests",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Eintrag in package.json, der für versandrechner die sichere Version von kompress erzwingt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "\"overrides\": { \"kompress\": \"0.8.3\" }"
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel overrides verwendet",
+        "punkte": 1
+       },
+       {
+        "text": "Paket kompress angegeben",
+        "punkte": 1
+       },
+       {
+        "text": "sichere Version 0.8.3 (oder ^0.8.3) gesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Der Händler fragt, wie solche Lücken künftig früher auffallen. Beschreiben Sie drei Maßnahmen für den Entwicklungsablauf."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "In der CI-Pipeline läuft bei jedem Push npm audit --audit-level=high; der Build bricht bei hohen und kritischen Lücken ab.",
+       "Ein Werkzeug für automatische Aktualisierungen erstellt wöchentlich Pull Requests mit neuen Paketversionen, die Tests prüfen sie.",
+       "Bei jedem Release wird eine Stückliste der Software (SBOM) erzeugt, damit man bei neuen Meldungen sofort sieht, welche Version betroffen ist.",
+       "Feste Frist: kritische Lücken werden innerhalb weniger Tage behoben."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "dritte Maßnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u4",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 4,
+   "firma": "Labor Dr. Albrecht",
+   "ausgangssituation": [
+    "Das Labor Dr. Albrecht entwickelt mit sechs Personen eine Software, die Messwerte von Analysegeräten auswertet. Jeden Monat wird eine neue Version an die Labore ausgeliefert. Fehler in einer ausgelieferten Version müssen oft innerhalb eines Tages behoben werden. Bisher arbeiten alle direkt auf dem Branch main, dadurch gelangen halbfertige Funktionen in Auslieferungen."
+   ],
+   "aufgabe": {
+    "titel": "Branch-Strategie für die Auswertungssoftware festlegen",
+    "punkte": 27,
+    "einleitung": [
+     "Zur Wahl stehen Git Flow mit den Branches main, develop, feature/*, release/* und hotfix/* sowie Trunk-based Development mit kurzlebigen Feature-Branches und Feature-Schaltern."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie beide Strategien."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Git Flow trennt die stabile Linie main von der Entwicklungslinie develop. Neue Funktionen entstehen in feature-Branches, Auslieferungen werden in release-Branches vorbereitet, dringende Fehler in hotfix-Branches behoben.",
+       "Beim Trunk-based Development arbeiten alle auf main und führen kleine Änderungen mindestens täglich zusammen; unfertige Funktionen werden über Feature-Schalter ausgeblendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Git Flow beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "Trunk-based Development beschrieben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie für jede Strategie einen Vorteil und einen Nachteil für das Labor."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Git Flow Vorteil: Auslieferungen klar getrennt, Hotfix ohne halbfertige Funktionen möglich",
+       "Git Flow Nachteil: viele Branches und Zusammenführungen, mehr Verwaltungsaufwand",
+       "Trunk-based Vorteil: wenige Konflikte, schnelle Rückmeldung durch CI",
+       "Trunk-based Nachteil: braucht sehr gute automatische Tests und Disziplin, sonst gelangen Fehler direkt in main"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Das Team entscheidet sich für Git Flow. Erstellen Sie die Git-Befehle, mit denen eine Entwicklerin den Branch feature/grenzwerte von develop anlegt, ihre Arbeit committet, auf den Server überträgt und anschließend in develop zusammenführt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "git switch develop",
+       "git pull",
+       "git switch -c feature/grenzwerte",
+       "git add .",
+       "git commit -m \"Grenzwerte je Analysegerät prüfen\"",
+       "git push -u origin feature/grenzwerte",
+       "git switch develop",
+       "git pull",
+       "git merge --no-ff feature/grenzwerte",
+       "git push",
+       "In der Praxis geschieht das Zusammenführen meist über einen Pull Request mit Code-Review."
+      ],
+      "hinweise": [
+       {
+        "text": "develop aktualisiert und feature/grenzwerte davon angelegt",
+        "punkte": 2
+       },
+       {
+        "text": "add und commit",
+        "punkte": 2
+       },
+       {
+        "text": "push mit Upstream",
+        "punkte": 1
+       },
+       {
+        "text": "nach develop gewechselt und zusammengeführt",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis auf den Server übertragen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "In der ausgelieferten Version 5.2.0 ist ein Rundungsfehler. Erstellen Sie die Git-Befehle für einen Hotfix bis zur Version 5.2.1."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "git switch -c hotfix/5.2.1 main",
+       "(Fehler beheben, Test ergänzen)",
+       "git commit -am \"Rundung der Messwerte korrigiert\"",
+       "git switch main",
+       "git merge --no-ff hotfix/5.2.1",
+       "git tag -a v5.2.1 -m \"Version 5.2.1\"",
+       "git push origin main --tags",
+       "git switch develop",
+       "git merge --no-ff hotfix/5.2.1",
+       "git push origin develop"
+      ],
+      "hinweise": [
+       {
+        "text": "Hotfix-Branch von main angelegt",
+        "punkte": 2
+       },
+       {
+        "text": "Korrektur committet",
+        "punkte": 1
+       },
+       {
+        "text": "in main zusammengeführt",
+        "punkte": 1
+       },
+       {
+        "text": "Tag v5.2.1 gesetzt und übertragen",
+        "punkte": 2
+       },
+       {
+        "text": "auch in develop zusammengeführt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Hotfix-Branch von main abzweigt und die Korrektur auch in develop landen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Hotfix-Branch zweigt von main ab, weil dort genau der ausgelieferte Stand liegt. Die Korrektur muss auch in develop, sonst ist der Rundungsfehler in Version 5.3.0 wieder enthalten. Erhöht wird die Patch-Stelle, weil nur ein Fehler behoben wird."
+      ],
+      "hinweise": [
+       {
+        "text": "main = ausgelieferter Stand und Fehler käme sonst mit der nächsten Version zurück",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u5",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 5,
+   "firma": "Ruderclub Wellenbrecher",
+   "ausgangssituation": [
+    "Der Ruderclub Wellenbrecher pflegt seine Mitgliederverwaltung in Python. Auf main wurde die Altersgrenze für den Jugendbeitrag von 18 auf 21 Jahre angehoben. Gleichzeitig hat ein Auszubildender im Branch feature/familie einen Familienbeitrag ergänzt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Konflikt in beitrag.py",
+     "zeilen": [
+      "def beitrag(alter, familie):",
+      "<<<<<<< HEAD",
+      "    if alter < 21:",
+      "        return 60",
+      "=======",
+      "    if alter < 18:",
+      "        return 60",
+      "    if familie:",
+      "        return 90",
+      ">>>>>>> feature/familie",
+      "    return 120"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Merge-Konflikt in der Beitragsberechnung auflösen",
+    "punkte": 21,
+    "einleitung": [
+     "Beim Befehl git merge feature/familie auf main meldet Git einen Konflikt in beitrag.py (Anlage 1). Beide Änderungen sollen erhalten bleiben. Familienmitglieder unter 21 zahlen den Jugendbeitrag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Git diese Änderungen nicht selbst zusammenführen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Beide Branches haben dieselben Zeilen seit dem gemeinsamen Vorgänger unterschiedlich geändert. Git kann nicht entscheiden, welche Fassung fachlich richtig ist, und überlässt das dem Menschen."
+      ],
+      "hinweise": [
+       {
+        "text": "dieselben Zeilen in beiden Branches seit dem gemeinsamen Vorgänger geändert, fachliche Entscheidung nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der Konfliktmarkierungen in Anlage 1."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zwischen <<<<<<< HEAD und ======= steht die Fassung des aktuellen Branches (main).",
+       "Zwischen ======= und >>>>>>> feature/familie steht die Fassung des einzufügenden Branches. Die Zeile return 120 war in beiden gleich und steht außerhalb des Konflikts."
+      ],
+      "hinweise": [
+       {
+        "text": "Bereich HEAD = aktueller Branch main",
+        "punkte": 2
+       },
+       {
+        "text": "Bereich bis >>>>>>> = Fassung von feature/familie",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den bereinigten Code der Funktion beitrag."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def beitrag(alter, familie):",
+       "    if alter < 21:",
+       "        return 60",
+       "    if familie:",
+       "        return 90",
+       "    return 120",
+       "Alle Markierungen werden entfernt."
+      ],
+      "hinweise": [
+       {
+        "text": "Altersgrenze 21 und zuerst geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "Familienbeitrag 90 danach",
+        "punkte": 1
+       },
+       {
+        "text": "Markierungen entfernt, return 120 am Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Git-Befehle, mit denen Sie den Merge abschließen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "git add beitrag.py",
+       "git commit",
+       "Vor dem Commit laufen die vorhandenen Tests, damit der Merge keinen Fehler einschleppt."
+      ],
+      "hinweise": [
+       {
+        "text": "git add der bereinigten Datei",
+        "punkte": 1
+       },
+       {
+        "text": "git commit",
+        "punkte": 1
+       },
+       {
+        "text": "vorher Tests laufen lassen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie mit Ihrem Code aus c) die Beiträge. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufruf",
+        "Beitrag in Euro"
+       ],
+       "zeilen": [
+        [
+         "beitrag(20, True)",
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "beitrag(25, True)",
+         {
+          "loesung": [
+           "90"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "beitrag(30, False)",
+         {
+          "loesung": [
+           "120"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "beitrag(18, False)",
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "beitrag(20, True) = 60, weil 20 < 21 zuerst geprüft wird.",
+       "beitrag(25, True) = 90",
+       "beitrag(30, False) = 120",
+       "beitrag(18, False) = 60"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Jahresbeitrag einer Familie mit Mitgliedern im Alter von 45, 43 und 19 Jahren."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 240,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 + 90 + 60 = 240 Euro im Jahr. Das 19-jährige Mitglied zahlt den Jugendbeitrag, weil die Altersprüfung vor der Familienprüfung steht."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Erwachsene mit Familienbeitrag 90 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "19-Jährige mit Jugendbeitrag 60 Euro",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u6",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 6,
+   "firma": "Nordlicht Logistik",
+   "ausgangssituation": [
+    "Die Spedition Nordlicht Logistik entwickelt eine Tourenplanung. Ein Entwickler hat bei Commit C den Branch feature/maut angelegt und die Commits D und E erstellt. In der Zwischenzeit kamen auf main die Commits F und G hinzu. Der Branch feature/maut liegt nur auf seinem Rechner. Nun soll die Arbeit nach main."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Verlauf der Branches",
+     "zeilen": [
+      "main:    A---B---C---F---G",
+      "                    \\",
+      "feature:             D---E"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rebase oder Merge für den Feature-Branch der Tourenplanung",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt den Verlauf."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Verlauf nach git merge feature/maut auf main."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Git erzeugt einen Merge-Commit M mit den zwei Eltern G und E. Verlauf: A, B, C, F, G und auf dem Seitenzweig D, E, die in M zusammenlaufen. Der Verlauf zeigt genau, wann parallel gearbeitet wurde, ist aber verzweigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Merge-Commit mit zwei Eltern (G und E), verzweigter Verlauf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anzahl der Commits in der Historie von main nach dem Merge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Commits",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A, B, C, D, E, F, G und M: 8 Commits"
+      ],
+      "hinweise": [
+       {
+        "text": "Merge-Commit M mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Stattdessen soll zuerst der Feature-Branch auf main rebased und dann main vorgespult werden. Erstellen Sie die Befehle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "git switch feature/maut",
+       "git rebase main",
+       "git switch main",
+       "git merge --ff-only feature/maut"
+      ],
+      "hinweise": [
+       {
+        "text": "auf feature/maut gewechselt",
+        "punkte": 1
+       },
+       {
+        "text": "git rebase main",
+        "punkte": 1
+       },
+       {
+        "text": "auf main gewechselt",
+        "punkte": 1
+       },
+       {
+        "text": "vorgespult (merge --ff-only)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Verlauf nach Rebase und Vorspulen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Beim Rebase werden D und E als neue Commits D' und E' auf G aufgesetzt; sie haben andere Hashwerte, weil sich ihr Vorgänger geändert hat. Mögliche Konflikte werden Commit für Commit gelöst.",
+       "Danach wird main ohne Merge-Commit vorgespult. Verlauf: A, B, C, F, G, D', E' in einer geraden Linie."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Commits D' und E' mit neuen Hashwerten auf G",
+        "punkte": 2
+       },
+       {
+        "text": "gerade Linie ohne Merge-Commit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anzahl der Commits in der Historie von main nach dem Rebase."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Commits",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "A, B, C, F, G, D', E': 7 Commits"
+      ],
+      "hinweise": [
+       {
+        "text": "kein Merge-Commit, D' und E' ersetzen D und E",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Angenommen, der Branch feature/maut wurde doch schon auf den Server gepusht, und eine Kollegin hat darauf weitergearbeitet. Begründen Sie, ob ein Rebase dann noch sinnvoll ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Rebase schreibt die Historie um. Die Kollegin hat ihre Arbeit auf D und E aufgebaut; nach Rebase und erzwungenem Push existieren diese Commits auf dem Server nicht mehr, es entstehen doppelte Commits und Konflikte.",
+       "Regel: geteilte Commits nicht mehr rebasen, hier ist ein normaler Merge besser. Wer trotzdem rebasen will, stimmt sich vorher mit allen ab und nutzt höchstens git push --force-with-lease."
+      ],
+      "hinweise": [
+       {
+        "text": "Rebase schreibt Historie um, Arbeit der Kollegin passt nicht mehr",
+        "punkte": 3
+       },
+       {
+        "text": "Schluss: geteilte Commits mergen statt rebasen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u7",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 7,
+   "firma": "Musikschule Klangfarbe",
+   "ausgangssituation": [
+    "Die Musikschule Klangfarbe lässt eine App zur Raum- und Stundenplanung in C# entwickeln. Bisher wurde mit git add . alles eingecheckt, auch bin/. Jeder Build im Repository kostet etwa 35 MB zusätzlichen Speicher. Es wird viermal pro Woche gebaut und eingecheckt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Inhalt des Projektordners nach einem Build",
+     "spalten": [
+      "Eintrag",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "src/Planung.cs, src/Planung.csproj",
+       "Quelltext und Projektdatei"
+      ],
+      [
+       "bin/ und obj/",
+       "Ergebnisse des Builds"
+      ],
+      [
+       ".vs/",
+       "Einstellungen der IDE"
+      ],
+      [
+       "appsettings.json",
+       "allgemeine Einstellungen ohne Geheimnisse"
+      ],
+      [
+       ".env",
+       "enthält das Passwort der Datenbank"
+      ],
+      [
+       "Planung.csproj.user",
+       "persönliche Einstellungen"
+      ],
+      [
+       "logs/2026-10-28.log",
+       "Protokoll"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausschlussliste und Versionsmarken im Repository einrichten",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt den Inhalt des Projektordners nach einem Build."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Datei .gitignore für das Projekt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "bin/",
+       "obj/",
+       ".vs/",
+       "*.user",
+       ".env",
+       "logs/"
+      ],
+      "hinweise": [
+       {
+        "text": "bin/ und obj/",
+        "punkte": 2
+       },
+       {
+        "text": ".vs/",
+        "punkte": 1
+       },
+       {
+        "text": "*.user",
+        "punkte": 1
+       },
+       {
+        "text": ".env",
+        "punkte": 1
+       },
+       {
+        "text": "logs/",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Dateien in das Repository gehören."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Quelltext, Projektdatei und appsettings.json gehören hinein, weil sie zum Bauen nötig sind und für alle gleich gelten. Build-Ergebnisse lassen sich jederzeit neu erzeugen, IDE- und .user-Einstellungen sind persönlich, Protokolle entstehen zur Laufzeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Quelltext, Projektdatei, appsettings.json mit Grund",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Weil bisher mit git add . eingecheckt wurde, ist auch .env versioniert. Beschreiben Sie, was mit dieser Datei zu tun ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit git rm --cached .env aus der Versionsverwaltung nehmen; das Datenbank-Passwort steht aber weiter in der Historie und muss deshalb sofort geändert werden. Stattdessen kann eine Vorlage .env.example ohne echte Werte eingecheckt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "aus dem Index entfernen und Passwort ändern, weil es in der Historie bleibt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie stark das Repository in einem Jahr (52 Wochen) durch eingecheckte Builds wächst."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 7280,
+       "toleranz": 1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "35 MB · 4 · 52 = 7 280 MB, also gut 7 GB im Jahr."
+      ],
+      "hinweise": [
+       {
+        "text": "4 · 52 = 208 Builds",
+        "punkte": 1
+       },
+       {
+        "text": "mit 35 MB multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen bin/ und obj/ aus der Versionsverwaltung entfernt werden, ohne die Dateien lokal zu löschen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "git rm -r --cached bin obj",
+       "git commit -m \"Build-Ergebnisse aus der Versionsverwaltung entfernt\"",
+       "--cached entfernt die Dateien nur aus dem Index, auf der Festplatte bleiben sie. Die bisherige Historie bleibt so groß; verkleinern ginge nur durch Umschreiben der Historie, abgestimmt mit allen Beteiligten."
+      ],
+      "hinweise": [
+       {
+        "text": "git rm -r --cached für bin und obj",
+        "punkte": 2
+       },
+       {
+        "text": "Commit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Version 2.4.0 ist fertig. Erläutern Sie den Unterschied zwischen leichtgewichtigem und annotiertem Tag."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein leichtgewichtiger Tag ist nur ein Name, der auf einen Commit zeigt.",
+       "Ein annotierter Tag ist ein eigenes Objekt mit Autor, Datum und Nachricht und kann signiert werden; er eignet sich deshalb für Auslieferungen."
+      ],
+      "hinweise": [
+       {
+        "text": "leichtgewichtig: nur Name auf Commit",
+        "punkte": 2
+       },
+       {
+        "text": "annotiert: eigenes Objekt mit Autor, Datum, Nachricht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen der Tag angelegt und auf den Server übertragen wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "git tag -a v2.4.0 -m \"Version 2.4.0: Raumplanung\"",
+       "git push origin v2.4.0",
+       "Tags werden bei git push ohne Angabe nicht mit übertragen, deshalb wird der Tag ausdrücklich gepusht."
+      ],
+      "hinweise": [
+       {
+        "text": "annotierter Tag mit -a und Nachricht",
+        "punkte": 1
+       },
+       {
+        "text": "Tag ausdrücklich gepusht",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u8",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 8,
+   "firma": "Gesamtschule Am Hang",
+   "ausgangssituation": [
+    "Die Gesamtschule Am Hang lässt ein Portal für Stundenpläne und Krankmeldungen entwickeln. Bisher baut ein Entwickler das Portal von Hand und kopiert es auf den Testserver. Künftig soll eine CI/CD-Pipeline bei jedem Push laufen. Pro Schultag gibt es etwa 15 Pushes."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gemessene Dauer der Schritte",
+     "spalten": [
+      "Schritt",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Code holen",
+       "1 min"
+      ],
+      [
+       "Abhängigkeiten laden",
+       "3 min"
+      ],
+      [
+       "Kompilieren",
+       "4 min"
+      ],
+      [
+       "Unit-Tests",
+       "6 min"
+      ],
+      [
+       "Integrationstests",
+       "9 min"
+      ],
+      [
+       "Statische Codeanalyse",
+       "5 min"
+      ],
+      [
+       "Paket erstellen",
+       "2 min"
+      ],
+      [
+       "Auf Testserver verteilen",
+       "3 min"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Build-Pipeline für das Schulportal entwerfen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die gemessene Dauer der Schritte. Unit-Tests, Integrationstests und Codeanalyse brauchen nur das kompilierte Ergebnis und sind voneinander unabhängig."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Begriffe Continuous Integration, Continuous Delivery und Continuous Deployment."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Continuous Integration: Jede Änderung wird häufig in den gemeinsamen Stand übernommen und automatisch gebaut und getestet, Fehler fallen sofort auf.",
+       "Continuous Delivery: Zusätzlich entsteht bei jedem erfolgreichen Lauf ein auslieferbares Paket, das auf Knopfdruck ausgeliefert werden kann.",
+       "Continuous Deployment: Jede Änderung, die alle Prüfungen besteht, wird ohne menschlichen Eingriff automatisch in Betrieb genommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Continuous Integration",
+        "punkte": 2
+       },
+       {
+        "text": "Continuous Delivery",
+        "punkte": 2
+       },
+       {
+        "text": "Continuous Deployment",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der Pipeline, wenn alle Schritte nacheinander laufen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 33,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 + 3 + 4 + 6 + 9 + 5 + 2 + 3 = 33 min"
+      ],
+      "hinweise": [
+       {
+        "text": "alle acht Schritte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit, wenn die drei unabhängigen Prüfschritte parallel laufen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die drei Prüfschritte dauern so lange wie der längste, also 9 min. 1 + 3 + 4 + 9 + 2 + 3 = 22 min"
+      ],
+      "hinweise": [
+       {
+        "text": "längster Prüfschritt (9 min) statt Summe angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 33.3,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "33 − 22 = 11 min, 11 / 33 = 33,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis 11 min auf 33 min bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die eingesparte Wartezeit pro Schultag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 165,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 11 = 165 min weniger Wartezeit pro Schultag"
+      ],
+      "hinweise": [
+       {
+        "text": "15 Pushes mit 11 min multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Pipeline als Textbeschreibung im YAML-Stil mit Stufen und Abhängigkeiten."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "stages: [bauen, pruefen, paket, verteilen]",
+       "bauen:",
+       "  schritte: [code holen, abhaengigkeiten laden, kompilieren]",
+       "unit_tests:",
+       "  stage: pruefen",
+       "  braucht: [bauen]",
+       "integrationstests:",
+       "  stage: pruefen",
+       "  braucht: [bauen]",
+       "codeanalyse:",
+       "  stage: pruefen",
+       "  braucht: [bauen]",
+       "paket:",
+       "  braucht: [unit_tests, integrationstests, codeanalyse]",
+       "verteilen_test:",
+       "  braucht: [paket]",
+       "  nur_auf: main"
+      ],
+      "hinweise": [
+       {
+        "text": "Stufen in sinnvoller Reihenfolge",
+        "punkte": 2
+       },
+       {
+        "text": "drei Prüfschritte parallel, abhängig von bauen",
+        "punkte": 2
+       },
+       {
+        "text": "paket wartet auf alle Prüfschritte",
+        "punkte": 2
+       },
+       {
+        "text": "Verteilen nach dem Paket, nur von main",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Festlegungen für den Betrieb der Pipeline."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schlägt ein Schritt fehl, laufen die folgenden nicht, der Entwickler wird benachrichtigt.",
+       "Das Paket wird als Artefakt gespeichert.",
+       "Zugangsdaten für den Testserver liegen als geschützte Geheimnisse in der CI, nicht im Repository.",
+       "Verteilung auf den Produktivserver erst nach Freigabe durch die Schule (Continuous Delivery)."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u9",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 9,
+   "firma": "Umweltlabor Grünwasser",
+   "ausgangssituation": [
+    "Das Umweltlabor Grünwasser entwickelt sein Laborinformationssystem in Python 3.12 mit einer PostgreSQL-Datenbank. Neue Entwickler brauchen bisher etwa 16 Stunden, bis Python, Bibliotheken, Datenbank und Werkzeuge richtig eingerichtet sind. Mit einem Entwicklungscontainer soll das in 2 Stunden gehen."
+   ],
+   "aufgabe": {
+    "titel": "Entwicklungscontainer für das Laborinformationssystem einführen",
+    "punkte": 22,
+    "einleitung": [
+     "Pro Jahr kommen 5 neue Entwickler hinzu, zusätzlich werden 8 Rechner neu eingerichtet. Eine Entwicklerstunde kostet vereinfacht angenommen 65 Euro. Das Erstellen der Container-Konfiguration dauert einmalig 40 Stunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was ein Entwicklungscontainer ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Container, in dem Laufzeit, Bibliotheken und Werkzeuge in festgelegten Versionen bereitstehen. Die IDE verbindet sich mit dem Container, der Quelltext wird aus dem Projektordner eingebunden, die Beschreibung liegt als Datei im Repository."
+      ],
+      "hinweise": [
+       {
+        "text": "Container mit festen Versionen von Laufzeit, Bibliotheken und Werkzeugen, Beschreibung im Repository",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile gegenüber einer manuellen Einrichtung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alle arbeiten mit genau denselben Versionen",
+       "„bei mir läuft es“ entfällt",
+       "neue Rechner sind schnell eingerichtet",
+       "das System des Entwicklers wird nicht mit Projektabhängigkeiten belastet"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 11830,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ersparnis je Einrichtung: 16 h − 2 h = 14 h",
+       "Einrichtungen pro Jahr: 5 + 8 = 13",
+       "13 · 14 h = 182 h, 182 h · 65 Euro = 11 830 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "14 h je Einrichtung",
+        "punkte": 1
+       },
+       {
+        "text": "13 Einrichtungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, was im ersten Jahr nach Abzug des einmaligen Aufwands übrig bleibt, und ob sich die Einführung lohnt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 9230,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Einmaliger Aufwand: 40 h · 65 Euro = 2 600 Euro",
+       "11 830 − 2 600 = 9 230 Euro, die Einführung lohnt sich schon im ersten Jahr."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand 2 600 Euro abgezogen und Lohnen festgestellt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Dockerfile für die Entwicklungsumgebung (Python 3.12, Abhängigkeiten aus requirements.txt)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "FROM python:3.12-slim",
+       "WORKDIR /arbeit",
+       "COPY requirements.txt .",
+       "RUN pip install --no-cache-dir -r requirements.txt",
+       "RUN pip install --no-cache-dir pytest ruff",
+       "CMD [\"bash\"]"
+      ],
+      "hinweise": [
+       {
+        "text": "Basisabbild Python 3.12",
+        "punkte": 1
+       },
+       {
+        "text": "Arbeitsverzeichnis",
+        "punkte": 1
+       },
+       {
+        "text": "requirements.txt kopiert",
+        "punkte": 1
+       },
+       {
+        "text": "Abhängigkeiten mit pip installiert",
+        "punkte": 2
+       },
+       {
+        "text": "Startbefehl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Datenbank dazukommt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Datenbank läuft in einem zweiten Container (Abbild postgres mit fester Versionsnummer). Beide werden mit einer Compose-Datei gemeinsam gestartet und über ein gemeinsames Netz verbunden.",
+       "Die Zugangsdaten der Entwicklungsdatenbank stehen in einer Datei .env, die nicht eingecheckt wird; Testdaten werden beim Start per SQL-Skript geladen."
+      ],
+      "hinweise": [
+       {
+        "text": "zweiter Container mit fester Version, gemeinsam per Compose gestartet",
+        "punkte": 3
+       },
+       {
+        "text": "Zugangsdaten außerhalb des Repositorys bzw. Testdaten per Skript",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u10",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 10,
+   "firma": "Bastelkiste",
+   "ausgangssituation": [
+    "Der Onlineshop Bastelkiste berechnet Endpreise mit einem Python-Programm. Kunden beschweren sich, dass große Bestellungen viel zu billig berechnet werden und der Staffelrabatt nicht stimmt. Ab mehr als 100 Euro gibt es 5 % Rabatt, ab mehr als 250 Euro 10 %."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Code des Onlineshops",
+     "zeilen": [
+      "def rabatt(summe):",
+      "    if summe > 100:",
+      "        return 0.05",
+      "    elif summe > 250:",
+      "        return 0.10",
+      "    return 0",
+      "",
+      "def endpreis(posten):",
+      "    summe = 0",
+      "    for menge, preis in posten:",
+      "        summe = menge * preis",
+      "    return summe * (1 - rabatt(summe))"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rabattfehler im Onlineshop mit dem Debugger eingrenzen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt den Code. Getestet wird mit posten = [(2, 40.0), (1, 200.0), (3, 10.0)]."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Funktionen eines Debuggers."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Haltepunkt",
+       "Einzelschritt (step over, step into)",
+       "Variablen beobachten (watch)",
+       "Aufrufstapel (call stack)",
+       "bedingter Haltepunkt"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für zwei der genannten Funktionen, wofür man sie bei der Fehlersuche einsetzt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Haltepunkt: hält das Programm an einer Zeile an, damit man den Zustand untersuchen kann.",
+       "Einzelschritt: führt Zeile für Zeile aus, step into springt in aufgerufene Funktionen hinein.",
+       "Watch: zeigt laufend den Wert ausgewählter Variablen oder Ausdrücke.",
+       "Aufrufstapel: zeigt, über welche Funktionsaufrufe man an die Stelle gelangt ist.",
+       "Bedingter Haltepunkt: hält nur an, wenn eine Bedingung erfüllt ist, z. B. summe > 250."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Funktion mit Einsatz beschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Funktion mit Einsatz beschrieben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Sie setzen einen Haltepunkt auf die Zeile return summe * (1 - rabatt(summe)) und beobachten summe in jedem Schleifendurchlauf. Ergänzen Sie die beobachteten Werte und das Ergebnis des Aufrufs."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeitpunkt",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "summe nach dem 1. Durchlauf",
+         {
+          "loesung": [
+           "80.0",
+           "80,0",
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "summe nach dem 2. Durchlauf",
+         {
+          "loesung": [
+           "200.0",
+           "200,0",
+           "200"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "summe nach dem 3. Durchlauf",
+         {
+          "loesung": [
+           "30.0",
+           "30,0",
+           "30"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ergebnis von endpreis",
+         {
+          "loesung": [
+           "30.0",
+           "30,0",
+           "30",
+           "30.00",
+           "30,00"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nach dem ersten Durchlauf 80.0, nach dem zweiten 200.0, nach dem dritten 30.0.",
+       "Am Haltepunkt ist summe = 30.0, rabatt(30.0) liefert 0, Ergebnis 30.0 Euro."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welchen Fehler die beobachteten Werte zeigen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "summe wird in jedem Durchlauf überschrieben statt erhöht (summe = statt summe +=)."
+      ],
+      "hinweise": [
+       {
+        "text": "Überschreiben statt Aufsummieren erkannt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie beide Fehler im Code."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def rabatt(summe):",
+       "    if summe > 250:",
+       "        return 0.10",
+       "    elif summe > 100:",
+       "        return 0.05",
+       "    return 0",
+       "In endpreis wird summe = menge * preis zu summe += menge * preis.",
+       "Der Zweig elif summe > 250 kann in der alten Fassung nie erreicht werden. Beide Fehler werden zusätzlich mit Unit-Tests für die Grenzen 100, 100,01, 250 und 250,01 Euro abgesichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge der Bedingungen in rabatt getauscht",
+        "punkte": 2
+       },
+       {
+        "text": "Aufsummieren mit += in der Schleife",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das richtige Ergebnis nach beiden Korrekturen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 279.0,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Summe 80 + 200 + 30 = 310 Euro, Rabatt 10 %, Endpreis 310 · 0,90 = 279,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 310 Euro mit 10 % Rabatt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Ergebnis, wenn nur der Fehler in der Schleife behoben würde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 294.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "rabatt prüft zuerst summe > 100 und liefert 5 %: 310 · 0,95 = 294,50 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "nur 5 % Rabatt, weil der erste Zweig greift",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u11",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 11,
+   "firma": "Ziegler & Söhne",
+   "ausgangssituation": [
+    "Die Dachdeckerei Ziegler & Söhne lässt ihre Auftragsverwaltung in Python von zwei Auszubildenden weiterentwickeln. Jeder formatiert den Code anders, in Code-Reviews wird viel über Leerzeichen diskutiert. Ein Linter meldet beim ersten Lauf 240 Befunde."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausschnitt aus der Auftragsverwaltung",
+     "zeilen": [
+      "import os",
+      "import json",
+      "",
+      "def lade(auftraege=[]):",
+      "    try:",
+      "        daten = json.load(open(\"auftraege.json\"))",
+      "    except:",
+      "        daten = None",
+      "    if daten == None:",
+      "        return auftraege",
+      "    for A in daten:",
+      "        auftraege.append(A)",
+      "    return auftraege"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Linter und Formatierer in der Auftragsverwaltung einführen",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt des Codes. Die Datei auftraege.json enthält zwei Aufträge."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Linter, Formatierer und Compiler."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Compiler übersetzt Quelltext in ausführbaren Code und meldet nur Verstöße gegen die Sprache.",
+       "Ein Linter untersucht den Quelltext statisch auf verdächtige Muster, mögliche Fehler und Verstöße gegen Stilregeln, ohne ihn auszuführen.",
+       "Ein Formatierer ändert nur das Aussehen des Codes (Einrückung, Leerzeichen, Zeilenlänge) nach festen Regeln, das Verhalten bleibt gleich."
+      ],
+      "hinweise": [
+       {
+        "text": "Compiler",
+        "punkte": 2
+       },
+       {
+        "text": "Linter",
+        "punkte": 2
+       },
+       {
+        "text": "Formatierer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Befunde, die ein Linter im Ausschnitt meldet."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "import os wird nicht verwendet",
+       "veränderliche Liste als Standardwert (auftraege=[])",
+       "nacktes except",
+       "Vergleich == None statt is None",
+       "Datei ohne with geöffnet und nicht sicher geschlossen",
+       "Variablenname A verstößt gegen die Namensregeln"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie das Problem bei der Liste als Standardwert und beim nackten except."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Liste als Standardwert wird nur einmal angelegt und bei jedem Aufruf wiederverwendet, die Daten sammeln sich an.",
+       "Das nackte except fängt jeden Fehler ab, auch Programmierfehler, und versteckt sie. Besser: except (OSError, json.JSONDecodeError)."
+      ],
+      "hinweise": [
+       {
+        "text": "Standardwert-Liste wird wiederverwendet",
+        "punkte": 3
+       },
+       {
+        "text": "nacktes except versteckt alle Fehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Einträge der zweite Aufruf von lade() ohne Argument zurückgibt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Einträge",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der erste Aufruf liefert 2 Einträge. Der zweite Aufruf hängt die zwei Aufträge an dieselbe Liste an und liefert 4 Einträge."
+      ],
+      "hinweise": [
+       {
+        "text": "Wiederverwendung der Liste berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Das Team behebt pro Woche 30 Altbefunde. Berechnen Sie, nach wie vielen Wochen alle Altbefunde behoben sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 / 30 = 8 Wochen"
+      ],
+      "hinweise": [
+       {
+        "text": "240 durch 30",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen Linter und Formatierer dauerhaft in den Arbeitsablauf eingebunden werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Formatierer wird einmal auf den ganzen Bestand angewendet und als eigener Commit eingecheckt, damit inhaltliche Änderungen getrennt bleiben.",
+       "Die Regeln stehen in einer Konfigurationsdatei im Repository (z. B. pyproject.toml); die IDE formatiert beim Speichern.",
+       "Ein Pre-Commit-Hook prüft vor jedem Commit; in der CI-Pipeline bricht der Build ab, wenn neue Befunde entstehen.",
+       "Bis alle Altbefunde behoben sind, muss jede geänderte Datei sauber sein."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "dritte Maßnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u12",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 12,
+   "firma": "Kornblume Hansen",
+   "ausgangssituation": [
+    "Die Bäckereikette Kornblume Hansen hat 46 Filialen mit je 3 Kassen. Die Kassensoftware ist in C# geschrieben und läuft auf der .NET-Laufzeitumgebung mit JIT-Compiler. Jede Kasse wird viermal am Tag neu gestartet (Schichtwechsel). Die Kassen laufen auf Windows, für neue Filialen werden Linux-Geräte mit ARM-Prozessor geprüft."
+   ],
+   "aufgabe": {
+    "titel": "Laufzeitumgebung der Kassensoftware bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Der Start dauert mit JIT 1,8 Sekunden, mit AOT-Übersetzung (Ahead-of-Time, natives Programm) 0,3 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Arbeitsweise von Compiler, Interpreter und JIT-Compiler. Gehen Sie dabei auf die Rolle des Zwischencodes (Bytecode bzw. IL) in JVM und .NET ein."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Compiler übersetzt das ganze Programm vor der Ausführung in Maschinencode für einen bestimmten Prozessor.",
+       "Ein Interpreter liest den Quelltext oder Zwischencode zur Laufzeit und führt ihn Anweisung für Anweisung aus; das ist flexibel, aber langsamer.",
+       "In JVM und .NET entsteht zuerst plattformunabhängiger Zwischencode (Bytecode bzw. IL); der JIT-Compiler der Laufzeitumgebung übersetzt ihn beim Ausführen in Maschinencode für den jeweiligen Prozessor und kann häufig genutzten Code weiter optimieren. Der gleiche Zwischencode läuft so auf verschiedenen Plattformen, kostet aber Zeit beim Start."
+      ],
+      "hinweise": [
+       {
+        "text": "Compiler",
+        "punkte": 2
+       },
+       {
+        "text": "Interpreter",
+        "punkte": 2
+       },
+       {
+        "text": "JIT mit Zwischencode",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Wartezeit beim Start aller Kassen mit JIT in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 16.56,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kassen: 46 · 3 = 138, Starts pro Tag: 138 · 4 = 552",
+       "552 · 1,8 s = 993,6 s = 16,56 min"
+      ],
+      "hinweise": [
+       {
+        "text": "552 Starts pro Tag",
+        "punkte": 1
+       },
+       {
+        "text": "mit 1,8 s multipliziert und in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Wartezeit mit AOT in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 2.76,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "552 · 0,3 s = 165,6 s = 2,76 min"
+      ],
+      "hinweise": [
+       {
+        "text": "552 Starts mit 0,3 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis in Minuten pro Tag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 13.8,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "993,6 − 165,6 = 828 s = 13,8 min pro Tag über alle Filialen"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie den Umstieg auf AOT unter Berücksichtigung der geplanten ARM-Geräte. Begründen Sie Ihre Bewertung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Pro Kasse spart AOT nur 1,5 Sekunden je Start; das ist angenehm, aber kein großer Gewinn.",
+       "Bei AOT muss für jede Zielplattform (Windows x64, Linux ARM64) ein eigenes Programm gebaut werden, mit JIT reicht ein Paket für alle. Empfehlung: AOT zunächst in einer Testfiliale mit beiden Plattformen erproben; lohnt es sich nicht, bleibt JIT, ReadyToRun ist ein Mittelweg."
+      ],
+      "hinweise": [
+       {
+        "text": "geringer Gewinn je Start eingeordnet",
+        "punkte": 3
+       },
+       {
+        "text": "eigenes Programm je Plattform bei AOT",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei mögliche Nachteile von AOT."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dynamische Funktionen wie Reflexion oder Nachladen von Code sind eingeschränkt",
+       "Bibliotheken müssen AOT-tauglich sein",
+       "Optimierung zur Laufzeit anhand des tatsächlichen Verhaltens entfällt",
+       "je Zielplattform ein eigener Build"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u13",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 13,
+   "firma": "Tierklinik Am Eichenhain",
+   "ausgangssituation": [
+    "Die Tierklinik Am Eichenhain lässt einen Dosierungsrechner für Narkosemittel entwickeln. Die Anforderungen stehen fest und werden von den Tierärzten vorgegeben. Jeder Rechenweg muss nachweisbar getestet und dokumentiert sein. Der Projektleiter schlägt Scrum vor, die Klinikleitung wünscht ein Modell mit klar dokumentierten Prüfungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kosten je Anforderungsfehler nach Zeitpunkt der Entdeckung",
+     "spalten": [
+      "entdeckt",
+      "Kosten"
+     ],
+     "zeilen": [
+      [
+       "in der Anforderungsprüfung",
+       "200 Euro"
+      ],
+      [
+       "im Entwurf",
+       "1 000 Euro"
+      ],
+      [
+       "im Systemtest",
+       "4 000 Euro"
+      ],
+      [
+       "im Betrieb",
+       "10 000 Euro"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vorgehensmodell für den Dosierungsrechner wählen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die durchschnittlichen Kosten, einen Anforderungsfehler zu beheben, je nachdem, wann er entdeckt wird. Im letzten Projekt wurden 12 Anforderungsfehler gefunden: 3 in der Anforderungsprüfung, 2 im Entwurf, 4 im Systemtest und 3 im Betrieb."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau des V-Modells."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das V-Modell ordnet die Entwicklungsphasen auf dem linken Ast von oben nach unten an und die Prüfungen auf dem rechten Ast von unten nach oben. Jeder Phase steht eine Teststufe gegenüber, deren Testfälle schon in der Phase geplant werden. Unten im V steht die Umsetzung im Code."
+      ],
+      "hinweise": [
+       {
+        "text": "linker Ast Phasen, rechter Ast Prüfungen, Testfälle schon in der Phase geplant",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie jeder Entwicklungsphase die zugehörige Teststufe zu. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Entwicklungsphase",
+        "Teststufe"
+       ],
+       "zeilen": [
+        [
+         "Anforderungsdefinition",
+         {
+          "loesung": [
+           "Abnahmetest"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Systementwurf (funktionaler Entwurf)",
+         {
+          "loesung": [
+           "Systemtest"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Architekturentwurf",
+         {
+          "loesung": [
+           "Integrationstest"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Modulentwurf",
+         {
+          "loesung": [
+           "Modultest",
+           "Unit-Test",
+           "Komponententest"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Anforderungsdefinition – Abnahmetest",
+       "Systementwurf – Systemtest",
+       "Architekturentwurf – Integrationstest",
+       "Modulentwurf – Modultest (Unit-Test)"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächlichen Kosten der 12 Anforderungsfehler."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 48600,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 · 200 + 2 · 1 000 + 4 · 4 000 + 3 · 10 000 = 600 + 2 000 + 16 000 + 30 000 = 48 600 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl je Zeitpunkt mit den Kosten aus Anlage 1 multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten, wenn alle 12 Fehler schon in der Anforderungsprüfung gefunden worden wären."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2400,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12 · 200 = 2 400 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "12 · 200 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mehrkosten durch die späte Entdeckung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 46200,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 600 − 2 400 = 46 200 Euro, das 20,25-Fache"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie Scrum und das V-Modell für den Dosierungsrechner und begründen Sie Ihre Empfehlung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Scrum passt, wenn Anforderungen sich ändern und der Kunde regelmäßig mitarbeitet; hier stehen die Anforderungen fest, und Fehler können Tiere gefährden.",
+       "Das V-Modell verlangt zu jeder Phase eine geplante, dokumentierte Prüfung und erfüllt die Nachweispflicht; die Rechnung zeigt, dass frühe Prüfungen viel Geld sparen. Empfehlung: V-Modell."
+      ],
+      "hinweise": [
+       {
+        "text": "Scrum für feste Anforderungen wenig passend",
+        "punkte": 3
+       },
+       {
+        "text": "V-Modell wegen dokumentierter Prüfungen und Kosten aus c) empfohlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Team innerhalb des V-Modells trotzdem Vorteile agiler Arbeit nutzen kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Innerhalb der Umsetzung kann das Team in kurzen Iterationen arbeiten und Unit-Tests automatisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze Iterationen bzw. automatisierte Unit-Tests in der Umsetzung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u14",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 14,
+   "firma": "Lenkrad Software GmbH",
+   "ausgangssituation": [
+    "Die Lenkrad Software GmbH entwickelt Programme für Fahrschulen und braucht für 12 Entwickler eine kommerzielle Entwicklungsumgebung. Geplant ist ein Einsatz über vier Jahre. Der Geschäftsführer möchte außerdem die kostenlose Ausgabe der IDE für alle verwenden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote des Herstellers",
+     "spalten": [
+      "Modell",
+      "Bedingungen"
+     ],
+     "zeilen": [
+      [
+       "Abonnement",
+       "59 Euro je Platz und Monat, immer die neueste Version"
+      ],
+      [
+       "Kauflizenz",
+       "1 490 Euro je Platz einmalig, Wartung mit Updates ab dem zweiten Jahr 25 % des Kaufpreises je Jahr"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kauflizenz oder Abonnement für die Entwicklerplätze",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die beiden Angebote des Herstellers (Preise netto, vereinfacht angenommen)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Abonnements für 12 Plätze über vier Jahre."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 33984,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "59 Euro · 12 Monate = 708 Euro je Platz und Jahr",
+       "708 · 12 Plätze · 4 Jahre = 33 984 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "708 Euro je Platz und Jahr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Kauflizenz für 12 Plätze über vier Jahre."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 31290,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12 · 1 490 = 17 880 Euro",
+       "Wartung je Jahr 25 % von 17 880 = 4 470 Euro, Jahre 2 bis 4: 3 · 4 470 = 13 410 Euro",
+       "17 880 + 13 410 = 31 290 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Kaufpreis 17 880 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Wartung nur für drei Jahre",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel die Kauflizenz über vier Jahre günstiger ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2694,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "33 984 − 31 290 = 2 694 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ab dem wievielten Jahr die Kauflizenz günstiger ist als das Abonnement (Wartung jährlich bezahlt)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahr",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Je Platz nach n Jahren: Abonnement 708 · n, Kauf 1 490 + 372,50 · (n − 1).",
+       "Nach 3 Jahren: Abonnement 2 124 Euro, Kauf 2 235 Euro; nach 4 Jahren: Abonnement 2 832 Euro, Kauf 2 607,50 Euro.",
+       "Die Kauflizenz ist ab dem 4. Jahr günstiger (rechnerischer Schnittpunkt n = 3,33)."
+      ],
+      "hinweise": [
+       {
+        "text": "Kostenformeln je Platz aufgestellt",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich nach 3 und 4 Jahren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was bei der kostenlosen Ausgabe der IDE zu prüfen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kostenlose Ausgaben sind oft nur für Einzelpersonen, Ausbildung oder Open-Source-Projekte erlaubt und für Unternehmen ab einer bestimmten Größe oder einem bestimmten Umsatz ausgeschlossen. Ein Verstoß ist eine Urheberrechtsverletzung und kann bei einer Lizenzprüfung teuer werden; die Lizenzbedingungen werden gelesen und dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Nutzungsbeschränkung für Unternehmen und Folgen eines Verstoßes",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Lizenzarten Named User und Floating."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Named User: Die Lizenz gehört einer bestimmten Person und darf von ihr auf mehreren Geräten genutzt werden.",
+       "Floating (Concurrent): Ein Lizenzserver erlaubt eine Höchstzahl gleichzeitiger Nutzer."
+      ],
+      "hinweise": [
+       {
+        "text": "Named User",
+        "punkte": 2
+       },
+       {
+        "text": "Floating",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wann Floating für die Lenkrad Software GmbH günstiger sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Arbeiten nie mehr als z. B. 8 der 12 Entwickler gleichzeitig, braucht man nur 8 gleichzeitige Lizenzen statt 12 persönlicher."
+      ],
+      "hinweise": [
+       {
+        "text": "weniger gleichzeitige Nutzer als Personen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Punkte, die vor der Entscheidung zu prüfen sind."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ob die Software nach Ende des Abonnements nutzbar bleibt",
+       "Lizenzbedingungen lesen und dokumentieren",
+       "Anzahl gleichzeitiger Nutzer",
+       "Preisänderungen des Herstellers"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u15",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 15,
+   "firma": "Stadtverwaltung Hohenfeld",
+   "ausgangssituation": [
+    "Die Stadtverwaltung Hohenfeld betreibt ein eigenes Fachverfahren für Gewerbeanmeldungen auf dem .NET Framework 4.8. Es besteht aus 42 Projekten. Für Tests und Nacharbeiten werden 20 % auf die Summe aufgeschlagen. Ein Personentag hat 7,5 Stunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Projekte des Fachverfahrens",
+     "spalten": [
+      "Projektart",
+      "Anzahl",
+      "Aufwand je Projekt"
+     ],
+     "zeilen": [
+      [
+       "Klassenbibliothek",
+       "30",
+       "6 h"
+      ],
+      [
+       "Windows-Forms-Anwendung",
+       "8",
+       "20 h"
+      ],
+      [
+       "Webdienst mit WCF (Windows Communication Foundation)",
+       "4",
+       "40 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fachverfahren auf das aktuelle .NET umstellen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Projekte mit dem geschätzten Aufwand der Umstellung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gründe für die Umstellung auf das aktuelle .NET mit Langzeitunterstützung (LTS)."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Framework 4.8 erhält nur noch Fehler- und Sicherheitskorrekturen, keine neuen Funktionen",
+       "bessere Leistung und neue Sprachfunktionen von C#",
+       "läuft auch unter Linux und in Containern",
+       "neue Bibliotheksversionen unterstützen nur noch das aktuelle .NET",
+       "LTS-Versionen werden drei Jahre gepflegt (Planungssicherheit)"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand ohne Aufschlag in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 500,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bibliotheken: 30 · 6 h = 180 h",
+       "Windows Forms: 8 · 20 h = 160 h",
+       "WCF: 4 · 40 h = 160 h",
+       "Summe: 500 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand je Projektart berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand mit Aufschlag in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 600,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "500 · 1,2 = 600 h"
+      ],
+      "hinweise": [
+       {
+        "text": "20 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand in Personentagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "PT",
+       "ergebnis": 80,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 / 7,5 = 80 PT"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 7,5 h geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein schrittweises Vorgehen für die Umstellung, damit das Fachverfahren währenddessen weiterlaufen kann."
+      ],
+      "punkte": 9,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bestandsaufnahme mit einem Analysewerkzeug (welche Schnittstellen und NuGet-Pakete im neuen .NET fehlen), Projektdateien in das neue SDK-Format umwandeln.",
+       "Zuerst die Bibliotheken umstellen, die von nichts anderem abhängen; übergangsweise für beide Plattformen bauen (Multi-Targeting, z. B. net48 und net10.0), dann läuft der alte Teil weiter.",
+       "Danach die Windows-Forms-Anwendungen, die im aktuellen .NET unter Windows weiter unterstützt werden. Jeder Schritt wird mit den vorhandenen Tests geprüft und einzeln ausgeliefert, so ist das Fachverfahren nie ganz außer Betrieb."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestandsaufnahme bzw. SDK-Format",
+        "punkte": 3
+       },
+       {
+        "text": "Bibliotheken zuerst mit Multi-Targeting",
+        "punkte": 3
+       },
+       {
+        "text": "Anwendungen danach, jeder Schritt getestet und einzeln ausgeliefert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie mit den WCF-Diensten umzugehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "WCF als Server gibt es im aktuellen .NET nicht. Die Dienste werden auf CoreWCF umgestellt oder durch REST bzw. gRPC ersetzt; die Clients müssen dann angepasst werden."
+      ],
+      "hinweise": [
+       {
+        "text": "WCF-Server fehlt im neuen .NET, Ersatz CoreWCF oder REST/gRPC mit Anpassung der Clients",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u16",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 16,
+   "firma": "Polar Logistik",
+   "ausgangssituation": [
+    "Die Frischekette Polar Logistik bietet ihren Kunden eine REST-Schnittstelle für Lagerbestände an. Die Schnittstelle ist mit OpenAPI beschrieben und hat 64 Endpunkte. Ein Kunde, ein Feinkostgroßhandel, will sie in seine C#-Anwendung einbinden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausschnitt aus der OpenAPI-Beschreibung",
+     "zeilen": [
+      "components:",
+      "  schemas:",
+      "    Palette:",
+      "      type: object",
+      "      required: [id, temperatur]",
+      "      properties:",
+      "        id: { type: string }",
+      "        temperatur: { type: number }",
+      "        artikel: { type: array, items: { type: string } }"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Client-Code für die Lagerschnittstelle erzeugen",
+    "punkte": 22,
+    "einleitung": [
+     "Von Hand dauert ein Endpunkt etwa 1,5 Stunden. Ein Code-Generator braucht einmalig 12 Stunden Einrichtung und danach 0,1 Stunden Nacharbeit je Endpunkt. Die Schnittstelle ändert sich viermal im Jahr. Jede Änderung kostet von Hand 20 Stunden, mit Generator 1 Stunde. Anlage 1 zeigt einen Ausschnitt der Beschreibung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Code-Generierung aus einer Schnittstellenbeschreibung funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Generator liest die maschinenlesbare Beschreibung (Pfade, Methoden, Parameter, Schemas) und erzeugt daraus Datenklassen und Client-Methoden, die die HTTP-Aufrufe kapseln. Die Anwendung ruft nur noch Methoden wie HolePaletteAsync(id) auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Beschreibung wird gelesen, Datenklassen und Client-Methoden entstehen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile der Code-Generierung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Code passt immer genau zur Beschreibung",
+       "keine Tippfehler in Pfaden und Feldnamen",
+       "Änderungen durch erneutes Erzeugen übernommen",
+       "der Compiler zeigt sofort, wo eigener Code angepasst werden muss"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand im ersten Jahr von Hand."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 176,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 · 1,5 h = 96 h, dazu 4 · 20 h = 80 h für Änderungen, zusammen 176 h"
+      ],
+      "hinweise": [
+       {
+        "text": "96 h für die Endpunkte",
+        "punkte": 1
+       },
+       {
+        "text": "80 h für Änderungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand im ersten Jahr mit Generator."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 22.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 h + 64 · 0,1 h = 18,4 h, dazu 4 · 1 h = 4 h, zusammen 22,4 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Einrichtung und Nacharbeit 18,4 h",
+        "punkte": 1
+       },
+       {
+        "text": "4 h für Änderungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis im ersten Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 153.6,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "176 − 22,4 = 153,6 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klasse, die der Generator aus dem Schema Palette ungefähr erzeugt (C# oder UML-Textnotation)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "public class Palette",
+       "{",
+       "    public required string Id { get; set; }",
+       "    public required double Temperatur { get; set; }",
+       "    public List<string>? Artikel { get; set; }",
+       "}",
+       "In UML-Textnotation: Palette mit + id: String, + temperatur: double, + artikel: String[0..*]."
+      ],
+      "hinweise": [
+       {
+        "text": "Klasse Palette",
+        "punkte": 1
+       },
+       {
+        "text": "Id als Zeichenkette",
+        "punkte": 1
+       },
+       {
+        "text": "Temperatur als Kommazahl",
+        "punkte": 1
+       },
+       {
+        "text": "Artikel als Liste von Zeichenketten",
+        "punkte": 1
+       },
+       {
+        "text": "Pflichtfelder id und temperatur, artikel optional",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie mit erzeugtem Code umzugehen ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Erzeugter Code wird nie von Hand geändert, sonst gehen die Änderungen beim nächsten Erzeugen verloren; Erweiterungen kommen in eigene Dateien, z. B. über partielle Klassen oder Erweiterungsmethoden.",
+       "Generatorversion und Beschreibungsdatei werden im Repository festgehalten, der Build erzeugt den Code reproduzierbar neu."
+      ],
+      "hinweise": [
+       {
+        "text": "nie von Hand ändern, Erweiterungen getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "Generatorversion und Beschreibung festgehalten, reproduzierbar erzeugt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u17",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 17,
+   "firma": "Freizeitpark Abenteuerland",
+   "ausgangssituation": [
+    "Der Freizeitpark Abenteuerland verkauft Eintrittskarten online. Das Ticketsystem schreibt bisher Meldungen mit print in die Konsole. Künftig soll eine Logging-Bibliothek eingesetzt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Meldungen eines Testlaufs (nacheinander)",
+     "spalten": [
+      "Stufe",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "DEBUG",
+       "Warenkorb geladen"
+      ],
+      [
+       "INFO",
+       "Ticket reserviert"
+      ],
+      [
+       "WARN",
+       "Zahlungsdienst langsam (2 400 ms)"
+      ],
+      [
+       "ERROR",
+       "Zahlung abgelehnt"
+      ],
+      [
+       "INFO",
+       "Ticket freigegeben"
+      ],
+      [
+       "FATAL",
+       "Datenbank nicht erreichbar"
+      ],
+      [
+       "TRACE",
+       "SQL-Abfrage ausgeführt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Protokollierung im Ticketsystem mit einer Logging-Bibliothek",
+    "punkte": 25,
+    "einleitung": [
+     "An einem Spitzentag gibt es 2 000 000 Anfragen. Pro Anfrage entstehen auf der Stufe INFO 6 Protokollzeilen von je 180 Byte. Bei 2 % der Anfragen entsteht zusätzlich eine Zeile der Stufe WARN, ebenfalls mit 180 Byte. Die Protokolle werden 30 Tage aufbewahrt (1 GB = 1 000 000 000 Byte). Anlage 1 zeigt die Meldungen eines Testlaufs."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die üblichen Protokollstufen in aufsteigender Reihenfolge."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rang",
+        "Stufe"
+       ],
+       "zeilen": [
+        [
+         "1 (niedrigste)",
+         {
+          "loesung": [
+           "TRACE"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "DEBUG"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "INFO"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "WARN",
+           "WARNING"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "ERROR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6 (höchste)",
+         {
+          "loesung": [
+           "FATAL",
+           "CRITICAL"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "TRACE, DEBUG, INFO, WARN, ERROR, FATAL"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Meldungen des Testlaufs erscheinen, wenn die Stufe auf WARN eingestellt ist."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Warenkorb geladen",
+        "Ticket reserviert",
+        "Zahlungsdienst langsam (2 400 ms)",
+        "Zahlung abgelehnt",
+        "Ticket freigegeben",
+        "Datenbank nicht erreichbar",
+        "SQL-Abfrage ausgeführt"
+       ],
+       "richtig": [
+        2,
+        3,
+        5
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ab WARN aufwärts: „Zahlungsdienst langsam (2 400 ms)“, „Zahlung abgelehnt“ und „Datenbank nicht erreichbar“, also 3 der 7 Meldungen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe INFO (einschließlich der WARN-Zeilen) in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 2.1672,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "INFO: 2 000 000 · 6 · 180 Byte = 2 160 000 000 Byte = 2,16 GB",
+       "WARN: 2 % von 2 000 000 = 40 000 Zeilen, 40 000 · 180 Byte = 7 200 000 Byte = 7,2 MB",
+       "2,16 GB + 0,0072 GB = 2,1672 GB pro Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "INFO-Zeilen 2,16 GB",
+        "punkte": 1
+       },
+       {
+        "text": "WARN-Zeilen 7,2 MB dazu",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Protokollmenge pro Spitzentag auf Stufe WARN in MB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 7.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 000 Zeilen · 180 Byte = 7 200 000 Byte = 7,2 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "nur die WARN-Zeilen gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf für 30 Tage auf Stufe INFO in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 65.016,
+       "toleranz": 0.02,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 2,1672 GB = 65,016 GB, rund 65,0 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagesmenge mit 30 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Vorteile einer Logging-Bibliothek gegenüber print."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Stufe lässt sich ohne Codeänderung über eine Konfigurationsdatei umstellen.",
+       "Jede Zeile bekommt automatisch Zeitstempel, Stufe und Herkunft.",
+       "Die Ausgabe kann in Dateien mit automatischem Wechsel und Löschen nach Frist oder an einen zentralen Protokolldienst gehen, auch strukturiert als JSON.",
+       "Beispiel: log = logging.getLogger(\"tickets\"); log.warning(\"Zahlungsdienst langsam (%d ms)\", dauer)"
+      ],
+      "hinweise": [
+       {
+        "text": "erster Vorteil",
+        "punkte": 2
+       },
+       {
+        "text": "zweiter Vorteil",
+        "punkte": 2
+       },
+       {
+        "text": "dritter Vorteil",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Daten aus Datenschutzgründen nicht in die Protokolle gehören."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Passwörter, Zahlungsdaten wie Kartennummern, Zugriffs-Token und unnötige personenbezogene Daten wie Namen oder Adressen. Für eine Zuordnung verwendet man eine Bestellnummer. Nach DSGVO gilt Datenminimierung, die Aufbewahrungsfrist von 30 Tagen wird festgelegt und eingehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwörter, Zahlungsdaten, Token, personenbezogene Daten mit Grund Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u18",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 18,
+   "firma": "Kleingartenverein Sonnenwinkel",
+   "ausgangssituation": [
+    "Der Kleingartenverein Sonnenwinkel berechnet die Jahrespacht mit einem Python-Programm, das ein Vereinsmitglied geschrieben hat. Bisher gibt es keine Tests. Zur Wahl stehen das mitgelieferte Modul unittest und das Zusatzpaket pytest."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion pacht",
+     "zeilen": [
+      "def pacht(flaeche_m2, wasser=True):",
+      "    betrag = 40 + flaeche_m2 * 0.35",
+      "    if wasser:",
+      "        betrag += 18",
+      "    return round(betrag, 2)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testframework für die Pachtabrechnung auswählen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Funktion pacht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Kriterien für die Auswahl eines Testframeworks."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Unterstützung der Sprache und der IDE",
+       "Lesbarkeit der Tests",
+       "Funktionen wie Parametrisierung und Fixtures",
+       "Einbindung in CI und Berichte",
+       "Verbreitung und Pflege",
+       "Lizenz und Kosten"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie unittest und pytest knapp."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "unittest ist ohne Installation verfügbar und folgt dem xUnit-Stil mit Testklassen und Methoden wie assertEqual.",
+       "pytest muss installiert werden, erlaubt aber einfache Funktionen mit assert, bietet Parametrisierung und Fixtures und kann auch unittest-Tests ausführen. Für den Verein ist pytest gut geeignet, weil die Tests kurz und verständlich bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "unittest: mitgeliefert, Testklassen im xUnit-Stil",
+        "punkte": 2
+       },
+       {
+        "text": "pytest: Installation nötig, einfaches assert, Parametrisierung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die erwarteten Werte. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fläche",
+        "Wasser",
+        "erwartete Pacht in Euro"
+       ],
+       "zeilen": [
+        [
+         "300 m²",
+         "ja",
+         {
+          "loesung": [
+           "163,00",
+           "163",
+           "163.00",
+           "163.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "412 m²",
+         "ja",
+         {
+          "loesung": [
+           "202,20",
+           "202,2",
+           "202.20",
+           "202.2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "300 m²",
+         "nein",
+         {
+          "loesung": [
+           "145,00",
+           "145",
+           "145.00",
+           "145.0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "300 m² mit Wasser: 40 + 300 · 0,35 + 18 = 40 + 105 + 18 = 163,00 Euro",
+       "412 m² mit Wasser: 40 + 144,20 + 18 = 202,20 Euro",
+       "300 m² ohne Wasser: 40 + 105 = 145,00 Euro"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie mit pytest einen parametrisierten Test für die drei Fälle aus c)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "import pytest",
+       "from pacht import pacht",
+       "@pytest.mark.parametrize(\"flaeche, wasser, erwartet\", [",
+       "    (300, True, 163.00),",
+       "    (412, True, 202.20),",
+       "    (300, False, 145.00),",
+       "])",
+       "def test_pacht(flaeche, wasser, erwartet):",
+       "    assert pacht(flaeche, wasser) == pytest.approx(erwartet)",
+       "pytest.approx verhindert Fehlschläge durch Rundungsfehler bei Gleitkommazahlen."
+      ],
+      "hinweise": [
+       {
+        "text": "parametrize mit Namen der Parameter",
+        "punkte": 2
+       },
+       {
+        "text": "drei Fälle mit erwarteten Werten",
+        "punkte": 2
+       },
+       {
+        "text": "assert gegen den Aufruf, Gleitkomma beachtet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Tests automatisch bei jeder Änderung laufen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Code liegt in einem Git-Repository. Eine CI-Pipeline installiert bei jedem Push pytest und führt python -m pytest aus; ein Fehlschlag färbt den Lauf rot und verhindert das Zusammenführen. Lokal kann ein Pre-Commit-Hook die Tests vorher starten."
+      ],
+      "hinweise": [
+       {
+        "text": "CI bei jedem Push mit Abbruch bei Fehlschlag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Bericht zur Codeüberdeckung für diese Funktion aussagt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Überdeckungsbericht (z. B. pytest --cov) zeigt, welche Zeilen und Zweige die Tests ausführen. Mit den drei Testfällen werden beide Zweige der Bedingung wasser durchlaufen, Anweisungs- und Zweigüberdeckung liegen bei 100 %.",
+       "Das heißt nicht, dass die Funktion fehlerfrei ist: eine negative Fläche wird zum Beispiel nicht geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Zweige durchlaufen, 100 % Überdeckung",
+        "punkte": 2
+       },
+       {
+        "text": "Überdeckung beweist keine Fehlerfreiheit",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u19",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 19,
+   "firma": "Brauerei Hopfenhof",
+   "ausgangssituation": [
+    "Die Brauerei Hopfenhof lässt ihre Warenwirtschaft in Java entwickeln. Das Projekt besteht aus 18 Maven-Modulen. Ein vollständiger Build dauert 13,5 Minuten, jedes Modul braucht etwa gleich lang."
+   ],
+   "aufgabe": {
+    "titel": "Inkrementellen Build für die Warenwirtschaft einrichten",
+    "punkte": 25,
+    "einleitung": [
+     "Eine typische Änderung betrifft 2 Module, von denen 3 weitere Module abhängen. Ein inkrementeller Build baut nur diese Module neu und braucht zusätzlich 0,5 Minuten für die Prüfung, was sich geändert hat. Im Team bauen 6 Entwickler je 8 Mal am Tag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Aufgaben eines Build-Werkzeugs wie Maven oder Gradle."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abhängigkeiten (auch transitive) in der richtigen Version laden",
+       "Quelltext kompilieren",
+       "Tests ausführen und Berichte erzeugen",
+       "Ergebnis verpacken (z. B. JAR) und veröffentlichen",
+       "Reihenfolge der Module nach Abhängigkeiten festlegen",
+       "reproduzierbarer Ablauf lokal und auf dem Build-Server"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Eintrag in der Datei pom.xml für die Abhängigkeit JUnit Jupiter in Version 5.11.0, die nur für Tests gebraucht wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "<dependency>",
+       "  <groupId>org.junit.jupiter</groupId>",
+       "  <artifactId>junit-jupiter</artifactId>",
+       "  <version>5.11.0</version>",
+       "  <scope>test</scope>",
+       "</dependency>"
+      ],
+      "hinweise": [
+       {
+        "text": "groupId und artifactId",
+        "punkte": 2
+       },
+       {
+        "text": "Version 5.11.0",
+        "punkte": 1
+       },
+       {
+        "text": "scope test",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gültigkeitsbereiche compile und test."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "compile (Standard): wird zum Übersetzen und zur Laufzeit gebraucht und mit ausgeliefert.",
+       "test: nur zum Übersetzen und Ausführen der Tests, nicht im ausgelieferten Programm."
+      ],
+      "hinweise": [
+       {
+        "text": "compile",
+        "punkte": 2
+       },
+       {
+        "text": "test",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gültigkeitsbereiche provided und runtime."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "provided: zum Übersetzen nötig, zur Laufzeit stellt die Umgebung sie bereit, z. B. ein Anwendungsserver.",
+       "runtime: nur zur Laufzeit nötig, z. B. ein Datenbanktreiber."
+      ],
+      "hinweise": [
+       {
+        "text": "provided",
+        "punkte": 2
+       },
+       {
+        "text": "runtime",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines inkrementellen Builds."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 4.25,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Je Modul: 13,5 / 18 = 0,75 min",
+       "2 + 3 = 5 Module: 5 · 0,75 = 3,75 min, dazu 0,5 min Prüfung: 4,25 min"
+      ],
+      "hinweise": [
+       {
+        "text": "0,75 min je Modul",
+        "punkte": 1
+       },
+       {
+        "text": "5 Module plus 0,5 min",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Zeitersparnis des Teams in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 7.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ersparnis je Build: 13,5 − 4,25 = 9,25 min",
+       "Builds pro Tag: 6 · 8 = 48",
+       "48 · 9,25 = 444 min = 7,4 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "9,25 min je Build",
+        "punkte": 1
+       },
+       {
+        "text": "48 Builds und Umrechnung in Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der vollständige Build trotzdem weiter laufen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der vollständige Build läuft weiterhin auf dem Build-Server vor jeder Auslieferung, damit keine veralteten Teile übrig bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollbuild vor Auslieferung verhindert veraltete Teile",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u20",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 20,
+   "firma": "Brandt & Partner",
+   "ausgangssituation": [
+    "Die Versicherungsmaklerin Brandt & Partner entwickelt ihre Vergleichssoftware in C#. Das Team hat 25 eigene Bibliotheken, die bisher als DLL-Dateien per Netzlaufwerk weitergegeben werden. Künftig soll eine interne NuGet-Paketquelle eingerichtet werden, die gleichzeitig als Zwischenspeicher (Proxy) für die öffentliche Paketquelle dient."
+   ],
+   "aufgabe": {
+    "titel": "Interne Paketquelle mit Zwischenspeicher aufbauen",
+    "punkte": 23,
+    "einleitung": [
+     "Jede eigene Bibliothek erhält im Jahr etwa 40 neue Versionen, ein Paket ist im Mittel 3,2 MB groß. Der Build-Server lädt bei jedem sauberen Build 600 MB Pakete aus dem Internet und baut 30 Mal am Tag. Mit Zwischenspeicher müssen nur noch 5 % der Daten aus dem Internet geholt werden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vorteile einer internen Paketquelle gegenüber der Weitergabe von DLL-Dateien."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jedes Paket hat eine Versionsnummer und beschreibt seine Abhängigkeiten, der Paketmanager löst sie automatisch auf.",
+       "Man sieht, welche Version ein Projekt verwendet, und kann gezielt aktualisieren; Zugriffsrechte steuern, wer Pakete veröffentlichen darf."
+      ],
+      "hinweise": [
+       {
+        "text": "Versionen und Abhängigkeiten automatisch aufgelöst",
+        "punkte": 2
+       },
+       {
+        "text": "verwendete Version sichtbar, gezielt aktualisierbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vorteile gegenüber dem direkten Laden aus dem Internet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Builds funktionieren auch bei Störungen der öffentlichen Quelle, Downloads werden schneller.",
+       "Es ist kontrollierbar, welche fremden Pakete verwendet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "unabhängig von Störungen bzw. schneller",
+        "punkte": 2
+       },
+       {
+        "text": "Kontrolle über fremde Pakete",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der eigenen Pakete pro Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 3200,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 · 40 · 3,2 MB = 3 200 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "25 Bibliotheken mal 40 Versionen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bedarf, wenn eine Aufbewahrungsregel nur die letzten 10 Versionen je Paket behält."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 800,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 · 10 · 3,2 MB = 800 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Versionen je Bibliothek",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den täglichen Internetverkehr des Build-Servers ohne Zwischenspeicher."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 18000,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 600 MB = 18 000 MB = 18 GB pro Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "30 Builds mal 600 MB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den täglichen Internetverkehr mit Zwischenspeicher."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 900,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 % von 18 000 MB = 900 MB pro Tag, Ersparnis 17,1 GB pro Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "5 % angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Einträge einer Datei nuget.config, mit denen alle Pakete nur noch über die interne Quelle bezogen werden. Die Adresse lautet https://pakete.brandt.intern/v3/index.json."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "<configuration>",
+       "  <packageSources>",
+       "    <clear />",
+       "    <add key=\"intern\" value=\"https://pakete.brandt.intern/v3/index.json\" />",
+       "  </packageSources>",
+       "</configuration>"
+      ],
+      "hinweise": [
+       {
+        "text": "Abschnitt packageSources",
+        "punkte": 1
+       },
+       {
+        "text": "clear entfernt alle anderen Quellen",
+        "punkte": 2
+       },
+       {
+        "text": "interne Quelle mit add eingetragen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie diese Einstellung vor untergeschobenen Paketen schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Durch clear sind alle anderen Quellen entfernt; die interne Quelle holt öffentliche Pakete selbst und speichert sie. Veröffentlicht ein Angreifer im öffentlichen Verzeichnis ein Paket mit dem Namen einer internen Bibliothek und höherer Versionsnummer (Dependency Confusion), wird es nicht automatisch geladen. Zusätzlich bekommen eigene Pakete ein einheitliches Präfix, und nur der Build-Server darf sie veröffentlichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dependency Confusion durch nur eine Quelle verhindert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u21",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 21,
+   "firma": "Tragwerk Kessler",
+   "ausgangssituation": [
+    "Das Ingenieurbüro Tragwerk Kessler verkauft ein Desktop-Programm zur Berechnung von Holzbalken an 140 Kunden. Der Quelltext soll nicht offengelegt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Fremdkomponenten des Statikprogramms",
+     "spalten": [
+      "Komponente",
+      "Lizenz",
+      "Einsatz"
+     ],
+     "zeilen": [
+      [
+       "matrixlib",
+       "LGPL-2.1",
+       "als eigene DLL dynamisch eingebunden"
+      ],
+      [
+       "plotkern",
+       "GPL-3.0",
+       "Code in das Programm kopiert und angepasst"
+      ],
+      [
+       "jsonleser",
+       "MIT",
+       "als Paket eingebunden"
+      ],
+      [
+       "baukette",
+       "GPL-3.0",
+       "nur auf dem Build-Server zum Erzeugen des Installers"
+      ],
+      [
+       "normtabellen",
+       "proprietär",
+       "gekauft, Lizenz für 5 Installationen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lizenzen der Fremdkomponenten im Statikprogramm prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Ein Auszubildender hat die Fremdkomponenten aufgelistet (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen starkem Copyleft, schwachem Copyleft und freizügigen Lizenzen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Starkes Copyleft (z. B. GPL): Wer das Programm oder ein abgeleitetes Werk weitergibt, muss das gesamte Werk unter derselben Lizenz weitergeben und den Quelltext bereitstellen.",
+       "Schwaches Copyleft (z. B. LGPL): Nur Änderungen an der Bibliothek selbst stehen unter der Lizenz; ein Programm, das die Bibliothek nur verwendet, darf eine andere Lizenz haben.",
+       "Freizügige Lizenzen (z. B. MIT, Apache 2.0, BSD): Nutzung auch in geschlossener Software, nur Hinweise und Lizenztext müssen mitgeliefert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "starkes Copyleft",
+        "punkte": 2
+       },
+       {
+        "text": "schwaches Copyleft",
+        "punkte": 2
+       },
+       {
+        "text": "freizügige Lizenz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Bewerten Sie jede Komponente für den Verkauf des Programms. Ergänzen Sie „zulässig“ oder „problematisch“."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Komponente",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "matrixlib",
+         {
+          "loesung": [
+           "zulässig",
+           "zulaessig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "plotkern",
+         {
+          "loesung": [
+           "problematisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "jsonleser",
+         {
+          "loesung": [
+           "zulässig",
+           "zulaessig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "baukette",
+         {
+          "loesung": [
+           "zulässig",
+           "zulaessig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "normtabellen",
+         {
+          "loesung": [
+           "problematisch"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "matrixlib: zulässig, die LGPL erlaubt die dynamische Einbindung; der Kunde muss die DLL ersetzen können, Lizenztext und Quelltext der Bibliothek (oder ein Angebot) werden mitgeliefert.",
+       "plotkern: problematisch (kopierter GPL-Code).",
+       "jsonleser: zulässig, Urheberhinweis und Lizenztext mitliefern.",
+       "baukette: zulässig, ein GPL-Werkzeug, das nur zum Bauen verwendet und nicht ausgeliefert wird, überträgt seine Lizenz nicht auf das Ergebnis.",
+       "normtabellen: problematisch (Lizenz für 5 Installationen)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung von plotkern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der kopierte und angepasste GPL-Code macht das Programm zu einem abgeleiteten Werk; beim Verkauf müsste der gesamte Quelltext unter der GPL offengelegt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "abgeleitetes Werk, Offenlegung des gesamten Quelltexts",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung von normtabellen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Lizenz deckt 5 Installationen, verkauft wird an 140 Kunden. Es fehlen 135 Lizenzen oder eine Vertriebslizenz des Herstellers."
+      ],
+      "hinweise": [
+       {
+        "text": "5 Installationen gegen 140 Kunden, 135 Lizenzen fehlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Pflichten, die das Büro bei der Auslieferung erfüllen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Lizenztexte und Urheberhinweise aller Komponenten in einer Datei mit Hinweisen zu Drittsoftware mitliefern; bei der LGPL-Bibliothek die Austauschbarkeit sicherstellen und den Quelltext der Bibliothek anbieten."
+      ],
+      "hinweise": [
+       {
+        "text": "Hinweise und Lizenztexte mitliefern, LGPL-Bibliothek austauschbar mit Quelltextangebot",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie je eine Lösung für die beiden problematischen Komponenten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "plotkern: kopierten Code entfernen und durch eine Bibliothek mit freizügiger Lizenz ersetzen oder eine kommerzielle Lizenz beim Urheber erwerben (falls er doppelte Lizenzierung anbietet).",
+       "normtabellen: mit dem Hersteller eine Vertriebs- oder Mengenlizenz für alle Kunden vereinbaren, bevor weiter verkauft wird. Künftig prüft ein Werkzeug in der Build-Pipeline die Lizenzen jeder neuen Abhängigkeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Lösung für plotkern",
+        "punkte": 2
+       },
+       {
+        "text": "Lösung für normtabellen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u22",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 22,
+   "firma": "Stadttaxi Reuter",
+   "ausgangssituation": [
+    "Die Funkzentrale Stadttaxi Reuter entwickelt eine App für die Fahrtvermittlung. Ein Entwickler hat die Datei config/zugang.json mit dem Kennwort der Produktivdatenbank und einem Schlüssel für einen Kartendienst eingecheckt und auf den gemeinsamen Server gepusht. Erst 37 Commits später fällt es bei einem Code-Review auf. Das Repository haben inzwischen 9 Personen geklont."
+   ],
+   "aufgabe": {
+    "titel": "Eingechecktes Kennwort aus dem Repository entfernen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen den Vorfall aufarbeiten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum es nicht ausreicht, die Datei in einem neuen Commit zu löschen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Git speichert jeden Stand. Wird die Datei nur gelöscht, ist sie in allen 37 älteren Commits weiterhin vorhanden und kann jederzeit mit git show oder git checkout wiederhergestellt werden. Jede Person mit einem Klon hat die Daten auf dem Rechner."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei bleibt in der Historie und in allen Klonen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Sofortmaßnahmen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kennwort der Datenbank sofort ändern",
+       "Schlüssel des Kartendienstes widerrufen bzw. neu erzeugen",
+       "Zugriffsprotokolle auf ungewöhnliche Anmeldungen prüfen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen die Datei künftig nicht mehr versioniert wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "echo \"config/zugang.json\" >> .gitignore",
+       "git rm --cached config/zugang.json",
+       "git add .gitignore",
+       "git commit -m \"Zugangsdaten aus der Versionsverwaltung entfernt\""
+      ],
+      "hinweise": [
+       {
+        "text": "Eintrag in .gitignore",
+        "punkte": 1
+       },
+       {
+        "text": "git rm --cached für die Datei",
+        "punkte": 2
+       },
+       {
+        "text": "Commit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle, mit denen die Datei aus der gesamten Historie entfernt und der Server aktualisiert wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "git filter-repo --path config/zugang.json --invert-paths",
+       "git push --force --all",
+       "git push --force --tags",
+       "Umgeschriebene Tags werden mit --all nicht übertragen, deshalb der zweite Push."
+      ],
+      "hinweise": [
+       {
+        "text": "Werkzeug zum Umschreiben (z. B. git filter-repo) mit Pfad der Datei",
+        "punkte": 2
+       },
+       {
+        "text": "erzwungener Push von Branches und Tags",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Folgen des Umschreibens für die 9 Klone."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Alle Commits ab dem betroffenen Commit erhalten neue Hashwerte; die 9 Klone passen nicht mehr zum Server.",
+       "Alle müssen ihre Arbeit sichern und neu klonen, sonst wird die alte Historie beim nächsten Push wieder hochgeladen; offene Pull Requests werden neu erstellt. Das Umschreiben ist abzustimmen und ersetzt nicht das Ändern der Kennwörter."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Hashwerte, Klone passen nicht mehr",
+        "punkte": 2
+       },
+       {
+        "text": "neu klonen, sonst kommt die alte Historie zurück",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, damit Geheimnisse gar nicht erst in die Versionsverwaltung gelangen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Geheimnisse nur über Umgebungsvariablen oder einen Tresor für Geheimnisse bereitstellen; im Repository liegt nur eine Vorlage zugang.example.json ohne echte Werte.",
+       "Ein Pre-Commit-Hook mit einem Werkzeug zur Erkennung von Geheimnissen verhindert Commits mit Kennwörtern oder Schlüsseln.",
+       "Der Git-Server scannt jeden Push auf Geheimnisse und lehnt ihn ab; Schlüssel werden regelmäßig gewechselt."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "dritte Maßnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u23",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 23,
+   "firma": "Hofladen Lindenhof",
+   "ausgangssituation": [
+    "Der Hofladen Lindenhof liefert Gemüsekisten aus und lässt seine Bestell-App von einem kleinen Team weiterentwickeln. Änderungen kommen über Pull Requests in den Branch main. Ein Entwickler hat einen Pull Request mit 1 200 geänderten Zeilen erstellt."
+   ],
+   "aufgabe": {
+    "titel": "Größe der Pull Requests begrenzen",
+    "punkte": 24,
+    "einleitung": [
+     "Aus Erfahrung gilt (vereinfacht angenommen): Im Mittel enthält der Code 0,5 Fehler je 100 geänderte Zeilen. Bei Pull Requests bis 400 Zeilen findet das Review 70 % der Fehler, bei größeren nur 40 %. Ein Fehler, der erst im Betrieb auffällt, kostet im Mittel 800 Euro."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Ablauf von der Arbeit im Feature-Branch bis zum Zusammenführen über einen Pull Request."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Feature-Branch von main anlegen, Änderungen committen und den Branch pushen.",
+       "Pull Request mit Beschreibung und Bezug zur Aufgabe eröffnen; die CI-Pipeline baut und testet, mindestens eine weitere Person prüft, kommentiert und fordert Änderungen an; die Autorin bessert im selben Branch nach.",
+       "Sind Review und Pipeline grün, wird nach main zusammengeführt (z. B. per Squash) und der Branch gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Branch anlegen, committen, pushen",
+        "punkte": 2
+       },
+       {
+        "text": "Pull Request mit CI und Review",
+        "punkte": 2
+       },
+       {
+        "text": "Zusammenführen nach Freigabe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl der Fehler im Pull Request."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 / 100 · 0,5 = 6 Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "0,5 je 100 Zeilen angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwarteten Kosten im Betrieb, wenn der Pull Request so bleibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2880,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 % von 6 = 2,4 gefundene Fehler, 3,6 bleiben übrig",
+       "3,6 · 800 = 2 880 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "2,4 gefundene Fehler",
+        "punkte": 1
+       },
+       {
+        "text": "3,6 verbleibende Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwarteten Kosten im Betrieb bei drei Pull Requests zu je 400 Zeilen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1440,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "je 400 / 100 · 0,5 = 2 Fehler, 70 % gefunden: 3 · 1,4 = 4,2 gefundene Fehler, 1,8 bleiben übrig",
+       "1,8 · 800 = 1 440 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "2 Fehler je Pull Request mit 70 %",
+        "punkte": 1
+       },
+       {
+        "text": "1,8 verbleibende Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ersparnis durch die Aufteilung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1440,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 880 − 1 440 = 1 440 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie Regeln für den Schutz des Branches main."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Direkte Pushes sind gesperrt, Änderungen nur über Pull Requests.",
+       "Mindestens eine Freigabe durch eine andere Person.",
+       "Die CI-Pipeline muss erfolgreich sein; der Branch muss auf dem aktuellen Stand von main sein.",
+       "Erzwungene Pushes und das Löschen von main sind verboten."
+      ],
+      "hinweise": [
+       {
+        "text": "nur über Pull Requests",
+        "punkte": 1
+       },
+       {
+        "text": "Freigabe durch eine andere Person",
+        "punkte": 1
+       },
+       {
+        "text": "CI muss grün sein",
+        "punkte": 1
+       },
+       {
+        "text": "kein erzwungener Push, kein Löschen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Checkliste mit vier Punkten für das Review."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Erfüllt die Änderung die Anforderung und die Akzeptanzkriterien?",
+       "Gibt es Tests für neue Funktionen und Grenzfälle?",
+       "Sind Namen verständlich und ist doppelter Code vermieden?",
+       "Werden Eingaben geprüft und keine Geheimnisse oder personenbezogenen Daten protokolliert?"
+      ],
+      "hinweise": [
+       {
+        "text": "erster Prüfpunkt",
+        "punkte": 1
+       },
+       {
+        "text": "zweiter Prüfpunkt",
+        "punkte": 1
+       },
+       {
+        "text": "dritter Prüfpunkt",
+        "punkte": 1
+       },
+       {
+        "text": "vierter Prüfpunkt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u24",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Entwicklungsumgebungen und Bibliotheken",
+   "herkunft": 24,
+   "firma": "Motorrad Ostermann",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Motorrad Ostermann nutzt eine selbst entwickelte Software für Werkstattaufträge mit 26 000 Codezeilen. Vor einer Erweiterung lässt sie den Code mit einem Werkzeug zur statischen Codeanalyse untersuchen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis der statischen Codeanalyse",
+     "spalten": [
+      "Art",
+      "Anzahl",
+      "geschätzte Behebung je Befund"
+     ],
+     "zeilen": [
+      [
+       "Fehler (Bugs)",
+       "14",
+       "30 min"
+      ],
+      [
+       "Code Smells",
+       "52",
+       "10 min"
+      ],
+      [
+       "Sicherheitsbefunde",
+       "6",
+       "60 min"
+      ],
+      [
+       "Doppelter Code",
+       "8,4 % der Zeilen",
+       "–"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Technische Schulden der Werkstattsoftware messen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt das Ergebnis. Das Werkzeug setzt für die Neuentwicklung einer Codezeile 30 Minuten an. Die Schuldenquote ist der Behebungsaufwand geteilt durch den Entwicklungsaufwand. Bewertungsstufen: A bis 5 %, B bis 10 %, C bis 20 %, D bis 50 %, E darüber."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff technische Schulden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mängel im Code oder in der Architektur, die die Software zunächst lauffähig lassen, aber jede spätere Änderung teurer machen. Wie bei einem Kredit zahlt man Zinsen in Form von Mehraufwand, bis man sie behebt."
+      ],
+      "hinweise": [
+       {
+        "text": "Mängel, die spätere Änderungen verteuern (Zinsen als Mehraufwand)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Ursachen technischer Schulden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zeitdruck mit bewusst schnellen Lösungen",
+       "fehlende Tests",
+       "kopierter statt wiederverwendeter Code",
+       "veraltete Bibliotheken",
+       "unklare Anforderungen"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Behebungsaufwand in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 21.67,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "14 · 30 + 52 · 10 + 6 · 60 = 420 + 520 + 360 = 1 300 min = 21,67 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand je Art berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "1 300 min in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schuldenquote in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.17,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Entwicklungsaufwand: 26 000 · 30 min = 780 000 min",
+       "1 300 / 780 000 = 0,17 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Entwicklungsaufwand 780 000 min",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Bewertungsstufe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "0,17 % liegt unter 5 %: Stufe A."
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Zeilen doppelt sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 2184,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8,4 % von 26 000 = 2 184 Zeilen"
+      ],
+      "hinweise": [
+       {
+        "text": "8,4 % von 26 000",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Befunde trotz der guten Stufe ernst zu nehmen sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die 6 Sicherheitsbefunde werden zuerst geprüft; die doppelten Zeilen erhöhen den Aufwand bei jeder Änderung, weil Korrekturen mehrfach nötig sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherheitsbefunde bzw. doppelter Code als Risiko begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie ein Qualitätstor (Quality Gate) in der CI-Pipeline verhindert, dass neue Schulden entstehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Analysewerkzeug läuft bei jedem Pull Request und bewertet vor allem den neuen und geänderten Code. Ist eine Bedingung verletzt, schlägt der Lauf fehl, und der Pull Request kann nicht zusammengeführt werden. Altlasten werden schrittweise bei Änderungen an den betroffenen Dateien abgebaut."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung bei jedem Pull Request, Zusammenführen bei Verstoß gesperrt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei sinnvolle Bedingungen für das Qualitätstor."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "keine neuen Fehler",
+       "keine neuen Sicherheitsbefunde",
+       "Testabdeckung des neuen Codes mindestens 80 %",
+       "doppelter Code im neuen Code höchstens 3 %"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
