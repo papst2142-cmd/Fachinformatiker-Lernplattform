@@ -34131,6 +34131,677 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u263",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 263,
+   "firma": "Fotolabor Silberkorn GmbH",
+   "ausgangssituation": [
+    "Die Fotolabor Silberkorn GmbH lässt von einer Agentur ein neues Bestellportal als Werk entwickeln. Kunden laden Fotos hoch und bestellen Abzüge, Fotobücher und Großformate bis 120 x 180 cm; Dateien für Großformate sind bis zu 120 MB groß. Ihr Systemhaus berät das Fotolabor bei der Abnahme.",
+    "Im Lastenheft steht bisher nur: \"Das Portal soll schnell, zuverlässig und einfach zu bedienen sein.\" Viele Kunden haben 16 Mbit/s im Upload. Für Protokoll und Schwankungen rechnen Sie 25 % Zuschlag; 1 MB = 8 Mbit."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gemessene Ladezeiten von 20 Seitenaufrufen in Sekunden",
+     "spalten": [
+      "Aufrufe 1–10",
+      "Aufrufe 11–20"
+     ],
+     "zeilen": [
+      [
+       "0,8",
+       "1,6"
+      ],
+      [
+       "0,9",
+       "1,5"
+      ],
+      [
+       "1,1",
+       "1,8"
+      ],
+      [
+       "1,2",
+       "1,8"
+      ],
+      [
+       "1,2",
+       "1,9"
+      ],
+      [
+       "1,3",
+       "1,9"
+      ],
+      [
+       "1,4",
+       "2,1"
+      ],
+      [
+       "1,4",
+       "2,4"
+      ],
+      [
+       "1,5",
+       "2,6"
+      ],
+      [
+       "1,6",
+       "3,8"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Messbare Abnahmekriterien für ein Bestellportal",
+    "punkte": 20,
+    "einleitung": [
+     "Vereinbarte Abnahmekriterien: mindestens 95 % der Testfälle bestanden, kein Fehler der Klasse 1 (kritisch), höchstens 2 Fehler der Klasse 2 (schwer), 90 % der Seitenaufrufe unter 2 Sekunden.",
+     "Ergebnis des Abnahmetests: 180 Testfälle, davon 173 bestanden; 1 Fehler Klasse 1 (Upload über 100 MB bricht ab), 3 Fehler Klasse 2, 3 Fehler Klasse 3. Die gemessenen Ladezeiten stehen in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Anforderung aus dem Lastenheft für eine Abnahme nicht taugt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "\"Schnell\", \"zuverlässig\" und \"einfach\" sind nicht messbar; bei der Abnahme gibt es Streit, ob das Werk vertragsgemäß ist. Jedes Kriterium braucht einen Messwert, eine Messmethode und einen Grenzwert."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht messbar, Streit bei der Abnahme, Kriterium braucht Messwert, Methode und Grenzwert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit in Sekunden, die Sie als Grenzwert für den Upload der größten Datei vereinbaren."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 75,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 MB · 8 = 960 Mbit",
+       "960 Mbit / 16 Mbit/s = 60 s",
+       "60 s · 1,25 = 75 s; Kriterium: eine Datei mit 120 MB wird bei 16 Mbit/s in höchstens 75 Sekunden übertragen und angenommen"
+      ],
+      "hinweise": [
+       {
+        "text": "in Mbit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Uploadrate geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Zuschlag aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des Abnahmetests: Anteil bestandener Testfälle und Anteil der Seitenaufrufe unter 2 Sekunden in Prozent sowie den Mittelwert der Ladezeiten in Sekunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "bestandene Testfälle in %",
+         "art": "zahl",
+         "loesung": [
+          "96,11"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Seitenaufrufe unter 2 Sekunden in %",
+         "art": "zahl",
+         "loesung": [
+          "80,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Mittelwert der Ladezeiten in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "1,69"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "173 / 180 = 96,11 %: erfüllt",
+       "16 von 20 Aufrufen unter 2 s = 80,00 %: nicht erfüllt (verlangt 90 %)",
+       "Summe 33,8 s / 20 = 1,69 s",
+       "Klasse 1: 1 statt 0, Klasse 2: 3 statt höchstens 2: nicht erfüllt"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Mittelwert der Ladezeiten als Abnahmekriterium irreführend wäre."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Mittelwert liegt unter 2 Sekunden, obwohl jeder fünfte Aufruf zu langsam ist; einzelne sehr langsame Aufrufe (3,8 s) verschwinden im Durchschnitt. Deshalb vereinbart man Anteile oder Perzentile."
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert unter 2 s trotz vieler langsamer Aufrufe, Ausreißer verschwinden, Anteile oder Perzentile",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu die Fehlerklassen in den Abnahmekriterien dienen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie legen vorab fest, wie schwer ein Fehler wiegt. So entscheidet eine vereinbarte Regel und nicht die Stimmung am Testtag, ob abgenommen wird und welche Frist für die Behebung gilt."
+      ],
+      "hinweise": [
+       {
+        "text": "vorab vereinbarte Schwere entscheidet über Abnahme und Frist",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen der Qualitätsplanung, die den Upload-Fehler früher gefunden hätten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Testfälle mit Grenzwerten: Dateien knapp unter, genau bei und über 120 MB schon im Testkonzept vorsehen.",
+       "Lasttests mit realistischen Uploadraten (16 Mbit/s) früh in einer Testumgebung durchführen.",
+       "Zwischenabnahmen oder Reviews je Ausbaustufe vereinbaren, in denen der Upload großer Dateien geprüft wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Grenzwerttests mit 120 MB",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. frühe Lasttests mit 16 Mbit/s",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u264",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 264,
+   "firma": "Botanischer Garten Blütenhain",
+   "ausgangssituation": [
+    "Der Botanische Garten Blütenhain einer Universität führt einen Onlineshop für Eintrittskarten, ein neues Kassensystem und Jahreskarten mit QR-Code ein. Die Projektleiterin arbeitet im Rechenzentrum der Universität. Beteiligt sind u. a. die Gartenleitung (Auftraggeberin), das Kassenpersonal (teils Ehrenamtliche des Fördervereins), der Förderverein (verkauft bisher die Jahreskarten), die Haushaltsabteilung und der Kassenanbieter.",
+    "Der Förderverein ist verärgert: Er hat aus der Zeitung erfahren, dass es künftig digitale Jahreskarten gibt."
+   ],
+   "aufgabe": {
+    "titel": "Kommunikationsplan und Eskalation im Ticketprojekt",
+    "punkte": 21,
+    "einleitung": [
+     "Geplant ist ein wöchentlicher Jour fixe mit allen 9 Projektbeteiligten, 1 Stunde lang, über 20 Wochen. Alternative: Kernteam (5 Personen) wöchentlich 45 Minuten, alle 9 einmal im Monat 1,5 Stunden; 20 Wochen gelten als 5 Monate. Rechnen Sie mit 55 € je Personenstunde.",
+     "Budget 160.000,00 €. Eskalationsregel: Über Kostenabweichungen bis 3 % des Budgets und Terminverschiebungen bis 1 Woche entscheidet die Projektleiterin, bis 10 % bzw. 3 Wochen die Gartenleitung, darüber der Lenkungsausschuss. Maßgeblich ist die Summe aller Abweichungen. Bereits genehmigt sind Mehrkosten von 9.600,00 €. Der Kassenanbieter verlangt jetzt 6.800,00 € mehr für eine Schnittstelle zur Haushaltssoftware; die Lieferung verschiebt sich dadurch um 2 Wochen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was beim Förderverein schiefgelaufen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Förderverein wurde nicht als Stakeholder erkannt, obwohl er direkt betroffen ist: Er verliert den Verkauf der Jahreskarten und stellt Ehrenamtliche für die Kasse. Wer aus der Presse erfährt, was ihn betrifft, fühlt sich übergangen und wird leicht zum Gegner."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht als betroffener Stakeholder erkannt, aus der Presse erfahren, wird zum Gegner",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, mit denen Sie den Förderverein jetzt einbinden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Gartenleitung lädt den Vorstand zeitnah zu einem persönlichen Gespräch ein, entschuldigt sich für den Informationsweg und erklärt Gründe und Ablauf.",
+       "Der Verein gestaltet die Jahreskarte und die Information der Mitglieder mit.",
+       "Der Verein wird fest in den Kommunikationsplan aufgenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt, z. B. persönliches Gespräch mit dem Vorstand",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt, z. B. Mitwirkung an Jahreskarte und Mitgliederinformation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten des geplanten Jour fixe und der Alternative in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten Jour fixe in €",
+         "art": "zahl",
+         "loesung": [
+          "9900,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kosten Alternative in €",
+         "art": "zahl",
+         "loesung": [
+          "7837,50"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Jour fixe: 9 · 1 h · 55 € · 20 = 9.900,00 €",
+       "Kernteam: 5 · 0,75 h · 55 € · 20 = 4.125,00 €; große Runde: 9 · 1,5 h · 55 € · 5 = 3.712,50 €",
+       "Alternative zusammen 7.837,50 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Kommunikationsplan mit passenden Spalten und vier Einträgen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Spalten: Zielgruppe, Information (was), Kanal (wie), Zeitpunkt oder Häufigkeit (wann), verantwortlich (wer)",
+       "Gartenleitung: Statusbericht mit Ampel, schriftlich und im Gespräch, alle 2 Wochen, Projektleiterin",
+       "Förderverein: Umstellung der Jahreskarten, Treffen mit dem Vorstand, zu Beginn der Umsetzung und vor dem Start, Gartenleitung",
+       "Kassenpersonal: Schulungstermine und Anleitung, Aushang und Schulung, 4 Wochen und 1 Woche vor dem Start, Kassenanbieter mit Projektleiterin",
+       "Besucher: neue Ticketwege, Website und Aushang am Eingang, 2 Wochen vor dem Start, Gartenleitung"
+      ],
+      "hinweise": [
+       {
+        "text": "sinnvolle Spalten (wer, was, wie, wann, verantwortlich)",
+        "punkte": 2
+       },
+       {
+        "text": "vier passende Einträge, darunter der Förderverein",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Kostenabweichung nach der Forderung des Kassenanbieters in Prozent des Budgets. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 10.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9.600,00 € + 6.800,00 € = 16.400,00 €",
+       "16.400,00 € / 160.000,00 € · 100 = 10,25 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichungen zusammengezählt",
+        "punkte": 1
+       },
+       {
+        "text": "auf das Budget bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wer über die Forderung entscheidet und auf welchem Weg sie dorthin gelangt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Summe der Kostenabweichungen liegt über 10 %, also entscheidet der Lenkungsausschuss, auch wenn die 2 Wochen allein bei der Gartenleitung lägen. Die Projektleiterin legt Ursache, Varianten (z. B. Schnittstelle später, Export per Datei) und Folgen für Kosten und Termin vor; die Gartenleitung bringt sie in den Lenkungsausschuss."
+      ],
+      "hinweise": [
+       {
+        "text": "Lenkungsausschuss wegen Summe über 10 %, Vorlage mit Varianten über Gartenleitung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u265",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 265,
+   "firma": "Zuckerfabrik Rübenland AG",
+   "ausgangssituation": [
+    "Die Zuckerfabrik Rübenland AG führt ein Slotbuchungssystem ein. Landwirte und Speditionen buchen damit Zeitfenster für die Anlieferung von Zuckerrüben. Das System muss spätestens in Kalenderwoche (KW) 37 laufen; ab KW 38 beginnt die Rübenkampagne, dann kommen rund um die Uhr Lkw an.",
+    "Die Projektleitung meldet alle 2 Wochen die erwarteten Termine der Meilensteine (Anlage 1). In der Meilensteintrendanalyse verbindet die Diagonale die Punkte, an denen Berichtstermin und erwarteter Termin gleich sind; trifft eine Linie die Diagonale, ist der Meilenstein erreicht."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Erwartete Termine der Meilensteine (KW) je Bericht",
+     "spalten": [
+      "Bericht",
+      "Schnittstelle zur Fahrzeugwaage",
+      "Testbetrieb an Entladestation 2",
+      "Go-Live"
+     ],
+     "zeilen": [
+      [
+       "KW 16",
+       "24",
+       "26",
+       "32"
+      ],
+      [
+       "KW 18",
+       "24",
+       "27",
+       "32"
+      ],
+      [
+       "KW 20",
+       "23",
+       "28",
+       "33"
+      ],
+      [
+       "KW 22",
+       "23",
+       "29",
+       "34"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Meilensteintrend vor der Rübenkampagne",
+    "punkte": 22,
+    "einleitung": [
+     "Jede Woche, die der Go-Live nach KW 37 liegt, kostet 3.400,00 € für Aushilfen, die Zeitfenster per Telefon vergeben."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für die beiden Meilensteine Schnittstelle und Go-Live den Ampelstatus, den Sie melden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schnittstelle grün: Die Linie fällt leicht (24, 24, 23, 23), sie wird eher früher fertig.",
+       "Go-Live rot: erst stabil, dann steigend (32, 32, 33, 34); der Abstand zu KW 37 schrumpft von 5 auf 3 Wochen, und der Testbetrieb davor verschiebt sich stetig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Begründung, z. B. Schnittstelle grün wegen fallender Linie",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Begründung, z. B. Go-Live rot wegen steigender Linie und schrumpfendem Abstand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die KW, in der die Linie des Testbetriebs die Diagonale trifft, wenn sich ihr Trend fortsetzt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "KW",
+       "ergebnis": 36,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Testbetrieb steigt je Bericht (2 Wochen) um 1 Woche: 26, 27, 28, 29",
+       "Fortsetzung: KW 24: 30, KW 26: 31, …, KW 36: 36",
+       "rechnerisch 29 + (t − 22) / 2 = t, also t = 36"
+      ],
+      "hinweise": [
+       {
+        "text": "Anstieg von 1 Woche je 2 Wochen Berichtszeit erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Fortschreibung bis zum Treffpunkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Der Abstand zwischen Testbetrieb und Go-Live bleibt wie im letzten Bericht. Berechnen Sie die Kosten für die Aushilfen in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit KW 35 für den Testbetrieb. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 13600.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10200.00
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Abstand im letzten Bericht: 34 − 29 = 5 Wochen; Go-Live KW 36 + 5 = KW 41",
+       "4 Wochen nach KW 37: 4 · 3.400,00 € = 13.600,00 €",
+       "mit dem Vorgabewert: Go-Live KW 40, 3 Wochen, 10.200,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Abstand Testbetrieb–Go-Live übertragen",
+        "punkte": 1
+       },
+       {
+        "text": "Wochen nach KW 37 bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen der Testbetrieb noch vor der Kampagne abgeschlossen werden kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ursache des gleichmäßigen Verzugs klären, z. B. fehlende Hardware an der Entladestation oder zu wenig Personal der Fabrik für Tests.",
+       "Die Kapazität der Schnittstelle, die früher fertig wird, für den Testbetrieb nutzen.",
+       "Testbetrieb in Stufen: erst eine Entladestation, dann alle; Umfang des Go-Live begrenzen, z. B. Buchung zunächst nur per Web."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Ursache des Verzugs klären",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. frei werdende Kapazität umsetzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Grenze der Meilensteintrendanalyse."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie zeigt nur Termine, keine Kosten oder Qualität, und beruht auf Schätzungen der Verantwortlichen; wer zu optimistisch meldet, erzeugt eine flache Linie bis kurz vor dem Termin."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Termine, beruht auf Schätzungen, geschönte Meldungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie der Fabrikleitung einen festen Entscheidungstermin vorschlagen, an dem über einen Go-Live erst nach der Kampagne entschieden wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Go-Live mitten in der Kampagne ist riskant, weil dann rund um die Uhr Lkw kommen. Mit einem festen Termin (z. B. Testbetrieb nicht bis KW 30 gestartet) lässt sich die telefonische Vergabe rechtzeitig planen, statt im letzten Moment zu improvisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Umstellung während der Kampagne riskant, Ersatzlösung rechtzeitig planbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
