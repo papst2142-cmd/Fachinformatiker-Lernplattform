@@ -2515,7 +2515,7 @@
        "form": "rechnen",
        "einheit": "A",
        "ergebnis": 9,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -19875,12 +19875,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "450 min · 60 s = 27.000 s",
-       "27.000 s / 300 Räder = 90 s je Rad"
+       "450 min / 300 Räder = 1,5 min je Rad",
+       "1,5 min · 60 s = 90 s je Rad"
       ],
       "hinweise": [
        {
-        "text": "27.000 s verfügbare Zeit",
+        "text": "verfügbare Zeit durch Tagesbedarf, in Sekunden umgerechnet",
         "punkte": 1
        }
       ]
@@ -27778,7 +27778,7 @@
    ],
    "aufgabe": {
     "titel": "Überlasteten Uplink zum Kernswitch einer Fensterfabrik entlasten",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie werten die Lastdaten (Anlage 1) aus und vergleichen zwei Lösungen."
     ],
@@ -27951,37 +27951,7 @@
       ]
      },
      {
-      "nr": "ca",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Auslastung mit einem 10-Gbit/s-Uplink in Prozent (eine Nachkommastelle)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 10.8,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10.5
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1.050 Mbit/s."
-      },
-      "loesung": [
-       "1.080 / 10.000 = 0,108 = 10,8 %",
-       "Mit dem Ersatzwert: 1.050 / 10.000 = 10,5 %"
-      ],
-      "hinweise": [
-       {
-        "text": "Kapazität von 10.000 Mbit/s",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cb",
+      "nr": "c",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, welche der beiden Lösungen Sie empfehlen."
@@ -28010,10 +27980,10 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Bauteile, die für einen 10-Gbit/s-Glasfaser-Uplink beschafft werden müssen."
+       "Nennen Sie drei Bauteile, die für einen 10-Gbit/s-Glasfaser-Uplink beschafft werden müssen."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -40258,7 +40228,7 @@
    "firma": "Abwasserverband Rohrdommel",
    "ausgangssituation": [
     "Der Abwasserverband Rohrdommel sammelt die Daten seiner 14 Regenüberlaufbecken und 8 Pumpwerke über einen MQTT-Broker. Ein Dashboard der Betriebsstelle Süd, ein Alarmdienst und ein Archiv abonnieren die Daten.",
-    "Bisher melden sich alle Clients mit demselben Benutzer und demselben Passwort an. Das Passwort hat 6 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 mögliche Zeichen). Der Broker beantwortet bis zu 1.000 Anmeldeversuche je Sekunde und sperrt bisher keinen Benutzer."
+    "Bisher melden sich alle Clients mit demselben Benutzer und demselben Passwort an. Das Passwort hat 6 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 mögliche Zeichen). Der Broker beantwortet bis zu 1.000 Anmeldeversuche je Sekunde und sperrt bisher keinen Benutzer. Das Passwort wurde bei der Inbetriebnahme im Jahr 2019 vergeben und seitdem nicht geändert."
    ],
    "aufgabe": {
     "titel": "Zugänge am MQTT-Broker eines Abwasserverbands absichern",
@@ -40280,17 +40250,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit einem einzigen gestohlenen Zugang kann ein Angreifer unter fremden Topics falsche Füllstände veröffentlichen, Fehlalarme auslösen oder einen echten Überlauf verdecken.",
-       "Weil alle denselben Benutzer haben, lässt sich nicht feststellen, von welchem Client eine Nachricht stammt, und ein verlorener Zugang kann nur gesperrt werden, wenn alle Clients neu eingerichtet werden.",
+       "Weitergabe: Das Passwort steht in der Einrichtung jedes Clients und ist allen Mitarbeitenden und Dienstleistern bekannt, die einen Client betreuen. Je mehr Stellen es kennen, desto eher wird es weitergegeben oder gelangt an Unbefugte.",
+       "Manipulation: Wer das Passwort kennt, darf unter allen Topics veröffentlichen. Ein Angreifer kann falsche Füllstände senden, Fehlalarme auslösen oder einen echten Überlauf verdecken.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "je richtiges Risiko mit Erläuterung, z. B. falsche Werte unter fremden Topics",
+        "text": "je richtiges Risiko mit Erläuterung, z. B. Weitergabe, weil viele Stellen das Passwort kennen",
         "punkte": 2
        },
        {
-        "text": "je richtiges Risiko mit Erläuterung, z. B. Absender nicht feststellbar",
+        "text": "je richtiges Risiko mit Erläuterung, z. B. Manipulation durch falsche Füllstände unter allen Topics",
         "punkte": 2
        }
       ]
@@ -40342,7 +40312,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein. Gut 657 Tage sind die längste Dauer; im Mittel ist das Passwort nach der Hälfte gefunden, mit mehreren Rechnern noch schneller. Das Passwort gilt seit Jahren unverändert, ein Angriff ist also in dieser Zeit möglich."
+       "Nein. Gut 657 Tage sind die längste Dauer; im Mittel ist das Passwort nach der Hälfte gefunden, mit mehreren Rechnern noch schneller. Das Passwort ist seit 2019 unverändert, also schon deutlich länger als 657 Tage; ein vollständiger Angriff wäre in dieser Zeit möglich gewesen."
       ],
       "hinweise": [
        {
@@ -40350,7 +40320,7 @@
         "punkte": 1
        },
        {
-        "text": "Passwort lange unverändert",
+        "text": "Passwort seit 2019 unverändert, länger als die Dauer aus ba)",
         "punkte": 1
        },
        {
@@ -40397,19 +40367,20 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nur mit eigenen Zugangsdaten kann der Broker jedem Client eigene Rechte zuweisen. Jede Nachricht lässt sich einem Client zuordnen, und bei einem verlorenen Zugang wird nur dieser gesperrt, ohne dass alle anderen Clients neu eingerichtet werden müssen."
+       "Nur mit eigenen Zugangsdaten kann der Broker jedem Client eigene Rechte zuweisen, z. B. dürfen Dashboard und Archiv nur lesen. Ein Passwort lässt sich dann für einen Client wechseln, ohne dass die anderen Clients ausfallen, und der Zugang eines ausgeschiedenen Dienstleisters wird einzeln gesperrt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Rechte je Client nur mit eigenen Zugangsdaten",
+        "text": "Rechte je Client, z. B. Archiv nur lesend",
         "punkte": 1
        },
        {
-        "text": "Nachrichten einem Client zuordenbar",
+        "text": "Passwortwechsel eines Clients ohne Ausfall der anderen",
         "punkte": 1
        },
        {
-        "text": "einzelner Zugang sperrbar",
+        "text": "einzelner Zugang sperrbar, z. B. eines ausgeschiedenen Dienstleisters",
         "punkte": 1
        }
       ]
@@ -40472,7 +40443,7 @@
       "text": [
        "Berechnen Sie mit Anlage 1 die höchste Bitrate in Bit/s, die bei 950 m zulässig ist, auf eine ganze Zahl gerundet."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Bit/s",
@@ -40488,7 +40459,11 @@
       ],
       "hinweise": [
        {
-        "text": "Grenzwert durch die Länge geteilt",
+        "text": "Grenzwert 100.000.000 aus Anlage 1",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Länge von 950 m geteilt",
         "punkte": 1
        }
       ]
@@ -40522,107 +40497,7 @@
       ]
      },
      {
-      "nr": "ba",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie für die wählbaren Bitraten die größte zulässige Leitungslänge in m, auf ganze Meter abgerundet."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Bitrate",
-        "größte Leitungslänge in m"
-       ],
-       "zeilen": [
-        [
-         "115.200 Bit/s (Beispiel)",
-         "868"
-        ],
-        [
-         "57.600 Bit/s",
-         {
-          "loesung": [
-           "1.736",
-           "1736",
-           "1.736 m",
-           "1.736m",
-           "1736 m",
-           "1736m"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "38.400 Bit/s",
-         {
-          "loesung": [
-           "2.604",
-           "2604",
-           "2.604 m",
-           "2.604m",
-           "2604 m",
-           "2604m"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "19.200 Bit/s",
-         {
-          "loesung": [
-           "5.208",
-           "5208",
-           "5.208 m",
-           "5.208m",
-           "5208 m",
-           "5208m"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "100.000.000 / 115.200 = 868,06, abgerundet 868 m",
-       "100.000.000 / 57.600 = 1.736,11, abgerundet 1.736 m",
-       "100.000.000 / 38.400 = 2.604,17, abgerundet 2.604 m",
-       "100.000.000 / 19.200 = 5.208,33, abgerundet 5.208 m"
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "ermitteln",
-      "text": [
-       "Die Leitung soll später auf 1.800 m wachsen. Ermitteln Sie die dann höchste wählbare Bitrate in Bit/s."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Bitrate bei 1.800 m in Bit/s",
-         "art": "zahl",
-         "loesung": [
-          "38.400",
-          "38400"
-         ],
-         "punkte": 2
-        }
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "100.000.000 / 1.800 m = 55.556 Bit/s; 57.600 Bit/s ist zu hoch, gewählt wird 38.400 Bit/s."
-      ]
-     },
-     {
-      "nr": "c",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum das Produkt aus Leitungslänge und Bitrate begrenzt ist."
@@ -40652,6 +40527,34 @@
       ]
      },
      {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen der niedrigeren Bitrate für die Abfrage der Waagen durch die SPS."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jedes Telegramm dauert doppelt so lange. Ein Umlauf über alle Waagen wird länger; es muss geprüft werden, ob die Gewichte noch rechtzeitig für die Kommissionierung vorliegen.",
+       "Die Zeitüberwachung (Timeout) der SPS für die Antwort einer Waage ist auf die alte Bitrate eingestellt und muss verlängert werden, sonst meldet die SPS Waagen als gestört, obwohl sie antworten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. längerer Abfrageumlauf über alle Waagen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. Zeitüberwachung der SPS anpassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
@@ -40664,13 +40567,13 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein RS-485-Repeater in der Mitte teilt die Leitung in zwei Segmente unter 868 m; jedes Segment hält die Faustregel für sich ein.",
+       "Ein RS-485-Repeater in der Mitte teilt die Leitung in zwei Segmente; jedes Segment ist kürzer als die bei 115.200 Bit/s zulässige Länge und hält die Faustregel für sich ein.",
        "Die lange Strecke wird mit einem Medienwandler über Lichtwellenleiter überbrückt; dort gilt die Faustregel nicht, RS-485 bleibt nur auf kurzen Stücken an beiden Enden.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "je richtige Lösung mit Erläuterung, z. B. Repeater teilt in Segmente unter 868 m",
+        "text": "je richtige Lösung mit Erläuterung, z. B. Repeater teilt in kürzere Segmente",
         "punkte": 2
        },
        {
@@ -40961,96 +40864,42 @@
    "herkunft": 986,
    "firma": "Triebwagenwerkstatt Holunderbahn",
    "ausgangssituation": [
-    "In der Triebwagenwerkstatt Holunderbahn werden Triebzüge gewartet. In Halle 2 hängen Kameras zur Unterflurinspektion und Prüfstände für Bremsen und Türen an einem Hallen-Switch. Dieser ist mit 1 Gbit/s an den Kern-Switch angebunden. Die Halle wird erweitert.",
-    "Planungsregel des Betreibers: Ein Uplink darf dauerhaft höchstens zu 70 % ausgelastet sein. Hallen-Switch und Kern-Switch haben je zwei freie 1-Gbit/s-Ports und zwei freie SFP+-Schächte für 10 Gbit/s."
-   ],
-   "anlagen": [
-    {
-     "nr": "1",
-     "art": "tabelle",
-     "titel": "Datenraten in Halle 2",
-     "spalten": [
-      "Gerät",
-      "Anzahl heute",
-      "Anzahl nach Ausbau",
-      "Datenrate je Gerät"
-     ],
-     "zeilen": [
-      [
-       "Inspektionskamera",
-       "24",
-       "40",
-       "8 Mbit/s"
-      ],
-      [
-       "Prüfstand",
-       "12",
-       "18",
-       "25 Mbit/s"
-      ]
-     ]
-    }
+    "In der Triebwagenwerkstatt Holunderbahn werden Triebzüge gewartet. In Halle 2 hängen Kameras zur Unterflurinspektion und 18 Prüfstände für Bremsen und Türen an einem Hallen-Switch. Dieser ist heute mit einer einzigen Leitung an den Kern-Switch K1 angeschlossen. K1 ist auch das Gateway des Hallennetzes 10.40.2.0/24; die Endgeräte nutzen dafür die erste nutzbare Adresse des Netzes.",
+    "Fällt K1 aus, dauert der Austausch laut Wartungsvertrag bis zu 4 Stunden. Ein Prüfstand schafft 3 Prüfungen je Stunde; eine entfallene Prüfung verursacht 85,00 € Mehrkosten. Geplant ist ein zweiter Kern-Switch K2 im anderen Brandabschnitt für 9.800,00 €. Der Hallen-Switch erhält eine zweite Leitung zu K2. K1 und K2 sollen das Gateway gemeinsam mit VRRP bereitstellen; das VLAN der Halle 2 wird nicht über die Querverbindung zwischen K1 und K2 geführt."
    ],
    "aufgabe": {
-    "titel": "Ausfallsicheren Uplink mit LACP für Kameras und Prüfstände einer Bahnwerkstatt bemessen",
-    "punkte": 20,
+    "titel": "Anschluss einer Werkstatthalle an zwei Kern-Switches mit VRRP ausfallsicher planen",
+    "punkte": 21,
     "einleitung": [
-     "Sie bemessen mit Anlage 1 den Uplink der Halle vor und nach dem Ausbau."
+     "Sie bewerten den heutigen Anschluss der Halle und planen die Anbindung an zwei Kern-Switches."
     ],
     "teile": [
      {
-      "nr": "aa",
-      "operator": "berechnen",
+      "nr": "a",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie die Datenrate der Halle heute in Mbit/s."
+       "Erläutern Sie, warum ein Ausfall von K1 heute die ganze Halle 2 vom übrigen Netz trennt."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Mbit/s",
-       "ergebnis": 492,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "24 · 8 Mbit/s + 12 · 25 Mbit/s = 192 + 300 = 492 Mbit/s"
+       "Der Hallen-Switch hat nur eine Leitung, und die führt zu K1. Zugleich ist K1 das Gateway des Hallennetzes. Fällt K1 aus, erreichen Kameras und Prüfstände weder Server noch andere Netze; K1 ist ein einzelner Ausfallpunkt (Single Point of Failure)."
       ],
       "hinweise": [
        {
-        "text": "beide Gerätegruppen addiert",
+        "text": "einzige Leitung führt zu K1",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Auslastung des heutigen Uplinks in % (eine Nachkommastelle)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 49.2,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 50.0
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 500 Mbit/s."
-      },
-      "loesung": [
-       "492 / 1.000 · 100 % = 49,2 %, unter 70 %, der Uplink reicht heute",
-       "Mit dem Ersatzwert: 500 / 1.000 · 100 % = 50,0 %"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "auf 1.000 Mbit/s bezogen",
+        "text": "K1 ist zugleich das Gateway",
+        "punkte": 1
+       },
+       {
+        "text": "Folge: kein Weg zu Servern und anderen Netzen, einzelner Ausfallpunkt",
         "punkte": 1
        }
       ]
@@ -41059,139 +40908,150 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate nach dem Ausbau in Mbit/s."
+       "Berechnen Sie, wie viele Prüfungen bei einem Ausfall von K1 höchstens entfallen (Anzahl Prüfungen)."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Mbit/s",
-       "ergebnis": 770,
+       "einheit": "Prüfungen",
+       "ergebnis": 216,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "40 · 8 Mbit/s + 18 · 25 Mbit/s = 320 + 450 = 770 Mbit/s"
+       "18 Prüfstände · 3 Prüfungen je Stunde · 4 Stunden = 216 Prüfungen"
       ],
       "hinweise": [
        {
-        "text": "Anzahl nach Ausbau eingesetzt",
+        "text": "Prüfstände mal Prüfungen je Stunde",
+        "punkte": 1
+       },
+       {
+        "text": "mal 4 Stunden Austausch",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie mit dem Wert aus b), wie viele Inspektionskameras nach dem Ausbau zusätzlich angeschlossen werden können, wenn zwei 1-Gbit/s-Leitungen per LACP gebündelt werden und die Planungsgrenze von 70 % gilt (Anzahl Kameras)."
+       "Begründen Sie mit Ihrem Ergebnis aus b), ob sich der zweite Kern-Switch lohnt."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Kameras",
-       "ergebnis": 78,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 75
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 800 Mbit/s."
+       "form": "zeilen",
+       "zeilen": 3
       },
       "loesung": [
-       "Bündel: 2 · 1.000 Mbit/s = 2.000 Mbit/s",
-       "70 % von 2.000 Mbit/s = 1.400 Mbit/s",
-       "frei: 1.400 − 770 = 630 Mbit/s",
-       "630 / 8 = 78,75, also 78 Kameras",
-       "Mit dem Ersatzwert: (1.400 − 800) / 8 = 75 Kameras"
+       "216 Prüfungen · 85,00 € = 18.360,00 € Mehrkosten bei einem einzigen Ausfall. Das ist fast doppelt so viel wie die 9.800,00 € für K2. Schon ein Ausfall von K1 während der Nutzungsdauer macht K2 wirtschaftlich; dazu kommen Termintreue und Sicherheit der Werkstatt."
       ],
       "hinweise": [
        {
-        "text": "Bündel mit 2.000 Mbit/s",
+        "text": "Mehrkosten eines Ausfalls berechnet (18.360,00 €)",
         "punkte": 1
        },
        {
-        "text": "freie Datenrate bis 70 % des Bündels",
+        "text": "Vergleich mit 9.800,00 € für K2",
         "punkte": 1
        },
        {
-        "text": "durch 8 Mbit/s, auf ganze Kameras abgerundet",
+        "text": "Ergebnis: lohnt sich schon bei einem Ausfall",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "d",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie mit einer Rechnung, ob das Bündel nach dem Ausbau die Planungsregel auch dann einhält, wenn eine der beiden Leitungen ausfällt."
+       "Beschreiben Sie die Arbeitsweise von VRRP in zwei Punkten: im Normalbetrieb und beim Ausfall des Masters."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Nach dem Ausfall trägt eine Leitung mit 1.000 Mbit/s die ganzen 770 Mbit/s: 770 / 1.000 · 100 % = 77,0 %.",
-       "Das liegt über der Planungsregel von 70 %. Die Regel ist beim Ausfall nicht eingehalten; der Uplink ist so nicht ausfallsicher bemessen."
+       "Normalbetrieb: K1 und K2 teilen sich eine virtuelle IP- und MAC-Adresse, die die Endgeräte als Gateway eintragen. Der Router mit der höheren Priorität ist Master, beantwortet die Anfragen an die virtuelle Adresse und sendet regelmäßig Hello-Nachrichten (Advertisements); der andere ist Backup.",
+       "Ausfall des Masters: Bleiben die Hello-Nachrichten aus, übernimmt der Backup die virtuelle IP- und MAC-Adresse und leitet weiter. Die Endgeräte müssen nichts umstellen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Auslastung einer Leitung mit der Datenrate nach dem Ausbau berechnet (77,0 %)",
-        "punkte": 1
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Normalbetrieb: virtuelle Adresse, Master nach Priorität sendet Hello-Nachrichten",
+        "punkte": 2
        },
        {
-        "text": "Vergleich mit 70 %",
-        "punkte": 1
-       },
-       {
-        "text": "Ergebnis: beim Ausfall nicht eingehalten",
-        "punkte": 1
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Ausfall: Backup übernimmt die virtuelle Adresse, Endgeräte stellen nichts um",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "beschreiben",
+      "operator": "ergaenzen",
       "text": [
-       "Beschreiben Sie, wie LACP den Ausfall einer Leitung des Bündels erkennt und behandelt."
+       "Ergänzen Sie die Einstellungen so, dass alle Endgeräte ihr bisheriges Gateway behalten und K1 im Normalbetrieb arbeitet."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
+       "form": "tabelle",
+       "spalten": [
+        "Einstellung",
+        "K1",
+        "K2"
+       ],
+       "zeilen": [
+        [
+         "eigene IPv4-Adresse (Beispiel)",
+         "10.40.2.2",
+         "10.40.2.3"
+        ],
+        [
+         "virtuelle IPv4-Adresse",
+         {
+          "loesung": [
+           "10.40.2.1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10.40.2.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rolle im Normalbetrieb",
+         {
+          "loesung": [
+           "Master"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Backup"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
       "loesung": [
-       "Beide Switches tauschen über jede Leitung regelmäßig LACP-Nachrichten (LACPDUs) aus. Bleiben sie auf einer Leitung aus oder fällt der Link ab, nimmt der Switch die Leitung aus dem Bündel und verteilt den gesamten Verkehr auf die verbleibende Leitung, ohne dass Verbindungen neu aufgebaut werden."
-      ],
-      "hinweise": [
-       {
-        "text": "LACP-Nachrichten auf jeder Leitung",
-        "punkte": 1
-       },
-       {
-        "text": "ausgefallene Leitung wird aus dem Bündel genommen",
-        "punkte": 1
-       },
-       {
-        "text": "Verkehr läuft über die verbleibende Leitung weiter",
-        "punkte": 1
-       }
+       "Das bisherige Gateway ist die erste nutzbare Adresse 10.40.2.1. Beide erhalten sie als virtuelle Adresse, damit an den Endgeräten nichts geändert werden muss.",
+       "K1 bekommt die höhere Priorität und ist Master, K2 ist Backup."
       ]
      },
      {
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Voraussetzungen, damit zwei Leitungen per LACP gebündelt werden können."
+       "Nennen Sie vier Prüfungen, mit denen Sie die Umschaltung vor der Abnahme testen."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -41199,11 +41059,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "gleiche Geschwindigkeit und Vollduplex auf allen Leitungen",
-       "LACP auf beiden Switches für dieselben Ports eingerichtet",
-       "alle Leitungen zwischen denselben zwei Switches",
-       "gleiche VLAN-Einstellungen auf allen Ports des Bündels",
-       "Ports des Bündels in derselben Gruppe (Port-Channel) zusammengefasst",
+       "K1 ausschalten und prüfen, ob Prüfstände und Kameras ohne Unterbrechung weiterarbeiten",
+       "Leitung vom Hallen-Switch zu K1 ziehen und die Umschaltung prüfen",
+       "auf K2 den VRRP-Zustand Master prüfen",
+       "Gateway 10.40.2.1 von einem Prüfstand aus während der Umschaltung dauernd anpingen",
+       "nach Wiederkehr von K1 die Rückschaltung prüfen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -42167,30 +42027,13 @@
        "–"
       ]
      ]
-    },
-    {
-     "nr": "2",
-     "art": "code",
-     "titel": "Begonnene Klasse des Gateway-Programms (Python)",
-     "zeilen": [
-      "class Waage:",
-      "    def __init__(self, nummer, ip_adresse):",
-      "        self.nummer = nummer",
-      "        self.ip_adresse = ip_adresse",
-      "        self._tara = 0.0",
-      "    def tarieren(self, gewicht_kg):",
-      "        self._tara = gewicht_kg",
-      "    def netto(self, brutto_kg):",
-      "        return brutto_kg - self._tara",
-      "waage3 = Waage(3, \"10.20.5.13\")"
-     ]
     }
    ],
    "aufgabe": {
-    "titel": "Datentypen und Klasse für das Waagen-Gateway eines Futtermittelwerks festlegen",
+    "titel": "Datentypen und Ablage der Messwerte für das Waagen-Gateway eines Futtermittelwerks festlegen",
     "punkte": 21,
     "einleitung": [
-     "Sie legen mit Anlage 1 die Datentypen fest, prüfen die Speicherkarte und erklären die Klasse aus Anlage 2."
+     "Sie legen mit Anlage 1 die Datentypen fest, prüfen die Speicherkarte und vergleichen die Binärdatei mit einer Textdatei."
     ],
     "teile": [
      {
@@ -42364,53 +42207,35 @@
       "nr": "da",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie am Beispiel aus Anlage 2 den Unterschied zwischen einer Klasse und einem Objekt."
+       "Erläutern Sie zwei Vorteile, die die Ablage als Binärdatei mit festen Datentypen gegenüber einer CSV-Textdatei hat."
       ],
-      "punkte": 2,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 5
       },
-      "anlagen": [
-       "2"
-      ],
       "loesung": [
-       "Die Klasse Waage ist der Bauplan mit Attributen und Methoden. Ein Objekt ist ein Exemplar nach diesem Bauplan mit eigenen Werten, hier waage3 mit der Nummer 3."
+       "Jeder Datensatz hat dieselbe feste Länge. Das Programm kann den n-ten Datensatz direkt über seine Position in der Datei lesen, ohne die Datei von vorn zu durchsuchen.",
+       "Die Werte liegen schon als Zahlen vor. Beim Lesen entfällt das Umwandeln von Text in Zahlen, und die Datei ist kleiner, weil keine Ziffernfolgen und Trennzeichen gespeichert werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Klasse als Bauplan",
-        "punkte": 1
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. direkter Zugriff über die feste Satzlänge",
+        "punkte": 2
        },
        {
-        "text": "Objekt waage3 mit eigenen Werten",
-        "punkte": 1
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. kleinere Datei ohne Umwandeln von Text",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "db",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie aus Anlage 2 zwei Angaben: ein Attribut und eine Methode."
-      ],
-      "punkte": 2,
-      "angaben": 2,
-      "antwort": {
-       "form": "angaben"
-      },
-      "loesung": [
-       "Attribut: nummer, ip_adresse oder _tara",
-       "Methode: tarieren, netto oder __init__",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "dc",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was der Unterstrich bei _tara ausdrücken soll und welches Prinzip damit gemeint ist."
+       "Erläutern Sie, was ein Programm zum Lesen der Binärdatei kennen muss und warum ein Texteditor dafür nicht reicht."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -42418,19 +42243,16 @@
        "form": "zeilen",
        "zeilen": 3
       },
-      "anlagen": [
-       "2"
-      ],
       "loesung": [
-       "_tara ist ein internes Attribut, das nur über die Methoden tarieren und netto geändert werden soll. Das ist die Kapselung: der innere Zustand wird vor ungeprüften Zugriffen von außen geschützt."
+       "Die Datei lässt sich nicht mit einem Texteditor oder einer Tabellenkalkulation öffnen. Jedes Leseprogramm muss Reihenfolge, Datentypen und Byte-Reihenfolge der Felder genau kennen; ändert sich der Aufbau, sind alte Dateien ohne Beschreibung nicht mehr lesbar."
       ],
       "hinweise": [
        {
-        "text": "internes Attribut, nur über Methoden",
+        "text": "nicht direkt im Texteditor oder in der Tabellenkalkulation lesbar",
         "punkte": 1
        },
        {
-        "text": "Kapselung",
+        "text": "Leseprogramm muss den Aufbau genau kennen",
         "punkte": 1
        }
       ]
@@ -43460,7 +43282,7 @@
    "firma": "Segelflugplatz Thermikhang",
    "ausgangssituation": [
     "Der Segelflugplatz Thermikhang hat eine neue Wetterstation, die ihre Messwerte über eine REST-Schnittstelle bereitstellt. Bisher fragen sechs Anzeigetafeln die Station jeweils selbst alle 5 Sekunden ab, alle mit demselben API-Schlüssel.",
-    "Künftig soll ein zentrales Gateway die Station allein alle 2 Sekunden abfragen und die Werte an die Tafeln verteilen. Eine Antwort ist samt Kopfzeilen etwa 420 Byte groß."
+    "Künftig soll ein zentrales Gateway die Station allein alle 2 Sekunden abfragen und die Werte an die Tafeln verteilen."
    ],
    "anlagen": [
     {
@@ -43497,7 +43319,7 @@
    ],
    "aufgabe": {
     "titel": "Englische API-Beschreibung der Wetterstation eines Segelflugplatzes in ein Abfrageprogramm umsetzen",
-    "punkte": 25,
+    "punkte": 21,
     "einleitung": [
      "Sie werten die Dokumentation aus Anlage 1 aus und vervollständigen das Programm aus Anlage 2."
     ],
@@ -43700,63 +43522,6 @@
        },
        {
         "text": "weiterer Vorteil, z. B. Schlüssel nur auf einem Gerät",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "fa",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Datenmenge des Gateways für einen Tag in MiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "MiB",
-       "ergebnis": 17.30,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "86.400 s / 2 s = 43.200 Anfragen",
-       "43.200 · 420 Byte = 18.144.000 Byte",
-       "18.144.000 / 1.048.576 = 17,30 MiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Anfragen je Tag mal 420 Byte",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "fb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Datenmenge für 30 Tage in GiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "GiB",
-       "ergebnis": 0.51,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 0.59
-      },
-      "ersatzwert": {
-       "bezug": "1fa",
-       "text": "Falls Sie fa) nicht lösen konnten, rechnen Sie mit 20,00 MiB je Tag."
-      },
-      "loesung": [
-       "17,30 MiB · 30 / 1.024 = 0,51 GiB",
-       "genauer: 18.144.000 · 30 / 1.073.741.824 = 0,51 GiB",
-       "Mit dem Ersatzwert: 20,00 MiB · 30 / 1.024 = 0,59 GiB"
-      ],
-      "hinweise": [
-       {
-        "text": "30 Tage, durch 1.024 geteilt",
         "punkte": 1
        }
       ]
@@ -44710,7 +44475,7 @@
    ],
    "aufgabe": {
     "titel": "Wärmebildkameras zur Brandfrüherkennung eines Wertstoffzentrums mit Edge-Auswertung anbinden",
-    "punkte": 26,
+    "punkte": 22,
     "einleitung": [
      "Sie vergleichen mit Anlage 1 Bildstrom und Edge-Auswertung, prüfen den Wertebereich und legen die Alarmschwelle fest."
     ],
@@ -44744,66 +44509,7 @@
       ]
      },
      {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Datenmenge einer Kamera für einen Tag beim vollen Bildstrom in GiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "GiB",
-       "ergebnis": 1582.03,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1569.09
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 650.000 Byte je Bild."
-      },
-      "loesung": [
-       "655.360 Byte · 30 · 86.400 s = 1.698.693.120.000 Byte",
-       "/ 1.073.741.824 = 1.582,03 GiB",
-       "Mit dem Ersatzwert: 650.000 · 30 · 86.400 / 1.073.741.824 = 1.569,09 GiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Byte je Tag durch 2 hoch 30",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Datenmenge einer Kamera für einen Tag bei Edge-Auswertung in MiB (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "MiB",
-       "ergebnis": 3.30,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "40 Byte · 86.400 = 3.456.000 Byte",
-       "/ 1.048.576 = 3,30 MiB"
-      ],
-      "hinweise": [
-       {
-        "text": "Edge-Nachrichten eines Tages in MiB",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
+      "nr": "b",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie einen Nachteil der Edge-Auswertung für die Brandmeldung."
@@ -45012,7 +44718,7 @@
        "1"
       ],
       "loesung": [
-       "Die Anzeige kann bis zu 2 % unter der wahren Temperatur liegen: x · 1,02 = 200 °C",
+       "Laut Anlage 1 kann die wahre Temperatur oberhalb von 100 °C um bis zu 2 % des angezeigten Werts über der Anzeige liegen: x + 0,02 · x = x · 1,02 = 200 °C",
        "x = 200 / 1,02 = 196,08 °C, abgerundet 196 °C"
       ],
       "hinweise": [
