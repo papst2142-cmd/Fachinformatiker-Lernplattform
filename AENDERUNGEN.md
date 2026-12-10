@@ -1,5 +1,18 @@
 # Änderungen
 
+## A 1.57.0
+Die neue Darstellung des Spiels (Optionen, „Spiel: neue Darstellung (Test)“) ist jetzt ein richtiges Spiel und nicht mehr nur eine Stadt zum Anschauen.
+
+- Du legst deine Spielfigur an oder spielst mit deiner bisherigen Figur und deinem Spielstand weiter; es ist derselbe Spielstand wie im bisherigen Spiel.
+- Die Tafel des Spiels ist da: Aufgaben, Firma, Geschäfte, PC, Reisen und Übersicht wie gewohnt, auf dem PC und auf dem Handy.
+- Oben zeigt eine Kopfzeile Tag und Uhrzeit, dazu Hinweise; Handlungen am Ort (Taste F am PC, runder Knopf am Handy) und das Spiel-Handy mit Karte, Aufgabenliste und Übersicht gehen wie bisher.
+- Kamera wie im bisherigen Spiel: folgt der Figur, Wände vor der Figur werden durchsichtig, Ortsschilder, Karte der Stadt und ein Knopf für die Ich-Sicht.
+- Türen, Innenräume und Aufgaben: du kannst Häuser betreten, mit Personen sprechen, Aufgaben annehmen und erledigen und deine Wohnung einrichten.
+- Die Stadt wird beim ersten Start einmal berechnet und gespeichert; ab dem zweiten Start lädt sie deutlich schneller.
+- Hängt der Grafikweg beim ersten Start (zum Beispiel Vulkan auf manchen Tablets), startet das Spiel jetzt sicher mit OpenGL neu, statt zur App zurückzukehren.
+- Die Android-App ist kleiner (etwa 240 statt 306 MB).
+- Das bisherige Spiel bleibt unverändert; Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.56.2
 Der Lernteil läuft auf Tablets und Handys ruhiger: weniger kurze Hänger nach dem Start und beim ersten Öffnen einzelner Seiten.
 

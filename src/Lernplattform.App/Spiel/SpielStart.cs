@@ -262,7 +262,6 @@ public static class SpielStart
 
     private static (PyObjekt Inhalt, Core.Inhalte.Lerninhalte? Lernen) InhaltLaden(StadtFassung? fassung = null)
     {
-        var karte = PythonJson.Utf8(PythonJson.Standard((fassung ?? Fassung()).Karte));
         // PROJEKTARBEITEN aus dem Lernteil wie fisi_core.load_content (laeuft im Hintergrund, Warten ist hier erlaubt)
         // Phase 9 W2 (Nico 5c): das Spiel liest nur die bisherigen Inhalte aus inhalte/, gleich in jeder Fachrichtung
         // Welle A 1.30.0: ohne Paket lernen_si die ganze Kopie der bisherigen Inhalte aus dem Programm (Spiel wie heute)
@@ -270,12 +269,9 @@ public static class SpielStart
         // Welle A 1.30.0 (Meldung P12-314 Frage 1, Empfehlung a): die Vorlagen der Firmenprojekte kommen ganz aus dem Programm
         // (inhalte/projektarbeiten.json als Spieldaten), auch ohne das Paket lernen_si; gleich wie vorher Bisher.Testprojekte
         var projekte = lernen is null ? null : Programm.Zustand.SpielVorlagen()?.Select(p => Py.AusKnoten(p)).ToList();
-        var inhalt = SpielInhalt.Laden(name => name == "orte" ? karte : Lesen("inhalte/spiel/" + name + ".json"), projekte);
-        // Phase 12 Welle 1: die Moebel nur der C#-Linie (geschaefte.json moebel_neu, z. B. die vier Kleiderschraenke)
-        // Welle A 1.2.0 (Weisung P12-334): breite Grundrisse als Daten, Spiel-Kern und Innenraum lesen genau diese
-        var mitMoebeln = Geschaefte.NeueMoebelEinfuegen(inhalt, Py.Lesen(Muss("inhalte_csharp/spiel/geschaefte.json")) as PyObjekt);
-        // Welle A 1.10.0 (Weisungen P12-380 bis P12-382): die im Werkzeug geaenderten Raeume des Spiels nach den breiten Grundrissen
-        return (SpielRaumErsatz.Inhalt(GrundrisseBreit.Einsetzen(mitMoebeln, GrundrisseBreit.Inhalt, Breit()), fassung ?? Fassung()), lernen);
+        // Phase 2 Welle 1 (Kurzplan GP-44 A1): dasselbe Rezept wie der Godot-Teil (SpielGrundlage): Karte, Spieldaten, neue Moebel,
+        // breite Grundrisse, geaenderte Raeume
+        return (GodotTeil.SpielGrundlage.Inhalt(Lesen, fassung ?? Fassung(), Breit(), projekte), lernen);
     }
 
     /// <summary>

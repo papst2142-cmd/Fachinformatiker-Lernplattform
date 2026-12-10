@@ -40,9 +40,15 @@ public partial class MainView
         {
             var version = typeof(MainView).Assembly.GetName().Version?.ToString(3) ?? "";
             var uebergabe = GodotStart.UebergabeFuer(Programm.Zustand.Werte, OperatingSystem.IsAndroid(), version).MitRingFarben();
-            uebergabe = MitFenster(uebergabe);
+            uebergabe = MitFenster(uebergabe).MitSpielPaketen();
             SpeicherFreigeben();
-            await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
+            var rueckgabe = await GodotStart.RundeImHintergrund(Core.Daten.Ablage.Datenordner(), uebergabe);
+            NachDerRunde(Lernplattform.Spiel.SpielStart.Aktiv);
+            // Phase 2 (Wunsch P2-C, Meldung GP-50): Weg aus der Tafel des Godot-Teils in den Lernteil, wie SpielWege der App
+            if (rueckgabe?.LernWeg is { } weg)
+            {
+                await (weg.Treffer is { } treffer ? TrefferOeffnenAsync(treffer, "", ausSpiel: true) : SpielKartenAsync(weg.Fachbereich, weg.Thema));
+            }
         }
         catch (Exception e)
         {
@@ -108,6 +114,28 @@ public partial class MainView
         finally
         {
             _spielOhneGodot = false;
+        }
+    }
+
+    /// <summary>
+    /// Phase 2 Welle 1 (GP-44 A3): nach einer Runde den Spielstand der App neu aus lernplattform.db lesen (der Godot-Teil hat
+    /// darin weitergespielt); ohne geladene Sitzung nichts. Ein Fehler steht im Fehlerprotokoll, die App laeuft weiter.
+    /// </summary>
+    private static void NachDerRunde(Lernplattform.Spiel.SpielSitzung? sitzung)
+    {
+        if (sitzung is null)
+        {
+            return;
+        }
+        try
+        {
+            sitzung.Verwaltung.Neuladen();
+            sitzung.Abgleichen();
+        }
+        catch (Exception e) when (e is Core.Spiel.SpielBelegtAusnahme or Core.Spiel.SpielFehler or IOException or UnauthorizedAccessException or InvalidDataException
+            or Microsoft.Data.Sqlite.SqliteException)
+        {
+            Core.Diagnose.Fehlerprotokoll.Schreiben("Spiel nach dem Godot-Teil neu lesen: " + e.GetType().Name + " " + e.Message);
         }
     }
 }

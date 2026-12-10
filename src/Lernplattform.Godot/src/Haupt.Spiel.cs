@@ -1,0 +1,268 @@
+using System.Diagnostics;
+using Godot;
+using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
+using Lernplattform.GodotTeil;
+
+namespace Lernplattform.GodotSpiel;
+
+/// <summary>
+/// Phase 2 Welle 1 (Weisungen GP-57/GP-58, Kurzplan GP-44 A1 bis A3): der Spielkern im Godot-Teil. Aus der App gestartet oeffnet
+/// der Godot-Teil nach dem Aufbau der Stadt im Hintergrund den Spielstand (<see cref="SpielAnbindung"/>: lernplattform.db des
+/// Datenordners, dieselben Kern-Objekte wie die bisherige Spielseite). Danach geht die Figur nach den Regeln des Kerns: gehaltene
+/// Tasten/Stick = frei gehen, Antippen/Klicken = Weg des Kerns; Uhr, Geld und Ort laufen im Spielstand weiter. Vor dem Ende
+/// schreibt <see cref="SpielKernBeenden"/> alle Schritte, dann liest die App neu. Ohne Figur, mit anderer Fachrichtung oder in
+/// einer Paket-Stadt bleibt es bei Phase 1 (frei ansehen, nichts geschrieben). Gegenprobe/Messung: <c>--ohne-spielkern</c>.
+/// </summary>
+public partial class Haupt
+{
+    // ---------- Schnittstelle fuer die Teile P2-B, P2-C, P2-D (Weisung GP-59; Regeln: Meldung GP-45) ----------
+    // Jeder Teil baut nur in eigenen Dateien (partial class Haupt) und haengt sich ueber diese Haken ein. Ohne Umsetzung tut ein
+    // Haken nichts (C# partial-Methoden). Haupt.cs und diese Datei aendert nur GP-P2 im Sammelzweig.
+
+    /// <summary>Der Spielkern (null bis er offen ist; <see cref="SpielAnbindung.NurAnsehen"/> sagt, ob gespielt wird).</summary>
+    private SpielAnbindung? Kern => _kern;
+
+    /// <summary>Einmal, sobald der Kern offen ist (auch bei "nur ansehen", z. B. ohne Figur -> Figur-Anlage, P2-C).</summary>
+    partial void SpielKernGeoeffnet(SpielAnbindung kern);
+
+    /// <summary>Je Bild nach dem Gehen der Figur (Tafel, Kopfzeile, Innenraum, Questlog auffrischen).</summary>
+    partial void SpielBildTakt(double dt);
+
+    /// <summary>Je Bild statt der Kamera der Probe: setzt <paramref name="erledigt"/>, wenn der Teil die Kamera gesetzt hat (P2-B).</summary>
+    partial void KameraFuehren(float dt, ref bool erledigt);
+
+    /// <summary>Vor jeder Eingabe in der Stadt, zuerst die Tafel (P2-C): <paramref name="verbraucht"/> = genommen (kein Tippen,
+    /// kein Drehen).</summary>
+    partial void EingabeVorherTafel(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Danach Karte und Kamera-Gesten (P2-B), dann Knoepfe in der Welt (P2-D); jeweils nur, wenn noch nicht verbraucht.</summary>
+    partial void EingabeVorherKarte(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Knoepfe und Questgeber in der Welt (P2-D).</summary>
+    partial void EingabeVorherWelt(InputEvent e, ref bool verbraucht);
+
+    /// <summary>Je Bild fuer Innenraum, Tueren und Quests in der Welt (P2-D), nach <see cref="SpielBildTakt"/>.</summary>
+    partial void InnenraumTakt(double dt);
+
+    /// <summary>Die Figur ist hinein- oder hinausgegangen (<paramref name="drinnen"/>; P2-D baut die Szene um, P2-B die Kamera).</summary>
+    partial void SzeneGewechselt(bool drinnen);
+
+    /// <summary>Wie <see cref="SzeneGewechselt"/>, fuer die Kamera (P2-B).</summary>
+    partial void KameraSzeneGewechselt(bool drinnen);
+
+    private bool _warDrinnen;
+
+    /// <summary>Alle Haken eines Bilds nach dem Gehen (aus Haupt.cs).</summary>
+    private void SpielHakenTakt(double dt)
+    {
+        if (_kern?.Spiel is { } spiel && spiel.ImInnenraum != _warDrinnen)
+        {
+            _warDrinnen = spiel.ImInnenraum;
+            SzeneGewechselt(_warDrinnen);
+            KameraSzeneGewechselt(_warDrinnen);
+        }
+        SpielBildTakt(dt);
+        InnenraumTakt(dt);
+    }
+
+    /// <summary>Alle Eingabe-Haken (aus Haupt.cs); true = verbraucht.</summary>
+    private bool SpielHakenEingabe(InputEvent e)
+    {
+        var verbraucht = false;
+        EingabeVorherTafel(e, ref verbraucht);
+        if (!verbraucht)
+        {
+            EingabeVorherKarte(e, ref verbraucht);
+        }
+        if (!verbraucht)
+        {
+            EingabeVorherWelt(e, ref verbraucht);
+        }
+        return verbraucht;
+    }
+
+    /// <summary>Den Spielstand neu oeffnen (nach Figur-Anlage, Platzwahl, Fachrichtungswechsel): schreibt alles, oeffnet neu.</summary>
+    private void SpielKernNeuOeffnen()
+    {
+        SpielKernBeenden();
+        _kern = null;
+        _kernGemeldet = false;
+        SpielKernStarten();
+    }
+
+    private bool _kernGemeldet;
+
+    private SpielAnbindung? _kern;
+    private Task<SpielAnbindung>? _kernLaden;
+    private Vector2 _tippStart;
+    private ulong _tippAb;
+    private bool _tippen;
+
+    /// <summary>Nach dem Aufbau: Spielstand im Hintergrund oeffnen (nur aus der App, nie im Messlauf).</summary>
+    private void SpielKernStarten()
+    {
+        if (!AusApp || Arg("--ohne-spielkern") || Arg("--messlauf") || AustauschOrdner() is not { } ordner
+            || Path.GetDirectoryName(Path.GetFullPath(ordner).TrimEnd(Path.DirectorySeparatorChar)) is not { } datenordner)
+        {
+            return;
+        }
+        var geraet = _uebergabe?.Geraet is { Length: > 0 } g ? g : (OS.GetName() == "Android" ? "Handy" : "PC");
+        var fehlerLog = Path.Combine(datenordner, Core.Diagnose.Fehlerprotokoll.DateiName);
+        _kernLaden = Task.Run(() =>
+        {
+            var uhr = Stopwatch.StartNew();
+            var a = SpielAnbindung.Oeffnen(datenordner, geraet, SpielGrundlage.Laden(Quelle.Lesen), Festzeit.Heute, Jahreszeiten.Heute, fehlerLog,
+                pakete: _uebergabe?.SpielPakete);
+            GD.Print($"SPIELKERN offen in {uhr.ElapsedMilliseconds} ms, nur ansehen: {a.NurAnsehen ?? "nein"}");
+            return a;
+        });
+    }
+
+    /// <summary>Je Bild: fertig geoeffneten Spielkern uebernehmen; true = der Kern fuehrt die Figur.</summary>
+    private bool SpielKernBereit()
+    {
+        if (_kern is null && _kernLaden is { IsCompleted: true } t)
+        {
+            _kernLaden = null;
+            if (t.IsCompletedSuccessfully)
+            {
+                _kern = t.Result;
+            }
+            else
+            {
+                var f = t.Exception?.GetBaseException();
+                GD.PrintErr("SPIELKERN_FEHLER " + f);
+                Fehler.Melden("Spielkern oeffnen: " + f);
+            }
+        }
+        if (_kern is { } k && !_kernGemeldet)
+        {
+            _kernGemeldet = true;
+            SpielKernGeoeffnet(k);
+        }
+        return _kern?.Spiel is not null;
+    }
+
+    /// <summary>Ein Bild mit dem Spielkern: Eingabe wie <see cref="Bewegen"/> (vor = weg von der Kamera), Figur aus dem Kern.</summary>
+    private void SpielKernBewegen(Vector2 ein, float dt)
+    {
+        var spiel = _kern!.Spiel!;
+        _kern.Takt(dt, -ein.Y, ein.X, _drehung, _kameraFuehrung?.GehBlick);
+        var x = spiel.FigurX;
+        var z = spiel.FigurZ;
+        _ort = new Vector3(x, _d!.BodenAn(x, z), z);
+    }
+
+    /// <summary>Antippen/Klicken ohne Ziehen: Bodenpunkt unter dem Finger (Ebene in Hoehe der Figur), dorthin gehen.</summary>
+    private void SpielKernTippen(Vector2 bild)
+    {
+        if (!SpielKernBereit())
+        {
+            return;
+        }
+        var von = _kamera.ProjectRayOrigin(bild);
+        var richtung = _kamera.ProjectRayNormal(bild);
+        if (Mathf.Abs(richtung.Y) < 1e-4f)
+        {
+            return;
+        }
+        var t = (_ort.Y - von.Y) / richtung.Y;
+        if (t <= 0)
+        {
+            return;
+        }
+        var p = von + (richtung * t);
+        GD.Print($"SPIELKERN tippen {p.X:0.00} {p.Z:0.00} -> {_kern!.Tippen(p.X, p.Z)}");
+    }
+
+    /// <summary>Tippen erkennen: kurz (unter 300 ms) und kaum bewegt (unter 12 Bildpunkte), linke Maustaste oder ein Finger.</summary>
+    // Wunsch P2-B (GP-46/GP-60): gehaltene Gehtasten nach der Tastenbelegung der Optionen (Aufgaben geh_*), wie _gehTasten der App
+    private readonly HashSet<string> _gehTasten = new(StringComparer.Ordinal);
+
+    /// <summary>Die Geh-Aufgabe der Taste nach der Tastenbelegung (null = keine Gehtaste).</summary>
+    private static string? GehAufgabe(InputEventKey k) =>
+        KameraTasten.Name(OS.GetKeycodeString(k.Keycode)) is { } name && Tastenbelegung.Aktuell.AufgabeFuer(name) is { } a
+            && Tastenbelegung.Gehen.Contains(a) ? a : null;
+
+    /// <summary>Losgelassen wird immer gezaehlt (auch wenn die Tafel die Taste nimmt), sonst bliebe eine Gehtaste haengen.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: false } k && GehAufgabe(k) is { } a)
+        {
+            _gehTasten.Remove(a);
+        }
+    }
+
+    /// <summary>Fenster verliert den Fokus: keine Taste mehr gehalten (wie die App).</summary>
+    private void GehTastenLoslassen() => _gehTasten.Clear();
+
+    /// <summary>Gehrichtung aus den gehaltenen Gehtasten und dem linken Stick, im Format von <see cref="Bewegen"/> (vor = -Y).</summary>
+    private Vector2 GehEingabe()
+    {
+        var (vor, seit) = Steuerung.AusTasten(_gehTasten.Contains(Tastenbelegung.GehVor), _gehTasten.Contains(Tastenbelegung.GehZurueck),
+            _gehTasten.Contains(Tastenbelegung.GehLinks), _gehTasten.Contains(Tastenbelegung.GehRechts));
+        return new Vector2((float)seit, (float)-vor) + _stick;
+    }
+
+    private void SpielKernEingabe(InputEvent e)
+    {
+        if (e is InputEventKey { Pressed: true, Echo: false } taste && GehAufgabe(taste) is { } geh)
+        {
+            _gehTasten.Add(geh);
+        }
+        // je System nur eine Art (Android meldet einen Finger sonst zusaetzlich als Maus: zwei Wege, zwei Ereignisse)
+        var handy = OS.GetName() == "Android";
+        if (!handy && e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
+        {
+            TippenMelden(m.Pressed, m.Position);
+        }
+        else if (handy && e is InputEventScreenTouch t)
+        {
+            TippenMelden(t.Pressed, t.Position);
+        }
+    }
+
+    private void TippenMelden(bool gedrueckt, Vector2 wo)
+    {
+        if (gedrueckt)
+        {
+            _tippStart = wo;
+            _tippAb = Time.GetTicksMsec();
+            _tippen = true;
+        }
+        else
+        {
+            TippenEnde(wo);
+        }
+    }
+
+    private void TippenEnde(Vector2 wo)
+    {
+        if (_tippen && Time.GetTicksMsec() - _tippAb < 300 && wo.DistanceTo(_tippStart) < 12f)
+        {
+            SpielKernTippen(wo);
+        }
+        _tippen = false;
+    }
+
+    /// <summary>Vor jedem Ende (Zurueck, Fenster zu, Zurueck-Taste): offenen Halt und alle Spielschritte schreiben. Wartet auf ein
+    /// noch laufendes Oeffnen, damit nie ein Schreiber uebrig bleibt.</summary>
+    private void SpielKernBeenden()
+    {
+        try
+        {
+            if (_kern is null && _kernLaden is { } t)
+            {
+                t.Wait(TimeSpan.FromSeconds(30));
+                SpielKernBereit();
+            }
+            _kern?.Beenden();
+        }
+        catch (Exception f) when (f is AggregateException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            GD.PrintErr("SPIELKERN_ENDE_FEHLER " + f);
+            Fehler.Melden("Spielkern beenden: " + f);
+        }
+    }
+}

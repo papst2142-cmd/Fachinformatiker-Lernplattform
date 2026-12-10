@@ -23,7 +23,10 @@ public static class StadtRechnen
 {
     /// <summary>Netze, gleiche Bytes nur einmal (wie der Ausleser); Arten: 10 Boden, 11 Fernkaesten, 12/13 Stadtteil mit/ohne
     /// Kleingruen, 1 Haus, 4 Ampellicht, 5 Instanz-Satz.</summary>
-    public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true)
+    /// <remarks>Fest und Jahreszeit (Phase 2, P2-A): heute fest Winter mit Fest weihnachten wie die Probe (Tor 1); die Werte
+    /// gehen auch in den Schluessel des Stadt-Zwischenspeichers (Haupt.Laden), damit ein anderes Fest nie eine alte Stadt liest.</remarks>
+    public static Stadtdaten Rechnen(Func<string, byte[]?> lesen, Action<string>? protokoll = null, bool schere = true, bool stellen = true,
+        string? fest = Festzeit.Weihnachten, Jahreszeit jahreszeit = Jahreszeit.Winter)
     {
         var uhr = System.Diagnostics.Stopwatch.StartNew();
         byte[] Muss(string pfad) => lesen(pfad) ?? throw new FileNotFoundException(pfad);
@@ -45,8 +48,7 @@ public static class StadtRechnen
         var ablauf = new Spielablauf(stadt.Inhalt);
         ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
         var ladenMs = uhr.ElapsedMilliseconds;
-        const Jahreszeit jahreszeit = Jahreszeit.Winter;
-        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, Festzeit.Weihnachten, feste, jahreszeit);
+        var szene = StadtSzene.Bauen(stadt, ablauf.Stand, grafik, fest, feste, jahreszeit);
         var fertig = szene.Vorbereiten();
         var grundlage = szene.GrundlageVorbereiten();
         var kacheln = Stadtteile.Alle(szene.Breite, szene.Tiefe).ToList();
@@ -56,7 +58,7 @@ public static class StadtRechnen
         var d = new Stadtdaten
         {
             Format = 2,
-            Titel = $"Stadt 1, Fassung {fassung.Nummer}, Winter, Fest weihnachten, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}",
+            Titel = $"Stadt 1, Fassung {fassung.Nummer}, {jahreszeit}, Fest {fest ?? "keins"}, Engine-Stand {typeof(StadtSzene).Assembly.GetName().Version}",
             Breite = szene.Breite,
             Tiefe = szene.Tiefe,
             Meter = StadtSzene.Meter,

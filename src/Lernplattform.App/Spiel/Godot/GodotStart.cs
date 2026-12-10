@@ -9,7 +9,7 @@ namespace Lernplattform.Spiel.Godot;
 /// Phase 1 (Weisungen GP-31 B, GP-32; Plan GP-14 Schritte 3-5): Start des Godot-Teils aus der App. Schreibt die Uebergabe
 /// (Grafikstufe, Datum aus <see cref="Festzeit"/>, Geraet, App-Version) nach <c>&lt;Datenordner&gt;/godot/</c>, loescht die
 /// Rueckgabe der vorigen Runde und startet den Godot-Teil ueber <see cref="Starter"/> (je System: Windows Prozess
-/// <c>spiel/Spiel.exe</c>, Linux <c>spiel/Spiel</c>, Mac <c>spiel/Spiel.app</c>, Android Activity "Spiel" im Prozess ":spiel"). Phase 1 schreibt nichts in lernplattform.db.
+/// <c>spiel/Spiel.exe</c>, Linux <c>spiel/Spiel</c>, Mac <c>spiel/Spiel.app</c>, Android Activity "Spiel" im Prozess ":spiel"). Phase 1 schrieb nichts in lernplattform.db; seit Phase 2 spielt der Godot-Teil dort weiter (<see cref="RundeImHintergrund"/>).
 /// Schalter in den Optionen: <c>OptionenSeite.Grafik.cs</c> (Nico Bild-OK GP-38); Abzweig am Spiel-Knopf: <c>MainView.Godot.cs</c>.
 /// </summary>
 public static class GodotStart
@@ -112,8 +112,19 @@ public static class GodotStart
     /// System das neue Programm geprueft hat (beim ersten Start nach einem Update prueft der Virenschutz <c>spiel/Spiel.exe</c>);
     /// das hielt die App an. Darum laeuft die ganze <see cref="Runde"/> auf einem Faden des Pools; die App bleibt bedienbar.
     /// </summary>
+    /// <remarks>Phase 2 Welle 1 (Kurzplan GP-44 A3, nie zwei Schreiber): seit Phase 2 schreibt der Godot-Teil den Spielstand in
+    /// lernplattform.db. Vorher schreibt die App alle offenen Spielschritte (<see cref="Spielschlange.AlleLeeren"/>) und haelt
+    /// waehrend der ganzen Runde die Vorgangssperre (<see cref="Core.Daten.Vorgaenge"/>): Abgleich, Uebernahme, Sicherung und
+    /// Loeschen warten, bis der Godot-Teil endet. Danach liest die App den Spielstand neu (<c>MainView.Godot.cs</c>).</remarks>
     public static Task<Rueckgabe?> RundeImHintergrund(string datenordner, Uebergabe uebergabe) =>
-        Task.Run(() => Runde(datenordner, uebergabe));
+        Task.Run(async () =>
+        {
+            Spielschlange.AlleLeeren();
+            using (Core.Daten.Vorgaenge.Sperren())
+            {
+                return await Runde(datenordner, uebergabe).ConfigureAwait(false);
+            }
+        });
 
     /// <summary>
     /// Ein Blick des Waechters (GP-36 Punkt 4) fuer die Starter der Systeme: liest grafikweg.json und lebt.txt; bei einem

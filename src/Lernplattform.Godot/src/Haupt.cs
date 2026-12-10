@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Godot;
+using Lernplattform.Core.Spiel;
 using Lernplattform.GodotTeil;
 
 namespace Lernplattform.GodotSpiel;
@@ -45,6 +46,8 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
+        // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
+        GetTree().QuitOnGoBack = false;
         if (AustauschStart())
         {
             return;
@@ -133,8 +136,66 @@ public partial class Haupt : Node3D
         var args = AlleArgs();
         var schere = !args.Contains("--ohne-schere");
         var stellen = !args.Contains("--schere-ohne-stellen");
-        _rechnen = Task.Run(() => StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen));
+        // Phase 2 (GP-59 Antwort 3a): aus der App gestartet die fertige Stadt im Austausch-Ordner des Datenordners zwischenspeichern
+        // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
+        var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
+        // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
+        const string? fest = Festzeit.Weihnachten;
+        const Jahreszeit jahreszeit = Jahreszeit.Winter;
+        var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
+        _rechnen = Task.Run(() =>
+        {
+            var uhr = Stopwatch.StartNew();
+            if (speicher is not null && StadtSpeicher.Lesen(speicher, schluessel) is { } fertig)
+            {
+                _ausSpeicherMs = uhr.Elapsed.TotalMilliseconds;
+                GD.Print(string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher: {fertig.Titel}; gelesen in {_ausSpeicherMs:0} ms (erstes Rechnen {fertig.GesamtMs} ms), Schluessel {schluessel}"));
+                if (fertig.Abgesenkt.Length > 0)
+                {
+                    GD.Print("Abgesenkt (soll/ist): " + fertig.Abgesenkt);
+                }
+                if (fertig.Tuerwege.Length > 0)
+                {
+                    GD.Print("Tuerwege: " + fertig.Tuerwege);
+                }
+                if (fertig.Tuerplatten.Length > 0)
+                {
+                    GD.Print("Tuerplatten: " + fertig.Tuerplatten);
+                }
+                if (fertig.WegeStoss.Length > 0)
+                {
+                    GD.Print("Wege-Stoss: " + fertig.WegeStoss);
+                }
+                // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
+                fertig.LadenMs = 0;
+                fertig.BauenMs = 0;
+                fertig.SchereMs = 0;
+                fertig.GesamtMs = (long)Math.Ceiling(_ausSpeicherMs);
+                return fertig;
+            }
+            var neu = StadtRechnen.Rechnen(Quelle.Lesen, GD.Print, schere, stellen, fest, jahreszeit);
+            if (speicher is not null)
+            {
+                // im Hintergrund schreiben (die Stadt wird danach nur noch gelesen); ein Fehler kostet nur den schnellen Start
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        StadtSpeicher.Schreiben(speicher, schluessel, neu);
+                        GD.Print("Stadt im Zwischenspeicher abgelegt: " + StadtSpeicher.Datei(speicher, schluessel));
+                    }
+                    catch (Exception f) when (f is IOException or UnauthorizedAccessException)
+                    {
+                        GD.PrintErr("STADT_SPEICHER_FEHLER " + f.Message);
+                    }
+                });
+            }
+            return neu;
+        });
     }
+
+    /// <summary>Lesezeit der Stadt aus dem Zwischenspeicher (ms; -1 = gerechnet).</summary>
+    private double _ausSpeicherMs = -1;
 
     /// <summary>Prueft je Bild, ob das Rechnen fertig ist; true, solange die Stadt noch nicht da ist.</summary>
     private bool NochAmRechnen()
@@ -167,6 +228,8 @@ public partial class Haupt : Node3D
         }
         Aufbauen(r.Result);
         StartAbschnitt("aufgebaut");
+        SpielKernStarten();
+        SpieltestStarten();
         LadezeitMerken();
         _status.Text = "";
         NachDemAufbau();
@@ -297,7 +360,9 @@ public partial class Haupt : Node3D
         GD.Print(string.Create(CultureInfo.InvariantCulture, $"Start {_ort.X:R} {_ort.Y:R} {_ort.Z:R}"));
         var gesamt = uhr.Elapsed.TotalMilliseconds;
         _aufbauMs = gesamt;
-        _ladeZeilen = string.Create(CultureInfo.InvariantCulture,
+        var ausSpeicher = _ausSpeicherMs >= 0
+            ? string.Create(CultureInfo.InvariantCulture, $"Stadt aus dem Zwischenspeicher gelesen in {_ausSpeicherMs:0} ms (nicht neu gerechnet)\n") : "";
+        _ladeZeilen = ausSpeicher + string.Create(CultureInfo.InvariantCulture,
             $"Laden (ms): Inhalt {lesenMs:0}, Stadt rechnen {pruefMs:0} (Hintergrund, zusammen {d.GesamtMs}), Texturen + Shader {texMs:0}, Szene bauen {gesamt - texMs:0}, Aufbau zusammen {gesamt:0}\n"
             + $"{d.Titel}\nNetze {d.Netze.Count}, Dreiecke aller Netze {dreiecke}, Stadtteile {d.Kacheln.Count} (geladen im Kreis {d.Nah} um die Figur, frei ab {d.NahWeg}), Instanz-Saetze {d.Saetze.Count} mit {instanzen} Stuecken, Laternen {d.Lampen.Count}") + "\n" + TeileZeile();
         GD.Print(_ladeZeilen);
@@ -373,10 +438,16 @@ public partial class Haupt : Node3D
             StartAbschnitt("erstes Stadtbild");
         }
         _zeit += delta;
+        SpieltestSchritt(delta);
         Bewegen((float)delta);
-        KameraSetzen();
+        SpielHakenTakt(delta);
+        KameraSetzen((float)delta);
         VorwaermSchritt();
-        KachelnAnwenden(false);
+        // Wunsch P2-D (GP-49/GP-56): drinnen steht _ort in Raumkoordinaten und die Stadt ist nicht sichtbar, also keine Stadtteile nachladen
+        if (_kern?.Spiel?.ImInnenraum != true)
+        {
+            KachelnAnwenden(false);
+        }
         InstanzenAuswaehlen();
         var rid = GetViewport().GetViewportRid();
         var gpu = RenderingServer.ViewportGetMeasuredRenderTimeGpu(rid);
@@ -460,6 +531,14 @@ public partial class Haupt : Node3D
         {
             return;
         }
+        // Phase 2 Welle 1 (GP-44 A1): mit Spielstand fuehrt der Kern die Figur (auch ohne Eingabe: angetippter Weg, Halt).
+        // Wunsch P2-B: Gehtasten nach der Tastenbelegung, Drehen macht nur die Kamera des Spiels (Q/E dort, sonst doppelt)
+        if (SpielKernBereit())
+        {
+            var geh = GehEingabe();
+            SpielKernBewegen(geh.LengthSquared() < 0.01f ? Vector2.Zero : geh.LimitLength(1f), dt);
+            return;
+        }
         var ein = Input.GetVector("ui_left", "ui_right", "ui_up", "ui_down");
         if (Input.IsKeyPressed(Key.A)) { ein.X -= 1; }
         if (Input.IsKeyPressed(Key.D)) { ein.X += 1; }
@@ -493,13 +572,20 @@ public partial class Haupt : Node3D
         }
     }
 
-    private void KameraSetzen()
+    private void KameraSetzen(float dt = 0f)
     {
         if (_figur is null)
         {
             return;
         }
         _figur.Position = _ort + new Vector3(0, Kapsel.MitteY, 0);
+        // Phase 2 (GP-59, Teil P2-B): Kamera wie im Spiel, sobald der Teil sie fuehrt
+        var erledigt = false;
+        KameraFuehren(dt, ref erledigt);
+        if (erledigt)
+        {
+            return;
+        }
         var ziel = _kamZiel ?? _ort;
         // wie Kamera.AugeNormal der Engine: Ziel + (sin d * w, Abstand * sin n, cos d * w), w = Abstand * cos n
         var n = Mathf.DegToRad(_neigung);
@@ -513,6 +599,11 @@ public partial class Haupt : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (SpielHakenEingabe(e))
+        {
+            return;
+        }
+        SpielKernEingabe(e);
         var breite = GetViewport().GetVisibleRect().Size.X;
         switch (e)
         {
