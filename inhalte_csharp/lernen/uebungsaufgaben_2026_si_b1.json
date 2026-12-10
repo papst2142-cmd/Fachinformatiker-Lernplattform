@@ -37390,6 +37390,600 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u275",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 275,
+   "firma": "Ferienhausvermittlung Dünenblick",
+   "ausgangssituation": [
+    "Die Ferienhausvermittlung Dünenblick vermittelt Ferienhäuser an der Nordsee. Ihr Buchungsportal läuft auf einem einzelnen gemieteten Server. Von Januar bis März buchen die meisten Gäste ihren Sommerurlaub (Buchungssaison).",
+    "Fällt das Portal aus, gehen in der Buchungssaison 480,00 € Deckungsbeitrag je Stunde verloren, außerhalb der Saison 90,00 € je Stunde. 40 % der ausgefallenen Buchungen werden später nachgeholt.",
+    "Ausfälle im letzten Jahr: 14 Stunden im Februar, 5 Stunden im Juni und 3 Stunden im November."
+   ],
+   "aufgabe": {
+    "titel": "Ausfälle des Buchungsportals nach Saison bewerten",
+    "punkte": 25,
+    "einleitung": [
+     "Die Geschäftsführung fragt Ihr Systemhaus, was die Ausfälle kosten und ob sich Maßnahmen lohnen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Verlust je Ausfallstunde in der Saison und außerhalb der Saison, nachdem die nachgeholten Buchungen abgezogen sind, in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Verlust je Ausfallstunde in der Saison in €",
+         "art": "zahl",
+         "loesung": [
+          "288,00",
+          "288"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Verlust je Ausfallstunde außerhalb der Saison in €",
+         "art": "zahl",
+         "loesung": [
+          "54,00",
+          "54"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Saison: 480,00 € · (100 % − 40 %) = 288,00 €",
+       "außerhalb: 90,00 € · 60 % = 54,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Verlust durch die Ausfälle des letzten Jahres in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 300,00 € je Stunde in der Saison und 60,00 € je Stunde außerhalb der Saison. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4464.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4680.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Saison: 14 h · 288,00 € = 4.032,00 €",
+       "außerhalb: (5 h + 3 h) · 54,00 € = 432,00 €; zusammen 4.464,00 €",
+       "mit dem Vorgabewert: 14 h · 300,00 € + 8 h · 60,00 € = 4.680,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall im Februar mit dem Verlust der Saison bewertet",
+        "punkte": 1
+       },
+       {
+        "text": "Ausfälle im Juni und November mit dem Verlust außerhalb der Saison bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Der Server soll auf neue Hardware umziehen; dafür wird das Portal 8 Stunden abgeschaltet. Der Dienstleister schlägt einen Termin im Februar vor. Berechnen Sie die Mehrkosten gegenüber einem Termin im Oktober in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 300,00 € je Stunde in der Saison und 60,00 € je Stunde außerhalb der Saison. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1872.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1920.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "8 h · (288,00 € − 54,00 €) = 1.872,00 €",
+       "mit dem Vorgabewert: 8 h · (300,00 € − 60,00 €) = 1.920,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterschied der Verluste je Stunde",
+        "punkte": 1
+       },
+       {
+        "text": "mit den 8 Stunden der Abschaltung multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Ein zweiter Server mit automatischer Übernahme kostet 290,00 € je Monat. Mit ihm hätte jeder Ausfall des letzten Jahres nur 0,5 Stunden gedauert. Berechnen Sie die Einsparung im Jahr in € bei Ausfällen wie im letzten Jahr. Falls Sie a) nicht lösen konnten, rechnen Sie mit 300,00 € je Stunde in der Saison und 60,00 € je Stunde außerhalb der Saison. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4266.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4470.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Saison: (14 h − 0,5 h) · 288,00 € = 3.888,00 €",
+       "außerhalb: (4,5 h + 2,5 h) · 54,00 € = 378,00 €; Einsparung 4.266,00 €",
+       "mit dem Vorgabewert: 13,5 h · 300,00 € + 7 h · 60,00 € = 4.470,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "je Ausfall 0,5 Stunden Restausfall abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "eingesparte Stunden nach Saison getrennt bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Punkte: ob sich der zweite Server lohnt und wovon dieses Ergebnis vor allem abhängt. Falls Sie d) nicht lösen konnten, rechnen Sie mit 4.000,00 € Einsparung im Jahr."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Kosten 12 · 290,00 € = 3.480,00 € im Jahr; die Einsparung von 4.266,00 € ist höher, bei Ausfällen wie im letzten Jahr lohnt sich der Server.",
+       "Fast die ganze Einsparung stammt aus dem Ausfall im Februar: Ohne einen Ausfall in der Saison spart der Server nur 378,00 € und lohnt sich nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Jahreskosten des Servers mit der Einsparung aus d) verglichen (folgerichtig)",
+        "punkte": 3
+       },
+       {
+        "text": "Ergebnis hängt vor allem von Ausfällen in der Saison ab",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Eine unveränderbare Offline-Sicherung gegen Verschlüsselung durch Schadsoftware kostet 90,00 € je Monat. Im letzten Jahr gab es keinen solchen Vorfall. Erläutern Sie zwei Gründe, warum die Maßnahme trotzdem sinnvoll ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein solcher Vorfall ist selten, aber sehr teuer: Das Portal fällt mehrere Tage aus, vielleicht in der Saison, dazu kommen Wiederherstellung und Imageschaden. Eine Rechnung mit den Ausfällen eines einzelnen Jahres zeigt solche seltenen Großschäden nicht.",
+       "Ohne unveränderbare Sicherung kann die Schadsoftware auch die Sicherungen verschlüsseln; dann sind alle Buchungsdaten verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund, z. B. seltener, aber sehr hoher Schaden wird in den Ausfällen eines Jahres nicht sichtbar",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Grund, z. B. ohne unveränderbare Sicherung droht der Verlust aller Buchungsdaten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u276",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 276,
+   "firma": "Regionalflughafen Hohenmoor",
+   "ausgangssituation": [
+    "Der Regionalflughafen Hohenmoor betreibt 38 VMs auf einem Cluster aus 4 Hosts (esx01 bis esx04). Hochverfügbarkeit (HA) und automatischer Lastausgleich (DRS) sind eingeschaltet, Regeln für die Platzierung gibt es nicht.",
+    "Zu den VMs gehören zwei Domänencontroller (DC1, DC2), die beiden Server des Fluginformationssystems (FIDS-A, FIDS-B), die sich gegenseitig vertreten und die Anzeigetafeln versorgen, und ein Paar virtueller Firewalls (FW-1, FW-2)."
+   ],
+   "aufgabe": {
+    "titel": "Getrennte Hosts für redundante Server festlegen",
+    "punkte": 27,
+    "einleitung": [
+     "Am Montag fiel um 05:42 Uhr Host esx03 aus. Auszug aus dem Ereignisprotokoll:",
+     "05:42:10 Host esx03 nicht erreichbar, Ausfall bestätigt",
+     "05:43:02 HA: Neustart von DC1, DC2, FIDS-A, FIDS-B, FW-1 und 6 weiteren VMs",
+     "05:48:31 FIDS-A erreichbar, Anzeigetafeln zeigen wieder Daten"
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Ursachen, warum die Anzeigetafeln trotz der zwei FIDS-Server keine Daten zeigten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "HA verhindert keinen Ausfall, sondern startet die VMs eines ausgefallenen Hosts auf den übrigen Hosts neu; bis die VMs wieder laufen, sind ihre Dienste weg.",
+       "DRS hatte beide FIDS-Server (ebenso beide DCs und FW-1) auf esx03 gelegt, weil dort Platz war. Mit dem Host fielen beide Partner gleichzeitig aus, die doppelten Server halfen nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "HA startet VMs nur neu, bis dahin fehlt der Dienst",
+        "punkte": 3
+       },
+       {
+        "text": "beide FIDS-Server lagen auf demselben Host",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Regeln, die Sie für die drei Paare einrichten, damit ein Hostausfall nie beide Partner eines Paares trifft."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Je Paar eine Trennungsregel (VM-VM-Anti-Affinität): DC1 und DC2, FIDS-A und FIDS-B sowie FW-1 und FW-2 laufen immer auf verschiedenen Hosts. Fällt ein Host aus, übernimmt der Partner sofort, ohne auf einen Neustart zu warten."
+      ],
+      "hinweise": [
+       {
+        "text": "Trennungsregel für DC1 und DC2",
+        "punkte": 2
+       },
+       {
+        "text": "Trennungsregel für FIDS-A und FIDS-B",
+        "punkte": 2
+       },
+       {
+        "text": "Trennungsregel für FW-1 und FW-2",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Regelarten, Muss-Regel und Sollte-Regel."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eine Muss-Regel wird nie verletzt, auch nicht von HA; kann sie nicht eingehalten werden, startet die VM nicht.",
+       "Eine Sollte-Regel befolgt DRS, solange es geht; im Notfall, z. B. wenn zu wenige Hosts laufen, darf sie verletzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Muss-Regel: wird nie verletzt, VM startet notfalls nicht",
+        "punkte": 3
+       },
+       {
+        "text": "Sollte-Regel: wird im Notfall verletzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Regelart Sie für das FIDS-Paar wählen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Sollte-Regel: Im Normalbetrieb trennt DRS die beiden Server; laufen nach mehreren Ausfällen zu wenige Hosts, dürfen beide auf einem Host starten. Die Anzeigetafeln zeigen dann weiter Daten, statt dass ein FIDS-Server gar nicht startet."
+      ],
+      "hinweise": [
+       {
+        "text": "Sollte-Regel, damit beide FIDS-Server auch bei zu wenigen Hosts starten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Für drei Domänencontroller DC1, DC2 und DC3 soll eine Muss-Regel gelten, nach der nie zwei von ihnen auf demselben Host laufen. Ermitteln Sie die Zahl der Hosts, die höchstens gleichzeitig ausfallen dürfen, damit alle drei Domänencontroller laufen können."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 1,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jeder Domänencontroller braucht einen eigenen Host, also müssen mindestens 3 Hosts laufen.",
+       "4 Hosts − 3 Hosts = 1 Host darf ausfallen; fällt ein zweiter aus, startet ein Domänencontroller nicht, weil die Muss-Regel auch für HA gilt."
+      ],
+      "hinweise": [
+       {
+        "text": "je Domänencontroller ein eigener laufender Host",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, nach denen Sie die Neustart-Reihenfolge der VMs bei HA festlegen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Abhängigkeiten zuerst: Domänencontroller (Anmeldung, DNS) und Firewalls starten vor den FIDS-Servern, die sie brauchen.",
+       "Wichtige Dienste vor unwichtigen: Was den Flugbetrieb trägt, startet mit hoher Priorität, Test- und Nebensysteme zuletzt oder gar nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Abhängigkeiten: Domänencontroller und Firewalls vor den FIDS-Servern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. wichtige Dienste vor Test- und Nebensystemen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u277",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 277,
+   "firma": "Uhrenmanufaktur Lindenquell",
+   "ausgangssituation": [
+    "Die Uhrenmanufaktur Lindenquell betreibt 20 VMs für Warenwirtschaft, Konstruktionsdaten und Dokumentenmanagement. Die VMs belegen 6 TB. Als Ausweichrechenzentrum dient ein Raum im 12 km entfernten Montagewerk.",
+    "Die VMs werden künftig alle 15 Minuten per VM-Replikation dorthin übertragen. Die Leitung hat 200 Mbit/s, davon sind 80 % für die Replikation nutzbar. Rechnen Sie mit 1 TB = 1.000 GB, 1 GB = 1.000 MB und 1 Byte = 8 Bit.",
+    "Gefordert sind ein RPO von 30 Minuten und ein RTO von 60 Minuten."
+   ],
+   "aufgabe": {
+    "titel": "VM-Replikation in ein Ausweichrechenzentrum einrichten",
+    "punkte": 22,
+    "einleitung": [
+     "Vor dem Start muss der ganze Bestand einmal übertragen werden (Seeding). Alternativ kopiert ein Techniker die VMs auf verschlüsselte Datenträger: Kopieren mit 2 TB je Stunde, Fahrt ins Montagewerk 1 Stunde, Einspielen ebenfalls mit 2 TB je Stunde. Was sich bis zum Ende des Einspielens ändert, im Mittel 4 GB je Stunde, wird danach über die Leitung nachgeliefert.",
+     "Geplanter Wiederanlauf im Montagewerk, Schritt für Schritt nacheinander: Entscheidung zum Umschalten bis zu 15 Minuten, Domänencontroller 5 Minuten, Datenbankserver 10 Minuten, Anwendungsserver 15 Minuten, Funktionstest 20 Minuten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Seedings über die Leitung in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 83.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "nutzbar: 200 Mbit/s · 80 % = 160 Mbit/s = 20 MB/s",
+       "6.000.000 MB / 20 MB/s = 300.000 s = 83,3 h; die Leitung wäre rund 3,5 Tage voll belegt"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Datenrate in MB/s",
+        "punkte": 1
+       },
+       {
+        "text": "Datenmenge durch Datenrate, in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für den Transport auf Datenträgern die Dauer vom Beginn des Kopierens bis zum Ende des Einspielens in Stunden und die Änderungen in dieser Zeit in GB."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dauer bis zum Ende des Einspielens in h",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Änderungen während des Transports in GB",
+         "art": "zahl",
+         "loesung": [
+          "28"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Kopieren 6 TB / 2 TB je h = 3 h; Fahrt 1 h; Einspielen 3 h; zusammen 7 h",
+       "Änderungen: 7 h · 4 GB je h = 28 GB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Nachlieferung dieser Änderungen über die Leitung in Minuten. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 25 MB/s nutzbarer Datenrate und 30 GB Änderungen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 23.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "28.000 MB / 20 MB/s = 1.400 s = 23,33 min",
+       "mit den Vorgabewerten: 30.000 MB / 25 MB/s = 1.200 s = 20,00 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungen in MB durch die nutzbare Datenrate",
+        "punkte": 1
+       },
+       {
+        "text": "in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer vom Ausfall bis zum Ende des Funktionstests in Minuten, wenn jeder Schritt die geplante Zeit voll braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 65,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 min + 5 min + 10 min + 15 min + 20 min = 65 min; das RTO von 60 Minuten wird nicht eingehalten"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Schritte einschließlich der Entscheidung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen das RTO eingehalten wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Entscheidung vorab regeln: Wer das Umschalten anordnen darf und wann, steht im Notfallplan, die Bereitschaft wird automatisch alarmiert.",
+       "Einzelne Schritte verkürzen, z. B. einen Domänencontroller im Montagewerk ständig laufen lassen oder den Funktionstest mit einer kurzen Prüfliste und automatischen Tests erledigen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme, z. B. Befugnis und Alarmierung zum Umschalten vorab festlegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme, z. B. Domänencontroller ständig im Montagewerk betreiben oder Funktionstest verkürzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Möglichkeiten, wie die Arbeitsplätze die VMs nach dem Umschalten im Montagewerk erreichen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Gestrecktes Netz: Die VLANs reichen bis ins Montagewerk, die VMs behalten ihre Adressen; Clients und Firewallregeln müssen nichts ändern.",
+       "Neue Adressen: Beim Umschalten erhalten die VMs automatisch Adressen aus dem Netz des Montagewerks; DNS-Einträge und Firewallregeln werden dabei mit angepasst."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Möglichkeit, z. B. gestrecktes Netz mit gleichen Adressen",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Möglichkeit, z. B. neue Adressen mit Anpassung von DNS und Firewallregeln",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
