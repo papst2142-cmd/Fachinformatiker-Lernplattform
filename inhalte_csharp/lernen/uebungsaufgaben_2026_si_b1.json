@@ -1153,7 +1153,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatliche Leasingrate in Euro."
+       "Berechnen Sie die monatliche Leasingrate in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1178,7 +1178,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in Euro."
+       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1202,7 +1202,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Kaufs nach Abzug des Restwerts in Euro."
+       "Berechnen Sie die Kosten des Kaufs nach Abzug des Restwerts in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1241,11 +1241,11 @@
       ],
       "hinweise": [
        {
-        "text": "Kostenvergleich mit den Ergebnissen aus b) und c) begründet",
+        "text": "je richtiges Argument mit Begründung, z. B. Kostenvergleich mit den Ergebnissen aus b) und c)",
         "punkte": 3
        },
        {
-        "text": "je weiteres richtiges Argument mit Begründung, z. B. Liquidität, Planbarkeit oder Nutzungsdauer",
+        "text": "je richtiges Argument mit Begründung, z. B. Liquidität, Planbarkeit oder Nutzungsdauer",
         "punkte": 3
        }
       ]
@@ -1491,7 +1491,7 @@
     "titel": "Scrum im IT-Team einer Spedition einführen",
     "punkte": 22,
     "einleitung": [
-     "In den ersten drei Sprints hat das Team 21, 24 und 27 Story Points fertiggestellt. Im Product Backlog stehen noch 168 Story Points."
+     "In den ersten drei Sprints hat das Team 20, 23 und 29 Story Points fertiggestellt. Im Product Backlog stehen noch 168 Story Points."
     ],
     "teile": [
      {
@@ -1580,7 +1580,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(21 + 24 + 27) / 3 = 24 Story Points je Sprint"
+       "(20 + 23 + 29) / 3 = 24 Story Points je Sprint"
       ],
       "hinweise": [
        {
@@ -2207,11 +2207,11 @@
       ],
       "hinweise": [
        {
-        "text": "Schreibleistung ohne Parität als Argument",
+        "text": "je richtiges Argument mit Begründung, z. B. Schreibleistung ohne Parität",
         "punkte": 3
        },
        {
-        "text": "schneller, schonender Rebuild bzw. Ausfallsicherheit als Argument",
+        "text": "je richtiges Argument mit Begründung, z. B. schneller, schonender Rebuild oder Ausfallsicherheit",
         "punkte": 3
        }
       ]
@@ -2760,7 +2760,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkosten beider Lösungen in Euro für drei Jahre."
+       "Ergänzen Sie die Gesamtkosten beider Lösungen in Euro für drei Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -2796,7 +2796,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die günstigere Lösung über drei Jahre billiger ist."
+       "Berechnen Sie, um wie viel Euro die günstigere Lösung über drei Jahre billiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3727,11 +3727,11 @@
       ],
       "hinweise": [
        {
-        "text": "Fehler und Verschlüsselung werden mit übertragen",
+        "text": "je richtiges Argument mit Begründung, z. B. Fehler und Verschlüsselung werden mit übertragen",
         "punkte": 3
        },
        {
-        "text": "keine älteren Stände bzw. Versionen",
+        "text": "je richtiges Argument mit Begründung, z. B. keine älteren Stände bzw. Versionen",
         "punkte": 3
        }
       ]
@@ -3864,7 +3864,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gutschrift für Juni in Euro."
+       "Ermitteln Sie die Gutschrift für Juni in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4004,7 +4004,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Angebotspositionen netto in Euro."
+       "Ergänzen Sie die Angebotspositionen netto in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -4091,7 +4091,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag in Euro, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt."
+       "Berechnen Sie den Betrag in Euro, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4161,11 +4161,11 @@
       ],
       "hinweise": [
        {
-        "text": "Ausfallsicherheit (kein Single Point of Failure)",
+        "text": "je richtiges Argument mit Begründung, z. B. Ausfallsicherheit (kein Single Point of Failure)",
         "punkte": 3
        },
        {
-        "text": "Wartung ohne Ausfall bzw. Kosten eines Stillstands",
+        "text": "je richtiges Argument mit Begründung, z. B. Wartung ohne Ausfall oder Kosten eines Stillstands",
         "punkte": 3
        }
       ]
@@ -4888,7 +4888,7 @@
    "herkunft": 77,
    "firma": "Lesezeichen Online-Buchhandel GmbH",
    "ausgangssituation": [
-    "Die Datenbank der Lesezeichen Online-Buchhandel GmbH erzeugt in der Spitze 6.000 IOPS, davon 70 % Lese- und 30 % Schreibzugriffe. Eine SAS-Festplatte mit 15.000 U/min liefert etwa 200 IOPS. Schreibaufwand (Write Penalty): RAID 10 = 2, RAID 5 = 4, RAID 6 = 6."
+    "Die Datenbank der Lesezeichen Online-Buchhandel GmbH erzeugt in der Spitze 6.000 IOPS, davon 70 % Lese- und 30 % Schreibzugriffe. Eine schnelle SAS-Festplatte liefert etwa 200 IOPS. Schreibaufwand (Write Penalty): RAID 10 = 2, RAID 5 = 4, RAID 6 = 6."
    ],
    "aufgabe": {
     "titel": "IOPS-Bedarf eines Datenbankspeichers berechnen",
@@ -5915,11 +5915,11 @@
       ],
       "hinweise": [
        {
-        "text": "gleiche Hardware bzw. gleicher Ort als Argument",
+        "text": "je richtiges Argument mit Begründung, z. B. gleiche Hardware bzw. gleicher Ort",
         "punkte": 3
        },
        {
-        "text": "Löschen durch Angreifer bzw. fehlende Trennung als Argument",
+        "text": "je richtiges Argument mit Begründung, z. B. Löschen durch Angreifer bzw. fehlende Trennung",
         "punkte": 3
        }
       ]
@@ -7130,7 +7130,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster."
+       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7157,7 +7157,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster."
+       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7184,7 +7184,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen."
+       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7636,7 +7636,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die monatlichen Kosten ohne Reservierung in Euro."
+       "Ergänzen Sie die monatlichen Kosten ohne Reservierung in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -7678,7 +7678,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten einer reservierten VM in Euro. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die monatlichen Kosten einer reservierten VM in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7726,7 +7726,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im Jahr in Euro, wenn der Webserver reserviert wird. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Ersparnis im Jahr in Euro, wenn der Webserver reserviert wird. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7773,7 +7773,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in Euro, die eine automatische Abschaltung außerhalb der 220 Stunden bringt."
+       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in Euro, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8424,7 +8424,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährlichen Kosten beider Varianten in Euro."
+       "Ergänzen Sie die jährlichen Kosten beider Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -8478,7 +8478,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist."
+       "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8619,7 +8619,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte in Euro (Abweichungen mit Vorzeichen)."
+       "Ergänzen Sie die Werte in Euro (Abweichungen mit Vorzeichen). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -9068,7 +9068,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten in Euro."
+       "Ergänzen Sie die Kosten in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -9549,7 +9549,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten der drei Varianten über 36 Monate in Euro."
+       "Ergänzen Sie die Kosten der drei Varianten über 36 Monate in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -9594,7 +9594,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in Euro."
+       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9667,7 +9667,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Kaufs in Euro, wenn der Restwert nur 5 % beträgt."
+       "Berechnen Sie die Kosten des Kaufs in Euro, wenn der Restwert nur 5 % beträgt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9853,7 +9853,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Pönale je Störung in Euro vor der Begrenzung."
+       "Ergänzen Sie die Pönale je Störung in Euro vor der Begrenzung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -9907,7 +9907,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag in Euro, den der Dienstleister tatsächlich gutschreibt."
+       "Berechnen Sie den Betrag in Euro, den der Dienstleister tatsächlich gutschreibt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -9983,6 +9983,1431 @@
         "text": "je richtiges Argument mit Begründung, z. B. niedrige Obergrenze",
         "punkte": 3
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u118",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 118,
+   "firma": "Formteilwerk Rabenstein GmbH",
+   "ausgangssituation": [
+    "Die Formteilwerk Rabenstein GmbH führt einen neuen Windows-Server ein. Für den Zugriff auf den Server braucht jede Person oder jedes Gerät eine Zugriffslizenz (CAL). Vereinfacht gelten diese Preise: User-CAL 45 €, Device-CAL 40 €."
+   ],
+   "aufgabe": {
+    "titel": "Zugriffslizenzen für einen Schichtbetrieb wählen",
+    "punkte": 21,
+    "einleitung": [
+     "In der Produktion teilen sich 90 Mitarbeiter in drei Schichten 30 feste PCs. In der Verwaltung arbeiten 20 Mitarbeiter mit je einem PC und einem Notebook."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Lizenzarten User-CAL und Device-CAL."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "User-CAL: gilt für eine Person, die von beliebig vielen Geräten auf den Server zugreifen darf.",
+       "Device-CAL: gilt für ein Gerät, an dem beliebig viele Personen arbeiten dürfen."
+      ],
+      "hinweise": [
+       {
+        "text": "User-CAL je Person, beliebig viele Geräte",
+        "punkte": 2
+       },
+       {
+        "text": "Device-CAL je Gerät, beliebig viele Personen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Lizenzkosten in Euro für drei Möglichkeiten: nur User-CALs, nur Device-CALs und eine Mischung aus Device-CALs für die Produktion und User-CALs für die Verwaltung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nur User-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "4950"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "nur Device-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "2800"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Mischung in €",
+         "art": "zahl",
+         "loesung": [
+          "2100"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "nur User-CALs: (90 + 20) · 45 € = 4.950 €",
+       "nur Device-CALs: 30 PCs + 20 · 2 Geräte = 70 Geräte; 70 · 40 € = 2.800 €",
+       "Mischung: 30 Device-CALs · 40 € = 1.200 € plus 20 User-CALs · 45 € = 900 €, zusammen 2.100 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Mischung für den Betrieb am günstigsten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Produktion nutzen drei Personen ein Gerät, dort ist die Device-CAL günstiger; in der Verwaltung nutzt eine Person zwei Geräte, dort ist die User-CAL günstiger. Die Mischung wählt je Bereich die passende Art."
+      ],
+      "hinweise": [
+       {
+        "text": "je Bereich die Art mit weniger Lizenzen gewählt (Produktion je Gerät, Verwaltung je Person)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Die 20 Verwaltungsmitarbeiter greifen künftig zusätzlich per Smartphone auf den Server zu. Ergänzen Sie die neuen Lizenzkosten in Euro für nur Device-CALs und die Mehrkosten der Mischung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten bei nur Device-CALs in €",
+         "art": "zahl",
+         "loesung": [
+          "3600"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Mehrkosten der Mischung in €",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "nur Device-CALs: 30 PCs + 20 · 3 Geräte (PC, Notebook, Smartphone) = 90 Device-CALs; 90 · 40 € = 3.600 €",
+       "Mischung: Die Verwaltung hat User-CALs, das Smartphone ist durch die Lizenz der Person abgedeckt: 0 € Mehrkosten"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Lizenzen, die außer den CALs für den Serverbetrieb anfallen können."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lizenz des Servers selbst (Kernlizenzen)",
+       "RDS-CALs für Remotedesktop-Zugriffe",
+       "Lizenz für die Datensicherungssoftware",
+       "Lizenz des Hypervisors bei virtuellem Betrieb",
+       "Lizenz für den Virenschutz auf dem Server"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Betrieb seine Lizenzen dokumentieren und laufend anpassen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei einer Lizenzprüfung (Audit) des Herstellers muss der Betrieb nachweisen, dass jeder Zugriff lizenziert ist. Wechseln Personal oder Geräte, ändert sich der Bedarf; ohne Pflege drohen Unterlizenzierung mit Nachzahlung oder unnötige Kosten."
+      ],
+      "hinweise": [
+       {
+        "text": "Nachweis bei Lizenzprüfung und Anpassung an Personal- oder Gerätewechsel",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u119",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 119,
+   "firma": "Planungsbüro Wiesengrund GmbH",
+   "ausgangssituation": [
+    "Bei der Planungsbüro Wiesengrund GmbH läuft die Herstellergarantie des zentralen Speichersystems aus. Das Büro rechnet im Mittel mit 0,5 Hardwareausfällen im Jahr. Jede Stunde Stillstand kostet vereinfacht 400 €."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Möglichkeiten nach Ablauf der Garantie",
+     "spalten": [
+      "Variante",
+      "Leistung",
+      "Kosten",
+      "erwartete Ausfalldauer je Ausfall"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Vor-Ort-Service am nächsten Arbeitstag",
+       "2.100 € je Jahr",
+       "20 h"
+      ],
+      [
+       "B",
+       "Vor-Ort-Service in 4 Stunden rund um die Uhr",
+       "3.900 € je Jahr",
+       "5 h"
+      ],
+      [
+       "C",
+       "kein Vertrag, Reparatur nach Aufwand",
+       "im Mittel 2.500 € je Ausfall",
+       "72 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wartungsvertrag nach Ablauf der Herstellergarantie",
+    "punkte": 22,
+    "einleitung": [
+     "Drei Möglichkeiten stehen zur Wahl (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die erwarteten jährlichen Kosten der drei Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Variante A in €",
+         "art": "zahl",
+         "loesung": [
+          "6100"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Variante B in €",
+         "art": "zahl",
+         "loesung": [
+          "4900"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Variante C in €",
+         "art": "zahl",
+         "loesung": [
+          "15650"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 2.100 € + 0,5 · 20 h · 400 € = 2.100 € + 4.000 € = 6.100 €",
+       "B: 3.900 € + 0,5 · 5 h · 400 € = 3.900 € + 1.000 € = 4.900 €",
+       "C: 0,5 · (2.500 € + 72 h · 400 €) = 0,5 · 31.300 € = 15.650 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stillstandskosten je Stunde in Euro, bei denen die Varianten A und B gleich teuer sind. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 240,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2.100 + 0,5 · 20 · x = 3.900 + 0,5 · 5 · x",
+       "2.100 + 10x = 3.900 + 2,5x",
+       "7,5x = 1.800, x = 240 €; darüber ist B günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten beider Varianten mit x gleichgesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "nach x aufgelöst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Reaktionszeit und Wiederherstellungszeit in einem Wartungsvertrag."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Reaktionszeit: Zeit, bis der Dienstleister nach der Meldung mit der Arbeit beginnt (z. B. Techniker vor Ort). Wiederherstellungszeit: Zeit, bis das System wieder läuft. Eine kurze Reaktionszeit garantiert noch keine kurze Ausfalldauer."
+      ],
+      "hinweise": [
+       {
+        "text": "Reaktionszeit als Beginn der Arbeit, Wiederherstellungszeit als Ende des Ausfalls",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die der Wartungsvertrag regeln sollte."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Servicezeiten (Tage und Uhrzeiten)",
+       "Verfügbarkeit von Ersatzteilen",
+       "Firmware-Updates",
+       "Support-Hotline und Meldeweg",
+       "Laufzeit, Kündigung und Preisanpassung",
+       "Verbleib defekter Datenträger beim Kunden"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum vor dem Abschluss das Supportende des Herstellers geprüft werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach dem Supportende (End of Support) liefert der Hersteller keine Ersatzteile und Updates mehr; ein teurer Vertrag kann dann nicht mehr erfüllt werden, und eine Ablösung des Geräts ist sinnvoller."
+      ],
+      "hinweise": [
+       {
+        "text": "nach dem Supportende keine Ersatzteile und Updates, Ablösung statt Vertrag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum defekte Festplatten beim Planungsbüro bleiben sollen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auf den defekten Platten liegen Kundendaten und Planunterlagen. Gibt das Büro sie dem Dienstleister mit, verliert es die Kontrolle darüber; es muss sie selbst sicher löschen oder vernichten (Datenschutz)."
+      ],
+      "hinweise": [
+       {
+        "text": "Daten auf der defekten Platte bleiben unter eigener Kontrolle und werden sicher vernichtet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u120",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 120,
+   "firma": "Versicherungsagentur Albers & Kühn",
+   "ausgangssituation": [
+    "Die Versicherungsagentur Albers & Kühn hat 50 Arbeitsplätze und vergleicht für fünf Jahre Desktop-PCs mit Thin Clients an einem Terminalserver (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kosten der beiden Varianten",
+     "spalten": [
+      "Posten",
+      "Desktop-PC",
+      "Thin Client"
+     ],
+     "zeilen": [
+      [
+       "Anschaffung je Gerät",
+       "750 €",
+       "350 €"
+      ],
+      [
+       "Leistungsaufnahme je Gerät",
+       "60 W",
+       "10 W"
+      ],
+      [
+       "Betreuung je Gerät und Jahr",
+       "3 h",
+       "1 h"
+      ],
+      [
+       "Terminalserver einmalig",
+       "entfällt",
+       "18.000 €"
+      ],
+      [
+       "Remotedesktop-Lizenz je Arbeitsplatz",
+       "entfällt",
+       "120 €"
+      ],
+      [
+       "Serverbetrieb je Jahr",
+       "entfällt",
+       "2.000 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Thin Clients und Desktop-PCs über fünf Jahre vergleichen",
+    "punkte": 20,
+    "einleitung": [
+     "Jedes Gerät läuft 2.000 Stunden im Jahr. Strom kostet 0,30 € je kWh, eine Stunde Betreuung 60 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten in Euro über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Desktop-PCs: Strom in €",
+         "art": "zahl",
+         "loesung": [
+          "9000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Desktop-PCs: Betreuung in €",
+         "art": "zahl",
+         "loesung": [
+          "45000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Desktop-PCs: gesamt in €",
+         "art": "zahl",
+         "loesung": [
+          "91500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Thin Clients: Strom in €",
+         "art": "zahl",
+         "loesung": [
+          "1500"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Thin Clients: Betreuung in €",
+         "art": "zahl",
+         "loesung": [
+          "15000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Thin Clients: gesamt in €",
+         "art": "zahl",
+         "loesung": [
+          "68000"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Strom je Gerät und Jahr: PC 60 W · 2.000 h = 120 kWh = 36 €; Thin Client 10 W · 2.000 h = 20 kWh = 6 €",
+       "PCs: Anschaffung 50 · 750 € = 37.500 €, Strom 50 · 36 € · 5 = 9.000 €, Betreuung 50 · 3 h · 60 € · 5 = 45.000 €, gesamt 91.500 €",
+       "Thin Clients: Anschaffung 50 · 350 € = 17.500 €, Strom 50 · 6 € · 5 = 1.500 €, Betreuung 50 · 1 h · 60 € · 5 = 15.000 €,",
+       "Terminalserver 18.000 €, Remotedesktop-Lizenzen 50 · 120 € = 6.000 €, Serverbetrieb 5 · 2.000 € = 10.000 €, gesamt 68.000 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten je Arbeitsplatz und Jahr in Euro und die Einsparung der Thin Clients in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Desktop-PCs je Arbeitsplatz und Jahr in € in €",
+         "art": "zahl",
+         "loesung": [
+          "366"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Thin Clients je Arbeitsplatz und Jahr in € in €",
+         "art": "zahl",
+         "loesung": [
+          "272"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einsparung in % in €",
+         "art": "zahl",
+         "loesung": [
+          "25,68"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "PC: 91.500 € / (50 · 5) = 366 €",
+       "Thin Client: 68.000 € / 250 = 272 €",
+       "Einsparung 23.500 € / 91.500 € = 25,68 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Risiken oder versteckte Kosten der Thin-Client-Lösung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Terminalserver als zentraler Ausfallpunkt",
+       "Redundanz für den Server kostet zusätzlich",
+       "grafiklastige Anwendungen und Videokonferenzen laufen schlechter",
+       "Scanner oder Signaturpads funktionieren nicht immer",
+       "kein Arbeiten ohne Netz",
+       "Fachwissen und Wartungsfenster für den Server nötig"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Terminalserver redundant ausgelegt werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Alle 50 Arbeitsplätze hängen am Terminalserver. Fällt er aus, kann niemand mehr arbeiten; ein zweiter Server (oder Cluster) verhindert den Stillstand der ganzen Agentur."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Ausfall legt alle Arbeitsplätze still",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Agentur die geschätzten Betreuungsstunden vor der Entscheidung absichern kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Betreuungsstunden beeinflussen das Ergebnis am stärksten. Ein Pilotbetrieb mit einigen Thin Clients über einige Wochen zeigt den echten Aufwand; Tickets und Zeiten werden erfasst und mit den PCs verglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Pilotbetrieb mit Erfassung des echten Betreuungsaufwands",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u121",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 121,
+   "firma": "Pharmagroßhandel Lindwurm KG",
+   "ausgangssituation": [
+    "Die IT der Pharmagroßhandel Lindwurm KG installiert Software bisher von Hand: etwa 400 Installationen im Jahr zu je 45 Minuten. Der interne Stundensatz beträgt 55 €."
+   ],
+   "aufgabe": {
+    "titel": "Amortisation einer automatisierten Softwareverteilung",
+    "punkte": 22,
+    "einleitung": [
+     "Eine Softwareverteilung kostet einmalig 14.000 € (Lizenz und Einrichtung) und 2.000 € Wartung im Jahr. Eine Installation braucht danach nur noch 5 Minuten Betreuungszeit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zeitersparnis im Jahr in h",
+         "art": "zahl",
+         "loesung": [
+          "266,67"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einsparung vor Wartung in €",
+         "art": "zahl",
+         "loesung": [
+          "14666,67"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Nettoeinsparung nach Wartung in €",
+         "art": "zahl",
+         "loesung": [
+          "12666,67"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "je Installation 45 min − 5 min = 40 min",
+       "400 · 40 min / 60 = 266,67 h",
+       "266,666… h · 55 € = 14.666,67 €",
+       "14.666,67 € − 2.000 € = 12.666,67 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Werten die Amortisationszeit in Monaten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 13.26,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14.000 € / 12.666,67 € = 1,105 Jahre",
+       "1,105 · 12 = 13,26 Monate"
+      ],
+      "hinweise": [
+       {
+        "text": "Investition durch Nettoeinsparung geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "in Monate umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Installationen im Jahr mindestens nötig sind, damit sich die Investition in zwei Jahren amortisiert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Installationen",
+       "ergebnis": 246,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "nötige Nettoeinsparung 14.000 € / 2 = 7.000 € je Jahr",
+       "plus Wartung: 9.000 € je Jahr",
+       "je Installation 40 / 60 h · 55 € = 36,67 €",
+       "9.000 € / 36,67 € = 245,5, aufgerundet 246 Installationen"
+      ],
+      "hinweise": [
+       {
+        "text": "Nettoeinsparung 7.000 € je Jahr angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Wartung 2.000 € addiert",
+        "punkte": 1
+       },
+       {
+        "text": "durch Ersparnis je Installation geteilt und aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile der Softwareverteilung, die sich nicht in Euro ausdrücken lassen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "einheitliche Softwarestände auf allen Rechnern",
+       "Sicherheitsupdates schneller verteilt",
+       "Protokoll und Überblick über installierte Lizenzen",
+       "weniger Fehler als bei Installation von Hand",
+       "Installation auch außerhalb der Arbeitszeit"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Voraussetzungen für den Einsatz der Softwareverteilung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Programme müssen als Pakete ohne Rückfragen installierbar sein (unbeaufsichtigte Installation).",
+       "Auf den Rechnern läuft ein Agent bzw. sie sind im Verzeichnisdienst erfasst und über das Netz erreichbar.",
+       "Lizenzen müssen für die verteilte Software vorhanden und zugeordnet sein."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Voraussetzung mit Beschreibung, z. B. Pakete ohne Rückfragen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Voraussetzung mit Beschreibung, z. B. Agent und Erreichbarkeit der Rechner",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Amortisationszeit allein für die Entscheidung nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Rechnung beruht auf geschätzten Mengen und Zeiten; ändern sie sich, ändert sich das Ergebnis. Nicht in Euro messbare Vorteile wie Sicherheit und einheitliche Stände fehlen ebenso wie Aufwand für Paketierung und Schulung."
+      ],
+      "hinweise": [
+       {
+        "text": "Schätzwerte und nicht messbare Vorteile oder Zusatzaufwand fehlen in der Rechnung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u122",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 122,
+   "firma": "Kompass IT-Systemhaus GmbH",
+   "ausgangssituation": [
+    "Die Kompass IT-Systemhaus GmbH bietet ein Managed-Workplace-Paket für 49 € je Arbeitsplatz und Monat an. Variable Kosten je Arbeitsplatz und Monat: Softwarelizenzen 14 €, Sicherheitslösung 4 €, Support 0,25 Stunden zu 60 €. Die Fixkosten für Plattform und Team betragen 6.400 € im Monat. Zurzeit sind 520 Arbeitsplätze unter Vertrag."
+   ],
+   "aufgabe": {
+    "titel": "Deckungsbeitrag eines Managed-Workplace-Pakets",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Neukunde mit 120 Arbeitsplätzen möchte nur 42 € je Arbeitsplatz und Monat zahlen. Die Fixkosten bleiben dabei gleich."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung des Deckungsbeitrags für das Paket."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Deckungsbeitrag ist der Erlös je Arbeitsplatz abzüglich der variablen Kosten. Er zeigt, wie viel jeder Arbeitsplatz zur Deckung der Fixkosten und danach zum Gewinn beiträgt."
+      ],
+      "hinweise": [
+       {
+        "text": "Erlös minus variable Kosten, Beitrag zur Deckung der Fixkosten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des Pakets in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "variable Kosten je Arbeitsplatz und Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Deckungsbeitrag je Arbeitsplatz und Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Betriebsergebnis im Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "1920"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "variable Kosten: 14 € + 4 € + 0,25 · 60 € = 33 €",
+       "Deckungsbeitrag: 49 € − 33 € = 16 €",
+       "Betriebsergebnis: 520 · 16 € − 6.400 € = 8.320 € − 6.400 € = 1.920 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Arbeitsplätze, ab der das Paket seine Fixkosten deckt (Break-even)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitsplätze",
+       "ergebnis": 400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6.400 € / 16 € = 400 Arbeitsplätze"
+      ],
+      "hinweise": [
+       {
+        "text": "Fixkosten durch Deckungsbeitrag geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte zum Angebot des Neukunden in Euro, die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Deckungsbeitrag je Arbeitsplatz bei 42 € in €",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zusätzlicher Deckungsbeitrag im Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "1080"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "neues Betriebsergebnis im Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "3000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "kurzfristige Preisuntergrenze je Arbeitsplatz in €",
+         "art": "zahl",
+         "loesung": [
+          "33"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "langfristige Preisuntergrenze je Arbeitsplatz in €",
+         "art": "zahl",
+         "loesung": [
+          "43"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "42 € − 33 € = 9 €",
+       "120 · 9 € = 1.080 €",
+       "1.920 € + 1.080 € = 3.000 €",
+       "kurzfristig: variable Kosten 33 €",
+       "langfristig: 33 € + 6.400 € / 640 = 33 € + 10 € = 43 €"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Systemhaus den Auftrag des Neukunden annehmen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Annehmen, aber befristet: 42 € liegen über der kurzfristigen Preisuntergrenze von 33 €, der Auftrag bringt 1.080 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit kurz- und langfristiger Preisuntergrenze und schlüssige Entscheidung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Risiken des niedrigeren Preises für das Systemhaus."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Bestandskunden verlangen ebenfalls Rabatt",
+       "Preis deckt auf Dauer die Fixkosten nicht",
+       "mehr Arbeitsplätze brauchen mehr Personal, die Fixkosten steigen",
+       "höherer Supportaufwand als geplant"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u123",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 123,
+   "firma": "Systemhaus Brückenkopf GmbH",
+   "ausgangssituation": [
+    "Sie arbeiten bei der Systemhaus Brückenkopf GmbH. Das Systemhaus hat der Arztpraxis Dr. Seidel ein NAS mit vier Laufwerksschächten für 2.200 € netto verkauft. Vertraglich gilt die gesetzliche Gewährleistung von zwei Jahren. Die Praxis ist Unternehmerin, aber kein Kaufmann; ein Verbrauchsgüterkauf liegt nicht vor."
+   ],
+   "aufgabe": {
+    "titel": "Defektes NAS nach zehn Monaten reklamiert",
+    "punkte": 20,
+    "einleitung": [
+     "Nach zehn Monaten erkennt das NAS einen Schacht nicht mehr, die Backplane ist defekt. Die Praxis meldet den Mangel sofort und verlangt ihr Geld zurück."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Stufen der Rechte der Praxis in der Reihenfolge, in der sie sie geltend machen kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst Nacherfüllung: Die Praxis wählt Reparatur oder Lieferung eines neuen Geräts.",
+       "Erst wenn die Nacherfüllung fehlschlägt (in der Regel nach dem zweiten erfolglosen Versuch), verweigert wird oder eine gesetzte Frist abläuft: Rücktritt vom Vertrag oder Minderung des Preises; Schadensersatz zusätzlich, wenn das Systemhaus den Mangel zu vertreten hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Nacherfüllung (Reparatur oder Ersatz) zuerst",
+        "punkte": 2
+       },
+       {
+        "text": "Rücktritt oder Minderung erst nach gescheiterter Nacherfüllung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Nach zwei gescheiterten Reparaturen behält die Praxis das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie die Beträge netto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "geminderter Preis in €",
+         "art": "zahl",
+         "loesung": [
+          "1760"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Erstattung an die Praxis in €",
+         "art": "zahl",
+         "loesung": [
+          "440"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "geminderter Preis = Kaufpreis · Wert mit Mangel / Wert ohne Mangel = 2.200 € · 2.000 / 2.500 = 1.760 €",
+       "Erstattung: 2.200 € − 1.760 € = 440 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wer nachweisen muss, dass der Mangel schon bei der Übergabe bestand."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Praxis: Da kein Verbrauchsgüterkauf vorliegt, gilt die Vermutung zugunsten des Käufers (§ 477 BGB) nicht. Die Praxis muss belegen, dass der Fehler der Backplane bei Übergabe schon angelegt war."
+      ],
+      "hinweise": [
+       {
+        "text": "Praxis trägt die Beweislast, weil kein Verbrauchsgüterkauf vorliegt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schritte, mit denen das Systemhaus die Reklamation praktisch bearbeitet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Reklamation dokumentieren",
+       "Mangel prüfen und Nacherfüllung anbieten",
+       "Leihgerät stellen, damit die Sicherung weiterläuft",
+       "Rückgriff beim eigenen Lieferanten nehmen",
+       "Termin und Ergebnis der Reparatur der Praxis mitteilen"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die gesetzliche Gewährleistung mit einer Herstellergarantie."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gewährleistung: gesetzlich, richtet sich gegen den Verkäufer, deckt Mängel, die bei Übergabe vorhanden waren.",
+       "Garantie: freiwilliges Versprechen, meist des Herstellers, mit selbst festgelegten Bedingungen und Laufzeit; gilt zusätzlich und schränkt die Gewährleistung nicht ein."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechtsgrundlage und Anspruchsgegner verglichen (Gesetz/Verkäufer gegen freiwillig/Hersteller)",
+        "punkte": 2
+       },
+       {
+        "text": "Umfang und Bedingungen verglichen (Mangel bei Übergabe gegen eigene Bedingungen)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Laufwerke bei der Reparatur in der Praxis bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auf den Laufwerken liegen Patientendaten (besonders schützenswerte Gesundheitsdaten). Für die Reparatur der Backplane werden sie nicht gebraucht; sie bleiben deshalb unter der Kontrolle der Praxis."
+      ],
+      "hinweise": [
+       {
+        "text": "Patientendaten bleiben unter Kontrolle der Praxis, Laufwerke für die Reparatur nicht nötig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u124",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 124,
+   "firma": "Stadtverwaltung Lindenau",
+   "ausgangssituation": [
+    "Die Stadtverwaltung Lindenau hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote zur Erneuerung der Server",
+     "spalten": [
+      "Angebot",
+      "Preis",
+      "Leistungspunkte",
+      "Ausschlusskriterien"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "84.000 €",
+       "620",
+       "alle erfüllt"
+      ],
+      [
+       "B",
+       "72.000 €",
+       "540",
+       "alle erfüllt"
+      ],
+      [
+       "C",
+       "65.000 €",
+       "590",
+       "\"Vor-Ort-Service in 4 Stunden\" nicht erfüllt"
+      ],
+      [
+       "D",
+       "91.000 €",
+       "700",
+       "alle erfüllt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Angebote einer Kommune nach der Richtwertmethode werten",
+    "punkte": 20,
+    "einleitung": [
+     "Vier Angebote liegen vor (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Angebot nicht gewertet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Angebot C wird ausgeschlossen, weil es das Ausschlusskriterium \"Vor-Ort-Service in 4 Stunden\" nicht erfüllt, obwohl es das günstigste Angebot ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Angebot C wegen des nicht erfüllten Ausschlusskriteriums",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen der gewerteten Angebote. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kennzahl Angebot A",
+         "art": "zahl",
+         "loesung": [
+          "7,38"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kennzahl Angebot B",
+         "art": "zahl",
+         "loesung": [
+          "7,50"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kennzahl Angebot D",
+         "art": "zahl",
+         "loesung": [
+          "7,69"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 620 / 84 = 7,38",
+       "B: 540 / 72 = 7,50",
+       "D: 700 / 91 = 7,69"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Angebot den Zuschlag erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Angebot D hat mit 7,69 das beste Verhältnis von Leistung zu Preis. Öffentliche Auftraggeber müssen das wirtschaftlichste Angebot wählen, nicht das billigste; deshalb zählen die Leistungspunkte mit."
+      ],
+      "hinweise": [
+       {
+        "text": "D mit der höchsten Kennzahl als wirtschaftlichstes, nicht billigstes Angebot",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Bieter C bietet nach der Öffnung an, den 4-Stunden-Service nachzureichen. Erläutern Sie, wie die Vergabestelle reagiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nachverhandlungen über Preis und Leistung sind im offenen Verfahren nicht erlaubt, weil sie die Gleichbehandlung der Bieter verletzen. Das Angebot C bleibt ausgeschlossen."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Nachverhandlung wegen Gleichbehandlung, C bleibt ausgeschlossen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, die die Bieter vor Ablauf der Angebotsfrist hatten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fragen zu den Vergabeunterlagen stellen (Antwort geht an alle Bieter)",
+       "unklare oder benachteiligende Anforderungen rügen",
+       "Angebot bis zum Fristende ändern oder zurückziehen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kriterien, für die eine Kommune Leistungspunkte vergeben kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Servicezeiten und Reaktionszeit",
+       "Energieeffizienz",
+       "Erweiterbarkeit",
+       "Garantiedauer",
+       "Rechenleistung",
+       "Ausfallsicherheit (z. B. redundante Netzteile)"
       ]
      }
     ]
