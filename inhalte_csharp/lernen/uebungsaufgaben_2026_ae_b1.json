@@ -24058,6 +24058,2370 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u100",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 100,
+   "firma": "Restaurant Zum Fährhaus",
+   "ausgangssituation": [
+    "Das Restaurant Zum Fährhaus erhält Beschwerden eines blinden Stammgastes: Er kann mit seinem Screenreader nicht online reservieren.",
+    "Den Ausschnitt des Formulars zeigt Anlage 1. Bei einem Fehler schreibt das Skript den Text der Fehlermeldung in das Element mit der Kennung fehler."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausschnitt des Reservierungsformulars",
+     "zeilen": [
+      "<img src=\"logo.png\">",
+      "<div>Name</div>",
+      "<input type=\"text\" id=\"n\" placeholder=\"Name\">",
+      "<div>Personen</div>",
+      "<input type=\"text\" id=\"p\">",
+      "<div style=\"color:red\" id=\"fehler\"></div>",
+      "<div>Bereich:</div>",
+      "<input type=\"radio\" name=\"b\" value=\"innen\"> Innen",
+      "<input type=\"radio\" name=\"b\" value=\"terrasse\"> Terrasse",
+      "<div class=\"knopf\" onclick=\"senden()\">Reservieren</div>"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Reservierungsformular für Screenreader in HTML überarbeiten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie machen das Formular barrierefrei."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Mängel des Ausschnitts in Anlage 1 für Nutzer eines Screenreaders."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Logo hat kein alt-Attribut; der Screenreader liest den Dateinamen vor.",
+       "Die Beschriftungen sind div-Elemente und nicht mit den Feldern verknüpft; beim Fokus auf ein Feld hört der Nutzer nicht, wofür es ist. Ein Platzhalter ersetzt keine Beschriftung.",
+       "Die Radioknöpfe haben keine Gruppenbeschriftung, und Innen und Terrasse sind nicht mit den Knöpfen verknüpft.",
+       "Die Fehlermeldung wird nur sichtbar eingefügt und nicht angesagt; sie ist nur durch Farbe hervorgehoben.",
+       "Der Knopf ist ein div: nicht per Tabulator erreichbar, nicht per Tastatur auslösbar und nicht als Knopf angesagt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Beschriftungen nicht mit den Feldern verknüpft (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Fehlermeldung wird nicht angesagt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Knopf als div nicht per Tastatur bedienbar (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ausschnitt aus Anlage 1 in barrierefreiem HTML."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "<img src=\"logo.png\" alt=\"Restaurant Zum Fährhaus\">",
+       "<label for=\"name\">Name</label> <input type=\"text\" id=\"name\" name=\"name\" autocomplete=\"name\" required>",
+       "<label for=\"personen\">Anzahl Personen</label> <input type=\"number\" id=\"personen\" name=\"personen\" min=\"1\" max=\"12\" required aria-describedby=\"fehler\">",
+       "<div id=\"fehler\" role=\"alert\"></div>",
+       "<fieldset><legend>Bereich</legend> <input type=\"radio\" id=\"innen\" name=\"bereich\" value=\"innen\"> <label for=\"innen\">Innen</label> <input type=\"radio\" id=\"terrasse\" name=\"bereich\" value=\"terrasse\"> <label for=\"terrasse\">Terrasse</label></fieldset>",
+       "<button type=\"submit\">Tisch reservieren</button>",
+       "Die Fehlermeldung beginnt mit „Fehler:“ und nennt das Feld, damit sie nicht nur durch Farbe erkennbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "alt-Text am Logo",
+        "punkte": 1
+       },
+       {
+        "text": "label mit for zur id der Felder",
+        "punkte": 2
+       },
+       {
+        "text": "Personenfeld als Zahl und Pflichtfeld",
+        "punkte": 1
+       },
+       {
+        "text": "Fehlermeldung mit role=\"alert\" bzw. aria-live",
+        "punkte": 2
+       },
+       {
+        "text": "fieldset und legend für die Radioknöpfe, je ein label",
+        "punkte": 2
+       },
+       {
+        "text": "echter button statt div",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Wege, das überarbeitete Formular zu testen, ohne selbst auf einen Screenreader angewiesen zu sein."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Formular wird vollständig nur mit der Tastatur ausgefüllt und abgeschickt.",
+       "Ein kostenloser Screenreader wie NVDA unter Windows oder VoiceOver auf dem iPhone wird eingeschaltet, und jede Ansage wird mit der erwarteten Ansage verglichen.",
+       "Ein automatisches Prüfwerkzeug findet fehlende Beschriftungen und Alternativtexte."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Testweg mit Beschreibung, z. B. nur mit Tastatur bedienen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testweg mit Beschreibung, z. B. Screenreader einschalten und Ansagen vergleichen oder Prüfwerkzeug (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zusätzlich eine Person testen sollte, die täglich mit einem Screenreader arbeitet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wer täglich mit Screenreader arbeitet, nutzt Kurzbefehle und Gewohnheiten, die Sehende nicht kennen; Probleme im echten Gebrauch zeigt erst diese Person, z. B. der Stammgast selbst."
+      ],
+      "hinweise": [
+       {
+        "text": "echte Nutzungsweise mit Kurzbefehlen, Probleme im echten Gebrauch",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u101",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 101,
+   "firma": "Dachdeckerbetrieb Hagemeister",
+   "ausgangssituation": [
+    "Der Dachdeckerbetrieb Hagemeister lässt eine Tablet-App entwickeln, mit der die Gesellen Aufträge auf der Baustelle ansehen, Material buchen und Fotos dokumentieren. Der Meister ist unsicher, ob die Abläufe für seine Gesellen passen.",
+    "Das Team erwartet bis zur Freigabe etwa 12 Änderungen an den Abläufen. Die Schätzwerte stehen in Anlage 1. Ein Geselle meint: „Mit Papier kann ich mir das nicht vorstellen, ich will das auf dem Tablet sehen.“"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schätzwerte (Stundensatz 70 Euro)",
+     "spalten": [
+      "Variante",
+      "Erstellung",
+      "Aufwand je Änderung"
+     ],
+     "zeilen": [
+      [
+       "Papierprototyp",
+       "6 h",
+       "0,5 h"
+      ],
+      [
+       "Klickbarer Prototyp",
+       "24 h",
+       "2 h"
+      ],
+      [
+       "Kein Prototyp, direkt Programm",
+       "0 h",
+       "16 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Prototyp für die Auftrags-App auswählen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie wählen das Vorgehen für die Prototypen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Prototyparten Papierprototyp und klickbarer Prototyp."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Papierprototyp besteht aus gezeichneten Bildschirmen auf Papier. Eine Person spielt den Computer und legt beim Tippen den nächsten Bildschirm hin; er ist sehr schnell erstellt und geändert.",
+       "Ein klickbarer Prototyp wird mit einem Werkzeug für Entwürfe erstellt und läuft auf dem Tablet. Knöpfe führen zu den nächsten Bildschirmen, es gibt aber keine echte Logik und keine echten Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "Papierprototyp: gezeichnete Bildschirme, Person spielt den Computer",
+        "punkte": 2
+       },
+       {
+        "text": "klickbarer Prototyp: auf dem Gerät, ohne echte Logik",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Begriffe horizontaler und vertikaler Prototyp."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein horizontaler Prototyp zeigt viele Funktionen in der Breite, aber jeweils nur die Oberfläche.",
+       "Ein vertikaler Prototyp setzt eine einzelne Funktion durch alle Schichten bis zur Datenhaltung um, z. B. die Materialbuchung."
+      ],
+      "hinweise": [
+       {
+        "text": "horizontal: viele Funktionen, nur Oberfläche",
+        "punkte": 2
+       },
+       {
+        "text": "vertikal: eine Funktion durch alle Schichten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Gesamtstunden aus Erstellung und Änderungen und den Gesamtkosten in Euro jeder Variante."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Variante",
+        "Gesamtstunden",
+        "Gesamtkosten in Euro"
+       ],
+       "zeilen": [
+        [
+         "Papierprototyp",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "840",
+           "840,00",
+           "840.00",
+           "840 Euro",
+           "840Euro",
+           "840 €",
+           "840€",
+           "840 EUR",
+           "840EUR",
+           "840,00 Euro",
+           "840,00Euro",
+           "840,00 €",
+           "840,00€",
+           "840,00 EUR",
+           "840,00EUR",
+           "840.00 Euro",
+           "840.00Euro",
+           "840.00 €",
+           "840.00€",
+           "840.00 EUR",
+           "840.00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Klickbarer Prototyp",
+         {
+          "loesung": [
+           "48"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3 360",
+           "3360",
+           "3 360,00",
+           "3360.00",
+           "3360,00",
+           "3 360 Euro",
+           "3 360Euro",
+           "3 360 €",
+           "3 360€",
+           "3 360 EUR",
+           "3 360EUR",
+           "3360 Euro",
+           "3360Euro",
+           "3360 €",
+           "3360€",
+           "3360 EUR",
+           "3360EUR",
+           "3 360,00 Euro",
+           "3 360,00Euro",
+           "3 360,00 €",
+           "3 360,00€",
+           "3 360,00 EUR",
+           "3 360,00EUR",
+           "3360.00 Euro",
+           "3360.00Euro",
+           "3360.00 €",
+           "3360.00€",
+           "3360.00 EUR",
+           "3360.00EUR",
+           "3360,00 Euro",
+           "3360,00Euro",
+           "3360,00 €",
+           "3360,00€",
+           "3360,00 EUR",
+           "3360,00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kein Prototyp",
+         {
+          "loesung": [
+           "192"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "13 440",
+           "13440",
+           "13 440,00",
+           "13440.00",
+           "13440,00",
+           "13 440 Euro",
+           "13 440Euro",
+           "13 440 €",
+           "13 440€",
+           "13 440 EUR",
+           "13 440EUR",
+           "13440 Euro",
+           "13440Euro",
+           "13440 €",
+           "13440€",
+           "13440 EUR",
+           "13440EUR",
+           "13 440,00 Euro",
+           "13 440,00Euro",
+           "13 440,00 €",
+           "13 440,00€",
+           "13 440,00 EUR",
+           "13 440,00EUR",
+           "13440.00 Euro",
+           "13440.00Euro",
+           "13440.00 €",
+           "13440.00€",
+           "13440.00 EUR",
+           "13440.00EUR",
+           "13440,00 Euro",
+           "13440,00Euro",
+           "13440,00 €",
+           "13440,00€",
+           "13440,00 EUR",
+           "13440,00EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Papierprototyp: 6 h + 12 · 0,5 h = 12 h, 12 h · 70 Euro = 840 Euro",
+       "Klickbarer Prototyp: 24 h + 12 · 2 h = 48 h, 48 h · 70 Euro = 3 360 Euro",
+       "Kein Prototyp: 12 · 16 h = 192 h, 192 h · 70 Euro = 13 440 Euro"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung eines Vorgehens mit zwei Argumenten: zur Rechnung und zur Aussage des Gesellen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zuerst werden die Abläufe mit dem Papierprototyp mit dem Meister und zwei Gesellen geklärt. Das ist die günstigste Variante, und grobe Fehler werden früh gefunden.",
+       "Danach werden die wichtigsten Abläufe als klickbarer Prototyp auf dem Tablet gezeigt, weil sich die Gesellen die Bedienung auf Papier schwer vorstellen können; dabei lassen sich Knopfgröße, Lesbarkeit im Sonnenlicht und Bedienung mit Handschuhen prüfen. Weil die meisten Änderungen schon auf Papier erledigt sind, bleiben die Kosten deutlich unter denen ohne Prototyp."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnung: Papier zuerst als günstigste Variante, Fehler früh gefunden",
+        "punkte": 3
+       },
+       {
+        "text": "Geselle: danach klickbar auf dem Tablet, Bedienung im Einsatz prüfbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u102",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 102,
+   "firma": "Abwasserzweckverband Saalegrund",
+   "ausgangssituation": [
+    "Der Abwasserzweckverband Saalegrund überwacht seine Kläranlage über einen Leitstand. Die Software zeigt Pumpen, Becken und Gebläse als Symbole. In der Nachtschicht arbeitet nur eine Person.",
+    "Beobachtungen, Leuchtdichten und Zielwert stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Beobachtungen und Werte",
+     "zeilen": [
+      "„In Ordnung“ wird als grüner Text #66BB6A auf Weiß angezeigt, eine Störung als roter Text #FF0000 auf Schwarz; die Zustände unterscheiden sich nur durch die Farbe.",
+      "In einer Schicht von 8 Stunden erscheinen im Mittel 180 Alarme. Etwa 60 % davon sind Folgealarme, die nach einem anderen Alarm automatisch auftreten.",
+      "Alle Alarme sehen gleich aus und erzeugen den gleichen Ton.",
+      "Zielwert (vereinfacht): höchstens 6 Alarme je Stunde für eine Person.",
+      "Relative Leuchtdichten: #FFFFFF = 1,0; #000000 = 0,0; #66BB6A = 0,3941; #2E7D32 = 0,1548; #FF0000 = 0,2126.",
+      "Kontrastverhältnis K = (L1 + 0,05) / (L2 + 0,05) mit L1 als hellerer Farbe."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Alarmanzeige im Leitstand übersichtlich und kontrastreich gestalten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie verbessern die Alarmanzeige."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis der Anzeige „in Ordnung“: Grün #66BB6A auf Weiß. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.36,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(1,0 + 0,05) / (0,3941 + 0,05) = 1,05 / 0,4441 = 2,36"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Weiß als hellerer Farbe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis der Anzeige „Störung“: Rot #FF0000 auf Schwarz. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 5.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(0,2126 + 0,05) / (0,0 + 0,05) = 0,2626 / 0,05 = 5,25"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Rot als hellerer Farbe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis von Dunkelgrün #2E7D32 auf Weiß. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 5.13,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,05 / (0,1548 + 0,05) = 1,05 / 0,2048 = 5,13"
+      ],
+      "hinweise": [
+       {
+        "text": "Leuchtdichte von Dunkelgrün eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung der drei Kontrastverhältnisse mit dem Grenzwert 4,5 : 1 für normalen Text."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Grün auf Weiß liegt unter 4,5 : 1 und reicht nicht. Rot auf Schwarz und Dunkelgrün auf Weiß liegen darüber; Dunkelgrün ist damit ein geeigneter Ersatz für das helle Grün."
+      ],
+      "hinweise": [
+       {
+        "text": "helles Grün zu schwach, Dunkelgrün als Ersatz",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Alarme je Stunde heute. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme",
+       "ergebnis": 22.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "180 / 8 h = 22,5 Alarme je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Alarme der Schicht durch 8 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Alarme je Stunde nach Unterdrückung der Folgealarme."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "180 · (1 - 0,60) = 72 Alarme je Schicht",
+       "72 / 8 h = 9 Alarme je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "72 Alarme je Schicht ohne Folgealarme",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Alarme je Schicht danach zusätzlich wegfallen müssen, um den Zielwert zu erreichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme",
+       "ergebnis": 24,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zielwert je Schicht: 6 · 8 = 48 Alarme",
+       "72 - 48 = 24 Alarme, z. B. durch bessere Grenzwerte oder Hinweise statt Alarme"
+      ],
+      "hinweise": [
+       {
+        "text": "Zielwert 48 je Schicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Alarmanzeige die Person im Leitstand besser unterstützt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jeder Zustand bekommt neben der Farbe ein eigenes Symbol und einen Text, z. B. Haken für „in Ordnung“ und Warndreieck für „Störung“.",
+       "Alarme werden nach Priorität eingeteilt, z. B. hoch, mittel, niedrig, mit unterschiedlichem Ton; nur hohe Alarme verlangen eine sofortige Reaktion.",
+       "Die Alarmliste zeigt oben den auslösenden Alarm und klappt die Folgealarme darunter zusammen.",
+       "Zu jedem Alarm gibt es einen kurzen Handlungshinweis, z. B. „Pumpe P3 prüfen, Reservepumpe P4 läuft“.",
+       "Normale Werte werden ruhig in Grau dargestellt, damit Abweichungen sofort auffallen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Symbol und Text zusätzlich zur Farbe (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prioritäten mit unterschiedlichem Ton (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Folgealarme zusammengeklappt oder Handlungshinweis (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u103",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 103,
+   "firma": "Blumenversand Blütenpost",
+   "ausgangssituation": [
+    "Der Blumenversand Blütenpost testet eine neue Bestellstrecke. In Variante A (bisher) müssen Kunden vor dem Bestellen ein Kundenkonto anlegen. In Variante B können sie als Gast bestellen, das Lieferdatum steht als Kalender direkt auf der Produktseite, und die Versandkosten werden schon im Warenkorb angezeigt.",
+    "Die Besucher wurden zwei Wochen lang zufällig auf die Varianten verteilt; die Zahlen stehen in Anlage 1.",
+    "Der Marketingleiter möchte als Nächstes zusätzlich die Farbe des Knopfes „Bestellen“ und den Text auf der Startseite ändern und alles zusammen in einer Variante C testen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Zahlen des Tests",
+     "zeilen": [
+      "Variante A: 4 800 Besucher, 192 Bestellungen",
+      "Variante B: 5 000 Besucher, 260 Bestellungen",
+      "Im Monat besuchen etwa 60 000 Personen den Shop. Ein Auftrag bringt im Mittel 45 Euro Umsatz."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "A/B-Test der Bestellstrecke auswerten",
+    "punkte": 20,
+    "einleitung": [
+     "Sie werten den Test aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen eines A/B-Tests."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zwei Varianten werden gleichzeitig betrieben. Jeder Besucher wird zufällig einer Variante zugeteilt und sieht immer dieselbe. Gemessen wird ein vorher festgelegtes Ziel, hier die Bestellung."
+      ],
+      "hinweise": [
+       {
+        "text": "gleichzeitig, zufällige feste Zuteilung, vorher festgelegtes Ziel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Konversionsraten in Prozent und der relativen Steigerung von B gegenüber A in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Größe",
+        "Wert in %"
+       ],
+       "zeilen": [
+        [
+         "Konversionsrate A",
+         {
+          "loesung": [
+           "4,0",
+           "4",
+           "4.0",
+           "4,0 %",
+           "4,0%",
+           "4 %",
+           "4%",
+           "4.0 %",
+           "4.0%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Konversionsrate B",
+         {
+          "loesung": [
+           "5,2",
+           "5.2",
+           "5,2 %",
+           "5,2%",
+           "5.2 %",
+           "5.2%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "relative Steigerung B gegenüber A",
+         {
+          "loesung": [
+           "30",
+           "30,0",
+           "30.0",
+           "30 %",
+           "30%",
+           "30,0 %",
+           "30,0%",
+           "30.0 %",
+           "30.0%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 192 / 4 800 = 4,0 %",
+       "B: 260 / 5 000 = 5,2 %",
+       "Steigerung: (5,2 % - 4,0 %) / 4,0 % = 30 %"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der zusätzlichen Bestellungen pro Monat, wenn Variante B für alle Besucher eingeführt wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bestellungen",
+       "ergebnis": 720,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "60 000 · (0,052 - 0,040) = 60 000 · 0,012 = 720 Bestellungen pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Raten",
+        "punkte": 1
+       },
+       {
+        "text": "mal 60 000 Besucher",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den zusätzlichen Umsatz pro Monat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 32400,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "720 · 45 Euro = 32 400 Euro pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzliche Bestellungen mal 45 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des Vorschlags des Marketingleiters."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Werden mehrere Dinge gleichzeitig geändert, ist nicht erkennbar, welche Änderung die Wirkung hatte; auch Variante B enthält schon drei Änderungen. Besser wird je Test nur eine Änderung gegen die beste bisherige Variante geprüft, oder ein Test mit mehreren Varianten mit genug Besuchern wird geplant."
+      ],
+      "hinweise": [
+       {
+        "text": "Wirkung einzelner Änderungen nicht zuzuordnen, je Test eine Änderung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Bedingungen für ein aussagekräftiges Ergebnis."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "genug Besucher und Bestellungen, damit der Unterschied statistisch gesichert ist",
+       "gleicher Zeitraum für beide Varianten über volle Wochen",
+       "Ziel und Laufzeit vorher festgelegt, kein Abbruch beim ersten guten Wert"
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Anforderung des Datenschutzes an den Test."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für die Zuteilung und Messung nötige Cookies oder Kennungen brauchen nach TDDDG und DSGVO je nach Gestaltung eine Einwilligung. Die Auswertung soll möglichst ohne Personenbezug erfolgen."
+      ],
+      "hinweise": [
+       {
+        "text": "Einwilligung für Cookies bzw. Kennungen oder Auswertung ohne Personenbezug",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u104",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 104,
+   "firma": "Stadtverwaltung Brückenfeld",
+   "ausgangssituation": [
+    "Die Stadtverwaltung Brückenfeld nutzt 14 selbst entwickelte Fachanwendungen. In einigen steht in Rückfragen „OK“ links und „Abbrechen“ rechts, in anderen umgekehrt. Manche Anwendungen speichern mit F2, andere mit Strg+S. Die Bezeichnungen wechseln zwischen „Übernehmen“, „Sichern“ und „Speichern“.",
+    "Die IT-Abteilung schlägt einen verbindlichen Styleguide mit gemeinsamer Bibliothek von Bedienelementen vor. Zahlen der Erhebung und Kosten stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Erhebung und Kosten",
+     "zeilen": [
+      "Die 400 Beschäftigten bedienen im Mittel 2 Mal pro Woche einen Dialog falsch, weil Knöpfe vertauscht sind. Jede Korrektur dauert im Mittel 4 Minuten.",
+      "Gerechnet wird mit 46 Arbeitswochen pro Jahr und 45 Euro Personalkosten je Stunde.",
+      "Einführung des Styleguides und Umbau aller Anwendungen kosten einmalig 60 000 Euro. Erwartet wird, dass die Fehlbedienungen um 80 % sinken."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einheitliche Dialogknöpfe in den Fachanwendungen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten den Vorschlag."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Erwartungskonformität nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Erwartungskonformität bedeutet, dass sich ein System so verhält, wie die Nutzer es aus Erfahrung, Ausbildung und gängigen Konventionen erwarten."
+      ],
+      "hinweise": [
+       {
+        "text": "Verhalten entspricht Erfahrung und gängigen Konventionen der Nutzer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Beispiel der Fachanwendungen die beiden Arten der Einheitlichkeit: innerhalb einer Anwendung und zwischen den Anwendungen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Innerhalb einer Anwendung müssen gleiche Aufgaben überall gleich aussehen und gleich funktionieren.",
+       "Zwischen den 14 Anwendungen erwarten die Beschäftigten, dass „Speichern“ überall gleich heißt, an derselben Stelle steht und dasselbe Tastenkürzel hat; wer zwischen Anwendungen wechselt, klickt aus Gewohnheit an die vertraute Stelle."
+      ],
+      "hinweise": [
+       {
+        "text": "innerhalb: gleiche Aufgaben gleich gestaltet",
+        "punkte": 2
+       },
+       {
+        "text": "zwischen: gleiche Begriffe, Stellen und Kürzel, sonst Fehlbedienung beim Wechsel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Zwischenwerten die jährlichen Kosten der Fehlbedienungen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 110400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlbedienungen pro Jahr: 400 · 2 · 46 = 36 800",
+       "Zeit: 36 800 · 4 min = 147 200 min",
+       "Kosten: 147 200 min / 60 · 45 Euro = 110 400 Euro pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "36 800 Fehlbedienungen",
+        "punkte": 1
+       },
+       {
+        "text": "Zeit in Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "mal 45 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Einsparung durch den Styleguide."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 88320,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "110 400 Euro · 0,80 = 88 320 Euro pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "80 % der Kosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit bis zur Amortisation in Monaten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 8.15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "60 000 Euro / 88 320 Euro · 12 Monate = 8,15 Monate, also nach etwa 9 Monaten"
+      ],
+      "hinweise": [
+       {
+        "text": "Einmalkosten durch jährliche Einsparung mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Regeln, die der Styleguide für Rückfragen und Knöpfe festlegen sollte."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "feste Reihenfolge der Knöpfe, z. B. Hauptaktion rechts, „Abbrechen“ links daneben",
+       "Knöpfe nennen die Aktion als Verb, z. B. „Antrag löschen“ statt „OK“",
+       "für gleiche Aktionen nur ein Begriff, z. B. immer „Speichern“",
+       "einheitliche Tastenkürzel: Strg+S speichert, Esc bricht ab",
+       "bei Aktionen, die nicht rückgängig zu machen sind, ist der sichere Knopf vorausgewählt",
+       "alle Anwendungen nutzen dieselbe Bibliothek von Bedienelementen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u105",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 105,
+   "firma": "Steuerkanzlei Albers und Partner",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Albers und Partner erstellt mit einer selbst entwickelten Desktop-Anwendung Monatsberichte für ihre Mandanten. Nach dem Klick auf „Bericht erstellen“ friert das Fenster ein: Es zeigt keinen Fortschritt und lässt sich nicht verschieben.",
+    "Viele Mitarbeitende klicken mehrmals oder beenden das Programm über den Task-Manager; dann entstehen doppelte oder halbe Berichte. Ein großer Bericht verarbeitet 1 800 Buchungen, das Programm schafft gleichmäßig 20 Buchungen pro Sekunde. Den bisherigen Code zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisheriger Code (vereinfacht)",
+     "zeilen": [
+      "private void Erstellen_Click(object sender, EventArgs e)",
+      "{",
+      "  var bericht = generator.Erstelle(mandant);",
+      "  Speichere(bericht);",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rückmeldung bei langen Berechnungen im Berichtsgenerator",
+    "punkte": 27,
+    "einleitung": [
+     "Sie verbessern das Verhalten bei langen Berechnungen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Fenster einfriert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Berechnung läuft im Thread der Oberfläche. Solange sie läuft, kann dieser Thread keine Eingaben und kein Neuzeichnen verarbeiten."
+      ],
+      "hinweise": [
+       {
+        "text": "Berechnung im Thread der Oberfläche blockiert Eingaben und Neuzeichnen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grundsätze der DIN EN ISO 9241-110, gegen die das Verhalten verstößt, mit Bezug zur Beobachtung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Selbstbeschreibungsfähigkeit: nicht erkennbar, dass und wie lange das Programm arbeitet.",
+       "Steuerbarkeit: der Vorgang kann nicht abgebrochen werden.",
+       "Robustheit gegen Benutzungsfehler: Mehrfachklicks erzeugen doppelte Berichte."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grundsatz mit Bezug, z. B. Selbstbeschreibungsfähigkeit: Arbeit nicht erkennbar (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grundsatz mit Bezug, z. B. Steuerbarkeit oder Robustheit gegen Benutzungsfehler (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei übliche Grenzen der Antwortzeit mit der jeweils nötigen Rückmeldung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "bis etwa 0,1 s wirkt eine Reaktion sofort",
+       "ab etwa 1 s ein Hinweis wie ein Ladesymbol",
+       "ab etwa 10 s eine Fortschrittsanzeige mit Restzeit und der Möglichkeit abzubrechen"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des großen Berichts in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 90,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 800 / 20 = 90 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Buchungen durch 20 je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil des großen Berichts in Prozent, der nach 36 Sekunden erledigt ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "36 · 20 = 720 Buchungen",
+       "720 / 1 800 = 40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "720 Buchungen nach 36 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Restzeit in Sekunden, die die Anzeige nach 36 Sekunden zeigt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 54,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 s - 36 s = 54 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtdauer minus 36 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Merkmale einer verbesserten Lösung mit Fortschrittsanzeige und Abbrechen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Berechnung läuft im Hintergrund, der Knopf „Bericht erstellen“ ist während der Arbeit gesperrt.",
+       "Ein Fortschrittsbalken zeigt Prozent, Zahl der Buchungen und Restzeit.",
+       "Ein Knopf „Abbrechen“ beendet die Arbeit sauber; halbe Berichte werden nicht gespeichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Hintergrund, Knopf während der Arbeit gesperrt",
+        "punkte": 2
+       },
+       {
+        "text": "Fortschritt mit Prozent und Restzeit",
+        "punkte": 2
+       },
+       {
+        "text": "Abbrechen ohne halbe Berichte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Code-Skizze des Klick-Handlers aus Anlage 1 mit async und await, Fortschrittsmeldung und Abbruch."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "private CancellationTokenSource abbruch;",
+       "private async void Erstellen_Click(object sender, EventArgs e)",
+       "{",
+       "  btnErstellen.Enabled = false;",
+       "  abbruch = new CancellationTokenSource();",
+       "  var fortschritt = new Progress<int>(p => balken.Value = p);",
+       "  try",
+       "  {",
+       "    var bericht = await Task.Run(() => generator.Erstelle(mandant, fortschritt, abbruch.Token));",
+       "    Speichere(bericht);",
+       "  }",
+       "  catch (OperationCanceledException) { lblStatus.Text = \"Abgebrochen, nichts gespeichert\"; }",
+       "  finally { btnErstellen.Enabled = true; }",
+       "}",
+       "Der Knopf „Abbrechen“ ruft abbruch.Cancel() auf; der Generator prüft das Token regelmäßig und meldet den Fortschritt."
+      ],
+      "hinweise": [
+       {
+        "text": "async-Handler mit await Task.Run",
+        "punkte": 2
+       },
+       {
+        "text": "Fortschritt über Progress",
+        "punkte": 1
+       },
+       {
+        "text": "Abbruch über CancellationToken, dann nichts gespeichert",
+        "punkte": 2
+       },
+       {
+        "text": "Knopf gesperrt und wieder freigegeben",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u106",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 106,
+   "firma": "Tierarztpraxis Dr. Wendland",
+   "ausgangssituation": [
+    "In der Tierarztpraxis Dr. Wendland wird eine Praxissoftware genutzt, die Ihr Betrieb vor Jahren entwickelt hat. In der Liste der Tierakten liegt der Knopf „Löschen“ direkt neben „Bearbeiten“. Ein Klick löscht die markierte Akte sofort und endgültig. Wenn die Liste nach einer Suche neu lädt, wechselt die Markierung manchmal auf eine andere Akte.",
+    "Die Praxisinhaberin wünscht sich nur eine Rückfrage „Wirklich löschen? Ja/Nein“. Zahlen zu den Löschungen stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Zahlen zu den Löschungen",
+     "zeilen": [
+      "Im Mittel werden 3 Akten im Monat versehentlich gelöscht.",
+      "Jede Wiederherstellung aus der Datensicherung kostet 2 Stunden Ihres Technikers zu 95 Euro je Stunde.",
+      "Einträge seit der letzten Sicherung müssen die Tiermedizinischen Fachangestellten nachtragen, im Mittel 45 Minuten je Fall zu 32 Euro je Stunde."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Versehentliches Löschen von Tierakten verhindern",
+    "punkte": 24,
+    "einleitung": [
+     "Sie entwickeln ein sicheres Lösch-Konzept."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je versehentlicher Löschung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 214,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Techniker: 2 h · 95 Euro = 190 Euro",
+       "Nachtragen: 0,75 h · 32 Euro = 24 Euro",
+       "Je Fall: 190 Euro + 24 Euro = 214 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Techniker 190 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Nachtragen 24 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Kosten der versehentlichen Löschungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 7704,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 · 12 · 214 Euro = 36 · 214 Euro = 7 704 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "36 Fälle im Jahr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung des Wunsches der Praxisinhaberin."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Wer täglich viele Rückfragen sieht, klickt aus Gewohnheit auf „Ja“, ohne zu lesen.",
+       "„Ja/Nein“ sagt nicht, welche Akte gelöscht wird; wechselt die Markierung unbemerkt, wird das Löschen der falschen Akte bestätigt. Eine Rückfrage allein reicht daher nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Bestätigen aus Gewohnheit ohne Lesen (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. Rückfrage nennt die Akte nicht, Markierung kann wechseln (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Robustheit gegen Benutzungsfehler nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Robustheit gegen Benutzungsfehler bedeutet, dass das System Fehler vermeidet und dass Fehler mit wenig Aufwand korrigiert werden können; ein Löschen soll also vor allem rückgängig zu machen sein."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler vermeiden und mit wenig Aufwand korrigierbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen eines Lösch-Konzepts für die Tierakten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Gelöschte Akten kommen zuerst in einen Papierkorb, bleiben dort 30 Tage und können mit einem Klick wiederhergestellt werden; nach dem Löschen zeigt eine Meldung mit „Rückgängig“ den Namen der Akte.",
+       "„Löschen“ bekommt Abstand zu „Bearbeiten“ und steht in der geöffneten Akte statt in der Liste.",
+       "Die Markierung bleibt nach dem Neuladen auf derselben Akte oder wird aufgehoben.",
+       "Endgültiges Löschen aus dem Papierkorb dürfen nur berechtigte Personen, z. B. die Praxisinhaberin."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Papierkorb mit Wiederherstellen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Löschen getrennt in der geöffneten Akte (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Markierung bleibt stabil oder endgültiges Löschen nur berechtigt (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Text einer Rückfrage für Ihr Lösch-Konzept mit passenden Knopfbeschriftungen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "„Akte von Kater Moritz (Besitzerin Frau Jansen, Nr. 4711) in den Papierkorb verschieben? Sie können die Akte 30 Tage lang wiederherstellen.“",
+       "Knöpfe: „In den Papierkorb“ und „Akte behalten“; „Akte behalten“ ist vorausgewählt."
+      ],
+      "hinweise": [
+       {
+        "text": "nennt die betroffene Akte eindeutig",
+        "punkte": 1
+       },
+       {
+        "text": "nennt die Folge und die Wiederherstellung",
+        "punkte": 1
+       },
+       {
+        "text": "Knöpfe mit Aktion statt Ja/Nein",
+        "punkte": 1
+       },
+       {
+        "text": "sicherer Knopf vorausgewählt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u107",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 107,
+   "firma": "Pflegedienst Lebensbogen",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Lebensbogen nutzt eine App für Dienstpläne, Tourenlisten und Schichttausch. Neue Pflegekräfte werden bisher in einer persönlichen Schulung von 4 Stunden eingewiesen.",
+    "Trotzdem rufen viele in den ersten Wochen im Büro an, weil sie den Schichttausch nicht finden. Er ist hinter einem Symbol mit drei Punkten im Kalender versteckt. Begriffe wie „Disposition“ und „Slot“ sind vielen unbekannt.",
+    "Testzeiten und Zahlen zur Schulung stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Testzeiten und Schulung",
+     "zeilen": [
+      "Aufgabe „Schicht tauschen“, Kraft K1: 1. Versuch 240 s, 2. Versuch 150 s, 3. Versuch 60 s",
+      "Aufgabe „Schicht tauschen“, Kraft K2: 1. Versuch 300 s, 2. Versuch 90 s, 3. Versuch 70 s",
+      "Im Jahr fangen 30 neue Pflegekräfte an; eine Stunde kostet 38 Euro. Nach einem Umbau soll eine Schulung von 1,5 Stunden statt 4 Stunden reichen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einarbeitung in die Schichtplan-App verkürzen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie verbessern die Erlernbarkeit der App."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Erlernbarkeit nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Erlernbarkeit bedeutet, dass das System Nutzer beim Kennenlernen unterstützt und das Gelernte leicht behalten wird. Funktionen sollen auffindbar sein, und die Nutzer sollen ohne Angst vor Fehlern ausprobieren können."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterstützung beim Kennenlernen, Funktionen auffindbar, Ausprobieren ohne Risiko",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Mängel der App, die diesem Grundsatz widersprechen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Schichttausch ist hinter einem Symbol ohne Beschriftung versteckt und wird nicht gefunden.",
+       "Fachbegriffe wie „Disposition“ und „Slot“ sind nicht die Sprache der Pflegekräfte und müssen erst gelernt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Schichttausch hinter unbeschriftetem Symbol versteckt",
+        "punkte": 2
+       },
+       {
+        "text": "unbekannte Fachbegriffe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der mittleren Zeit der beiden Kräfte je Versuch in Sekunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Versuch",
+        "mittlere Zeit in s"
+       ],
+       "zeilen": [
+        [
+         "1. Versuch",
+         {
+          "loesung": [
+           "270"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2. Versuch",
+         {
+          "loesung": [
+           "120"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3. Versuch",
+         {
+          "loesung": [
+           "65"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1. Versuch: (240 + 300) / 2 = 270 s",
+       "2. Versuch: (150 + 90) / 2 = 120 s",
+       "3. Versuch: (60 + 70) / 2 = 65 s"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verbesserung der mittleren Zeit vom 1. zum 3. Versuch in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75.9,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(270 - 65) / 270 = 205 / 270 = 75,93 %, gerundet 75,9 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz bezogen auf den 1. Versuch",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis durch die kürzere Schulung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2850,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(4 h - 1,5 h) · 30 · 38 Euro = 2,5 h · 30 · 38 Euro = 2 850 Euro pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "2,5 h weniger je Kraft",
+        "punkte": 1
+       },
+       {
+        "text": "mal 30 Kräfte und 38 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, die das Erlernen der App erleichtern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Beim ersten Start führt eine kurze, überspringbare Einführung durch Dienstplan, Tour und Schichttausch.",
+       "Der Schichttausch wird ein beschrifteter Knopf „Schicht tauschen“ direkt an jeder Schicht.",
+       "Fachbegriffe werden durch Alltagssprache ersetzt, z. B. „Einsatzplan“ statt „Disposition“ und „Zeitfenster“ statt „Slot“.",
+       "Hilfetexte stehen direkt an den Funktionen.",
+       "Ein Tausch kann bis zur Bestätigung durch die Kollegin zurückgezogen werden, sodass Ausprobieren ohne Risiko möglich ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Einführung beim ersten Start (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. beschrifteter Knopf an der Schicht (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Alltagssprache oder Hilfe an der Funktion (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u108",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 108,
+   "firma": "Fahrschule Spurwechsel",
+   "ausgangssituation": [
+    "Die Fahrschule Spurwechsel bietet ihren Schülern eine eigene App zum Üben der Theoriefragen an. Im letzten Halbjahr wurde die App 1 200 Mal installiert. Nach 7 Tagen nutzten sie noch 420 Personen, nach 30 Tagen noch 180.",
+    "Viele Schüler sagen, die App sei langweilig, und sie wüssten nicht, wie weit sie schon sind. Ein Mitarbeiter macht Vorschläge (Anlage 1). Die Fahrschule möchte, dass nach 30 Tagen mindestens 25 % der Installationen aktiv sind."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorschläge des Mitarbeiters",
+     "zeilen": [
+      "V1: eine Fortschrittsanzeige je Themenbereich und eine Prüfungssimulation mit Ergebnis",
+      "V2: eine tägliche Erinnerung, die der Schüler selbst ein- und ausschalten kann",
+      "V3: eine Meldung „Nur noch heute: Lernplan kostenlos“, die jeden Tag erscheint",
+      "V4: ein Knopf zum Abmelden, der erst nach fünf Bildschirmen erreichbar ist"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Benutzerbindung einer Lern-App fair verbessern",
+    "punkte": 22,
+    "einleitung": [
+     "Sie bewerten die Bindung an die App."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Benutzerbindung nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Benutzerbindung bedeutet, dass das System Funktionen und Informationen so darbietet, dass die Nutzer motiviert sind, es weiter zu verwenden, durch echten Nutzen, Freude an der Arbeit und Vertrauen."
+      ],
+      "hinweise": [
+       {
+        "text": "Motivation zur weiteren Nutzung durch echten Nutzen und Vertrauen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zu einer Bindung durch Tricks."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Tricks wie künstlicher Zeitdruck oder versteckte Abmeldung sind manipulative Gestaltungsmuster (Dark Patterns). Sie halten Nutzer gegen ihren Willen fest und zerstören Vertrauen; mit dem Grundsatz sind sie nicht vereinbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Tricks halten gegen den Willen fest, manipulative Muster, zerstören Vertrauen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bindungsrate nach 7 Tagen in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 35,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "420 / 1 200 = 35 %"
+      ],
+      "hinweise": [
+       {
+        "text": "aktive durch Installationen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bindungsrate nach 30 Tagen in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 / 1 200 = 15 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf 1 200 Installationen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele aktive Personen nach 30 Tagen bei gleicher Zahl der Installationen zusätzlich zu heute nötig sind, um das Ziel zu erreichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personen",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 · 0,25 = 300 aktive Personen",
+       "300 - 180 = 120 Personen mehr als heute"
+      ],
+      "hinweise": [
+       {
+        "text": "Ziel 300 aktive Personen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit Ihrer Entscheidung, ob die Vorschläge V1 bis V4 aus Anlage 1 umgesetzt werden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorschlag",
+        "umsetzen"
+       ],
+       "zeilen": [
+        [
+         "V1 Fortschritt und Prüfungssimulation",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V2 selbst schaltbare Erinnerung",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V3 tägliche Meldung „Nur noch heute“",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V4 versteckte Abmeldung",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1 ja: echter Nutzen, Fortschritt sichtbar",
+       "V2 ja: hilft beim regelmäßigen Üben, vom Schüler gesteuert",
+       "V3 nein: künstliche Verknappung",
+       "V4 nein: absichtliche Behinderung"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Entscheidung zu den beiden Vorschlägen V3 und V4."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V3 ist künstliche Verknappung: Die Aussage ist falsch, wenn sie jeden Tag erscheint, und täuscht die Nutzer.",
+       "V4 behindert die Nutzer absichtlich und widerspricht der Steuerbarkeit."
+      ],
+      "hinweise": [
+       {
+        "text": "V3: täuschende künstliche Verknappung",
+        "punkte": 3
+       },
+       {
+        "text": "V4: absichtliche Behinderung, gegen Steuerbarkeit",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u109",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 109,
+   "firma": "Bauunternehmung Steinmetz und Söhne",
+   "ausgangssituation": [
+    "Die Bauunternehmung Steinmetz und Söhne hat 60 gewerbliche Mitarbeitende. Sie buchen ihre Arbeitszeit am Smartphone zweimal am Tag: bei Arbeitsbeginn auf der Baustelle und bei Arbeitsende. Die Felder der Buchungsmaske stehen in Anlage 1.",
+    "Eine Buchung dauert im Mittel 70 Sekunden. Nach einem Umbau soll sie 30 Sekunden dauern. Es wird mit 220 Arbeitstagen und 42 Euro je Stunde gerechnet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Felder der Buchungsmaske (bei jeder Buchung)",
+     "zeilen": [
+      "Personalnummer (obwohl die Person angemeldet ist)",
+      "Datum und Uhrzeit von Hand",
+      "Baustelle aus einer Liste aller 85 Baustellen, auch der abgeschlossenen",
+      "Kostenstelle als sechsstellige Nummer",
+      "Tätigkeit aus 40 Einträgen",
+      "Wetter (sonnig, Regen, Frost) als Pflichtfeld, obwohl es nur bei Frost für das Saison-Kurzarbeitergeld gebraucht wird"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Überflüssige Felder in der Zeiterfassung streichen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie gestalten die Maske aufgabenangemessen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Aufgabenangemessenheit nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Aufgabenangemessenheit bedeutet, dass das System die Nutzer bei ihrer Aufgabe unterstützt, ohne unnötige Schritte. Was das System schon weiß oder selbst ermitteln kann, wird nicht erneut abgefragt."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterstützung der Aufgabe ohne unnötige Schritte, Bekanntes nicht erneut abfragen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit Ihrer Entscheidung für jedes Feld aus Anlage 1: erfassen, vorbelegen oder streichen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Feld",
+        "Entscheidung"
+       ],
+       "zeilen": [
+        [
+         "Personalnummer",
+         {
+          "loesung": [
+           "streichen",
+           "gestrichen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datum und Uhrzeit",
+         {
+          "loesung": [
+           "vorbelegen",
+           "vorbelegt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Baustelle",
+         {
+          "loesung": [
+           "vorbelegen",
+           "vorbelegt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kostenstelle",
+         {
+          "loesung": [
+           "streichen",
+           "gestrichen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Tätigkeit",
+         {
+          "loesung": [
+           "erfassen",
+           "erfasst"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Personalnummer: streichen, sie ergibt sich aus der Anmeldung.",
+       "Datum und Uhrzeit: mit der aktuellen Zeit vorbelegen, Änderung mit Begründung möglich.",
+       "Baustelle: mit der zugeteilten Baustelle des Tages vorbelegen; die Liste zeigt nur laufende Baustellen.",
+       "Kostenstelle: streichen, sie ergibt sich aus der Baustelle.",
+       "Tätigkeit: erfassen, mit den zuletzt genutzten Tätigkeiten oben und einer Suche."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Feld Wetter künftig gestaltet wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wetter ist kein Pflichtfeld mehr. Es gibt nur einen Schalter „Arbeitsausfall wegen Frost“, der bei Bedarf gesetzt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Pflichtfeld, nur Schalter für Frost bei Bedarf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die eingesparte Arbeitszeit in Stunden pro Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 293.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ersparnis je Buchung: 70 s - 30 s = 40 s",
+       "Je Jahr: 40 s · 2 · 60 · 220 = 1 056 000 s",
+       "1 056 000 s / 3 600 = 293,33 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "40 s je Buchung",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Buchungen, 60 Personen, 220 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit der ungerundeten Arbeitszeit aus ba) den Wert dieser Zeit. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 12320,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12319.86
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie mit dem gerundeten Wert aus ba), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "1 056 000 s / 3 600 · 42 Euro = 12 320 Euro pro Jahr",
+       "Mit gerundeten 293,33 h: 12 319,86 Euro (als Ersatzwert ebenfalls richtig)"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden mal 42 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in drei Schritten, wie Sie vor dem Umbau mit den Mitarbeitenden auf der Baustelle prüfen, ob die neue Maske ihre Aufgabe besser unterstützt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein klickbarer Prototyp der neuen Maske wird erstellt.",
+       "Auf zwei Baustellen buchen je drei Mitarbeitende damit ihre echten Zeiten, auch mit Handschuhen und bei Sonne; gemessen werden Dauer, Fehler und Rückfragen.",
+       "Danach werden die Mitarbeitenden kurz befragt; die Ergebnisse fließen in die Maske ein, bevor sie programmiert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Prototyp erstellen",
+        "punkte": 2
+       },
+       {
+        "text": "Test unter echten Bedingungen mit Messung",
+        "punkte": 2
+       },
+       {
+        "text": "Befragung und Einarbeitung vor der Programmierung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
