@@ -46529,6 +46529,652 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u327",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 327,
+   "firma": "Kanalbau Grabenfels GmbH",
+   "ausgangssituation": [
+    "Die Kanalbau Grabenfels GmbH holt jede Nacht die Betriebsstunden ihrer Bagger aus dem Portal des Herstellers und schreibt sie in eine Datei für die Nachkalkulation. Das Skript aus Anlage 1 läuft als geplante Aufgabe auf dem Server app01 unter dem Domänenkonto svc_export. Es liegt auf der Freigabe \\\\fs01\\skripte, die alle Domänenbenutzer lesen dürfen, und seit einem Jahr zusätzlich in einem Git-Repository."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript stunden_export.ps1",
+     "zeilen": [
+      "$benutzer = \"grabenfels-api\"",
+      "$kennwort = \"Grube2027!\"",
+      "$sicher = ConvertTo-SecureString $kennwort -AsPlainText -Force",
+      "$cred = New-Object System.Management.Automation.PSCredential($benutzer, $sicher)",
+      "$daten = Invoke-RestMethod -Uri \"https://portal.bagger.example/api/stunden\" -Credential $cred -Authentication Basic",
+      "$daten | Export-Csv -Path \"\\\\fs01\\kalkulation\\stunden.csv\" -Delimiter \";\" -NoTypeInformation"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klartextkennwort im Exportskript für Maschinenstunden ersetzen",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Kollege meint: „Das ist doch sicher, das Kennwort wird ja mit ConvertTo-SecureString verschlüsselt.“"
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Aussage des Kollegen falsch ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ConvertTo-SecureString -AsPlainText macht aus dem Klartext nur ein Objekt im Arbeitsspeicher; das Kennwort steht weiter lesbar im Skript. Lesen können es alle Domänenbenutzer über die Freigabe, alle mit Zugriff auf das Repository und jeder mit einer Sicherung des Skripts."
+      ],
+      "hinweise": [
+       {
+        "text": "Klartext steht im Skript, alle Leser der Freigabe und des Repositorys",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie mit dem bekannt gewordenen Kennwort umgehen und warum es nicht reicht, die Zeile mit dem Kennwort zu löschen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Kennwort gilt als bekannt: sofort im Portal ändern und die Anmeldungen des Kontos im Portal auf fremde Zugriffe prüfen.",
+       "Gelöschte Zeilen bleiben in der Git-Historie, in Sicherungen und Kopien der Freigabe erhalten; deshalb hilft nur das neue Kennwort. Zusätzlich die Freigabe auf die Administratoren beschränken."
+      ],
+      "hinweise": [
+       {
+        "text": "Kennwort ändern, Zugriffe prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Historie und Sicherungen behalten den alten Wert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie Export-Clixml das Kennwort schützt und was daraus für das Anlegen der Datei folgt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Export-Clixml verschlüsselt das Kennwort mit der Windows-Datenschutz-API (DPAPI); nur dasselbe Benutzerkonto auf demselben Computer kann es wieder entschlüsseln.",
+       "Die Datei muss deshalb auf app01 unter dem Konto svc_export erzeugt werden (PowerShell als svc_export starten); von einem Administrator am eigenen PC erzeugt, kann die geplante Aufgabe sie nicht lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "DPAPI, gebunden an Konto und Computer",
+        "punkte": 2
+       },
+       {
+        "text": "als svc_export auf app01 erzeugen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Befehle zum einmaligen Speichern der Zugangsdaten und die geänderten Zeilen des Skripts."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "einmalig als svc_export auf app01: Get-Credential -UserName grabenfels-api | Export-Clixml -Path C:\\Skripte\\portal.xml",
+       "im Skript: $cred = Import-Clixml -Path C:\\Skripte\\portal.xml",
+       "$daten = Invoke-RestMethod -Uri \"https://portal.bagger.example/api/stunden\" -Credential $cred -Authentication Basic",
+       "Ordner C:\\Skripte nur für svc_export und Administratoren freigeben; die Zeilen mit $kennwort und ConvertTo-SecureString entfallen."
+      ],
+      "hinweise": [
+       {
+        "text": "Speichern mit Export-Clixml",
+        "punkte": 1
+       },
+       {
+        "text": "lokaler Pfad statt Freigabe",
+        "punkte": 1
+       },
+       {
+        "text": "Einlesen mit Import-Clixml",
+        "punkte": 1
+       },
+       {
+        "text": "Klartextzeilen entfernt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Der Hersteller bietet statt des Portalkontos einen API-Schlüssel an, der nur Betriebsstunden lesen darf. Erläutern Sie den Vorteil."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Schlüssel hat nur das Leserecht, das der Export braucht (minimale Rechte); gerät er in falsche Hände, kann niemand damit im Portal Aufträge ändern oder Daten anderer Bereiche sehen. Er lässt sich gezielt sperren und erneuern, ohne die Anmeldung eines Mitarbeiters zu stören."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Leserecht, Schaden begrenzt, einzeln sperrbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Regeln für Zugangsdaten in Skripten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nie Kennwörter im Klartext in Skripten oder Repositorys",
+       "Zugangsdaten in einem Tresor (SecretManagement, Key Vault) ablegen",
+       "Repository automatisch nach Geheimnissen durchsuchen (Secret Scanning)",
+       "je Skript ein eigenes Konto mit minimalen Rechten",
+       "Zugangsdaten regelmäßig und nach Personalwechsel erneuern",
+       "Zugriffe auf die Zugangsdaten protokollieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u328",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 328,
+   "firma": "Personalservice Brückenschlag GmbH",
+   "ausgangssituation": [
+    "Die Personalservice Brückenschlag GmbH verleiht 480 Fachkräfte an Kunden; viele Einsätze dauern nur wenige Wochen. Jede Kraft hat ein Konto für Zeiterfassung und E-Mail. Die Personalabteilung exportiert jede Nacht die Datei austritte.csv mit den Spalten Personalnr, Konto und Austritt (letzter Arbeitstag, leer = unbefristet). Ein Skript soll jeden Morgen die Konten nach den Regeln aus Anlage 1 bearbeiten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln für das Skript",
+     "zeilen": [
+      "Ist Austritt leer oder liegt heute nicht nach dem Austritt, passiert nichts.",
+      "Liegt heute nach dem Austritt und das Konto ist aktiv, wird es deaktiviert und in die OU Ausgeschieden verschoben.",
+      "Ist das Konto bereits deaktiviert und liegt der Austritt mehr als 90 Tage zurück, wird es gelöscht.",
+      "Jede Aktion wird mit Datum, Konto und Aktion protokolliert. Ein Lauf deaktiviert oder löscht ein Konto, nie beides am selben Tag."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Konten ausgeschiedener Zeitarbeitskräfte automatisch sperren und löschen",
+    "punkte": 25,
+    "einleitung": [
+     "Konten beim Lauf am 30.09.2027: amertens (Austritt 30.09.2027, aktiv), jkoch (28.09.2027, aktiv), slehmann (10.06.2027, deaktiviert), fwolf (02.07.2027, deaktiviert), nkurz (leer, aktiv), cberg (15.05.2027, aktiv), pvogt (31.10.2027, aktiv)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf als Pseudocode mit einer Schleife über alle Zeilen und einer Variablen tage für die Zahl der Tage seit dem Austritt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "heute <- AKTUELLES_DATUM()",
+       "FÜR JEDE zeile IN LIES_CSV(\"austritte.csv\")",
+       "WENN zeile.Austritt <> \"\" DANN",
+       "tage <- heute - zeile.Austritt; konto <- HOLE_KONTO(zeile.Konto)",
+       "WENN tage > 0 DANN",
+       "WENN konto.aktiv DANN DEAKTIVIERE(konto); VERSCHIEBE(konto, \"Ausgeschieden\"); PROTOKOLL(heute, konto, \"deaktiviert\")",
+       "SONST WENN tage > 90 DANN LÖSCHE(konto); PROTOKOLL(heute, konto, \"gelöscht\")",
+       "ENDE WENN",
+       "ENDE WENN",
+       "ENDE WENN",
+       "ENDE FÜR",
+       "Weil das Löschen im SONST-Zweig steht, wird ein Konto nie am Tag seiner Deaktivierung gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über alle Zeilen",
+        "punkte": 1
+       },
+       {
+        "text": "leeren Austritt überspringen",
+        "punkte": 1
+       },
+       {
+        "text": "tage berechnen, nur bei tage > 0",
+        "punkte": 1
+       },
+       {
+        "text": "aktiv: deaktivieren und verschieben",
+        "punkte": 1
+       },
+       {
+        "text": "sonst bei tage > 90 löschen",
+        "punkte": 1
+       },
+       {
+        "text": "jede Aktion protokollieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Ergebnis eines Schreibtischtests für den Lauf am 30.09.2027. Die Werte werden in Tagen angegeben, Anzahlen ohne Einheit."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Deaktivierte Konten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gelöschte Konten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "tage für slehmann in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "112"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "amertens: tage = 0, keine Aktion; jkoch: tage = 2, deaktiviert; cberg: tage = 138, deaktiviert (nicht am selben Tag gelöscht)",
+       "slehmann: 20 + 31 + 31 + 30 = 112 Tage, deaktiviert, wird gelöscht",
+       "fwolf: 29 + 31 + 30 = 90, nicht größer als 90; nkurz und pvogt: keine Aktion"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum fwolf heute nicht gelöscht wird und wann das Konto gelöscht wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Für fwolf ist tage = 90; die Regel verlangt mehr als 90 Tage. Beim Lauf am nächsten Morgen (01.10.2027) ist tage = 91, dann wird das Konto gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "90 nicht größer als 90, Löschung am Folgetag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Eine Schutzregel soll den Lauf abbrechen, wenn mehr als 5 % aller Konten deaktiviert werden sollen. Berechnen Sie, ab wie vielen zu deaktivierenden Konten sie greift."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Konten",
+       "ergebnis": 25,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 % von 480 = 0,05 · 480 = 24 Konten",
+       "mehr als 24, also ab 25 Konten"
+      ],
+      "hinweise": [
+       {
+        "text": "5 % der Konten",
+        "punkte": 1
+       },
+       {
+        "text": "mehr als, also nächste ganze Zahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Eines Nachts enthält der Export bei allen Kräften den 01.01.2000 als Austritt. Beschreiben Sie zwei Folgen ohne Schutzregel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Alle aktiven Konten werden deaktiviert; am Morgen kann keine Kraft die Zeiterfassung oder E-Mail nutzen.",
+       "Alle bereits deaktivierten Konten werden sofort gelöscht, auch solche, deren echter Austritt noch keine 90 Tage zurückliegt; bleibt der Export fehlerhaft, löscht der nächste Lauf auch die gestern deaktivierten."
+      ],
+      "hinweise": [
+       {
+        "text": "alle aktiven Konten deaktiviert",
+        "punkte": 2
+       },
+       {
+        "text": "deaktivierte Konten zu früh gelöscht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Sicherungen für das Skript."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Plausibilitätsprüfung der Datei (Zeilenzahl, Datumswerte in der Vergangenheit vor dem Firmenstart)",
+       "Löschen erst nach Bericht und Freigabe durch die Personalabteilung",
+       "Papierkorb des Active Directory aktivieren",
+       "Probelauf mit Bericht ohne Änderung (WhatIf)",
+       "Alarm an die IT bei Abbruch durch die Schutzregel",
+       "Sicherung der Kontodaten vor dem Löschen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u329",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 329,
+   "firma": "Bäckereikette Mehlstaub",
+   "ausgangssituation": [
+    "Die Bäckereikette Mehlstaub betreibt in ihren Filialen sechs Kassen-PCs. Nach einer Sicherheitslücke schreibt der Hersteller der Kassensoftware mindestens Version 8.6.3 vor. Ein Auszubildender hat das Python-Skript aus Anlage 1 geschrieben; die Versionen kommen später aus der Inventarisierung und sind hier fest eingetragen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Skript kassen_pruefen.py",
+     "zeilen": [
+      "mindest = \"8.6.3\"",
+      "kassen = {\"KASSE-01\": \"8.6.3\", \"KASSE-02\": \"7.11.4\", \"KASSE-03\": \"8.10.0\",",
+      "\"KASSE-04\": \"8.6.12\", \"KASSE-05\": \"8.5.9\", \"KASSE-06\": \"9.0.1\"}",
+      "veraltet = [n for n, v in sorted(kassen.items()) if v < mindest]",
+      "for n in veraltet: print(n, kassen[n], \"veraltet\")",
+      "print(len(veraltet), \"von\", len(kassen), \"Kassen veraltet\")"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Python-Skript zur Prüfung der Softwarestände der Kassen korrigieren",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des Skripts."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "KASSE-02 7.11.4 veraltet",
+       "KASSE-03 8.10.0 veraltet",
+       "KASSE-04 8.6.12 veraltet",
+       "KASSE-05 8.5.9 veraltet",
+       "4 von 6 Kassen veraltet"
+      ],
+      "hinweise": [
+       {
+        "text": "KASSE-02 und KASSE-05",
+        "punkte": 1
+       },
+       {
+        "text": "KASSE-03",
+        "punkte": 1
+       },
+       {
+        "text": "KASSE-04",
+        "punkte": 1
+       },
+       {
+        "text": "4 von 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler am Vergleich \"8.10.0\" < \"8.6.3\"."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Versionen sind Zeichenketten und werden Zeichen für Zeichen verglichen. Nach \"8.\" steht \"1\" gegen \"6\"; \"1\" ist kleiner, also gilt 8.10.0 als älter, obwohl 10 größer als 6 ist. Tatsächlich veraltet sind nur KASSE-02 und KASSE-05."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeichenkettenvergleich Zeichen für Zeichen, 1 vor 6",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Funktion, die eine Version in ein Tupel aus Zahlen umwandelt, und die geänderte Zeile mit dem Vergleich."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def als_tupel(v): return tuple(int(teil) for teil in v.split(\".\"))",
+       "veraltet = [n for n, v in sorted(kassen.items()) if als_tupel(v) < als_tupel(mindest)]",
+       "Tupel werden Element für Element als Zahlen verglichen: (8, 10, 0) < (8, 6, 3) ist False."
+      ],
+      "hinweise": [
+       {
+        "text": "an Punkten trennen",
+        "punkte": 1
+       },
+       {
+        "text": "Teile in Zahlen umwandeln",
+        "punkte": 1
+       },
+       {
+        "text": "als Tupel zurückgeben",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich mit beiden Tupeln",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent der Kassen auf einem zulässigen Stand sind. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "veraltet sind KASSE-02 und KASSE-05, zulässig 4 von 6 Kassen",
+       "4 / 6 = 66,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "zulässige Kassen",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Eine Kasse meldet die Version \"8.6.3-hotfix1\". Beschreiben Sie zwei Punkte: was mit Ihrer Funktion passiert und wie Sie das abfangen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "int(\"3-hotfix1\") löst einen ValueError aus; das Skript bricht ab und prüft die übrigen Kassen nicht mehr.",
+       "Nur die Ziffern am Anfang jedes Teils auswerten (re.match(r\"\\d+\", teil)) oder mit try/except die Kasse als „unbekannter Stand“ melden und weitermachen."
+      ],
+      "hinweise": [
+       {
+        "text": "ValueError, Abbruch",
+        "punkte": 2
+       },
+       {
+        "text": "Ziffern auswerten oder abfangen und melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Ergänzungen, damit das Skript jede Nacht laufen und von der Überwachung ausgewertet werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Rückgabecode mit sys.exit(1), wenn eine Kasse veraltet ist, sonst 0",
+       "Versionen aus der Inventarisierung lesen statt fest eintragen",
+       "Fehler beim Lesen der Inventarisierung abfangen und mit eigenem Rückgabecode melden",
+       "Ausgabe mit Zeitstempel ins Systemprotokoll schreiben",
+       "Mindestversion in einer Konfigurationsdatei pflegen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
