@@ -2097,17 +2097,23 @@
        "einheit": "%",
        "ergebnis": 33.3,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 37.5
       },
       "loesung": [
-       "33 − 22 = 11 min, 11 / 33 = 33,3 %"
+       "33 − 22 = 11 min, 11 / 33 = 33,3 %",
+       "Mit dem Ersatzwert ergeben sich 37,5 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Ersparnis auf die Laufzeit aus ba) bezogen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 40 min und 25 min."
+      }
      },
      {
       "nr": "bd",
@@ -2307,18 +2313,24 @@
        "einheit": "Euro",
        "ergebnis": 9230,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9400
       },
       "loesung": [
        "Einmaliger Aufwand: 40 h · 65 Euro = 2 600 Euro",
-       "11 830 − 2 600 = 9 230 Euro, die Einführung lohnt sich schon im ersten Jahr."
+       "11 830 − 2 600 = 9 230 Euro, die Einführung lohnt sich schon im ersten Jahr.",
+       "Mit dem Ersatzwert ergeben sich 9 400,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Aufwand 2 600 Euro abgezogen und Lohnen festgestellt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 12 000 Euro."
+      }
      },
      {
       "nr": "d",
@@ -3248,17 +3260,23 @@
        "einheit": "Euro",
        "ergebnis": 46200,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 47500
       },
       "loesung": [
-       "48 600 − 2 400 = 46 200 Euro, das 20,25-Fache"
+       "48 600 − 2 400 = 46 200 Euro, das 20,25-Fache",
+       "Mit dem Ersatzwert ergeben sich 47 500,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie ca) oder cb) nicht gelöst haben, rechnen Sie mit 50 000 Euro und 2 500 Euro."
+      }
      },
      {
       "nr": "d",
@@ -3304,7 +3322,7 @@
       ],
       "hinweise": [
        {
-        "text": "kurze Iterationen bzw. automatisierte Unit-Tests in der Umsetzung",
+        "text": "je richtige Möglichkeit mit Erläuterung, z. B. kurze Iterationen oder automatisierte Unit-Tests in der Umsetzung",
         "punkte": 2
        }
       ]
@@ -3423,17 +3441,23 @@
        "einheit": "Euro",
        "ergebnis": 2694,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3000
       },
       "loesung": [
-       "33 984 − 31 290 = 2 694 Euro"
+       "33 984 − 31 290 = 2 694 Euro",
+       "Mit dem Ersatzwert ergeben sich 3 000,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 34 000 Euro und 31 000 Euro."
+      }
      },
      {
       "nr": "b",
@@ -3673,17 +3697,23 @@
        "einheit": "h",
        "ergebnis": 600,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 540
       },
       "loesung": [
-       "500 · 1,2 = 600 h"
+       "500 · 1,2 = 600 h",
+       "Mit dem Ersatzwert ergeben sich 540 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "20 % aufgeschlagen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 450 Stunden."
+      }
      },
      {
       "nr": "bc",
@@ -3697,17 +3727,23 @@
        "einheit": "PT",
        "ergebnis": 80,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 84
       },
       "loesung": [
-       "600 / 7,5 = 80 PT"
+       "600 / 7,5 = 80 PT",
+       "Mit dem Ersatzwert ergeben sich 84 Personentage; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "durch 7,5 h geteilt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 630 Stunden."
+      }
      },
      {
       "nr": "c",
@@ -3913,17 +3949,23 @@
        "einheit": "h",
        "ergebnis": 153.6,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 157.6
       },
       "loesung": [
-       "176 − 22,4 = 153,6 h"
+       "176 − 22,4 = 153,6 h",
+       "Mit dem Ersatzwert ergeben sich 157,6 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 180 Stunden."
+      }
      },
      {
       "nr": "d",
@@ -4232,17 +4274,23 @@
        "einheit": "GB",
        "ergebnis": 65.016,
        "toleranz": 0.0005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 66.0
       },
       "loesung": [
-       "30 · 2,1672 GB = 65,016 GB"
+       "30 · 2,1672 GB = 65,016 GB",
+       "Mit dem Ersatzwert ergeben sich 66,000 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Tagesmenge mit 30 multipliziert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 2,2 GB."
+      }
      },
      {
       "nr": "d",
@@ -4791,12 +4839,14 @@
        "einheit": "h",
        "ergebnis": 7.4,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7.2
       },
       "loesung": [
        "Ersparnis je Build: 13,5 − 4,25 = 9,25 min",
        "Builds pro Tag: 6 · 8 = 48",
-       "48 · 9,25 = 444 min = 7,4 Stunden"
+       "48 · 9,25 = 444 min = 7,4 Stunden",
+       "Mit dem Ersatzwert ergeben sich 7,2 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -4807,7 +4857,11 @@
         "text": "48 Builds und Umrechnung in Stunden",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht gelöst haben, rechnen Sie mit 4,5 Minuten."
+      }
      },
      {
       "nr": "e",
@@ -4989,17 +5043,23 @@
        "einheit": "MB",
        "ergebnis": 900,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1000
       },
       "loesung": [
-       "5 % von 18 000 MB = 900 MB pro Tag, Ersparnis 17,1 GB pro Tag"
+       "5 % von 18 000 MB = 900 MB pro Tag, Ersparnis 17,1 GB pro Tag",
+       "Mit dem Ersatzwert ergeben sich 1 000 MB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "5 % angesetzt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht gelöst haben, rechnen Sie mit 20 000 MB."
+      }
      },
      {
       "nr": "e",
@@ -5591,11 +5651,13 @@
        "einheit": "Euro",
        "ergebnis": 2880,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2400
       },
       "loesung": [
        "40 % von 6 = 2,4 gefundene Fehler, 3,6 bleiben übrig",
-       "3,6 · 800 = 2 880 Euro"
+       "3,6 · 800 = 2 880 Euro",
+       "Mit dem Ersatzwert ergeben sich 2 400,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -5606,7 +5668,11 @@
         "text": "3,6 verbleibende Fehler",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 5 Fehlern."
+      }
      },
      {
       "nr": "bc",
@@ -5649,17 +5715,23 @@
        "einheit": "Euro",
        "ergebnis": 1440,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1200
       },
       "loesung": [
-       "2 880 − 1 440 = 1 440 Euro"
+       "2 880 − 1 440 = 1 440 Euro",
+       "Mit dem Ersatzwert ergeben sich 1 200,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Falls Sie bb) oder bc) nicht gelöst haben, rechnen Sie mit 2 400 Euro und 1 200 Euro."
+      }
      },
      {
       "nr": "c",
@@ -6267,17 +6339,23 @@
        "einheit": "",
        "ergebnis": 3.26,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.5
       },
       "loesung": [
-       "50 / 15,35 = 3,26-fach"
+       "50 / 15,35 = 3,26-fach",
+       "Mit dem Ersatzwert ergeben sich 2,50; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "alte durch neue Dauer",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1fa",
+       "text": "Falls Sie fa) nicht gelöst haben, rechnen Sie mit 20 Minuten."
+      }
      },
      {
       "nr": "fc",
@@ -6384,17 +6462,23 @@
        "einheit": "min",
        "ergebnis": 48,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 42
       },
       "loesung": [
-       "8 · 6 min = 48 min"
+       "8 · 6 min = 48 min",
+       "Mit dem Ersatzwert ergeben sich 42 Minuten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Testläufe mal 6 min",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 7 Testläufen."
+      }
      },
      {
       "nr": "bc",
@@ -6637,17 +6721,23 @@
        "einheit": "h",
        "ergebnis": 72.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 75
       },
       "loesung": [
-       "30 · 145 = 4 350 min = 72,5 Stunden"
+       "30 · 145 = 4 350 min = 72,5 Stunden",
+       "Mit dem Ersatzwert ergeben sich 75,0 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "30 Änderungen, in Stunden umgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 150 Minuten."
+      }
      },
      {
       "nr": "cc",
@@ -6688,17 +6778,23 @@
        "einheit": "h",
        "ergebnis": 55,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 60
       },
       "loesung": [
-       "72,5 − 17,5 = 55 Stunden"
+       "72,5 − 17,5 = 55 Stunden",
+       "Mit dem Ersatzwert ergeben sich 60 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cc",
+       "text": "Falls Sie cb) oder cc) nicht gelöst haben, rechnen Sie mit 75 Stunden und 15 Stunden."
+      }
      },
      {
       "nr": "d",
@@ -6877,17 +6973,23 @@
        "einheit": "Euro",
        "ergebnis": 6980,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8000
       },
       "loesung": [
-       "17 600 − 10 620 = 6 980 Euro"
+       "17 600 − 10 620 = 6 980 Euro",
+       "Mit dem Ersatzwert ergeben sich 8 000,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz gebildet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 18 000 Euro und 10 000 Euro."
+      }
      },
      {
       "nr": "b",
@@ -7877,17 +7979,23 @@
        "einheit": "%",
        "ergebnis": 1.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.2
       },
       "loesung": [
-       "Erwartet wären 0,4 % von 6 000 = 24 Fehlschläge. Tatsächlich 90 von 6 000 = 1,5 %, fast das Vierfache (3,75-fach)."
+       "Erwartet wären 0,4 % von 6 000 = 24 Fehlschläge. Tatsächlich 90 von 6 000 = 1,5 %, fast das Vierfache (3,75-fach).",
+       "Mit dem Ersatzwert ergeben sich 1,2 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Fehlschläge auf die Besucher aus ca) bezogen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 7 500 Besuchern."
+      }
      },
      {
       "nr": "fa",
@@ -8469,11 +8577,13 @@
        "einheit": "Euro",
        "ergebnis": 3000,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2400
       },
       "loesung": [
        "15 000 − 3 000 = 12 000 Euro weniger erwarteter Schaden",
-       "12 000 − 9 000 = 3 000 Euro, der Prototyp lohnt sich"
+       "12 000 − 9 000 = 3 000 Euro, der Prototyp lohnt sich",
+       "Mit dem Ersatzwert ergeben sich 2 400,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -8484,7 +8594,11 @@
         "text": "Kosten 9 000 Euro abgezogen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 3 600 Euro."
+      }
      },
      {
       "nr": "d",
@@ -13181,17 +13295,23 @@
        "einheit": "Euro",
        "ergebnis": 455,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 600
       },
       "loesung": [
-       "26 455 Euro - 26 000 Euro = 455 Euro"
+       "26 455 Euro - 26 000 Euro = 455 Euro",
+       "Mit dem Ersatzwert ergeben sich 600,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz zum Budget",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 26 600 Euro."
+      }
      },
      {
       "nr": "bc",
@@ -13364,17 +13484,23 @@
        "einheit": "",
        "ergebnis": 20,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 25
       },
       "loesung": [
-       "1 728 000 / 86 400 s = 20 Datensätze pro Sekunde"
+       "1 728 000 / 86 400 s = 20 Datensätze pro Sekunde",
+       "Mit dem Ersatzwert ergeben sich 25 Datensätze pro Sekunde; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Division durch 86 400 Sekunden",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 2 160 000 Datensätzen pro Tag."
+      }
      },
      {
       "nr": "ba",
@@ -13388,12 +13514,14 @@
        "einheit": "GB",
        "ergebnis": 28.26,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 27.59
       },
       "loesung": [
        "Pro Tag ohne Index: 1 728 000 · 32 Byte = 55 296 000 Byte",
        "Pro Jahr ohne Index: 55 296 000 Byte · 365 = 20 183 040 000 Byte",
-       "Mit 40 % Index: 20 183 040 000 Byte · 1,4 = 28 256 256 000 Byte, rund 28,26 GB"
+       "Mit 40 % Index: 20 183 040 000 Byte · 1,4 = 28 256 256 000 Byte, rund 28,26 GB",
+       "Mit dem Ersatzwert ergeben sich 27,59 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -13408,7 +13536,11 @@
         "text": "Indexaufschlag 1,4",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1 800 000 Datensätzen pro Tag."
+      }
      },
      {
       "nr": "bb",
@@ -13452,12 +13584,14 @@
        "einheit": "GB",
        "ergebnis": 7.85,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7.63
       },
       "loesung": [
        "Viertelstundenwerte für 90 Tage: 1 728 000 · 90 · 32 Byte · 1,4 = 6 967 296 000 Byte",
        "Tageswerte für 3 Jahre: 18 000 · 365 · 3 · 32 Byte · 1,4 = 883 008 000 Byte",
-       "Zusammen: 6 967 296 000 + 883 008 000 = 7 850 304 000 Byte, rund 7,85 GB"
+       "Zusammen: 6 967 296 000 + 883 008 000 = 7 850 304 000 Byte, rund 7,85 GB",
+       "Mit dem Ersatzwert ergeben sich 7,63 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -13472,7 +13606,11 @@
         "text": "Summe",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 30 Byte und 1 800 000 Datensätzen pro Tag."
+      }
      },
      {
       "nr": "cb",
@@ -13516,11 +13654,11 @@
       ],
       "hinweise": [
        {
-        "text": "Nutzen und Bedingung Aufbewahrungsfristen",
+        "text": "je stichhaltiges Argument, z. B. Nutzen nur, wenn die Aufbewahrungsfristen erfüllt bleiben",
         "punkte": 3
        },
        {
-        "text": "endgültiger Verlust, darum ins Pflichtenheft",
+        "text": "je stichhaltiges Argument, z. B. Verdichtung ist endgültig und gehört deshalb ins Pflichtenheft",
         "punkte": 3
        }
       ]
@@ -15868,11 +16006,13 @@
        "einheit": "GB",
        "ergebnis": 167.4,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 180.0
       },
       "loesung": [
        "Fotos pro Jahr: 1 200 · 25 = 30 000",
-       "30 000 · 5,58 MB = 167 400 MB = 167,4 GB"
+       "30 000 · 5,58 MB = 167 400 MB = 167,4 GB",
+       "Mit dem Ersatzwert ergeben sich 180,0 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -15883,7 +16023,11 @@
         "text": "Umrechnung in GB",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 6 MB."
+      }
      },
      {
       "nr": "ac",
@@ -15897,17 +16041,23 @@
        "einheit": "GB",
        "ergebnis": 502.2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 540.0
       },
       "loesung": [
-       "167,4 GB · 3 = 502,2 GB"
+       "167,4 GB · 3 = 502,2 GB",
+       "Mit dem Ersatzwert ergeben sich 540,0 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Jahreswert mal 3",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 180 GB."
+      }
      },
      {
       "nr": "ba",
@@ -15921,17 +16071,23 @@
        "einheit": "TB",
        "ergebnis": 1.51,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.62
       },
       "loesung": [
-       "Die Daten liegen dreimal vor: 502,2 GB · 3 = 1 506,6 GB, rund 1,51 TB"
+       "Die Daten liegen dreimal vor: 502,2 GB · 3 = 1 506,6 GB, rund 1,51 TB",
+       "Mit dem Ersatzwert ergeben sich 1,62 TB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "dreifache Datenhaltung",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht gelöst haben, rechnen Sie mit 540 GB."
+      }
      },
      {
       "nr": "bb",
@@ -15979,17 +16135,23 @@
        "einheit": "GB",
        "ergebnis": 648,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 720
       },
       "loesung": [
-       "1 506,6 GB - 858,6 GB = 648 GB"
+       "1 506,6 GB - 858,6 GB = 648 GB",
+       "Mit dem Ersatzwert ergeben sich 720 GB; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz beider Gesamtwerte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 1 620 GB und 900 GB."
+      }
      },
      {
       "nr": "ca",
@@ -16155,20 +16317,26 @@
        "einheit": "Anfragen/s",
        "ergebnis": 240,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 300
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "120 · 2 = 240 Anfragen pro Sekunde"
+       "120 · 2 = 240 Anfragen pro Sekunde",
+       "Mit dem Ersatzwert ergeben sich 300 Anfragen pro Sekunde; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Faktor 2 für Sonderlagen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 150 Anfragen pro Sekunde."
+      }
      },
      {
       "nr": "bb",
@@ -16182,7 +16350,8 @@
        "einheit": "Mbit/s",
        "ergebnis": 23.04,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 28.8
       },
       "anlagen": [
        "1"
@@ -16190,7 +16359,8 @@
       "loesung": [
        "240 · 12 000 Byte = 2 880 000 Byte pro Sekunde",
        "2 880 000 · 8 Bit = 23 040 000 Bit/s = 23,04 Mbit/s",
-       "Dazu kommen Protokollaufschläge, die Leitung sollte also mit Reserve geplant werden."
+       "Dazu kommen Protokollaufschläge, die Leitung sollte also mit Reserve geplant werden.",
+       "Mit dem Ersatzwert ergeben sich 28,80 Mbit/s; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -16205,7 +16375,11 @@
         "text": "Umrechnung in Mbit/s",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 300 Anfragen pro Sekunde."
+      }
      },
      {
       "nr": "ca",
@@ -16241,20 +16415,26 @@
        "einheit": "Anfragen/s",
        "ergebnis": 96,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 120
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Trefferquote 60 %: 240 · 0,4 = 96 Anfragen pro Sekunde"
+       "Trefferquote 60 %: 240 · 0,4 = 96 Anfragen pro Sekunde",
+       "Mit dem Ersatzwert ergeben sich 120 Anfragen pro Sekunde; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "nur 40 % erreichen das System",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 300 Anfragen pro Sekunde."
+      }
      },
      {
       "nr": "cc",
@@ -16553,11 +16733,11 @@
       ],
       "hinweise": [
        {
-        "text": "Wartbarkeit: Regel mehrfach in allen Oberflächen",
+        "text": "je stichhaltiges Argument, z. B. Wartbarkeit: Regel sonst mehrfach in allen Oberflächen",
         "punkte": 3
        },
        {
-        "text": "Testbarkeit: nur über die Oberfläche, feste Datenbankbindung",
+        "text": "je stichhaltiges Argument, z. B. Testbarkeit: nur über die Oberfläche und mit fester Datenbankbindung prüfbar",
         "punkte": 3
        }
       ]
@@ -19393,21 +19573,27 @@
        "einheit": "Prüfdienste",
        "ergebnis": 3,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "1 800 / 720 = 2,5, also mindestens 3 Prüfdienste",
-       "Weil die Warteschlange Lastspitzen ausgleicht, reicht die Auslegung auf die Tagesmenge."
+       "Weil die Warteschlange Lastspitzen ausgleicht, reicht die Auslegung auf die Tagesmenge.",
+       "Mit dem Ersatzwert ergeben sich 4 Prüfdienste; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "2,5 aufgerundet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 500 Aufträgen."
+      }
      },
      {
       "nr": "ca",
@@ -20615,17 +20801,23 @@
        "einheit": "",
        "ergebnis": 71.67,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 70
       },
       "loesung": [
-       "(80 + 52,5 + 82,5) / 3 = 215 / 3 = 71,67"
+       "(80 + 52,5 + 82,5) / 3 = 215 / 3 = 71,67",
+       "Mit dem Ersatzwert ergeben sich 70,00; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Summe durch 3",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 75 Punkten."
+      }
      },
      {
       "nr": "b",
@@ -23595,10 +23787,12 @@
        "einheit": "Minuten",
        "ergebnis": 12,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 14
       },
       "loesung": [
-       "40 · 18 s = 720 s = 12 Minuten"
+       "40 · 18 s = 720 s = 12 Minuten",
+       "Mit dem Ersatzwert ergeben sich 14 Minuten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -23609,7 +23803,11 @@
         "text": "Sekunden in Minuten umgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 21 Sekunden."
+      }
      }
     ]
    }
@@ -23994,21 +24192,27 @@
        "einheit": "Pixel",
        "ergebnis": 51,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 57
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "9 mm / 25,4 · 141,21 = 50,04 Pixel",
-       "Bei einer Mindestgröße wird aufgerundet: mindestens 51 Pixel (50 Pixel wären nur 8,99 mm)"
+       "Bei einer Mindestgröße wird aufgerundet: mindestens 51 Pixel (50 Pixel wären nur 8,99 mm)",
+       "Mit dem Ersatzwert ergeben sich 57 Pixel; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "9 mm in Zoll mal Pixeldichte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 160 ppi."
+      }
      },
      {
       "nr": "ba",
@@ -25018,20 +25222,26 @@
        "einheit": "Euro",
        "ergebnis": 32400,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 36000
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "720 · 45 Euro = 32 400 Euro pro Monat"
+       "720 · 45 Euro = 32 400 Euro pro Monat",
+       "Mit dem Ersatzwert ergeben sich 36 000,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "zusätzliche Bestellungen mal 45 Euro",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 800 Bestellungen pro Monat."
+      }
      },
      {
       "nr": "ca",
@@ -25288,20 +25498,26 @@
        "einheit": "Monate",
        "ergebnis": 8.15,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "60 000 Euro / 88 320 Euro · 12 Monate = 8,15 Monate, also nach etwa 9 Monaten"
+       "60 000 Euro / 88 320 Euro · 12 Monate = 8,15 Monate, also nach etwa 9 Monaten",
+       "Mit dem Ersatzwert ergeben sich 9,00 Monate; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Einmalkosten durch jährliche Einsparung mal 12",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Falls Sie bc) nicht gelöst haben, rechnen Sie mit 80 000 Euro."
+      }
      },
      {
       "nr": "c",
@@ -25491,17 +25707,23 @@
        "einheit": "s",
        "ergebnis": 54,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 64
       },
       "loesung": [
-       "90 s - 36 s = 54 Sekunden"
+       "90 s - 36 s = 54 Sekunden",
+       "Mit dem Ersatzwert ergeben sich 64 Sekunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Gesamtdauer minus 36 s",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 100 Sekunden."
+      }
      },
      {
       "nr": "ca",
@@ -25539,7 +25761,7 @@
       "nr": "cb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Code-Skizze des Klick-Handlers aus Anlage 1 mit async und await, Fortschrittsmeldung und Abbruch."
+       "Erstellen Sie eine Code-Skizze des Klick-Handlers aus Anlage 1 mit async und await, die zwei Ihrer Merkmale aus ca) umsetzt."
       ],
       "punkte": 6,
       "antwort": {
@@ -25572,11 +25794,11 @@
         "punkte": 2
        },
        {
-        "text": "Progress<int> an den Generator übergeben",
+        "text": "je Merkmal aus ca) richtig im Code umgesetzt, z. B. Progress<int> für den Fortschritt",
         "punkte": 2
        },
        {
-        "text": "CancellationToken übergeben und OperationCanceledException abgefangen",
+        "text": "je Merkmal aus ca) richtig im Code umgesetzt, z. B. CancellationToken mit Abfangen der OperationCanceledException",
         "punkte": 2
        }
       ]
@@ -25659,20 +25881,26 @@
        "einheit": "Euro",
        "ergebnis": 7704,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7200
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "3 · 12 · 214 Euro = 36 · 214 Euro = 7 704 Euro"
+       "3 · 12 · 214 Euro = 36 · 214 Euro = 7 704 Euro",
+       "Mit dem Ersatzwert ergeben sich 7 200,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "36 Fälle im Jahr",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 200 Euro."
+      }
      },
      {
       "nr": "ba",
@@ -27766,17 +27994,23 @@
        "einheit": "Euro",
        "ergebnis": 12600,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 14000
       },
       "loesung": [
-       "360 · 35 Euro = 12 600,00 Euro je Jahr"
+       "360 · 35 Euro = 12 600,00 Euro je Jahr",
+       "Mit dem Ersatzwert ergeben sich 14 000,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Fehlchargen mal 35 Euro",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 400 Chargen."
+      }
      },
      {
       "nr": "bc",
@@ -27790,19 +28024,25 @@
        "einheit": "Euro",
        "ergebnis": 9450,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10850
       },
       "loesung": [
        "1 500 · 0,005 · 12 = 90 Fehlchargen je Jahr",
        "90 · 35 Euro = 3 150,00 Euro",
-       "12 600 Euro - 3 150 Euro = 9 450,00 Euro Ersparnis je Jahr"
+       "12 600 Euro - 3 150 Euro = 9 450,00 Euro Ersparnis je Jahr",
+       "Mit dem Ersatzwert ergeben sich 10 850,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Kosten bei 0,5 % ermittelt",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 14 000 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -27944,18 +28184,24 @@
        "einheit": "%",
        "ergebnis": 91.7,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90
       },
       "loesung": [
        "(48 000 - 4 000) / 48 000 = 0,91666...",
-       "Einsparung 91,7 %"
+       "Einsparung 91,7 %",
+       "Mit dem Ersatzwert ergeben sich 90,0 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz durch Ausgangswert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht gelöst haben, rechnen Sie mit 50 000 und 5 000 Anfragen pro Tag."
+      }
      },
      {
       "nr": "ad",
@@ -28425,18 +28671,24 @@
        "einheit": "Seiten",
        "ergebnis": 17,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 19
       },
       "loesung": [
        "423 / 25 = 16,92",
-       "aufgerundet 17 Seiten, die letzte Seite enthält 23 Aufträge"
+       "aufgerundet 17 Seiten, die letzte Seite enthält 23 Aufträge",
+       "Mit dem Ersatzwert ergeben sich 19 Seiten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "auf volle Seiten aufgerundet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht gelöst haben, rechnen Sie mit 460 Aufträgen."
+      }
      },
      {
       "nr": "ad",
@@ -28997,18 +29249,24 @@
        "einheit": "Stunden",
        "ergebnis": 1687.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1500.0
       },
       "loesung": [
        "9 h - 2,25 h = 6,75 h je Tag",
-       "6,75 h · 250 = 1 687,5 Stunden je Jahr"
+       "6,75 h · 250 = 1 687,5 Stunden je Jahr",
+       "Mit dem Ersatzwert ergeben sich 1 500,0 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "tägliche Ersparnis mal 250 Arbeitstage",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 3 Stunden."
+      }
      },
      {
       "nr": "ca",
@@ -30049,17 +30307,23 @@
        "einheit": "Personentage",
        "ergebnis": 6.24,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6.0
       },
       "loesung": [
-       "46,8 h / 7,5 h = 6,24 Personentage"
+       "46,8 h / 7,5 h = 6,24 Personentage",
+       "Mit dem Ersatzwert ergeben sich 6,00 Personentage; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Stunden durch 7,5",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 45 Stunden."
+      }
      },
      {
       "nr": "cc",
@@ -30306,20 +30570,26 @@
        "einheit": "Fehler",
        "ergebnis": 20,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 24
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "36 - 16 = 20 Fehler zu viel"
+       "36 - 16 = 20 Fehler zu viel",
+       "Mit dem Ersatzwert ergeben sich 24 Fehler; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "gefundene Fehler minus Höchstzahl",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 12 Fehlern."
+      }
      },
      {
       "nr": "ca",
@@ -31020,7 +31290,8 @@
        "einheit": "%",
        "ergebnis": 87.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 70
       },
       "anlagen": [
        "1",
@@ -31029,14 +31300,19 @@
       "loesung": [
        "T1: alle vier Bedingungen falsch (4 Zweige)",
        "T2: Saison, Wochenende und Frühbucher wahr, Kinder falsch (3 weitere Zweige)",
-       "7 / 8 = 0,875 = 87,5 %"
+       "7 / 8 = 0,875 = 87,5 %",
+       "Mit dem Ersatzwert ergeben sich 70 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "7 von 8 Zweigen durchlaufen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 10 Zweigen."
+      }
      },
      {
       "nr": "ac",
@@ -31159,7 +31435,7 @@
       "nr": "ca",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Gründe, warum auch 100 % Zweigüberdeckung keine fehlerfreie Preisberechnung garantiert."
+       "Erläutern Sie zwei Gründe außer ungetesteten Grenzwerten, warum auch 100 % Zweigüberdeckung keine fehlerfreie Preisberechnung garantiert."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31170,7 +31446,7 @@
       "loesung": [
        "Überdeckung misst nur, ob Code ausgeführt wurde, nicht ob das Ergebnis geprüft wurde; ein Test ohne Vergleich mit dem erwarteten Ergebnis erhöht die Zahl trotzdem.",
        "Fehlende Anforderungen fallen nicht auf, weil Code, den es nicht gibt, auch nicht als unüberdeckt gemeldet wird.",
-       "Falsche Werte bei bestimmten Kombinationen oder an Grenzen, z. B. genau 60 Tage vor Anreise, können trotz durchlaufener Zweige auftreten."
+       "Falsche Werte bei bestimmten Kombinationen von Bedingungen können auftreten, obwohl jeder Zweig einzeln durchlaufen wurde."
       ],
       "hinweise": [
        {
@@ -31382,17 +31658,23 @@
        "einheit": "Euro",
        "ergebnis": 45,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50
       },
       "loesung": [
-       "360 Euro / 8 = 45,00 Euro"
+       "360 Euro / 8 = 45,00 Euro",
+       "Mit dem Ersatzwert ergeben sich 50,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Reviewkosten durch Fehlerzahl",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 400 Euro."
+      }
      },
      {
       "nr": "cc",
@@ -32049,18 +32331,24 @@
        "einheit": "Euro",
        "ergebnis": 2700,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3150
       },
       "loesung": [
        "300 - 240 = 60 Euro je Familie",
-       "45 · 60 = 2 700,00 Euro"
+       "45 · 60 = 2 700,00 Euro",
+       "Mit dem Ersatzwert ergeben sich 3 150,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz je Familie mal 45",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie ba) oder bb) nicht gelöst haben, rechnen Sie mit 250 Euro und 320 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -32369,7 +32657,7 @@
        "1"
       ],
       "loesung": [
-       "F1: schwerer Fehler mit der größten Mehrarbeit; falsche Impferinnerungen schaden Tieren und dem Ruf der Klinik.",
+       "F1: schwerer Fehler mit der größten Mehrarbeit; falsche Impferinnerungen führen zu verpassten Impfungen und schaden dem Ruf der Klinik.",
        "F3: schwerer Fehler mit Datenverlust und viel Mehrarbeit; F5 hat eine Umgehung, F2 ist nur ein Schönheitsfehler."
       ],
       "hinweise": [
@@ -32521,17 +32809,23 @@
        "einheit": "Stunden",
        "ergebnis": 31.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 29.5
       },
       "loesung": [
-       "32 - 0,5 = 31,5 Stunden"
+       "32 - 0,5 = 31,5 Stunden",
+       "Mit dem Ersatzwert ergeben sich 29,5 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Handlauf minus Auswertung",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 30 Stunden."
+      }
      },
      {
       "nr": "bc",
@@ -32545,18 +32839,24 @@
        "einheit": "Nummer des Laufs",
        "ergebnis": 4,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3
       },
       "loesung": [
        "96 / 31,5 = 3,05",
-       "nach 3 Läufen 94,5 h < 96 h, nach 4 Läufen 126 h > 96 h: ab dem 4. Lauf"
+       "nach 3 Läufen 94,5 h < 96 h, nach 4 Läufen 126 h > 96 h: ab dem 4. Lauf",
+       "Mit dem Ersatzwert ergeben sich ab dem 3. Lauf; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "96 durch Ersparnis je Lauf",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 40 Stunden."
+      }
      },
      {
       "nr": "bd",
@@ -32570,18 +32870,24 @@
        "einheit": "Stunden",
        "ergebnis": 723,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 944
       },
       "loesung": [
        "26 · 31,5 = 819 Stunden",
-       "819 - 96 = 723 Stunden"
+       "819 - 96 = 723 Stunden",
+       "Mit dem Ersatzwert ergeben sich 944 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "26 Läufe mal Ersparnis minus Einmalaufwand",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 40 Stunden."
+      }
      },
      {
       "nr": "ca",
@@ -33230,18 +33536,24 @@
        "einheit": "Story Points",
        "ergebnis": 21,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 22
       },
       "loesung": [
        "(24 + 19 + 20) / 3 = 63 / 3 = 21 Story Points",
-       "Planungswert für den nächsten Sprint etwa 21 Story Points"
+       "Planungswert für den nächsten Sprint etwa 21 Story Points",
+       "Mit dem Ersatzwert ergeben sich 22 Story Points; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Mittel der drei Sprints",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 23 Story Points."
+      }
      },
      {
       "nr": "ca",
@@ -33480,18 +33792,24 @@
        "einheit": "%",
        "ergebnis": 0.23,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.29
       },
       "loesung": [
        "7 / 3 105 = 0,002254",
-       "rund 0,23 %"
+       "rund 0,23 %",
+       "Mit dem Ersatzwert ergeben sich 0,29 %; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "fehlende durch alte Ausleihen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 9 Ausleihen."
+      }
      },
      {
       "nr": "cc",
@@ -33716,11 +34034,11 @@
       ],
       "hinweise": [
        {
-        "text": "B1: Anmeldung und Berechtigungsprüfung je Zeugnis auf dem Server",
+        "text": "je richtige Maßnahme für B1, z. B. Anmeldung und Berechtigungsprüfung je Zeugnis auf dem Server",
         "punkte": 2
        },
        {
-        "text": "B3: Ausgabe kodieren bzw. Content Security Policy",
+        "text": "je richtige Maßnahme für B3, z. B. Ausgabe kodieren oder Content Security Policy",
         "punkte": 2
        }
       ]
@@ -34160,17 +34478,23 @@
        "einheit": "Euro",
        "ergebnis": 26160,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 26300
       },
       "loesung": [
-       "52 160 - 24 320 - 1 680 = 26 160,00 Euro"
+       "52 160 - 24 320 - 1 680 = 26 160,00 Euro",
+       "Mit dem Ersatzwert ergeben sich 26 300,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz minus Reviewkosten",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie ab), ba) oder bb) nicht gelöst haben, rechnen Sie mit 52 000 Euro, 24 000 Euro und 1 700 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -34885,18 +35209,24 @@
        "einheit": "Fehler",
        "ergebnis": 3.38,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.0
       },
       "loesung": [
        "4,5 · 0,75 = 3,375",
-       "rund 3,38 Fehler"
+       "rund 3,38 Fehler",
+       "Mit dem Ersatzwert ergeben sich 3,00 Fehler; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "75 % von Woche 7",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 4 Fehlern."
+      }
      },
      {
       "nr": "bc",
@@ -35337,18 +35667,24 @@
        "einheit": "Stunden",
        "ergebnis": 64,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 60
       },
       "loesung": [
        "Sitzung 5 · 2 = 10 Stunden",
-       "50 + 10 + 4 = 64 Stunden"
+       "50 + 10 + 4 = 64 Stunden",
+       "Mit dem Ersatzwert ergeben sich 60 Stunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Sitzung mit 5 Personen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 46 Stunden."
+      }
      },
      {
       "nr": "bc",
@@ -35362,17 +35698,23 @@
        "einheit": "Euro",
        "ergebnis": 4160,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3900
       },
       "loesung": [
-       "64 · 65 = 4 160,00 Euro"
+       "64 · 65 = 4 160,00 Euro",
+       "Mit dem Ersatzwert ergeben sich 3 900,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Stunden mal Satz",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 60 Stunden."
+      }
      },
      {
       "nr": "bd",
@@ -35386,17 +35728,23 @@
        "einheit": "Euro",
        "ergebnis": 130,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 125
       },
       "loesung": [
-       "4 160 / 32 = 130,00 Euro"
+       "4 160 / 32 = 130,00 Euro",
+       "Mit dem Ersatzwert ergeben sich 125,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Kosten durch Mängel",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Falls Sie bc) nicht gelöst haben, rechnen Sie mit 4 000 Euro."
+      }
      },
      {
       "nr": "ca",
@@ -35644,17 +35992,23 @@
        "einheit": "Mutanten",
        "ergebnis": 8,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
       },
       "loesung": [
-       "95 - 87 = 8"
+       "95 - 87 = 8",
+       "Mit dem Ersatzwert ergeben sich 12; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Mindestzahl minus getötete",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht gelöst haben, rechnen Sie mit 99 Mutanten."
+      }
      },
      {
       "nr": "cd",
@@ -35934,18 +36288,24 @@
        "einheit": "",
        "ergebnis": 3,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6
       },
       "loesung": [
        "(10 - 87 mod 10) mod 10 = (10 - 7) mod 10 = 3",
-       "vollständige Nummer 52073198463"
+       "vollständige Nummer 52073198463",
+       "Mit dem Ersatzwert ergeben sich 6; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Formel mit Summe mod 10",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht gelöst haben, rechnen Sie mit 84."
+      }
      },
      {
       "nr": "ac",
@@ -36366,7 +36726,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie eine Software Bill of Materials (SBOM) bei einer neu veröffentlichten Schwachstelle hilft."
+       "Erläutern Sie, warum die Frist ab der Veröffentlichung der Schwachstelle zählt und nicht erst ab dem Fund durch das eigene Werkzeug."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36375,11 +36735,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine SBOM ist ein maschinenlesbares Verzeichnis aller Bestandteile einer Software mit Name und Version, etwa im Format CycloneDX oder SPDX. Bei einer neuen Schwachstelle lässt sich damit sofort feststellen, ob und in welcher Version die betroffene Bibliothek verwendet wird."
+       "Ab der Veröffentlichung kennen auch Angreifer die Lücke und können sie ausnutzen; die Gefahr hängt nicht davon ab, wann das eigene Werkzeug sie meldet. Zählte die Frist erst ab dem eigenen Fund, würde eine späte oder ausgefallene Prüfung die Frist verlängern."
       ],
       "hinweise": [
        {
-        "text": "Verzeichnis aller Bestandteile mit Version, sofortige Prüfung der Betroffenheit",
+        "text": "Angreifer kennen die Lücke ab Veröffentlichung, eigene Verzögerung darf die Frist nicht verlängern",
         "punkte": 3
        }
       ]
@@ -36548,7 +36908,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei organisatorische Maßnahmen, damit die Fristen künftig eingehalten werden."
+       "Beschreiben Sie drei Angaben, die ein Antrag auf Verlängerung der Frist für eine Schwachstelle enthalten muss."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -36557,21 +36917,21 @@
        "zeilen": 7
       },
       "loesung": [
-       "Feste Zuständigkeit: Eine Person je Woche ist für neue Funde verantwortlich und bewertet sie am selben Tag.",
-       "Eskalation: Droht eine Frist abzulaufen, wird die Teamleitung automatisch informiert und die Behebung vorgezogen.",
-       "Notfall-Release: Sicherheitskorrekturen werden sofort ausgeliefert, ohne auf das Ende des Sprints zu warten."
+       "Grund, warum die Frist nicht zu halten ist, z. B. weil der Hersteller noch keine behobene Version anbietet.",
+       "Übergangsmaßnahme bis zur Behebung, z. B. betroffene Funktion abschalten oder Zugriff einschränken.",
+       "Neues Zieldatum und die Person, die das Restrisiko bewertet und die Verlängerung genehmigt."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. feste Zuständigkeit für neue Funde",
+        "text": "je richtige Angabe mit Beschreibung, z. B. Grund für die Verzögerung",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Eskalation vor Fristablauf",
+        "text": "je richtige Angabe mit Beschreibung, z. B. Übergangsmaßnahme bis zur Behebung",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Notfall-Release ohne Warten auf das Sprintende",
+        "text": "je richtige Angabe mit Beschreibung, z. B. neues Zieldatum und Genehmigung des Restrisikos",
         "punkte": 2
        }
       ]
@@ -36593,7 +36953,7 @@
    ],
    "aufgabe": {
     "titel": "Abnahme des Onlineshops mit Muss- und Soll-Kriterien",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Sie begleiten die Abnahme für den Auftragnehmer."
     ],
@@ -36667,49 +37027,24 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Punkte bei den Soll-Kriterien mindestens fehlen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Punkte",
-       "ergebnis": 5,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "80 % von 120 = 96 Punkte",
-       "96 - 91 = 5 Punkte"
-      ],
-      "hinweise": [
-       {
-        "text": "80 % von 120 Punkten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "ermitteln",
-      "text": [
        "Ermitteln Sie das nicht erfüllte Soll-Kriterium mit der kleinsten Punktzahl, das allein für die Abnahme reicht."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 4
       },
       "loesung": [
-       "Der Filter nach Rebsorte (4 Punkte) reicht allein nicht (95 Punkte).",
-       "Der Versandstatus per E-Mail (7 Punkte) reicht: 91 + 7 = 98 Punkte."
+       "80 % von 120 = 96 Punkte, es fehlen 96 - 91 = 5 Punkte.",
+       "Der Filter nach Rebsorte (4 Punkte) reicht allein nicht, der Versandstatus per E-Mail (7 Punkte) reicht: 91 + 7 = 98 Punkte."
       ],
       "hinweise": [
        {
         "text": "Versandstatus per E-Mail",
-        "punkte": 1
+        "punkte": 2
        },
        {
-        "text": "Filter mit 4 Punkten als zu wenig erkannt",
+        "text": "Grenze von 80 % der Soll-Punkte angewandt",
         "punkte": 1
        }
       ]
@@ -36740,7 +37075,7 @@
       "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Testfälle mit Grenzwerten für die Altersprüfung."
+       "Beschreiben Sie drei Möglichkeiten, das Alter der Kunden zuverlässiger zu prüfen als mit einem selbst eingegebenen Geburtsdatum."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -36749,21 +37084,21 @@
        "zeilen": 7
       },
       "loesung": [
-       "Obstbrand, Kunde wird am Testtag genau 18 Jahre alt: Bestellung erlaubt; einen Tag jünger: abgelehnt.",
-       "Wein, Kunde wird am Testtag genau 16 Jahre alt: erlaubt; einen Tag jünger: abgelehnt.",
-       "Bestellung ohne Geburtsdatum: abgelehnt."
+       "Online-Ausweisprüfung: Der Kunde weist sich vor der ersten Bestellung per Online-Ausweisfunktion oder Video-Identifizierung aus.",
+       "Abfrage bei einer Auskunftei: Das Alter wird anhand von Name und Anschrift bei einem Dienst für Altersprüfungen bestätigt.",
+       "Zustellung mit Altersprüfung: Der Paketdienst übergibt die Sendung nur gegen Vorlage eines Ausweises an die volljährige Person."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Obstbrand genau 18 Jahre erlaubt, einen Tag jünger abgelehnt",
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Online-Ausweisprüfung vor der ersten Bestellung",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Wein genau 16 Jahre erlaubt",
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Bestätigung des Alters durch eine Auskunftei",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. ohne Geburtsdatum abgelehnt",
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Übergabe nur nach Ausweiskontrolle durch den Paketdienst",
         "punkte": 2
        }
       ]
@@ -37018,28 +37353,6 @@
       ]
      },
      {
-      "nr": "ab",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum die Testumgebung von der Produktion getrennt sein muss."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Tests verändern Daten und können Fehler auslösen; ohne Trennung könnten echte Touren oder Pflegedokumentationen geändert oder gestört werden."
-      ],
-      "hinweise": [
-       {
-        "text": "je stichhaltiges Argument zur Trennung, z. B. Tests dürfen keine echten Daten ändern oder den Betrieb stören",
-        "punkte": 3
-       }
-      ]
-     },
-     {
       "nr": "ba",
       "operator": "begruenden",
       "text": [
@@ -37159,16 +37472,44 @@
        "einheit": "Euro",
        "ergebnis": 2371.2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2400
       },
       "loesung": [
        "295,40 - 97,80 = 197,60 Euro je Monat",
-       "197,60 · 12 = 2 371,20 Euro im Jahr"
+       "197,60 · 12 = 2 371,20 Euro im Jahr",
+       "Mit dem Ersatzwert ergeben sich 2 400,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Differenz mal 12",
         "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie ca) oder cb) nicht gelöst haben, rechnen Sie mit 300 Euro und 100 Euro."
+      }
+     },
+     {
+      "nr": "cd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie für den Systemtest empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Variante B, weil sie deutlich weniger kostet und im Systemtest tagsüber gearbeitet wird; vor Last- oder Dauertests über Nacht muss die Umgebung aber von Hand länger laufen dürfen, sonst bricht der Test ab."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. geringere Kosten, Arbeitszeiten passen, Ausnahme für Tests über Nacht",
+        "punkte": 3
        }
       ]
      }
@@ -37191,7 +37532,7 @@
     "titel": "Qualitätsziele mit der GQM-Methode festlegen",
     "punkte": 22,
     "einleitung": [
-     "Sie führen Qualitätsziele mit der Goal-Question-Metric-Methode (GQM) ein."
+     "Sie führen Qualitätsziele mit der GQM-Methode ein."
     ],
     "teile": [
      {
@@ -37530,7 +37871,8 @@
        "einheit": "min",
        "ergebnis": 9150,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9210
       },
       "anlagen": [
        "1"
@@ -37539,7 +37881,8 @@
        "vollständiger Lauf: 4 + 7 + 5 + 14 + 21 = 51 Minuten",
        "170 · 51 = 8 670 Minuten",
        "30 · 16 = 480 Minuten",
-       "8 670 + 480 = 9 150 Minuten"
+       "8 670 + 480 = 9 150 Minuten",
+       "Mit dem Ersatzwert ergeben sich 9 210 Minuten; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -37550,7 +37893,11 @@
         "text": "170 vollständige und 30 abgebrochene Läufe",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 18 Minuten."
+      }
      },
      {
       "nr": "bc",
@@ -37564,17 +37911,23 @@
        "einheit": "Euro",
        "ergebnis": 73.2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 72
       },
       "loesung": [
-       "9 150 · 0,008 = 73,20 Euro"
+       "9 150 · 0,008 = 73,20 Euro",
+       "Mit dem Ersatzwert ergeben sich 72,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Minuten mal 0,008 Euro",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht gelöst haben, rechnen Sie mit 9 000 Minuten."
+      }
      },
      {
       "nr": "ca",
@@ -37808,17 +38161,23 @@
        "einheit": "Euro",
        "ergebnis": 491.4,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 520
       },
       "loesung": [
-       "52 · 9,45 = 491,40 Euro"
+       "52 · 9,45 = 491,40 Euro",
+       "Mit dem Ersatzwert ergeben sich 520,00 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Beschwerden mal Kosten je Fall",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 10 Euro."
+      }
      },
      {
       "nr": "cc",
@@ -38517,20 +38876,26 @@
        "einheit": "Abstürze",
        "ergebnis": 8,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "56 - 48 = 8 Abstürze"
+       "56 - 48 = 8 Abstürze",
+       "Mit dem Ersatzwert ergeben sich 6 Abstürze; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Abstürze minus erlaubte",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht gelöst haben, rechnen Sie mit 50 Abstürzen."
+      }
      },
      {
       "nr": "cc",
@@ -38654,18 +39019,24 @@
        "einheit": "s",
        "ergebnis": 5.22,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
       },
       "loesung": [
        "208 827 064 576 / 40 000 000 000 = 5,2206...",
-       "rund 5,22 Sekunden"
+       "rund 5,22 Sekunden",
+       "Mit dem Ersatzwert ergeben sich 5,00 Sekunden; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
         "text": "Anzahl durch 40 Milliarden",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200 000 000 000 Passwörtern."
+      }
      },
      {
       "nr": "bc",
@@ -38679,12 +39050,14 @@
        "einheit": "Tage",
        "ergebnis": 96.68,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 92.59
       },
       "loesung": [
        "208 827 064 576 / 25 000 = 8 353 082,58 Sekunden",
        "8 353 082,58 / 86 400 = 96,679...",
-       "rund 96,68 Tage"
+       "rund 96,68 Tage",
+       "Mit dem Ersatzwert ergeben sich 92,59 Tage; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -38695,7 +39068,11 @@
         "text": "Sekunden in Tage umgerechnet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht gelöst haben, rechnen Sie mit 200 000 000 000 Passwörtern."
+      }
      },
      {
       "nr": "bd",
