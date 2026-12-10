@@ -137,6 +137,7 @@ public partial class Haupt
             alt?.Zeigen(0);
         }
         var gruppen = new BewegtGruppe?[ansicht.Eintraege.Count];
+        var neu = false;
         for (var k = 0; k < gruppen.Length; k++)
         {
             var e = ansicht.Eintraege[k];
@@ -145,11 +146,18 @@ public partial class Haupt
             {
                 g = e.Netz.Indizes.Count == 0 ? null : BewegtGruppeAnlegen(e.Name, e.Netz, e.Lagen.Length);
                 _verkehrVorrat[schluessel] = g;
+                neu |= g is not null;
             }
             gruppen[k] = g;
         }
         _verkehrGruppen = gruppen;
         _verkehrAnsicht = ansicht;
+        if (neu)
+        {
+            // neue Materialien bekommen das Licht der Stadt (Hell, Ton, Nacht, Dunst); sonst blieben sie bis zum naechsten
+            // Lichtwechsel schwarz (Fund P3-V-02 Bild 1 Tag)
+            LichtSetzen();
+        }
     }
 
     private void VerkehrZeigen(int anzahl)
