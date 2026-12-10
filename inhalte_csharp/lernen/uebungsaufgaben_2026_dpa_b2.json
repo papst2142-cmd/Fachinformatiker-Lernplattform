@@ -5996,7 +5996,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle für die Quellen 1 bis 3 mit dem Bereitstellungsweg (Datenbankabfrage, FHIR-Schnittstelle, Texterkennung, Metadaten auslesen oder CSV-Export) und mit der Angabe, ob die Quelle Zeitpunkte der Raum- oder Gerätenutzung enthält (ja/nein)."
+       "Ergänzen Sie die Tabelle für die Quellen 1 bis 3 mit dem Bereitstellungsweg (CSV-Export, Texterkennung, Bildschirmabgriff, Datenbankabfrage, Metadaten auslesen oder FHIR-Schnittstelle; nicht jeder Weg kommt vor) und mit der Angabe, ob die Quelle Zeitpunkte der Raum- oder Gerätenutzung enthält (ja/nein)."
       ],
       "punkte": 6,
       "antwort": {
@@ -6024,7 +6024,7 @@
          }
         ],
         [
-         "2 Laborbefunde (FHIR-JSON)",
+         "2 Laborbefunde",
          {
           "loesung": [
            "FHIR-Schnittstelle",
@@ -6041,7 +6041,7 @@
          }
         ],
         [
-         "3 Arztbriefe (PDF)",
+         "3 Arztbriefe",
          {
           "loesung": [
            "Texterkennung",
@@ -6083,7 +6083,7 @@
        ],
        "zeilen": [
         [
-         "4 DICOM-Bilder",
+         "4 Röntgenbilder",
          {
           "loesung": [
            "Metadaten auslesen",
@@ -6099,7 +6099,7 @@
          }
         ],
         [
-         "5 Online-Terminbuchung (CSV)",
+         "5 Online-Terminbuchung",
          {
           "loesung": [
            "CSV-Export",
@@ -6885,21 +6885,72 @@
    "herkunft": 520,
    "firma": "Druckerei Zeilensprung",
    "ausgangssituation": [
-    "Die Druckerei Zeilensprung hat ihre Produktion in Kleinstadt und ihre Verwaltung mit dem Data Warehouse in der Kreisstadt. Jede Nacht werden die Auftrags- und Maschinendaten über eine VPN-Verbindung übertragen."
+    "Die Druckerei Zeilensprung hat ihre Produktion in Kleinstadt und ihre Verwaltung mit dem Data Warehouse in der Kreisstadt. Jede Nacht schickt die Produktion eine Datei mit den Aufträgen des Vortags über eine VPN-Verbindung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ladeprotokoll",
+     "spalten": [
+      "Nacht",
+      "Datensätze laut Kontrollsatz",
+      "geladene Datensätze",
+      "Bogen laut Kontrollsatz",
+      "geladene Bogen"
+     ],
+     "zeilen": [
+      [
+       "Montag",
+       "1.240",
+       "1.240",
+       "386.500",
+       "386.500"
+      ],
+      [
+       "Dienstag",
+       "1.315",
+       "1.315",
+       "402.300",
+       "401.800"
+      ],
+      [
+       "Mittwoch",
+       "1.180",
+       "1.172",
+       "371.900",
+       "369.400"
+      ],
+      [
+       "Donnerstag",
+       "1.402",
+       "1.402",
+       "425.000",
+       "425.000"
+      ],
+      [
+       "Freitag",
+       "1.275",
+       "0",
+       "395.200",
+       "0"
+      ]
+     ]
+    }
    ],
    "aufgabe": {
-    "titel": "Nächtliche Datenübertragung einer Druckerei über die Standortverbindung berechnen",
+    "titel": "Nächtliche Übertragung einer Druckerei ins Data Warehouse auf Vollständigkeit prüfen",
     "punkte": 21,
     "einleitung": [
-     "Die Leitung hat 100 Mbit/s, nutzbar sind wegen Verschlüsselung und Protokoll 80 %. Das Zeitfenster für die Übertragung liegt zwischen 01:00 und 05:00 Uhr.",
-     "Normalerweise fallen 45 GB je Nacht an, am Monatsende wegen der Abschlussberichte das Sechsfache. Rechnen Sie dezimal (1 GB = 10^9 Byte, 1 Mbit = 10^6 Bit)."
+     "Am Ende jeder Datei steht ein Kontrollsatz mit der Zahl der Datensätze und der Summe der gedruckten Bogen. Nach dem Laden zählt das Warehouse beides nach.",
+     "Anlage 1 zeigt das Ladeprotokoll einer Woche. Die Druckerei erlöst im Mittel 0,04 € je Bogen."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen den Einheiten Mbit/s und MB/s."
+       "Erläutern Sie, warum der Kontrollsatz am Ende und nicht am Anfang der Datei steht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -6908,112 +6959,145 @@
        "zeilen": 3
       },
       "loesung": [
-       "Mbit/s gibt Megabit pro Sekunde an, MB/s Megabyte pro Sekunde; ein Byte hat 8 Bit, Leitungen werden meist in Bit, Dateigrößen in Byte angegeben."
+       "Bricht die Übertragung ab, fehlt der Schlusssatz; der Empfänger erkennt so eine abgeschnittene Datei auch ohne weitere Rechnung. Außerdem kennt der Sender Anzahl und Summe erst, wenn er alle Datensätze geschrieben hat."
       ],
       "hinweise": [
        {
-        "text": "Bit gegen Byte, 1 Byte = 8 Bit",
+        "text": "abgebrochene Übertragung erkennbar, weil der Schlusssatz fehlt",
         "punkte": 2
        },
        {
-        "text": "Leitungen in Bit, Dateigrößen in Byte",
+        "text": "Anzahl und Summe erst nach allen Datensätzen bekannt",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "ab",
-      "operator": "berechnen",
+      "operator": "ergaenzen",
       "text": [
-       "Berechnen Sie die nutzbare Übertragungsrate in MB/s."
+       "Ergänzen Sie die Tabelle mit dem Befund je Nacht (vollständig, Datensätze fehlen, Werte verändert oder nicht geladen)."
       ],
-      "punkte": 3,
+      "punkte": 5,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "MB/s",
-       "ergebnis": 10,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "tabelle",
+       "spalten": [
+        "Nacht",
+        "Befund"
+       ],
+       "zeilen": [
+        [
+         "Montag",
+         {
+          "loesung": [
+           "vollständig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Dienstag",
+         {
+          "loesung": [
+           "Werte verändert",
+           "verändert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mittwoch",
+         {
+          "loesung": [
+           "Datensätze fehlen",
+           "fehlen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Donnerstag",
+         {
+          "loesung": [
+           "vollständig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Freitag",
+         {
+          "loesung": [
+           "nicht geladen",
+           "nichts geladen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
-      "loesung": [
-       "100 Mbit/s · 0,8 = 80 Mbit/s; 80 / 8 = 10 MB/s"
+      "anlagen": [
+       "1"
       ],
-      "hinweise": [
-       {
-        "text": "80 % von 100 Mbit/s",
-        "punkte": 1
-       },
-       {
-        "text": "durch 8 geteilt",
-        "punkte": 1
-       }
+      "loesung": [
+       "Montag und Donnerstag: Anzahl und Summe stimmen, also vollständig.",
+       "Dienstag: Anzahl stimmt, Summe weicht um 500 Bogen ab, also Werte verändert.",
+       "Mittwoch: 8 Datensätze fehlen. Freitag: kein Datensatz geladen."
       ]
      },
      {
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Übertragungsdauer in Minuten für eine normale Nacht. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
+       "Berechnen Sie den Anteil der am Mittwoch fehlenden Datensätze in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 75,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 60
+       "einheit": "%",
+       "ergebnis": 0.68,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "45 GB = 45.000 MB; 45.000 MB / 10 MB/s = 4.500 s = 75 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 45.000 MB / 12,5 MB/s = 3.600 s = 60 Minuten."
+       "1.180 - 1.172 = 8 Datensätze; 8 / 1.180 · 100 = 0,68 %"
       ],
       "hinweise": [
        {
-        "text": "45.000 MB durch die nutzbare Rate in MB/s",
+        "text": "fehlende Datensätze durch die Zahl laut Kontrollsatz",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Übertragungsdauer in Minuten am Monatsende. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
+       "Berechnen Sie den Erlös der Bogen, die am Mittwoch im Warehouse fehlen, in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 450,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 360
+       "einheit": "€",
+       "ergebnis": 100.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 · 45 GB = 270 GB = 270.000 MB; 270.000 / 10 = 27.000 s = 450 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 270.000 MB / 12,5 MB/s = 21.600 s = 360 Minuten."
+       "371.900 - 369.400 = 2.500 Bogen; 2.500 · 0,04 € = 100,00 €"
       ],
       "hinweise": [
        {
-        "text": "270 GB am Monatsende",
+        "text": "Differenz der Bogen mal 0,04 €",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "bc",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, ob das Zeitfenster in beiden Fällen reicht."
+       "Erläutern Sie, warum zusätzlich eine Prüfsumme (Hashwert) über die ganze Datei sinnvoll ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -7022,50 +7106,20 @@
        "zeilen": 3
       },
       "loesung": [
-       "Das Zeitfenster hat 4 Stunden = 240 Minuten; die normale Nacht passt mit Reserve, das Monatsende passt nicht (450 Minuten sind 7,5 Stunden)."
+       "Ein Hashwert ändert sich bei jeder Änderung eines einzelnen Zeichens. Er erkennt damit auch Fehler, bei denen Anzahl und Summe zufällig gleich bleiben, z. B. vertauschte Werte zwischen zwei Aufträgen oder veränderte Texte."
       ],
       "hinweise": [
        {
-        "text": "240 Minuten Fenster: normale Nacht passt, Monatsende nicht",
+        "text": "Hashwert erkennt jede Änderung, auch bei gleicher Anzahl und Summe",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "ca",
-      "operator": "berechnen",
-      "text": [
-       "Die Daten lassen sich verlustfrei auf ein Drittel komprimieren. Berechnen Sie die Dauer am Monatsende mit Kompression in Minuten. Falls Sie ab nicht gelöst haben, rechnen Sie mit 12,5 MB/s."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 150,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 120
-      },
-      "loesung": [
-       "270 GB / 3 = 90 GB; 90.000 MB / 10 MB/s = 9.000 s = 150 Minuten, das passt in 240 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 90.000 MB / 12,5 MB/s = 7.200 s = 120 Minuten."
-      ],
-      "hinweise": [
-       {
-        "text": "90 GB nach Kompression",
-        "punkte": 1
-       }
-      ],
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit 12,5 MB/s und erhält die volle Punktzahl."
-      }
-     },
-     {
-      "nr": "cb",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei weitere technische Maßnahmen, mit denen die Bereitstellung im Zeitfenster sicher bleibt."
+       "Beschreiben Sie zwei Maßnahmen, damit fehlerhafte Ladungen nicht unbemerkt in die Berichte gelangen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7074,9 +7128,9 @@
        "zeilen": 6
       },
       "loesung": [
-       "Nur geänderte Daten übertragen (inkrementelle Übertragung) statt der vollständigen Bestände.",
-       "Die Abschlussberichte erst im Warehouse aus den Rohdaten berechnen, statt fertige Berichtsdateien zu übertragen.",
-       "Weitere Möglichkeit: Übertragung über den Tag verteilen (z. B. stündlich kleine Pakete) oder die Bandbreite erhöhen; der Erfolg jedes Laufs wird überwacht und bei Überschreitung des Fensters gemeldet.",
+       "Die Ladung läuft als Transaktion: Stimmt der Abgleich mit dem Kontrollsatz nicht, wird sie vollständig zurückgenommen, und die Berichte zeigen weiter den letzten geprüften Stand.",
+       "Bei einer Abweichung benachrichtigt das Warehouse automatisch die Produktion und fordert die Datei neu an; der Vorfall wird im Ladeprotokoll vermerkt.",
+       "Weitere Möglichkeit: fehlerhafte Datensätze in eine Quarantänetabelle legen und Berichte mit einem Hinweis auf den unvollständigen Tag versehen.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -9638,14 +9692,14 @@
        "zeilen": 7
       },
       "loesung": [
-       "Maßnahme 1: Ein Quellenregister mit Lizenz, Vertrag, Zweck und Ablaufdatum der Nutzungsrechte je Datenquelle führen.",
+       "Maßnahme 1: Ein Quellenregister mit Lizenz, Vertrag und Zweck je Datenquelle führen.",
        "Maßnahme 2: Vor jeder Verknüpfung von Quellen (z. B. Befragung mit Mobilfunkdaten) prüfen und dokumentieren, ob dadurch Personen wieder bestimmbar werden; der Datenschutzbeauftragte wird beteiligt.",
-       "Maßnahme 3: Für Fotos schriftliche Nutzungsrechte einholen oder eigene bzw. lizenzierte Bilder verwenden und den Nachweis zur Broschüre ablegen.",
+       "Maßnahme 3: Lizenzabläufe und Löschfristen überwachen: eine Wiedervorlage vor jedem Ablaufdatum veranlasst Verlängerung oder Löschung und wird mit Datum dokumentiert.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. Quellenregister mit Lizenz, Zweck und Ablaufdatum",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Quellenregister mit Lizenz, Vertrag und Zweck",
         "punkte": 2
        },
        {
@@ -9653,7 +9707,7 @@
         "punkte": 2
        },
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. schriftliche Nutzungsrechte für Fotos ablegen",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Lizenzabläufe und Löschfristen mit Wiedervorlage überwachen",
         "punkte": 2
        }
       ]
@@ -27354,7 +27408,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit den auf zwei Nachkommastellen gerundeten Verfügbarkeiten aus ba und ca die jährliche Ersparnis an Ausfallkosten durch den Wartungsvertrag in €. Falls Sie ba und ca nicht gelöst haben, rechnen Sie mit 98,80 % und 99,40 %. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit den auf zwei Nachkommastellen gerundeten Verfügbarkeiten aus ba und ca die jährliche Ersparnis an Ausfallkosten durch den Wartungsvertrag in €. Falls Sie ba oder ca nicht gelöst haben, rechnen Sie mit 98,80 % für ba und 99,40 % für ca. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -27367,7 +27421,7 @@
       },
       "loesung": [
        "(0,9930 - 0,9890) · 8.760 h = 35,04 Stunden weniger Ausfall; 35,04 · 200,00 € = 7.008,00 € je Jahr",
-       "Mit dem Vorgabewert (98,80 % und 99,40 %): (0,9940 - 0,9880) · 8.760 · 200,00 € = 10.512,00 €."
+       "Mit dem Vorgabewert (98,80 % für ba und 99,40 % für ca): (0,9940 - 0,9880) · 8.760 · 200,00 € = 10.512,00 €."
       ],
       "hinweise": [
        {
@@ -27377,7 +27431,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba und ca nicht gelöst hat, rechnet mit 98,80 % und 99,40 % und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba oder ca nicht gelöst hat, rechnet mit 98,80 % für ba und 99,40 % für ca und erhält die volle Punktzahl."
       }
      },
      {
@@ -29255,11 +29309,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Jedes Parkhaus hat eine dauerhafte Adresse und ist mit anderen Daten verknüpfbar (fünf Sterne); die App fragt nur die Parkhäuser ab, die sie braucht. Die zusätzliche Datenmenge von wenigen Kilobyte ist unerheblich."
+       "Jedes Parkhaus hat eine eigene, dauerhafte Adresse (URI). Damit erreicht B4 vier Sterne und ist die Grundlage für die Verknüpfung mit anderen Daten (fünfter Stern). Die zusätzliche Datenmenge von wenigen Kilobyte ist dagegen unerheblich."
       ],
       "hinweise": [
        {
-        "text": "Verknüpfbarkeit über dauerhafte Adressen wiegt die kleine zusätzliche Datenmenge auf",
+        "text": "dauerhafte Adressen (vier Sterne, Grundlage für die Verknüpfung) wiegen die kleine zusätzliche Datenmenge auf",
         "punkte": 3
        }
       ]
@@ -36013,33 +36067,27 @@
      },
      {
       "nr": "ca",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die in der Servicezeit erlaubte Ausfallzeit in Stunden. Falls Sie ba nicht gelöst haben, rechnen Sie mit 240 Stunden Servicezeit. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie, wie viele Stunden des Ausfalls am Samstag in die Servicezeit fallen würden, wenn sie Montag bis Samstag von 7:00 bis 19:00 Uhr gälte."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Stunden",
-       "ergebnis": 2.52,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.40
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 % von 252 Stunden = 2,52 Stunden",
-       "Mit dem Vorgabewert (240 Stunden Servicezeit): 1 % von 240 Stunden = 2,40 Stunden."
+       "Ausfall 6:00 bis 18:00 Uhr, Servicezeit ab 7:00 Uhr: 7:00 bis 18:00 Uhr = 11 Stunden"
       ],
       "hinweise": [
        {
-        "text": "1 % der Servicezeit",
+        "text": "Beginn der Servicezeit 7:00 Uhr berücksichtigt",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 240 Stunden Servicezeit und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "cb",
@@ -44968,27 +45016,26 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Für einen Testkunden wird eine deutsche IBAN aus der Kontokennung 123456780000001234 gebildet. Berechnen Sie die zweistellige Prüfziffer nach dem Verfahren Modulo 97 (D = 13, E = 14)."
+       "Zu jedem Kunden gehören im Mittel 12 Rechnungen, die mit maskiert werden. Das Maskierungsprogramm schafft 4.000 Datensätze je Sekunde. Berechnen Sie die Laufzeit für alle Kunden und Rechnungen in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "",
-       "ergebnis": 94,
-       "toleranz": 0,
+       "einheit": "Minuten",
+       "ergebnis": 13.54,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kontokennung, Ländercode als Zahl und 00 aneinanderreihen: 123456780000001234131400.",
-       "Rest bei Division durch 97: 4. Prüfziffer = 98 - 4 = 94; die IBAN lautet DE94 1234 5678 0000 0012 34."
+       "250.000 Kunden + 250.000 · 12 Rechnungen = 3.250.000 Datensätze; 3.250.000 / 4.000 = 812,5 Sekunden = 13,54 Minuten"
       ],
       "hinweise": [
        {
-        "text": "Kontokennung mit 1314 und 00 aneinandergereiht",
+        "text": "Kunden und 12 Rechnungen je Kunde zusammengezählt",
         "punkte": 1
        },
        {
-        "text": "Rest durch 97 bestimmt und von 98 abgezogen",
+        "text": "durch 4.000 je Sekunde geteilt und in Minuten umgerechnet",
         "punkte": 1
        }
       ]
