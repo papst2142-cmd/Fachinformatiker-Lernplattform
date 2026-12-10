@@ -72,7 +72,14 @@ public static class PruefungsteilDaten
                 var rolle = Pruefungsteile.Rolle(seite);
                 teile[seite] = TeilUeben.Inhalte(inhalte, gewicht, klausur, fachrichtung, rolle);
                 saetze[seite] = rolle == Pruefungsteile.Wiso ? [] : Zustand.EchtBestand.Fuer(rolle, fachrichtung.Id);
-                uebungen[seite] = rolle is EchtSaetze.B1 or EchtSaetze.B2 ? Zustand.UebungBestand.Fuer(fachrichtung.Id, rolle) : [];
+                // P12-764: FISI ueber die Fachrichtung "si"; AP1 auf der Seite AP1, die AP1-Aufgaben zur WiSo im Teil WiSo
+                uebungen[seite] = rolle switch
+                {
+                    EchtSaetze.B1 or EchtSaetze.B2 => Zustand.UebungBestand.Fuer(fachrichtung.Id, rolle),
+                    EchtSaetze.Ap1 => Zustand.UebungBestand.FuerAp1(wiso: false),
+                    Pruefungsteile.Wiso => Zustand.UebungBestand.FuerAp1(wiso: true),
+                    _ => [],
+                };
             }
             return new Daten(fachrichtung, teile, saetze, inhalte.Testprojekte.Count)
             {

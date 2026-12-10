@@ -274,7 +274,10 @@ public sealed class PruefungsteilSeite : UserControl
 
     /// <summary>Lernstand-Stellen der alten Übungsaufgaben dieses Teils (noch angebotene und schon ersetzte).</summary>
     private static HashSet<long> AlteStellen(PruefungsteilDaten.Daten d, string t) =>
-        [.. d.Teile[t].Szenarien.Select(e => (long)(e.Nummer - 1)), .. (d.Uebungen.GetValueOrDefault(t) ?? []).Select(u => (long)d.Ap2Bisher + u.Herkunft)];
+        [.. d.Teile[t].Szenarien.Select(e => (long)(e.Nummer - 1)), .. (d.Uebungen.GetValueOrDefault(t) ?? []).Select(u => Uebung2026.Stelle(u, d.Ap2Bisher))];
+
+    /// <summary>P12-764: alte Ergebnisse der Seite AP1 und der AP1-Aufgaben im Teil WiSo stehen in ap1_events.</summary>
+    private static bool AlteAp1(string t) => t is Pruefungsteile.Teil1 or Pruefungsteile.Wiso;
 
     /// <summary>Stand-Zeile mit den neuen Übungsaufgaben (Nico 4a: zaehlt in DEIN STAND) und der Zahl der Eintraege alter Form.</summary>
     private static string StandZeileNeu(PruefungsteilDaten.Daten d, string t)
@@ -282,7 +285,7 @@ public sealed class PruefungsteilSeite : UserControl
         var teil = d.Teile[t];
         var fragen = TeilUeben.Stand(teil, Zustand.BuchLesen());
         var letzte = Uebung2026.Letzte(Gesamtstand.Uebungen(Zustand.Lernstand));
-        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t)).Count;
+        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t), AlteAp1(t)).Count;
         var stand = Uebung2026.Stand(d.Uebungen[t], letzte, alt);
         return Beschriftungen.Einsetzen(EchtTexte.StandFragenNeu, fragen.Fragen, fragen.Bearbeitet, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, fragen.Richtig))
             + Beschriftungen.Einsetzen(EchtTexte.StandUebung, stand.Bearbeitet, stand.Alle)
@@ -300,7 +303,7 @@ public sealed class PruefungsteilSeite : UserControl
         });
         var aufgaben = d.Uebungen.GetValueOrDefault(t) ?? [];
         var letzte = Uebung2026.Letzte(Gesamtstand.Uebungen(Zustand.Lernstand));
-        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t));
+        var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t), AlteAp1(t));
         var liste = new StackPanel { Spacing = 8 };
         var n = 0;
         foreach (var gruppe in aufgaben.GroupBy(a => a.Thema, StringComparer.Ordinal))
@@ -472,7 +475,7 @@ public sealed class PruefungsteilSeite : UserControl
         }
         _inhalt.Children.Add(Schrift.KopfKarte(Pruefungsteile.UebenTitel, null, zeilen, "Pinsel.green"));
         _inhalt.Children.Add(Schrift.KopfKarte(Pruefungsteile.StandTitel, null,
-            new LernText(StandZeile(d.Teile[_seite]), "Klein", FontWeight.Normal, "Pinsel.text_soft"), "Pinsel.yellow"));
+            new LernText(UebungNeu(d, _seite) ? StandZeileNeu(d, _seite) : StandZeile(d.Teile[_seite]), "Klein", FontWeight.Normal, "Pinsel.text_soft"), "Pinsel.yellow"));
     }
 
     private void PruefenKarten(PruefungsteilDaten.Daten d)

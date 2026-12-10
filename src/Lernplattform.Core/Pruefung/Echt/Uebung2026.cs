@@ -22,6 +22,13 @@ public sealed record UebungBestand(IReadOnlyList<Uebungsaufgabe> Aufgaben, IRead
     public IReadOnlyList<Uebungsaufgabe> Fuer(string fachrichtung, string bereich) =>
         [.. Aufgaben.Where(a => a.Fachrichtung == fachrichtung && a.Bereich == bereich)];
 
+    /// <summary>
+    /// P12-764 (Frage 3 = a): AP1-Übungsaufgaben fuer die Seite AP1 (ohne WiSo) oder den Teil WiSo (nur das Thema
+    /// <see cref="Uebung2026.WisoThema"/>, dort standen die alten AP1-Szenarien zur Wirtschafts- und Sozialkunde).
+    /// </summary>
+    public IReadOnlyList<Uebungsaufgabe> FuerAp1(bool wiso) =>
+        [.. Aufgaben.Where(a => a.Bereich == Uebung2026.Ap1Teil && (a.Thema == Uebung2026.WisoThema) == wiso)];
+
     public Uebungsaufgabe? Aufgabe(string? kennung) => Aufgaben.FirstOrDefault(a => a.Kennung == kennung);
 
     /// <summary>Saetze fuer den Ablauf im echten Format (je Aufgabe ein Satz mit einer Aufgabe).</summary>
@@ -92,6 +99,18 @@ public static class Uebung2026
     /// (24 bis 26 Punkte, Formatblatt 2026 Abschnitt 3).
     /// </summary>
     public const string Ap1Teil = "ap1";
+
+    /// <summary>Thema der AP1-Szenarien, die der Teil WiSo zeigt (TeilUeben.WisoAp1Szenarien).</summary>
+    public const string WisoThema = "Wirtschafts- und Sozialkunde";
+
+    /// <summary>Tabelle der alten Ergebnisse: AP1 in ap1_events, sonst scenario_events.</summary>
+    public static string AlteTabelle(bool ap1) => ap1 ? "ap1_events" : "scenario_events";
+
+    /// <summary>
+    /// Lernstand-Stelle der ersetzten alten Aufgabe: FIAE/FIDP/FIDV hinter den bisherigen AP2-Szenarien (<paramref name="ap2Bisher"/>
+    /// + Herkunft), FISI (bisherige Inhalte) und AP1 = Herkunft.
+    /// </summary>
+    public static long Stelle(Uebungsaufgabe a, int ap2Bisher) => a.Fachrichtung is "ae" or "dpa" or "dv" ? ap2Bisher + a.Herkunft : a.Herkunft;
 
     /// <summary>Fachrichtung einer AP1-Übungsaufgabe (gilt fuer alle).</summary>
     public const string Alle = "alle";
@@ -232,14 +251,14 @@ public static class Uebung2026
     }
 
     /// <summary>Alle Eintraege der alten Form an diesen Stellen (Lernstand-Stelle = Zahl der bisherigen Szenarien + Stelle), neueste zuerst.</summary>
-    public static List<AlteFormEintrag> AlteForm(Lernstand lernstand, IReadOnlySet<long> stellen)
+    public static List<AlteFormEintrag> AlteForm(Lernstand lernstand, IReadOnlySet<long> stellen, bool ap1 = false)
     {
         var liste = new List<AlteFormEintrag>();
         if (stellen.Count == 0)
         {
             return liste;
         }
-        foreach (var z in lernstand.Abfragen("SELECT timestamp, scenario_index, title, correct FROM scenario_events ORDER BY timestamp DESC, rowid DESC"))
+        foreach (var z in lernstand.Abfragen("SELECT timestamp, scenario_index, title, correct FROM " + AlteTabelle(ap1) + " ORDER BY timestamp DESC, rowid DESC"))
         {
             if (z[1] is long stelle && stellen.Contains(stelle))
             {
@@ -254,9 +273,11 @@ public static class Uebung2026
     /// Nur Start-Test und Tests: Probe mit der Übungsaufgabe DV-1 aus dem Entwurf U525-03/04 (Bereich 1 FIDV, alte Stelle 701);
     /// wird nie angeboten und nie gespeichert.
     /// </summary>
-    public static byte[] ProbeDatei()
+    public static byte[] ProbeDatei(bool ap1 = false)
     {
-        using var strom = typeof(Uebung2026).Assembly.GetManifestResourceStream("Lernplattform.Core.Pruefung.Echt.UebungProbe.json")!;
+        // P12-764: AP1-Probe (dritte Aufgabe des ersten AP1-Satzes, Aufbau AP1) nur fuer Tests, Start-Test und Fotos
+        using var strom = typeof(Uebung2026).Assembly.GetManifestResourceStream(
+            ap1 ? "Lernplattform.Core.Pruefung.Echt.UebungProbeAp1.json" : "Lernplattform.Core.Pruefung.Echt.UebungProbe.json")!;
         using var puffer = new MemoryStream();
         strom.CopyTo(puffer);
         return puffer.ToArray();

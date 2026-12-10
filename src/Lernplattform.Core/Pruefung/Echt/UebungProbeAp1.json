@@ -1,0 +1,240 @@
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "_hinweis": "Probe AP1 (P12-764) nur fuer Tests, Start-Test und Fotos, nie angeboten: dritte Aufgabe des ersten AP1-Satzes alle_ap1_01",
+   "kennung": "ap1_u4",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 4,
+   "firma": "Velowerk Tannau GmbH",
+   "ausgangssituation": [
+    "Die Velowerk Tannau GmbH verleiht Fahrräder und Lastenräder und repariert sie in einer eigenen Werkstatt.",
+    "Sie hat 38 Beschäftigte: den Hauptsitz mit Verwaltung in Tannau, eine Filiale in der Altstadt und die neue Filiale am Ostkai.",
+    "Sie sind Auszubildende oder Auszubildender zur Fachinformatikerin oder zum Fachinformatiker in der kleinen IT-Abteilung und betreuen die Einrichtung der neuen Filiale."
+   ],
+   "aufgabe": {
+    "titel": "Sicherheit an den Annahme-Arbeitsplätzen",
+    "punkte": 24,
+    "einleitung": [
+     "An den Annahme-PCs werden Kundendaten und Zahlungen erfasst. Sie planen die Sicherheit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie jedes Merkmal der Art der Authentifizierung zu (Wissen, Besitz oder Biometrie)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Merkmal",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "PIN",
+         "Wissen"
+        ],
+        [
+         "Chipkarte",
+         {
+          "loesung": [
+           "Besitz",
+           "Haben"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Fingerabdruck",
+         {
+          "loesung": [
+           "Biometrie",
+           "Sein",
+           "biometrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Passwort",
+         {
+          "loesung": [
+           "Wissen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hardware-Token",
+         {
+          "loesung": [
+           "Besitz",
+           "Haben"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gesichtserkennung",
+         {
+          "loesung": [
+           "Biometrie",
+           "Sein",
+           "biometrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Antwort auf eine Sicherheitsfrage",
+         {
+          "loesung": [
+           "Wissen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Chipkarte und Hardware-Token: Besitz",
+       "Fingerabdruck und Gesichtserkennung: Biometrie",
+       "Passwort und Sicherheitsfrage: Wissen"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Anmeldung mit Chipkarte und PIN sicherer ist als ein Passwort allein."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zwei verschiedene Faktoren (Besitz und Wissen) werden verlangt.",
+       "Wer nur die PIN kennt oder nur die Karte hat, kommt nicht hinein."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei verschiedene Faktoren genannt",
+        "punkte": 2
+       },
+       {
+        "text": "Angreifer braucht beides",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Regeln für eine Passwort-Richtlinie."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mindestlänge, zum Beispiel 12 Zeichen",
+       "Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen",
+       "keine Namen oder Wörter aus dem Wörterbuch",
+       "nicht für mehrere Dienste verwenden",
+       "nach einem Verdacht sofort ändern"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schutzziele der Informationssicherheit am Beispiel der Kundendaten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Vertraulichkeit: nur Befugte sehen die Kundendaten.",
+       "Integrität: die Daten werden nicht unbemerkt verändert.",
+       "Verfügbarkeit: die Daten sind bei der Annahme abrufbar."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Welche Maßnahme schützt die Daten eines gestohlenen Notebooks vor dem Auslesen der Festplatte?"
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Verschlüsselung des ganzen Datenträgers",
+        "ein Bildschirmschoner mit Kennwort",
+        "ein aktueller Virenscanner",
+        "ein Kennwort für das WLAN"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Verschlüsselung des ganzen Datenträgers"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was man unter Phishing versteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Gefälschte Nachrichten oder Webseiten, die wie echte aussehen, sollen Zugangsdaten oder Zahlungsdaten abgreifen."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Die Werkstatt schützt die UEFI-Einstellungen der PCs mit einem Kennwort. Begründen Sie diese Maßnahme."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Unbefugte können Startreihenfolge und Sicherheitseinstellungen nicht ändern.",
+       "So lässt sich zum Beispiel kein fremdes System vom USB-Stick starten."
+      ],
+      "hinweise": [
+       {
+        "text": "Begründung: Einstellungen nur für Befugte änderbar",
+        "punkte": 2
+       },
+       {
+        "text": "passendes Beispiel (Start vom USB-Stick verhindern)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

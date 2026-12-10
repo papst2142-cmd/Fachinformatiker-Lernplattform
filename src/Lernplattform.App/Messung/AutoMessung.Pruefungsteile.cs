@@ -388,6 +388,41 @@ public static partial class AutoMessung
             await ansicht.BildFertigAsync();
             yield return "teil2-b1/uebung-ergebnis";
             echt.UebungVerwerfenFuerTests();
+            // P12-764 (U525-08): AP1 auf der Seite AP1, die AP1-Aufgaben zur WiSo im Teil WiSo
+            u.UebungListeZeigen(Pruefungsteile.Wiso);
+            await ansicht.BildFertigAsync();
+            yield return "teil2-wiso/uebung-liste";
+            var ap1 = await Teil(Pruefungsteile.Teil1, Pruefungsteile.Ueben);
+            await ap1.NeuLadenAsync();
+            await ansicht.BildFertigAsync();
+            yield return "teil1/uebungen-2026";
+            ap1.UebungListeZeigen(Pruefungsteile.Teil1);
+            await ansicht.BildFertigAsync();
+            yield return "teil1/uebung-liste";
+            var ap1Knopf = Pruefungsteile.Ueben + " " + Beschriftungen.Einsetzen(Pruefungsteile.AufgabeZeile, 1, 24);
+            if (KnopfNamens(ap1, ap1Knopf) is not { IsEnabled: true } k1)
+            {
+                throw new InvalidOperationException("Start-Test: Knopf „" + ap1Knopf + "“ der AP1-Übungsaufgaben fehlt");
+            }
+            k1.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await ansicht.BildFertigAsync();
+            var trainer1 = (TrainerSeite)ansicht.GebauteSeiten[Seiten.Trainer];
+            await trainer1.Geladen;
+            var echt1 = trainer1.Klausur!.Echt;
+            for (var i = 0; i < 50 && !echt1.Uebung; i++)
+            {
+                await Task.Delay(20);
+            }
+            await ansicht.BildFertigAsync();
+            if (!echt1.Uebung || !echt1.Aktiv)
+            {
+                throw new InvalidOperationException("Start-Test: die AP1-Übungsaufgabe wurde nicht gezeigt");
+            }
+            yield return "teil1/uebung-lauf";
+            echt1.UebungErgebnisFuerTests();
+            await ansicht.BildFertigAsync();
+            yield return "teil1/uebung-ergebnis";
+            echt1.UebungVerwerfenFuerTests();
         }
         finally
         {
@@ -419,6 +454,15 @@ public static partial class AutoMessung
                 liste.Add(k);
             }
         }
+        // P12-764: AP1-Probe und eine Kopie davon als AP1-Aufgabe zur WiSo (Teil WiSo)
+        var ap1 = (System.Text.Json.Nodes.JsonArray)System.Text.Json.Nodes.JsonNode.Parse(Uebung2026.ProbeDatei(ap1: true))!["aufgaben"]!;
+        var a1 = ap1[0]!.DeepClone().AsObject();
+        var wiso = a1.DeepClone().AsObject();
+        wiso["kennung"] = "ap1_u8";
+        wiso["herkunft"] = 8;
+        wiso["thema"] = Uebung2026.WisoThema;
+        liste.Add(a1);
+        liste.Add(wiso);
         var bestand = Uebung2026.Laden(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()));
         return bestand.Fehler.Count == 0 ? bestand
             : throw new InvalidOperationException("Start-Test: Probe der Übungsaufgaben fehlerhaft: " + bestand.Fehler[0].Meldung);

@@ -100,6 +100,22 @@ public class Uebung2026Tests
     }
 
     [Fact]
+    public void Ap1_SeiteUndWiso_GetrenntNachThema_StelleOhneVerschiebung()
+    {
+        var a1 = Uebung2026.Laden(Uebung2026.ProbeDatei(ap1: true), Uebung2026.Ap1Teil);
+        Assert.Empty(a1.Fehler);
+        var wiso = Uebung2026.Laden(Ap1Probe(u => { u["kennung"] = "ap1_u8"; u["herkunft"] = 8; u["thema"] = Uebung2026.WisoThema; }), Uebung2026.Ap1Teil);
+        var bestand = new UebungBestand([.. a1.Aufgaben, .. wiso.Aufgaben, .. Probe.Aufgaben], []);
+        Assert.Equal("ap1_u4", Assert.Single(bestand.FuerAp1(wiso: false)).Kennung);
+        Assert.Equal("ap1_u8", Assert.Single(bestand.FuerAp1(wiso: true)).Kennung);
+        // Lernstand-Stelle: AP1 und FISI = Herkunft (ap1_events bzw. bisherige Inhalte), FIAE/FIDP/FIDV hinter den 330 bisherigen
+        Assert.Equal(4, Uebung2026.Stelle(a1.Aufgaben[0], 330));
+        Assert.Equal(330 + 701, Uebung2026.Stelle(Probe.Aufgaben[0], 330));
+        Assert.Equal("ap1_events", Uebung2026.AlteTabelle(true));
+        Assert.Equal("scenario_events", Uebung2026.AlteTabelle(false));
+    }
+
+    [Fact]
     public void Probe_DV1_EineAufgabe24Punkte_AchtEintraege()
     {
         var bestand = Probe;

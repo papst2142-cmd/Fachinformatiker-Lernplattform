@@ -232,7 +232,11 @@ public sealed partial class EchtFormatTeil
         }
     }
 
-    private Pruefungsbereich Bereich => Uebung && _a.Satz is { } u ? Fachrichtung.Nach(u.Fachrichtung).Bereich(u.Bereich) : EchtArten.Bereich(_a.Art)!;
+    private Pruefungsbereich Bereich => Uebung && _a.Satz is { } u ? UebungBereich(u.Fachrichtung, u.Bereich) : EchtArten.Bereich(_a.Art)!;
+
+    /// <summary>Bereich einer Übungsaufgabe; AP1 gilt fuer alle Fachrichtungen und zeigt den Bereich der Sicht (P12-764).</summary>
+    private static Pruefungsbereich UebungBereich(string fachrichtung, string bereich) =>
+        Fachrichtung.Nach(fachrichtung == Uebung2026.Alle ? Programm.Zustand.Sicht : fachrichtung).Bereich(bereich);
 
     /// <summary>Aufgabe und Anlagen nebeneinander: breiter Koerper und Schrift unter der Stufe "untereinander".</summary>
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= ZweiSpaltenAb * Schrift.Faktor;
@@ -1585,7 +1589,7 @@ public sealed partial class EchtFormatTeil
         var uebung = Uebung2026.IstUebung(art);
         // nach dem Abschluss ist der Lauf weg: den Bereich der Übungsaufgabe aus ihrer Kennung im Ergebnis
         var bereich = uebung && Zustand.UebungBestand.Aufgabe(Json.Text(ergebnis.Daten["satz"])) is { } u
-            ? Fachrichtung.Nach(u.Fachrichtung).Bereich(u.Bereich) : EchtArten.Bereich(art)!;
+            ? UebungBereich(u.Fachrichtung, u.Bereich) : EchtArten.Bereich(art)!;
         // U525 U0 (Entwurf v2 Bild 8, Fund U3): Übungsaufgabe „x von y Punkten“, Prozent, ohne Note, ohne Dauer
         var gesamt = ergebnis.Aufgaben.Sum(a => a.Hoechst);
         var punkte = Schrift.Text(uebung ? Beschriftungen.Einsetzen(EchtTexte.UebungErgebnis, ergebnis.Punkte, gesamt)
