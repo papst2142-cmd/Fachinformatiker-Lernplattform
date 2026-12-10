@@ -4631,22 +4631,25 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Gesamtumsatz beider Kanäle im Oktober in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zahl der im Oktober verkauften Stück über beide Kanäle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 38.50,
-       "toleranz": 0.005,
+       "einheit": "Stück",
+       "ergebnis": 5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Gesamt je Monat: September 30,20 €, Oktober 6,50 + 32,00 = 38,50 €"
+       "Hofladen 1 Stück (03.10.), Onlineshop 1 + 3 = 4 Stück (02.10. und 15.10.), zusammen 5 Stück; im Onlineshop zählt die Menge, nicht die Zahl der Zeilen."
       ],
       "hinweise": [
        {
-        "text": "beide Kanäle des Oktobers addiert",
+        "text": "Menge des Onlineshops statt Zahl der Zeilen gezählt",
         "punkte": 1
        }
       ]
@@ -12491,7 +12494,7 @@
     "titel": "Leitfähigkeitswerte eines Umweltlabors mit Quartilsabstand auf Ausreißer prüfen",
     "punkte": 22,
     "einleitung": [
-     "Für eine Messstelle liegen elf Werte aus einem Monat vor: 412, 398, 405, 420, 1240, 401, 415, 39, 409, 418, 403.",
+     "Für eine Messstelle liegen elf Werte aus einem Monat vor: 412, 398, 405, 420, 1.240, 401, 415, 39, 409, 418, 403.",
      "Das Labor bestimmt die Quartile so: Q1 ist der Median der unteren Hälfte, Q3 der Median der oberen Hälfte der sortierten Werte, der Median selbst gehört zu keiner Hälfte. Als Ausreißer gilt ein Wert außerhalb von Q1 - 1,5 · IQR bis Q3 + 1,5 · IQR."
     ],
     "teile": [
@@ -12568,8 +12571,8 @@
        ]
       },
       "loesung": [
-       "Sortiert: 39, 398, 401, 403, 405, 409, 412, 415, 418, 420, 1240. Median (6. Wert) = 409.",
-       "Untere Hälfte 39, 398, 401, 403, 405: Q1 = 401. Obere Hälfte 412, 415, 418, 420, 1240: Q3 = 418. IQR = 418 - 401 = 17.",
+       "Sortiert: 39, 398, 401, 403, 405, 409, 412, 415, 418, 420, 1.240. Median (6. Wert) = 409.",
+       "Untere Hälfte 39, 398, 401, 403, 405: Q1 = 401. Obere Hälfte 412, 415, 418, 420, 1.240: Q3 = 418. IQR = 418 - 401 = 17.",
        "Untere Grenze: 401 - 1,5 · 17 = 375,5. Obere Grenze: 418 + 1,5 · 17 = 443,5."
       ]
      },
@@ -12588,7 +12591,7 @@
         "401",
         "420",
         "443",
-        "1240"
+        "1.240"
        ],
        "richtig": [
         0,
@@ -12596,7 +12599,7 @@
        ]
       },
       "loesung": [
-       "Ausreißer sind 39 und 1240 µS/cm, sie liegen außerhalb von 375,5 bis 443,5. Der Wert 443 kommt in der Messreihe nicht vor."
+       "Ausreißer sind 39 und 1.240 µS/cm, sie liegen außerhalb von 375,5 bis 443,5. Der Wert 443 kommt in der Messreihe nicht vor."
       ]
      },
      {
@@ -12660,7 +12663,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Ausreißer verschieben den Mittelwert zusammen um fast 42 µS/cm nach oben; er liegt dann über zehn der elf Werte. Allein der Wert 1240 hebt ihn um fast 79 µS/cm (von 372,0 ohne 1240 auf 450,9).",
+       "Die Ausreißer verschieben den Mittelwert zusammen um fast 42 µS/cm nach oben; er liegt dann über zehn der elf Werte. Allein der Wert 1.240 hebt ihn um fast 79 µS/cm (von 372,0 ohne 1.240 auf 450,9).",
        "Der Median bleibt bei 409, weil er nur von der Reihenfolge abhängt; bei möglichen Erfassungsfehlern beschreibt er die typische Leitfähigkeit besser."
       ],
       "hinweise": [
@@ -12688,7 +12691,7 @@
       },
       "loesung": [
        "39: Tippfehler, bei dem eine Ziffer fehlt (zum Beispiel 399), oder die Sonde war nicht vollständig eingetaucht.",
-       "1240: Verwechslung der Probe, Eintrag in der falschen Einheit oder ein echter Eintrag von Salz, etwa durch Streusalz.",
+       "1.240: Verwechslung der Probe, Eintrag in der falschen Einheit oder ein echter Eintrag von Salz, etwa durch Streusalz.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -12697,7 +12700,7 @@
         "punkte": 2
        },
        {
-        "text": "richtige Ursache mit Beschreibung, z. B. 1240: Probenverwechslung, falsche Einheit oder echter Salzeintrag",
+        "text": "richtige Ursache mit Beschreibung, z. B. 1.240: Probenverwechslung, falsche Einheit oder echter Salzeintrag",
         "punkte": 2
        }
       ]
@@ -14410,7 +14413,7 @@
      "zeilen": [
       [
        "FA1",
-       "1000",
+       "1.000",
        "970",
        "30",
        "Lunker"
@@ -14424,8 +14427,8 @@
       ],
       [
        "FA3",
-       "1200",
-       "1150",
+       "1.200",
+       "1.150",
        "30",
        "(leer)"
       ],
@@ -14591,7 +14594,7 @@
        "1"
       ],
       "loesung": [
-       "R1 verletzen FA2 (790 + 20 = 810, also 10 zu viel), FA3 (1150 + 30 = 1180, also 20 zu wenig) und FA4 (0 statt 500).",
+       "R1 verletzen FA2 (790 + 20 = 810, also 10 zu viel), FA3 (1.150 + 30 = 1.180, also 20 zu wenig) und FA4 (0 statt 500).",
        "R2 verletzt FA8 mit -10 Ausschuss, obwohl die Bilanz 410 - 10 = 400 aufgeht.",
        "R3 verletzen FA3 und FA7."
       ]
@@ -15218,7 +15221,7 @@
       "nr": "ac",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Daten für die Nachkalkulation gut genug sind."
+       "Begründen Sie mit Ihrem Ergebnis aus ab, ob die Daten für die Nachkalkulation gut genug sind."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15227,11 +15230,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Der Index liegt 4,3 Prozentpunkte unter dem Zielwert von 95 %; die Daten sind für eine verlässliche Nachkalkulation noch nicht gut genug."
+       "Der Index aus ab liegt unter dem Zielwert von 95 %; die Daten sind für eine verlässliche Nachkalkulation noch nicht gut genug. Eine folgerichtige Begründung mit einem anderen eigenen Ergebnis aus ab zählt ebenso."
       ],
       "hinweise": [
        {
-        "text": "Vergleich mit dem Zielwert: 4,3 Prozentpunkte darunter",
+        "text": "Vergleich des eigenen Index mit dem Zielwert 95 %",
         "punkte": 1
        },
        {
@@ -15244,7 +15247,7 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Zahl der Prozentpunkte, um die der Index steigen würde, wenn die Dimension 100 % erreicht."
+       "Ergänzen Sie die Tabelle mit der Zahl der Prozentpunkte, um die der Index steigen würde, wenn in der Dimension alle 200 Aufträge die Prüfregel erfüllen."
       ],
       "punkte": 4,
       "antwort": {
@@ -15305,8 +15308,11 @@
         ]
        ]
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Steigerung = Gewicht · (100 - Quote): Vollständigkeit 0,3 · 8 = 2,4; Gültigkeit 0,3 · 5 = 1,5; Eindeutigkeit 0,2 · 2 = 0,4; Aktualität 0,2 · 25 = 5,0."
+       "Steigerung = Gewicht · nicht erfüllte Aufträge / 200 · 100 (Anlage 1): Vollständigkeit 0,3 · 16 / 200 · 100 = 2,4; Gültigkeit 0,3 · 10 / 200 · 100 = 1,5; Eindeutigkeit 0,2 · 4 / 200 · 100 = 0,4; Aktualität 0,2 · 50 / 200 · 100 = 5,0."
       ]
      },
      {
@@ -15706,37 +15712,37 @@
       [
        "T1",
        "01.09.",
-       "120400",
+       "120.400",
        "210"
       ],
       [
        "T2",
        "03.09.",
-       "121150",
+       "121.150",
        "240"
       ],
       [
        "T3",
        "05.09.",
-       "121900",
+       "121.900",
        "255"
       ],
       [
        "T4",
        "08.09.",
-       "122950",
+       "122.950",
        "120"
       ],
       [
        "T5",
        "10.09.",
-       "123300",
+       "123.300",
        "480"
       ],
       [
        "T6",
        "12.09.",
-       "124050",
+       "124.050",
        "260"
       ]
      ]
@@ -15803,9 +15809,9 @@
          "T4",
          {
           "loesung": [
-           "1050",
+           "1.050",
            "1 050",
-           "1.050"
+           "1050"
           ],
           "punkte": 1
          },
@@ -15914,7 +15920,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122250 statt 122950. Berechnen Sie den Verbrauch von T4 in l/100 km mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
+       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122.250 statt 122.950. Berechnen Sie den Verbrauch von T4 in l/100 km mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -16150,7 +16156,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie die Tabelle: Ist die ISBN von T1, T3 und T4 gültig?"
@@ -16755,9 +16761,10 @@
          "A1",
          {
           "loesung": [
-           "1200",
-           "1 200",
            "1.200",
+           "1 200",
+           "1.200 g",
+           "1200",
            "1200 g"
           ],
           "punkte": 1
@@ -16797,9 +16804,10 @@
          "A5",
          {
           "loesung": [
-           "2000",
-           "2 000",
            "2.000",
+           "2 000",
+           "2.000 g",
+           "2000",
            "2000 g"
           ],
           "punkte": 1
@@ -17294,6 +17302,7 @@
          },
          {
           "loesung": [
+           "1.233,91",
            "1233,91",
            "1233,91 Euro",
            "1233,91Euro",
@@ -17305,7 +17314,6 @@
            "1233.91 €",
            "1233.91€",
            "1 233,91",
-           "1.233,91",
            "1.233,91 €",
            "1.233,91€"
           ],
@@ -17322,6 +17330,7 @@
          },
          {
           "loesung": [
+           "2.381,51",
            "2381,51",
            "2381,51 Euro",
            "2381,51Euro",
@@ -17333,7 +17342,6 @@
            "2381.51 €",
            "2381.51€",
            "2 381,51",
-           "2.381,51",
            "2.381,51 €",
            "2.381,51€"
           ],
@@ -18942,7 +18950,7 @@
        "  COUNT(geburtsjahr), COUNT(DISTINCT geburtsjahr), MIN(geburtsjahr), MAX(geburtsjahr),",
        "  COUNT(chip), COUNT(DISTINCT chip), MIN(chip), MAX(chip)",
        "FROM tiere;",
-       "Ergebnis: gewicht_kg 9 gefüllt, 9 verschieden, Minimum 0, Maximum 4200; geburtsjahr 10 gefüllt, 10 verschieden, Minimum 1925, Maximum 2024; chip 7 gefüllt, 6 verschieden, Minimum 276098100011111, Maximum 276098100099999."
+       "Ergebnis: gewicht_kg 9 gefüllt, 9 verschieden, Minimum 0, Maximum 4.200; geburtsjahr 10 gefüllt, 10 verschieden, Minimum 1925, Maximum 2024; chip 7 gefüllt, 6 verschieden, Minimum 276098100011111, Maximum 276098100099999."
       ],
       "hinweise": [
        {
@@ -19002,7 +19010,7 @@
        "Hund und hund sind getrennte Werte",
        "bei Tier 6 fehlt das Gewicht",
        "Tier 7 hat das Gewicht 0",
-       "Tier 4 hat als Katze 4200 kg, wahrscheinlich in Gramm erfasst",
+       "Tier 4 hat als Katze 4.200 kg, wahrscheinlich in Gramm erfasst",
        "Geburtsjahr 1925 bei Tier 9 unmöglich, gemeint wohl 2025",
        "7 Chipnummern, aber nur 6 verschiedene: Tier 1 und Tier 7 haben dieselbe Nummer",
        "drei Tiere haben keine Chipnummer",
@@ -20341,43 +20349,43 @@
       "Artikel",
       "Systembestand Bogen",
       "gezählt Bogen",
-      "Preis je 1000 Bogen in €"
+      "Preis je 1.000 Bogen in €"
      ],
      "zeilen": [
       [
        "P1",
-       "12000",
-       "11950",
+       "12.000",
+       "11.950",
        "45,00"
       ],
       [
        "P2",
-       "8000",
-       "8000",
+       "8.000",
+       "8.000",
        "60,00"
       ],
       [
        "P3",
-       "5500",
-       "4400",
+       "5.500",
+       "4.400",
        "38,00"
       ],
       [
        "P4",
-       "20000",
-       "20300",
+       "20.000",
+       "20.300",
        "25,00"
       ],
       [
        "P5",
-       "3000",
+       "3.000",
        "0",
        "120,00"
       ],
       [
        "P6",
        "0",
-       "2500",
+       "2.500",
        "52,00"
       ]
      ]
@@ -20387,7 +20395,7 @@
     "titel": "Inventurdifferenzen im Papierlager einer Druckerei nach Menge und Wert auswerten",
     "punkte": 26,
     "einleitung": [
-     "Anlage 1 zeigt die Inventurliste. Die Abweichung ist gezählt minus System, die relative Abweichung bezieht sich auf den Systembestand. Die Toleranz liegt bei plus minus 2 % des Systembestands. Die Wertabweichung ist Mengenabweichung mal Preis je 1000 Bogen geteilt durch 1000."
+     "Anlage 1 zeigt die Inventurliste. Die Abweichung ist gezählt minus System, die relative Abweichung bezieht sich auf den Systembestand. Die Toleranz liegt bei plus minus 2 % des Systembestands. Die Wertabweichung ist Mengenabweichung mal Preis je 1.000 Bogen geteilt durch 1.000."
     ],
     "teile": [
      {
@@ -20433,7 +20441,7 @@
         ],
         [
          "P3",
-         "-1100",
+         "-1.100",
          {
           "loesung": [
            "-20,00",
@@ -20481,7 +20489,7 @@
         ],
         [
          "P5 (Beispiel)",
-         "-3000",
+         "-3.000",
          "-100,00"
         ]
        ]
@@ -20490,9 +20498,9 @@
        "1"
       ],
       "loesung": [
-       "P1: -50 / 12000 = -0,42 %.",
-       "P3: -1100 / 5500 = -20,00 %.",
-       "P4: 300 / 20000 = +1,50 %."
+       "P1: -50 / 12.000 = -0,42 %.",
+       "P3: -1.100 / 5.500 = -20,00 %.",
+       "P4: 300 / 20.000 = +1,50 %."
       ]
      },
      {
@@ -20756,10 +20764,10 @@
       ],
       "loesung": [
        "P1: -50 · 0,045 = -2,25 €.",
-       "P3: -1100 · 0,038 = -41,80 €.",
+       "P3: -1.100 · 0,038 = -41,80 €.",
        "P4: +300 · 0,025 = +7,50 €.",
-       "P5: -3000 · 0,120 = -360,00 €.",
-       "P6: +2500 · 0,052 = +130,00 €."
+       "P5: -3.000 · 0,120 = -360,00 €.",
+       "P6: +2.500 · 0,052 = +130,00 €."
       ]
      },
      {
@@ -24634,17 +24642,17 @@
       [
        "10:00",
        "700",
-       "1050"
+       "1.050"
       ],
       [
        "12:00",
        "850",
-       "2400"
+       "2.400"
       ],
       [
        "14:00",
        "800",
-       "1280"
+       "1.280"
       ],
       [
        "16:00",
@@ -27585,7 +27593,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Ausfallzeit je Monat in Minuten bei zwei Servern. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete Ausfallzeit je Monat in Minuten bei zwei Servern. Falls Sie ba nicht gelöst haben, rechnen Sie mit einem Ausfall von 0,05 % bei zwei Servern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -27593,17 +27601,23 @@
        "einheit": "Minuten",
        "ergebnis": 17.28,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 21.60
       },
       "loesung": [
-       "0,0004 · 43.200 = 17,28 Minuten, das Vierfache des erlaubten Werts"
+       "0,0004 · 43.200 = 17,28 Minuten, das Vierfache des erlaubten Werts",
+       "Mit dem Vorgabewert (einem Ausfall von 0,05 % bei zwei Servern): 0,0005 · 43.200 = 21,60 Minuten."
       ],
       "hinweise": [
        {
         "text": "Ausfallanteil mal Minuten je Monat",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit einem Ausfall von 0,05 % bei zwei Servern und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "d",
@@ -28334,7 +28348,7 @@
        "1"
       ],
       "loesung": [
-       "1.814,4 GB · 0,01 € · 12 = 217,728 €, rund 217,73 €",
+       "1.814,4 GB · 0,01 € · 12 = 217,73 €",
        "Die Auslagerung spart rund 1.959,55 € je Jahr; zusätzlich werden Sicherungen kleiner und schneller.",
        "Mit dem Vorgabewert (2.000 GB): 2.000 GB · 0,01 € · 12 = 240,00 €."
       ],
@@ -28882,7 +28896,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, wie Nutzer feststellen, dass ihre heruntergeladene Datei unverändert ist."
@@ -36498,22 +36512,23 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB."
+       "Berechnen Sie die Dauer der differenziellen Sicherung am Mittwoch in Minuten."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 1512,
+       "einheit": "Minuten",
+       "ergebnis": 36,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1.512 GB"
+       "Am Mittwoch sichert die differenzielle Sicherung die Änderungen von drei Tagen: 3 · 4 % von 1.800 GB = 216 GB.",
+       "216 · 10^9 Byte / 100 · 10^6 Byte/s = 2.160 Sekunden = 36 Minuten; die inkrementelle Sicherung am Mittwoch (72 GB) dauert nur 12 Minuten."
       ],
       "hinweise": [
        {
-        "text": "Summe der sechs Tagesmengen",
+        "text": "Änderungen von drei Tagen durch die Übertragungsrate",
         "punkte": 1
        }
       ]
@@ -42452,6 +42467,7 @@
          "Gemeinde Moorwinkel",
          {
           "loesung": [
+           "3.600,00",
            "3600,00",
            "3600,00 Euro",
            "3600,00Euro",
@@ -42467,9 +42483,11 @@
            "3600Euro",
            "3600 €",
            "3600€",
-           "3.600,00",
            "3.600,00 €",
-           "3.600,00€"
+           "3.600,00€",
+           "3.600",
+           "3.600 €",
+           "3.600€"
           ],
           "punkte": 1
          }
@@ -42478,6 +42496,7 @@
          "Gemeinde Reetbach",
          {
           "loesung": [
+           "2.700,00",
            "2700,00",
            "2700,00 Euro",
            "2700,00Euro",
@@ -42493,9 +42512,11 @@
            "2700Euro",
            "2700 €",
            "2700€",
-           "2.700,00",
            "2.700,00 €",
-           "2.700,00€"
+           "2.700,00€",
+           "2.700",
+           "2.700 €",
+           "2.700€"
           ],
           "punkte": 1
          }
@@ -42504,6 +42525,7 @@
          "Gemeinde Schilfhaven",
          {
           "loesung": [
+           "1.800,00",
            "1800,00",
            "1800,00 Euro",
            "1800,00Euro",
@@ -42519,9 +42541,11 @@
            "1800Euro",
            "1800 €",
            "1800€",
-           "1.800,00",
            "1.800,00 €",
-           "1.800,00€"
+           "1.800,00€",
+           "1.800",
+           "1.800 €",
+           "1.800€"
           ],
           "punkte": 1
          }
@@ -42530,6 +42554,7 @@
          "Bergbahn Reetkopf",
          {
           "loesung": [
+           "5.400,00",
            "5400,00",
            "5400,00 Euro",
            "5400,00Euro",
@@ -42545,9 +42570,11 @@
            "5400Euro",
            "5400 €",
            "5400€",
-           "5.400,00",
            "5.400,00 €",
-           "5.400,00€"
+           "5.400,00€",
+           "5.400",
+           "5.400 €",
+           "5.400€"
           ],
           "punkte": 1
          }
@@ -42556,6 +42583,7 @@
          "Schifffahrt Schilfhaven",
          {
           "loesung": [
+           "4.500,00",
            "4500,00",
            "4500,00 Euro",
            "4500,00Euro",
@@ -42571,9 +42599,11 @@
            "4500Euro",
            "4500 €",
            "4500€",
-           "4.500,00",
            "4.500,00 €",
-           "4.500,00€"
+           "4.500,00€",
+           "4.500",
+           "4.500 €",
+           "4.500€"
           ],
           "punkte": 1
          }
@@ -42584,8 +42614,8 @@
        "1"
       ],
       "loesung": [
-       "18.000,00 € / 64.000 Scans = 0,28125 € je Scan.",
-       "Moorwinkel 12.800 · 0,28125 = 3.600,00 €; Reetbach 2.700,00 €; Schilfhaven 1.800,00 €; Bergbahn 5.400,00 €; Schifffahrt 4.500,00 €."
+       "Kostenanteil = Scans des Partners / 64.000 Scans · 18.000,00 €.",
+       "Moorwinkel 12.800 / 64.000 · 18.000,00 € = 3.600,00 €; Reetbach 9.600 / 64.000 · 18.000,00 € = 2.700,00 €; Schilfhaven 6.400 / 64.000 · 18.000,00 € = 1.800,00 €; Bergbahn 19.200 / 64.000 · 18.000,00 € = 5.400,00 €; Schifffahrt 16.000 / 64.000 · 18.000,00 € = 4.500,00 €."
       ]
      },
      {
@@ -43318,7 +43348,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie drei Maßnahmen, mit denen die Daten für die Stadtplanung aufbereitet werden."
@@ -44584,7 +44614,7 @@
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "vergleichen",
       "text": [
        "Vergleichen Sie Festplattenverschlüsselung und Verschlüsselung einzelner Spalten in der Anwendung danach, gegen welche Angreifer sie schützen."
@@ -44822,7 +44852,7 @@
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie zwei Gründe, warum die Kopie der Produktionsdaten in der Testumgebung datenschutzrechtlich problematisch ist."
@@ -46729,7 +46759,7 @@
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie für jeden Schritt seinen Platz in der Reihenfolge (1 bis 6)."
@@ -46806,7 +46836,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Gründe, warum die Rohdaten vor der Umwandlung unverändert gespeichert werden."
@@ -46909,14 +46939,14 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Ladefensters in Prozent. Falls Sie da nicht gelöst haben, rechnen Sie mit einer Ladedauer von 150 Minuten. Runden Sie auf eine ganze Zahl."
+       "Berechnen Sie die Auslastung des Ladefensters in Prozent. Falls Sie da nicht gelöst haben, rechnen Sie mit einer Ladedauer von 150 Minuten. Runden Sie auf ganze Prozent."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 84,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 83
       },
@@ -48768,14 +48798,14 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die bisherige Spitzenauslastung der Verbindungen in Prozent. Runden Sie auf eine ganze Zahl."
+       "Berechnen Sie die bisherige Spitzenauslastung der Verbindungen in Prozent. Runden Sie auf ganze Prozent."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 59,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -48792,7 +48822,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Zahl gleichzeitiger Verbindungen in der Spitze am Valentinstag. Runden Sie auf ganze Verbindungen auf."
+       "Berechnen Sie die erwartete Zahl gleichzeitiger Verbindungen in der Spitze am Valentinstag. Runden Sie auf die nächste ganze Zahl auf."
       ],
       "punkte": 2,
       "antwort": {
