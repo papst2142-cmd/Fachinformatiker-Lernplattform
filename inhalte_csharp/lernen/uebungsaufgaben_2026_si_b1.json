@@ -2,6 +2,174 @@
  "format": 7,
  "aufgaben": [
   {
+   "kennung": "si_b1_u1",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 1,
+   "firma": "Kartonagenwerk Faltkunst GmbH",
+   "ausgangssituation": [
+    "Am Montagmorgen stellt die IT der Kartonagenwerk Faltkunst GmbH fest, dass auf dem Fileserver alle Dateien die Endung .crypto tragen; auf jedem Laufwerk liegt ein Erpresserschreiben. Auf dem Fileserver liegen auch Kundendaten. Die nächtliche Sicherung liegt auf einem NAS im selben Netz."
+   ],
+   "aufgabe": {
+    "titel": "Ransomware-Vorfall und Reaktion nach BSI",
+    "punkte": 20,
+    "einleitung": [
+     "Die Sicherung des Fileservers umfasst 2 TB. Das NAS liest bei der Rücksicherung mit 250 MB/s. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Sofortmaßnahmen nach der Empfehlung des BSI."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "betroffene Systeme vom Netz trennen (nicht ausschalten)",
+       "Sicherungen sichern und vom Netz trennen",
+       "Incident-Response-Team bzw. Notfallverantwortliche aktivieren",
+       "Vorfall dokumentieren und Beweise sichern",
+       "keine Lösegeldzahlung ohne Abstimmung"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Teile der hybriden Verschlüsselung, AES und RSA, die die Angreifer einsetzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "AES (symmetrisch) verschlüsselt die vielen Dateien schnell mit einem Schlüssel.",
+       "RSA (asymmetrisch) verschlüsselt diesen AES-Schlüssel mit dem öffentlichen Schlüssel der Angreifer; ohne ihren privaten Schlüssel ist keine Entschlüsselung möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "AES schnell für die Dateien",
+        "punkte": 2
+       },
+       {
+        "text": "RSA schützt den AES-Schlüssel, privater Schlüssel nur bei den Angreifern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Meldepflicht nach Art. 33 DSGVO für diesen Vorfall."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Da Kundendaten betroffen sind, muss die Firma den Vorfall innerhalb von 72 Stunden nach Bekanntwerden der zuständigen Aufsichtsbehörde melden, außer es besteht voraussichtlich kein Risiko für die Betroffenen."
+      ],
+      "hinweise": [
+       {
+        "text": "72 Stunden nach Bekanntwerden an die Aufsichtsbehörde, weil personenbezogene Daten betroffen sind",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Firma das Lösegeld nicht zahlen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es gibt keine Garantie, dass die Angreifer einen funktionierenden Schlüssel liefern oder die Daten nicht trotzdem veröffentlichen. Die Zahlung finanziert weitere Angriffe und macht die Firma zum lohnenden Ziel."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Garantie auf Entschlüsselung bzw. Zahlung fördert weitere Angriffe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte für die Wiederherstellung des Fileservers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Server neu installieren statt bereinigen, damit keine Hintertür bleibt.",
+       "Daten aus einer geprüften, nicht befallenen Sicherung zurückspielen (Zeitpunkt vor der Infektion).",
+       "Alle Passwörter ändern und die Einfallstür schließen, bevor der Server wieder ans Netz geht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Neuinstallation statt Bereinigung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Rücksicherung aus nicht befallener Sicherung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Das NAS ist nicht befallen. Berechnen Sie die Dauer der Rücksicherung in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 2.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 TB = 2.000.000 MB",
+       "2.000.000 MB / 250 MB/s = 8.000 s",
+       "8.000 s / 3.600 s/h = 2,22 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in MB durch 250 MB/s geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u2",
    "fachrichtung": "si",
    "bereich": "b1",
@@ -198,6 +366,179 @@
        {
         "text": "RAID spiegelt Löschen, Verschlüsselung und Fehler sofort mit; Schutz nur gegen Plattenausfall",
         "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u4",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 4,
+   "firma": "Reisebüro Fernweh GmbH",
+   "ausgangssituation": [
+    "Mehrere Mitarbeiter der Reisebüro Fernweh GmbH haben eine E-Mail erhalten, die angeblich von der IT stammt und zur Anmeldung auf einer nachgebauten Login-Seite auffordert. Zwei Mitarbeiter haben ihre Zugangsdaten eingegeben."
+   ],
+   "aufgabe": {
+    "titel": "Phishing-Angriff auf Mitarbeiter",
+    "punkte": 20,
+    "einleitung": [
+     "Nach dem Vorfall führt die Firma eine Phishing-Simulation mit 120 Mitarbeitern durch: 30 klicken auf den Link, 12 geben Zugangsdaten ein, 18 melden die E-Mail an die IT."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Angriffsart, um die es sich handelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Phishing als Form des Social Engineering: Mit einer gefälschten E-Mail und einer nachgebauten Seite werden Mitarbeiter verleitet, ihre Zugangsdaten preiszugeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Phishing bzw. Social Engineering zum Diebstahl von Zugangsdaten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Sofortmaßnahmen nach dem Vorfall."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Passwörter der beiden Mitarbeiter sofort zurücksetzen",
+       "betroffene Konten auf Missbrauch prüfen (Anmeldungen, Weiterleitungen)",
+       "IT-Sicherheitsteam informieren",
+       "alle Mitarbeiter warnen",
+       "Absender und Link im Mailfilter sperren"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Merkmale, an denen Mitarbeiter eine solche E-Mail erkennen können."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Absenderadresse passt nicht zur Firma",
+       "Link führt auf eine fremde Domain",
+       "Zeitdruck oder Drohung",
+       "allgemeine Anrede",
+       "Rechtschreibfehler",
+       "Aufforderung zur Eingabe von Zugangsdaten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Ergebnisse der Simulation in Prozent aller Mitarbeiter."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Klickrate in %",
+         "art": "zahl",
+         "loesung": [
+          "25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Eingaberate in %",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Melderate in %",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Klickrate 30 / 120 = 25 %",
+       "Eingaberate 12 / 120 = 10 %",
+       "Melderate 18 / 120 = 15 %"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Mehrfaktor-Authentifizierung den Schaden solcher Angriffe begrenzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit gestohlenem Passwort allein kann sich der Angreifer nicht anmelden; er braucht zusätzlich den zweiten Faktor (z. B. App oder Sicherheitsschlüssel), den er nicht hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwort allein reicht nicht, zweiter Faktor fehlt dem Angreifer",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei organisatorische Maßnahmen, die langfristig vor Phishing schützen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Regelmäßige Awareness-Schulungen mit Beispielen aus dem Alltag.",
+       "Wiederholte Phishing-Simulationen mit Rückmeldung an die Mitarbeiter.",
+       "Einfacher Meldeweg (Meldeknopf) und eine Kultur, in der Melden gelobt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Awareness-Schulungen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Simulationen oder einfacher Meldeweg",
+        "punkte": 2
        }
       ]
      }
@@ -426,6 +767,337 @@
         "text": "Lastenheft als verbindliche Anforderung, an der beide Angebote gemessen werden",
         "punkte": 3
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u7",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 7,
+   "firma": "Maklerbüro Wohnraum & Partner",
+   "ausgangssituation": [
+    "Nach einem Ransomware-Vorfall entwirft das Maklerbüro Wohnraum & Partner ein neues Backupkonzept für seinen Fileserver mit 2 TB Nutzdaten. Täglich ändern sich etwa 3 % der Daten."
+   ],
+   "aufgabe": {
+    "titel": "Backupkonzept nach einem Ransomware-Vorfall",
+    "punkte": 20,
+    "einleitung": [
+     "Geplant sind eine wöchentliche Vollsicherung und sechs tägliche Sicherungen; aufbewahrt werden vier Wochen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Verfahren Sie für die täglichen Sicherungen empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Inkrementell nach der wöchentlichen Vollsicherung: Es werden nur die seit der letzten Sicherung geänderten Daten gesichert; das spart Zeit und Speicher. (Differenziell ist ebenfalls richtig, wenn die schnellere Rücksicherung mit nur zwei Ständen begründet wird.)"
+      ],
+      "hinweise": [
+       {
+        "text": "Verfahren mit Zeit, Speicher oder Rücksicherung schlüssig begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf bei inkrementellen Sicherungen in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "inkrementelle Sicherung je Tag in TB",
+         "art": "zahl",
+         "loesung": [
+          "0,06"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "eine Woche in TB",
+         "art": "zahl",
+         "loesung": [
+          "2,36"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vier Wochen in TB",
+         "art": "zahl",
+         "loesung": [
+          "9,44"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "2 TB · 0,03 = 0,06 TB je Tag",
+       "Woche: 2 TB + 6 · 0,06 TB = 2,36 TB",
+       "vier Wochen: 4 · 2,36 TB = 9,44 TB"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle eines Air Gap in diesem Konzept."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine per Air Gap getrennte Kopie (offline oder in einem isolierten Netz) ist vom Produktivnetz aus nicht erreichbar; Ransomware kann sie nicht verschlüsseln. Sie sichert die Wiederherstellung auch nach einem erneuten Angriff."
+      ],
+      "hinweise": [
+       {
+        "text": "getrennte Kopie ist für Ransomware nicht erreichbar und sichert die Wiederherstellung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die drei Teile der 3-2-1-Regel hier umgesetzt werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "3 Kopien: Original auf dem Fileserver und zwei Sicherungen.",
+       "2 Medientypen: z. B. NAS und Band oder Cloud.",
+       "1 Kopie außer Haus bzw. per Air Gap getrennt, z. B. Band im Tresor oder unveränderbarer Cloudspeicher."
+      ],
+      "hinweise": [
+       {
+        "text": "drei Kopien mit Original und zwei Sicherungen",
+        "punkte": 2
+       },
+       {
+        "text": "zwei verschiedene Medientypen mit Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "eine Kopie außer Haus bzw. getrennt mit Beispiel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, damit Angreifer die Sicherungen nicht verschlüsseln oder löschen können."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unveränderbarer Speicher (Immutable, WORM)",
+       "eigene Zugangsdaten für das Backupsystem",
+       "Backupsystem nicht in der Domäne",
+       "MFA für die Backupverwaltung",
+       "Offline-Kopie",
+       "Löschschutz mit Wartezeit"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u9",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 9,
+   "firma": "Versandhandel Gartenzwerg GmbH",
+   "ausgangssituation": [
+    "Beim Support der Versandhandel Gartenzwerg GmbH ruft ein angeblicher Mitarbeiter des IT-Dienstleisters an. Er bittet unter Zeitdruck um das Administrator-Passwort, um einen \"kritischen Fehler\" zu beheben."
+   ],
+   "aufgabe": {
+    "titel": "Social Engineering am Telefon",
+    "punkte": 20,
+    "einleitung": [
+     "Die Firma schätzt, dass ein solcher Angriff mit 5 % Wahrscheinlichkeit im Jahr gelingt und dann 80.000 € Schaden verursacht. Schulungen für 3.000 € im Jahr senken die Wahrscheinlichkeit auf 1 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Angriffsart, um die es sich handelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Social Engineering (Pretexting): Der Anrufer gibt sich als vertrauenswürdige Person aus und nutzt Autorität und Zeitdruck, um Sicherheitsregeln zu umgehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Social Engineering mit vorgetäuschter Rolle",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei menschliche Eigenschaften, die der Anrufer ausnutzt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Respekt vor Autorität",
+       "Zeitdruck bzw. Stress",
+       "Hilfsbereitschaft",
+       "Angst vor Fehlern oder Ärger",
+       "Vertrauen in bekannte Firmennamen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, wie der Mitarbeiter richtig reagiert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Passwort nie am Telefon herausgeben, auch nicht unter Druck.",
+       "Identität über einen bekannten, offiziellen Rückrufweg prüfen.",
+       "Vorfall dem Sicherheitsteam melden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Passwort nicht herausgeben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Rückruf über bekannte Nummer oder Meldung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine schriftliche Regel \"Passwörter werden nie telefonisch weitergegeben\" solche Angriffe verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Mitarbeiter muss nicht im Einzelfall abwägen; er kann sich auf die Regel berufen und darf ablehnen, ohne Ärger zu fürchten. Der Angreifer verliert seinen Hebel aus Autorität und Zeitdruck."
+      ],
+      "hinweise": [
+       {
+        "text": "klare Regel nimmt Entscheidungsdruck und den Hebel des Angreifers",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte zur Schulung in Euro je Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Risikowert ohne Schulung in €",
+         "art": "zahl",
+         "loesung": [
+          "4000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Risikowert mit Schulung in €",
+         "art": "zahl",
+         "loesung": [
+          "800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nutzen der Schulung in €",
+         "art": "zahl",
+         "loesung": [
+          "200"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "ohne: 0,05 · 80.000 € = 4.000 €",
+       "mit: 0,01 · 80.000 € = 800 €",
+       "Nutzen: 4.000 € − 800 € − 3.000 € = 200 €"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Maßnahmen gegen solche Angriffe."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Passwort-Tresor statt Weitergabe von Passwörtern",
+       "Vier-Augen-Prinzip für Administrator-Zugänge",
+       "MFA für Administratoren",
+       "persönliche Administratorkonten statt gemeinsamer Passwörter",
+       "regelmäßige Awareness-Schulungen",
+       "Liste der Ansprechpartner beim Dienstleister mit Rückrufnummern"
       ]
      }
     ]
@@ -2131,6 +2803,331 @@
    }
   },
   {
+   "kennung": "si_b1_u26",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 26,
+   "firma": "Ingenieurbüro Stahlbogen GmbH",
+   "ausgangssituation": [
+    "Nach einem Vorfall mit gestohlenen VPN-Zugangsdaten führt die Ingenieurbüro Stahlbogen GmbH für alle Fernzugriffe eine Mehrfaktor-Authentifizierung (MFA) ein. 60 Mitarbeiter arbeiten von außen, davon 4 Administratoren."
+   ],
+   "aufgabe": {
+    "titel": "Mehrfaktor-Authentifizierung für Fernzugriffe",
+    "punkte": 20,
+    "einleitung": [
+     "Ein FIDO2-Sicherheitsschlüssel kostet 45 €. Administratoren erhalten zwei Schlüssel, alle übrigen Mitarbeiter je einen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie SMS-Codes, Authenticator-Apps (TOTP) und FIDO2-Sicherheitsschlüssel hinsichtlich der Sicherheit."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "SMS: einfach, aber anfällig für SIM-Swapping und Abfangen.",
+       "TOTP-App: deutlich besser, Codes werden lokal erzeugt, können aber per Echtzeit-Phishing abgegriffen werden.",
+       "FIDO2: sehr sicher und phishingresistent, weil die Anmeldung an die echte Domain gebunden ist."
+      ],
+      "hinweise": [
+       {
+        "text": "SMS mit SIM-Swapping bzw. Abfangen",
+        "punkte": 2
+       },
+       {
+        "text": "TOTP lokal erzeugt, aber per Echtzeit-Phishing angreifbar",
+        "punkte": 2
+       },
+       {
+        "text": "FIDO2 phishingresistent durch Domainbindung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Verfahren Sie für die Administratoren empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "FIDO2-Sicherheitsschlüssel: Administratorkonten sind besonders wertvoll; Phishing-Resistenz bietet den größten Schutz. Ein zweiter Schlüssel dient als Ersatz bei Verlust."
+      ],
+      "hinweise": [
+       {
+        "text": "FIDO2 wegen Phishing-Resistenz für besonders wertvolle Konten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten der FIDO2-Schlüssel in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Administratoren in €",
+         "art": "zahl",
+         "loesung": [
+          "360"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "übrige Mitarbeiter in €",
+         "art": "zahl",
+         "loesung": [
+          "2520"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "gesamt in €",
+         "art": "zahl",
+         "loesung": [
+          "2880"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "im Mittel je Mitarbeiter in €",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Administratoren: 4 · 2 · 45 € = 360 €",
+       "übrige: 56 · 45 € = 2.520 €",
+       "gesamt 2.880 €",
+       "2.880 € / 60 = 48 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Ein Mitarbeiter verliert sein Smartphone mit der Authenticator-App. Beschreiben Sie zwei Schritte Ihres Vorgehens."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Den verlorenen Faktor sofort sperren.",
+       "Die Identität des Mitarbeiters auf sicherem Weg prüfen (z. B. persönlich) und einen neuen Faktor einrichten.",
+       "Die letzten Anmeldungen des Kontos auf Auffälligkeiten prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Faktor sofort sperren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Identität prüfen und neuen Faktor einrichten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum FIDO2 gegen Phishing resistent ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Schlüssel erzeugt für jede Domain eigene Schlüsselpaare und signiert nur Anmeldungen der echten Domain. Auf einer gefälschten Seite antwortet er nicht passend; es gibt keinen Code, den der Nutzer abtippen und verraten könnte."
+      ],
+      "hinweise": [
+       {
+        "text": "Bindung an die echte Domain, kein übertragbarer Code",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u27",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 27,
+   "firma": "Landmaschinenhandel Pflugschar GmbH",
+   "ausgangssituation": [
+    "Das BSI warnt vor einer kritischen Schwachstelle (CVSS 9,8) in einer VPN-Appliance, die auch bei der Landmaschinenhandel Pflugschar GmbH läuft. Ein Patch ist verfügbar, Angriffe werden bereits beobachtet."
+   ],
+   "aufgabe": {
+    "titel": "Schwachstellenmanagement nach einer Warnmeldung",
+    "punkte": 20,
+    "einleitung": [
+     "Sie sind für die Appliance verantwortlich."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte Ihres Vorgehens in der richtigen Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Betroffenheit prüfen: Version und Erreichbarkeit aus dem Internet.",
+       "Verantwortliche informieren und den Patch kurzfristig in einem Notfall-Wartungsfenster einspielen (Konfiguration vorher sichern).",
+       "Funktion testen und die Maßnahme dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Betroffenheit prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Patch im Notfallfenster einspielen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. testen und dokumentieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Der Patch kann erst in zwei Tagen eingespielt werden. Nennen Sie drei Übergangsmaßnahmen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zugriff nur von bekannten IP-Adressen erlauben",
+       "betroffene Funktion abschalten",
+       "Workaround des Herstellers umsetzen",
+       "Protokolle verstärkt überwachen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum es nicht reicht, nur den Patch einzuspielen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Lücke kann vor dem Patch schon ausgenutzt worden sein. Der Patch schließt sie, entfernt aber keine Hintertüren oder gestohlenen Zugangsdaten; deshalb muss nach Spuren einer Kompromittierung gesucht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "frühere Ausnutzung möglich, Patch entfernt keine Folgen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Hinweise auf eine Kompromittierung, nach denen Sie suchen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "auffällige Einträge in den Protokollen",
+       "neue oder geänderte Konten",
+       "ungewöhnliche Verbindungen nach außen",
+       "vom Hersteller genannte Indicators of Compromise",
+       "geänderte Dateien oder Konfiguration"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was der CVSS-Wert 9,8 aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "CVSS bewertet die Schwere einer Schwachstelle von 0 bis 10. 9,8 ist kritisch: meist aus dem Netz ohne Anmeldung ausnutzbar, mit hohen Folgen für Vertraulichkeit, Integrität und Verfügbarkeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Skala 0 bis 10, 9,8 kritisch mit leichter Ausnutzbarkeit und hohen Folgen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Quellen, über die Sie von solchen Schwachstellen erfahren."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Warnmeldungen des BSI (CERT-Bund)",
+       "Sicherheitshinweise des Herstellers",
+       "CVE-Datenbank",
+       "Mailinglisten oder Newsletter zu Sicherheitslücken"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u28",
    "fachrichtung": "si",
    "bereich": "b1",
@@ -3268,6 +4265,1465 @@
        "Product Backlog",
        "Sprint Backlog",
        "Inkrement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u47",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 47,
+   "firma": "Onlineshop Strickliesel GmbH",
+   "ausgangssituation": [
+    "Die Onlineshop Strickliesel GmbH stellt fest, dass über eine SQL-Injection die Kundentabelle mit 18.000 Kunden (Namen, Adressen, E-Mail, Passwort-Hashes) ausgelesen wurde. Die Passwörter waren mit MD5 ohne Salt gespeichert."
+   ],
+   "aufgabe": {
+    "titel": "Datenleck im Onlineshop nach SQL-Injection",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Angreifer schafft auf einer Grafikkarte 10 Milliarden MD5-Hashes je Sekunde, aber nur 20.000 bcrypt-Hashes je Sekunde. Betrachten Sie Passwörter aus acht Kleinbuchstaben (26 Zeichen). Ein Tag hat 86.400 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier technische Sofortmaßnahmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lücke schließen bzw. die Funktion abschalten",
+       "Protokolle und Beweise sichern",
+       "Umfang ermitteln",
+       "alle Passwörter zurücksetzen",
+       "Sitzungen ungültig machen",
+       "nach weiteren Hintertüren suchen"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Pflichten, die sich aus der DSGVO ergeben, mit ihren Fristen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Meldung an die Aufsichtsbehörde innerhalb von 72 Stunden nach Bekanntwerden (Art. 33).",
+       "Benachrichtigung der Kunden ohne unangemessene Verzögerung, weil ein hohes Risiko besteht (Phishing, Passwortknacken) (Art. 34)."
+      ],
+      "hinweise": [
+       {
+        "text": "Meldung an die Aufsichtsbehörde binnen 72 Stunden",
+        "punkte": 2
+       },
+       {
+        "text": "Benachrichtigung der Kunden unverzüglich wegen hohen Risikos",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für das Durchprobieren aller Passwörter aus acht Kleinbuchstaben (Angaben in Sekunden und Tagen). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "mögliche Passwörter (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "208827064576"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer mit MD5 in Sekunden",
+         "art": "zahl",
+         "loesung": [
+          "20,88"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer mit bcrypt in Tagen",
+         "art": "zahl",
+         "loesung": [
+          "120,85"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "26^8 = 208.827.064.576 Passwörter",
+       "MD5: 208.827.064.576 / 10.000.000.000 = 20,88 s",
+       "bcrypt: 208.827.064.576 / 20.000 = 10.441.353 s; / 86.400 = 120,85 Tage"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die SQL-Injection dauerhaft verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prepared Statements bzw. parametrisierte Abfragen",
+       "Eingaben prüfen",
+       "Datenbankbenutzer mit minimalen Rechten",
+       "Web Application Firewall als zusätzliche Schicht",
+       "Code-Reviews und Penetrationstests"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Prepared Statements eine SQL-Injection verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Abfrage und Daten werden getrennt an die Datenbank übergeben. Die Eingabe wird immer als Wert behandelt und nie als SQL-Befehl ausgeführt, auch wenn sie Zeichen wie ' oder -- enthält."
+      ],
+      "hinweise": [
+       {
+        "text": "Trennung von Befehl und Daten, Eingabe wird nie ausgeführt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Passwörter mit Salt und einem langsamen Verfahren wie bcrypt gespeichert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Salt macht jeden Hash einzigartig; vorberechnete Tabellen und das gleichzeitige Knacken vieler gleicher Passwörter helfen nicht mehr. Ein langsames Verfahren verlängert das Durchprobieren um ein Vielfaches (Sekunden statt Monate, siehe c)."
+      ],
+      "hinweise": [
+       {
+        "text": "Salt verhindert vorberechnete Tabellen, langsames Verfahren verlängert das Durchprobieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u48",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 48,
+   "firma": "Messgerätebau Präzis GmbH",
+   "ausgangssituation": [
+    "Die Messgerätebau Präzis GmbH möchte eigene Zertifikate für interne Webserver und für die WLAN-Anmeldung per 802.1X ausstellen. Sie plant eine zweistufige PKI mit einer Root-CA und einer ausstellenden CA (Issuing CA)."
+   ],
+   "aufgabe": {
+    "titel": "Interne PKI für Server und WLAN aufbauen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Firmenrechner sind Mitglied einer Active-Directory-Domäne; die Smartphones werden per MDM verwaltet."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie beide Stufen der PKI mit ihren Aufgaben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Root-CA: stellt nur die Zertifikate der untergeordneten CA(s) aus und ist die Vertrauensbasis.",
+       "Issuing CA: stellt die Server- und Benutzerzertifikate aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Root-CA signiert nur untergeordnete CAs",
+        "punkte": 2
+       },
+       {
+        "text": "Issuing CA stellt Server- und Benutzerzertifikate aus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Root-CA offline betrieben wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ist die Root-CA ausgeschaltet und sicher verwahrt, kann sie nicht angegriffen werden. Wird die Issuing CA kompromittiert, wird sie über die Root-CA gesperrt und ersetzt, ohne die ganze PKI neu aufzubauen."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz der Vertrauensbasis, Issuing CA bei Kompromittierung ersetzbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie alle Firmenrechner und Smartphones der neuen CA vertrauen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Root-Zertifikat wird per Gruppenrichtlinie bzw. MDM in den Speicher der vertrauenswürdigen Stammzertifizierungsstellen verteilt, das Zertifikat der Issuing CA in den Speicher der Zwischenzertifizierungsstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verteilung des Root-Zertifikats per Gruppenrichtlinie bzw. MDM in den Stammspeicher",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Ein Zertifikat wurde gestohlen und von der CA widerrufen. Beschreiben Sie beide Wege, auf denen Clients davon erfahren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sperrliste (CRL): Die CA veröffentlicht regelmäßig eine signierte Liste gesperrter Seriennummern, die Clients herunterladen.",
+       "OCSP: Der Client fragt beim OCSP-Responder den Status eines einzelnen Zertifikats ab."
+      ],
+      "hinweise": [
+       {
+        "text": "CRL als veröffentlichte Liste gesperrter Zertifikate",
+        "punkte": 2
+       },
+       {
+        "text": "OCSP als Einzelabfrage des Status",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die ein Serverzertifikat enthält."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name des Inhabers bzw. DNS-Name",
+       "öffentlicher Schlüssel",
+       "Aussteller",
+       "Gültigkeitszeitraum",
+       "Signatur der CA",
+       "Adresse der Sperrliste bzw. des OCSP-Dienstes",
+       "Seriennummer"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Adressen der Sperrliste für alle Clients erreichbar sein müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kann ein Client den Sperrstatus nicht prüfen, lehnt er das Zertifikat je nach Einstellung ab (Ausfall, z. B. kein WLAN) oder akzeptiert auch gesperrte Zertifikate (Sicherheitslücke)."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Prüfung Ausfall oder Annahme gesperrter Zertifikate",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u49",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 49,
+   "firma": "Sanitärgroßhandel Rohrzange GmbH",
+   "ausgangssituation": [
+    "Die Sanitärgroßhandel Rohrzange GmbH stellt ein neues Kundenportal bereit. Es soll unter portal.rohrzange.example und www.portal.rohrzange.example per HTTPS erreichbar sein. Das Zertifikat stellt eine öffentliche Zertifizierungsstelle (CA) aus."
+   ],
+   "aufgabe": {
+    "titel": "TLS-Zertifikat für einen Webserver einrichten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie richten den Webserver ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte vom privaten Schlüssel bis zum installierten Zertifikat in der richtigen Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Privaten Schlüssel auf dem Server erzeugen und daraus einen Certificate Signing Request (CSR) erstellen.",
+       "CSR bei der CA einreichen und den Besitz der Domain nachweisen (z. B. per DNS- oder HTTP-Challenge).",
+       "Zertifikat samt Zwischenzertifikat(en) erhalten und im Webserver einbinden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Schlüssel und CSR erzeugen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Domainbesitz bei der CA nachweisen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Zertifikat mit Zwischenzertifikat einbinden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, in welchem Feld des Zertifikats beide Namen des Portals stehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beide Namen (portal.rohrzange.example und www.portal.rohrzange.example) müssen im Feld Subject Alternative Name (SAN) stehen; Browser prüfen nur dieses Feld, der Common Name allein reicht nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Feld Subject Alternative Name mit beiden Namen, Browser prüfen den SAN",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Einstellungen für eine sichere TLS-Konfiguration."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur TLS 1.2 und 1.3 zulassen",
+       "starke Cipher Suites mit Forward Secrecy",
+       "HSTS aktivieren",
+       "vollständige Zertifikatskette ausliefern",
+       "HTTP auf HTTPS umleiten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die verhindern, dass das Zertifikat unbemerkt abläuft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Automatische Verlängerung per ACME-Protokoll einrichten.",
+       "Ablaufdaten im Monitoring überwachen und rechtzeitig warnen lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Verlängerung per ACME",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Ablaufdatum im Monitoring überwachen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Webserver das Zwischenzertifikat mit ausliefern muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Browser kennen nur die Stammzertifikate. Ohne Zwischenzertifikat können sie die Kette vom Serverzertifikat bis zur Stamm-CA nicht bilden und melden einen Zertifikatsfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "Kette bis zur Stamm-CA sonst nicht prüfbar, Zertifikatsfehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Wirkung von HSTS."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit HTTP Strict Transport Security teilt der Server dem Browser mit, die Seite für eine festgelegte Zeit nur noch per HTTPS aufzurufen. Ein Angreifer kann die Verbindung dann nicht auf unverschlüsseltes HTTP herabstufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Browser nutzt für festgelegte Zeit nur HTTPS, Herabstufen auf HTTP verhindert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u53",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 53,
+   "firma": "Softwarehaus Zeilensprung GmbH",
+   "ausgangssituation": [
+    "Bei einem Angriff auf eine alte Anwendung der Softwarehaus Zeilensprung GmbH wurden Passwort-Hashes erbeutet. Die Passwörter sind 8 Zeichen lang und bestehen aus 62 möglichen Zeichen (Groß- und Kleinbuchstaben, Ziffern). Sie wurden ungesalzen mit MD5 gespeichert."
+   ],
+   "aufgabe": {
+    "titel": "Gestohlene Passwort-Hashes bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Ein Angreifer schafft mit Grafikkarten 50 Milliarden MD5-Berechnungen je Sekunde, bei bcrypt nur 50.000 je Sekunde. Ein Jahr hat 365 Tage."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl aller möglichen Passwörter."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Passwörter",
+       "ergebnis": 218340105584896,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62^8 = 218.340.105.584.896 Passwörter"
+      ],
+      "hinweise": [
+       {
+        "text": "62 hoch 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer für das Durchprobieren aller Passwörter mit MD5 in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 72.78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "218.340.105.584.896 / 50.000.000.000 = 4.366,80 s",
+       "4.366,80 s / 60 = 72,78 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl durch 50 Milliarden je Sekunde geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung von Sekunden in Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer für das Durchprobieren aller Passwörter mit bcrypt in Jahren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 138.47,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "218.340.105.584.896 / 50.000 = 4.366.802.111,70 s",
+       "4.366.802.111,70 s / (365 · 86.400 s) = 138,47 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl durch 50.000 je Sekunde geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung über 31.536.000 Sekunden je Jahr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Nachteile des fehlenden Salts."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gleiche Passwörter ergeben gleiche Hashes; alle Konten mit demselben Passwort werden auf einmal geknackt.",
+       "Der Angreifer kann vorberechnete Tabellen (Rainbow Tables) nutzen und muss nicht neu rechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Passwörter ergeben gleiche Hashes, viele Konten auf einmal geknackt",
+        "punkte": 2
+       },
+       {
+        "text": "vorberechnete Tabellen (Rainbow Tables) nutzbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Sofortmaßnahmen nach dem Diebstahl der Hashes."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alle Passwörter zurücksetzen",
+       "Nutzer informieren und vor Wiederverwendung des Passworts warnen",
+       "Lücke schließen",
+       "Sitzungen ungültig machen",
+       "Anmeldungen überwachen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Passwörter mit bcrypt oder Argon2 statt mit einem schnellen Hash wie SHA-256 gespeichert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "bcrypt und Argon2 sind absichtlich langsam (und Argon2 speicherintensiv). Für die Anmeldung fällt das nicht auf, beim Durchprobieren von Billionen Kombinationen steigt die Dauer aber von Minuten auf Jahre (siehe a)."
+      ],
+      "hinweise": [
+       {
+        "text": "absichtlich langsames Verfahren macht Durchprobieren unwirtschaftlich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorgaben einer Passwortrichtlinie, die das Durchprobieren erschweren."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "größere Mindestlänge (z. B. 12 Zeichen)",
+       "Passphrasen aus mehreren Wörtern",
+       "Abgleich mit Listen bekannter Passwörter",
+       "Sperre bzw. Verzögerung nach Fehlversuchen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie eine Mehrfaktor-Authentifizierung den Schaden durch geknackte Passwörter begrenzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für die Anmeldung ist zusätzlich ein zweiter Faktor (z. B. App oder Sicherheitsschlüssel) nötig. Ein geknacktes Passwort allein reicht dem Angreifer dann nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "zweiter Faktor zusätzlich nötig, Passwort allein reicht nicht",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u55",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 55,
+   "firma": "Möbelhaus Wohnfuchs GmbH",
+   "ausgangssituation": [
+    "Nach einem Vorfall konnte die Möbelhaus Wohnfuchs GmbH nicht nachvollziehen, wann sich der Angreifer angemeldet hatte, weil die Logs nur lokal und kurz gespeichert wurden. Die Geschäftsleitung wünscht ein SIEM (Security Information and Event Management)."
+   ],
+   "aufgabe": {
+    "titel": "Zentrales Logging mit SIEM einführen",
+    "punkte": 23,
+    "einleitung": [
+     "Erwartet werden im Mittel 2.500 Ereignisse je Sekunde mit je 500 Byte. Die Logs werden 180 Tage aufbewahrt und im Verhältnis 10 zu 1 komprimiert. Rechnen Sie mit 1 GB = 1.000.000.000 Byte und 1 TB = 1.000 GB. Ein Tag hat 86.400 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Systeme, die ihre Logs an das SIEM liefern sollten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Firewall",
+       "VPN-Gateway",
+       "Domänencontroller",
+       "Server",
+       "Mailsystem",
+       "EDR bzw. Virenschutz",
+       "Proxy bzw. DNS",
+       "wichtige Netzwerkgeräte",
+       "Cloud-Dienste"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Ereignisse, bei denen das SIEM alarmieren sollte."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "viele fehlgeschlagene Anmeldungen hintereinander",
+       "Admin-Anmeldung zu ungewöhnlicher Zeit oder aus dem Ausland",
+       "neue Mitglieder in Admin-Gruppen",
+       "abgeschalteter Virenschutz",
+       "auffällige Datenabflüsse"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei rechtliche Vorgaben beim Speichern der Logs."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Logs enthalten personenbezogene Daten: Zweck, Rechtsgrundlage und Speicherdauer festlegen und danach löschen.",
+       "Zugriffsrechte beschränken und den Betriebsrat beteiligen, weil eine Leistungs- und Verhaltenskontrolle möglich ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Vorgabe mit Erläuterung, z. B. Zweck und Speicherdauer wegen personenbezogener Daten festlegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Vorgabe mit Erläuterung, z. B. Betriebsrat wegen möglicher Verhaltenskontrolle beteiligen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Anforderungen an die Speicherung der Logs."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gleiche Uhrzeit auf allen Systemen (NTP)",
+       "manipulationssichere Speicherung",
+       "verschlüsselte Übertragung",
+       "ausreichender Speicherplatz",
+       "Sicherung der Logs"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum alle Systeme dieselbe Uhrzeit per NTP benötigen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das SIEM verknüpft Ereignisse verschiedener Systeme über den Zeitstempel. Weichen Uhren ab, lässt sich die Reihenfolge eines Angriffs nicht nachvollziehen und Regeln für zeitliche Zusammenhänge greifen nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignisse verschiedener Systeme nur über gleiche Zeitstempel verknüpfbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die unkomprimierte Logmenge je Tag in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 108,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2.500 · 500 Byte = 1.250.000 Byte/s",
+       "1.250.000 Byte/s · 86.400 s = 108.000.000.000 Byte = 108 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignisse mal Größe je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "mal 86.400 Sekunden, Umrechnung in GB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den komprimierten Speicherbedarf für die gesamte Aufbewahrungszeit in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 1.94,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "108 GB · 180 = 19.440 GB",
+       "19.440 GB / 10 = 1.944 GB = 1,94 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "mal 180 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "durch 10 geteilt und in TB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u56",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 56,
+   "firma": "Versicherungsmakler Schirmherr GmbH",
+   "ausgangssituation": [
+    "Die Versicherungsmakler Schirmherr GmbH mit 300 Mitarbeitern möchte die Sicherheitsaufmerksamkeit verbessern und plant zwei Runden simulierter Phishing-Mails im Abstand von drei Monaten."
+   ],
+   "aufgabe": {
+    "titel": "Awareness-Kampagne mit Phishing-Simulation",
+    "punkte": 21,
+    "einleitung": [
+     "Ergebnis der ersten Runde: 66 Mitarbeiter klickten den Link an, 45 meldeten die Mail als verdächtig. Ergebnis der zweiten Runde: 27 Klicks und 132 Meldungen. Alle 300 Mitarbeiter erhielten jeweils eine Mail."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Stellen, die vor dem Start beteiligt werden müssen, mit ihrer Rolle."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Betriebsrat: Mitbestimmung bei Leistungs- und Verhaltenskontrolle.",
+       "Datenschutzbeauftragter: Prüfung der Verarbeitung personenbezogener Daten.",
+       "Geschäftsleitung: Freigabe und Rückendeckung.",
+       "Service Desk: richtige Bearbeitung der Meldungen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Stelle mit Rolle, z. B. Betriebsrat wegen Mitbestimmung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Stelle mit Rolle, z. B. Datenschutzbeauftragter wegen personenbezogener Daten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Stelle mit Rolle, z. B. Service Desk für die Meldungen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gestaltungsregeln, damit die Kampagne wirkt und niemanden bloßstellt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mitarbeiter vorab allgemein informieren",
+       "keine Auswertung einzelner Personen gegenüber Vorgesetzten",
+       "nach einem Klick sofort eine kurze Lernseite zeigen",
+       "realistische Szenarien mit steigender Schwierigkeit",
+       "einfache Meldefunktion im Mailprogramm"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Klickraten und Melderaten beider Runden in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Klickrate Runde 1 in %",
+         "art": "zahl",
+         "loesung": [
+          "22"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Klickrate Runde 2 in %",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Melderate Runde 1 in %",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Melderate Runde 2 in %",
+         "art": "zahl",
+         "loesung": [
+          "44"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "66 / 300 = 22 %",
+       "27 / 300 = 9 %",
+       "45 / 300 = 15 %",
+       "132 / 300 = 44 %"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Melderate für den Erfolg aussagekräftiger ist als die Klickrate allein."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine sinkende Klickrate kann auch an leichteren oder schwereren Mails liegen. Eine steigende Melderate zeigt, dass Mitarbeiter verdächtige Mails aktiv erkennen und melden; so kann die IT echte Angriffe früh stoppen."
+      ],
+      "hinweise": [
+       {
+        "text": "Melderate zeigt aktives Erkennen und ermöglicht frühes Eingreifen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum nach einem Klick sofort eine kurze Lernseite erscheinen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Moment des Fehlers ist die Aufmerksamkeit am größten. Eine sofortige, kurze Erklärung der übersehenen Merkmale wirkt besser als eine spätere Schulung und stellt niemanden bloß."
+      ],
+      "hinweise": [
+       {
+        "text": "Lernen im Moment des Fehlers wirkt am stärksten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Merkmale, an denen Mitarbeiter eine Phishing-Mail erkennen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "falsche oder ähnliche Absenderadresse",
+       "Zeitdruck oder Drohung",
+       "Link führt auf eine fremde Adresse",
+       "unerwarteter Anhang",
+       "Aufforderung zur Eingabe von Zugangsdaten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u57",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 57,
+   "firma": "Speditionshof Achsenlast GmbH",
+   "ausgangssituation": [
+    "Die Speditionshof Achsenlast GmbH bewertet das Risiko eines Ransomware-Angriffs. Ein Angriff würde etwa 200.000 € kosten. Ohne weitere Maßnahmen schätzt man die Häufigkeit auf einmal in fünf Jahren (0,2 je Jahr)."
+   ],
+   "aufgabe": {
+    "titel": "Risikoanalyse mit Schadenserwartung",
+    "punkte": 22,
+    "einleitung": [
+     "Ein Maßnahmenpaket aus EDR, Mehrfaktor-Authentifizierung und unveränderbaren Backups kostet 18.000 € je Jahr und senkt die Häufigkeit auf 0,05 je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den erwarteten jährlichen Schaden ohne Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 40000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200.000 € · 0,2 = 40.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Schadenshöhe mal Häufigkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den erwarteten jährlichen Schaden mit Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 10000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200.000 € · 0,05 = 10.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Schadenshöhe mal neue Häufigkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Senkung des erwarteten Schadens: 40.000 € − 10.000 € = 30.000 €",
+       "30.000 € − 18.000 € = 12.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Schadenserwartungen",
+        "punkte": 1
+       },
+       {
+        "text": "abzüglich der jährlichen Kosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Grenzen dieser Rechnung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Häufigkeit und Schadenshöhe sind nur Schätzungen.",
+       "Imageschäden, Bußgelder und Existenzbedrohung lassen sich schwer beziffern.",
+       "Seltene Ereignisse mit sehr hohem Schaden werden durch Durchschnittswerte unterschätzt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Grenze mit Erläuterung, z. B. Häufigkeit und Schaden nur geschätzt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Grenze mit Erläuterung, z. B. Imageschaden schwer bezifferbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Grenze mit Erläuterung, z. B. seltene Großschäden unterschätzt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die jährliche Häufigkeit ohne Maßnahmen, ab der sich das Paket gerade lohnt (Nutzen gleich Kosten), wenn es die Häufigkeit weiterhin auf 0,05 je Jahr senkt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "je Jahr",
+       "ergebnis": 0.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200.000 € · (x − 0,05) = 18.000 €",
+       "x − 0,05 = 0,09",
+       "x = 0,14 je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz Schadenssenkung gleich Kosten",
+        "punkte": 1
+       },
+       {
+        "text": "Auflösung nach der Häufigkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Strategien im Umgang mit einem Risiko außer der Risikominderung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Risiko vermeiden",
+       "Risiko übertragen (z. B. Versicherung)",
+       "Risiko bewusst akzeptieren"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum unveränderbare Backups gegen Ransomware besonders wichtig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ransomware versucht gezielt, auch die Backups zu verschlüsseln oder zu löschen. Unveränderbare (immutable) Backups können für eine festgelegte Zeit nicht geändert werden; die Daten lassen sich so ohne Lösegeld wiederherstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "Backups vor Verschlüsselung bzw. Löschung geschützt, Wiederherstellung ohne Lösegeld",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u58",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 58,
+   "firma": "Pflegedienst Handreichung GmbH",
+   "ausgangssituation": [
+    "Die Pflegedienst Handreichung GmbH gibt 40 Windows-Notebooks an Mitarbeiter im Außendienst aus. Darauf liegen Gesundheitsdaten der Patienten. USB-Sticks werden bisher unkontrolliert genutzt."
+   ],
+   "aufgabe": {
+    "titel": "Notebooks und USB-Datenträger verschlüsseln",
+    "punkte": 21,
+    "einleitung": [
+     "Erfahrungsgemäß gehen 3 Notebooks je Jahr verloren. Ohne Verschlüsselung entstehen je Verlust 25.000 € Kosten (Meldung, Benachrichtigung der Patienten, Ersatzgerät), mit Verschlüsselung nur 600 € (Ersatzgerät). Die Einrichtung dauert je Notebook 0,5 Stunden zu 70 € je Stunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Notebooks verschlüsselt und zentral eingerichtet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vollständige Laufwerksverschlüsselung mit BitLocker, zentral per Gruppenrichtlinie oder MDM ausgerollt und erzwungen."
+      ],
+      "hinweise": [
+       {
+        "text": "ganzes Laufwerk mit BitLocker, zentral per Gruppenrichtlinie bzw. MDM",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle des TPM beim Start des Notebooks."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das TPM speichert den Schlüssel und gibt ihn nur frei, wenn der Startvorgang unverändert ist. Wird der Start manipuliert, bleibt das Laufwerk verschlossen."
+      ],
+      "hinweise": [
+       {
+        "text": "TPM gibt den Schlüssel nur bei unverändertem Start frei",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zusätzlich eine Pre-Boot-PIN verlangt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit TPM allein startet ein gestohlenes Notebook bis zur Windows-Anmeldung und der Schlüssel liegt im Speicher. Mit PIN gibt das TPM den Schlüssel erst nach Eingabe frei; ein Dieb kommt nicht an die Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne PIN startet ein gestohlenes Gerät mit freigegebenem Schlüssel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wo der Wiederherstellungsschlüssel aufbewahrt wird und wer ihn abrufen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Automatisch im Active Directory bzw. Entra ID oder im MDM; nur berechtigte Supportmitarbeiter rufen ihn nach Prüfung der Identität ab."
+      ],
+      "hinweise": [
+       {
+        "text": "zentral in AD/Entra ID bzw. MDM, Abruf nur durch berechtigten Support nach Identitätsprüfung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Regeln für die Nutzung von USB-Datenträgern."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur freigegebene Sticks zulassen",
+       "Verschlüsselung (BitLocker To Go) per Richtlinie erzwingen",
+       "unbekannte Geräte per Gerätesteuerung sperren",
+       "Datenaustausch bevorzugt über gesicherte Cloud-Freigaben",
+       "Nutzung protokollieren"
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die einmaligen Einrichtungskosten für alle Notebooks in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 0,5 h · 70 €/h = 1.400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Notebooks mal Stunden mal Stundensatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete jährliche Ersparnis durch die Verschlüsselung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 73200,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25.000 € − 600 € = 24.400 € je Verlust",
+       "24.400 € · 3 = 73.200,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Kosten je Verlust",
+        "punkte": 1
+       },
+       {
+        "text": "mal drei Verluste je Jahr",
+        "punkte": 1
+       }
       ]
      }
     ]
@@ -8180,6 +10636,896 @@
        {
         "text": "regelmäßig patchen, neu generalisieren und versioniert dokumentieren",
         "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u100",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 100,
+   "firma": "Fensterbau Glasklar GmbH",
+   "ausgangssituation": [
+    "Bei einem Penetrationstest der Fensterbau Glasklar GmbH wurde auf einem Client der Passwort-Hash des lokalen Administratorkontos ausgelesen. Weil alle 300 Clients per Image mit demselben Passwort installiert wurden, konnte sich der Tester damit auf allen Clients und zwei Servern anmelden.",
+    "Domänen-Admins melden sich außerdem regelmäßig an Clients an, um Software zu installieren."
+   ],
+   "aufgabe": {
+    "titel": "Gleiches lokales Adminpasswort auf allen Clients",
+    "punkte": 21,
+    "einleitung": [
+     "Sie sollen die Ursachen erklären und Gegenmaßnahmen vorschlagen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Angriffstechnik Pass-the-Hash."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei NTLM-Anmeldungen genügt der Hash des Passworts; das Klartextpasswort ist nicht nötig. Der Angreifer meldet sich direkt mit dem erbeuteten Hash an."
+      ],
+      "hinweise": [
+       {
+        "text": "Anmeldung per NTLM mit dem Hash ohne Klartextpasswort",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Angriff hier so erfolgreich war."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Gleiches Passwort bedeutet gleicher Hash auf allen Geräten; ein erbeuteter Hash öffnet alle Systeme (laterale Bewegung). Auf Clients, an denen Domänen-Admins angemeldet waren, können deren Anmeldedaten im Speicher liegen; so ist die ganze Domäne gefährdet."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Hash auf allen Geräten ermöglicht laterale Bewegung bis zu Domänen-Admin-Daten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Funktionen von Windows LAPS, die diesen Angriff verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jeder Rechner erhält ein eigenes, zufälliges Passwort für das lokale Administratorkonto, das regelmäßig und nach der Nutzung geändert wird.",
+       "Das Passwort liegt geschützt im Active Directory bzw. in Entra ID; nur berechtigte Gruppen können es lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "eigenes zufälliges, regelmäßig geändertes Passwort je Rechner",
+        "punkte": 2
+       },
+       {
+        "text": "geschützte Ablage im Verzeichnis, Lesen nur für berechtigte Gruppen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Stufen des Tier-Modells für Administratorkonten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Tier 0: Domänencontroller, Active Directory, PKI.",
+       "Tier 1: Server und Serveranwendungen.",
+       "Tier 2: Clients und Arbeitsplätze."
+      ],
+      "hinweise": [
+       {
+        "text": "Tier 0 mit Domänencontrollern bzw. AD",
+        "punkte": 2
+       },
+       {
+        "text": "Tier 1 mit Servern",
+        "punkte": 2
+       },
+       {
+        "text": "Tier 2 mit Clients",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Anmelderegel, die das Tier-Modell für die Admin-Konten jeder Stufe festlegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jede Stufe hat eigene Admin-Konten, die sich nur an Systemen ihrer Stufe anmelden dürfen (per Gruppenrichtlinie durchgesetzt). Domänen-Admins melden sich nie an Clients an; ihre Anmeldedaten können dort nicht abgegriffen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "eigene Konten je Stufe, Anmeldung nur an Systemen der eigenen Stufe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Schutzmaßnahmen gegen das Abgreifen von Anmeldedaten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Credential Guard",
+       "eigene Admin-Arbeitsplätze (PAW)",
+       "NTLM einschränken",
+       "Gruppe Protected Users",
+       "lokale Admin-Konten für Netzwerkanmeldung sperren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u101",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 101,
+   "firma": "Gartenversand Taktgeber GmbH",
+   "ausgangssituation": [
+    "Der Webshop der Gartenversand Taktgeber GmbH hängt von einer Kette ab: Internetanschluss 99,5 %, Firewall 99,9 %, Switch 99,95 % und Server 99,5 %. Geplant sind ein zweiter, unabhängiger Internetanschluss (ebenfalls 99,5 %) und ein zweiter Server im Cluster (ebenfalls 99,5 %)."
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit einer Anwendungskette berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Ein Jahr hat 8.760 Stunden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Gesamtverfügbarkeit der Kette in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,995 · 0,999 · 0,9995 · 0,995 = 0,988540 = 98,85 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verfügbarkeiten in Reihe multipliziert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit je Jahr in Stunden mit ungerundeten Zwischenwerten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 100.39,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 100.74
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie mit der gerundeten Verfügbarkeit aus aa), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "(1 − 0,988540) · 8.760 h = 100,39 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Nichtverfügbarkeit mal 8.760 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit des doppelten Internetanschlusses in Prozent. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.9975,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 − (1 − 0,995)² = 1 − 0,000025 = 0,999975 = 99,9975 %"
+      ],
+      "hinweise": [
+       {
+        "text": "parallele Formel 1 − (1 − A)²",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtverfügbarkeit mit doppeltem Internetanschluss und zwei Servern in Prozent mit ungerundeten Zwischenwerten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,999975 · 0,999 · 0,9995 · 0,999975 = 0,998451 = 99,85 %"
+      ],
+      "hinweise": [
+       {
+        "text": "doppelte Komponenten mit Firewall und Switch multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit je Jahr nach dem Umbau in Stunden mit ungerundeten Zwischenwerten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 13.57,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 13.14
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Rechnen Sie mit der gerundeten Verfügbarkeit aus bb), wird das damit berechnete Ergebnis ebenfalls anerkannt."
+      },
+      "loesung": [
+       "(1 − 0,998451) · 8.760 h = 13,57 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Nichtverfügbarkeit mal 8.760 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Komponente nach dem Umbau der Schwachpunkt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die einzelne Firewall mit 99,9 % hat nun die geringste Verfügbarkeit in der Kette (allein etwa 8,8 Stunden Ausfall je Jahr), gefolgt vom Switch. Abhilfe: Firewall-Cluster und redundante Switches."
+      ],
+      "hinweise": [
+       {
+        "text": "einzelne Firewall mit der geringsten Verfügbarkeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die Rechnung nur eine Näherung ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie setzt unabhängige Ausfälle voraus; gemeinsame Ursachen wie Stromausfall, Brand, derselbe Softwarefehler oder beide Leitungen im selben Kabelschacht fehlen.",
+       "Umschaltzeiten im Cluster und geplante Wartung sind nicht berücksichtigt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. gemeinsame Ausfallursachen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. Umschaltzeit nicht enthalten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, die gemeinsame Ausfallursachen der doppelten Internetanschlüsse vermeiden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "verschiedene Anbieter",
+       "getrennte Hauseinführungen bzw. Kabelwege",
+       "unterschiedliche Technik (z. B. Glasfaser und Mobilfunk)",
+       "eigene USV für die Router"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u102",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 102,
+   "firma": "Lohnbüro Zahlenwerk GmbH",
+   "ausgangssituation": [
+    "Auf einem einzelnen Virtualisierungshost der Lohnbüro Zahlenwerk GmbH laufen vier VMs. Ihr Schutzbedarf wurde für die Schutzziele Vertraulichkeit, Integrität und Verfügbarkeit mit den Stufen normal, hoch und sehr hoch festgestellt (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schutzbedarf der VMs",
+     "spalten": [
+      "VM",
+      "Vertraulichkeit",
+      "Integrität",
+      "Verfügbarkeit"
+     ],
+     "zeilen": [
+      [
+       "Fileserver",
+       "hoch",
+       "normal",
+       "normal"
+      ],
+      [
+       "Lohnabrechnung",
+       "hoch",
+       "sehr hoch",
+       "normal"
+      ],
+      [
+       "Intranet",
+       "normal",
+       "normal",
+       "normal"
+      ],
+      [
+       "Warenwirtschaft",
+       "normal",
+       "hoch",
+       "hoch"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schutzbedarf für einen Virtualisierungshost ableiten",
+    "punkte": 20,
+    "einleitung": [
+     "Sie leiten den Schutzbedarf des Hosts ab."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Schutzbedarf des Hosts für alle drei Schutzziele nach dem Maximumprinzip (ohne Kumulationseffekt)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vertraulichkeit",
+         "art": "text",
+         "loesung": [
+          "hoch"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Integrität",
+         "art": "text",
+         "loesung": [
+          "sehr hoch"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verfügbarkeit",
+         "art": "text",
+         "loesung": [
+          "hoch"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vertraulichkeit: hoch (Fileserver, Lohnabrechnung)",
+       "Integrität: sehr hoch (Lohnabrechnung)",
+       "Verfügbarkeit: hoch (Warenwirtschaft)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Maximumprinzip."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein System erbt je Schutzziel den höchsten Schutzbedarf der Anwendungen, die auf ihm laufen; der Schaden der wichtigsten Anwendung bestimmt den Schutz."
+      ],
+      "hinweise": [
+       {
+        "text": "höchster Wert der darauf laufenden Anwendungen je Schutzziel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Kumulationseffekt an diesem Beispiel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fällt der Host aus, fallen alle vier VMs gleichzeitig aus. Der Gesamtschaden kann größer sein als bei jeder einzelnen Anwendung; der Schutzbedarf für die Verfügbarkeit kann dadurch auf sehr hoch steigen."
+      ],
+      "hinweise": [
+       {
+        "text": "gleichzeitiger Ausfall aller VMs, Schutzbedarf kann steigen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Verteilungseffekt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Läuft eine Anwendung verteilt auf mehreren Hosts (z. B. im Cluster), schadet der Ausfall eines Hosts wenig; der Schutzbedarf des einzelnen Hosts für die Verfügbarkeit kann niedriger ausfallen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verteilung auf mehrere Hosts senkt den Schutzbedarf des einzelnen Hosts",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Maßnahmen, die Sie für den Host ableiten."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zweiter Host als Cluster",
+       "regelmäßig getestete VM-Sicherungen",
+       "Verwaltung nur aus eigenem Management-Netz",
+       "MFA für die Hypervisor-Verwaltung",
+       "verschlüsselte Sicherungen",
+       "Protokollierung der Admin-Zugriffe",
+       "zeitnahes Patchen des Hypervisors"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Lohnabrechnung einen sehr hohen Schutzbedarf für die Integrität hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Falsche oder manipulierte Lohndaten führen zu falschen Zahlungen, Steuer- und Sozialversicherungsmeldungen; das kann hohe finanzielle und rechtliche Folgen haben und betrifft alle Beschäftigten."
+      ],
+      "hinweise": [
+       {
+        "text": "Manipulation führt zu falschen Zahlungen und Meldungen mit hohen Folgen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u104",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 104,
+   "firma": "Kältetechnik Kühlkette GmbH",
+   "ausgangssituation": [
+    "Der Hersteller einer Monitoring-Software meldet, dass ein Update der letzten Woche von Angreifern manipuliert wurde. Bei der Kältetechnik Kühlkette GmbH wurde es automatisch auf dem Monitoring-Server installiert.",
+    "Der Monitoring-Dienst fragt mit einem Domänen-Admin-Konto alle Server ab."
+   ],
+   "aufgabe": {
+    "titel": "Manipuliertes Update eines Softwarelieferanten",
+    "punkte": 20,
+    "einleitung": [
+     "Sie leiten die Bearbeitung des Vorfalls."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Sofortmaßnahmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Monitoring-Server vom Netz isolieren",
+       "Abbild für die Forensik sichern",
+       "Vorfall nach Notfallplan melden",
+       "IOCs des Herstellers in Logs, EDR und Firewall suchen",
+       "Passwort des Dienstkontos ändern und Konto sperren",
+       "alle Server und Domänencontroller prüfen",
+       "Meldepflichten prüfen"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Server isoliert, aber nicht sofort gelöscht wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Isolieren stoppt die weitere Ausbreitung und Verbindungen zum Angreifer. Ein sofortiges Löschen vernichtet Spuren, die für die Forensik (Umfang, Zeitpunkt, Vorgehen) nötig sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausbreitung gestoppt, Spuren für die Forensik bleiben erhalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Hashwert und digitale Signatur bei der Prüfung von Updates."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Hashwert (z. B. SHA-256) zeigt, ob die Datei unverändert ist, sofern der Vergleichswert aus vertrauenswürdiger Quelle stammt.",
+       "Eine digitale Signatur belegt zusätzlich die Herkunft, weil nur der Hersteller den privaten Schlüssel hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Hash belegt Unverändertheit",
+        "punkte": 2
+       },
+       {
+        "text": "Signatur belegt zusätzlich die Herkunft",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die gemeinsame Grenze beider Verfahren in diesem Fall."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wird das Update schon beim Hersteller manipuliert, sind Hash und Signatur trotzdem gültig. Deshalb Updates zuerst in einer Testumgebung prüfen und zeitversetzt ausrollen."
+      ],
+      "hinweise": [
+       {
+        "text": "Manipulation beim Hersteller ergibt gültige Signatur",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Architekturfehler, die den möglichen Schaden vergrößert haben, mit ihrer Behebung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Das Dienstkonto hatte Domänen-Admin-Rechte: nur nötige Leserechte vergeben, z. B. über ein gruppenverwaltetes Dienstkonto.",
+       "Der Server stand nicht in einem eigenen Netzsegment: nur die nötigen Verbindungen erlauben, auch ins Internet."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Fehler mit Behebung, z. B. zu hohe Rechte des Dienstkontos",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiger Fehler mit Behebung, z. B. fehlende Netztrennung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u105",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit",
+   "herkunft": 105,
+   "firma": "Baustoffhandel Schweißnaht GmbH",
+   "ausgangssituation": [
+    "Eine Mitarbeiterin der Buchhaltung der Baustoffhandel Schweißnaht GmbH meldet, dass sie gestern Abend über 20 MFA-Anfragen auf ihrem Smartphone erhalten und irgendwann eine davon bestätigt hat.",
+    "Heute fallen in ihrem Postfach eine neue Weiterleitungsregel an eine externe Adresse und mehrere gelöschte Mails von Lieferanten auf."
+   ],
+   "aufgabe": {
+    "titel": "Verdächtige Anmeldung nach einer MFA-Anfragenflut",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bearbeiten den Vorfall."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Angriff mit seiner Voraussetzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "MFA-Fatigue (Prompt Bombing): Der Angreifer kennt bereits das Passwort, z. B. aus Phishing oder einem Datenleck, und löst so lange Anmeldeanfragen aus, bis die Nutzerin genervt oder versehentlich bestätigt."
+      ],
+      "hinweise": [
+       {
+        "text": "MFA-Fatigue mit bereits bekanntem Passwort",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das wahrscheinliche Ziel des Angreifers."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rechnungsbetrug (Business E-Mail Compromise): Mit Mails im Namen von Lieferanten wird eine geänderte Bankverbindung untergeschoben; Weiterleitung und gelöschte Mails verbergen das."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnungsbetrug über geänderte Bankverbindung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier technische Sofortmaßnahmen am Konto."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Sitzungen und Tokens widerrufen",
+       "Passwort zurücksetzen",
+       "neu registrierte MFA-Methoden entfernen",
+       "Weiterleitungs- und Posteingangsregeln löschen",
+       "Anmeldeprotokolle auswerten"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei organisatorische Sofortmaßnahmen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Buchhaltung und Lieferanten warnen",
+       "Zahlungen mit geänderter Bankverbindung stoppen",
+       "Datenschutzverletzung prüfen",
+       "Vorfall dokumentieren"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei technische Maßnahmen, die solche Angriffe künftig verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "MFA mit Nummernabgleich und Anzeige von Ort und Anwendung, besser phishingresistente Verfahren (FIDO2).",
+       "Bedingter Zugriff und automatische Weiterleitung nach außen sperren, Alarm bei neuen Postfachregeln."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Nummernabgleich bzw. FIDO2",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. externe Weiterleitung sperren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei organisatorische Maßnahmen, die solche Angriffe künftig verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schulung: unerwartete MFA-Anfragen nie bestätigen, sondern sofort melden.",
+       "Änderungen von Bankverbindungen nur nach telefonischem Rückruf über eine bekannte Nummer."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. unerwartete Anfragen melden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Rückruf bei Bankdatenänderung",
+        "punkte": 2
        }
       ]
      }
@@ -13525,7 +16871,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum für Erasure Coding 8+3 besser 12 als 11 Knoten eingeplant werden."
+       "Begründen Sie, warum für Erasure Coding 8+3 ein Knoten mehr als die Mindestzahl eingeplant wird."
       ],
       "punkte": 3,
       "angaben": 1,
