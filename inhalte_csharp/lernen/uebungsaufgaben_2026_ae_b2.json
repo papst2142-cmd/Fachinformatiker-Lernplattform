@@ -6027,6 +6027,6001 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u190",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 190,
+   "firma": "Fahrradverleih Kuhlmann",
+   "ausgangssituation": [
+    "Der Fahrradverleih Kuhlmann zeigt in seiner App das Wetter an. Dafür wird ein kostenpflichtiger Wetterdienst genutzt. Bei einem Code-Review fällt in der Datei wetter.py der Code aus Anlage 1 auf.",
+    "Die Datei liegt seit acht Monaten in einem Git-Repository, das auch eine externe Agentur lesen darf. Der Wetterdienst berechnet vereinfacht angenommen 0,002 € je Anfrage."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Datei wetter.py (Python)",
+     "zeilen": [
+      "import requests",
+      "API_KEY = \"wd_live_7f3a9c21e8b44d0f\"",
+      "def wetter(ort):",
+      "  url = f\"https://api.wetterdienst.example/v1/aktuell?ort={ort}&key={API_KEY}\"",
+      "  antwort = requests.get(url)",
+      "  return antwort.json()[\"temperatur\"]"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "API-Schlüssel aus dem Quelltext einer App entfernen",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Risiken des Codes."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Jeder mit Lesezugriff auf das Repository oder eine Kopie kennt den Schlüssel, auch nach dem Löschen bleibt er in der Git-Historie.",
+       "Der Schlüssel steht in der URL und landet dadurch in Protokollen von Proxys und Servern.",
+       "Fremde können auf Kosten des Verleihs Anfragen stellen oder das Kontingent aufbrauchen.",
+       "Der Schlüssel lässt sich nicht je Umgebung (Test, Betrieb) wechseln."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel für alle mit Lesezugriff sichtbar, bleibt auch nach dem Löschen in der Git-Historie",
+        "punkte": 2
+       },
+       {
+        "text": "Schlüssel in der URL landet in Protokollen von Proxys und Servern",
+        "punkte": 2
+       },
+       {
+        "text": "Fremde stellen Anfragen auf Kosten des Verleihs oder brauchen das Kontingent auf",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Schaden, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 259200,
+       "toleranz": 1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "50 Anfragen/s · 86 400 s · 30 Tage = 129 600 000 Anfragen, · 0,002 € = 259 200 €"
+      ],
+      "hinweise": [
+       {
+        "text": "50 · 86 400 s · 30 Tage = 129 600 000 Anfragen",
+        "punkte": 1
+       },
+       {
+        "text": "mal 0,002 €",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion wetter neu: Der Schlüssel wird aus einer Umgebungsvariablen gelesen, steht nicht in der URL, es gilt ein Zeitlimit und Fehler der Gegenstelle werden erkannt."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 14
+      },
+      "loesung": [
+       "import os",
+       "import requests",
+       "def wetter(ort):",
+       "  schluessel = os.environ.get(\"WETTER_API_KEY\")",
+       "  if not schluessel:",
+       "    raise RuntimeError(\"WETTER_API_KEY ist nicht gesetzt\")",
+       "  antwort = requests.get(",
+       "    \"https://api.wetterdienst.example/v1/aktuell\",",
+       "    params={\"ort\": ort},",
+       "    headers={\"Authorization\": f\"Bearer {schluessel}\"},",
+       "    timeout=5)",
+       "  antwort.raise_for_status()",
+       "  return antwort.json()[\"temperatur\"]",
+       "params kodiert den Ort korrekt für die URL, der Schlüssel geht im Header mit und erscheint nicht in Protokollen der URL.",
+       "raise_for_status löst bei Statuscodes ab 400 eine Ausnahme aus, timeout verhindert ein endloses Warten."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel aus Umgebungsvariable, Fehler wenn nicht gesetzt",
+        "punkte": 2
+       },
+       {
+        "text": "Schlüssel im Header, Ort über params",
+        "punkte": 2
+       },
+       {
+        "text": "timeout gesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "raise_for_status für Statuscodes ab 400",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Schritte, die nach dem Fund nötig sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Schlüssel sofort beim Wetterdienst widerrufen und einen neuen erzeugen.",
+       "Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen.",
+       "Den neuen Schlüssel nur in der Umgebung oder einem Geheimnisspeicher (Secret Manager, CI-Secrets) ablegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel sofort widerrufen und neu erzeugen",
+        "punkte": 2
+       },
+       {
+        "text": "Abrechnung und Zugriffsprotokolle auf fremde Nutzung prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "neuen Schlüssel nur in Umgebung oder Geheimnisspeicher ablegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, die einen solchen Fehler künftig verhindern."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geheimnissuche (Secret Scanning) als Pre-Commit-Hook und in der CI-Pipeline",
+       "Konfigurationsdateien mit Geheimnissen in .gitignore, im Repository nur eine Vorlage ohne Werte"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u191",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 191,
+   "firma": "Tierarztpraxis Dr. Lohmeyer",
+   "ausgangssituation": [
+    "Die Tierarztpraxis Dr. Lohmeyer bietet eine Terminbuchung im Web an. Die Formularfelder werden bisher nur im Browser mit JavaScript geprüft. Das Python-Backend übernimmt die Werte mit dem Code aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Prüfung im Backend und Testeingaben (Python)",
+     "zeilen": [
+      "import re",
+      "NAME = re.compile(r\"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß -]{0,29}\")",
+      "PLZ = re.compile(r\"[0-9]{5}\")",
+      "def pruefe(tiername, plz, anzahl):",
+      "  fehler = []",
+      "  if not NAME.match(tiername): fehler.append(\"name\")",
+      "  if not PLZ.match(plz): fehler.append(\"plz\")",
+      "  if not 1 <= int(anzahl) <= 3: fehler.append(\"anzahl\")",
+      "  return fehler",
+      "",
+      "# Testeingaben",
+      "(1) pruefe(\"Bello\", \"79098\", \"1\")",
+      "(2) pruefe(\"Mia-Lou\", \"7909\", \"2\")",
+      "(3) pruefe(\"<script>\", \"79098abc\", \"3\")",
+      "(4) pruefe(\"Rex\", \"79098\", \"zwei\")"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Eingaben der Online-Terminbuchung im Backend prüfen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Prüfung im Browser allein nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Prüfung im Browser lässt sich abschalten oder umgehen, Angreifer senden Anfragen auch direkt an den Server.",
+       "Sie dient nur dem Komfort, verbindlich ist die Prüfung im Backend."
+      ],
+      "hinweise": [
+       {
+        "text": "Browserprüfung abschaltbar, Angreifer senden direkt an den Server",
+        "punkte": 2
+       },
+       {
+        "text": "nur Komfort, verbindlich ist das Backend",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Whitelist- und Blacklist-Prüfung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Whitelist: Es wird festgelegt, was erlaubt ist, alles andere wird abgelehnt.",
+       "Blacklist: Es wird festgelegt, was verboten ist, unbekannte gefährliche Eingaben rutschen durch.",
+       "Für Eingaben ist die Whitelist die sichere Wahl."
+      ],
+      "hinweise": [
+       {
+        "text": "Whitelist: festgelegt, was erlaubt ist, alles andere abgelehnt",
+        "punkte": 2
+       },
+       {
+        "text": "Blacklist: festgelegt, was verboten ist, Unbekanntes rutscht durch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die Rückgabe von pruefe für die Testeingaben (1) bis (4). Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testeingabe",
+        "Rückgabe"
+       ],
+       "zeilen": [
+        [
+         "(1)",
+         {
+          "loesung": [
+           "[]",
+           "leere Liste"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(2)",
+         {
+          "loesung": [
+           "['plz']",
+           "[\"plz\"]",
+           "plz"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(3)",
+         {
+          "loesung": [
+           "['name']",
+           "[\"name\"]",
+           "name"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(4)",
+         {
+          "loesung": [
+           "ValueError",
+           "Abbruch mit ValueError",
+           "keine Rückgabe, ValueError"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "(1) [] (alle Werte gültig)",
+       "(2) [\"plz\"], weil 7909 nur vier Ziffern hat",
+       "(3) [\"name\"], die PLZ 79098abc wird fälschlich akzeptiert",
+       "(4) Abbruch mit ValueError bei int(\"zwei\"), es kommt keine Rückgabe zustande"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Schwachstellen, die dabei sichtbar werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schwachstelle 1: match prüft nur den Anfang der Zeichenkette, angehängte Zeichen wie abc werden nicht erkannt.",
+       "Schwachstelle 2: Eine nicht numerische Anzahl führt zu einer unbehandelten Ausnahme und im Web zu einem Serverfehler 500."
+      ],
+      "hinweise": [
+       {
+        "text": "match prüft nur den Anfang, angehängtes abc wird nicht erkannt",
+        "punkte": 2
+       },
+       {
+        "text": "nicht numerische Anzahl: unbehandelte Ausnahme, Serverfehler 500",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Funktion pruefe so, dass die Muster die ganze Eingabe prüfen und eine ungültige Anzahl als Fehler gemeldet wird, statt das Programm abzubrechen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "def pruefe(tiername, plz, anzahl):",
+       "  fehler = []",
+       "  if not NAME.fullmatch(tiername): fehler.append(\"name\")",
+       "  if not PLZ.fullmatch(plz): fehler.append(\"plz\")",
+       "  try:",
+       "    if not 1 <= int(anzahl) <= 3: fehler.append(\"anzahl\")",
+       "  except ValueError:",
+       "    fehler.append(\"anzahl\")",
+       "  return fehler",
+       "fullmatch verlangt, dass das Muster die ganze Eingabe abdeckt, damit liefert (3) [\"name\", \"plz\"] und (4) [\"anzahl\"].",
+       "Ungültige Eingaben führen zu einer Fehlermeldung im Formular, der Server antwortet mit 400 statt 500."
+      ],
+      "hinweise": [
+       {
+        "text": "fullmatch statt match für Name und PLZ",
+        "punkte": 2
+       },
+       {
+        "text": "int(anzahl) in try, ValueError als Fehler anzahl",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: (3) [name, plz], (4) [anzahl]",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u192",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 192,
+   "firma": "Getränkelieferdienst Kistenblitz",
+   "ausgangssituation": [
+    "Der Getränkelieferdienst Kistenblitz nutzt JSON Web Tokens (JWT) für die Anmeldung in seiner App. Ein Token besteht aus Kopf, Nutzdaten und Signatur, jeweils Base64url-kodiert und durch Punkte getrennt.",
+    "Die Zeitangaben iat und exp sind Sekunden seit dem 1. Januar 1970 (UTC). Der Wert 1793520000 entspricht dem 1. November 2026, 08:00 Uhr UTC."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Token (dekodiert) und bisherige Prüfung (Python)",
+     "zeilen": [
+      "Kopf: {\"alg\": \"HS256\", \"typ\": \"JWT\"}",
+      "Nutzdaten: {\"sub\": \"u-381\", \"rolle\": \"kunde\", \"iat\": 1793520000, \"exp\": 1793523600}",
+      "",
+      "def rolle_aus_token(token):",
+      "  kopf, nutzdaten, signatur = token.split(\".\")",
+      "  daten = json.loads(base64.urlsafe_b64decode(nutzdaten + \"==\"))",
+      "  return daten[\"rolle\"]"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sitzungstoken einer Lieferdienst-App richtig prüfen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Schwachstelle der Funktion rolle_aus_token."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Funktion dekodiert nur die Nutzdaten und prüft weder Signatur noch Ablaufzeit.",
+       "Base64url ist eine Kodierung, keine Verschlüsselung, jeder kann die Nutzdaten lesen und neu kodieren."
+      ],
+      "hinweise": [
+       {
+        "text": "weder Signatur noch Ablaufzeit geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "Base64url ist Kodierung, keine Verschlüsselung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen möglichen Angriff."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Kunde ändert rolle auf admin, kodiert die Nutzdaten neu und setzt das Token wieder zusammen.",
+       "Der Server liest admin und gewährt Zugriff auf fremde Bestellungen, auch ein abgelaufenes Token bleibt nutzbar."
+      ],
+      "hinweise": [
+       {
+        "text": "rolle auf admin ändern, neu kodieren, Token zusammensetzen",
+        "punkte": 2
+       },
+       {
+        "text": "Server gewährt Zugriff auf fremde Daten, auch abgelaufene Tokens nutzbar",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Python eine Funktion pruefe_token(token, geheim, jetzt), die die HS256-Signatur mit hmac prüft, den Algorithmus im Kopf kontrolliert und abgelaufene Tokens ablehnt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "import base64, hashlib, hmac, json",
+       "def b64(teil):",
+       "  return base64.urlsafe_b64decode(teil + \"=\" * (-len(teil) % 4))",
+       "def pruefe_token(token, geheim, jetzt):",
+       "  kopf, nutzdaten, signatur = token.split(\".\")",
+       "  if json.loads(b64(kopf)).get(\"alg\") != \"HS256\":",
+       "    raise PermissionError(\"Algorithmus nicht erlaubt\")",
+       "  soll = hmac.new(geheim, f\"{kopf}.{nutzdaten}\".encode(), hashlib.sha256).digest()",
+       "  if not hmac.compare_digest(soll, b64(signatur)):",
+       "    raise PermissionError(\"Signatur ungültig\")",
+       "  daten = json.loads(b64(nutzdaten))",
+       "  if jetzt >= daten[\"exp\"]:",
+       "    raise PermissionError(\"Token abgelaufen\")",
+       "  return daten",
+       "Der erwartete Algorithmus ist fest vorgegeben, damit ein Token mit alg none nicht angenommen wird.",
+       "Der geheime Schlüssel liegt nur auf dem Server, ohne ihn lässt sich keine gültige Signatur erzeugen.",
+       "In der Praxis wird eine geprüfte Bibliothek wie PyJWT mit fest eingestelltem Algorithmus verwendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Algorithmus im Kopf muss HS256 sein (kein alg none)",
+        "punkte": 2
+       },
+       {
+        "text": "Signatur mit hmac und SHA-256 über kopf.nutzdaten neu berechnet",
+        "punkte": 3
+       },
+       {
+        "text": "Vergleich mit compare_digest",
+        "punkte": 1
+       },
+       {
+        "text": "jetzt >= exp wird abgelehnt",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gültigkeitsdauer des Tokens in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Dauer: 1 793 523 600 − 1 793 520 000 = 3 600 s = 60 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "exp − iat = 3 600 s",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie, ob das Token zu den beiden Zeitpunkten angenommen wird, und geben Sie die Zeitpunkte in deutscher Zeit (MEZ) an."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeitpunkt",
+        "angenommen?",
+        "Uhrzeit MEZ"
+       ],
+       "zeilen": [
+        [
+         "1793522400",
+         {
+          "loesung": [
+           "ja",
+           "angenommen"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "09:40",
+           "09:40 Uhr",
+           "9:40",
+           "9:40 Uhr",
+           "09:40:00"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "1793524000",
+         {
+          "loesung": [
+           "nein",
+           "abgelehnt"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10:06:40",
+           "10:06:40 Uhr"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 793 522 400 liegt 2 400 s nach iat und vor exp, das Token wird angenommen, Restzeit 1 200 s = 20 Minuten.",
+       "1 793 524 000 liegt 400 s nach exp, das Token wird abgelehnt.",
+       "Am 1. November gilt Winterzeit, MEZ ist UTC + 1 Stunde.",
+       "1 793 522 400 entspricht 08:40 Uhr UTC, also 09:40 Uhr MEZ.",
+       "1 793 524 000 entspricht 09:06:40 Uhr UTC, also 10:06:40 Uhr MEZ."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u193",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 193,
+   "firma": "Möbelhaus Kessler",
+   "ausgangssituation": [
+    "Das Möbelhaus Kessler meldet Lieferungen per REST an einen Paketdienst. Für jede Sendung wird POST /v1/sendungen aufgerufen, der Dienst antwortet bei Erfolg mit 201 Created. In Spitzenzeiten kommen Antworten mit 429 Too Many Requests oder 503 Service Unavailable.",
+    "Der bisherige Code sendet bei jedem Fehler sofort erneut, bis es klappt. Dadurch entstanden doppelte Sendungen und der Dienst sperrte den Zugang zeitweise. Das Team plant den Ablauf aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Geplanter Ablauf (Pseudocode)",
+     "zeilen": [
+      "versuch <- 1",
+      "SOLANGE versuch <= 5",
+      "  antwort <- sende(sendung, kopf Idempotency-Key = sendung.id)",
+      "  WENN antwort.status IN {200, 201} DANN RÜCKGABE antwort",
+      "  WENN antwort.status NICHT IN {429, 500, 502, 503, 504} DANN FEHLER antwort",
+      "  WENN antwort hat Retry-After DANN warte(Retry-After)",
+      "  SONST warte(0,5 * 2 ^ (versuch - 1))",
+      "  versuch <- versuch + 1",
+      "ENDE SOLANGE",
+      "FEHLER \"aufgegeben\""
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sendungen robust an einen Paketdienst übergeben",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Antworten wie 400, 401 und 404 nicht wiederholt werden sollen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "400 Bad Request: Die Anfrage selbst ist fehlerhaft, eine Wiederholung liefert dasselbe Ergebnis.",
+       "401 Unauthorized: Die Anmeldung fehlt oder ist ungültig, zuerst muss das Token erneuert werden.",
+       "404 Not Found: Die Ressource gibt es nicht, auch das ändert eine Wiederholung nicht.",
+       "Wiederholt werden nur vorübergehende Fehler wie Überlast (429) und Serverfehler (5xx)."
+      ],
+      "hinweise": [
+       {
+        "text": "400 und 404: Anfrage bzw. Ressource fehlerhaft, Wiederholung liefert dasselbe",
+        "punkte": 2
+       },
+       {
+        "text": "401: zuerst Token erneuern; wiederholt werden nur vorübergehende Fehler (429, 5xx)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Zweck von Retry-After und Idempotency-Key."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Retry-After teilt mit, wie viele Sekunden der Client warten soll, bevor er es erneut versucht.",
+       "POST ist nicht idempotent, der Idempotency-Key sorgt dafür, dass der Dienst eine wiederholte Anfrage mit demselben Schlüssel nur einmal ausführt."
+      ],
+      "hinweise": [
+       {
+        "text": "Retry-After: Sekunden, die der Client vor dem nächsten Versuch warten soll",
+        "punkte": 2
+       },
+       {
+        "text": "Idempotency-Key: POST nicht idempotent, wiederholte Anfrage mit gleichem Schlüssel nur einmal ausgeführt",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Dienst antwortet nacheinander 503, 503, 429 mit Retry-After 5 und dann 201. Ergänzen Sie die Wartezeit nach jedem Versuch."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Versuch",
+        "Antwort",
+        "Wartezeit danach in s"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "503",
+         {
+          "loesung": [
+           "0,5",
+           "0.5",
+           "0,5 s"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "503",
+         {
+          "loesung": [
+           "1",
+           "1,0",
+           "1.0",
+           "1 s"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "429, Retry-After 5",
+         {
+          "loesung": [
+           "5",
+           "5 s"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         "201",
+         {
+          "loesung": [
+           "0",
+           "keine",
+           "Rückgabe"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Versuch 1: 503, Wartezeit 0,5 · 2 hoch 0 = 0,5 s",
+       "Versuch 2: 503, Wartezeit 0,5 · 2 hoch 1 = 1,0 s",
+       "Versuch 3: 429 mit Retry-After 5, Wartezeit 5 s",
+       "Versuch 4: 201, Rückgabe der Antwort"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Wartezeit dieses Ablaufs."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 6.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Gesamte Wartezeit: 0,5 s + 1,0 s + 5 s = 6,5 s, die Sendung wird genau einmal angelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "0,5 + 1,0 + 5",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Wartezeit nach Anlage 1, wenn der Dienst immer 503 ohne Retry-After liefert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 15.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Wartezeiten 0,5 s, 1 s, 2 s, 4 s, 8 s, nach Versuch 5 ist versuch 6 und die Schleife endet.",
+       "Gesamt 0,5 + 1 + 2 + 4 + 8 = 15,5 s, danach Fehler aufgegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeiten 0,5; 1; 2; 4; 8 s",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf in Python mit einer Obergrenze von 3 s je Wartezeit; nach dem letzten Versuch wird nicht mehr gewartet."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "import time",
+       "WIEDERHOLEN = {429, 500, 502, 503, 504}",
+       "def melde(sendung, sende, max_versuche=5):",
+       "  for versuch in range(1, max_versuche + 1):",
+       "    antwort = sende(sendung, {\"Idempotency-Key\": sendung[\"id\"]})",
+       "    if antwort.status in (200, 201):",
+       "      return antwort",
+       "    if antwort.status not in WIEDERHOLEN:",
+       "      raise RuntimeError(f\"Fehler {antwort.status}\")",
+       "    if versuch == max_versuche:",
+       "      break",
+       "    warte = antwort.retry_after or min(3.0, 0.5 * 2 ** (versuch - 1))",
+       "    time.sleep(warte)",
+       "  raise RuntimeError(\"aufgegeben\")"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über höchstens 5 Versuche mit Idempotency-Key",
+        "punkte": 2
+       },
+       {
+        "text": "Erfolg zurückgeben, nicht wiederholbare Fehler sofort melden",
+        "punkte": 2
+       },
+       {
+        "text": "nach dem letzten Versuch kein Warten",
+        "punkte": 1
+       },
+       {
+        "text": "Wartezeit Retry-After oder min(3, 0,5 · 2^(versuch − 1))",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Wartezeit Ihrer Umsetzung bei fünfmal 503 ohne Retry-After."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 6.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Mit Obergrenze und ohne Warten nach dem letzten Versuch: 0,5 + 1 + 2 + 3 = 6,5 s.",
+       "Würde trotz Obergrenze auch nach dem letzten Versuch gewartet, ergäben sich 0,5 + 1 + 2 + 3 + 3 = 9,5 s."
+      ],
+      "hinweise": [
+       {
+        "text": "0,5 + 1 + 2 + 3, nach Versuch 5 nicht gewartet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u194",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 194,
+   "firma": "KC Ottersee",
+   "ausgangssituation": [
+    "Der Kanuclub KC Ottersee meldet seine Mitglieder an einen erfundenen regionalen Paddelverband. Der Verband erwartet JSON. Das Vereinsprogramm in Python enthält den Code aus Anlage 1.",
+    "Der Verband kündigt Version 2 seiner Schnittstelle an: statt name gibt es vorname und nachname. Version 1 wird noch zwölf Monate angenommen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Export der Mitgliedsdaten (Python)",
+     "zeilen": [
+      "import json",
+      "from dataclasses import dataclass",
+      "from datetime import date",
+      "from decimal import Decimal",
+      "@dataclass",
+      "class Mitglied:",
+      "  nr: int",
+      "  name: str",
+      "  eintritt: date",
+      "  beitrag: Decimal",
+      "  trainer: bool",
+      "  email: str | None",
+      "def zu_json(m):",
+      "  return json.dumps({\"nr\": m.nr, \"name\": m.name, \"eintritt\": m.eintritt.isoformat(),",
+      "                     \"beitrag\": str(m.beitrag), \"trainer\": m.trainer, \"email\": m.email},",
+      "                    ensure_ascii=False)",
+      "m = Mitglied(17, \"Jörg Brandt\", date(2019, 11, 15), Decimal(\"96.00\"), True, None)",
+      "print(zu_json(m))"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mitgliedsdaten als JSON exportieren und versionieren",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe von print(zu_json(m))."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ausgabe",
+         "art": "text",
+         "loesung": [
+          "{\"nr\": 17, \"name\": \"Jörg Brandt\", \"eintritt\": \"2019-11-15\", \"beitrag\": \"96.00\", \"trainer\": true, \"email\": null}"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "{\"nr\": 17, \"name\": \"Jörg Brandt\", \"eintritt\": \"2019-11-15\", \"beitrag\": \"96.00\", \"trainer\": true, \"email\": null}",
+       "Python True wird zu true und None zu null, das Datum steht im Format ISO 8601.",
+       "ensure_ascii=False lässt das ö unverändert, sonst stünde dort \\u00f6."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was bei json.dumps(m.__dict__) passieren würde."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "json.dumps(m.__dict__) bricht mit TypeError ab, weil date und Decimal keine JSON-Datentypen sind."
+      ],
+      "hinweise": [
+       {
+        "text": "TypeError, weil date und Decimal keine JSON-Datentypen sind",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Änderung des Verbands eine inkompatible Änderung (Breaking Change) ist, und beschreiben Sie zwei Arten der API-Versionierung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Breaking Change: Ein Feld fällt weg und neue Pflichtfelder kommen hinzu, bestehende Clients senden dann ungültige Daten.",
+       "Versionierung im Pfad, zum Beispiel /v1/mitglieder und /v2/mitglieder.",
+       "Versionierung im Kopf der Anfrage, zum Beispiel Accept: application/vnd.verband.v2+json."
+      ],
+      "hinweise": [
+       {
+        "text": "Feld fällt weg, neue Pflichtfelder: bestehende Clients senden ungültige Daten",
+        "punkte": 2
+       },
+       {
+        "text": "Versionierung im Pfad (/v1, /v2)",
+        "punkte": 2
+       },
+       {
+        "text": "Versionierung im Kopf (Accept: application/vnd.verband.v2+json)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Funktion zu_json_v2, die den Namen am letzten Leerzeichen in vorname und nachname aufteilt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "def zu_json_v2(m):",
+       "  vorname, _, nachname = m.name.rpartition(\" \")",
+       "  return json.dumps({\"nr\": m.nr, \"vorname\": vorname, \"nachname\": nachname,",
+       "                     \"eintritt\": m.eintritt.isoformat(), \"beitrag\": str(m.beitrag),",
+       "                     \"trainer\": m.trainer, \"email\": m.email}, ensure_ascii=False)",
+       "Für Jörg Brandt ergibt das vorname Jörg und nachname Brandt."
+      ],
+      "hinweise": [
+       {
+        "text": "Name am letzten Leerzeichen geteilt (rpartition)",
+        "punkte": 2
+       },
+       {
+        "text": "Felder vorname und nachname statt name, übrige Felder wie Version 1",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Aufteilen des Namens am Leerzeichen ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei Namen wie Anna von Berg entstünde vorname Anna von und nachname Berg, das ist falsch.",
+       "Besser ist es, Vor- und Nachname im Vereinsprogramm künftig in getrennten Feldern zu erfassen."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht nicht: Anna von Berg ergäbe vorname Anna von",
+        "punkte": 2
+       },
+       {
+        "text": "besser Vor- und Nachname getrennt erfassen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Der Verband verlangt zusätzlich die vollen Mitgliedsjahre zum Stichtag. Erstellen Sie eine Funktion volle_jahre(eintritt, stichtag)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "def volle_jahre(eintritt, stichtag):",
+       "  jahre = stichtag.year - eintritt.year",
+       "  if (stichtag.month, stichtag.day) < (eintritt.month, eintritt.day):",
+       "    jahre -= 1",
+       "  return jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Jahre",
+        "punkte": 1
+       },
+       {
+        "text": "ein Jahr weniger, wenn Monat und Tag des Eintritts noch nicht erreicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Ihrer Funktion den Wert zum 30.10.2026 für den Eintritt am 15.11.2019 und am 01.04.2019."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Eintritt 15.11.2019",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Eintritt 01.04.2019",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Eintritt 15.11.2019: 2026 − 2019 = 7, der 15.11. ist zum 30.10. noch nicht erreicht, also 6 Jahre.",
+       "Eintritt 01.04.2019: 2026 − 2019 = 7, der 01.04. ist bereits vorbei, also 7 Jahre."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u195",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 195,
+   "firma": "Getriebebau Ruppert GmbH",
+   "ausgangssituation": [
+    "Die Betriebskantine der Getriebebau Ruppert GmbH bestellt bei einem Großhändler. Er liefert seine Preise als XML-Datei (Anlage 1). Laut Vereinbarung gilt: Fehlt das Element einheit, ist die Einheit Stück. Der Großhändler stellt zusätzlich eine XSD-Datei bereit.",
+    "Die Kantine bestellt für die nächste Woche 120 · M-100, 40 · M-205 und 6 · G-310."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Preisliste (XML)",
+     "zeilen": [
+      "<preisliste waehrung=\"EUR\" gueltig_ab=\"2026-11-01\">",
+      "  <artikel nr=\"M-100\"><name>Vollmilch 1 l</name><preis>1.09</preis><einheit>Stück</einheit></artikel>",
+      "  <artikel nr=\"M-205\"><name>Butter 250 g</name><preis>2.39</preis></artikel>",
+      "  <artikel nr=\"G-310\"><name>Haferflocken 5 kg</name><preis>8.95</preis><einheit>Sack</einheit></artikel>",
+      "</preisliste>"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Preisliste eines Großhändlers im XML-Format einlesen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau der Datei mit den Begriffen Wurzelelement, Element und Attribut."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wurzelelement ist preisliste, es umschließt alle anderen Elemente.",
+       "Jedes artikel-Element enthält die Kindelemente name, preis und optional einheit.",
+       "waehrung, gueltig_ab und nr sind Attribute, sie stehen im Start-Tag als Name-Wert-Paare."
+      ],
+      "hinweise": [
+       {
+        "text": "Wurzelelement preisliste umschließt alle anderen",
+        "punkte": 1
+       },
+       {
+        "text": "artikel mit Kindelementen name, preis, optional einheit",
+        "punkte": 1
+       },
+       {
+        "text": "Attribute waehrung, gueltig_ab, nr als Name-Wert-Paare im Start-Tag",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen wohlgeformt und gültig."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wohlgeformt ist ein Dokument, wenn es die XML-Syntax einhält, also ein Wurzelelement hat und alle Tags richtig verschachtelt und geschlossen sind.",
+       "Gültig ist ein Dokument, wenn es zusätzlich dem Schema der XSD entspricht, etwa Pflichtelemente und Datentypen."
+      ],
+      "hinweise": [
+       {
+        "text": "wohlgeformt: XML-Syntax eingehalten (ein Wurzelelement, richtig verschachtelt und geschlossen)",
+        "punkte": 2
+       },
+       {
+        "text": "gültig: zusätzlich dem Schema der XSD entsprechend",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Python mit xml.etree.ElementTree eine Funktion lies_preise(text), die ein Dictionary von Artikelnummer auf (Name, Preis als Decimal, Einheit) liefert."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 13
+      },
+      "loesung": [
+       "import xml.etree.ElementTree as ET",
+       "from decimal import Decimal",
+       "def lies_preise(text):",
+       "  wurzel = ET.fromstring(text)",
+       "  preise = {}",
+       "  for art in wurzel.findall(\"artikel\"):",
+       "    nr = art.get(\"nr\")",
+       "    name = art.findtext(\"name\")",
+       "    preis = Decimal(art.findtext(\"preis\"))",
+       "    einheit = art.findtext(\"einheit\", default=\"Stück\")",
+       "    preise[nr] = (name, preis, einheit)",
+       "  return preise",
+       "findtext liefert den Standardwert Stück, wenn das Element einheit fehlt."
+      ],
+      "hinweise": [
+       {
+        "text": "Text einlesen, über alle artikel-Elemente laufen",
+        "punkte": 2
+       },
+       {
+        "text": "Attribut nr, Name und Preis als Decimal",
+        "punkte": 2
+       },
+       {
+        "text": "fehlende Einheit wird Stück",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Sicherheitsrisiko beim Einlesen von XML aus fremden Quellen und eine Abhilfe."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Speziell gebaute Dateien mit verschachtelten Entitäten können den Speicher füllen (Billion Laughs) oder externe Dateien nachladen (XXE).",
+       "Für Dateien aus fremden Quellen wird deshalb eine abgesicherte Bibliothek wie defusedxml genutzt und vorher gegen die XSD geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "verschachtelte Entitäten füllen den Speicher (Billion Laughs) oder laden externe Dateien (XXE)",
+        "punkte": 2
+       },
+       {
+        "text": "Abhilfe: defusedxml, vorher gegen die XSD prüfen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bestellwert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 280.1,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "M-100: 120 · 1,09 € = 130,80 €",
+       "M-205: 40 · 2,39 € = 95,60 €",
+       "G-310: 6 · 8,95 € = 53,70 €",
+       "Summe: 130,80 € + 95,60 € + 53,70 € = 280,10 €"
+      ],
+      "hinweise": [
+       {
+        "text": "120 · 1,09 € = 130,80 €",
+        "punkte": 1
+       },
+       {
+        "text": "40 · 2,39 € = 95,60 € und 6 · 8,95 € = 53,70 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u196",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 196,
+   "firma": "Handywerkstatt Yilmaz",
+   "ausgangssituation": [
+    "Die Handywerkstatt Yilmaz speichert den Status eines Reparaturauftrags bisher als Zahl (Anlage 1). Im Betrieb wurden Aufträge als abgeholt markiert, die nie fertig waren, und einmal wurde der Status 7 gespeichert.",
+    "Erlaubt sind nur diese Übergänge: neu nach in Arbeit oder storniert; in Arbeit nach fertig oder storniert; fertig nach abgeholt; abgeholt und storniert sind Endzustände."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Lösung und Testablauf (Java)",
+     "zeilen": [
+      "// 0 = neu, 1 = in Arbeit, 2 = fertig, 3 = abgeholt, 4 = storniert",
+      "int status = 0;",
+      "void setStatus(int neu) { status = neu; }",
+      "",
+      "// Test auf einem neuen Auftrag:",
+      "wechsle(IN_ARBEIT); wechsle(ABGEHOLT); wechsle(FERTIG); wechsle(STORNIERT); wechsle(ABGEHOLT);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Auftragsstatus als Aufzählungstyp mit Übergängen",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Nachteile der bisherigen Lösung mit einer Ganzzahl."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Magische Zahlen: Die Bedeutung von 0 bis 4 steht nur im Kommentar und muss überall gleich verstanden werden.",
+       "Ungültige Werte wie 7 sind möglich, weil int jeden Wert zulässt.",
+       "Die Regeln für erlaubte Übergänge fehlen, jeder Code kann den Status beliebig setzen."
+      ],
+      "hinweise": [
+       {
+        "text": "magische Zahlen, Bedeutung nur im Kommentar",
+        "punkte": 2
+       },
+       {
+        "text": "ungültige Werte wie 7 möglich",
+        "punkte": 2
+       },
+       {
+        "text": "keine Regeln für Übergänge, jeder Code setzt beliebig",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Java einen Aufzählungstyp Status mit der Methode darfWechselnZu(Status ziel)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "public enum Status {",
+       "  NEU, IN_ARBEIT, FERTIG, ABGEHOLT, STORNIERT;",
+       "  boolean darfWechselnZu(Status ziel) {",
+       "    return switch (this) {",
+       "      case NEU -> ziel == IN_ARBEIT || ziel == STORNIERT;",
+       "      case IN_ARBEIT -> ziel == FERTIG || ziel == STORNIERT;",
+       "      case FERTIG -> ziel == ABGEHOLT;",
+       "      case ABGEHOLT, STORNIERT -> false;",
+       "    };",
+       "  }",
+       "}",
+       "Der Compiler lässt nur die fünf Werte des Aufzählungstyps zu, der Übergang wird an einer Stelle geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufzählungstyp mit den fünf Werten",
+        "punkte": 2
+       },
+       {
+        "text": "erlaubte Übergänge je Status richtig",
+        "punkte": 3
+       },
+       {
+        "text": "Endzustände liefern immer false",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode wechsle(Status ziel) der Klasse Auftrag, die unerlaubte Übergänge mit einer IllegalStateException ablehnt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "public class Auftrag {",
+       "  private Status status = Status.NEU;",
+       "  public void wechsle(Status ziel) {",
+       "    if (!status.darfWechselnZu(ziel))",
+       "      throw new IllegalStateException(status + \" nach \" + ziel + \" nicht erlaubt\");",
+       "    status = ziel;",
+       "  }",
+       "  public Status getStatus() { return status; }",
+       "}",
+       "In der Datenbank wird der Name des Werts gespeichert, nicht die Position, damit eine neue Reihenfolge keine Daten verfälscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung mit darfWechselnZu, sonst IllegalStateException",
+        "punkte": 2
+       },
+       {
+        "text": "Status erst nach erfolgreicher Prüfung gesetzt, Startwert NEU",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie für den Testablauf aus Anlage 1, welche Aufrufe gelingen und welchen Status der Auftrag nach jedem Aufruf hat. Jede Ausnahme wird gefangen, der Test läuft weiter."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufruf",
+        "gelingt?",
+        "Status danach"
+       ],
+       "zeilen": [
+        [
+         "wechsle(IN_ARBEIT)",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "IN_ARBEIT",
+           "in Arbeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wechsle(ABGEHOLT)",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "IN_ARBEIT",
+           "in Arbeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wechsle(FERTIG)",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "FERTIG",
+           "fertig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wechsle(STORNIERT)",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "FERTIG",
+           "fertig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "wechsle(ABGEHOLT)",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ABGEHOLT",
+           "abgeholt"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "wechsle(IN_ARBEIT): gelingt, Status IN_ARBEIT",
+       "wechsle(ABGEHOLT): Ausnahme, Status bleibt IN_ARBEIT",
+       "wechsle(FERTIG): gelingt, Status FERTIG",
+       "wechsle(STORNIERT): Ausnahme, ein fertiger Auftrag kann nicht storniert werden, Status bleibt FERTIG",
+       "wechsle(ABGEHOLT): gelingt, Status ABGEHOLT",
+       "Es gelingen 3 von 5 Aufrufen, am Ende ist der Auftrag abgeholt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u197",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 197,
+   "firma": "Materialprüflabor Dr. Seidel",
+   "ausgangssituation": [
+    "Das Materialprüflabor Dr. Seidel wertet Belastungstests mit Java aus. Die Mittelwerte im Bericht sind manchmal zu klein, außerdem fallen merkwürdige Rundungen auf. Ein Entwickler sammelt die Beispiele aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Beispiele (Java)",
+     "zeilen": [
+      "int summe = 29;",
+      "int anzahl = 4;",
+      "double m1 = summe / anzahl;",
+      "double m2 = (double) summe / anzahl;",
+      "int k = (int) 7.99;",
+      "long r1 = Math.round(7.5);",
+      "long r2 = Math.round(-7.5);",
+      "int q = -7 / 2;",
+      "int rest = -7 % 2;",
+      "float f = 16_777_216f;",
+      "f = f + 1;",
+      "System.out.println(m1 + \" \" + m2 + \" \" + k + \" \" + r1 + \" \" + r2);",
+      "System.out.println(q + \" \" + rest + \" \" + (f == 16_777_216f));"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ganzzahldivision und Typumwandlung in einer Laborauswertung",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die erste Ausgabezeile (je Wert ein Feld)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "m1",
+         "art": "text",
+         "loesung": [
+          "7.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "m2",
+         "art": "text",
+         "loesung": [
+          "7.25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "k",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "r1",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "r2",
+         "art": "zahl",
+         "loesung": [
+          "-7"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Zeile 1: 7.0 7.25 7 8 -7"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zweite Ausgabezeile (je Wert ein Feld)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "q",
+         "art": "zahl",
+         "loesung": [
+          "-3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "rest",
+         "art": "zahl",
+         "loesung": [
+          "-1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vergleich",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Zeile 2: -3 -1 true"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Regeln, die zu m1, m2 und k führen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "m1: summe / anzahl rechnet mit zwei int, das Ergebnis 7 wird erst danach zu 7.0 erweitert.",
+       "m2: Die Umwandlung von summe nach double erfolgt vor der Division, es wird mit Gleitkomma gerechnet: 29 / 4 = 7.25.",
+       "k: Die Umwandlung von double nach int schneidet die Nachkommastellen ab, sie rundet nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "m1: Division zweier int, 7 erst danach zu 7.0",
+        "punkte": 1
+       },
+       {
+        "text": "m2: Umwandlung vor der Division, 7.25",
+        "punkte": 1
+       },
+       {
+        "text": "k: Umwandlung schneidet ab, rundet nicht",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Regeln, die zu r1, r2, q, rest und dem Vergleich mit f führen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "r1 und r2: Math.round rundet auf die nächste ganze Zahl, bei genau 0,5 in Richtung plus unendlich, deshalb 8 und −7.",
+       "q und rest: Java dividiert ganzzahlig in Richtung null, −7 / 2 ist −3 und der Rest hat das Vorzeichen des Dividenden, also −1.",
+       "f: float hat nur 24 Bit Mantisse, 16 777 217 ist nicht darstellbar und wird auf 16 777 216 gerundet, der Vergleich ist true.",
+       "In Python ergäbe −7 // 2 dagegen −4, weil dort nach unten gerundet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Math.round bei genau 0,5 Richtung plus unendlich: 8 und −7",
+        "punkte": 2
+       },
+       {
+        "text": "Ganzzahldivision Richtung null, Rest mit Vorzeichen des Dividenden",
+        "punkte": 2
+       },
+       {
+        "text": "float 24 Bit Mantisse, 16 777 217 nicht darstellbar, Vergleich true",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ein Prüfling hat 27 von 40 Proben bestanden. Der Code berechnet int quote = bestanden / gesamt * 100. Ermitteln Sie das Ergebnis."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 0,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "bestanden / gesamt = 27 / 40 ergibt in int 0, mal 100 bleibt 0."
+      ],
+      "hinweise": [
+       {
+        "text": "27 / 40 ergibt in int 0",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Zeile."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "double quote = bestanden * 100.0 / gesamt;",
+       "Alternativ ergibt int quote = bestanden * 100 / gesamt den abgeschnittenen Wert 67, das ist nur bei bewusst ganzzahligen Prozentangaben zulässig."
+      ],
+      "hinweise": [
+       {
+        "text": "Multiplikation mit 100.0 vor der Division bzw. Rechnung in double",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die richtige Quote in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 67.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "27 · 100 / 40 = 67,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "27 · 100 / 40",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u198",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 198,
+   "firma": "Kreisklinikum Musterstadt",
+   "ausgangssituation": [
+    "Das Parkhaus am Kreisklinikum Musterstadt berechnet Gebühren mit 2,00 € je angefangene Stunde. Ein Patient fährt am Sonntag, 25.10.2026 um 01:30 Uhr ein und um 04:30 Uhr aus (Ortszeit). In dieser Nacht endet die Sommerzeit: Um 03:00 Uhr MESZ werden die Uhren auf 02:00 Uhr MEZ zurückgestellt.",
+    "Der Kassencode in Java speichert Ortszeiten ohne Zeitzone (Anlage 1). Ein weiterer Patient parkt an einem normalen Tag 2 Stunden und 10 Minuten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Kassencode (Java)",
+     "zeilen": [
+      "LocalDateTime ein = LocalDateTime.of(2026, 10, 25, 1, 30);",
+      "LocalDateTime aus = LocalDateTime.of(2026, 10, 25, 4, 30);",
+      "long minuten = Duration.between(ein, aus).toMinutes();",
+      "long stunden = minuten / 60;",
+      "BigDecimal gebuehr = new BigDecimal(\"2.00\").multiply(BigDecimal.valueOf(stunden));"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Parkdauer im Parkhaus über die Zeitumstellung",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Parkdauer in Stunden, die der Code für den ersten Patienten berechnet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Der Code rechnet mit Ortszeit ohne Zone: 01:30 bis 04:30 sind 180 Minuten, also 3 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "01:30 bis 04:30 Ortszeit = 180 Minuten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die tatsächliche Parkdauer in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Tatsächlich: 01:30 MESZ ist 23:30 UTC am 24.10., 04:30 MEZ ist 03:30 UTC, das sind 4 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "01:30 MESZ = 23:30 UTC, 04:30 MEZ = 03:30 UTC",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache des Unterschieds."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Durch die Rückstellung kommt die Stunde von 02:00 bis 03:00 Uhr doppelt vor, LocalDateTime kennt keine Zeitzone und keine Umstellung."
+      ],
+      "hinweise": [
+       {
+        "text": "Stunde 02:00 bis 03:00 kommt durch die Rückstellung doppelt vor",
+        "punkte": 1
+       },
+       {
+        "text": "LocalDateTime kennt keine Zeitzone und keine Umstellung",
+        "punkte": 1
+       },
+       {
+        "text": "Duration rechnet nur die Differenz der Uhrzeiten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie den Code so, dass er Zeitzonen beachtet (ZonedDateTime bzw. Instant) und auf angefangene Stunden aufrundet."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "ZoneId zone = ZoneId.of(\"Europe/Berlin\");",
+       "Instant ein = ZonedDateTime.of(2026, 10, 25, 1, 30, 0, 0, zone).toInstant();",
+       "Instant aus = ZonedDateTime.of(2026, 10, 25, 4, 30, 0, 0, zone).toInstant();",
+       "long minuten = Duration.between(ein, aus).toMinutes();",
+       "long stunden = (minuten + 59) / 60;",
+       "BigDecimal gebuehr = new BigDecimal(\"2.00\").multiply(BigDecimal.valueOf(stunden));",
+       "(minuten + 59) / 60 rundet ganzzahlig auf angefangene Stunden auf, ohne Gleitkomma."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitzone Europe/Berlin, Umrechnung in Instant",
+        "punkte": 3
+       },
+       {
+        "text": "Aufrundung (minuten + 59) / 60 ohne Gleitkomma",
+        "punkte": 2
+       },
+       {
+        "text": "Gebühr weiter mit BigDecimal",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Zeitpunkte in der Datenbank gespeichert werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Datenbank werden Zeitpunkte als UTC gespeichert, zum Beispiel als Instant oder mit Zeitzonenangabe nach ISO 8601.",
+       "Erst bei der Anzeige wird in die Ortszeit umgerechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "als UTC (Instant oder ISO 8601 mit Zeitzone)",
+        "punkte": 2
+       },
+       {
+        "text": "Umrechnung in Ortszeit erst bei der Anzeige",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie die Gebühren beider Patienten mit dem alten und mit dem korrigierten Code. Ergänzen Sie die Tabelle (in €)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Patient",
+        "alter Code",
+        "korrigierter Code"
+       ],
+       "zeilen": [
+        [
+         "1 (Zeitumstellung)",
+         {
+          "loesung": [
+           "6,00",
+           "6",
+           "6,00 €",
+           "6.00"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "8,00",
+           "8",
+           "8,00 €",
+           "8.00"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2 (2 h 10 min)",
+         {
+          "loesung": [
+           "4,00",
+           "4",
+           "4,00 €",
+           "4.00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "6,00",
+           "6",
+           "6,00 €",
+           "6.00"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Patient 1 alt: 180 Minuten, 180 / 60 = 3 Stunden, 3 · 2,00 € = 6,00 €",
+       "Patient 1 neu: 240 Minuten, (240 + 59) / 60 = 4 Stunden, 4 · 2,00 € = 8,00 €",
+       "Patient 2 alt: 130 Minuten, 130 / 60 = 2 Stunden, 2 · 2,00 € = 4,00 €",
+       "Patient 2 neu: (130 + 59) / 60 = 3 Stunden, 3 · 2,00 € = 6,00 €",
+       "Der alte Code rechnete bei Patient 2 außerdem die angefangene dritte Stunde nicht ab."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u199",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 199,
+   "firma": "Optikergeschäft Brenner",
+   "ausgangssituation": [
+    "Das Optikergeschäft Brenner verwaltet Kunden in Java. Beim Import aus der alten Kartei sollen Doppelte über eine Menge entfernt werden. Zwei Kunden gelten als gleich, wenn ihre Kundennummer gleich ist. Den Code zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klasse Kunde und Import (Java)",
+     "zeilen": [
+      "class Kunde {",
+      "  String nr;",
+      "  String name;",
+      "  Kunde(String nr, String name) { this.nr = nr; this.name = name; }",
+      "}",
+      "Set<Kunde> kunden = new HashSet<>();",
+      "kunden.add(new Kunde(\"K-1\", \"Ada Kern\"));",
+      "kunden.add(new Kunde(\"K-1\", \"Ada Kern\"));",
+      "kunden.add(new Kunde(\"K-2\", \"Ben Ott\"));",
+      "System.out.println(kunden.size());"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Doppelte Kunden durch equals und hashCode vermeiden",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ausgabe: 3",
+       "Ohne eigene Methoden erbt Kunde equals und hashCode von Object, beide vergleichen die Objektidentität.",
+       "Die beiden Objekte mit K-1 sind verschiedene Objekte, deshalb landen drei Elemente in der Menge."
+      ],
+      "hinweise": [
+       {
+        "text": "equals und hashCode von Object vergleichen die Identität",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein HashSet entscheidet, ob ein Element bereits enthalten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein HashSet berechnet zuerst mit hashCode den Behälter (Bucket) und vergleicht danach nur die dortigen Elemente mit equals."
+      ],
+      "hinweise": [
+       {
+        "text": "hashCode bestimmt den Behälter (Bucket)",
+        "punkte": 1
+       },
+       {
+        "text": "dort Vergleich mit equals",
+        "punkte": 1
+       },
+       {
+        "text": "kein gleiches Element gefunden: wird eingefügt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie equals und hashCode in der Klasse Kunde passend zur fachlichen Gleichheit."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "@Override public boolean equals(Object o) {",
+       "  if (this == o) return true;",
+       "  if (!(o instanceof Kunde k)) return false;",
+       "  return nr.equals(k.nr);",
+       "}",
+       "@Override public int hashCode() { return Objects.hash(nr); }"
+      ],
+      "hinweise": [
+       {
+        "text": "equals vergleicht nur nr, mit Typprüfung",
+        "punkte": 2
+       },
+       {
+        "text": "hashCode nur aus nr",
+        "punkte": 2
+       },
+       {
+        "text": "@Override mit Signatur equals(Object)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die neue Ausgabe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Neue Ausgabe: 2, das zweite Objekt mit K-1 gilt als gleich und wird nicht eingefügt."
+      ],
+      "hinweise": [
+       {
+        "text": "zweites Objekt mit K-1 gilt als gleich",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was passiert, wenn nur equals überschrieben wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wird nur equals überschrieben, haben gleiche Objekte meist verschiedene Hashwerte und landen in verschiedenen Buckets.",
+       "equals wird dann gar nicht aufgerufen und die Ausgabe bleibt in der Regel 3.",
+       "Der Vertrag lautet: Sind zwei Objekte nach equals gleich, müssen sie denselben hashCode haben."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Objekte meist verschiedene Hashwerte, verschiedene Buckets, equals nicht aufgerufen",
+        "punkte": 2
+       },
+       {
+        "text": "Vertrag: gleich nach equals, dann gleicher hashCode",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Nach dem Einfügen ändert ein Programmteil bei einem Kunden die Nummer von K-2 auf K-3. Erläutern Sie die Folgen für die Menge."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Kunde liegt im Bucket für den alten Hashwert von K-2.",
+       "contains mit einem Kunden K-3 sucht im Bucket des neuen Hashwerts und findet ihn nicht.",
+       "Auch remove findet das Objekt nicht mehr, es bleibt als Leiche in der Menge."
+      ],
+      "hinweise": [
+       {
+        "text": "Kunde liegt im Bucket des alten Hashwerts",
+        "punkte": 1
+       },
+       {
+        "text": "contains und remove finden ihn nicht mehr, er bleibt als Leiche",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Klasse dies verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Abhilfe: Das Attribut nr wird private final und nur im Konstruktor gesetzt.",
+       "Noch kürzer ist ein record Kunde(String nr, String name), dann zählen aber beide Felder für die Gleichheit, also müsste hier gezielt nur nr verglichen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nr private final, nur im Konstruktor gesetzt",
+        "punkte": 2
+       },
+       {
+        "text": "record nur mit gezieltem Vergleich von nr",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u200",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 200,
+   "firma": "Berufsschule am Stadtpark",
+   "ausgangssituation": [
+    "Die Berufsschule am Stadtpark erzeugt Bemerkungstexte für Zeugnisse mit einer Java-Anwendung. Bei großen Klassenstufen dauert der Druck sehr lange. Der Code baut den Text für alle Lernfelder wie in Anlage 1 zusammen. Jede Bemerkung ist mit Trennzeichen vereinfacht angenommen 10 Zeichen lang.",
+    "Zum Vergleich hat ein Kollege den Testcode aus Anlage 2 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Schleife (Java)",
+     "zeilen": [
+      "String text = \"\";",
+      "for (Bemerkung b : bemerkungen) {",
+      "  text = text + b.kurz() + \"; \";",
+      "}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Testcode (Java)",
+     "zeilen": [
+      "StringBuilder sb = new StringBuilder();",
+      "for (int i = 1; i <= 4; i++) {",
+      "  sb.append(i);",
+      "  if (i % 2 == 0) sb.append(\";\"); else sb.append(\",\");",
+      "}",
+      "sb.setLength(sb.length() - 1);",
+      "System.out.println(sb);",
+      "System.out.println(sb.reverse());"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lange Zeugnistexte effizient zusammensetzen",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Verkettung mit + in der Schleife langsam ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "String ist unveränderlich, jede Verkettung erzeugt ein neues Objekt und kopiert den bisherigen Text vollständig.",
+       "Zusätzlich entstehen 1 000 kurzlebige Objekte, die der Garbage Collector wieder entfernen muss."
+      ],
+      "hinweise": [
+       {
+        "text": "String unveränderlich, jede Verkettung kopiert den bisherigen Text",
+        "punkte": 2
+       },
+       {
+        "text": "viele kurzlebige Objekte für den Garbage Collector",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeichen",
+       "ergebnis": 5005000,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Beim k-ten Durchlauf werden 10 · k Zeichen kopiert.",
+       "Summe: 10 · (1 + 2 + ... + 1 000) = 10 · 1 000 · 1 001 / 2 = 5 005 000 Zeichen"
+      ],
+      "hinweise": [
+       {
+        "text": "beim k-ten Durchlauf 10 · k Zeichen",
+        "punkte": 1
+       },
+       {
+        "text": "10 · 1 000 · 1 001 / 2",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Laufzeitklasse der Verkettung mit + und die mit StringBuilder."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "+: O(n), StringBuilder: O(n)",
+        "+: O(n²), StringBuilder: O(n)",
+        "+: O(n²), StringBuilder: O(n log n)",
+        "+: O(log n), StringBuilder: O(1)"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Laufzeitklasse O(n²), mit StringBuilder O(n), weil nur angehängt wird."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die beiden Ausgaben des Testcodes. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "1,2;3,4"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "4,3;2,1"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: 1,2;3,4",
+       "Zeile 2: 4,3;2,1",
+       "Die Schleife erzeugt 1,2;3,4; und setLength entfernt das letzte Zeichen."
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum reverse auch den Inhalt von sb verändert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "StringBuilder ist veränderlich, reverse dreht den Inhalt im selben Objekt um und gibt dieses Objekt zurück.",
+       "Ein späteres System.out.println(sb) zeigt deshalb ebenfalls 4,3;2,1."
+      ],
+      "hinweise": [
+       {
+        "text": "StringBuilder veränderlich, reverse dreht im selben Objekt und gibt es zurück",
+        "punkte": 2
+       },
+       {
+        "text": "späteres println(sb) zeigt ebenfalls 4,3;2,1",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Schleife aus Anlage 1 neu mit StringBuilder, ohne Trennzeichen am Ende."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "StringBuilder sb = new StringBuilder(bemerkungen.size() * 10);",
+       "for (Bemerkung b : bemerkungen) {",
+       "  if (sb.length() > 0) sb.append(\"; \");",
+       "  sb.append(b.kurz());",
+       "}",
+       "String text = sb.toString();",
+       "Die Startkapazität vermeidet wiederholtes Vergrößern des internen Puffers."
+      ],
+      "hinweise": [
+       {
+        "text": "StringBuilder (mit Startkapazität), append in der Schleife",
+        "punkte": 2
+       },
+       {
+        "text": "Trennzeichen nur zwischen den Elementen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine zweite Lösung mit String.join oder Collectors.joining."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "String text = bemerkungen.stream().map(Bemerkung::kurz).collect(Collectors.joining(\"; \"));",
+       "joining setzt das Trennzeichen nur zwischen die Elemente, am Ende bleibt nichts übrig."
+      ],
+      "hinweise": [
+       {
+        "text": "Stream mit map(Bemerkung::kurz) und Collectors.joining(\"; \")",
+        "punkte": 2
+       },
+       {
+        "text": "kein Trennzeichen am Ende",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u201",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 201,
+   "firma": "Hausverwaltung Sommer",
+   "ausgangssituation": [
+    "Die Hausverwaltung Sommer betreibt ein Mieterportal in C#. Nach einem Import stürzt die Übersicht ab. Ein Mieter hat noch keine Adresse, bei einem anderen ist der Ort leer. Code und Testdaten stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Code und Testdaten (C#)",
+     "zeilen": [
+      "public class Adresse { public string Ort { get; set; } }",
+      "public class Mieter { public string Name { get; set; } public Adresse Adresse { get; set; } }",
+      "string OrtAnzeige(Mieter m) => m.Adresse.Ort.ToUpper();",
+      "",
+      "// Testdaten",
+      "(1) Mieter Arndt mit Adresse, Ort \"Kassel\"",
+      "(2) Mieter Bolz ohne Adresse (null)",
+      "(3) Mieter Celik mit Adresse, Ort \"\" (leer)",
+      "(4) Aufruf mit null statt eines Mieters"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fehlende Adressen im Mieterportal sicher behandeln",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie das Ergebnis von OrtAnzeige für die Testdaten (1) bis (4). Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testdaten",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "(1)",
+         {
+          "loesung": [
+           "KASSEL"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(2)",
+         {
+          "loesung": [
+           "NullReferenceException"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(3)",
+         {
+          "loesung": [
+           "\"\"",
+           "leer",
+           "leere Zeichenkette"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(4)",
+         {
+          "loesung": [
+           "NullReferenceException"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "(1) KASSEL",
+       "(2) NullReferenceException, weil m.Adresse null ist und darauf Ort gelesen wird",
+       "(3) leere Zeichenkette, ToUpper auf \"\" liefert \"\"",
+       "(4) NullReferenceException, weil schon m null ist",
+       "Eine unbehandelte Ausnahme beendet die Anfrage, die Übersicht wird nicht angezeigt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie OrtAnzeige mit dem Operator ?. und einer geeigneten Prüfung so, dass statt eines Absturzes UNBEKANNT angezeigt wird, auch bei leerem Ort."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "string OrtAnzeige(Mieter? m)",
+       "{",
+       "  string? ort = m?.Adresse?.Ort;",
+       "  return string.IsNullOrWhiteSpace(ort) ? \"UNBEKANNT\" : ort.ToUpper();",
+       "}",
+       "?. bricht die Kette ab und liefert null, sobald ein Glied null ist, statt eine Ausnahme auszulösen.",
+       "Nur mit ?? (m?.Adresse?.Ort?.ToUpper() ?? \"UNBEKANNT\") bliebe der leere Ort bei (3) leer, deshalb wird IsNullOrWhiteSpace verwendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Kette mit ?. (m?.Adresse?.Ort)",
+        "punkte": 2
+       },
+       {
+        "text": "string.IsNullOrWhiteSpace prüft auch den leeren Ort",
+        "punkte": 2
+       },
+       {
+        "text": "Parameter als Mieter? gekennzeichnet",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die neuen Ergebnisse für (1) bis (4)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testdaten",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "(1)",
+         {
+          "loesung": [
+           "KASSEL"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(2)",
+         {
+          "loesung": [
+           "UNBEKANNT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(3)",
+         {
+          "loesung": [
+           "UNBEKANNT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(4)",
+         {
+          "loesung": [
+           "UNBEKANNT"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Neue Ergebnisse: (1) KASSEL, (2) UNBEKANNT, (3) UNBEKANNT, (4) UNBEKANNT."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Nullable Reference Types (string?) in C# solche Fehler schon beim Übersetzen sichtbar machen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mit aktivierten Nullable Reference Types ist string nicht null, string? darf null sein.",
+       "Der Compiler warnt, wenn ein möglicherweise null-wertiger Ausdruck ohne Prüfung dereferenziert wird, zum Beispiel m.Adresse.Ort bei Adresse?.",
+       "Die Warnungen lassen sich im Projekt als Fehler einstellen, dann wird solcher Code nicht übersetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "string nie null, string? darf null sein",
+        "punkte": 2
+       },
+       {
+        "text": "Compiler warnt bei Dereferenzierung ohne Prüfung",
+        "punkte": 2
+       },
+       {
+        "text": "Warnungen als Fehler einstellbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Techniken zum Umgang mit fehlenden Werten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Pflichtwerte im Konstruktor prüfen (ArgumentNullException.ThrowIfNull)",
+       "Null-Objekt wie Adresse.Unbekannt verwenden",
+       "Standardwert mit ?? setzen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u202",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 202,
+   "firma": "Hofladen Gröning",
+   "ausgangssituation": [
+    "Der Hofladen der Familie Gröning verschickt Gemüsekisten im Abo. Kunden erhalten einen Treuerabatt, der aus den Bestellungen der letzten 6 Monate berechnet wird: mindestens 8 Bestellungen 10 %; mindestens 4 Bestellungen und Summe mindestens 200,00 € 5 %; sonst 0 %.",
+    "Die bestehende C#-Klasse greift direkt auf die Datenbank zu (Anlage 1). Unit-Tests sollen ohne Datenbank laufen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klasse RabattDienst (C#)",
+     "zeilen": [
+      "public class RabattDienst {",
+      "  public decimal Rabatt(int kundeId) {",
+      "    var repo = new SqlBestellRepository(\"Server=db01;Database=hof\");",
+      "    var summen = repo.Summen(kundeId, monate: 6);",
+      "    if (summen.Count >= 8) return 0.10m;",
+      "    if (summen.Count >= 4 && summen.Sum() >= 200m) return 0.05m;",
+      "    return 0m;",
+      "  }",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Treuerabatt mit austauschbarem Datenzugriff testbar machen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum RabattDienst in dieser Form nicht als Unit-Test geprüft werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Klasse erzeugt ihr Repository selbst, jeder Test bräuchte eine laufende Datenbank mit passenden Daten.",
+       "Der Verbindungstext ist fest im Code, Tests wären langsam und von fremdem Zustand abhängig."
+      ],
+      "hinweise": [
+       {
+        "text": "Klasse erzeugt ihr Repository selbst, Test bräuchte laufende Datenbank mit passenden Daten",
+        "punkte": 2
+       },
+       {
+        "text": "Verbindungstext fest, Tests langsam und von fremdem Zustand abhängig",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Prinzip der Abhängigkeitsumkehr (Dependency Inversion)."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Abhängigkeitsumkehr: Die fachliche Klasse hängt von einer Abstraktion (Interface) ab, nicht von der konkreten Datenbankklasse.",
+       "Die konkrete Umsetzung wird von außen übergeben, im Betrieb die SQL-Klasse, im Test eine Fake-Klasse."
+      ],
+      "hinweise": [
+       {
+        "text": "fachliche Klasse hängt von einer Abstraktion (Interface) ab, nicht von der konkreten Datenbankklasse",
+        "punkte": 2
+       },
+       {
+        "text": "konkrete Umsetzung wird von außen übergeben: Betrieb SQL, Test Fake",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Interface IBestellungen, passen Sie RabattDienst mit Konstruktorinjektion an und erstellen Sie eine Fake-Klasse für Tests."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 20
+      },
+      "loesung": [
+       "public interface IBestellungen {",
+       "  IReadOnlyList<decimal> Summen(int kundeId, int monate);",
+       "}",
+       "public class RabattDienst {",
+       "  private readonly IBestellungen _bestellungen;",
+       "  public RabattDienst(IBestellungen bestellungen) { _bestellungen = bestellungen; }",
+       "  public decimal Rabatt(int kundeId) {",
+       "    var summen = _bestellungen.Summen(kundeId, 6);",
+       "    if (summen.Count >= 8) return 0.10m;",
+       "    if (summen.Count >= 4 && summen.Sum() >= 200m) return 0.05m;",
+       "    return 0m;",
+       "  }",
+       "}",
+       "public class FakeBestellungen : IBestellungen {",
+       "  private readonly decimal[] _werte;",
+       "  public FakeBestellungen(params decimal[] werte) { _werte = werte; }",
+       "  public IReadOnlyList<decimal> Summen(int kundeId, int monate) => _werte;",
+       "}",
+       "SqlBestellRepository implementiert ebenfalls IBestellungen, der Verbindungstext kommt aus der Konfiguration."
+      ],
+      "hinweise": [
+       {
+        "text": "Interface mit Summen(kundeId, monate)",
+        "punkte": 2
+       },
+       {
+        "text": "RabattDienst erhält IBestellungen im Konstruktor, Regeln unverändert",
+        "punkte": 3
+       },
+       {
+        "text": "Fake-Klasse liefert feste Werte",
+        "punkte": 2
+       },
+       {
+        "text": "SQL-Klasse implementiert das Interface, Verbindung aus Konfiguration",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie den Rabatt für drei Testfälle. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "Bestellsummen in €",
+        "Rabatt"
+       ],
+       "zeilen": [
+        [
+         "(1)",
+         "45,00; 60,00; 52,50; 48,00",
+         {
+          "loesung": [
+           "5 %",
+           "5",
+           "5%",
+           "0,05"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(2)",
+         "achtmal 30,00",
+         {
+          "loesung": [
+           "10 %",
+           "10",
+           "10%",
+           "0,10",
+           "0,1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(3)",
+         "80,00; 90,00; 25,00",
+         {
+          "loesung": [
+           "0 %",
+           "0",
+           "0%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "(1) 4 Bestellungen, Summe 45,00 + 60,00 + 52,50 + 48,00 = 205,50 €, also 5 %",
+       "(2) 8 Bestellungen, also 10 % (die Summe von 240,00 € spielt keine Rolle)",
+       "(3) nur 3 Bestellungen, also 0 %, obwohl die Summe 195,00 € beträgt",
+       "Ein vierter Test mit genau 4 Bestellungen und Summe 200,00 € prüft die Grenze, erwartet sind 5 %."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rabattbetrag für eine Kiste zu 34,90 € im Testfall (1), kaufmännisch gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1.75,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Rabattbetrag: 34,90 € · 0,05 = 1,745 €, kaufmännisch gerundet 1,75 €, Kistenpreis 33,15 €",
+       "In C# wird dafür Math.Round(wert, 2, MidpointRounding.AwayFromZero) verwendet, denn Math.Round(1.745m, 2) rundet standardmäßig zur geraden Ziffer und liefert 1,74 €."
+      ],
+      "hinweise": [
+       {
+        "text": "34,90 € · 0,05 = 1,745 €",
+        "punkte": 1
+       },
+       {
+        "text": "kaufmännisch auf 1,75 € (MidpointRounding.AwayFromZero, nicht zur geraden Ziffer)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u203",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 203,
+   "firma": "Fotostudio Mertens",
+   "ausgangssituation": [
+    "Das Fotostudio Mertens nutzt eine eigene Java-Anwendung zum Zuschneiden und Retuschieren. Nach längerer Arbeit stürzt sie mit java.lang.OutOfMemoryError ab. Den Code für die Rückgängig-Funktion zeigt Anlage 1.",
+    "Die Kamerabilder haben 6 000 · 4 000 Pixel, jedes Pixel braucht im Speicher 4 Byte. Die Anwendung startet mit höchstens 2 GiB Heap (-Xmx2g). Für Programm und Oberfläche wird der übrige Speicherbedarf vereinfacht nicht betrachtet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Rückgängig-Funktion (Java)",
+     "zeilen": [
+      "public class Bearbeitung {",
+      "  private static final List<BufferedImage> verlauf = new ArrayList<>();",
+      "  public void anwenden(BufferedImage bild, Filter f) {",
+      "    verlauf.add(kopie(bild));",
+      "    f.anwenden(bild);",
+      "  }",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Speicherüberlauf in einer Bildbearbeitung beheben",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der Garbage Collector entscheidet, ob ein Objekt entfernt werden kann, und warum die Bilder im Verlauf nie freigegeben werden."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein Objekt wird entfernt, wenn es von keiner Wurzel (lokale Variablen, statische Felder, aktive Threads) mehr erreichbar ist.",
+       "verlauf ist ein statisches Feld, es lebt bis zum Programmende und hält Referenzen auf alle Kopien.",
+       "Alle Bilder bleiben erreichbar und werden nie freigegeben, die Liste wächst mit jedem Schritt (Speicherleck).",
+       "Außerdem teilen sich alle Bearbeitungen denselben Verlauf, weil das Feld static ist."
+      ],
+      "hinweise": [
+       {
+        "text": "entfernt, wenn von keiner Wurzel (lokale Variablen, statische Felder, Threads) erreichbar",
+        "punkte": 2
+       },
+       {
+        "text": "verlauf statisch, lebt bis Programmende, hält alle Kopien (Speicherleck)",
+        "punkte": 2
+       },
+       {
+        "text": "alle Bearbeitungen teilen denselben Verlauf",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf eines Bildes in MiB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MiB",
+       "ergebnis": 91.55,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 000 · 4 000 = 24 000 000 Pixel",
+       "24 000 000 · 4 Byte = 96 000 000 Byte",
+       "96 000 000 / 1 048 576 = etwa 91,55 MiB"
+      ],
+      "hinweise": [
+       {
+        "text": "24 000 000 Pixel · 4 Byte = 96 000 000 Byte",
+        "punkte": 1
+       },
+       {
+        "text": "geteilt durch 1 048 576",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele vollständige Kopien in den Heap passen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kopien",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 GiB = 2 147 483 648 Byte, 2 147 483 648 / 96 000 000 = etwa 22,4",
+       "Es passen höchstens 22 Kopien in den Heap, spätestens mit der 23. Kopie kommt der OutOfMemoryError."
+      ],
+      "hinweise": [
+       {
+        "text": "2 GiB = 2 147 483 648 Byte geteilt durch 96 000 000 Byte",
+        "punkte": 1
+       },
+       {
+        "text": "abgerundet auf ganze Kopien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Verlauf neu, sodass höchstens die letzten 5 Schritte je Bearbeitung gespeichert werden."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "loesung": [
+       "public class Bearbeitung {",
+       "  private static final int MAX_SCHRITTE = 5;",
+       "  private final Deque<BufferedImage> verlauf = new ArrayDeque<>();",
+       "  public void anwenden(BufferedImage bild, Filter f) {",
+       "    if (verlauf.size() == MAX_SCHRITTE) verlauf.removeFirst();",
+       "    verlauf.addLast(kopie(bild));",
+       "    f.anwenden(bild);",
+       "  }",
+       "  public BufferedImage rueckgaengig() { return verlauf.pollLast(); }",
+       "}",
+       "Der Verlauf ist jetzt ein Instanzattribut und wird mit der Bearbeitung freigegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Verlauf als Instanzattribut statt static",
+        "punkte": 2
+       },
+       {
+        "text": "Deque mit Grenze 5, ältester Schritt wird entfernt",
+        "punkte": 3
+       },
+       {
+        "text": "Rückgängig nimmt den letzten Stand",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MiB",
+       "ergebnis": 457.76,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, etwa 457,8 MiB."
+      ],
+      "hinweise": [
+       {
+        "text": "5 · 96 000 000 Byte = 480 000 000 Byte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine weitere Möglichkeit, den Speicherbedarf zu senken."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur die Filterschritte speichern und das Bild beim Rückgängigmachen aus dem Original neu berechnen, oder ältere Stände komprimiert auf die Festplatte auslagern."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Filterschritte speichern und aus dem Original neu berechnen, oder ältere Stände komprimiert auslagern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u204",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 204,
+   "firma": "Energiegenossenschaft Musterstadt eG",
+   "ausgangssituation": [
+    "Die Energiegenossenschaft Musterstadt eG führt Guthabenkonten ihrer Mitglieder. Umbuchungen laufen in mehreren Threads gleichzeitig. Gelegentlich bleibt der Dienst hängen. Den Java-Code zeigt Anlage 1.",
+    "Thread T1 ruft ueberweise(A, B, 120) auf, Thread T2 gleichzeitig ueberweise(B, A, 50). Die Konten haben die Nummern A = 1001 und B = 1002, Startsalden A = 500,00 € und B = 300,00 €."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Methode ueberweise (Java)",
+     "zeilen": [
+      "void ueberweise(Konto von, Konto nach, BigDecimal betrag) {",
+      "  synchronized (von) {",
+      "    synchronized (nach) {",
+      "      if (von.saldo.compareTo(betrag) < 0) throw new IllegalStateException(\"Deckung fehlt\");",
+      "      von.saldo = von.saldo.subtract(betrag);",
+      "      nach.saldo = nach.saldo.add(betrag);",
+      "    }",
+      "  }",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verklemmung bei Umbuchungen auflösen",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Ablauf, bei dem T1 und T2 dauerhaft blockieren."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "T1 sperrt A und will danach B sperren.",
+       "Gleichzeitig sperrt T2 B und will danach A sperren.",
+       "T1 wartet auf B, das T2 hält, und T2 wartet auf A, das T1 hält, keiner gibt seine Sperre frei."
+      ],
+      "hinweise": [
+       {
+        "text": "T1 sperrt A, T2 sperrt B",
+        "punkte": 2
+       },
+       {
+        "text": "T1 wartet auf B, T2 wartet auf A, keiner gibt frei",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier Bedingungen für eine Verklemmung (Deadlock)."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "wechselseitiger Ausschluss",
+       "Halten und Warten",
+       "keine Unterbrechbarkeit (kein Entzug)",
+       "zyklisches Warten"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Methode so, dass keine Verklemmung entstehen kann, indem die Sperren immer in derselben Reihenfolge angefordert werden."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "void ueberweise(Konto von, Konto nach, BigDecimal betrag) {",
+       "  Konto erstes = von.nummer < nach.nummer ? von : nach;",
+       "  Konto zweites = erstes == von ? nach : von;",
+       "  synchronized (erstes) {",
+       "    synchronized (zweites) {",
+       "      if (von.saldo.compareTo(betrag) < 0) throw new IllegalStateException(\"Deckung fehlt\");",
+       "      von.saldo = von.saldo.subtract(betrag);",
+       "      nach.saldo = nach.saldo.add(betrag);",
+       "    }",
+       "  }",
+       "}",
+       "Beide Threads sperren immer zuerst das Konto mit der kleineren Nummer 1001, damit ist zyklisches Warten ausgeschlossen.",
+       "Überweisungen auf dasselbe Konto sollten vorher abgelehnt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge über die Kontonummer bestimmt",
+        "punkte": 2
+       },
+       {
+        "text": "beide Sperren in dieser Reihenfolge",
+        "punkte": 2
+       },
+       {
+        "text": "fachliche Prüfung und Buchung unverändert innen",
+        "punkte": 1
+       },
+       {
+        "text": "zyklisches Warten ausgeschlossen, Überweisung auf dasselbe Konto abgelehnt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die Salden nach diesen nacheinander ausgeführten Umbuchungen mit der korrigierten Methode. Ergänzen Sie die Tabelle (in €)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Umbuchung",
+        "Saldo A",
+        "Saldo B"
+       ],
+       "zeilen": [
+        [
+         "A nach B 120,00",
+         {
+          "loesung": [
+           "380,00",
+           "380",
+           "380.00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "420,00",
+           "420",
+           "420.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B nach A 50,00",
+         {
+          "loesung": [
+           "430,00",
+           "430",
+           "430.00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "370,00",
+           "370",
+           "370.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A nach B 400,00",
+         {
+          "loesung": [
+           "30,00",
+           "30",
+           "30.00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "770,00",
+           "770",
+           "770.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B nach A 800,00",
+         {
+          "loesung": [
+           "30,00",
+           "30",
+           "30.00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "770,00",
+           "770",
+           "770.00"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Start: A 500,00 €, B 300,00 €",
+       "A nach B 120,00 €: A 380,00 €, B 420,00 €",
+       "B nach A 50,00 €: A 430,00 €, B 370,00 €",
+       "A nach B 400,00 €: Deckung vorhanden, A 30,00 €, B 770,00 €",
+       "B nach A 800,00 €: 770,00 € reichen nicht, Ausnahme Deckung fehlt, Salden bleiben unverändert"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gesamtsumme beider Salden am Ende."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 800,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ende: A 30,00 €, B 770,00 €, Summe 800,00 € wie am Anfang"
+      ],
+      "hinweise": [
+       {
+        "text": "30,00 € + 770,00 €, gleich wie am Anfang",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u205",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 205,
+   "firma": "Steuerkanzlei Albrecht und Partner",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Albrecht und Partner stellt Mandanten Bescheide zum Download bereit. Jeder Mandant hat auf dem Server einen eigenen Ordner. Den Python-Code des Webdienstes zeigt Anlage 1.",
+    "Ein angemeldeter Mandant m-114 ruft zum Beispiel /download?mandant=m-114&datei=bescheid_2025.pdf auf. Im Protokoll fallen drei Anfragen dieses Mandanten auf (Anlage 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion download (Python)",
+     "zeilen": [
+      "import os",
+      "BASIS = \"/srv/portal/mandanten\"",
+      "def download(anfrage):",
+      "    mandant = anfrage.args[\"mandant\"]",
+      "    datei = anfrage.args[\"datei\"]",
+      "    pfad = os.path.join(BASIS, mandant, datei)",
+      "    with open(pfad, \"rb\") as f:",
+      "        return f.read()"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Auffällige Anfragen des Mandanten m-114",
+     "zeilen": [
+      "(1) mandant=m-114&datei=../m-087/bilanz.pdf",
+      "(2) mandant=m-114&datei=/etc/passwd",
+      "(3) mandant=m-087&datei=bescheid_2025.pdf"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Dokumentendownload im Mandantenportal absichern",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie für die Anfragen (1) bis (3) den Pfad, den der Code tatsächlich öffnet (nach Auflösung von ..). Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anfrage",
+        "geöffneter Pfad"
+       ],
+       "zeilen": [
+        [
+         "(1)",
+         {
+          "loesung": [
+           "/srv/portal/mandanten/m-087/bilanz.pdf",
+           "/srv/portal/mandanten/m-114/../m-087/bilanz.pdf"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(2)",
+         {
+          "loesung": [
+           "/etc/passwd"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(3)",
+         {
+          "loesung": [
+           "/srv/portal/mandanten/m-087/bescheid_2025.pdf"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "(1) /srv/portal/mandanten/m-114/../m-087/bilanz.pdf, aufgelöst /srv/portal/mandanten/m-087/bilanz.pdf",
+       "(2) /etc/passwd, weil os.path.join bei einem absoluten Teil alle vorherigen Teile verwirft",
+       "(3) /srv/portal/mandanten/m-087/bescheid_2025.pdf"
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die beiden Schwachstellen des Codes."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Path Traversal: über ../ oder absolute Pfade verlässt der Zugriff den vorgesehenen Ordner",
+       "Unsichere direkte Objektreferenz: der Mandant wird aus der Anfrage übernommen statt aus der Anmeldung"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion neu, sodass der Mandant aus der Sitzung kommt und nur Dateien innerhalb seines Ordners geöffnet werden. Nutzen Sie pathlib."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "from pathlib import Path",
+       "BASIS = Path(\"/srv/portal/mandanten\").resolve()",
+       "def download(anfrage, sitzung):",
+       "    ordner = (BASIS / sitzung.mandant_id).resolve()",
+       "    pfad = (ordner / anfrage.args[\"datei\"]).resolve()",
+       "    if not pfad.is_relative_to(ordner) or not pfad.is_file():",
+       "        raise PermissionError(\"Zugriff verweigert\")",
+       "    return pfad.read_bytes()",
+       "resolve löst .. und symbolische Links auf, is_relative_to prüft danach, ob der Pfad noch im Ordner des Mandanten liegt.",
+       "Der Parameter mandant entfällt, die Kennung stammt aus der serverseitigen Sitzung und kann nicht manipuliert werden.",
+       "Der Webdienst antwortet bei PermissionError mit 403 und protokolliert den Versuch."
+      ],
+      "hinweise": [
+       {
+        "text": "Mandant aus der serverseitigen Sitzung, Parameter mandant entfällt",
+        "punkte": 2
+       },
+       {
+        "text": "Pfade mit resolve auflösen (.., symbolische Links)",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung mit is_relative_to auf den Ordner des Mandanten",
+        "punkte": 3
+       },
+       {
+        "text": "bei Verstoß PermissionError (Antwort 403), sonst Datei lesen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Maßnahmen nach dem Prinzip Security by Design."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Dateien nur über eine Kennung aus der Datenbank ausliefern, zum Beispiel /download/8f3a..., und den Pfad intern ermitteln.",
+       "Der Webdienst läuft unter einem Benutzer mit Leserechten nur auf den Mandantenordner (minimale Rechte).",
+       "Jeder Download wird mit Mandant, Datei und Zeit protokolliert, auffällige Muster lösen eine Warnung aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Dateien nur über eine Kennung aus der Datenbank ausliefern, Pfad intern ermitteln",
+        "punkte": 2
+       },
+       {
+        "text": "Webdienst mit minimalen Rechten (nur Lesen auf Mandantenordner) oder Protokollierung jedes Downloads mit Warnung bei Auffälligkeiten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kategorie der OWASP Top 10 (2021), zu der beide Schwachstellen gehören."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A01 Broken Access Control",
+        "A02 Cryptographic Failures",
+        "A03 Injection",
+        "A05 Security Misconfiguration"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Beide Schwachstellen gehören zu A01 Broken Access Control der OWASP Top 10."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u206",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 206,
+   "firma": "Rohrhaus Brenner KG",
+   "ausgangssituation": [
+    "Die Rohrhaus Brenner KG beliefert Installationsbetriebe mit Sanitärteilen. Im Bestellsystem soll der Endpreis einer Bestellung neu berechnet werden. Die Regeln des Vertriebs zeigt Anlage 1.",
+    "Ein Auszubildender hat die Staffel bereits umgesetzt (Anlage 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln des Vertriebs",
+     "zeilen": [
+      "Bestellwert unter 500 Euro: kein Rabatt",
+      "ab 500 Euro: 3 Prozent, ab 1000 Euro: 5 Prozent, ab 2500 Euro: 8 Prozent",
+      "Stammkunden erhalten immer 2 Prozentpunkte mehr, auch ohne Staffelrabatt, höchstens aber 9 Prozent insgesamt",
+      "Liegt der rabattierte Wert unter 150 Euro, kommen 6,90 Euro Versand hinzu, sonst ist der Versand frei"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Staffel des Auszubildenden (Pseudocode)",
+     "zeilen": [
+      "WENN wert >= 500 DANN prozent = 3",
+      "SONST WENN wert >= 1000 DANN prozent = 5",
+      "SONST WENN wert >= 2500 DANN prozent = 8",
+      "SONST prozent = 0"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rabattstaffel im Bestellsystem eines Sanitärgroßhandels",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion endpreis(wert: Dezimal, stammkunde: Boolean): Dezimal in Pseudocode, die alle Regeln umsetzt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "FUNKTION endpreis(wert: Dezimal, stammkunde: Boolean): Dezimal",
+       "  WENN wert >= 2500 DANN prozent = 8",
+       "  SONST WENN wert >= 1000 DANN prozent = 5",
+       "  SONST WENN wert >= 500 DANN prozent = 3",
+       "  SONST prozent = 0",
+       "  WENN stammkunde DANN prozent = MIN(prozent + 2, 9)",
+       "  ergebnis = wert * (100 - prozent) / 100",
+       "  WENN ergebnis < 150 DANN ergebnis = ergebnis + 6,90",
+       "  RÜCKGABE ergebnis",
+       "Die Staffel wird von der höchsten Grenze abwärts geprüft, damit jede Stufe erreichbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Staffel von der höchsten Grenze abwärts geprüft",
+        "punkte": 3
+       },
+       {
+        "text": "Stammkunde plus 2 Prozentpunkte, höchstens 9",
+        "punkte": 2
+       },
+       {
+        "text": "rabattierten Wert berechnen",
+        "punkte": 1
+       },
+       {
+        "text": "Versand 6,90 unter 150, Rückgabe",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Führen Sie einen Schreibtischtest Ihrer Funktion durch. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bestellung",
+        "Wert in Euro",
+        "Stammkunde",
+        "Prozentsatz",
+        "Endpreis in Euro"
+       ],
+       "zeilen": [
+        [
+         "A",
+         "480,00",
+         "ja",
+         {
+          "loesung": [
+           "2",
+           "2 %",
+           "2%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "470,40",
+           "470.40",
+           "470,4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         "1000,00",
+         "nein",
+         {
+          "loesung": [
+           "5",
+           "5 %",
+           "5%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "950,00",
+           "950",
+           "950.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         "2600,00",
+         "ja",
+         {
+          "loesung": [
+           "9",
+           "9 %",
+           "9%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2366,00",
+           "2366",
+           "2366.00",
+           "2.366,00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         "120,00",
+         "nein",
+         {
+          "loesung": [
+           "0",
+           "0 %",
+           "0%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "126,90",
+           "126.90",
+           "126,9"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "A: 480 Euro liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 Euro, kein Versand",
+       "B: 1000 Euro ergibt 5 Prozent, 1000 * 0,95 = 950,00 Euro, kein Versand",
+       "C: 2600 Euro ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2600 * 0,91 = 2366,00 Euro",
+       "D: 120 Euro ergibt 0 Prozent, 120 Euro liegt unter 150, also 120 + 6,90 = 126,90 Euro"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler im Code des Auszubildenden."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Bedingung wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500 Euro wahr.",
+       "Die Zweige für 5 und 8 Prozent werden deshalb nie erreicht.",
+       "Abhilfe ist die absteigende Reihenfolge der Grenzen oder Bereichsbedingungen wie wert >= 500 UND wert < 1000."
+      ],
+      "hinweise": [
+       {
+        "text": "wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500 wahr",
+        "punkte": 3
+       },
+       {
+        "text": "Zweige für 5 und 8 Prozent werden nie erreicht, Abhilfe absteigende Reihenfolge oder Bereichsbedingungen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche der Bestellungen A bis D mit dem Code des Auszubildenden ein falsches Ergebnis liefern."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C",
+        "D"
+       ],
+       "richtig": [
+        1,
+        2
+       ]
+      },
+      "loesung": [
+       "Bestellung B erhält 3 statt 5 Prozent und Bestellung C 3 statt 8 Prozent Grundrabatt, beide sind falsch.",
+       "Bestellungen A und D liegen unter 500 Euro und werden zufällig richtig berechnet."
+      ],
+      "anlagen": [
+       "2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u207",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 207,
+   "firma": "Fitnessstudio Eisenstemme Brakow",
+   "ausgangssituation": [
+    "Das Fitnessstudio Eisenstemme Brakow gibt Mitgliedskarten mit neunstelliger Nummer aus. Die letzte Stelle ist eine Prüfziffer nach dem Luhn-Verfahren (Anlage 1). Am Eingang tippen Mitglieder die Nummer ein, wenn der Kartenleser ausfällt. Tippfehler sollen sofort auffallen.",
+    "Die Mitgliedsnummer ohne Prüfziffer lautet 52814736."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Luhn-Verfahren zur Prüfung einer vollständigen Nummer",
+     "zeilen": [
+      "Von rechts beginnend wird jede zweite Ziffer verdoppelt (die Prüfziffer selbst nicht).",
+      "Ist das Doppelte größer als 9, wird 9 abgezogen.",
+      "Alle Ziffern werden addiert. Die Nummer ist gültig, wenn die Summe durch 10 teilbar ist."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Luhn-Prüfziffer für Mitgliedskarten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Prüfziffer für 52814736 mit vollständigem Rechenweg."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Bei der Berechnung wird von rechts beginnend die erste Ziffer der Nummer ohne Prüfziffer verdoppelt, weil die Prüfziffer später rechts angehängt wird.",
+       "Ziffern von rechts: 6, 3, 7, 4, 1, 8, 2, 5",
+       "verdoppelt werden 6, 7, 1, 2: 12 wird 3, 14 wird 5, 1 wird 2, 2 wird 4",
+       "Summe: 3 + 3 + 5 + 4 + 2 + 8 + 4 + 5 = 34",
+       "Prüfziffer = (10 - 34 mod 10) mod 10 = 6",
+       "Die vollständige Nummer lautet 528147366, ihre Luhn-Summe ist 40 und damit durch 10 teilbar."
+      ],
+      "hinweise": [
+       {
+        "text": "verdoppelt werden 6, 7, 1, 2 (von rechts erste Ziffer ohne Prüfziffer), 12 wird 3, 14 wird 5",
+        "punkte": 1
+       },
+       {
+        "text": "Summe 3 + 3 + 5 + 4 + 2 + 8 + 4 + 5 = 34",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfziffer (10 - 34 mod 10) mod 10",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion pruefeKarte(nummer: String): Boolean in Pseudocode."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "FUNKTION pruefeKarte(nummer: String): Boolean",
+       "  summe = 0",
+       "  FÜR i = 0 BIS laenge(nummer) - 1",
+       "    ziffer = ZAHL(nummer[laenge(nummer) - 1 - i])",
+       "    WENN i MOD 2 = 1 DANN",
+       "      ziffer = ziffer * 2",
+       "      WENN ziffer > 9 DANN ziffer = ziffer - 9",
+       "    summe = summe + ziffer",
+       "  RÜCKGABE summe MOD 10 = 0"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über alle Ziffern von rechts",
+        "punkte": 2
+       },
+       {
+        "text": "jede zweite Ziffer verdoppeln, über 9 minus 9",
+        "punkte": 3
+       },
+       {
+        "text": "Summe bilden, Rückgabe summe MOD 10 = 0",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ermitteln Sie die Luhn-Summen beider Eingaben. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Eingabe",
+        "Luhn-Summe",
+        "gültig (ja/nein)"
+       ],
+       "zeilen": [
+        [
+         "528147369",
+         {
+          "loesung": [
+           "43"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "582147366",
+         {
+          "loesung": [
+           "37"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "528147369 hat die Luhn-Summe 43 und wird als ungültig erkannt.",
+       "582147366 (Nachbarziffern 2 und 8 vertauscht) hat die Luhn-Summe 37 und wird ebenfalls erkannt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Eingabefehler das Verfahren erkennt und welchen typischen Fehler es nicht erkennt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Das Verfahren erkennt jeden Fehler in einer einzelnen Ziffer und fast alle Vertauschungen benachbarter Ziffern.",
+       "Nicht erkannt wird die Vertauschung von 09 und 90, weil beide Paare denselben Beitrag zur Summe liefern.",
+       "Die Prüfziffer schützt nur vor Tippfehlern, nicht vor absichtlich erfundenen Nummern."
+      ],
+      "hinweise": [
+       {
+        "text": "erkennt jeden Fehler in einer einzelnen Ziffer",
+        "punkte": 2
+       },
+       {
+        "text": "erkennt fast alle Vertauschungen benachbarter Ziffern",
+        "punkte": 2
+       },
+       {
+        "text": "nicht erkannt: Vertauschung von 09 und 90 (gleicher Beitrag), kein Schutz vor erfundenen Nummern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u208",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 208,
+   "firma": "Hofladen Gut Hasselkamp",
+   "ausgangssituation": [
+    "Der Hofladen Gut Hasselkamp druckt für Käse, Honig und Wurst eigene Strichcode-Etiketten. Für interne Artikel ist der Präfixbereich 20 bis 29 vorgesehen. Das Kassenprogramm soll beim Anlegen eines Artikels die Prüfziffer der EAN-13 selbst berechnen (Regel in Anlage 1).",
+    "Neuer Artikel Bergkäse, die ersten 12 Ziffern: 240123500315"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regel für EAN-13",
+     "zeilen": [
+      "Die ersten 12 Ziffern werden von links abwechselnd mit 1 und 3 gewichtet (erste Ziffer mal 1, zweite mal 3 usw.).",
+      "Die Prüfziffer ergänzt die gewichtete Summe auf das nächste Vielfache von 10."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "EAN-13 für Eigenetiketten an der Kasse",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für 240123500315 die gewichtete Summe, die Prüfziffer und die vollständige EAN."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "gewichtete Summe",
+         "art": "zahl",
+         "loesung": [
+          "58"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Prüfziffer",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vollständige EAN",
+         "art": "text",
+         "loesung": [
+          "2401235003152"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ziffern: 2 4 0 1 2 3 5 0 0 3 1 5",
+       "Gewichte: 1 3 1 3 1 3 1 3 1 3 1 3",
+       "Produkte: 2 + 12 + 0 + 3 + 2 + 9 + 5 + 0 + 0 + 9 + 1 + 15 = 58",
+       "Prüfziffer = (10 - 58 mod 10) mod 10 = 2",
+       "Die vollständige EAN lautet 2401235003152."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion pruefziffer(code: String): Ganzzahl in Pseudocode für eine Zeichenkette mit 12 Ziffern."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION pruefziffer(code: String): Ganzzahl",
+       "  summe = 0",
+       "  FÜR i = 0 BIS 11",
+       "    ziffer = ZAHL(code[i])",
+       "    WENN i MOD 2 = 0 DANN summe = summe + ziffer",
+       "    SONST summe = summe + 3 * ziffer",
+       "  RÜCKGABE (10 - summe MOD 10) MOD 10",
+       "Der Index beginnt bei 0, deshalb erhalten gerade Indizes das Gewicht 1."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über die 12 Ziffern",
+        "punkte": 2
+       },
+       {
+        "text": "Gewicht 1 bei geradem Index, 3 bei ungeradem Index (Index ab 0)",
+        "punkte": 3
+       },
+       {
+        "text": "Summe bilden",
+        "punkte": 1
+       },
+       {
+        "text": "Rückgabe (10 - summe MOD 10) MOD 10",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Eine Kassiererin tippt bei einem anderen Artikel statt ...16... versehentlich ...61... ein. Die 1 stand an einer Stelle mit Gewicht 1, die 6 an einer Stelle mit Gewicht 3. Berechnen Sie, um wie viel sich die gewichtete Summe ändert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 10,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Vorher beträgt der Beitrag 1 * 1 + 6 * 3 = 19.",
+       "Nach der Vertauschung beträgt er 6 * 1 + 1 * 3 = 9.",
+       "Die Summe ändert sich um 10."
+      ],
+      "hinweise": [
+       {
+        "text": "vorher 1 · 1 + 6 · 3 = 19",
+        "punkte": 1
+       },
+       {
+        "text": "nachher 6 · 1 + 1 · 3 = 9",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die EAN-Prüfziffer diese Vertauschung nicht erkennt, und nennen Sie die allgemeine Bedingung dafür."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Summe ändert sich um 10, der Rest modulo 10 bleibt gleich und die Prüfziffer passt weiterhin.",
+       "Allgemein bleibt eine Vertauschung benachbarter Ziffern a und b unerkannt, wenn sich a und b um genau 5 unterscheiden, weil sich die Summe dann um 2 * 5 = 10 ändert.",
+       "Einzelne falsche Ziffern erkennt die EAN-Prüfziffer dagegen immer."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe ändert sich um 10, Rest modulo 10 und damit Prüfziffer bleiben gleich",
+        "punkte": 2
+       },
+       {
+        "text": "allgemein unerkannt, wenn sich benachbarte Ziffern a und b um genau 5 unterscheiden (Änderung 2 · 5 = 10)",
+        "punkte": 2
+       },
+       {
+        "text": "einzelne falsche Ziffern werden dagegen immer erkannt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u209",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 209,
+   "firma": "TSV Grünwiese-Elmsau",
+   "ausgangssituation": [
+    "Der TSV Grünwiese-Elmsau verwaltet 800 Mitglieder und zieht die Beiträge per Lastschrift ein. Bisher scheitern jedes Jahr Lastschriften an falsch erfassten IBAN. Die Vereinssoftware soll die IBAN deshalb schon bei der Eingabe prüfen und für neue Konten die Prüfziffern selbst bilden (Verfahren in Anlage 1).",
+    "Testdaten (frei erfunden): Bankleitzahl 99912345, Kontonummer 4711815"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Verfahren für deutsche IBAN (vereinfacht)",
+     "zeilen": [
+      "Die BBAN besteht aus Bankleitzahl (8 Stellen) und Kontonummer (10 Stellen, links mit Nullen aufgefüllt).",
+      "An die BBAN werden der Ländercode als Zahl (D = 13, E = 14) und 00 angehängt.",
+      "Prüfziffern = 98 - (diese Zahl mod 97), zweistellig mit führender Null.",
+      "Prüfung einer IBAN: die ersten 4 Zeichen ans Ende stellen, Buchstaben ersetzen, Rest mod 97 muss 1 sein."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "IBAN-Prüfung nach Modulo 97 in der Vereinssoftware",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die BBAN, den Rest mod 97, die Prüfziffern und die vollständige IBAN."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "BBAN",
+         "art": "text",
+         "loesung": [
+          "999123450004711815"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rest mod 97",
+         "art": "zahl",
+         "loesung": [
+          "62"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Prüfziffern",
+         "art": "text",
+         "loesung": [
+          "36"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "IBAN",
+         "art": "text",
+         "loesung": [
+          "DE36999123450004711815",
+          "DE36 9991 2345 0004 7118 15"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "BBAN: 99912345 0004711815, also 999123450004711815",
+       "Zahl für die Rechnung: 999123450004711815131400",
+       "999123450004711815131400 mod 97 = 62",
+       "Prüfziffern = 98 - 62 = 36",
+       "Die IBAN lautet DE36 9991 2345 0004 7118 15."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Programmiersprache rechnet nur mit 64-Bit-Ganzzahlen. Erläutern Sie, warum die 24-stellige Zahl nicht direkt mit mod 97 verarbeitet werden kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine 64-Bit-Ganzzahl reicht nur bis etwa 9,2 * 10^18, also bis zu 19 Stellen.",
+       "Die Zahl hat 24 Stellen und läuft über."
+      ],
+      "hinweise": [
+       {
+        "text": "64-Bit-Ganzzahl reicht nur bis etwa 9,2 · 10^18, also 19 Stellen",
+        "punkte": 2
+       },
+       {
+        "text": "die Zahl hat 24 Stellen und läuft über",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das stückweise Verfahren zur Berechnung des Rests."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Weil (a * 10 + b) mod 97 = ((a mod 97) * 10 + b) mod 97 gilt, kann man den Rest von links nach rechts Ziffer für Ziffer weiterführen.",
+       "Der Zwischenwert bleibt dabei immer kleiner als 970 und passt in jede Ganzzahl."
+      ],
+      "hinweise": [
+       {
+        "text": "(a · 10 + b) mod 97 = ((a mod 97) · 10 + b) mod 97, Rest von links Ziffer für Ziffer weiterführen",
+        "punkte": 2
+       },
+       {
+        "text": "Zwischenwert bleibt immer kleiner als 970 und passt in jede Ganzzahl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion ibanGueltig(iban: String): Boolean in Pseudocode, die das stückweise Verfahren Zeichen für Zeichen anwendet."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "FUNKTION ibanGueltig(iban: String): Boolean",
+       "  iban = ENTFERNE_LEERZEICHEN(iban)",
+       "  umgestellt = TEIL(iban, 4, ENDE) + TEIL(iban, 0, 4)",
+       "  rest = 0",
+       "  FÜR JEDES zeichen IN umgestellt",
+       "    WENN zeichen IST BUCHSTABE DANN",
+       "      wert = CODE(zeichen) - CODE('A') + 10",
+       "      rest = (rest * 100 + wert) MOD 97",
+       "    SONST",
+       "      rest = (rest * 10 + ZAHL(zeichen)) MOD 97",
+       "  RÜCKGABE rest = 1",
+       "Buchstaben ergeben zweistellige Zahlen, deshalb wird dort mit 100 multipliziert.",
+       "Für DE36 9991 2345 0004 7118 15 liefert die Funktion den Rest 1 und damit wahr."
+      ],
+      "hinweise": [
+       {
+        "text": "Leerzeichen entfernen, erste 4 Zeichen ans Ende",
+        "punkte": 2
+       },
+       {
+        "text": "Buchstaben in Zahl (A = 10) umwandeln, dabei mit 100 multiplizieren",
+        "punkte": 3
+       },
+       {
+        "text": "Ziffern mit rest * 10 + ziffer MOD 97",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe rest = 1",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u210",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 210,
+   "firma": "Merwald Transporte",
+   "ausgangssituation": [
+    "Die Spedition Merwald Transporte plant ihre Touren mit einem älteren Programm. Die Tourenlängen in Kilometern werden vor dem Ausdruck mit Bubblesort aufsteigend sortiert (Anlage 1). Die Disposition beschwert sich, dass das Sortieren bei großen Listen lange dauert.",
+    "Testliste: [42, 17, 58, 23, 9, 35]"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Aktueller Code (Pseudocode)",
+     "zeilen": [
+      "PROZEDUR sortiere(a: Array von Ganzzahl)",
+      "  n = laenge(a)",
+      "  FÜR i = 0 BIS n - 2",
+      "    FÜR j = 0 BIS n - 2",
+      "      WENN a[j] > a[j + 1] DANN tausche(a[j], a[j + 1])"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bubblesort für die Tourenliste auswerten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Geben Sie die Liste nach jedem Durchlauf der äußeren Schleife an und ermitteln Sie die Zahl der Vertauschungen insgesamt. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "nach Durchlauf",
+        "Liste"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "17, 42, 23, 9, 35, 58",
+           "[17, 42, 23, 9, 35, 58]",
+           "17,42,23,9,35,58",
+           "17 42 23 9 35 58"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "17, 23, 9, 35, 42, 58",
+           "[17, 23, 9, 35, 42, 58]",
+           "17,23,9,35,42,58",
+           "17 23 9 35 42 58"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "17, 9, 23, 35, 42, 58",
+           "[17, 9, 23, 35, 42, 58]",
+           "17,9,23,35,42,58",
+           "17 9 23 35 42 58"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "9, 17, 23, 35, 42, 58",
+           "[9, 17, 23, 35, 42, 58]",
+           "9,17,23,35,42,58",
+           "9 17 23 35 42 58"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "9, 17, 23, 35, 42, 58",
+           "[9, 17, 23, 35, 42, 58]",
+           "9,17,23,35,42,58",
+           "9 17 23 35 42 58"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Vertauschungen insgesamt",
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "nach Durchlauf 1: [17, 42, 23, 9, 35, 58]",
+       "nach Durchlauf 2: [17, 23, 9, 35, 42, 58]",
+       "nach Durchlauf 3: [17, 9, 23, 35, 42, 58]",
+       "nach Durchlauf 4: [9, 17, 23, 35, 42, 58]",
+       "nach Durchlauf 5: unverändert",
+       "Insgesamt finden 9 Vertauschungen statt, das ist die Zahl der Fehlstellungen in der Liste."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Pseudocode neu mit zwei Verbesserungen: die innere Schleife wird je Durchlauf kürzer und das Sortieren endet, sobald ein Durchlauf ohne Vertauschung bleibt."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "PROZEDUR sortiere(a: Array von Ganzzahl)",
+       "  n = laenge(a)",
+       "  FÜR i = 0 BIS n - 2",
+       "    getauscht = FALSCH",
+       "    FÜR j = 0 BIS n - 2 - i",
+       "      WENN a[j] > a[j + 1] DANN",
+       "        tausche(a[j], a[j + 1])",
+       "        getauscht = WAHR",
+       "    WENN NICHT getauscht DANN VERLASSE SCHLEIFE",
+       "Nach jedem Durchlauf steht das größte verbleibende Element am Ende und muss nicht mehr verglichen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "innere Schleife bis n - 2 - i",
+        "punkte": 3
+       },
+       {
+        "text": "Merker getauscht je Durchlauf setzen",
+        "punkte": 2
+       },
+       {
+        "text": "Abbruch, wenn nicht getauscht",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für die Testliste die Zahl der Vergleiche im alten und im verbesserten Code."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vergleiche alter Code",
+         "art": "zahl",
+         "loesung": [
+          "25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vergleiche verbesserter Code",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Der alte Code vergleicht in 5 Durchläufen je 5 Paare, also 25 Vergleiche.",
+       "Der verbesserte Code braucht 5 + 4 + 3 + 2 + 1 = 15 Vergleiche, weil der fünfte Durchlauf ohne Vertauschung erst nach seinem einen Vergleich erkannt wird."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Verbesserung die Laufzeitklasse ändert."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Im schlechtesten Fall bleiben es n * (n - 1) / 2 Vergleiche, die Laufzeitklasse ist weiterhin O(n²).",
+       "Nur bei fast sortierten Listen hilft der Abbruch deutlich, im besten Fall mit O(n).",
+       "Für große Tourenlisten sollte ein Verfahren mit O(n log n) wie Mergesort eingesetzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "schlechtester Fall weiterhin n · (n - 1) / 2 Vergleiche, also O(n²)",
+        "punkte": 3
+       },
+       {
+        "text": "nur bei fast sortierten Listen deutlich schneller, bester Fall O(n), für große Listen O(n log n) wie Mergesort",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u211",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 211,
+   "firma": "Zahnarztpraxis Dr. Ostermann",
+   "ausgangssituation": [
+    "In der Zahnarztpraxis Dr. Ostermann zeigt ein Bildschirm im Wartezimmer die Patienten nach Termin sortiert. Neue Patienten kommen einzeln hinzu, die Liste ist fast immer schon sortiert. Die Software sortiert mit Insertionsort (Sortieren durch Einfügen, Anlage 1).",
+    "Testdaten (Minuten nach Praxisöffnung): [14, 9, 11, 3, 16, 7]"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Insertionsort (Pseudocode)",
+     "zeilen": [
+      "FÜR i = 1 BIS n - 1",
+      "  schluessel = a[i]",
+      "  j = i - 1",
+      "  SOLANGE j >= 0 UND a[j] > schluessel",
+      "    a[j + 1] = a[j]",
+      "    j = j - 1",
+      "  a[j + 1] = schluessel"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Insertionsort für die Warteliste",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Führen Sie einen Schreibtischtest durch und geben Sie die Liste nach jedem Durchlauf der äußeren Schleife an. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "i",
+        "Schlüssel",
+        "Liste danach"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "9",
+         {
+          "loesung": [
+           "9, 14, 11, 3, 16, 7",
+           "[9, 14, 11, 3, 16, 7]",
+           "9,14,11,3,16,7",
+           "9 14 11 3 16 7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "11",
+         {
+          "loesung": [
+           "9, 11, 14, 3, 16, 7",
+           "[9, 11, 14, 3, 16, 7]",
+           "9,11,14,3,16,7",
+           "9 11 14 3 16 7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "3",
+         {
+          "loesung": [
+           "3, 9, 11, 14, 16, 7",
+           "[3, 9, 11, 14, 16, 7]",
+           "3,9,11,14,16,7",
+           "3 9 11 14 16 7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         "16",
+         {
+          "loesung": [
+           "3, 9, 11, 14, 16, 7",
+           "[3, 9, 11, 14, 16, 7]",
+           "3,9,11,14,16,7",
+           "3 9 11 14 16 7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         "7",
+         {
+          "loesung": [
+           "3, 7, 9, 11, 14, 16",
+           "[3, 7, 9, 11, 14, 16]",
+           "3,7,9,11,14,16",
+           "3 7 9 11 14 16"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "i = 1, Schlüssel 9: [9, 14, 11, 3, 16, 7]",
+       "i = 2, Schlüssel 11: [9, 11, 14, 3, 16, 7]",
+       "i = 3, Schlüssel 3: [3, 9, 11, 14, 16, 7]",
+       "i = 4, Schlüssel 16: [3, 9, 11, 14, 16, 7], keine Verschiebung",
+       "i = 5, Schlüssel 7: [3, 7, 9, 11, 14, 16]"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Verschiebungen (Ausführungen von a[j + 1] = a[j]) je Schlüssel."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Schlüssel 9",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlüssel 11",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlüssel 3",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlüssel 16",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Schlüssel 7",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Schlüssel 9: 1, Schlüssel 11: 1, Schlüssel 3: 3, Schlüssel 16: 0, Schlüssel 7: 4"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Verschiebungen insgesamt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Insgesamt sind es 9 Verschiebungen.",
+       "Die Zahl der Verschiebungen entspricht der Zahl der Fehlstellungen (Paare in falscher Reihenfolge)."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 1 + 1 + 3 + 0 + 4, entspricht der Zahl der Fehlstellungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Insertionsort für die Warteliste gut geeignet ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Kommt ein Patient zu einer sortierten Liste hinzu, wandert nur dieses eine Element an seine Stelle.",
+       "Bei fast sortierten Daten braucht Insertionsort deshalb nur wenige Verschiebungen.",
+       "Das Verfahren ist stabil und sortiert ohne zusätzlichen Speicher, was für die kleine Liste ausreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "neuer Patient zu sortierter Liste: nur dieses Element wandert an seine Stelle",
+        "punkte": 2
+       },
+       {
+        "text": "bei fast sortierten Daten nur wenige Verschiebungen",
+        "punkte": 2
+       },
+       {
+        "text": "stabil und ohne zusätzlichen Speicher, reicht für die kleine Liste",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Laufzeit im besten und im schlechtesten Fall."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "bester Fall (bereits sortiert): O(n), jeder Durchlauf endet nach einem Vergleich",
+       "schlechtester Fall (absteigend sortiert): O(n²) mit n * (n - 1) / 2 Verschiebungen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u212",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 212,
+   "firma": "Berufsschule am Kanal",
+   "ausgangssituation": [
+    "Die Berufsschule am Kanal erstellt Ranglisten der Lernfeldprüfungen. Die Liste ist bereits alphabetisch nach Namen sortiert und soll jetzt aufsteigend nach Punkten sortiert werden. Bei gleichen Punkten soll die alphabetische Reihenfolge erhalten bleiben. Das Programm nutzt Selectionsort (Anlage 1).",
+    "Daten: Ali 8, Ben 4, Cem 13, Dana 8, Eva 2, Finn 11"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Selectionsort (Pseudocode)",
+     "zeilen": [
+      "FÜR i = 0 BIS n - 2",
+      "  min = i",
+      "  FÜR j = i + 1 BIS n - 1",
+      "    WENN a[j].punkte < a[min].punkte DANN min = j",
+      "  WENN min <> i DANN tausche(a[i], a[min])"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Selectionsort und Stabilität bei der Notenliste",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Geben Sie je Durchlauf der äußeren Schleife das gefundene Minimum und die Namen in der Reihenfolge danach an. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "i",
+        "Minimum",
+        "Reihenfolge danach"
+       ],
+       "zeilen": [
+        [
+         "0",
+         {
+          "loesung": [
+           "Eva 2",
+           "Eva",
+           "Eva (2)",
+           "Eva, 2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Eva, Ben, Cem, Dana, Ali, Finn",
+           "[Eva, Ben, Cem, Dana, Ali, Finn]",
+           "Eva,Ben,Cem,Dana,Ali,Finn",
+           "Eva Ben Cem Dana Ali Finn"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         {
+          "loesung": [
+           "Ben 4",
+           "Ben",
+           "Ben (4)",
+           "Ben, 4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Eva, Ben, Cem, Dana, Ali, Finn",
+           "[Eva, Ben, Cem, Dana, Ali, Finn]",
+           "Eva,Ben,Cem,Dana,Ali,Finn",
+           "Eva Ben Cem Dana Ali Finn"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "Dana 8",
+           "Dana",
+           "Dana (8)",
+           "Dana, 8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Eva, Ben, Dana, Cem, Ali, Finn",
+           "[Eva, Ben, Dana, Cem, Ali, Finn]",
+           "Eva,Ben,Dana,Cem,Ali,Finn",
+           "Eva Ben Dana Cem Ali Finn"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "Ali 8",
+           "Ali",
+           "Ali (8)",
+           "Ali, 8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Eva, Ben, Dana, Ali, Cem, Finn",
+           "[Eva, Ben, Dana, Ali, Cem, Finn]",
+           "Eva,Ben,Dana,Ali,Cem,Finn",
+           "Eva Ben Dana Ali Cem Finn"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "Finn 11",
+           "Finn",
+           "Finn (11)",
+           "Finn, 11"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Eva, Ben, Dana, Ali, Finn, Cem",
+           "[Eva, Ben, Dana, Ali, Finn, Cem]",
+           "Eva,Ben,Dana,Ali,Finn,Cem",
+           "Eva Ben Dana Ali Finn Cem"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "i = 0: Minimum Eva 2, Tausch mit Ali: Eva 2, Ben 4, Cem 13, Dana 8, Ali 8, Finn 11",
+       "i = 1: Minimum Ben 4 steht schon richtig, kein Tausch",
+       "i = 2: Minimum Dana 8, Tausch mit Cem: Eva 2, Ben 4, Dana 8, Cem 13, Ali 8, Finn 11",
+       "i = 3: Minimum Ali 8, Tausch mit Cem: Eva 2, Ben 4, Dana 8, Ali 8, Cem 13, Finn 11",
+       "i = 4: Minimum Finn 11, Tausch mit Cem: Eva 2, Ben 4, Dana 8, Ali 8, Finn 11, Cem 13"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Vergleiche und die Zahl der Vertauschungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vergleiche",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vertauschungen",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Zahl der Vergleiche ist unabhängig von den Daten n * (n - 1) / 2 = 6 * 5 / 2 = 15.",
+       "Es finden 4 Vertauschungen statt, weil im Durchlauf i = 1 das Minimum schon an seinem Platz steht."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Ergebnis den Begriff Stabilität."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Sortierverfahren ist stabil, wenn Elemente mit gleichem Schlüssel ihre ursprüngliche Reihenfolge behalten.",
+       "Ali und Dana haben beide 8 Punkte, vorher stand Ali vor Dana, nach dem Sortieren steht Dana vor Ali.",
+       "Der Tausch im ersten Durchlauf hat Ali über Dana hinweg nach hinten geschoben, Selectionsort ist deshalb nicht stabil."
+      ],
+      "hinweise": [
+       {
+        "text": "stabil: Elemente mit gleichem Schlüssel behalten ihre ursprüngliche Reihenfolge",
+        "punkte": 2
+       },
+       {
+        "text": "Ali und Dana (je 8 Punkte): vorher Ali vor Dana, danach Dana vor Ali",
+        "punkte": 2
+       },
+       {
+        "text": "Tausch im ersten Durchlauf schiebt Ali über Dana hinweg, Selectionsort ist nicht stabil",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, wie die Schule die gewünschte Reihenfolge bei gleichen Punkten erreicht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "stabiles Verfahren wie Insertionsort oder Mergesort einsetzen, die bei Gleichheit nicht tauschen",
+       "Vergleich um den Namen als zweiten Schlüssel ergänzen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u213",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 213,
+   "firma": "Umweltlabor Haselbrunn",
+   "ausgangssituation": [
+    "Das Umweltlabor Haselbrunn misst stündlich Nitratwerte an Brunnen. Die Messreihen sollen sortiert werden, um Median und Ausreißer zu bestimmen. Ein Kollege schlägt Mergesort vor (Anlage 1).",
+    "Die Funktion mische vergleicht jeweils die vordersten Elemente beider Listen und übernimmt das kleinere. Ist eine Liste leer, wird der Rest der anderen ohne Vergleich angehängt.",
+    "Testreihe: [52, 18, 7, 33, 61, 4, 29, 15]"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Mergesort (Pseudocode)",
+     "zeilen": [
+      "FUNKTION mergesort(a): Liste",
+      "  WENN laenge(a) <= 1 DANN RÜCKGABE a",
+      "  mitte = laenge(a) DIV 2",
+      "  links = mergesort(a[0 .. mitte - 1])",
+      "  rechts = mergesort(a[mitte .. ENDE])",
+      "  RÜCKGABE mische(links, rechts)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mergesort für Messreihen nachvollziehen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufteilung der Testreihe."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Liste wird halbiert, bis nur einzelne Elemente übrig sind: [52] [18] [7] [33] [61] [4] [29] [15]."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste wird rekursiv halbiert, bis nur einzelne Elemente übrig sind: [52] [18] [7] [33] [61] [4] [29] [15]",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Geben Sie das Ergebnis jedes Mischschritts an. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "gemischt werden",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "[52] und [18]",
+         {
+          "loesung": [
+           "18, 52",
+           "[18, 52]",
+           "18,52",
+           "18 52"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[7] und [33]",
+         {
+          "loesung": [
+           "7, 33",
+           "[7, 33]",
+           "7,33",
+           "7 33"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ergebnisse der Zeilen 1 und 2",
+         {
+          "loesung": [
+           "7, 18, 33, 52",
+           "[7, 18, 33, 52]",
+           "7,18,33,52",
+           "7 18 33 52"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[61] und [4]",
+         {
+          "loesung": [
+           "4, 61",
+           "[4, 61]",
+           "4,61",
+           "4 61"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[29] und [15]",
+         {
+          "loesung": [
+           "15, 29",
+           "[15, 29]",
+           "15,29",
+           "15 29"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ergebnisse der Zeilen 4 und 5",
+         {
+          "loesung": [
+           "4, 15, 29, 61",
+           "[4, 15, 29, 61]",
+           "4,15,29,61",
+           "4 15 29 61"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ergebnisse der Zeilen 3 und 6",
+         {
+          "loesung": [
+           "4, 7, 15, 18, 29, 33, 52, 61",
+           "[4, 7, 15, 18, 29, 33, 52, 61]",
+           "4,7,15,18,29,33,52,61",
+           "4 7 15 18 29 33 52 61"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "[52] und [18] ergibt [18, 52]",
+       "[7] und [33] ergibt [7, 33]",
+       "[18, 52] und [7, 33] ergibt [7, 18, 33, 52]",
+       "[61] und [4] ergibt [4, 61]",
+       "[29] und [15] ergibt [15, 29]",
+       "[4, 61] und [15, 29] ergibt [4, 15, 29, 61]",
+       "[7, 18, 33, 52] und [4, 15, 29, 61] ergibt [4, 7, 15, 18, 29, 33, 52, 61]"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Vergleiche, die alle Aufrufe von mische zusammen ausführen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 17,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "vier Mischungen von Einzelelementen: je 1, zusammen 4",
+       "[18, 52] mit [7, 33]: 3 Vergleiche",
+       "[4, 61] mit [15, 29]: 3 Vergleiche",
+       "letzte Mischung: 7 Vergleiche, weil erst die 61 ohne Vergleich übrig bleibt",
+       "Insgesamt sind es 4 + 3 + 3 + 7 = 17 Vergleiche."
+      ],
+      "hinweise": [
+       {
+        "text": "vier Mischungen von Einzelelementen je 1, zusammen 4",
+        "punkte": 1
+       },
+       {
+        "text": "[18, 52] mit [7, 33] und [4, 61] mit [15, 29] je 3",
+        "punkte": 1
+       },
+       {
+        "text": "letzte Mischung 7, weil erst die 61 ohne Vergleich übrig bleibt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Das bisherige Programm nutzt ein O(n²)-Verfahren und braucht für 1 000 Werte 0,5 Sekunden. Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit dem alten Verfahren."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 2048,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 000 Werte sind 64 mal so viele wie 1 000 Werte.",
+       "Beim O(n²)-Verfahren wächst die Zeit um 64² = 4 096, also 0,5 s * 4 096 = 2 048 Sekunden, gut 34 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "64 000 Werte sind 64 mal so viele",
+        "punkte": 1
+       },
+       {
+        "text": "Zeit wächst um 64² = 4 096, 0,5 s · 4 096",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 51.27,
+       "toleranz": 0.6,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Bei O(n log n) wächst die Zeit um 64 * log2(64 000) / log2(1 000), das sind etwa 64 * 15,97 / 9,97 = 102,5.",
+       "Mergesort braucht damit etwa 0,5 s * 102,5 = 51 Sekunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Faktor 64 · log2(64 000) / log2(1 000) = 64 · 15,97 / 9,97, etwa 102,5",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Verfahren für die großen Messreihen vorzuziehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mergesort ist für die großen Messreihen klar vorzuziehen, braucht aber zusätzlichen Speicher für die Teillisten."
+      ],
+      "hinweise": [
+       {
+        "text": "Mergesort, weil die Zeit nur mit n log n wächst (etwa 51 s statt gut 34 Minuten), braucht aber zusätzlichen Speicher für die Teillisten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u214",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 214,
+   "firma": "Stadthotel Zinnoberhof",
+   "ausgangssituation": [
+    "Das Stadthotel Zinnoberhof zeigt auf seiner Buchungsseite die freien Zimmer nach Preis sortiert. Die Sortierung im Hintergrund nutzt Quicksort mit dem letzten Element als Pivot und der Partitionierung aus Anlage 1.",
+    "Preise der freien Zimmer in Euro: [74, 129, 59, 98, 145, 62, 89]"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Partitionierung (Pseudocode)",
+     "zeilen": [
+      "FUNKTION partitioniere(a, lo, hi): Ganzzahl",
+      "  pivot = a[hi]",
+      "  i = lo - 1",
+      "  FÜR j = lo BIS hi - 1",
+      "    WENN a[j] <= pivot DANN",
+      "      i = i + 1",
+      "      tausche(a[i], a[j])",
+      "  tausche(a[i + 1], a[hi])",
+      "  RÜCKGABE i + 1"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Quicksort für die Zimmerpreise",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Führen Sie die erste Partitionierung durch. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeitpunkt",
+        "Liste bzw. Wert"
+       ],
+       "zeilen": [
+        [
+         "nach j = 2",
+         {
+          "loesung": [
+           "74, 59, 129, 98, 145, 62, 89",
+           "[74, 59, 129, 98, 145, 62, 89]",
+           "74,59,129,98,145,62,89",
+           "74 59 129 98 145 62 89"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nach j = 5",
+         {
+          "loesung": [
+           "74, 59, 62, 98, 145, 129, 89",
+           "[74, 59, 62, 98, 145, 129, 89]",
+           "74,59,62,98,145,129,89",
+           "74 59 62 98 145 129 89"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nach dem Schlusstausch",
+         {
+          "loesung": [
+           "74, 59, 62, 89, 145, 129, 98",
+           "[74, 59, 62, 89, 145, 129, 98]",
+           "74,59,62,89,145,129,98",
+           "74 59 62 89 145 129 98"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Index des Pivots",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Pivot 89",
+       "j = 0: 74 <= 89, i = 0, Tausch mit sich selbst",
+       "j = 1: 129 > 89, nichts",
+       "j = 2: 59 <= 89, i = 1, Tausch von 129 und 59: [74, 59, 129, 98, 145, 62, 89]",
+       "j = 3 und j = 4: 98 und 145 > 89, nichts",
+       "j = 5: 62 <= 89, i = 2, Tausch von 129 und 62: [74, 59, 62, 98, 145, 129, 89]",
+       "zum Schluss Tausch von a[3] = 98 und dem Pivot: [74, 59, 62, 89, 145, 129, 98]",
+       "Das Pivot 89 steht an Index 3 und damit an seiner endgültigen Stelle."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Quicksort nach der ersten Partitionierung weiterarbeitet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Links vom Pivot stehen nur kleinere oder gleiche, rechts nur größere Preise.",
+       "Beide Teillisten werden unabhängig voneinander auf dieselbe Weise sortiert.",
+       "Die Rekursion endet bei Teillisten mit höchstens einem Element."
+      ],
+      "hinweise": [
+       {
+        "text": "links vom Pivot nur kleinere oder gleiche, rechts nur größere Preise",
+        "punkte": 2
+       },
+       {
+        "text": "beide Teillisten werden unabhängig auf dieselbe Weise sortiert, Ende bei höchstens einem Element",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die rekursive Prozedur quicksort(a, lo, hi) in Pseudocode."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "PROZEDUR quicksort(a, lo, hi)",
+       "  WENN lo < hi DANN",
+       "    p = partitioniere(a, lo, hi)",
+       "    quicksort(a, lo, p - 1)",
+       "    quicksort(a, p + 1, hi)"
+      ],
+      "hinweise": [
+       {
+        "text": "Abbruch: nur wenn lo < hi",
+        "punkte": 2
+       },
+       {
+        "text": "partitioniere aufrufen",
+        "punkte": 1
+       },
+       {
+        "text": "rekursiv links bis p - 1 und rechts ab p + 1",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Abends sind die Preise schon aufsteigend sortiert, weil das System die Liste zwischenspeichert. Ermitteln Sie für sieben bereits sortierte Preise die Zahl der Vergleiche mit dem Pivot."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 21,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Bei sortierter Liste ist das letzte Element immer das größte, eine Teilliste bleibt leer.",
+       "Die Vergleiche betragen 6 + 5 + 4 + 3 + 2 + 1 = 21, also n * (n - 1) / 2."
+      ],
+      "hinweise": [
+       {
+        "text": "letztes Element immer das größte, eine Teilliste bleibt leer: 6 + 5 + 4 + 3 + 2 + 1",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie die Wahl des Pivots. Begründen Sie Ihre Bewertung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Das ist der schlechteste Fall mit O(n²) und einer Rekursionstiefe von n.",
+       "Abhilfe bieten ein zufälliges Pivot oder der Median aus erstem, mittlerem und letztem Element.",
+       "Im Durchschnitt arbeitet Quicksort mit O(n log n)."
+      ],
+      "hinweise": [
+       {
+        "text": "sortierte Eingabe ist der schlechteste Fall: O(n²) und Rekursionstiefe n, im Durchschnitt O(n log n)",
+        "punkte": 3
+       },
+       {
+        "text": "Abhilfe: zufälliges Pivot oder Median aus erstem, mittlerem und letztem Element",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
