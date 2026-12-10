@@ -982,9 +982,9 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "/22 = 1 024 Adressen",
+       "/22 = 1.024 Adressen",
        "belegt: 512 + 256 + 64 + 32 + 4 + 4 = 872",
-       "frei: 1 024 − 872 = 152 Adressen (10.10.3.104 bis 10.10.3.255)"
+       "frei: 1.024 − 872 = 152 Adressen (10.10.3.104 bis 10.10.3.255)"
       ],
       "hinweise": [
        {
@@ -1052,7 +1052,7 @@
       },
       "loesung": [
        "64 − 48 = 16 Bit für die Subnetz-ID",
-       "2^16 = 65 536 Subnetze"
+       "2^16 = 65.536 Subnetze"
       ],
       "hinweise": [
        {
@@ -1680,7 +1680,7 @@
       },
       "loesung": [
        "8 Subnetze = 3 zusätzliche Bit: /22 + 3 = /25, Maske 255.255.255.128",
-       "1 024 / 8 = 128 Adressen je Subnetz"
+       "1.024 / 8 = 128 Adressen je Subnetz"
       ]
      },
      {
@@ -2098,7 +2098,7 @@
    "firma": "Molkerei Grünwiesen",
    "ausgangssituation": [
     "Die Molkerei Grünwiesen erhält vom Provider das IPv6-Präfix 2001:db8:4c00::/48 und führt Dual-Stack ein. Das /48 wird in 16 gleich große Bereiche für die Werke geteilt. Die erste Hexziffer des vierten Blocks ist die Werknummer, beginnend mit 0 für das Hauptwerk.",
-    "Für die Planung gilt: MTU 1 500 Byte, IPv4-Header 20 Byte, IPv6-Header 40 Byte, TCP-Header 20 Byte (jeweils ohne Optionen)."
+    "Für die Planung gilt: MTU 1.500 Byte, IPv4-Header 20 Byte, IPv6-Header 40 Byte, TCP-Header 20 Byte (jeweils ohne Optionen)."
    ],
    "aufgabe": {
     "titel": "IPv4 und IPv6 im Dual-Stack",
@@ -2147,7 +2147,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 500 − 40 − 20 = 1 440 Byte (über IPv4: 1 460 Byte)"
+       "1.500 − 40 − 20 = 1.440 Byte (über IPv4: 1.460 Byte)"
       ],
       "hinweise": [
        {
@@ -3009,9 +3009,9 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "/22 = 1 024 Adressen",
+       "/22 = 1.024 Adressen",
        "belegt: 256 + 128 + 64 + 64 + 4 = 516",
-       "frei: 1 024 − 516 = 508 Adressen"
+       "frei: 1.024 − 516 = 508 Adressen"
       ],
       "hinweise": [
        {
@@ -3440,7 +3440,7 @@
    "herkunft": 40,
    "firma": "Messebau Vogelsang",
    "ausgangssituation": [
-    "Zwischen der Zentrale der Messebau Vogelsang und dem Rechenzentrum gibt es drei Wege. Die OSPF-Referenzbandbreite ist auf 10 000 Mbit/s eingestellt (Kosten = Referenzbandbreite / Bandbreite, mindestens 1).",
+    "Zwischen der Zentrale der Messebau Vogelsang und dem Rechenzentrum gibt es drei Wege. Die OSPF-Referenzbandbreite ist auf 10.000 Mbit/s eingestellt (Kosten = Referenzbandbreite / Bandbreite, mindestens 1).",
     "Weg 1: zwei Leitungen mit je 1 Gbit/s. Weg 2: drei Leitungen mit je 10 Gbit/s. Weg 3: eine Leitung mit 100 Mbit/s."
    ],
    "aufgabe": {
@@ -3503,10 +3503,10 @@
        ]
       },
       "loesung": [
-       "100 Mbit/s: 10 000 / 100 = 100",
-       "1 Gbit/s: 10 000 / 1 000 = 10",
-       "10 Gbit/s: 10 000 / 10 000 = 1",
-       "40 Gbit/s: 10 000 / 40 000 = 0,25, OSPF setzt mindestens 1"
+       "100 Mbit/s: 10.000 / 100 = 100",
+       "1 Gbit/s: 10.000 / 1.000 = 10",
+       "10 Gbit/s: 10.000 / 10.000 = 1",
+       "40 Gbit/s: 10.000 / 40.000 = 0,25, OSPF setzt mindestens 1"
       ]
      },
      {
@@ -3618,7 +3618,7 @@
        ]
       },
       "loesung": [
-       "Mit 100 Mbit/s als Referenz hat jede Leitung die Kosten 1 (100/1 000 und 100/10 000 werden auf 1 angehoben).",
+       "Mit 100 Mbit/s als Referenz hat jede Leitung die Kosten 1 (100/1.000 und 100/10.000 werden auf 1 angehoben).",
        "Weg 1: 2, Weg 2: 3, Weg 3: 1. OSPF wählt die langsame 100-Mbit/s-Leitung."
       ]
      },
@@ -4947,7 +4947,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "120 m · 60 m = 7 200 m²"
+       "120 m · 60 m = 7.200 m²"
       ],
       "hinweise": [
        {
@@ -4973,10 +4973,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 6 000 m²."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 6.000 m²."
       },
       "loesung": [
-       "7 200 m² / 600 m² = 12 Access Points"
+       "7.200 m² / 600 m² = 12 Access Points"
       ],
       "hinweise": [
        {
@@ -5349,7 +5349,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 100 kbit/s = 2 500 kbit/s = 2,5 Mbit/s"
+       "25 · 100 kbit/s = 2.500 kbit/s = 2,5 Mbit/s"
       ],
       "hinweise": [
        {
@@ -5549,7 +5549,7 @@
       },
       "loesung": [
        "20 Mbit/s · 0,4 = 8 Mbit/s",
-       "8 000 kbit/s / 100 kbit/s = 80 Gespräche"
+       "8.000 kbit/s / 100 kbit/s = 80 Gespräche"
       ],
       "hinweise": [
        {
@@ -6919,7 +6919,7 @@
       },
       "loesung": [
        "32 − 21 = 11 Hostbit",
-       "2^11 − 2 = 2 046 Adressen"
+       "2^11 − 2 = 2.046 Adressen"
       ],
       "hinweise": [
        {
@@ -7577,7 +7577,7 @@
        ]
       },
       "loesung": [
-       "10.20.32.0 bis 10.20.47.255, 4 096 Adressen"
+       "10.20.32.0 bis 10.20.47.255, 4.096 Adressen"
       ]
      },
      {
@@ -7861,7 +7861,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "48 · 25 Gbit/s = 1 200 Gbit/s"
+       "48 · 25 Gbit/s = 1.200 Gbit/s"
       ],
       "hinweise": [
        {
@@ -7914,7 +7914,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 300 Gbit/s."
       },
       "loesung": [
-       "1 200 : 400 = 3 : 1"
+       "1.200 : 400 = 3 : 1"
       ],
       "hinweise": [
        {
@@ -7962,7 +7962,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "32 · 48 = 1 536 Server-Ports"
+       "32 · 48 = 1.536 Server-Ports"
       ],
       "hinweise": [
        {
@@ -8383,7 +8383,7 @@
    "firma": "Vermessungsbüro Lotrecht",
    "ausgangssituation": [
     "Eine Außenstelle des Vermessungsbüros Lotrecht ist über eine 100-Mbit/s-Leitung angebunden, die Round-Trip-Time (RTT) beträgt 40 ms.",
-    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65 535 Byte nutzt. Die Übertragung bleibt weit unter der Leitungsgeschwindigkeit, obwohl die Leitung frei ist."
+    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65.535 Byte nutzt. Die Übertragung bleibt weit unter der Leitungsgeschwindigkeit, obwohl die Leitung frei ist."
    ],
    "aufgabe": {
     "titel": "Langsame Dateiübertragung über eine WAN-Strecke",
@@ -8408,8 +8408,8 @@
       },
       "loesung": [
        "höchstens ein Fenster unbestätigter Daten je RTT",
-       "65 535 Byte · 8 = 524 280 Bit",
-       "524 280 Bit / 0,04 s = 13 107 000 Bit/s ≈ 13,1 Mbit/s"
+       "65.535 Byte · 8 = 524.280 Bit",
+       "524.280 Bit / 0,04 s = 13.107.000 Bit/s ≈ 13,1 Mbit/s"
       ],
       "hinweise": [
        {
@@ -8437,8 +8437,8 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "100 000 000 Bit/s · 0,04 s = 4 000 000 Bit",
-       "4 000 000 Bit / 8 = 500 000 Byte"
+       "100.000.000 Bit/s · 0,04 s = 4.000.000 Bit",
+       "4.000.000 Bit / 8 = 500.000 Byte"
       ],
       "hinweise": [
        {
@@ -8482,11 +8482,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Window Scaling wird beim Verbindungsaufbau ausgehandelt und vergrößert das Fenster über 65 535 Byte hinaus. Aktuelle Programme und Betriebssysteme nutzen das automatisch."
+       "Window Scaling wird beim Verbindungsaufbau ausgehandelt und vergrößert das Fenster über 65.535 Byte hinaus. Aktuelle Programme und Betriebssysteme nutzen das automatisch."
       ],
       "hinweise": [
        {
-        "text": "Option beim Verbindungsaufbau vergrößert das Fenster über 65 535 Byte hinaus, aktuelle Programme/Betriebssysteme handeln große Fenster aus",
+        "text": "Option beim Verbindungsaufbau vergrößert das Fenster über 65.535 Byte hinaus, aktuelle Programme/Betriebssysteme handeln große Fenster aus",
         "punkte": 3
        }
       ]
@@ -8782,11 +8782,11 @@
      ],
      "zeilen": [
       [
-       "Bereich 1 (5 150 bis 5 350 MHz)",
+       "Bereich 1 (5.150 bis 5.350 MHz)",
        "36, 40, 44, 48, 52, 56, 60, 64 (ab 52 mit DFS)"
       ],
       [
-       "Bereich 2 (5 470 bis 5 725 MHz)",
+       "Bereich 2 (5.470 bis 5.725 MHz)",
        "von 100 bis 140 jede vierte Nummer (100, 104, 108, …, 140), alle mit DFS"
       ]
      ]
@@ -9872,7 +9872,7 @@
       "loesung": [
        "VLAN 10: 510 − 20 = 490",
        "VLAN 20: 254 − 20 = 234",
-       "VLAN 30: 1 022 − 20 = 1 002"
+       "VLAN 30: 1.022 − 20 = 1.002"
       ]
      },
      {
@@ -9956,7 +9956,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "65 535 − 1 024 + 1 = 64 512 Ports"
+       "65.535 − 1.024 + 1 = 64.512 Ports"
       ],
       "hinweise": [
        {
@@ -9980,7 +9980,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "900 · 90 = 81 000"
+       "900 · 90 = 81.000"
       ],
       "hinweise": [
        {
@@ -10028,10 +10028,10 @@
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 80 000 Verbindungen."
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 80.000 Verbindungen."
       },
       "loesung": [
-       "81 000 · 1,25 = 101 250"
+       "81.000 · 1,25 = 101.250"
       ],
       "hinweise": [
        {
@@ -10057,11 +10057,11 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 130 000 Verbindungen."
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 130.000 Verbindungen."
       },
       "loesung": [
-       "101 250 / 64 512 ≈ 1,57",
-       "aufgerundet 2 Adressen (129 024 Ports)"
+       "101.250 / 64.512 ≈ 1,57",
+       "aufgerundet 2 Adressen (129.024 Ports)"
       ],
       "hinweise": [
        {
@@ -10297,7 +10297,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "/20: 2^12 = 4 096"
+       "/20: 2^12 = 4.096"
       ],
       "hinweise": [
        {
@@ -10642,7 +10642,7 @@
    "ausgangssituation": [
     "Der Fileserver FS01 der Steuerkanzlei Wiesgrund hat zwei Netzwerkkarten: NIC 1 im Servernetz (1 Gbit/s) mit 10.20.5.20/24 und Standardgateway 10.20.5.1, NIC 2 im Backupnetz (10 Gbit/s) mit 10.99.0.20/24.",
     "Der Backupserver 10.99.4.10 steht in einem anderen Brandabschnitt im Netz 10.99.4.0/24. Beide Backupnetze verbindet der Router 10.99.0.1. Ein Kollege hat an NIC 2 zusätzlich das Standardgateway 10.99.0.1 eingetragen. Seitdem erreichen Clients aus anderen Netzen den Server nur noch sporadisch.",
-    "Die Vollsicherung umfasst 3,6 TB. Das Backupziel schreibt höchstens 500 MB/s. Es gilt 1 TB = 1 000 000 MB, nutzbar sind 80 % der Leitungsgeschwindigkeit."
+    "Die Vollsicherung umfasst 3,6 TB. Das Backupziel schreibt höchstens 500 MB/s. Es gilt 1 TB = 1.000.000 MB, nutzbar sind 80 % der Leitungsgeschwindigkeit."
    ],
    "aufgabe": {
     "titel": "Server mit zweiter Netzwerkkarte für das Backupnetz",
@@ -10737,8 +10737,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 000 Mbit/s · 0,8 = 800 Mbit/s = 100 MB/s",
-       "3 600 000 MB / 100 MB/s = 36 000 s = 10 h"
+       "1.000 Mbit/s · 0,8 = 800 Mbit/s = 100 MB/s",
+       "3.600.000 MB / 100 MB/s = 36.000 s = 10 h"
       ],
       "hinweise": [
        {
@@ -10762,8 +10762,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10 000 Mbit/s · 0,8 = 8 000 Mbit/s = 1 000 MB/s",
-       "das Backupziel schafft nur 500 MB/s: 3 600 000 MB / 500 MB/s = 7 200 s = 2 h"
+       "10.000 Mbit/s · 0,8 = 8.000 Mbit/s = 1.000 MB/s",
+       "das Backupziel schafft nur 500 MB/s: 3.600.000 MB / 500 MB/s = 7.200 s = 2 h"
       ],
       "hinweise": [
        {
@@ -11737,7 +11737,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "700 Mbit/s + 400 Mbit/s = 1 100 Mbit/s"
+       "700 Mbit/s + 400 Mbit/s = 1.100 Mbit/s"
       ],
       "hinweise": [
        {
@@ -11763,14 +11763,14 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 1 000 Mbit/s."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 1.000 Mbit/s."
       },
       "loesung": [
-       "1 100 Mbit/s / 1 000 Mbit/s · 100 % = 110 %"
+       "1.100 Mbit/s / 1.000 Mbit/s · 100 % = 110 %"
       ],
       "hinweise": [
        {
-        "text": "auf 1 000 Mbit/s bezogen",
+        "text": "auf 1.000 Mbit/s bezogen",
         "punkte": 1
        }
       ]
@@ -12033,7 +12033,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 20 Räumen."
       },
       "loesung": [
-       "23 · 60 Mbit/s = 1 380 Mbit/s"
+       "23 · 60 Mbit/s = 1.380 Mbit/s"
       ],
       "hinweise": [
        {
@@ -12055,11 +12055,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Der Bedarf in der Spitze von 1 380 Mbit/s liegt über den 1 000 Mbit/s des Anschlusses. In der Spitze werden Anwendungen langsam."
+       "Nein. Der Bedarf in der Spitze von 1.380 Mbit/s liegt über den 1.000 Mbit/s des Anschlusses. In der Spitze werden Anwendungen langsam."
       ],
       "hinweise": [
        {
-        "text": "nein: der Bedarf aus Teil ac liegt über den 1 000 Mbit/s des Anschlusses, in der Spitze kommt es zu Engpässen",
+        "text": "nein: der Bedarf aus Teil ac liegt über den 1.000 Mbit/s des Anschlusses, in der Spitze kommt es zu Engpässen",
         "punkte": 3
        }
       ]
@@ -12182,7 +12182,7 @@
    "herkunft": 164,
    "firma": "Filmproduktion Lichtspur",
    "ausgangssituation": [
-    "Die Filmproduktion Lichtspur richtet 12 Schnittplätze ein. Jeder Platz liest in der Spitze einen Videostrom von 1 200 Mbit/s vom zentralen NAS.",
+    "Die Filmproduktion Lichtspur richtet 12 Schnittplätze ein. Jeder Platz liest in der Spitze einen Videostrom von 1.200 Mbit/s vom zentralen NAS.",
     "Die Schnittplätze sind höchstens 35 m vom neuen Access-Switch entfernt. Das NAS steht im Serverraum, die Kabelstrecke zum Switch ist 70 m lang. Das NAS hat zwei 25-Gbit/s-Anschlüsse, die per LACP mit dem Switch verbunden werden.",
     "Das Team möchte Jumbo Frames nutzen."
    ],
@@ -12206,11 +12206,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "1 200 Mbit/s liegen über 1 Gbit/s. Die Schnittplätze brauchen mindestens 2,5 Gbit/s, sinnvoll sind 10 Gbit/s."
+       "1.200 Mbit/s liegen über 1 Gbit/s. Die Schnittplätze brauchen mindestens 2,5 Gbit/s, sinnvoll sind 10 Gbit/s."
       ],
       "hinweise": [
        {
-        "text": "1 200 Mbit/s liegen über 1 Gbit/s; mindestens 2,5 Gbit/s, sinnvoll 10 Gbit/s",
+        "text": "1.200 Mbit/s liegen über 1 Gbit/s; mindestens 2,5 Gbit/s, sinnvoll 10 Gbit/s",
         "punkte": 3
        }
       ]
@@ -12490,7 +12490,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Für Variante B wird die Wartung mit 25,00 € pro Monat angesetzt. Berechnen Sie die kleinste Zahl voller Monate, nach der Variante B insgesamt günstiger ist als Variante C. Geben Sie das Ergebnis in Monaten an."
+       "Für Variante B wird die Wartung mit 25,00 € pro Monat angesetzt. Berechnen Sie, nach wie vielen vollen Monaten Variante B insgesamt erstmals günstiger ist als Variante C."
       ],
       "punkte": 3,
       "antwort": {
@@ -12577,7 +12577,7 @@
    "firma": "Klinikum Sonnwendtal",
    "ausgangssituation": [
     "Das Krankenhausinformationssystem (KIS) des Klinikums Sonnwendtal ist von den Stationen über drei hintereinander liegende Netzebenen erreichbar: Access-Switch (Verfügbarkeit 99,9 %), Core-Switch (99,5 %, einschließlich Wartungen) und Rechenzentrums-Switch (99,9 %).",
-    "Jede Ebene ist heute nur einfach vorhanden. Die Klinikleitung verlangt für den Netzpfad mindestens 99,99 %. Es gelten 8 760 Stunden pro Jahr und unabhängige Ausfälle."
+    "Jede Ebene ist heute nur einfach vorhanden. Die Klinikleitung verlangt für den Netzpfad mindestens 99,99 %. Es gelten 8.760 Stunden pro Jahr und unabhängige Ausfälle."
    ],
    "aufgabe": {
     "titel": "Verfügbarkeit des Krankenhausnetzes durch Redundanz erhöhen",
@@ -12631,7 +12631,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit der gerundeten Verfügbarkeit 99,20 %."
       },
       "loesung": [
-       "8 760 · (1 - 0,993011) = 61,2 h"
+       "8.760 · (1 - 0,993011) = 61,2 h"
       ],
       "hinweise": [
        {
@@ -12710,7 +12710,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer Verfügbarkeit von 99,990 %."
       },
       "loesung": [
-       "8 760 · 60 · (1 - 0,999973) = 14 min"
+       "8.760 · 60 · (1 - 0,999973) = 14 min"
       ],
       "hinweise": [
        {
@@ -12887,7 +12887,7 @@
        ]
       },
       "loesung": [
-       "Versatz 23 · 64 = 1 472 Adressen = 5 · 256 + 192",
+       "Versatz 23 · 64 = 1.472 Adressen = 5 · 256 + 192",
        "Netz 10.50.5.192/26, Gateway 10.50.5.193, Broadcast 10.50.5.255"
       ]
      },
@@ -12935,7 +12935,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 500 Mbit/s."
       },
       "loesung": [
-       "für Mandanten nutzbar 1 000 Mbit/s · 0,8 = 800 Mbit/s",
+       "für Mandanten nutzbar 1.000 Mbit/s · 0,8 = 800 Mbit/s",
        "(800 - 600) / 25 = 8 weitere Mandanten"
       ],
       "hinweise": [
@@ -13203,11 +13203,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "64 · 51 m = 3 264 m, geteilt durch 500 m ergibt 6,5, also 7 Trommeln. Das ist zu knapp, weil die Reststücke jeder Trommel kürzer als eine Strecke und damit nicht nutzbar sind."
+       "64 · 51 m = 3.264 m, geteilt durch 500 m ergibt 6,5, also 7 Trommeln. Das ist zu knapp, weil die Reststücke jeder Trommel kürzer als eine Strecke und damit nicht nutzbar sind."
       ],
       "hinweise": [
        {
-        "text": "3 264 m / 500 m = 6,5, also 7 Trommeln; Reststücke der Trommeln sind kürzer als eine Strecke und nicht nutzbar",
+        "text": "3.264 m / 500 m = 6,5, also 7 Trommeln; Reststücke der Trommeln sind kürzer als eine Strecke und nicht nutzbar",
         "punkte": 3
        }
       ]
@@ -13252,7 +13252,7 @@
    "ausgangssituation": [
     "Die Messegesellschaft Rheinauen betreibt in Halle 3 ein offenes Besucher-WLAN im Netz 172.30.0.0/22. Das Gateway hat 172.30.0.1, alle übrigen Hostadressen stehen im DHCP-Pool. Die Lease-Zeit beträgt 8 Stunden.",
     "Im Netz 172.30.4.0/24 liegt das Ausstellernetz. Der Bereich 172.30.5.0 bis 172.30.31.255 ist frei.",
-    "An einem Messetag (9 bis 18 Uhr) kommen 6 000 Besucher. 40 % nutzen das WLAN mit durchschnittlich 1,2 Geräten. Die Ankünfte verteilen sich gleichmäßig über die 9 Stunden, ein Besucher bleibt im Mittel 3 Stunden.",
+    "An einem Messetag (9 bis 18 Uhr) kommen 6.000 Besucher. 40 % nutzen das WLAN mit durchschnittlich 1,2 Geräten. Die Ankünfte verteilen sich gleichmäßig über die 9 Stunden, ein Besucher bleibt im Mittel 3 Stunden.",
     "Vereinfachung: Eine Adresse ist ab der Ankunft belegt und bleibt nach dem Verlassen der Halle noch eine volle Lease-Zeit reserviert. Ein Client verlängert seine Lease nach der Hälfte der Lease-Zeit."
    ],
    "aufgabe": {
@@ -13277,8 +13277,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 000 · 0,4 = 2 400 Nutzer",
-       "2 400 · 1,2 = 2 880 Geräte"
+       "6.000 · 0,4 = 2.400 Nutzer",
+       "2.400 · 1,2 = 2.880 Geräte"
       ],
       "hinweise": [
        {
@@ -13304,10 +13304,10 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 2 700 Geräten."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 2.700 Geräten."
       },
       "loesung": [
-       "2 880 / 9 = 320 Geräte pro Stunde"
+       "2.880 / 9 = 320 Geräte pro Stunde"
       ],
       "hinweise": [
        {
@@ -13331,7 +13331,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 024 - 2 - 1 (Gateway) = 1 021"
+       "1.024 - 2 - 1 (Gateway) = 1.021"
       ],
       "hinweise": [
        {
@@ -13361,7 +13361,7 @@
       },
       "loesung": [
        "Jede Belegung dauert 3 + 8 = 11 Stunden, bis zum Abend wird keine Adresse frei",
-       "1 021 / 320 = 3,2 Stunden, also gegen 12:10 Uhr"
+       "1.021 / 320 = 3,2 Stunden, also gegen 12:10 Uhr"
       ],
       "hinweise": [
        {
@@ -13413,7 +13413,7 @@
       },
       "loesung": [
        "Belegungsdauer 3 + 1 = 4 Stunden",
-       "320 · 4 = 1 280 Adressen"
+       "320 · 4 = 1.280 Adressen"
       ],
       "hinweise": [
        {
@@ -13439,10 +13439,10 @@
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 1 200 Adressen."
+       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 1.200 Adressen."
       },
       "loesung": [
-       "1 280 · 1,3 = 1 664 Adressen"
+       "1.280 · 1,3 = 1.664 Adressen"
       ],
       "hinweise": [
        {
@@ -13455,7 +13455,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für den Bedarf aus Teil db das kleinste passende Netz, das im freien Bereich möglichst weit vorn liegt. Falls Sie db) nicht lösen konnten, rechnen Sie mit 1 500 Adressen."
+       "Ermitteln Sie für den Bedarf aus Teil db das kleinste passende Netz, das im freien Bereich möglichst weit vorn liegt. Falls Sie db) nicht lösen konnten, rechnen Sie mit 1.500 Adressen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13496,7 +13496,7 @@
        ]
       },
       "loesung": [
-       "1 664 Adressen plus Gateway: /22 bietet 1 022 Hostadressen (zu wenig), /21 bietet 2 046",
+       "1.664 Adressen plus Gateway: /22 bietet 1.022 Hostadressen (zu wenig), /21 bietet 2.046",
        "ein /21 beginnt bei einem Vielfachen von 8 im dritten Oktett; 172.30.0.0/21 enthält das Ausstellernetz, das erste freie ist 172.30.8.0/21",
        "172.30.8.0/21, Maske 255.255.248.0, Hosts 172.30.8.1 bis 172.30.15.254, Broadcast 172.30.15.255"
       ]
@@ -13522,7 +13522,7 @@
       },
       "loesung": [
        "gleichzeitig anwesend 320 · 3 = 960 Geräte",
-       "Verlängerung alle 30 Minuten: 960 · 2 = 1 920 pro Stunde"
+       "Verlängerung alle 30 Minuten: 960 · 2 = 1.920 pro Stunde"
       ],
       "hinweise": [
        {
@@ -13657,7 +13657,7 @@
        ]
       },
       "loesung": [
-       "60 · 32 = 1 920 Adressen: 10.160.0.0 bis 10.160.7.127, WEA 60 = 10.160.7.96/27",
+       "60 · 32 = 1.920 Adressen: 10.160.0.0 bis 10.160.7.127, WEA 60 = 10.160.7.96/27",
        "kleinstes umfassendes Präfix 10.160.0.0/21 (64 Netze)"
       ]
      },
@@ -13795,7 +13795,7 @@
    "ausgangssituation": [
     "Der Reiseveranstalter Sonnenbogen hat ein Außenbüro über einen DSL-Anschluss mit PPPoE angebunden. Ein IPsec-Tunnel verbindet das Büro mit der Zentrale. Seit der Umstellung klappt ein Ping auf den Buchungsserver, die Weboberfläche lädt aber nur halb, große Dateien brechen ab.",
     "Die Firewall der Zentrale verwirft alle ICMP-Pakete außer Echo Request und Echo Reply.",
-    "Ethernet-MTU 1 500 Byte, PPPoE benötigt 8 Byte, der IPsec-Tunnel höchstens 73 Byte Overhead. IP- und TCP-Header haben je 20 Byte, der ICMP-Header 8 Byte."
+    "Ethernet-MTU 1.500 Byte, PPPoE benötigt 8 Byte, der IPsec-Tunnel höchstens 73 Byte Overhead. IP- und TCP-Header haben je 20 Byte, der ICMP-Header 8 Byte."
    ],
    "aufgabe": {
     "titel": "Webseiten laden im Standort-VPN nicht",
@@ -13817,11 +13817,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Durch PPPoE und IPsec passen weniger Nutzdaten in ein Paket. Kleine Pakete wie ein Ping gehen durch, volle Pakete mit 1 500 Byte sind zu groß. Sie haben meist das Don't-Fragment-Bit gesetzt und werden verworfen."
+       "Durch PPPoE und IPsec passen weniger Nutzdaten in ein Paket. Kleine Pakete wie ein Ping gehen durch, volle Pakete mit 1.500 Byte sind zu groß. Sie haben meist das Don't-Fragment-Bit gesetzt und werden verworfen."
       ],
       "hinweise": [
        {
-        "text": "PPPoE und IPsec verkleinern die nutzbare Paketgröße; kleine Pakete passen, volle 1 500-Byte-Pakete mit Don't-Fragment-Bit sind zu groß und werden verworfen",
+        "text": "PPPoE und IPsec verkleinern die nutzbare Paketgröße; kleine Pakete passen, volle 1.500-Byte-Pakete mit Don't-Fragment-Bit sind zu groß und werden verworfen",
         "punkte": 3
        }
       ]
@@ -13863,7 +13863,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 500 - 8 = 1 492 Byte"
+       "1.500 - 8 = 1.492 Byte"
       ],
       "hinweise": [
        {
@@ -13889,10 +13889,10 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer MTU von 1 490 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer MTU von 1.490 Byte."
       },
       "loesung": [
-       "1 492 - 73 = 1 419 Byte"
+       "1.492 - 73 = 1.419 Byte"
       ],
       "hinweise": [
        {
@@ -13918,10 +13918,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1 400 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1.400 Byte."
       },
       "loesung": [
-       "1 419 - 20 (IP) - 20 (TCP) = 1 379 Byte"
+       "1.419 - 20 (IP) - 20 (TCP) = 1.379 Byte"
       ],
       "hinweise": [
        {
@@ -13943,7 +13943,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1 379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen, auch ohne ICMP-Meldungen."
+       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1.379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen, auch ohne ICMP-Meldungen."
       ],
       "hinweise": [
        {
@@ -14003,10 +14003,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1 400 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1.400 Byte."
       },
       "loesung": [
-       "1 419 - 20 (IP) - 8 (ICMP) = 1 391 Byte",
+       "1.419 - 20 (IP) - 8 (ICMP) = 1.391 Byte",
        "ping -f -l 1391 klappt, ping -f -l 1392 nicht mehr"
       ],
       "hinweise": [
@@ -14201,7 +14201,7 @@
    "ausgangssituation": [
     "Die Autovermietung Fahrwerk hat ihre Außenstelle mit dem Netz 10.5.40.0/24 geschlossen. Der Tunnel und die spezifische Route dorthin wurden auf dem VPN-Router R2 gelöscht. Seitdem ist die Transferstrecke zwischen den Routern in der Zentrale zeitweise überlastet.",
     "R1 (Kernrouter, 10.0.0.1): 10.5.0.0/16 über 10.0.0.2 (R2), 0.0.0.0/0 zur Internet-Firewall. R2 (VPN-Router, 10.0.0.2): 10.5.0.0/24 bis 10.5.39.0/24 jeweils in einen Tunnel, 0.0.0.0/0 über 10.0.0.1 (R1).",
-    "Ein Sicherungsjob auf einem Server sendet weiterhin 200 Pakete pro Sekunde zu je 1 000 Byte an 10.5.40.10, mit TTL 128. Der Server erreicht R1 direkt, R1 hat im Servernetz die Adresse 10.1.0.1. Die Transferstrecke zwischen R1 und R2 hat 100 Mbit/s je Richtung (Vollduplex)."
+    "Ein Sicherungsjob auf einem Server sendet weiterhin 200 Pakete pro Sekunde zu je 1.000 Byte an 10.5.40.10, mit TTL 128. Der Server erreicht R1 direkt, R1 hat im Servernetz die Adresse 10.1.0.1. Die Transferstrecke zwischen R1 und R2 hat 100 Mbit/s je Richtung (Vollduplex)."
    ],
    "aufgabe": {
     "titel": "Routingschleife nach dem Abbau einer Außenstelle",
@@ -14300,7 +14300,7 @@
       },
       "loesung": [
        "Der 1., 3., 5. … Durchlauf geht von R1 zu R2: von 127 Durchläufen sind das 64",
-       "200 · 1 000 Byte · 8 · 64 = 102 400 000 bit/s = 102,4 Mbit/s"
+       "200 · 1.000 Byte · 8 · 64 = 102.400.000 bit/s = 102,4 Mbit/s"
       ],
       "hinweise": [
        {
@@ -14619,8 +14619,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "180 + 240 + 310 + 150 + 420 + 380 + 260 + 200 = 2 140 m",
-       "doppelt: 4 280 m"
+       "180 + 240 + 310 + 150 + 420 + 380 + 260 + 200 = 2.140 m",
+       "doppelt: 4.280 m"
       ],
       "hinweise": [
        {
@@ -14646,7 +14646,7 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 4 000 m."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 4.000 m."
       },
       "loesung": [
        "4.280 · 45 = 192.600,00 €"
@@ -14673,7 +14673,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "180 + 120 + 150 + 200 + 170 + 90 + 140 + 110 + 200 = 1 360 m"
+       "180 + 120 + 150 + 200 + 170 + 90 + 140 + 110 + 200 = 1.360 m"
       ],
       "hinweise": [
        {
@@ -14699,7 +14699,7 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 1 400 m."
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 1.400 m."
       },
       "loesung": [
        "1.360 · 45 = 61.200,00 €"
@@ -14808,7 +14808,7 @@
    "herkunft": 195,
    "firma": "Konzertagentur Bühnenlicht",
    "ausgangssituation": [
-    "Die Konzertagentur Bühnenlicht verkauft Tickets über einen eigenen Webshop. Beim letzten Vorverkaufsstart kamen in der Spitze 60 000 Anfragen pro Minute, der einzelne Webserver brach zusammen.",
+    "Die Konzertagentur Bühnenlicht verkauft Tickets über einen eigenen Webshop. Beim letzten Vorverkaufsstart kamen in der Spitze 60.000 Anfragen pro Minute, der einzelne Webserver brach zusammen.",
     "Neu geplant ist ein Load Balancer vor mehreren gleichen Webservern. Ein Webserver schafft 250 Anfragen pro Sekunde und soll höchstens zu 70 % ausgelastet sein. Fällt ein Server aus, muss die Leistung trotzdem reichen (N+1).",
     "Der Load Balancer prüft die Server alle 5 Sekunden per Health Check. Nach 3 Fehlschlägen nimmt er einen Server aus der Verteilung. Kunden legen Tickets in einen Warenkorb."
    ],
@@ -14834,7 +14834,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 000 / 60 = 1 000 Anfragen pro Sekunde"
+       "60.000 / 60 = 1.000 Anfragen pro Sekunde"
       ],
       "hinweise": [
        {
@@ -14860,11 +14860,11 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 1 200 Anfragen pro Sekunde."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 1.200 Anfragen pro Sekunde."
       },
       "loesung": [
        "nutzbar je Server 250 · 0,7 = 175 Anfragen/s",
-       "1 000 / 175 = 5,71, aufgerundet 6 Server"
+       "1.000 / 175 = 5,71, aufgerundet 6 Server"
       ],
       "hinweise": [
        {
@@ -14893,8 +14893,8 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 5 Servern."
       },
       "loesung": [
-       "7 Server · 250 Anfragen/s = 1 750 Anfragen/s",
-       "1 000 / 1 750 · 100 % = 57,14 %"
+       "7 Server · 250 Anfragen/s = 1.750 Anfragen/s",
+       "1.000 / 1.750 · 100 % = 57,14 %"
       ],
       "hinweise": [
        {
@@ -14947,8 +14947,8 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 20 s."
       },
       "loesung": [
-       "1 000 / 8 = 125 Anfragen pro Sekunde je Server",
-       "125 · 15 s = 1 875 Anfragen"
+       "1.000 / 8 = 125 Anfragen pro Sekunde je Server",
+       "125 · 15 s = 1.875 Anfragen"
       ],
       "hinweise": [
        {
@@ -15046,7 +15046,7 @@
    "ausgangssituation": [
     "Die Hochbau Steinmetz GmbH richtet für 18 Monate ein Baubüro aus Containern ein. Es gibt keinen Festnetzanschluss, geplant ist ein 5G-Router mit Außenantenne. Die Container stehen in zwei Blöcken, 80 m voneinander entfernt: Block A Bauleitung und Server-Schrank, Block B Besprechung und Poliere.",
     "Bedarf: 25 Arbeitsplätze mit je 2 Mbit/s in der Spitze, bis zu 4 Videokonferenzen gleichzeitig mit je 3 Mbit/s. Je Arbeitsplatz und Arbeitstag werden etwa 3 GB übertragen, 21 Arbeitstage pro Monat.",
-    "Zwei Baustellenkameras sollen dauerhaft je 2 Mbit/s in die Cloud hochladen. Es gelten 30 Tage pro Monat und 1 GB = 1 000 MB."
+    "Zwei Baustellenkameras sollen dauerhaft je 2 Mbit/s in die Cloud hochladen. Es gelten 30 Tage pro Monat und 1 GB = 1.000 MB."
    ],
    "aufgabe": {
     "titel": "Netz für die Bürocontainer einer Großbaustelle",
@@ -15095,7 +15095,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 3 GB · 21 = 1 575 GB"
+       "25 · 3 GB · 21 = 1.575 GB"
       ],
       "hinweise": [
        {
@@ -15171,7 +15171,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 0,4 MB/s."
       },
       "loesung": [
-       "0,5 MB/s · 3 600 · 24 · 30 = 1 296 000 MB = 1 296 GB"
+       "0,5 MB/s · 3.600 · 24 · 30 = 1.296.000 MB = 1.296 GB"
       ],
       "hinweise": [
        {
@@ -15336,11 +15336,11 @@
        "2"
       ],
       "loesung": [
-       "R2 hat auf der Richtfunkstrecke eine IP-MTU von 9 000 Byte, R1 den Standardwert 1 500 Byte. OSPF vergleicht beim Austausch der Datenbankbeschreibungen (DBD) die MTU; bei ungleichen Werten bleibt die Nachbarschaft in EXSTART hängen. Lösung: auf beiden Seiten 1 500 Byte."
+       "R2 hat auf der Richtfunkstrecke eine IP-MTU von 9.000 Byte, R1 den Standardwert 1.500 Byte. OSPF vergleicht beim Austausch der Datenbankbeschreibungen (DBD) die MTU; bei ungleichen Werten bleibt die Nachbarschaft in EXSTART hängen. Lösung: auf beiden Seiten 1.500 Byte."
       ],
       "hinweise": [
        {
-        "text": "R2 hat IP-MTU 9 000, R1 1 500; OSPF vergleicht die MTU beim Austausch der DBD-Pakete, bei ungleichen Werten bleibt die Nachbarschaft in EXSTART/EXCHANGE; gleiche MTU (1 500) einstellen",
+        "text": "R2 hat IP-MTU 9.000, R1 1.500; OSPF vergleicht die MTU beim Austausch der DBD-Pakete, bei ungleichen Werten bleibt die Nachbarschaft in EXSTART/EXCHANGE; gleiche MTU (1.500) einstellen",
         "punkte": 3
        }
       ]
@@ -15444,7 +15444,7 @@
       },
       "loesung": [
        "Referenz 100 Mbit/s: Richtfunk 0,1 und Glasfaser 0,01 werden auf 1 gesetzt; direkt 1, über R3 2. OSPF wählt die Richtfunkstrecke.",
-       "Referenz 100 Gbit/s: Richtfunk 100 000 / 1 000 = 100, Glasfaser 100 000 / 10 000 = 10; über R3 10 + 10 = 20. OSPF nutzt jetzt die Glasfaser."
+       "Referenz 100 Gbit/s: Richtfunk 100.000 / 1.000 = 100, Glasfaser 100.000 / 10.000 = 10; über R3 10 + 10 = 20. OSPF nutzt jetzt die Glasfaser."
       ]
      },
      {
@@ -15698,7 +15698,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Jahre ein Angreifer braucht, um ein /64 mit 1 Million Adressen pro Sekunde vollständig abzusuchen (1 Jahr = 365 Tage). Runden Sie auf ganze Jahre. Geben Sie das Ergebnis in Jahren an."
+       "Berechnen Sie, wie viele Jahre ein Angreifer braucht, um ein /64 mit 1 Million Adressen pro Sekunde vollständig abzusuchen (1 Jahr = 365 Tage). Runden Sie auf ganze Jahre."
       ],
       "punkte": 2,
       "antwort": {
@@ -15710,7 +15710,7 @@
       },
       "loesung": [
        "2^64 / 10^6 s = 1,845 · 10^13 s",
-       "1,845 · 10^13 s / 31 536 000 s = 584 942 Jahre"
+       "1,845 · 10^13 s / 31.536.000 s = 584.942 Jahre"
       ],
       "hinweise": [
        {
@@ -16004,7 +16004,7 @@
       },
       "loesung": [
        "10.12.8.0/22: Broadcast 10.12.11.255, Hosts 10.12.8.1 bis 10.12.11.254",
-       "2^10 - 2 = 1 022 Hostadressen"
+       "2^10 - 2 = 1.022 Hostadressen"
       ]
      },
      {
@@ -16093,7 +16093,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 024 - 256 = 768 Adressen"
+       "1.024 - 256 = 768 Adressen"
       ],
       "hinweise": [
        {
@@ -16534,7 +16534,7 @@
       },
       "loesung": [
        "10 Gbit/s · 0,9 = 9 Gbit/s",
-       "18 · 10^12 · 8 bit / (9 · 10^9 bit/s) = 16 000 s = 4,44 h"
+       "18 · 10^12 · 8 bit / (9 · 10^9 bit/s) = 16.000 s = 4,44 h"
       ],
       "hinweise": [
        {
@@ -16559,7 +16559,7 @@
       },
       "loesung": [
        "4 · 9 Gbit/s = 36 Gbit/s = 4,5 GB/s, der Speicher schafft nur 2,5 GB/s",
-       "18 · 10^12 / (2,5 · 10^9) = 7 200 s = 2 h"
+       "18 · 10^12 / (2,5 · 10^9) = 7.200 s = 2 h"
       ],
       "hinweise": [
        {
@@ -16672,7 +16672,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "64 · 48 000 · 24 bit/s = 73 728 000 bit/s = 73,728 Mbit/s",
+       "64 · 48.000 · 24 bit/s = 73.728.000 bit/s = 73,728 Mbit/s",
        "· 1,25 = 92,16 Mbit/s"
       ],
       "hinweise": [
@@ -16697,7 +16697,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "32 · 48 000 · 24 bit/s · 1,25 = 46,08 Mbit/s"
+       "32 · 48.000 · 24 bit/s · 1,25 = 46,08 Mbit/s"
       ],
       "hinweise": [
        {
@@ -16861,7 +16861,7 @@
    "herkunft": 225,
    "firma": "Ferienpark Wellenkamm",
    "ausgangssituation": [
-    "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5 500 MHz.",
+    "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5.500 MHz.",
     "Geräte: Sendeleistung 17 dBm, Antennengewinn je Seite 23 dBi, Kabelverlust je Seite 1 dB. Die Empfängerempfindlichkeit für die höchste Datenrate beträgt -65 dBm, als Reserve (Fading Margin) sind mindestens 10 dB gefordert.",
     "Vereinfacht gilt: höchstens 30 dBm EIRP in diesem Band. Freiraumdämpfung in dB = 20 · log10(d in km) + 20 · log10(f in MHz) + 32,44. Radius der ersten Fresnelzone in der Mitte in m = 17,32 · Wurzel(d in km / (4 · f in GHz))."
    ],
@@ -16957,7 +16957,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "20 · log10(0,8) + 20 · log10(5 500) + 32,44 = -1,94 + 74,81 + 32,44 = 105,3 dB"
+       "20 · log10(0,8) + 20 · log10(5.500) + 32,44 = -1,94 + 74,81 + 32,44 = 105,3 dB"
       ],
       "hinweise": [
        {
@@ -17134,8 +17134,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "80 · 60 GB = 4 800 GB",
-       "4 800 · 10^9 · 8 bit / (0,9 · 10^9 bit/s) = 42 667 s = 11,85 h"
+       "80 · 60 GB = 4.800 GB",
+       "4.800 · 10^9 · 8 bit / (0,9 · 10^9 bit/s) = 42.667 s = 11,85 h"
       ],
       "hinweise": [
        {
@@ -17183,7 +17183,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 800 · 10^9 · 8 bit / (9 · 10^9 bit/s) = 4 266,7 s = 71,11 min"
+       "4.800 · 10^9 · 8 bit / (9 · 10^9 bit/s) = 4.266,7 s = 71,11 min"
       ],
       "hinweise": [
        {
@@ -17207,8 +17207,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "128 · 300 Byte · 8 = 307 200 bit/s je PC",
-       "80 · 307 200 bit/s = 24,58 Mbit/s"
+       "128 · 300 Byte · 8 = 307.200 bit/s je PC",
+       "80 · 307.200 bit/s = 24,58 Mbit/s"
       ],
       "hinweise": [
        {
@@ -17580,7 +17580,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 90 Tunneln."
       },
       "loesung": [
-       "105 · 20 min = 2 100 min = 35 h"
+       "105 · 20 min = 2.100 min = 35 h"
       ],
       "hinweise": [
        {
@@ -17970,8 +17970,8 @@
    "firma": "Yachtwerft Möwenkai",
    "ausgangssituation": [
     "Die Yachtwerft Möwenkai mit 280 Beschäftigten trennt mit einer Firewall Büro, Konstruktion, Server und die Produktionsnetze. Die einzelne Firewall soll durch ein HA-Paar im Aktiv/Passiv-Betrieb ersetzt werden.",
-    "Spitzenlast: 1 Gbit/s Internet und 2,5 Gbit/s zwischen den internen Zonen, alles mit IPS. Für die nächsten 5 Jahre werden 30 % Wachstum erwartet. Sitzungen: je Beschäftigtem 150, je Produktionsgerät 20, es gibt 400 Produktionsgeräte. In der Spitze entstehen 15 000 neue Sitzungen pro Sekunde.",
-    "Datenblatt je Gerät: Modell A mit Threat Protection 1,8 Gbit/s, 2 Millionen Sitzungen, 60 000 neue Sitzungen pro Sekunde; Modell B mit Threat Protection 6 Gbit/s, 8 Millionen Sitzungen, 150 000 neue Sitzungen pro Sekunde. Eine Sitzungsänderung belegt auf der Synchronisationsleitung vereinfacht 256 Byte.",
+    "Spitzenlast: 1 Gbit/s Internet und 2,5 Gbit/s zwischen den internen Zonen, alles mit IPS. Für die nächsten 5 Jahre werden 30 % Wachstum erwartet. Sitzungen: je Beschäftigtem 150, je Produktionsgerät 20, es gibt 400 Produktionsgeräte. In der Spitze entstehen 15.000 neue Sitzungen pro Sekunde.",
+    "Datenblatt je Gerät: Modell A mit Threat Protection 1,8 Gbit/s, 2 Millionen Sitzungen, 60.000 neue Sitzungen pro Sekunde; Modell B mit Threat Protection 6 Gbit/s, 8 Millionen Sitzungen, 150.000 neue Sitzungen pro Sekunde. Eine Sitzungsänderung belegt auf der Synchronisationsleitung vereinfacht 256 Byte.",
     "Anlage 1 zeigt das Protokoll eines Umschalttests."
    ],
    "anlagen": [
@@ -18061,8 +18061,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "280 · 150 + 400 · 20 = 42 000 + 8 000 = 50 000",
-       "· 1,3 = 65 000 Sitzungen"
+       "280 · 150 + 400 · 20 = 42.000 + 8.000 = 50.000",
+       "· 1,3 = 65.000 Sitzungen"
       ],
       "hinweise": [
        {
@@ -18108,7 +18108,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "15 000 · 256 Byte · 8 = 30 720 000 bit/s = 30,72 Mbit/s"
+       "15.000 · 256 Byte · 8 = 30.720.000 bit/s = 30,72 Mbit/s"
       ],
       "hinweise": [
        {
@@ -18132,11 +18132,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "150 000 · 256 Byte · 8 = 307 200 000 bit/s = 307,2 Mbit/s, passt in eine 1-GbE-Synchronisationsleitung"
+       "150.000 · 256 Byte · 8 = 307.200.000 bit/s = 307,2 Mbit/s, passt in eine 1-GbE-Synchronisationsleitung"
       ],
       "hinweise": [
        {
-        "text": "150 000 neue Sitzungen pro Sekunde angesetzt",
+        "text": "150.000 neue Sitzungen pro Sekunde angesetzt",
         "punkte": 1
        }
       ]
@@ -18157,12 +18157,12 @@
        "1"
       ],
       "loesung": [
-       "Der Heartbeat lief nur über eine Leitung. Als sie ausfiel, hielt fw-b die aktive Firewall für tot und übernahm. 18 400 Sitzungen waren nicht synchronisiert, diese Verbindungen brachen ab.",
+       "Der Heartbeat lief nur über eine Leitung. Als sie ausfiel, hielt fw-b die aktive Firewall für tot und übernahm. 18.400 Sitzungen waren nicht synchronisiert, diese Verbindungen brachen ab.",
        "War fw-a noch aktiv, bestand zusätzlich die Gefahr eines Split-Brain mit zwei aktiven Geräten."
       ],
       "hinweise": [
        {
-        "text": "Heartbeat lief nur über eine Leitung; bei deren Ausfall hielt fw-b die aktive Firewall für tot und übernahm, 18 400 nicht synchronisierte Sitzungen brachen ab",
+        "text": "Heartbeat lief nur über eine Leitung; bei deren Ausfall hielt fw-b die aktive Firewall für tot und übernahm, 18.400 nicht synchronisierte Sitzungen brachen ab",
         "punkte": 3
        },
        {
@@ -18204,7 +18204,7 @@
    "ausgangssituation": [
     "Die Sprachschule Wortwerk unterrichtet in 12 Kursräumen, viele Kurse finden hybrid per Videokonferenz statt. Der Internetanschluss hat 300 Mbit/s im Download und 50 Mbit/s im Upload. Seit einigen Wochen friert das Bild der Kursräume zwischen 17 und 19 Uhr immer wieder ein.",
     "Die Firewall exportiert NetFlow-Daten, Anlage 1 zeigt die Mittelwerte im Upload zwischen 17 und 19 Uhr.",
-    "Abends laufen bis zu 8 Hybridkurse gleichzeitig, jeder braucht im Upload 2,5 Mbit/s. Das Büro braucht bis zu 8 Mbit/s. Die Datensicherung überträgt jede Nacht etwa 60 GB (1 GB = 1 000 MB).",
+    "Abends laufen bis zu 8 Hybridkurse gleichzeitig, jeder braucht im Upload 2,5 Mbit/s. Das Büro braucht bis zu 8 Mbit/s. Die Datensicherung überträgt jede Nacht etwa 60 GB (1 GB = 1.000 MB).",
     "Geplante Richtlinie für den Upload: Der Router formt auf 95 % der Leitung, Echtzeit bekommt den Bedarf plus 20 % garantiert, das Büro 8 Mbit/s."
    ],
    "anlagen": [
@@ -18409,8 +18409,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 000 MB · 8 = 480 000 Mbit",
-       "480 000 / 45 = 10 667 s = 2,96 h"
+       "60.000 MB · 8 = 480.000 Mbit",
+       "480.000 / 45 = 10.667 s = 2,96 h"
       ],
       "hinweise": [
        {
@@ -19319,7 +19319,7 @@
    "ausgangssituation": [
     "Die Bergbahnen Gipfelblick betreiben ein Mail-Relay (10.0.50.20) in der DMZ. Es nimmt Mails aus dem Internet für die Domain gipfelblick.example an, prüft sie und leitet sie an den internen Mailserver (10.0.10.25) weiter. Ausgehende Mails gibt der interne Mailserver an das Relay, das sie ins Internet zustellt.",
     "Seit einem Update nimmt das Relay Mails von jedem Absender an jede Domain an. Kurz darauf steht seine IP-Adresse auf mehreren Sperrlisten, Kunden erhalten Mails der Bergbahnen nicht mehr.",
-    "Es gehen täglich 12 000 Mails aus dem Internet ein, davon werden 35 % als Spam in die Quarantäne gelegt. Eine Mail ist im Mittel 60 KB groß, die Quarantäne bewahrt Mails 30 Tage auf. Es gilt 1 GB = 1 000 MB und 1 MB = 1 000 KB."
+    "Es gehen täglich 12.000 Mails aus dem Internet ein, davon werden 35 % als Spam in die Quarantäne gelegt. Eine Mail ist im Mittel 60 KB groß, die Quarantäne bewahrt Mails 30 Tage auf. Es gilt 1 GB = 1.000 MB und 1 MB = 1.000 KB."
    ],
    "aufgabe": {
     "titel": "Mail-Relay in der DMZ gegen Missbrauch absichern",
@@ -19393,9 +19393,9 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 000 · 0,35 = 4 200 Mails pro Tag",
-       "4 200 · 60 KB = 252 000 KB = 252 MB pro Tag",
-       "30 · 252 MB = 7 560 MB = 7,56 GB"
+       "12.000 · 0,35 = 4.200 Mails pro Tag",
+       "4.200 · 60 KB = 252.000 KB = 252 MB pro Tag",
+       "30 · 252 MB = 7.560 MB = 7,56 GB"
       ],
       "hinweise": [
        {
@@ -19622,7 +19622,7 @@
    "firma": "Unternehmensberatung Weitblick",
    "ausgangssituation": [
     "In der Unternehmensberatung Weitblick sind alle Netzwerkdosen aktiv, auch in den Besprechungsräumen mit Besucherzugang. Ein Besucher hat einen eigenen Router angeschlossen, der als DHCP-Server Adressen verteilt hat.",
-    "Die Access-Switches haben eine MAC-Tabelle mit 8 192 Einträgen, davon sind 1 792 belegt."
+    "Die Access-Switches haben eine MAC-Tabelle mit 8.192 Einträgen, davon sind 1.792 belegt."
    ],
    "aufgabe": {
     "titel": "Switchports im Büro absichern",
@@ -19716,7 +19716,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Ein Angreifer erzeugt 2 000 Pakete pro Sekunde mit zufälliger Absender-MAC. Berechnen Sie, nach wie vielen Sekunden die MAC-Tabelle voll ist. Runden Sie auf eine Nachkommastelle."
+       "Ein Angreifer erzeugt 2.000 Pakete pro Sekunde mit zufälliger Absender-MAC. Berechnen Sie, nach wie vielen Sekunden die MAC-Tabelle voll ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -19727,8 +19727,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "frei: 8 192 − 1 792 = 6 400 Einträge",
-       "6 400 / 2 000 = 3,2 s"
+       "frei: 8.192 − 1.792 = 6.400 Einträge",
+       "6.400 / 2.000 = 3,2 s"
       ],
       "hinweise": [
        {
@@ -19925,7 +19925,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Ein Wochenbericht zeigt 48 000 Mails mit der Absenderdomain, davon bestehen 45 600 die Prüfung. Berechnen Sie den Anteil der Mails, die nicht bestehen. Geben Sie das Ergebnis in Prozent an."
+       "Ein Wochenbericht zeigt 48.000 Mails mit der Absenderdomain, davon bestehen 45.600 die Prüfung. Berechnen Sie den Anteil der Mails, die nicht bestehen. Geben Sie das Ergebnis in Prozent an."
       ],
       "punkte": 2,
       "antwort": {
@@ -19936,8 +19936,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "48 000 − 45 600 = 2 400 Mails",
-       "2 400 / 48 000 · 100 % = 5 %"
+       "48.000 − 45.600 = 2.400 Mails",
+       "2.400 / 48.000 · 100 % = 5 %"
       ],
       "hinweise": [
        {
@@ -20059,7 +20059,7 @@
       },
       "loesung": [
        "24 · 4 Mbit/s = 96 Mbit/s",
-       "96 / 1 000 · 100 % = 9,6 %"
+       "96 / 1.000 · 100 % = 9,6 %"
       ],
       "hinweise": [
        {
@@ -20262,7 +20262,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "2 000 Mbit/s · 0,35 = 700 Mbit/s",
+       "2.000 Mbit/s · 0,35 = 700 Mbit/s",
        "600 / 700 · 100 % = 85,71 %"
       ],
       "hinweise": [
@@ -20284,7 +20284,7 @@
    "firma": "Kühllogistik Frostweg",
    "ausgangssituation": [
     "Bei der Kühllogistik Frostweg hat ein früherer Dienstleister den Terminalserver per Portweiterleitung (TCP 3389) aus dem Internet erreichbar gemacht, damit Disponenten von zu Hause arbeiten können.",
-    "Die Protokolle der letzten 24 Stunden zeigen 36 000 fehlgeschlagene Anmeldungen von 900 verschiedenen IP-Adressen gegen 300 verschiedene Benutzernamen, gleichmäßig verteilt.",
+    "Die Protokolle der letzten 24 Stunden zeigen 36.000 fehlgeschlagene Anmeldungen von 900 verschiedenen IP-Adressen gegen 300 verschiedene Benutzernamen, gleichmäßig verteilt.",
     "Die Kontosperre greift nach 5 Fehlversuchen und hebt sich nach 30 Minuten selbst auf."
    ],
    "aufgabe": {
@@ -20346,8 +20346,8 @@
        ]
       },
       "loesung": [
-       "36 000 / 300 = 120 Versuche je Konto",
-       "36 000 / 900 = 40 Versuche je Adresse; wenige Versuche je Adresse umgehen Sperren nach Adresse"
+       "36.000 / 300 = 120 Versuche je Konto",
+       "36.000 / 900 = 40 Versuche je Adresse; wenige Versuche je Adresse umgehen Sperren nach Adresse"
       ]
      },
      {
@@ -20379,7 +20379,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Tagen ein Angreifer die 1 000 häufigsten Passwörter für ein Konto durchprobiert hat. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, nach wie vielen Tagen ein Angreifer die 1.000 häufigsten Passwörter für ein Konto durchprobiert hat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -20395,7 +20395,7 @@
        "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 200 Versuchen."
       },
       "loesung": [
-       "1 000 / 240 = 4,17 Tage"
+       "1.000 / 240 = 4,17 Tage"
       ],
       "hinweise": [
        {
@@ -20476,7 +20476,7 @@
    "ausgangssituation": [
     "Der Obsthof Apfelgrund betreibt seit 8 Jahren ein Mitarbeiter-WLAN mit WPA2-Personal. Der Schlüssel besteht aus 8 Ziffern. Über dieses WLAN laufen auch Kasse, Warenwirtschaft und die Steuerung der Kühlräume.",
     "Jedes Jahr erhalten 35 Erntehelfer den Schlüssel, dazu kennen ihn 12 feste Mitarbeiter. Geändert wurde er nie.",
-    "Ein Sicherheitsdienstleister zeichnet vom Parkplatz aus die Anmeldung eines Geräts (4-Wege-Handshake) auf und errät den Schlüssel danach offline. Angenommene Rate: 400 000 Schlüssel pro Sekunde, ein Jahr hat 365 Tage."
+    "Ein Sicherheitsdienstleister zeichnet vom Parkplatz aus die Anmeldung eines Geräts (4-Wege-Handshake) auf und errät den Schlüssel danach offline. Angenommene Rate: 400.000 Schlüssel pro Sekunde, ein Jahr hat 365 Tage."
    ],
    "aufgabe": {
     "titel": "WLAN-Schlüssel offline geknackt",
@@ -20500,8 +20500,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10^8 = 100 000 000 Codes",
-       "100 000 000 / 400 000 = 250 s"
+       "10^8 = 100.000.000 Codes",
+       "100.000.000 / 400.000 = 250 s"
       ],
       "hinweise": [
        {
@@ -20526,8 +20526,8 @@
       },
       "loesung": [
        "62^12 ≈ 3,23 · 10^21 Schlüssel",
-       "3,23 · 10^21 / 400 000 ≈ 8,07 · 10^15 s",
-       "8,07 · 10^15 / 31 536 000 ≈ 256 Millionen Jahre"
+       "3,23 · 10^21 / 400.000 ≈ 8,07 · 10^15 s",
+       "8,07 · 10^15 / 31.536.000 ≈ 256 Millionen Jahre"
       ],
       "hinweise": [
        {
@@ -20707,7 +20707,7 @@
        ]
       },
       "loesung": [
-       "3 200 Byte / 64 Byte = 50"
+       "3.200 Byte / 64 Byte = 50"
       ]
      },
      {
@@ -21061,7 +21061,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "2 000 000 · 250 Byte = 500 000 000 Byte pro Tag",
+       "2.000.000 · 250 Byte = 500.000.000 Byte pro Tag",
        "90 · 0,5 GB = 45 GB"
       ],
       "hinweise": [
@@ -21221,8 +21221,8 @@
        "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 100 Byte."
       },
       "loesung": [
-       "22 · 86 400 s · 9 = 17 107 200 Anfragen",
-       "17 107 200 · 112,5 Byte = 1 924 560 000 Byte = 1,92 GB"
+       "22 · 86.400 s · 9 = 17.107.200 Anfragen",
+       "17.107.200 · 112,5 Byte = 1.924.560.000 Byte = 1,92 GB"
       ],
       "hinweise": [
        {
