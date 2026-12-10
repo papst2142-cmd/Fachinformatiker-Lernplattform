@@ -48728,6 +48728,987 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u1006",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 1006,
+   "firma": "Blütenbote Ahornfeld GmbH",
+   "ausgangssituation": [
+    "Die Blütenbote Ahornfeld GmbH nimmt Blumenbestellungen über eine Website und eine App an. Alle Bestellungen liegen in einer Datenbank auf einem gemieteten Server; auch die Marketingabteilung führt ihre Auswertungen direkt auf dieser Datenbank aus. Vor dem Valentinstag bittet Sie die IT-Leitung um eine Einschätzung."
+   ],
+   "aufgabe": {
+    "titel": "Verbindungs- und Speicherauslastung der Bestelldatenbank eines Blumenlieferdienstes vor dem Valentinstag prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Datenbank erlaubt höchstens 400 gleichzeitige Verbindungen; die bisher höchste Zahl lag bei 236. Am Valentinstag werden in der Spitze 55 % mehr gleichzeitige Verbindungen erwartet. Der Datenträger fasst 2 000 GB, belegt sind 1 310 GB; der Bestand wächst um 38 GB je Monat. Ab einer Belegung von 85 % meldet die Überwachung eine Warnung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die bisherige Spitzenauslastung der Verbindungen in Prozent. Runden Sie auf eine ganze Zahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 59,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "236 / 400 = 0,59, also 59 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Spitze durch Höchstzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Spitze am Valentinstag. Runden Sie auf ganze Verbindungen auf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Verbindungen",
+       "ergebnis": 366,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "236 · 1,55 = 365,8, aufgerundet 366 Verbindungen"
+      ],
+      "hinweise": [
+       {
+        "text": "bisherige Spitze mal 1,55, aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung bei dieser Spitze in Prozent. Falls Sie ab nicht gelöst haben, rechnen Sie mit 370 Verbindungen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 91.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 92.5
+      },
+      "loesung": [
+       "366 / 400 = 0,915, also 91,5 %",
+       "Mit dem Vorgabewert (370 Verbindungen): 370 / 400 = 0,925, also 92,5 %."
+      ],
+      "hinweise": [
+       {
+        "text": "erwartete Spitze durch 400",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Mit dem Vorgabewert (370 Verbindungen): 370 / 400 = 0,925, also 92,5 %."
+      }
+     },
+     {
+      "nr": "ad",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Verbindungen am Valentinstag ausreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Rechnerisch reicht die Grenze, die Reserve ist aber sehr klein. Schon eine etwas höhere Spitze als erwartet oder hängende Verbindungen führen zu abgewiesenen Bestellungen; die Lage ist knapp."
+      ],
+      "hinweise": [
+       {
+        "text": "rechnerisch ja, aber kaum Reserve, Gefahr abgewiesener Bestellungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die die Zahl der Verbindungen am Valentinstag senken, ohne eine zweite Datenbank aufzubauen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Anwendung wird ein Verbindungspool genutzt, damit viele Anfragen wenige offene Verbindungen teilen.",
+       "Die Auswertungen des Marketings werden am Valentinstag ausgesetzt oder in die Nacht verlegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Verbindungspool in der Anwendung",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Marketing-Auswertungen aussetzen oder verlegen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Belegung des Datenträgers in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 65.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 310 / 2 000 = 0,655, also 65,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "belegt durch Größe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen vollen Monaten die Warnschwelle überschritten wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Warnschwelle 2 000 · 0,85 = 1 700 GB; Spielraum 1 700 - 1 310 = 390 GB; 390 / 38 = 10,26. Nach 10 Monaten sind 1 690 GB belegt, nach 11 Monaten 1 728 GB: überschritten nach 11 Monaten."
+      ],
+      "hinweise": [
+       {
+        "text": "Warnschwelle in GB",
+        "punkte": 1
+       },
+       {
+        "text": "Spielraum durch Wachstum, auf volle Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen Grund, warum für die Datenbank zusätzlich zum Bestand freier Speicher eingeplant werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Datenbank braucht zeitweise Platz über den Bestand hinaus, z. B. für das Transaktionsprotokoll, für den Neuaufbau von Indizes oder für lokale Sicherungen. Fehlt dieser Platz, bricht der Vorgang ab oder die Datenbank nimmt keine Änderungen mehr an."
+      ],
+      "hinweise": [
+       {
+        "text": "zeitweiser Platzbedarf (Protokoll, Indexaufbau, Sicherung), sonst Abbruch",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1007",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 1007,
+   "firma": "Ingenieurbüro Brückenschlag GmbH",
+   "ausgangssituation": [
+    "Beim Ingenieurbüro Brückenschlag mit 140 Beschäftigten werden Dienstreisen in einer Datenbank verwaltet (Anlage 1). Das Controlling wertet Reisekosten je Projekt aus und soll dafür keine Daten zu Personen sehen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Reisekosten",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mitarbeiter",
+       "spalten": [
+        {
+         "name": "ma_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "team_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "iban",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Arendt",
+         1,
+         "DE02120300000000202051"
+        ],
+        [
+         2,
+         "Böhm",
+         1,
+         "DE02500105170137075030"
+        ],
+        [
+         3,
+         "Celik",
+         2,
+         "DE02100500000054540402"
+        ]
+       ]
+      },
+      {
+       "name": "reise",
+       "spalten": [
+        {
+         "name": "reise_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ma_id",
+         "typ": "INTEGER",
+         "fk": "mitarbeiter.ma_id"
+        },
+        {
+         "name": "projekt_nr",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ziel",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "R1",
+         1,
+         "P-100",
+         "Kassel"
+        ],
+        [
+         "R2",
+         2,
+         "P-100",
+         "Erfurt"
+        ],
+        [
+         "R3",
+         1,
+         "P-200",
+         "Leipzig"
+        ],
+        [
+         "R4",
+         3,
+         "P-200",
+         "Dresden"
+        ]
+       ]
+      },
+      {
+       "name": "beleg",
+       "spalten": [
+        {
+         "name": "beleg_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "reise_id",
+         "typ": "TEXT",
+         "fk": "reise.reise_id"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL",
+         "geld": true
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "R1",
+         "Hotel",
+         120.0
+        ],
+        [
+         2,
+         "R1",
+         "Fahrt",
+         80.0
+        ],
+        [
+         3,
+         "R1",
+         "Fahrt",
+         25.5
+        ],
+        [
+         4,
+         "R2",
+         "Fahrt",
+         60.0
+        ],
+        [
+         5,
+         "R2",
+         "Hotel",
+         95.0
+        ],
+        [
+         6,
+         "R3",
+         "Fahrt",
+         140.0
+        ],
+        [
+         7,
+         "R4",
+         "Hotel",
+         210.0
+        ],
+        [
+         8,
+         "R4",
+         "Fahrt",
+         45.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Projektkosten der Reisekostenauswertung eines Ingenieurbüros über eine Sicht ohne Personendaten bereitstellen",
+    "punkte": 20,
+    "einleitung": [
+     "Bisher vergibt die IT Leserechte je Person und Tabelle, im Mittel 5 Rechte je Konto. Bei der letzten Überprüfung der 140 Konten hatten 23 Konten mehr Rechte als nötig, 6 weitere gehörten bereits ausgeschiedenen Beschäftigten. Künftig werden diese 6 Konten gelöscht, und jedes der übrigen 134 Konten erhält genau eine Rolle; die vier Rollen haben zusammen 14 Rechte."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Abfrage für die Sicht v_projektkosten: Sie gibt je Projekt und Belegart projekt_nr, art, die Summe der Beträge (summe) und die Zahl der Reisen (reisen) aus."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT r.projekt_nr, b.art, SUM(b.betrag) AS summe, COUNT(DISTINCT r.reise_id) AS reisen FROM reise r JOIN beleg b ON b.reise_id = r.reise_id GROUP BY r.projekt_nr, b.art",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT r.projekt_nr, b.art, SUM(b.betrag) AS summe, COUNT(*) AS reisen FROM reise r JOIN beleg b ON b.reise_id = r.reise_id GROUP BY r.projekt_nr, b.art",
+        "SELECT r.projekt_nr, b.art, SUM(b.betrag) AS summe, COUNT(DISTINCT r.reise_id) AS reisen FROM reise r JOIN beleg b ON b.reise_id = r.reise_id GROUP BY r.projekt_nr",
+        "SELECT r.projekt_nr, b.art, SUM(b.betrag) AS summe, COUNT(r.reise_id) AS reisen FROM reise r JOIN beleg b ON b.reise_id = r.reise_id GROUP BY r.projekt_nr, b.art"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT r.projekt_nr, b.art, SUM(b.betrag) AS summe, COUNT(DISTINCT r.reise_id) AS reisen",
+       "FROM reise r JOIN beleg b ON b.reise_id = r.reise_id",
+       "GROUP BY r.projekt_nr, b.art;",
+       "Ergebnis: P-100 Fahrt 165,50 (2 Reisen), P-100 Hotel 215,00 (2), P-200 Fahrt 185,00 (2), P-200 Hotel 210,00 (1). Ohne DISTINCT zählt man Belege statt Reisen (P-100 Fahrt: 3)."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbund reise mit beleg",
+        "punkte": 1
+       },
+       {
+        "text": "COUNT(DISTINCT reise_id) statt Belege zählen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Controlling nur die Sicht und nicht die Tabellen lesen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Tabellen enthalten Namen und IBAN der Beschäftigten, die das Controlling für Kosten je Projekt nicht braucht. Die Sicht zeigt nur Summen ohne Personendaten und setzt so die Datenminimierung um."
+      ],
+      "hinweise": [
+       {
+        "text": "Tabellen mit Namen und IBAN, Sicht nur Summen, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anweisung, die der Rolle controlling das Leserecht auf die Sicht gibt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "GRANT SELECT ON v_projektkosten TO controlling;",
+        "GRANT controlling TO v_projektkosten;",
+        "GRANT ALL ON beleg TO controlling;",
+        "CREATE ROLE v_projektkosten;"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "GRANT SELECT ON v_projektkosten TO controlling; gibt nur das Leserecht auf die Sicht. Die Rolle wird danach mit GRANT controlling TO <benutzer> zugewiesen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Rechte künftig an Rollen statt an einzelne Personen vergeben werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Rolle bündelt die Rechte einer Aufgabe. Neue oder wechselnde Beschäftigte erhalten nur eine Rollenzuweisung; Änderungen an einer Rolle wirken für alle, und die Überprüfung wird viel übersichtlicher."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechte je Aufgabe gebündelt, nur Zuweisung je Person, Pflege und Prüfung einfacher",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Konten mit Mängeln bei der letzten Überprüfung in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 20.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(23 + 6) / 140 = 29 / 140 = 0,2071, also 20,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Konten mit zu vielen Rechten und ausgeschiedene zusammen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent die Zahl der zu pflegenden Einträge (Rechte plus Rollenzuweisungen) gegenüber heute sinkt. Runden Sie auf eine ganze Zahl."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 79,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Heute: 140 · 5 = 700 Einträge. Künftig: 14 Rechte + 134 Zuweisungen = 148 Einträge. (700 - 148) / 700 = 0,7886, also 79 %"
+      ],
+      "hinweise": [
+       {
+        "text": "heute 700 Einträge",
+        "punkte": 1
+       },
+       {
+        "text": "künftig 148 Einträge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Grundsätze, die das neue Konzept umsetzt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "geringste Rechte (nur was die Aufgabe braucht)",
+       "Rechte über Rollen statt je Person",
+       "regelmäßige Überprüfung der Konten",
+       "Datenminimierung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1008",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 1008,
+   "firma": "Bäderbetriebe Wellengrund GmbH",
+   "ausgangssituation": [
+    "Die Bäderbetriebe Wellengrund GmbH betreibt ein Hallenbad. Die Geschäftsführung möchte wissen, zu welchen Zeiten das Bad besonders voll ist, um Öffnungszeiten und Personaleinsatz besser zu planen. Im Unternehmen gibt es einen Betriebsrat."
+   ],
+   "aufgabe": {
+    "titel": "Datenquellen für die Besucheranalyse eines Hallenbads auf Personenbezug und Mitbestimmung prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Im Oktober (31 Tage) gab es 41 230 Eintritte, davon 14 843 mit Jahreskarte. Jahreskarten tragen Name, Geburtsdatum und Foto; bei jedem Eintritt wird die Kartennummer mit Uhrzeit gespeichert. Am Parkplatz liest eine Schranke die Kennzeichen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Datenquellen, die personenbezogen sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Zählimpulse des Drehkreuzes, zusammengefasst je 15 Minuten",
+        "Eintritte mit Kartennummer und Uhrzeit",
+        "Kassenbons mit Tarif und Uhrzeit ohne Angaben zur Person",
+        "Kennzeichenerkennung an der Parkplatzschranke",
+        "Wassertemperatur und Chlorwerte",
+        "Dienstplan der Badeaufsicht mit Namen und Schichten"
+       ],
+       "richtig": [
+        1,
+        3,
+        5
+       ]
+      },
+      "loesung": [
+       "Personenbezogen sind die Eintritte mit Kartennummer (über die Jahreskarte bestimmbar), die Kennzeichen (Halterin oder Halter bestimmbar) und der Dienstplan (Daten der Beschäftigten). Zählwerte, Bons ohne Personenangaben und Messwerte der Becken beziehen sich auf keine Person."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kennzeichen personenbezogen sind, obwohl kein Name gespeichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Über das Kennzeichen ist die Halterin oder der Halter bestimmbar. Mit der Uhrzeit zeigt es außerdem, wann eine bestimmte Person im Bad war."
+      ],
+      "hinweise": [
+       {
+        "text": "Halter bestimmbar, mit Uhrzeit Anwesenheit einer Person erkennbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Eintritte mit Jahreskarte in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 36.0,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 843 / 41 230 = 0,3600, also 36,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Eintritte mit Jahreskarte durch alle Eintritte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittlichen Eintritte je Tag. Runden Sie auf eine ganze Zahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Eintritte je Tag",
+       "ergebnis": 1330,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "41 230 / 31 = 1 330 Eintritte je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Eintritte durch 31 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kartennummern für die Frage nach den Stoßzeiten nicht gebraucht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für Stoßzeiten zählt nur, wie viele Menschen wann im Bad sind, nicht wer. Die Zählwerte des Drehkreuzes genügen; nach dem Grundsatz der Datenminimierung werden die Kartennummern nicht übernommen."
+      ],
+      "hinweise": [
+       {
+        "text": "es zählt wie viele Menschen wann da sind, nicht wer, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Geschäftsführung möchte auswerten, wie oft einzelne Inhaberinnen und Inhaber einer Jahreskarte kommen, um seltenen Gästen ein Angebot zu schicken. Erläutern Sie, was dafür datenschutzrechtlich zu klären ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Eintrittsdaten wurden für den Einlass erhoben; die Auswertung je Person für Werbung ist ein neuer Zweck und ein Profil des Besuchsverhaltens. Dafür ist eine Rechtsgrundlage nötig, in der Regel eine Einwilligung der Karteninhaber, die über den Zweck informiert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "neuer Zweck, Profil je Person, Einwilligung und Information nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Geschäftsführung möchte außerdem den Dienstplan mit den Besucherzahlen verknüpfen, um die Leistung einzelner Aufsichtskräfte zu vergleichen. Erläutern Sie, wer dafür einzubinden ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das ist eine technische Leistungs- und Verhaltenskontrolle von Beschäftigten. Der Betriebsrat hat dabei ein Mitbestimmungsrecht nach § 87 Abs. 1 Nr. 6 BetrVG und muss zustimmen; die Datenschutzbeauftragte prüft Zweck und Umfang."
+      ],
+      "hinweise": [
+       {
+        "text": "Leistungskontrolle der Beschäftigten, Betriebsrat mitbestimmungspflichtig, Datenschutzbeauftragte",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1009",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 1009,
+   "firma": "Hörakustik Klangbrücke GmbH",
+   "ausgangssituation": [
+    "Die Hörakustik Klangbrücke GmbH hat 9 Filialen. Eine Hochschule erforscht, wie Alter, Hörverlust und tägliche Tragedauer von Hörgeräten zusammenhängen, und bittet um Daten. Die Kundinnen und Kunden haben in die Weitergabe für Forschungszwecke eingewilligt."
+   ],
+   "aufgabe": {
+    "titel": "Hörtestdaten eines Hörakustik-Filialbetriebs pseudonymisiert an eine Hochschule übergeben",
+    "punkte": 20,
+    "einleitung": [
+     "Vorhandene Felder: kunden_nr, name, geburtsdatum, plz, hoerverlust_links_db, hoerverlust_rechts_db, geraetemodell, tragestunden_tag. Die Hochschule möchte bei Rückfragen einzelne Datensätze wiederfinden und in einem Jahr Daten derselben Personen nachgeliefert bekommen. Für jedes Feld gibt es vier Möglichkeiten: weglassen, vergröbern, durch Pseudonym ersetzen oder unverändert übernehmen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für diese Daten besonders strenge Regeln gelten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Angaben zum Hörverlust und zur Versorgung mit Hörgeräten sind Gesundheitsdaten und damit eine besondere Kategorie nach Art. 9 DSGVO. Ihre Verarbeitung ist nur mit einer Ausnahme erlaubt, hier der ausdrücklichen Einwilligung."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesundheitsdaten, Art. 9, nur mit Ausnahme wie Einwilligung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jedes Feld die Maßnahme."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Feld",
+        "Maßnahme"
+       ],
+       "zeilen": [
+        [
+         "name (Beispiel)",
+         "weglassen"
+        ],
+        [
+         "geburtsdatum",
+         {
+          "loesung": [
+           "vergröbern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "plz",
+         {
+          "loesung": [
+           "vergröbern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "kunden_nr",
+         {
+          "loesung": [
+           "durch Pseudonym ersetzen",
+           "Pseudonym"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "hoerverlust_links_db",
+         {
+          "loesung": [
+           "unverändert übernehmen",
+           "unverändert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "tragestunden_tag",
+         {
+          "loesung": [
+           "unverändert übernehmen",
+           "unverändert"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Geburtsdatum zu Altersgruppen und PLZ auf die ersten zwei Ziffern vergröbern, weil sie zusammen Personen erkennbar machen. Die Kundennummer wird durch ein Pseudonym ersetzt, damit Rückfragen und Nachlieferungen möglich bleiben. Hörverlust und Tragedauer sind Gegenstand der Forschung und bleiben unverändert."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die gelieferten Daten trotz dieser Maßnahmen weiter personenbezogen sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Pseudonymisierte Daten lassen sich mit der Zuordnung von Pseudonym zu Kundennummer, die bei der Hörakustik bleibt, wieder einer Person zuordnen. Sie sind damit nicht anonym, sondern weiter personenbezogen, und die DSGVO gilt auch für die Hochschule."
+      ],
+      "hinweise": [
+       {
+        "text": "Zuordnung über das Pseudonym möglich, nicht anonym, DSGVO gilt weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Hochschule eine gleichbleibende Kennung je Person braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für Rückfragen zu einzelnen Datensätzen und für die Nachlieferung in einem Jahr müssen neue Daten derselben Person zugeordnet werden. Ohne gleichbleibende Kennung ließen sich die Messungen nicht über die Zeit verbinden."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückfragen und Nachlieferung derselben Person zuordnen, Verlauf über die Zeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Zuordnung von Pseudonym zu Kundennummer geschützt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Zuordnungstabelle bleibt bei der Hörakustik getrennt vom Kundensystem, verschlüsselt und nur wenigen Berechtigten zugänglich, z. B. der Datenschutzbeauftragten. Die Hochschule erhält sie nie."
+      ],
+      "hinweise": [
+       {
+        "text": "bleibt bei der Hörakustik, getrennt, verschlüsselt, wenige Berechtigte, nie an die Hochschule",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Eine Kundin widerruft ihre Einwilligung. Erläutern Sie, was die Hörakustik und die Hochschule tun müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Hörakustik liefert für die Kundin keine Daten mehr nach. Sie teilt der Hochschule das Pseudonym mit, und die Hochschule löscht die Datensätze der Kundin, soweit die Forschung das noch zulässt; bereits veröffentlichte Ergebnisse bleiben bestehen."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Nachlieferung, Pseudonym an Hochschule, Datensätze löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
