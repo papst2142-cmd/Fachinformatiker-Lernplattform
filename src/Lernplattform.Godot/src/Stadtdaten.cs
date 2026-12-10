@@ -58,6 +58,9 @@ public sealed class Stadtdaten
     /// <summary>GP-72: Pruefzeile "Wege-Stoss" (Stossstellen, mit Strich, Spalt, Stufe), leer ohne Schere.</summary>
     public string WegeStoss = "";
 
+    /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle" (Modell-Dreiecke im Band, davon geschnitten), leer ohne Schere.</summary>
+    public string Modelle = "";
+
     public int PruefsummenGleich => Netze.Count(n => n.PruefsummeGleich);
 
     /// <summary>Darf die Figur hier stehen (Laufraster der Engine, Zelle frei)?</summary>

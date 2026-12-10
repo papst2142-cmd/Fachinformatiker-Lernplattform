@@ -166,6 +166,10 @@ public partial class Haupt : Node3D
                 {
                     GD.Print("Wege-Stoss: " + fertig.WegeStoss);
                 }
+                if (fertig.Modelle.Length > 0)
+                {
+                    GD.Print("Modelle: " + fertig.Modelle);
+                }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
                 fertig.BauenMs = 0;
