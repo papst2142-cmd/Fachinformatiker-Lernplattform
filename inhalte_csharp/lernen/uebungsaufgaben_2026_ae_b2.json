@@ -4973,7 +4973,16 @@
        "  public override decimal Preis() => innen.Preis() + 1.20m;",
        "  public override string Beschreibung() => innen.Beschreibung() + \", Käse\";",
        "}",
-       "Schinken (+ 1.80m, \", Schinken\") und Scharf (+ 0.50m, \", scharf\") sind genauso aufgebaut.",
+       "public class Schinken : ExtraDekorierer {",
+       "  public Schinken(IGericht innen) : base(innen) { }",
+       "  public override decimal Preis() => innen.Preis() + 1.80m;",
+       "  public override string Beschreibung() => innen.Beschreibung() + \", Schinken\";",
+       "}",
+       "public class Scharf : ExtraDekorierer {",
+       "  public Scharf(IGericht innen) : base(innen) { }",
+       "  public override decimal Preis() => innen.Preis() + 0.50m;",
+       "  public override string Beschreibung() => innen.Beschreibung() + \", scharf\";",
+       "}",
        "Jeder Dekorierer implementiert selbst IGericht und kann deshalb wieder verpackt werden."
       ],
       "hinweise": [
