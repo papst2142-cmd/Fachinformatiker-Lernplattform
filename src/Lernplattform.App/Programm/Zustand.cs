@@ -617,6 +617,7 @@ public static class Zustand
         var ordner = pakete.Count == 0 ? eingebaut : eingebaut.MitPaketen(pakete);
         _aktuell = ordner;
         _echt = NeuerBestand();
+        _uebung = null;
         return ordner;
     }
 
@@ -759,12 +760,13 @@ public static class Zustand
 
     /// <summary>
     /// U525 U0: Übungsaufgaben im Format 2026 (inhalte_csharp/lernen/uebungsaufgaben_2026_<teil>.json, je Teil-Thread eine Datei), einmal geladen; die Ladepruefung
-    /// meldet jeden Fehler (Tests <c>Uebung2026Tests</c>), im Programm nie ein Absturz.
+    /// meldet jeden Fehler (Tests <c>Uebung2026Tests</c>), im Programm nie ein Absturz. U525 Schritt 2 (Plan U525-11): FIAE, FIDP, FIDV
+    /// und FISI nur aus den geladenen Fachrichtungs-Paketen, AP1 aus der App; nach jedem Wechsel der Pakete neu.
     /// </summary>
-    private static readonly Lazy<Core.Pruefung.Echt.UebungBestand> _uebung = new(() =>
-        Core.Pruefung.Echt.Uebung2026.LadenAlle(LernenDatei));
+    private static Core.Pruefung.Echt.UebungBestand? _uebung;
 
-    public static Core.Pruefung.Echt.UebungBestand UebungBestand => UebungProbe ?? _uebung.Value;
+    public static Core.Pruefung.Echt.UebungBestand UebungBestand => UebungProbe ?? LazyInitializer.EnsureInitialized(ref _uebung, () =>
+        Core.Pruefung.Echt.Uebung2026.LadenAlle(LernenDatei, Aktuell.Pakete));
 
     /// <summary>Nur Start-Test und Fotos: Probe der Übungsaufgaben statt der Datei (null = die Datei); zeigt sie auch neben den alten.</summary>
     internal static Core.Pruefung.Echt.UebungBestand? UebungProbe { get; set; }

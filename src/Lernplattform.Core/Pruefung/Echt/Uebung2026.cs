@@ -135,6 +135,94 @@ public static class Uebung2026
         return new(aufgaben, fehler) { Quelle = lesen };
     }
 
+    /// <summary>U525 (Plan U525-11 Schritt 1): Datei der Übungsaufgaben im Fachrichtungs-Paket <c>lernen_&lt;fr&gt;</c>.</summary>
+    public const string PaketDatei = "uebungen_2026.json";
+
+    /// <summary>Teile mit eigener Datei, die im Paket ihrer Fachrichtung liegen (alle ausser AP1, die bleibt in der App).</summary>
+    public static IReadOnlyList<string> PaketTeile(string fachrichtung) => [fachrichtung + "_b1", fachrichtung + "_b2"];
+
+    /// <summary>Fachrichtung eines Teils, dessen Datei im Paket liegt (<c>ae_b1</c> -> <c>ae</c>), sonst null (AP1).</summary>
+    public static string? PaketFachrichtung(string teil) =>
+        teil != Ap1Teil && teil.IndexOf('_', StringComparison.Ordinal) is > 0 and var i ? teil[..i] : null;
+
+    /// <summary>
+    /// <c>uebungen_2026.json</c> eines Pakets lesen und ganz pruefen: <c>{"format": 1, "fachrichtung": fr, "teile": {"&lt;fr&gt;_b1":
+    /// &lt;Teil-Datei&gt;, ...}}</c>; nur Teile dieser Fachrichtung, jede Teil-Datei ohne Ladefehler, Kennungen ueber die Teile einmalig.
+    /// Ergebnis: Inhalt je Teil (wie die Teil-Datei) oder der erste Grund.
+    /// </summary>
+    public static (IReadOnlyDictionary<string, byte[]> Teile, string? Grund) PaketLesen(byte[] datei, string fachrichtung)
+    {
+        var leer = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        JsonObject? wurzel;
+        try
+        {
+            wurzel = JsonNode.Parse(datei) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return (leer, "JSON");
+        }
+        if (wurzel is null || EchtSaetze.Ganz(wurzel["format"]) != 1)
+        {
+            return (leer, "format");
+        }
+        if (wurzel["fachrichtung"] is not JsonValue f || f.GetValueKind() != JsonValueKind.String || f.GetValue<string>() != fachrichtung)
+        {
+            return (leer, "fachrichtung");
+        }
+        if (wurzel["teile"] is not JsonObject teile || teile.Count == 0)
+        {
+            return (leer, "teile");
+        }
+        var erlaubt = PaketTeile(fachrichtung);
+        var ergebnis = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var kennungen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (teil, inhalt) in teile)
+        {
+            if (!erlaubt.Contains(teil) || inhalt is not JsonObject)
+            {
+                return (leer, "teile." + teil);
+            }
+            var bytes = System.Text.Encoding.UTF8.GetBytes(inhalt.ToJsonString());
+            var bestand = Laden(bytes, teil);
+            if (bestand.Fehler is [var erster, ..])
+            {
+                return (leer, teil + ": " + erster.Kennung + ": " + erster.Meldung);
+            }
+            if (bestand.Aufgaben.Count == 0)
+            {
+                return (leer, "teile." + teil + ": keine Aufgabe");
+            }
+            foreach (var a in bestand.Aufgaben)
+            {
+                if (!kennungen.Add(a.Kennung))
+                {
+                    return (leer, a.Kennung + ": Kennung doppelt");
+                }
+            }
+            ergebnis[teil] = bytes;
+        }
+        return (ergebnis, null);
+    }
+
+    /// <summary>
+    /// U525 (Plan U525-11 Schritt 2): alle Teile laden, die Teile von FIAE, FIDP, FIDV und FISI NUR aus den geladenen Paketen
+    /// (<paramref name="pakete"/>, Fachrichtung -> Inhalt), AP1 aus <paramref name="eingebaut"/> (die App bringt nur AP1 mit).
+    /// </summary>
+    public static UebungBestand LadenAlle(Func<string, byte[]?> eingebaut, IReadOnlyDictionary<string, Pakete.FachrichtungsInhalt> pakete) =>
+        LadenAlle(name => DateiAus(name, eingebaut, pakete));
+
+    /// <summary>Inhalt der Datei <paramref name="name"/> (ohne Endung) nach der Regel von <see cref="LadenAlle(Func{string, byte[]}, IReadOnlyDictionary{string, Pakete.FachrichtungsInhalt})"/>.</summary>
+    public static byte[]? DateiAus(string name, Func<string, byte[]?> eingebaut, IReadOnlyDictionary<string, Pakete.FachrichtungsInhalt> pakete)
+    {
+        var praefix = DateiName("");
+        if (name.StartsWith(praefix, StringComparison.Ordinal) && PaketFachrichtung(name[praefix.Length..]) is { } fr)
+        {
+            return pakete.TryGetValue(fr, out var paket) && paket.Uebungen.TryGetValue(name[praefix.Length..], out var datei) ? datei : null;
+        }
+        return eingebaut(name);
+    }
+
     /// <summary>Schluessel der laufenden Übung in einstellungen.json (getrennt von der laufenden Pruefung).</summary>
     public const string Ablage = "laufende_uebung_2026";
 

@@ -214,6 +214,9 @@ ZUSATZ = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet braucht 0,5", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.005))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-34 3/UP-37 5/UQ-02 auf ganze aufgerundet braucht 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server, auf ganze Server aufgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-28 1 Betrag ohne zwei Stellen im Rechenweg", _set(["aufgabe", "a", "loesung"], ["45 € + 3 € = 48 €"])),
@@ -251,6 +254,12 @@ NEGATIV = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet mit 0,5", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-34 3/UP-37 5/UQ-02 auf ganze aufgerundet mit 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server, auf ganze Server aufgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UQ-02 'Runden Sie auf ganze Server auf.' mit 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server. Runden Sie auf ganze Server auf."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
 ]
 
 
@@ -318,5 +327,6 @@ def lauf():
     else:
         fehler += 1
         print(f"FEHLER: Gegenprobe ohne Fund: UP-55 1 Reihung/Auswahl nach Kennzahl ({F['UP-50 2/6 gleiche Mechanik']})")
-    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {len(NEGATIV)} erlaubte Faelle, {fehler} Fehler")
+    # UP-57: die zwei Mechanik-Proben oben (eine Zusatzprobe UP-55 1, ein erlaubter Fall UP-50 2) zaehlen mit
+    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ) + 1} Zusatzproben, {len(NEGATIV) + 1} erlaubte Faelle, {fehler} Fehler")
     return 1 if fehler else 0

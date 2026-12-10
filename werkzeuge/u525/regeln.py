@@ -315,6 +315,9 @@ def vorgabe(text):
 def toleranz_soll(an, text):
     """(soll, stellen): halbe letzte Stelle der Anzeige (P12-769 A1), nie aus dem gespeicherten Wert."""
     if re.search(r"\bauf ganze\b", text):  # UP-18 A3, UP-10 Punkt 3: "auf ganze ... gerundet" = halbe Einheit
+        # UP-34 Nr. 3, UP-37 Nr. 5, UQ-02 (feste Lehre): beim AUFrunden auf ganze ist nur genau die Zahl richtig = Toleranz 0
+        if re.search(r"aufrund|aufgerundet|\brunden sie\b[^.]*\bauf ganze\b[^.]*\bauf\s*(\.|$)", text, re.I):
+            return 0.0, 0
         return 0.5, 0
     n = vorgabe(text)
     if n is None and GELD_RX.search(an.get("einheit", "")):

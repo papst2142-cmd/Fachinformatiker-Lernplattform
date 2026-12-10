@@ -28,6 +28,9 @@
     <!-- Phase 9 W2: Lerninhalte nur der C#-Linie (Fachrichtungen, Einteilung, Rahmenplan-Zusatz) -->
     <!-- Welle A 1.5.0 (Sammelliste 386): die sechs Lern-Listen kommen geschnitten aus LernenTeile.targets (ganz/), die uebrigen unveraendert -->
     <EmbeddedResource Include="..\..\inhalte_csharp\lernen\*.json" Exclude="..\..\inhalte_csharp\lernen\karteikarten.json;..\..\inhalte_csharp\lernen\quizfragen.json;..\..\inhalte_csharp\lernen\szenarien_ap2.json;..\..\inhalte_csharp\lernen\projektarbeiten.json;..\..\inhalte_csharp\lernen\fachgespraech.json;..\..\inhalte_csharp\lernen\pruefungssaetze.json" LogicalName="inhalte_csharp/lernen/%(Filename)%(Extension)" Visible="false" />
+    <!-- U525 (Plan U525-11 Schritt 2): die Uebungsaufgaben 2026 von FIAE, FIDP, FIDV und FISI kommen nur aus dem Fachrichtungs-Paket
+         (uebungen_2026.json), nur AP1 (uebungsaufgaben_2026_ap1.json) bleibt im Programm -->
+    <EmbeddedResource Remove="..\..\inhalte_csharp\lernen\uebungsaufgaben_2026_*_b?.json" />
     <EmbeddedResource Include="..\..\inhalte_csharp\grafik\*.*" LogicalName="inhalte_csharp/grafik/%(Filename)%(Extension)" Visible="false" />
     <!-- Fuer "Über das Programm": Lizenz und Hinweise zu Fremdbestandteilen -->
     <!-- Welle Grafik G4b (A 1.52.0): SPIR-V der Shader fuer den Vulkan-Weg (erzeugt mit werkzeuge/shader/spirv.py) -->
