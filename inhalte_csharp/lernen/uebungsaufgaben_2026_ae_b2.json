@@ -180,14 +180,14 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Gesamtpreis für 3 Nächte, 2 Personen und 89,00 € pro Nacht mit Frühstück."
+       "Berechnen Sie den Gesamtpreis für 3 Nächte, 2 Personen und 89,00 € pro Nacht mit Frühstück. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 367.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -609,14 +609,14 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket."
+       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 10.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -636,14 +636,14 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 27.3,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1091,7 +1091,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für eine Bestellung über 86,40 € bei Kartenzahlung, kaufmännisch gerundet auf Cent."
+       "Berechnen Sie die Gebühr für eine Bestellung über 86,40 € bei Kartenzahlung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -1110,7 +1110,7 @@
         "punkte": 1
        },
        {
-        "text": "kaufmännisch auf 1,56 € gerundet",
+        "text": "kaufmännisch gerundet, nicht abgeschnitten",
         "punkte": 1
        }
       ]
@@ -1311,7 +1311,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Klasse AltGeraetAdapter in Java. Bei \"ERR\" oder fehlenden Teilen soll eine eigene geprüfte Ausnahme MessFehler geworfen werden."
+       "Erstellen Sie die Klasse AltGeraetAdapter in Java. Bei \"ERR\" oder fehlenden Teilen soll eine eigene geprüfte Ausnahme MessFehler geworfen werden. Das Interface Messquelle dürfen Sie dafür anpassen."
       ],
       "punkte": 10,
       "antwort": {
@@ -1600,7 +1600,7 @@
       "nr": "ea",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 10,70 € bei 25 % Rabatt."
+       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 10,70 € bei 25 % Rabatt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1624,7 +1624,7 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 48,50 € bei 15 % Rabatt."
+       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 48,50 € bei 15 % Rabatt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1707,7 +1707,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Minuten Messzeit der Zähler überläuft (auf zwei Nachkommastellen)."
+       "Berechnen Sie, nach wie vielen Minuten Messzeit der Zähler überläuft. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -1798,7 +1798,6 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zeile 1: 2 147 484 000 passt nicht in int, das Ergebnis läuft über und wird um 2 hoch 32 kleiner.",
        "Zeile 2: Beide Literale sind int, die Addition läuft deshalb schon in int über, erst danach wird das falsche Ergebnis nach long erweitert.",
        "Zeile 3: Durch das L ist ein Summand long, die Addition rechnet in 64 Bit und liefert den richtigen Wert."
       ],
@@ -2331,7 +2330,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort."
+       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2993,7 +2992,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Stunden das Durchprobieren aller Passwörter mit MD5 dauert (auf zwei Nachkommastellen)."
+       "Berechnen Sie, wie viele Stunden das Durchprobieren aller Passwörter mit MD5 dauert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -3005,7 +3004,8 @@
       },
       "loesung": [
        "Anzahl Passwörter: 62 hoch 8 = 218 340 105 584 896",
-       "MD5: 218 340 105 584 896 / 10 000 000 000 = 21 834 s, also etwa 6,1 Stunden"
+       "MD5: 218 340 105 584 896 / 10 000 000 000 = 21 834 s",
+       "21 834 s / 3 600 = 6,07 h"
       ],
       "hinweise": [
        {
@@ -3022,7 +3022,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen, mit der ungerundeten Sekundenzahl aus da), Ergebnis auf zwei Nachkommastellen)."
+       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen). Verwenden Sie die ungerundete Sekundenzahl aus Teil da. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -3239,14 +3239,14 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nutzwert von Java für das Backend."
+       "Berechnen Sie den Nutzwert von Java für das Backend. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 4.4,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3266,7 +3266,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nutzwert von C#."
+       "Berechnen Sie den Nutzwert von C#. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3293,14 +3293,14 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nutzwert von Python."
+       "Berechnen Sie den Nutzwert von Python. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 3.6,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3787,16 +3787,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Attribut zaehler: ebenfalls Instanzattribut, jedes Ticket hat seinen eigenen Wert 1.",
+       "Attribut zaehler: Instanzattribut, gültig in allen Methoden des Objekts, es lebt so lange wie das Ticket-Objekt; jedes Ticket hat seinen eigenen Wert 1.",
        "Lokale Variable zaehler: nur innerhalb von Info() gültig und nur während des Aufrufs vorhanden."
       ],
       "hinweise": [
        {
-        "text": "Attribut zaehler: Instanzattribut, je Ticket eigener Wert",
+        "text": "Attribut zaehler: gültig im ganzen Objekt, lebt so lange wie das Ticket-Objekt",
         "punkte": 2
        },
        {
-        "text": "lokale Variable zaehler: nur in Info(), nur während des Aufrufs",
+        "text": "lokale Variable zaehler: gültig nur in Info(), lebt nur während des Aufrufs",
         "punkte": 2
        }
       ],
@@ -3838,10 +3838,10 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Punkte: wie der Zähler aller verkauften Tickets richtig umgesetzt wird und welches Problem entsteht, wenn mehrere Kassen gleichzeitig Tickets erzeugen."
+       "Beschreiben Sie drei Punkte: wie der Zähler aller verkauften Tickets richtig umgesetzt wird, welches Problem entsteht, wenn mehrere Kassen gleichzeitig Tickets erzeugen, und eine Abhilfe dafür."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -4555,7 +4555,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für PKW mit 21 AW."
+       "Berechnen Sie den Sollwert für PKW mit 21 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4586,7 +4586,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW."
+       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4827,7 +4827,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten."
+       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4851,7 +4851,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto."
+       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4875,7 +4875,7 @@
       "nr": "ec",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten."
+       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4946,16 +4946,12 @@
       ],
       "hinweise": [
        {
-        "text": "jede Kombination eigene Klasse, Zahl wächst exponentiell (Klassenexplosion)",
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. jede Kombination eigene Klasse, Zahl wächst exponentiell (Klassenexplosion)",
         "punkte": 2
        },
        {
-        "text": "mehrfache und neue Extras nur mit noch mehr Klassen",
-        "punkte": 1
-       },
-       {
-        "text": "Dekorierer: Komposition statt Vererbung, Kombination zur Laufzeit",
-        "punkte": 1
+        "text": "je ein richtiger Grund mit Erläuterung (2 P.), z. B. mehrfache und neue Extras nur mit noch mehr Klassen",
+        "punkte": 2
        }
       ]
      },
@@ -5078,7 +5074,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis dieses Gerichts."
+       "Berechnen Sie den Preis dieses Gerichts. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5818,7 +5814,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Ergebnis Ihrer Auswertung auf zwei Nachkommastellen."
+       "Ermitteln Sie das Ergebnis Ihrer Auswertung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6919,14 +6915,14 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit dieses Ablaufs."
+       "Berechnen Sie die gesamte Wartezeit dieses Ablaufs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 6.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6943,14 +6939,14 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit nach Anlage 1, wenn der Dienst immer 503 ohne Retry-After liefert."
+       "Berechnen Sie die gesamte Wartezeit nach Anlage 1, wenn der Dienst immer 503 ohne Retry-After liefert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 15.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7020,14 +7016,14 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit Ihrer Umsetzung bei fünfmal 503 ohne Retry-After."
+       "Berechnen Sie die gesamte Wartezeit Ihrer Umsetzung bei fünfmal 503 ohne Retry-After. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 6.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7326,20 +7322,20 @@
    ],
    "aufgabe": {
     "titel": "Preisliste eines Großhändlers im XML-Format einlesen",
-    "punkte": 21,
+    "punkte": 23,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Aufbau der Datei in zwei Punkten mit den Begriffen Wurzelelement, Element und Attribut."
+       "Beschreiben Sie den Aufbau der Datei in drei Punkten, je einen zu den Begriffen Wurzelelement, Element und Attribut."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 7
       },
       "loesung": [
        "Wurzelelement ist preisliste, es umschließt alle anderen Elemente.",
@@ -7349,11 +7345,11 @@
       "hinweise": [
        {
         "text": "Wurzelelement preisliste umschließt alle anderen",
-        "punkte": 1
+        "punkte": 2
        },
        {
         "text": "artikel mit Kindelementen name, preis, optional einheit",
-        "punkte": 1
+        "punkte": 2
        },
        {
         "text": "Attribute waehrung, gueltig_ab, nr als Name-Wert-Paare im Start-Tag",
@@ -7466,7 +7462,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bestellwert."
+       "Berechnen Sie den Bestellwert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -7901,12 +7897,12 @@
      },
      {
       "nr": "b",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie die Regeln, die zu m1, m2 und k führen."
+       "Nennen Sie die drei Regeln, die zu m1, m2 und k führen."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 4
@@ -7989,7 +7985,7 @@
       ],
       "hinweise": [
        {
-        "text": "27 / 40 ergibt in int 0",
+        "text": "Ganzzahldivision zuerst, der Nachkommaanteil wird abgeschnitten",
         "punkte": 1
        }
       ]
@@ -8020,14 +8016,14 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die richtige Quote in Prozent."
+       "Berechnen Sie die richtige Quote in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 67.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8247,7 +8243,15 @@
            "6,00 €",
            "6,00€",
            "6.00 €",
-           "6.00€"
+           "6.00€",
+           "6,00 Euro",
+           "6,00Euro",
+           "6.00 Euro",
+           "6.00Euro",
+           "6 €",
+           "6€",
+           "6 Euro",
+           "6Euro"
           ],
           "punkte": 2
          },
@@ -8259,7 +8263,15 @@
            "8,00 €",
            "8,00€",
            "8.00 €",
-           "8.00€"
+           "8.00€",
+           "8,00 Euro",
+           "8,00Euro",
+           "8.00 Euro",
+           "8.00Euro",
+           "8 €",
+           "8€",
+           "8 Euro",
+           "8Euro"
           ],
           "punkte": 2
          }
@@ -8274,7 +8286,15 @@
            "4,00 €",
            "4,00€",
            "4.00 €",
-           "4.00€"
+           "4.00€",
+           "4,00 Euro",
+           "4,00Euro",
+           "4.00 Euro",
+           "4.00Euro",
+           "4 €",
+           "4€",
+           "4 Euro",
+           "4Euro"
           ],
           "punkte": 1
          },
@@ -8286,7 +8306,15 @@
            "6,00 €",
            "6,00€",
            "6.00 €",
-           "6.00€"
+           "6.00€",
+           "6,00 Euro",
+           "6,00Euro",
+           "6.00 Euro",
+           "6.00Euro",
+           "6 €",
+           "6€",
+           "6 Euro",
+           "6Euro"
           ],
           "punkte": 1
          }
@@ -9285,7 +9313,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Rabattbetrag für eine Kiste zu 34,90 € im Testfall (1), kaufmännisch gerundet."
+       "Berechnen Sie den Rabattbetrag für eine Kiste zu 34,90 € im Testfall (1). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -9305,7 +9333,7 @@
         "punkte": 1
        },
        {
-        "text": "kaufmännisch auf 1,75 € (MidpointRounding.AwayFromZero, nicht zur geraden Ziffer)",
+        "text": "kaufmännisch gerundet (MidpointRounding.AwayFromZero, nicht zur geraden Ziffer)",
         "punkte": 1
        }
       ]
@@ -9385,7 +9413,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf eines Bildes in MiB (auf zwei Nachkommastellen)."
+       "Berechnen Sie den Speicherbedarf eines Bildes in MiB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -9486,7 +9514,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB (auf zwei Nachkommastellen)."
+       "Berechnen Sie den maximalen Speicherbedarf des Verlaufs je Bearbeitung in MiB mit ungerundeten Werten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9497,7 +9525,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte, 457,76 MiB (mit gerundetem Wert aus ba) 5 · 91,55 = 457,75 MiB, beides zählt)."
+       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte = 457,76 MiB.",
+       "Wer mit dem gerundeten Wert aus ba rechnet, erhält 5 · 91,55 = 457,75 MiB; auch das zählt."
       ],
       "hinweise": [
        {
@@ -9650,12 +9679,8 @@
         "punkte": 2
        },
        {
-        "text": "fachliche Prüfung und Buchung unverändert innen",
-        "punkte": 1
-       },
-       {
-        "text": "zyklisches Warten ausgeschlossen, weil alle Threads in derselben Reihenfolge sperren",
-        "punkte": 1
+        "text": "fachliche Prüfung und Buchung unverändert innerhalb beider Sperren",
+        "punkte": 2
        }
       ],
       "anlagen": [
@@ -9683,7 +9708,19 @@
           "loesung": [
            "380,00",
            "380.00",
-           "380"
+           "380",
+           "380,00 €",
+           "380,00€",
+           "380.00 €",
+           "380.00€",
+           "380,00 Euro",
+           "380,00Euro",
+           "380.00 Euro",
+           "380.00Euro",
+           "380 €",
+           "380€",
+           "380 Euro",
+           "380Euro"
           ],
           "punkte": 1
          },
@@ -9691,7 +9728,19 @@
           "loesung": [
            "420,00",
            "420.00",
-           "420"
+           "420",
+           "420,00 €",
+           "420,00€",
+           "420.00 €",
+           "420.00€",
+           "420,00 Euro",
+           "420,00Euro",
+           "420.00 Euro",
+           "420.00Euro",
+           "420 €",
+           "420€",
+           "420 Euro",
+           "420Euro"
           ],
           "punkte": 1
          }
@@ -9702,7 +9751,19 @@
           "loesung": [
            "430,00",
            "430.00",
-           "430"
+           "430",
+           "430,00 €",
+           "430,00€",
+           "430.00 €",
+           "430.00€",
+           "430,00 Euro",
+           "430,00Euro",
+           "430.00 Euro",
+           "430.00Euro",
+           "430 €",
+           "430€",
+           "430 Euro",
+           "430Euro"
           ],
           "punkte": 1
          },
@@ -9710,7 +9771,19 @@
           "loesung": [
            "370,00",
            "370.00",
-           "370"
+           "370",
+           "370,00 €",
+           "370,00€",
+           "370.00 €",
+           "370.00€",
+           "370,00 Euro",
+           "370,00Euro",
+           "370.00 Euro",
+           "370.00Euro",
+           "370 €",
+           "370€",
+           "370 Euro",
+           "370Euro"
           ],
           "punkte": 1
          }
@@ -9721,7 +9794,19 @@
           "loesung": [
            "30,00",
            "30.00",
-           "30"
+           "30",
+           "30,00 €",
+           "30,00€",
+           "30.00 €",
+           "30.00€",
+           "30,00 Euro",
+           "30,00Euro",
+           "30.00 Euro",
+           "30.00Euro",
+           "30 €",
+           "30€",
+           "30 Euro",
+           "30Euro"
           ],
           "punkte": 1
          },
@@ -9729,7 +9814,19 @@
           "loesung": [
            "770,00",
            "770.00",
-           "770"
+           "770",
+           "770,00 €",
+           "770,00€",
+           "770.00 €",
+           "770.00€",
+           "770,00 Euro",
+           "770,00Euro",
+           "770.00 Euro",
+           "770.00Euro",
+           "770 €",
+           "770€",
+           "770 Euro",
+           "770Euro"
           ],
           "punkte": 1
          }
@@ -9740,7 +9837,19 @@
           "loesung": [
            "30,00",
            "30.00",
-           "30"
+           "30",
+           "30,00 €",
+           "30,00€",
+           "30.00 €",
+           "30.00€",
+           "30,00 Euro",
+           "30,00Euro",
+           "30.00 Euro",
+           "30.00Euro",
+           "30 €",
+           "30€",
+           "30 Euro",
+           "30Euro"
           ],
           "punkte": 1
          },
@@ -9748,7 +9857,19 @@
           "loesung": [
            "770,00",
            "770.00",
-           "770"
+           "770",
+           "770,00 €",
+           "770,00€",
+           "770.00 €",
+           "770.00€",
+           "770,00 Euro",
+           "770,00Euro",
+           "770.00 Euro",
+           "770.00Euro",
+           "770 €",
+           "770€",
+           "770 Euro",
+           "770Euro"
           ],
           "punkte": 1
          }
@@ -9877,7 +9998,7 @@
        ]
       },
       "loesung": [
-       "(1) /srv/portal/mandanten/m-114/../m-087/bilanz.pdf, aufgelöst /srv/portal/mandanten/m-087/bilanz.pdf",
+       "(1) /srv/portal/mandanten/m-087/bilanz.pdf, weil .. aus m-114 in den Ordner m-087 wechselt",
        "(2) /etc/passwd, weil os.path.join bei einem absoluten Teil alle vorherigen Teile verwirft",
        "(3) /srv/portal/mandanten/m-087/bescheid_2025.pdf"
       ],
@@ -10124,7 +10245,23 @@
            "470,40",
            "470.40",
            "470,4",
-           "470.4"
+           "470.4",
+           "470,40 €",
+           "470,40€",
+           "470.40 €",
+           "470.40€",
+           "470,40 Euro",
+           "470,40Euro",
+           "470.40 Euro",
+           "470.40Euro",
+           "470,4 €",
+           "470,4€",
+           "470.4 €",
+           "470.4€",
+           "470,4 Euro",
+           "470,4Euro",
+           "470.4 Euro",
+           "470.4Euro"
           ],
           "punkte": 1
          }
@@ -10145,7 +10282,19 @@
           "loesung": [
            "950,00",
            "950.00",
-           "950"
+           "950",
+           "950,00 €",
+           "950,00€",
+           "950.00 €",
+           "950.00€",
+           "950,00 Euro",
+           "950,00Euro",
+           "950.00 Euro",
+           "950.00Euro",
+           "950 €",
+           "950€",
+           "950 Euro",
+           "950Euro"
           ],
           "punkte": 1
          }
@@ -10167,7 +10316,19 @@
            "2366,00",
            "2366.00",
            "2366",
-           "2.366,00"
+           "2.366,00",
+           "2366,00 €",
+           "2366,00€",
+           "2366.00 €",
+           "2366.00€",
+           "2366,00 Euro",
+           "2366,00Euro",
+           "2366.00 Euro",
+           "2366.00Euro",
+           "2366 €",
+           "2366€",
+           "2366 Euro",
+           "2366Euro"
           ],
           "punkte": 1
          }
@@ -10189,7 +10350,23 @@
            "126,90",
            "126.90",
            "126,9",
-           "126.9"
+           "126.9",
+           "126,90 €",
+           "126,90€",
+           "126.90 €",
+           "126.90€",
+           "126,90 Euro",
+           "126,90Euro",
+           "126.90 Euro",
+           "126.90Euro",
+           "126,9 €",
+           "126,9€",
+           "126.9 €",
+           "126.9€",
+           "126,9 Euro",
+           "126,9Euro",
+           "126.9 Euro",
+           "126.9Euro"
           ],
           "punkte": 1
          }
@@ -10589,7 +10766,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Eine Kassiererin tippt bei einem anderen Artikel statt ...16... versehentlich ...61... ein. Die 1 stand an einer Stelle mit Gewicht 1, die 6 an einer Stelle mit Gewicht 3. Berechnen Sie, um wie viel die gewichtete Summe dadurch kleiner wird."
+       "Eine Kassiererin tippt bei einem anderen Artikel statt ...16... versehentlich ...61... ein. Die 1 stand an einer Stelle mit Gewicht 1, die 6 an einer Stelle mit Gewicht 3. Berechnen Sie, um wie viel die gewichtete Summe dadurch kleiner wird (als positive Zahl)."
       ],
       "punkte": 3,
       "antwort": {
@@ -11828,7 +12005,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen; mit ungerundeten Logarithmen, Ergebnis auf zwei Nachkommastellen)."
+       "Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit Mergesort (O(n log n)), wenn Mergesort für 1 000 Werte ebenfalls 0,5 Sekunden braucht (vereinfacht angenommen; mit ungerundeten Logarithmen). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12810,7 +12987,9 @@
          "gesamtgroesse(Mandant_A)",
          {
           "loesung": [
-           "340"
+           "340",
+           "340 MB",
+           "340MB"
           ],
           "punkte": 1
          }
@@ -12819,7 +12998,9 @@
          "gesamtgroesse(Jahr_2025)",
          {
           "loesung": [
-           "410"
+           "410",
+           "410 MB",
+           "410MB"
           ],
           "punkte": 1
          }
@@ -12828,7 +13009,9 @@
          "gesamtgroesse(Jahr_2026)",
          {
           "loesung": [
-           "230"
+           "230",
+           "230 MB",
+           "230MB"
           ],
           "punkte": 1
          }
@@ -12837,7 +13020,9 @@
          "gesamtgroesse(Mandant_B)",
          {
           "loesung": [
-           "725"
+           "725",
+           "725 MB",
+           "725MB"
           ],
           "punkte": 1
          }
@@ -12846,7 +13031,9 @@
          "gesamtgroesse(Vorlagen)",
          {
           "loesung": [
-           "15"
+           "15",
+           "15 MB",
+           "15MB"
           ],
           "punkte": 1
          }
@@ -12858,7 +13045,13 @@
            "1200",
            "1 200",
            "1.200",
-           "1,200"
+           "1,200",
+           "1200 MB",
+           "1200MB",
+           "1.200 MB",
+           "1,200 MB",
+           "1,200MB",
+           "1.200MB"
           ],
           "punkte": 1
          }
@@ -13191,7 +13384,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für n = 6 die Zahl der Schleifendurchläufe Ihrer iterativen Lösung und die Zahl der Aufrufe bei einer Lösung mit Memoisierung."
+       "Ermitteln Sie für n = 6 die Zahl der Schleifendurchläufe Ihrer iterativen Lösung und die Zahl der Aufrufe bei einer Lösung mit Memoisierung. Zählen Sie jeden Aufruf von wege mit, auch Aufrufe für die Startwerte und Aufrufe, die den Wert aus der Tabelle holen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13217,7 +13410,7 @@
       },
       "loesung": [
        "Für n = 6 läuft die Schleife 4 Mal (i = 3 bis 6), die Laufzeit ist O(n).",
-       "Mit Memoisierung in einer Tabelle wären es für n = 6 genau 9 Aufrufe, weil jeder Wert nur einmal berechnet wird."
+       "Mit Memoisierung in einer Tabelle wären es für n = 6 genau 9 Aufrufe: wege(6), wege(5), wege(4), wege(3), wege(2), wege(1), noch einmal wege(2) aus wege(4) sowie wege(3) und wege(4) aus der Tabelle. Jeder Wert wird nur einmal berechnet."
       ]
      }
     ]
@@ -13456,7 +13649,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Ein großer Stapel hätte 20 Kisten, eine Bewegung dauert 2 Sekunden. Berechnen Sie die Dauer in Stunden (auf zwei Nachkommastellen)."
+       "Ein großer Stapel hätte 20 Kisten, eine Bewegung dauert 2 Sekunden. Berechnen Sie die Dauer in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -13695,7 +13888,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 (mit ungerundeten Logarithmen, Ergebnis auf eine Nachkommastelle)."
+       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 (mit ungerundeten Logarithmen). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -13769,6 +13962,2609 @@
         "text": "sonst nr hinzufügen",
         "punkte": 1
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u221",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 221,
+   "firma": "Statik Haller",
+   "ausgangssituation": [
+    "Das Ingenieurbüro Statik Haller nutzt einen eigenen Formeleditor für Lastberechnungen. Falsch gesetzte Klammern führen bisher erst beim Berechnen zu unverständlichen Fehlermeldungen. Der Editor soll Klammern schon bei der Eingabe prüfen. Erlaubt sind runde ( ), eckige [ ] und geschweifte { } Klammern.",
+    "Ein Stack (Stapel) bietet die Operationen push(x), pop(): Zeichen, top(): Zeichen und istLeer(): Boolean. Die Testformeln stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Testformeln",
+     "zeilen": [
+      "F1: { q * [ l + ( a - b ) ] }",
+      "F2: ( g + [ h * ( k ) ) ]"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klammerprüfung mit einem Stack im Formeleditor",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion klammernOk(formel: String): Boolean in Pseudocode mit einem Stack."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "FUNKTION klammernOk(formel: String): Boolean",
+       "  stapel = neuer Stack",
+       "  FÜR JEDES z IN formel",
+       "    WENN z IN '([{' DANN stapel.push(z)",
+       "    SONST WENN z IN ')]}' DANN",
+       "      WENN stapel.istLeer() DANN RÜCKGABE FALSCH",
+       "      WENN stapel.pop() <> passend(z) DANN RÜCKGABE FALSCH",
+       "  RÜCKGABE stapel.istLeer()",
+       "Die Funktion passend liefert zur schließenden die öffnende Klammer derselben Art."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über alle Zeichen, öffnende Klammer mit push ablegen",
+        "punkte": 2
+       },
+       {
+        "text": "schließende Klammer bei leerem Stack: FALSCH",
+        "punkte": 2
+       },
+       {
+        "text": "pop liefert nicht die passende öffnende Klammer derselben Art: FALSCH",
+        "punkte": 2
+       },
+       {
+        "text": "am Ende WAHR nur bei leerem Stack",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Inhalt des Stacks nach jeder Klammer von F1 (oberstes Element rechts)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Klammer",
+        "Stack danach"
+       ],
+       "zeilen": [
+        [
+         "{",
+         {
+          "loesung": [
+           "{",
+           "[{]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[",
+         {
+          "loesung": [
+           "{ [",
+           "{[",
+           "{, [",
+           "[{, []"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(",
+         {
+          "loesung": [
+           "{ [ (",
+           "{[(",
+           "{, [, (",
+           "[{, [, (]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         ")",
+         {
+          "loesung": [
+           "{ [",
+           "{[",
+           "{, [",
+           "[{, []"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "]",
+         {
+          "loesung": [
+           "{",
+           "[{]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "}",
+         {
+          "loesung": [
+           "leer",
+           "-",
+           "[]",
+           "(leer)"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "{ ergibt {",
+       "[ ergibt { [",
+       "( ergibt { [ (",
+       ") nimmt ( heraus, ergibt { [",
+       "] nimmt [ heraus, ergibt {",
+       "} nimmt { heraus, der Stack ist leer"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für F1 die größte Stapelhöhe und die Rückgabe von klammernOk."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "größte Stapelhöhe",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rückgabe",
+         "art": "text",
+         "loesung": [
+          "WAHR",
+          "true",
+          "wahr"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "F1 ist korrekt geklammert, die größte Stapelhöhe ist 3, klammernOk liefert WAHR."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Inhalt des Stacks nach den ersten vier Klammern von F2 (oberstes Element rechts)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Klammer",
+        "Stack danach"
+       ],
+       "zeilen": [
+        [
+         "(",
+         {
+          "loesung": [
+           "(",
+           "[(]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[",
+         {
+          "loesung": [
+           "( [",
+           "([",
+           "(, [",
+           "[(, []"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "(",
+         {
+          "loesung": [
+           "( [ (",
+           "([(",
+           "(, [, (",
+           "[(, [, (]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "erste )",
+         {
+          "loesung": [
+           "( [",
+           "([",
+           "(, [",
+           "[(, []"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "( ergibt (, dann [ ergibt ( [, dann ( ergibt ( [ (",
+       "die erste ) nimmt ( heraus, Stack ( ["
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stelle in F2, an der der Fehler erkannt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "an der ersten schließenden runden Klammer",
+        "an der zweiten schließenden runden Klammer",
+        "an der schließenden eckigen Klammer",
+        "erst am Ende, weil der Stack nicht leer ist"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Die zweite ) trifft oben auf [, die Arten passen nicht.",
+       "Der Fehler wird an der zweiten schließenden runden Klammer erkannt, die Funktion liefert FALSCH."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum ein einfacher Zähler je Klammerart für F2 nicht ausreicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Zähler je Art käme für F2 auf je zwei runde und je eine eckige öffnende und schließende Klammer und hielte die Formel für richtig.",
+       "Nur der Stack prüft auch die Reihenfolge, also dass die zuletzt geöffnete Klammer zuerst geschlossen wird (LIFO)."
+      ],
+      "hinweise": [
+       {
+        "text": "Zähler käme für F2 auf je zwei runde und je eine eckige öffnende und schließende Klammer und hielte die Formel für richtig",
+        "punkte": 2
+       },
+       {
+        "text": "nur der Stack prüft die Reihenfolge: zuletzt geöffnete Klammer wird zuerst geschlossen (LIFO)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u222",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 222,
+   "firma": "Bürgeramt der Stadt Wendelsau",
+   "ausgangssituation": [
+    "Das Bürgeramt der Stadt Wendelsau zeigt Wartenummern auf einem Bildschirm an. Die Anzeige läuft auf einem kleinen Steuergerät mit wenig Speicher. Die wartenden Nummern werden deshalb in einem Ringpuffer mit fester Größe 5 gehalten. Gemerkt werden kopf (Index des ältesten Eintrags) und anzahl (Anlage 1).",
+    "Start: kopf = 0, anzahl = 0, der Puffer ist leer. Ablauf: einreihen A, B, C, D; aufrufen; aufrufen; einreihen E, F, G; aufrufen; einreihen H; einreihen I"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ringpuffer (Pseudocode)",
+     "zeilen": [
+      "PROZEDUR einreihen(x)",
+      "  WENN anzahl = 5 DANN melde 'Warteschlange voll' und ENDE",
+      "  puffer[(kopf + anzahl) MOD 5] = x",
+      "  anzahl = anzahl + 1",
+      "FUNKTION aufrufen(): Nummer",
+      "  x = puffer[kopf]",
+      "  kopf = (kopf + 1) MOD 5",
+      "  anzahl = anzahl - 1",
+      "  RÜCKGABE x"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ringpuffer als Warteschlange für die Aufrufanzeige",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in drei Punkten, warum eine Warteschlange (Queue) als Ringpuffer hier passt und wie sie sich vom Stack unterscheidet."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eine Queue arbeitet nach dem Prinzip FIFO (First In, First Out): wer zuerst eine Nummer zieht, wird zuerst aufgerufen.",
+       "Ein Stack arbeitet nach LIFO, die zuletzt gezogene Nummer käme zuerst dran, das wäre ungerecht.",
+       "Der Ringpuffer nutzt freie Plätze am Anfang des Arrays wieder, ohne Elemente zu verschieben, und braucht festen Speicher."
+      ],
+      "hinweise": [
+       {
+        "text": "Queue arbeitet nach FIFO: wer zuerst eine Nummer zieht, wird zuerst aufgerufen",
+        "punkte": 2
+       },
+       {
+        "text": "Stack arbeitet nach LIFO, die zuletzt gezogene Nummer käme zuerst dran",
+        "punkte": 2
+       },
+       {
+        "text": "Ringpuffer nutzt freie Plätze am Anfang wieder, ohne zu verschieben, mit festem Speicher",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die drei Nummern, die im Ablauf aufgerufen werden, in ihrer Reihenfolge."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erste",
+         "art": "text",
+         "loesung": [
+          "A"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zweite",
+         "art": "text",
+         "loesung": [
+          "B"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "dritte",
+         "art": "text",
+         "loesung": [
+          "C"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "zweimal aufrufen liefert A und B, kopf 2, anzahl 2",
+       "später liefert aufrufen C, kopf 3, anzahl 4",
+       "Aufgerufen wurden A, B und C."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Zustand am Ende des Ablaufs."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Größe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "puffer[0]",
+         {
+          "loesung": [
+           "F"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "puffer[1]",
+         {
+          "loesung": [
+           "G"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "puffer[2]",
+         {
+          "loesung": [
+           "H"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "puffer[3]",
+         {
+          "loesung": [
+           "D"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "puffer[4]",
+         {
+          "loesung": [
+           "E"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "kopf",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "anzahl",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "nach A, B, C, D: puffer [A, B, C, D, leer], kopf 0, anzahl 4",
+       "zweimal aufrufen liefert A und B, kopf 2, anzahl 2",
+       "E kommt an Index (2 + 2) MOD 5 = 4, F an Index 0, G an Index 1, anzahl 5",
+       "aufrufen liefert C, kopf 3, anzahl 4",
+       "H kommt an Index (3 + 4) MOD 5 = 2, anzahl 5",
+       "Am Ende gilt puffer [F, G, H, D, E], kopf 3, anzahl 5.",
+       "Die nächste Aufrufreihenfolge ist D, E, F, G, H."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, was beim Einreihen von I geschieht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "I wird abgewiesen, es erscheint die Meldung Warteschlange voll",
+        "I überschreibt D an Index 3",
+        "I überschreibt F an Index 0",
+        "anzahl wird 6, I steht an Index 3"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Beim Einreihen von I ist die Warteschlange voll, I wird abgewiesen und es erscheint die Meldung Warteschlange voll."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten den Fehler der Funktion aufrufen bei leerer Warteschlange."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei anzahl = 0 liest aufrufen einen alten oder leeren Eintrag, verschiebt kopf und setzt anzahl auf -1.",
+       "Danach stimmen alle weiteren Indizes nicht mehr."
+      ],
+      "hinweise": [
+       {
+        "text": "bei anzahl = 0 liest aufrufen einen alten oder leeren Eintrag, verschiebt kopf und setzt anzahl auf -1",
+        "punkte": 2
+       },
+       {
+        "text": "danach stimmen alle weiteren Indizes nicht mehr",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Funktion aufrufen für die leere Warteschlange."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "FUNKTION aufrufen(): Nummer",
+       "  WENN anzahl = 0 DANN RÜCKGABE KEINE (oder Ausnahme werfen)",
+       "  x = puffer[kopf]",
+       "  kopf = (kopf + 1) MOD 5",
+       "  anzahl = anzahl - 1",
+       "  RÜCKGABE x"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung anzahl = 0 vor dem Lesen",
+        "punkte": 2
+       },
+       {
+        "text": "dann keine Nummer zurückgeben oder Ausnahme werfen, kopf und anzahl unverändert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u223",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 223,
+   "firma": "Gesamtschule Am Eulenhang",
+   "ausgangssituation": [
+    "Die Gesamtschule Am Eulenhang entwickelt mit einem Softwarehaus einen Rechentrainer. Die Aufgaben werden intern in umgekehrter polnischer Notation (Postfix) gespeichert, weil sie sich so ohne Klammern und Vorrangregeln mit einem Stack auswerten lassen. Die Zeichen sind durch Leerzeichen getrennt.",
+    "Aufgabe P1: 7 3 2 * + 8 4 / -",
+    "Aufgabe P2 in üblicher Schreibweise: (5 + 3) * (6 - 2) / 4"
+   ],
+   "aufgabe": {
+    "titel": "Postfix-Auswertung im Rechentrainer",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion werteAus(ausdruck: String): Dezimal in Pseudocode mit einem Stack."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "FUNKTION werteAus(ausdruck: String): Dezimal",
+       "  stapel = neuer Stack",
+       "  FÜR JEDES teil IN teile(ausdruck, ' ')",
+       "    WENN teil IST ZAHL DANN stapel.push(ZAHL(teil))",
+       "    SONST",
+       "      b = stapel.pop()",
+       "      a = stapel.pop()",
+       "      stapel.push(rechne(a, teil, b))",
+       "  RÜCKGABE stapel.pop()",
+       "Am Ende muss genau ein Wert auf dem Stack liegen, sonst ist der Ausdruck fehlerhaft."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausdruck an Leerzeichen teilen, Zahl mit push ablegen",
+        "punkte": 2
+       },
+       {
+        "text": "bei Operator zuerst b, dann a vom Stack holen",
+        "punkte": 3
+       },
+       {
+        "text": "Ergebnis von a Operator b ablegen, am Ende pop zurückgeben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Stack nach jedem Zeichen von P1 (oberstes Element rechts)."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeichen",
+        "Stack danach"
+       ],
+       "zeilen": [
+        [
+         "7",
+         {
+          "loesung": [
+           "7",
+           "[7]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "7, 3",
+           "[7, 3]",
+           "7,3",
+           "7.3",
+           "7 3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "7, 3, 2",
+           "[7, 3, 2]",
+           "7,3,2",
+           "7 3 2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "*",
+         {
+          "loesung": [
+           "7, 6",
+           "[7, 6]",
+           "7,6",
+           "7.6",
+           "7 6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "+",
+         {
+          "loesung": [
+           "13",
+           "[13]"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "8",
+         {
+          "loesung": [
+           "13, 8",
+           "[13, 8]",
+           "13,8",
+           "13.8",
+           "13 8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "13, 8, 4",
+           "[13, 8, 4]",
+           "13,8,4",
+           "13 8 4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "/",
+         {
+          "loesung": [
+           "13, 2",
+           "[13, 2]",
+           "13,2",
+           "13.2",
+           "13 2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "-",
+         {
+          "loesung": [
+           "11",
+           "[11]"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "7: [7], 3: [7, 3], 2: [7, 3, 2]",
+       "*: 3 * 2 = 6, Stack [7, 6]",
+       "+: 7 + 6 = 13, Stack [13]",
+       "8: [13, 8], 4: [13, 8, 4]",
+       "/: 8 / 4 = 2, Stack [13, 2]",
+       "-: 13 - 2 = 11, Stack [11]",
+       "Das Ergebnis von P1 ist 11."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Postfix-Schreibweise von P2 und ihr Ergebnis."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Postfix",
+         "art": "text",
+         "loesung": [
+          "5 3 + 6 2 - * 4 /"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Ergebnis",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Postfix-Form lautet 5 3 + 6 2 - * 4 /.",
+       "Rechnung: 5 + 3 = 8, 6 - 2 = 4, 8 * 4 = 32, 32 / 4 = 8.",
+       "Das Ergebnis von P2 ist 8."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei - und / die Reihenfolge der vom Stack geholten Werte wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der zuerst geholte Wert ist der rechte Operand b, der zweite der linke Operand a.",
+       "Bei + und * ist die Reihenfolge egal, bei - und / nicht: würde man 4 / 32 statt 32 / 4 rechnen, käme 0,125 heraus."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst geholter Wert ist der rechte Operand b, bei - und / nicht vertauschbar (bei + und * egal)",
+        "punkte": 2
+       },
+       {
+        "text": "Beispiel: 4 / 32 = 0,125 statt 32 / 4",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u224",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 224,
+   "firma": "Werkelbude Ostring",
+   "ausgangssituation": [
+    "Der Baumarkt Werkelbude Ostring will die Artikelnummern seines Lagerprogramms in einem binären Suchbaum halten. Im linken Teilbaum eines Knotens stehen nur kleinere, im rechten nur größere Nummern.",
+    "Die Nummern werden in dieser Reihenfolge eingefügt: 4711, 2300, 8150, 1200, 3400, 6020, 9900, 3100. Die Klasse Knoten zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Klasse Knoten (Textnotation)",
+     "zeilen": [
+      "Knoten",
+      "- nummer: Ganzzahl",
+      "- links: Knoten",
+      "- rechts: Knoten"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Binärer Suchbaum für Artikelnummern",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem linken und rechten Kind der inneren Knoten des entstehenden Baums (ohne Kind: leer)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Knoten",
+        "links",
+        "rechts"
+       ],
+       "zeilen": [
+        [
+         "4711 (Wurzel)",
+         {
+          "loesung": [
+           "2300"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8150"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2300",
+         {
+          "loesung": [
+           "1200"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3400"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3400",
+         {
+          "loesung": [
+           "3100"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "leer",
+           "-",
+           "null",
+           "keins",
+           "kein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "8150",
+         {
+          "loesung": [
+           "6020"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "9900"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Wurzel 4711 mit links 2300 und rechts 8150",
+       "2300 mit links 1200 und rechts 3400",
+       "3400 mit links 3100, rechts leer",
+       "8150 mit links 6020 und rechts 9900",
+       "1200, 3100, 6020 und 9900 sind Blätter"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Höhe des Baums in Ebenen und in Kanten sowie die Ausgabe eines Inorder-Durchlaufs."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Höhe in Ebenen",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Höhe in Kanten",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Inorder",
+         "art": "text",
+         "loesung": [
+          "1200, 2300, 3100, 3400, 4711, 6020, 8150, 9900",
+          "1200 2300 3100 3400 4711 6020 8150 9900",
+          "1200,2300,3100,3400,4711,6020,8150,9900"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Die Höhe beträgt 4 Ebenen (4711, 2300, 3400, 3100), gezählt über Kanten sind das 3 Kanten.",
+       "Inorder (links, Knoten, rechts) liefert die Nummern sortiert: 1200, 2300, 3100, 3400, 4711, 6020, 8150, 9900."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Knotenvergleiche bei der Suche nach 3100 und nach der fehlenden Nummer 5000."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Suche nach 3100",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Suche nach 5000",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Suche nach 3100: Vergleich mit 4711, 2300, 3400 und 3100, also 4 Vergleiche.",
+       "Suche nach 5000: Vergleich mit 4711, 8150 und 6020, danach ist der linke Teilbaum von 6020 leer, also 3 Vergleiche ohne Treffer."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege möchte die Nummern künftig aus einer sortierten Datei einfügen. Erläutern Sie die beiden Folgen für Form und Suchzeit des Baums."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei sortierter Reihenfolge wird jede Nummer rechts an die vorige gehängt.",
+       "Der Baum entartet zu einer linearen Liste mit der Höhe n.",
+       "Die Suche braucht dann bis zu n Vergleiche, also O(n) statt O(log n)."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Nummer wird rechts an die vorige gehängt, der Baum entartet zu einer linearen Liste mit Höhe n",
+        "punkte": 2
+       },
+       {
+        "text": "Suche braucht bis zu n Vergleiche, O(n) statt O(log n)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Abhilfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "selbstbalancierende Bäume wie AVL- oder Rot-Schwarz-Bäume",
+       "Einfügen in gemischter Reihenfolge, zum Beispiel immer zuerst das mittlere Element"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u225",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 225,
+   "firma": "Jugendherberge Haus Möwenstein",
+   "ausgangssituation": [
+    "Die Jugendherberge Haus Möwenstein speichert die Buchungen eines Tages in einer Hashtabelle mit 11 Plätzen (Index 0 bis 10). Die Hashfunktion lautet h(k) = k MOD 11. Ist ein Platz belegt, wird der nächste Platz geprüft (lineares Sondieren, nach Index 10 folgt Index 0).",
+    "Buchungsnummern in Einfügereihenfolge: 104, 215, 330, 412, 127, 509, 236"
+   ],
+   "aufgabe": {
+    "titel": "Hashtabelle mit linearem Sondieren für Buchungen",
+    "punkte": 28,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem berechneten Hashwert und dem endgültigen Platz jeder Buchungsnummer."
+      ],
+      "punkte": 14,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Buchungsnummer",
+        "Hashwert",
+        "Platz"
+       ],
+       "zeilen": [
+        [
+         "104",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "215",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "330",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "412",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "127",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "509",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "236",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "104 MOD 11 = 5, Platz 5, 1 Prüfung",
+       "215 MOD 11 = 6, Platz 6, 1 Prüfung",
+       "330 MOD 11 = 0, Platz 0, 1 Prüfung",
+       "412 MOD 11 = 5, Plätze 5 und 6 belegt, Platz 7, 3 Prüfungen",
+       "127 MOD 11 = 6, Plätze 6 und 7 belegt, Platz 8, 3 Prüfungen",
+       "509 MOD 11 = 3, Platz 3, 1 Prüfung",
+       "236 MOD 11 = 5, Plätze 5 bis 8 belegt, Platz 9, 5 Prüfungen",
+       "Tabelle: Index 0: 330, Index 3: 509, Index 5: 104, Index 6: 215, Index 7: 412, Index 8: 127, Index 9: 236, alle anderen leer."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Belegungsgrad in ganzen Prozent, die Zahl der beim Einfügen insgesamt geprüften Plätze und die Zahl der geprüften Plätze bei der Suche nach der nicht vorhandenen Nummer 401."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Belegungsgrad in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "geprüfte Plätze beim Einfügen",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "geprüfte Plätze bei der Suche nach 401",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Der Belegungsgrad beträgt 7 / 11, also etwa 0,64 oder 64 Prozent.",
+       "Beim Einfügen werden 1 + 1 + 1 + 3 + 3 + 1 + 5 = 15 Plätze geprüft.",
+       "401 MOD 11 = 5, die Plätze 5 bis 9 sind belegt, erst Platz 10 ist leer.",
+       "Die erfolglose Suche nach 401 prüft 6 Plätze."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Zahl der geprüften Plätze je Eintrag beim Einfügen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Im Schnitt 15 / 7, also etwa 2,14 Prüfungen je Eintrag."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Prüfungen geteilt durch 7 Einträge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Problem der Häufung (Clustering) an diesem Beispiel in zwei Punkten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Einträge ab Platz 5 bilden einen zusammenhängenden Block, jede neue Nummer mit Hashwert 5 bis 9 verlängert ihn.",
+       "Dadurch steigt die Zahl der Prüfungen schneller als der Belegungsgrad."
+      ],
+      "hinweise": [
+       {
+        "text": "Einträge ab Platz 5 bilden einen zusammenhängenden Block, jede neue Nummer mit Hashwert 5 bis 9 verlängert ihn",
+        "punkte": 2
+       },
+       {
+        "text": "Zahl der Prüfungen steigt schneller als der Belegungsgrad",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen gegen die Häufung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "quadratisches Sondieren oder doppeltes Hashing statt linearem Sondieren",
+       "größere Tabelle mit einer Primzahl als Größe, Belegungsgrad unter etwa 70 Prozent"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein gelöschter Eintrag nicht einfach geleert werden darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wird ein Eintrag geleert, bricht eine spätere Suche an dieser Lücke ab und findet dahinter liegende Einträge nicht mehr; der Platz wird deshalb als gelöscht markiert."
+      ],
+      "hinweise": [
+       {
+        "text": "spätere Suche bricht an der Lücke ab und findet dahinter liegende Einträge nicht mehr",
+        "punkte": 2
+       },
+       {
+        "text": "Platz wird deshalb als gelöscht markiert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u226",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 226,
+   "firma": "Ruderverein Silberau 1921",
+   "ausgangssituation": [
+    "Der Ruderverein Silberau 1921 speichert die Rechte im Mitgliederportal als eine Ganzzahl. Jedes Recht belegt ein Bit (Anlage 1).",
+    "Die Kassenwartin Frau Ilić hat aktuell den Wert rechte = 11. Operatoren: UND (&), ODER (|), XOR (^), NICHT (~)"
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Rechte als Bits",
+     "spalten": [
+      "Recht",
+      "Wert",
+      "Bit"
+     ],
+     "zeilen": [
+      [
+       "LESEN",
+       "1",
+       "0"
+      ],
+      [
+       "SCHREIBEN",
+       "2",
+       "1"
+      ],
+      [
+       "LOESCHEN",
+       "4",
+       "2"
+      ],
+      [
+       "ADMIN",
+       "8",
+       "3"
+      ],
+      [
+       "KASSE",
+       "16",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Benutzerrechte als Bitmaske im Mitgliederportal",
+    "punkte": 27,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie rechte = 11 als fünfstellige Binärzahl und den Wert von rechte & LOESCHEN (dezimal)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "rechte binär",
+         "art": "text",
+         "loesung": [
+          "01011"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "rechte & LOESCHEN",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "11 = 8 + 2 + 1 = 01011 binär.",
+       "01011 & 00100 = 00000, also 0, LOESCHEN ist nicht vorhanden."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Rechte, die rechte = 11 enthält."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "LESEN",
+       "SCHREIBEN",
+       "ADMIN"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion hatRecht(rechte, recht): Boolean in Pseudocode."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "FUNKTION hatRecht(rechte, recht): Boolean",
+       "  RÜCKGABE (rechte & recht) <> 0"
+      ],
+      "hinweise": [
+       {
+        "text": "bitweises UND von rechte und recht",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis ungleich 0 bedeutet vorhanden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Frau Ilić erhält das Recht LOESCHEN, danach wird ihr SCHREIBEN entzogen und schließlich KASSE umgeschaltet. Ergänzen Sie die Tabelle mit Operation und Wert nach jedem Schritt."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Operation",
+        "Wert dezimal",
+        "Wert binär"
+       ],
+       "zeilen": [
+        [
+         "LOESCHEN vergeben",
+         {
+          "loesung": [
+           "rechte = rechte | 4",
+           "rechte | 4",
+           "rechte |= 4",
+           "rechte = rechte | LOESCHEN",
+           "rechte | LOESCHEN"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "01111"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SCHREIBEN entziehen",
+         {
+          "loesung": [
+           "rechte = rechte & ~2",
+           "rechte & ~2",
+           "rechte &= ~2",
+           "rechte = rechte & ~SCHREIBEN",
+           "rechte & ~SCHREIBEN"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "13"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "01101"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "KASSE umschalten",
+         {
+          "loesung": [
+           "rechte = rechte ^ 16",
+           "rechte ^ 16",
+           "rechte ^= 16",
+           "rechte = rechte ^ KASSE",
+           "rechte ^ KASSE"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "29"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "11101"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "LOESCHEN vergeben: rechte = rechte | 4, 01011 | 00100 = 01111, dezimal 15",
+       "SCHREIBEN entziehen: rechte = rechte & ~2, 01111 & 11101 = 01101, dezimal 13",
+       "KASSE umschalten: rechte = rechte ^ 16, 01101 ^ 10000 = 11101, dezimal 29",
+       "Am Ende hat Frau Ilić LESEN, LOESCHEN, ADMIN und KASSE."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung von Bitmasken gegenüber einer eigenen Tabelle mit einer Zeile je Recht mit zwei Argumenten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Bitmasken sind sehr kompakt und lassen sich mit einer Operation prüfen und speichern.",
+       "Nachteile sind die begrenzte Zahl der Bits und die schlechtere Lesbarkeit in der Datenbank.",
+       "Eine eigene Tabelle ist leichter auszuwerten und zu erweitern, braucht aber Verknüpfungen und mehr Abfragen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Bitmaske kompakt, mit einer Operation prüfbar, aber begrenzte Bitzahl und schlecht lesbar",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. eigene Tabelle leichter auszuwerten und zu erweitern, braucht aber Verknüpfungen und mehr Abfragen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten den Fehler, wenn jemand ein Recht mit rechte = rechte + 4 vergibt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Addition ist fehlerhaft, wenn das Recht schon gesetzt ist: 15 + 4 = 19 = 10011, damit wären LOESCHEN und ADMIN weg und KASSE käme hinzu.",
+       "Rechte werden deshalb immer mit ODER gesetzt, weil ein schon gesetztes Bit dabei unverändert bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "ist das Recht schon gesetzt, entsteht ein Übertrag: 15 + 4 = 19 = 10011, LOESCHEN und ADMIN weg, KASSE kommt hinzu",
+        "punkte": 2
+       },
+       {
+        "text": "Rechte immer mit ODER setzen, ein gesetztes Bit bleibt unverändert",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u227",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 227,
+   "firma": "Kistenkönig Brodersen",
+   "ausgangssituation": [
+    "Der Getränkehandel Kistenkönig Brodersen berechnet für jede Sorte, an welchem Tag der Meldebestand erreicht ist und nachbestellt werden muss. Seit eine neue Sorte angelegt wurde, hängt der nächtliche Lauf. Einen Auszug zeigt Anlage 1. Für alle bisherigen Sorten passten Anfangsbestand, Verbrauch und Meldebestand zufällig zusammen.",
+    "Der Meldebestand liegt bei 10 Kisten. Gemeint ist: nachbestellen am ersten Tag, an dem der Bestand höchstens 10 Kisten beträgt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auszug Bestandsprognose (Pseudocode)",
+     "zeilen": [
+      "bestand = 41 // Z1",
+      "verbrauch = 6 // Z2",
+      "tag = 0 // Z3",
+      "SOLANGE bestand <> 10 // Z4",
+      "  bestand = bestand - verbrauch // Z5",
+      "  tag = tag + 1 // Z6",
+      "AUSGABE 'Nachbestellen an Tag ', tag // Z7"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Endlosschleife in der Bestandsprognose beheben",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Wertetabelle mit dem Bestand nach den ersten sieben Durchläufen."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "tag",
+        "bestand"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "35"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "29"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "23"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "17"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "11"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7",
+         {
+          "loesung": [
+           "-1",
+           "−1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "tag 1: bestand 35",
+       "tag 2: bestand 29",
+       "tag 3: bestand 23",
+       "tag 4: bestand 17",
+       "tag 5: bestand 11",
+       "tag 6: bestand 5",
+       "tag 7: bestand -1"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten die Endlosschleife."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Bestand springt von 11 auf 5 und trifft die 10 nie genau.",
+       "Die Bedingung bestand <> 10 bleibt deshalb immer wahr, der Bestand wird beliebig negativ und die Schleife endet nie.",
+       "Bei den alten Sorten war der Abstand zum Meldebestand zufällig ein Vielfaches des Verbrauchs, deshalb fiel der Fehler nicht auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand springt von 11 auf 5 und trifft die 10 nie genau, bestand <> 10 bleibt immer wahr",
+        "punkte": 2
+       },
+       {
+        "text": "bei den alten Sorten war der Abstand zum Meldebestand zufällig ein Vielfaches des Verbrauchs",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Schleife so, dass sie für beliebige Werte endet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Z4: SOLANGE bestand > 10",
+       "Die Schleife endet jetzt, sobald der Bestand 10 oder weniger beträgt, weil der Bestand bei positivem Verbrauch in jedem Durchlauf sinkt."
+      ],
+      "hinweise": [
+       {
+        "text": "Z4: SOLANGE bestand > 10",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe der korrigierten Schleife für die Testdaten aus Anlage 1 und für bestand = 52, verbrauch = 7."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "41 und 6",
+         "art": "text",
+         "loesung": [
+          "Nachbestellen an Tag 6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "52 und 7",
+         "art": "text",
+         "loesung": [
+          "Nachbestellen an Tag 6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Für 41 und 6 lautet die Ausgabe: Nachbestellen an Tag 6.",
+       "Für 52 und 7 ergeben sich 45, 38, 31, 24, 17, 10, also Nachbestellen an Tag 6."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Das Programm soll den Tag ohne Schleife berechnen. Erstellen Sie eine Formel mit dem Rechenweg für 41 und 6."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "tag = aufrunden((bestand - meldebestand) / verbrauch), bei einem Anfangsbestand von höchstens 10 gilt tag = 0.",
+       "Für 41 und 6: (41 - 10) / 6 = 5,17, aufgerundet 6.",
+       "Für 52 und 7: (52 - 10) / 7 = 6, aufgerundet 6."
+      ],
+      "hinweise": [
+       {
+        "text": "tag = aufrunden((bestand - meldebestand) / verbrauch)",
+        "punkte": 2
+       },
+       {
+        "text": "bei Anfangsbestand höchstens 10 gilt tag = 0",
+        "punkte": 1
+       },
+       {
+        "text": "Rechenweg: (41 - 10) / 6 = 5,17, aufgerundet 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Grenzfälle, die bei der Formel gesondert behandelt werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "verbrauch = 0: Division durch null, die Schleife liefe ebenfalls endlos",
+       "Anfangsbestand höchstens 10: tag = 0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u228",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 228,
+   "firma": "Auental mobil",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Auental mobil zahlt seinen Pflegekräften Zuschläge. Die Lohnsoftware soll den Bruttolohn einer Woche berechnen. Regeln und Schichten zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln (vereinfacht angenommen) und Schichten von Frau Kowalczyk",
+     "zeilen": [
+      "Grundlohn 18,40 Euro je Stunde",
+      "Nachtarbeit (22 bis 6 Uhr): 25 Prozent Zuschlag",
+      "Sonntag: 50 Prozent Zuschlag",
+      "Feiertag: 125 Prozent Zuschlag, er ersetzt den Sonntagszuschlag",
+      "Der Nachtzuschlag kommt zu Sonntags- oder Feiertagszuschlag hinzu",
+      "",
+      "Montag: 8 Stunden von 8 bis 16 Uhr",
+      "Mittwoch (Feiertag): 7 Stunden von 8 bis 15 Uhr",
+      "Samstag: 6 Stunden von 0 bis 6 Uhr (Nacht von Freitag auf Samstag)",
+      "Sonntag: 8 Stunden von 16 bis 24 Uhr, davon 2 Stunden in der Nacht"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zuschläge in der Lohnberechnung eines Pflegedienstes",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion stundensatz(nacht: Boolean, sonntag: Boolean, feiertag: Boolean): Dezimal in Pseudocode."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "FUNKTION stundensatz(nacht: Boolean, sonntag: Boolean, feiertag: Boolean): Dezimal",
+       "  zuschlag = 0",
+       "  WENN feiertag DANN zuschlag = 125",
+       "  SONST WENN sonntag DANN zuschlag = 50",
+       "  WENN nacht DANN zuschlag = zuschlag + 25",
+       "  RÜCKGABE 18,40 * (100 + zuschlag) / 100"
+      ],
+      "hinweise": [
+       {
+        "text": "Feiertag 125 Prozent",
+        "punkte": 2
+       },
+       {
+        "text": "sonst Sonntag 50 Prozent",
+        "punkte": 1
+       },
+       {
+        "text": "Nacht zusätzlich 25 Prozent in eigener Verzweigung",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe 18,40 * (100 + zuschlag) / 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Verzweigungen Ihrer Funktion als Struktogramm in Textform in drei Punkten (Blöcke, Bedingungen, Ja- und Nein-Zweig)."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Anweisungsblock: zuschlag = 0",
+       "Verzweigung mit Bedingung feiertag: Ja-Zweig zuschlag = 125; Nein-Zweig enthält eine weitere Verzweigung",
+       "innere Verzweigung mit Bedingung sonntag: Ja-Zweig zuschlag = 50; Nein-Zweig leer",
+       "danach eigene Verzweigung mit Bedingung nacht: Ja-Zweig zuschlag = zuschlag + 25; Nein-Zweig leer",
+       "Anweisungsblock: Rückgabe 18,40 * (100 + zuschlag) / 100",
+       "Die Nachtprüfung steht nach der ersten Verzweigung, weil sie mit beiden Zweigen kombiniert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Verzweigung feiertag: Ja-Zweig zuschlag = 125, Nein-Zweig mit innerer Verzweigung sonntag (Ja 50, Nein leer)",
+        "punkte": 2
+       },
+       {
+        "text": "danach eigene Verzweigung nacht: Ja-Zweig zuschlag + 25, Nein-Zweig leer, weil mit beiden Zweigen kombiniert",
+        "punkte": 2
+       },
+       {
+        "text": "Anweisungsblöcke zuschlag = 0 am Anfang und Rückgabe am Ende",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem berechneten Stundensatz und dem Lohn je Schichtteil (in Euro)."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schichtteil",
+        "Stunden",
+        "Stundensatz",
+        "Lohn"
+       ],
+       "zeilen": [
+        [
+         "Montag",
+         "8",
+         {
+          "loesung": [
+           "18,40",
+           "18.40",
+           "18,40 €",
+           "18,40€",
+           "18.40 €",
+           "18.40€",
+           "18,40 Euro",
+           "18,40Euro",
+           "18.40 Euro",
+           "18.40Euro"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "147,20",
+           "147.20",
+           "147,20 €",
+           "147,20€",
+           "147.20 €",
+           "147.20€",
+           "147,20 Euro",
+           "147,20Euro",
+           "147.20 Euro",
+           "147.20Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mittwoch (Feiertag)",
+         "7",
+         {
+          "loesung": [
+           "41,40",
+           "41.40",
+           "41,40 €",
+           "41,40€",
+           "41.40 €",
+           "41.40€",
+           "41,40 Euro",
+           "41,40Euro",
+           "41.40 Euro",
+           "41.40Euro"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "289,80",
+           "289.80",
+           "289,80 €",
+           "289,80€",
+           "289.80 €",
+           "289.80€",
+           "289,80 Euro",
+           "289,80Euro",
+           "289.80 Euro",
+           "289.80Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Samstag (Nacht)",
+         "6",
+         {
+          "loesung": [
+           "23,00",
+           "23.00",
+           "23",
+           "23,00 €",
+           "23,00€",
+           "23.00 €",
+           "23.00€",
+           "23,00 Euro",
+           "23,00Euro",
+           "23.00 Euro",
+           "23.00Euro",
+           "23 €",
+           "23€",
+           "23 Euro",
+           "23Euro"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "138,00",
+           "138.00",
+           "138",
+           "138,00 €",
+           "138,00€",
+           "138.00 €",
+           "138.00€",
+           "138,00 Euro",
+           "138,00Euro",
+           "138.00 Euro",
+           "138.00Euro",
+           "138 €",
+           "138€",
+           "138 Euro",
+           "138Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sonntag tagsüber",
+         "6",
+         {
+          "loesung": [
+           "27,60",
+           "27.60",
+           "27,60 €",
+           "27,60€",
+           "27.60 €",
+           "27.60€",
+           "27,60 Euro",
+           "27,60Euro",
+           "27.60 Euro",
+           "27.60Euro"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "165,60",
+           "165.60",
+           "165,60 €",
+           "165,60€",
+           "165.60 €",
+           "165.60€",
+           "165,60 Euro",
+           "165,60Euro",
+           "165.60 Euro",
+           "165.60Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sonntag nachts",
+         "2",
+         {
+          "loesung": [
+           "32,20",
+           "32.20",
+           "32,20 €",
+           "32,20€",
+           "32.20 €",
+           "32.20€",
+           "32,20 Euro",
+           "32,20Euro",
+           "32.20 Euro",
+           "32.20Euro"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "64,40",
+           "64.40",
+           "64,40 €",
+           "64,40€",
+           "64.40 €",
+           "64.40€",
+           "64,40 Euro",
+           "64,40Euro",
+           "64.40 Euro",
+           "64.40Euro"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Montag: 8 * 18,40 = 147,20 Euro",
+       "Mittwoch: 7 * 18,40 * 2,25 = 289,80 Euro",
+       "Samstag: 6 * 18,40 * 1,25 = 138,00 Euro",
+       "Sonntag: 6 * 18,40 * 1,50 = 165,60 Euro und 2 * 18,40 * 1,75 = 64,40 Euro, zusammen 230,00 Euro"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Wochenlohn von Frau Kowalczyk."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 805,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Der Wochenlohn beträgt 147,20 + 289,80 + 138,00 + 230,00 = 805,00 Euro brutto."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aller Schichtteile",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u229",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 229,
+   "firma": "Krustenmeister Ahlers",
+   "ausgangssituation": [
+    "Die Bäckereikette Krustenmeister Ahlers arbeitet in der Backstube in drei Schichten: Früh (0), Spät (1) und Nacht (2). Drei Gruppen mit den Nummern 0, 1 und 2 wechseln wöchentlich. Bisher wird der Plan von Hand in einer Tabelle gepflegt. Die neue Planungssoftware soll ihn mit der Funktion aus Anlage 1 berechnen.",
+    "Außerdem soll zu jeder Tagesnummer im Jahr (1 = 1. Januar) der Wochentag angezeigt werden. Der 1. Januar 2026 ist ein Donnerstag, das Jahr 2026 hat 53 Kalenderwochen. Wochentage: 0 = Montag bis 6 = Sonntag."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion schicht (Pseudocode)",
+     "zeilen": [
+      "FUNKTION schicht(gruppe: Ganzzahl, kw: Ganzzahl): Ganzzahl",
+      "  RÜCKGABE (gruppe + kw) MOD 3"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rollierender Schichtplan für die Backstube",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Schichten aller drei Gruppen in Kalenderwoche 45."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gruppe",
+        "Schicht"
+       ],
+       "zeilen": [
+        [
+         "0",
+         {
+          "loesung": [
+           "0",
+           "Früh",
+           "Frühschicht",
+           "0 (Früh)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         {
+          "loesung": [
+           "1",
+           "Spät",
+           "Spätschicht",
+           "1 (Spät)"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "2",
+           "Nacht",
+           "Nachtschicht",
+           "2 (Nacht)"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Gruppe 0: (0 + 45) MOD 3 = 0, Frühschicht",
+       "Gruppe 1: (1 + 45) MOD 3 = 1, Spätschicht",
+       "Gruppe 2: (2 + 45) MOD 3 = 2, Nachtschicht"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum in jeder Woche jede Schicht genau einmal besetzt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Weil gruppe + kw für drei aufeinanderfolgende Gruppen drei aufeinanderfolgende Zahlen ergibt, haben sie modulo 3 immer die drei verschiedenen Reste 0, 1 und 2.",
+       "Jede Schicht ist damit in jeder Woche genau einmal besetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "gruppe + kw ergibt für die drei Gruppen drei aufeinanderfolgende Zahlen",
+        "punkte": 2
+       },
+       {
+        "text": "diese haben modulo 3 immer die drei verschiedenen Reste 0, 1 und 2",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Nachtschichtwochen jede Gruppe in den Kalenderwochen 1 bis 52 hat."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gruppe 0",
+         "art": "zahl",
+         "loesung": [
+          "17"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gruppe 1",
+         "art": "zahl",
+         "loesung": [
+          "18"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gruppe 2",
+         "art": "zahl",
+         "loesung": [
+          "17"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Eine Gruppe hat Nachtschicht, wenn (gruppe + kw) MOD 3 = 2 ist.",
+       "Gruppe 0: Wochen 2, 5, 8 bis 50, das sind 17 Wochen",
+       "Gruppe 1: Wochen 1, 4, 7 bis 52, das sind 18 Wochen",
+       "Gruppe 2: Wochen 3, 6, 9 bis 51, das sind 17 Wochen"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung der Verteilung in den Kalenderwochen 1 bis 52."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "52 = 3 * 17 + 1, deshalb erhält eine Gruppe eine Nachtschichtwoche mehr.",
+       "Die Verteilung ist fast gleich, für einen Ausgleich über mehrere Jahre kann der Startwert jedes Jahr um eins verschoben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "fast gleich: 52 = 3 · 17 + 1, eine Gruppe erhält eine Nachtschichtwoche mehr; Ausgleich durch jährliches Verschieben des Startwerts",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, was die Kalenderwoche 53 des Jahres 2026 und der Jahreswechsel für die Rotation bedeuten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "2026 hat 53 Kalenderwochen, weil der 1. Januar ein Donnerstag ist; in KW 53 hat Gruppe 0 Nachtschicht, weil (0 + 53) MOD 3 = 2 ist, und kommt damit ebenfalls auf 18 Nachtschichtwochen.",
+       "Beim Jahreswechsel bricht die Rotation: Nachtschicht haben KW 52 Gruppe 1, KW 53 Gruppe 0 und KW 1 des Folgejahres wieder Gruppe 1, Gruppe 2 wird übersprungen.",
+       "Abhilfe ist eine durchlaufende Wochennummer seit einem festen Startmontag statt der Kalenderwoche."
+      ],
+      "hinweise": [
+       {
+        "text": "KW 53: Gruppe 0 hat Nachtschicht ((0 + 53) MOD 3 = 2) und kommt ebenfalls auf 18 Nachtschichtwochen",
+        "punkte": 2
+       },
+       {
+        "text": "Jahreswechsel: Nacht in KW 52 Gruppe 1, KW 53 Gruppe 0, KW 1 wieder Gruppe 1, Gruppe 2 übersprungen; Abhilfe durchlaufende Wochennummer",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion wochentag(tag: Ganzzahl): Ganzzahl in Pseudocode."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "FUNKTION wochentag(tag: Ganzzahl): Ganzzahl",
+       "  RÜCKGABE (tag - 1 + 3) MOD 7",
+       "Die 3 steht für Donnerstag als Wochentag von Tag 1."
+      ],
+      "hinweise": [
+       {
+        "text": "Verschiebung um 3 für Donnerstag als Tag 1",
+        "punkte": 2
+       },
+       {
+        "text": "(tag - 1 + 3) MOD 7",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Wochentag von Tag 300 als Zahl und als Namen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zahl",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Name",
+         "art": "text",
+         "loesung": [
+          "Dienstag"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Tag 300: (300 - 1 + 3) MOD 7 = 302 MOD 7 = 1, also Dienstag.",
+       "Tag 300 ist der 27. Oktober 2026, ein Dienstag."
       ]
      }
     ]
