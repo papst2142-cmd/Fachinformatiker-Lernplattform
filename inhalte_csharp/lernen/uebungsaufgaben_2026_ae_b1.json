@@ -2550,7 +2550,7 @@
       ],
       "loesung": [
        "Nach dem ersten Durchlauf 80.0, nach dem zweiten 200.0, nach dem dritten 30.0.",
-       "Am Haltepunkt ist summe = 30.0, rabatt(30.0) liefert 0, Ergebnis 30.0 €."
+       "Am Haltepunkt ist summe = 30.0, rabatt(30.0) liefert 0, Ergebnis 30.0, also 30,00 €."
       ]
      },
      {
