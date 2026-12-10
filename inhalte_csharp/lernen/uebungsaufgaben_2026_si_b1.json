@@ -42334,6 +42334,566 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u306",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 306,
+   "firma": "Bootsverleih Schilfufer",
+   "ausgangssituation": [
+    "Der Bootsverleih Schilfufer mit 7 Stationen betreibt sein Buchungsportal auf zwei Ubuntu-Webservern web01 und web02 hinter einem Lastverteiler (HAProxy). Beim nächtlichen Update auf web01 bricht apt mit \"No space left on device\" ab; update-initramfs konnte das neue initrd-Abbild nicht schreiben."
+   ],
+   "aufgabe": {
+    "titel": "Volle Boot-Partition aufräumen und Webserver ohne Ausfall neu starten",
+    "punkte": 21,
+    "einleitung": [
+     "Die Partition /boot ist 469 MiB groß. Installiert sind 5 Kernelversionen; je Version liegen in /boot rund 92 MiB. Der laufende Kernel ist die neueste der 5 Versionen. Der Hersteller der Buchungsanwendung gibt nur eine bestimmte Version von nodejs frei.",
+     "Jeder Webserver schafft bei höchstens 80 % CPU 380 Anfragen je Sekunde. Zur Spitzenzeit am Samstagmittag kommen 520 Anfragen je Sekunde, nachts um 3 Uhr etwa 70."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, wie viel Platz in /boot für den neuen Kernel fehlt und wie viel Platz frei ist, wenn nur der laufende Kernel, ein älterer Kernel und der neue Kernel installiert sind. Alle Werte werden in MiB angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fehlender Platz für den neuen Kernel in MiB",
+         "art": "zahl",
+         "loesung": [
+          "83"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "freier Platz nach dem Aufräumen in MiB",
+         "art": "zahl",
+         "loesung": [
+          "193"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "belegt 5 · 92 MiB = 460 MiB, frei 469 − 460 = 9 MiB; der neue Kernel braucht 92 MiB, es fehlen 92 − 9 = 83 MiB",
+       "nach dem Aufräumen 3 · 92 MiB = 276 MiB; frei 469 − 276 = 193 MiB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie /boot sicher aufräumen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "uname -r zeigt den laufenden Kernel, dpkg -l 'linux-image-*' die installierten; den laufenden nie löschen. sudo apt autoremove --purge entfernt alte Kernel und behält den laufenden und den vorherigen. Ist apt durch das halbe Update blockiert, zuerst einen alten Kernel gezielt mit apt purge entfernen, dann sudo apt -f install."
+      ],
+      "hinweise": [
+       {
+        "text": "laufenden Kernel feststellen und behalten",
+        "punkte": 1
+       },
+       {
+        "text": "apt autoremove --purge oder gezielt purge, dann apt -f install",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie Sie nodejs auf der freigegebenen Version halten und welches Risiko dadurch entsteht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "sudo apt-mark hold nodejs verhindert Aktualisierungen; apt-mark showhold zeigt gehaltene Pakete, apt-mark unhold hebt die Sperre auf.",
+       "Sicherheitslücken in nodejs werden nicht geschlossen; die Sperre dokumentieren, befristen, Sicherheitsmeldungen beobachten und neue Freigaben mit dem Hersteller klären."
+      ],
+      "hinweise": [
+       {
+        "text": "apt-mark hold",
+        "punkte": 2
+       },
+       {
+        "text": "offene Sicherheitslücken, Sperre befristen und beobachten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Einstellungen oder Schritte, mit denen automatische Sicherheitsupdates laufen und alte Kernel nicht wieder liegen bleiben."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unattended-upgrades aktivieren (dpkg-reconfigure -plow unattended-upgrades)",
+       "Unattended-Upgrade::Remove-Unused-Kernel-Packages \"true\"",
+       "Unattended-Upgrade::Automatic-Reboot \"false\" (Neustart gesteuert)",
+       "Belegung von /boot überwachen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Auslastung eines einzelnen Webservers bezogen auf seine 380 Anfragen je Sekunde nachts und zur Spitzenzeit in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Auslastung eines Servers nachts in %",
+         "art": "zahl",
+         "loesung": [
+          "18,4"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Auslastung eines Servers zur Spitzenzeit in %",
+         "art": "zahl",
+         "loesung": [
+          "136,8"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "nachts 70 / 380 = 18,4 %",
+       "Spitzenzeit 520 / 380 = 136,8 %"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie Sie die Webserver nach dem Kernel-Update ohne Ausfall des Portals neu starten und wann das möglich ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Rollierender Neustart: web01 im HAProxy auf drain setzen (z. B. set server portal/web01 state drain über den Admin-Socket), offene Sitzungen auslaufen lassen, neu starten, mit uname -r und Funktionstest prüfen, wieder auf ready setzen; danach web02 genauso.",
+       "Nur nachts: dann trägt ein Server die Last allein; zur Spitzenzeit wäre ein einzelner Server überlastet."
+      ],
+      "hinweise": [
+       {
+        "text": "drain, nacheinander, prüfen, zurücknehmen",
+        "punkte": 2
+       },
+       {
+        "text": "nachts, weil ein Server die Last trägt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u307",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 307,
+   "firma": "Orgelbauwerkstatt Tiefenwind GmbH",
+   "ausgangssituation": [
+    "Die Orgelbauwerkstatt Tiefenwind GmbH speichert Baupläne, Fotos und 3D-Scans von Orgelpfeifen auf dem Linux-Archivserver arch01. Das Datenvolumen /srv/archiv hat 4.000 GB. Vor einem Jahr lief es unbemerkt voll. Das Monitoring meldet heute erst ab 95 % Belegung eine Warnung und ab 98 % einen kritischen Zustand."
+   ],
+   "aufgabe": {
+    "titel": "Schwellwerte des Archivservers an die Beschaffungszeit anpassen",
+    "punkte": 20,
+    "einleitung": [
+     "Belegung am Monatsersten: April 2.240 GB, Mai 2.300 GB, Juni 2.360 GB, Juli 2.420 GB, August 2.480 GB, September 2.540 GB, Oktober 2.600 GB.",
+     "Für zusätzliche Festplatten rechnen Sie mit 6 Wochen Lieferzeit und 2 Wochen für Einbau und Erweiterung, zusammen rund 2 Monate."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das monatliche Wachstum in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 60,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(2.600 GB − 2.240 GB) / 6 Monate = 60 GB je Monat; jeder Monat wächst gleich, das Wachstum ist linear"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz über 6 Monate",
+        "punkte": 1
+       },
+       {
+        "text": "je Monat gleich, linear",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, wie viele Monate der freie Platz noch reicht, wenn die Warnung bei 95 % und wenn der kritische Zustand bei 98 % gemeldet wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat. Runden Sie die Monate auf eine Nachkommastelle. Alle Werte werden in Monaten angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Restlaufzeit bei Warnung in Monaten",
+         "art": "zahl",
+         "loesung": [
+          "3,3",
+          "4,0"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Restlaufzeit bei kritischem Zustand in Monaten",
+         "art": "zahl",
+         "loesung": [
+          "1,3",
+          "1,6"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "bei 95 % frei 5 % von 4.000 GB = 200 GB; 200 / 60 = 3,3 Monate",
+       "bei 98 % frei 80 GB; 80 / 60 = 1,3 Monate",
+       "mit dem Vorgabewert: 200 / 50 = 4,0 Monate; 80 / 50 = 1,6 Monate"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die heutigen Schwellwerte zu spät warnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim kritischen Zustand reicht der freie Platz kürzer als die Beschaffung von rund 2 Monaten; bei der Warnung bleibt kaum mehr Zeit, ohne Vorlauf für Budget, Bestellung und Störungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Restlaufzeit kürzer oder kaum länger als die Beschaffung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Die Warnung soll 6 Monate vor dem Vollaufen kommen. Berechnen Sie die Belegung in Prozent, ab der gewarnt wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 91,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 92.5
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "6 · 60 GB = 360 GB müssen frei sein; 4.000 − 360 = 3.640 GB; 3.640 / 4.000 = 91 %",
+       "mit dem Vorgabewert: 4.000 − 6 · 50 = 3.700 GB; 3.700 / 4.000 = 92,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Platz für 6 Monate",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil am Volumen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege rechnet mit 2,3 % Wachstum je Monat. Erläutern Sie zwei Punkte: warum die Messwerte gegen diese Annahme sprechen und welche Folge sie für die Prognose hätte."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Belegung steigt jeden Monat um denselben Betrag; der prozentuale Zuwachs sinkt dabei (z. B. von 2,7 % auf 2,4 %). Das ist lineares, kein prozentuales Wachstum.",
+       "Prozentuales Wachstum steigt immer stärker; die Prognose würde das Vollaufen früher erwarten als nötig. Die Prognose regelmäßig mit neuen Messwerten prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Zuwachs, sinkender Anteil",
+        "punkte": 2
+       },
+       {
+        "text": "prozentual steigt immer stärker, Prognose zu früh",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Die CPU-Warnung von arch01 schaltet nachts ständig zwischen OK und Warnung hin und her. Nennen Sie drei Maßnahmen gegen dieses Flattern."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Warnung erst nach mehreren Prüfungen hintereinander (max_check_attempts)",
+       "Durchschnitt über z. B. 10 Minuten statt Einzelwert",
+       "Hysterese: Warnung ab 90 %, Entwarnung erst unter 75 %",
+       "nachts eigener Schwellwert oder Zeitfenster für Sicherung und Indexierung",
+       "geplante Ausfallzeit (downtime) für bekannte Läufe",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u308",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Systemadministration",
+   "herkunft": 308,
+   "firma": "Musikschule Tannenbühl",
+   "ausgangssituation": [
+    "Die Musikschule Tannenbühl hat 39 fest angestellte Beschäftigte (Verwaltung und Lehrkräfte) und 95 Lehrkräfte auf Honorarbasis. Die Festangestellten arbeiten an Büro-PCs und Notebooks. Im nächsten Monat kommen 3 neue Fachbereichsleitungen dazu. Vor der Verlängerung der Verträge sollen Sie eine Lizenzbilanz aufstellen."
+   ],
+   "aufgabe": {
+    "titel": "Lizenzbilanz vor der Vertragsverlängerung aufstellen",
+    "punkte": 20,
+    "einleitung": [
+     "Microsoft 365 Business Standard: 50 Lizenzen im Jahresvertrag, 45 zugewiesen, davon 6 an deaktivierte Konten ehemaliger Beschäftigter; Preis vereinfacht 11,70 € je Lizenz und Monat. Benötigt werden die Lizenzen nur für die Festangestellten.",
+     "Remotedesktopdienste: Die Notenverwaltung läuft als RemoteApp. 15 RDS-Benutzer-CALs sind vorhanden, in den letzten 90 Tagen haben sich 22 verschiedene Personen angemeldet; eine RDS-Benutzer-CAL kostet vereinfacht 128,00 €.",
+     "Grafiksoftware im Abonnement: 4 Lizenzen für benannte Benutzer. Ein Konto davon nutzen 3 Personen der Öffentlichkeitsarbeit gemeinsam."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Einsparung in € bei Microsoft 365, wenn Sie bei der Verlängerung auf den Bedarf reduzieren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1123.20,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Bedarf 39 + 3 = 42 Lizenzen; Überdeckung 50 − 42 = 8",
+       "8 · 11,70 € · 12 = 1.123,20 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf mit den neuen Leitungen",
+        "punkte": 1
+       },
+       {
+        "text": "Überdeckung",
+        "punkte": 1
+       },
+       {
+        "text": "Jahresbetrag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie mit den Lizenzen der deaktivierten Konten umgehen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Lizenzen sofort entziehen und wieder in den Bestand geben; die Konten nach der Aufbewahrungsfrist löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "Lizenzen sofort entziehen, Konten nach Frist löschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die einmaligen Kosten in €, um die Unterdeckung bei den RDS-CALs zu beheben. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 896.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Unterdeckung 22 − 15 = 7 CALs",
+       "7 · 128,00 € = 896,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterdeckung aus Anmeldungen und Bestand",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Unterdeckung bei den RDS-CALs im Betrieb nicht auffällt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Lizenzierung je Benutzer wird technisch nicht erzwungen: Der Lizenzserver zählt, verweigert aber keine Anmeldung. Die Unterdeckung zeigt erst ein Bericht oder ein Audit."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erzwungen, Lizenzserver verweigert keine Anmeldung",
+        "punkte": 2
+       },
+       {
+        "text": "erst Bericht oder Audit zeigt sie",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum die gemeinsame Nutzung des Grafik-Kontos ein Lizenzverstoß ist und wie viele Lizenzen der Grafiksoftware fehlen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Lizenzen für benannte Benutzer gelten für genau eine Person; ein von 3 Personen geteiltes Konto ist nicht gedeckt.",
+       "Bedarf 4 − 1 + 3 = 6 Lizenzen, Bestand 4, es fehlen 2."
+      ],
+      "hinweise": [
+       {
+        "text": "benannter Benutzer gilt für eine Person",
+        "punkte": 2
+       },
+       {
+        "text": "Bedarf 6, es fehlen 2",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie die Schule ihre Lizenzen künftig dauerhaft sauber hält und was ihr bei einem Audit droht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Softwareinventar mit Software Asset Management, Nachweise zentral ablegen, Zuweisung an Eintritt und Austritt koppeln (Joiner-Mover-Leaver), Lizenzen über Gruppen zuweisen, quartalsweise Soll und Ist abgleichen, gemeinsame Konten verbieten.",
+       "Bei einem Audit muss die Unterdeckung nachgekauft werden, oft zum Listenpreis mit Aufschlag und Prüfkosten; unlizenzierte Nutzung verletzt das Urheberrecht und kann Schadensersatz auslösen."
+      ],
+      "hinweise": [
+       {
+        "text": "Inventar, Kopplung an Ein- und Austritt, regelmäßiger Abgleich",
+        "punkte": 2
+       },
+       {
+        "text": "Nachkauf mit Aufschlag, Schadensersatz",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
