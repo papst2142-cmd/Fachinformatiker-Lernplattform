@@ -19709,7 +19709,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 219,
-       "toleranz": 0,
+       "toleranz": 0.5,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -38984,7 +38984,7 @@
    "ausgangssituation": [
     "Die Schweißtechnik Ambossgrund hat eine CNC-Fräsmaschine gekauft. Ihr Steuerungsrechner hat ab Werk die feste Adresse 192.168.0.50/24 und läuft mit einem Betriebssystem, für das es keine Sicherheitsupdates mehr gibt. Der Hersteller erlaubt keine Änderungen an der Steuerung, sonst erlischt die Gewährleistung.",
     "Die Fräsprogramme entstehen im Büro auf CAM-PCs im Netz 10.20.0.0/24 (Router 10.20.0.1) und liegen auf dem Programmserver 10.20.0.10. Bisher trägt ein Mitarbeiter sie per USB-Stick zur Maschine: im Schnitt 6 Programme am Tag, je Gang 8 Minuten, an 220 Arbeitstagen im Jahr.",
-    "Geplant ist ein eigenes Produktionsnetz im Bereich 10.20.1.0 für heute 9 Maschinen; in den nächsten Jahren wird mit 30 % mehr Maschinen gerechnet. Der Router erhält im Produktionsnetz die erste nutzbare Adresse, die neue Fräsmaschine die Adresse 10.20.1.2. Die Steuerung empfängt Programme nur per FTP."
+    "Geplant ist ein eigenes Produktionsnetz im Bereich 10.20.1.0 für heute 9 Maschinen; in den nächsten Jahren wird mit 30 % mehr Maschinen gerechnet. Der Router erhält im Produktionsnetz die erste nutzbare Adresse, die neue Fräsmaschine die Adresse 10.20.1.2. Die Steuerung empfängt Programme nur per FTP; die Firewall erkennt FTP und öffnet den Datenkanal selbst."
    ],
    "aufgabe": {
     "titel": "CNC-Fräsmaschine ins Firmennetz einbinden",
@@ -39066,7 +39066,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Firewallregeln zwischen Büronetz und Produktionsnetz um den Port und die Aktion. Nur der Programmserver soll die Maschine erreichen; nach der letzten Regel verwirft die Firewall alles Übrige."
+       "Ergänzen Sie die Firewallregeln zwischen Büronetz und Produktionsnetz um den Port des FTP-Steuerkanals und die Aktion. Nur der Programmserver soll die Maschine erreichen; nach der letzten Regel verwirft die Firewall alles Übrige."
       ],
       "punkte": 4,
       "antwort": {
@@ -39088,7 +39088,11 @@
            "21",
            "TCP 21",
            "TCP-Port 21",
-           "Port 21"
+           "Port 21",
+           "20/21",
+           "20 und 21",
+           "TCP 20/21",
+           "TCP 20 und 21"
           ],
           "punkte": 1
          },
@@ -39139,7 +39143,7 @@
        ]
       },
       "loesung": [
-       "Regel 1: FTP nutzt TCP-Port 21, erlauben",
+       "Regel 1: der FTP-Steuerkanal nutzt TCP-Port 21 (den Datenkanal öffnet die Firewall selbst, 20/21 wird ebenfalls anerkannt), erlauben",
        "Regel 2: die CAM-PCs dürfen nicht direkt zur Maschine, sperren",
        "Regel 3: kein Internetzugang für das Produktionsnetz, sperren"
       ]
@@ -39279,8 +39283,8 @@
    "firma": "Küchentechnik Dampfhaube",
    "ausgangssituation": [
     "Die Küchentechnik Dampfhaube stellt 3 Tage auf einer Messe aus. Am Stand gibt es keinen festen Internetzugang; Sie richten einen 5G-Router mit WLAN ein.",
-    "Je Messetag zeigen 4 Tablets je 2 Stunden ein Produktvideo als Stream mit 5 Mbit/s. Zwei Notebooks übertragen zusammen 0,6 GB Kontaktdaten ins CRM, die Videokonferenz mit der Zentrale verbraucht 1,35 GB (1 GB = 1.000 MB, 1 Byte = 8 Bit).",
-    "Tarife für 30 Tage: 50 GB für 39,00 € oder 100 GB für 59,00 €; danach wird auf 64 kbit/s gedrosselt. Auf der Messe ist das 2,4-GHz-Band durch die WLANs der Nachbarstände stark belegt. Besucher geben am Stand ihre Kontaktdaten in ein Formular auf einem der Tablets ein."
+    "Je Messetag zeigen 4 Tablets je 2 Stunden ein Produktvideo als Stream mit 5 Mbit/s. Ebenfalls je Messetag übertragen zwei Notebooks zusammen 0,6 GB Kontaktdaten ins CRM, und die Videokonferenz mit der Zentrale verbraucht 1,35 GB (1 GB = 1.000 MB, 1 Byte = 8 Bit).",
+    "Tarife für 30 Tage: 50 GB für 39,00 € oder 100 GB für 59,00 €; danach wird auf 64 kbit/s gedrosselt. Besucher geben am Stand ihre Kontaktdaten in ein Formular auf einem der Tablets ein."
    ],
    "aufgabe": {
     "titel": "Mobiles Internet für einen Messestand",
@@ -39417,7 +39421,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Sie das WLAN am Stand im 5-GHz-Band betreiben."
+       "Erläutern Sie, welchen Vorteil es neben dem geringeren Datenvolumen hat, das Produktvideo auf den Tablets zu speichern."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -39426,15 +39430,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Im 2,4-GHz-Band gibt es nur drei überlappungsfreie Kanäle, und die sind durch die WLANs der Nachbarstände belegt; die Geräte stören sich gegenseitig. Das 5-GHz-Band bietet viele freie Kanäle und höhere Datenraten. Seine kürzere Reichweite reicht für den eigenen Stand."
+       "Das gespeicherte Video läuft auch ohne Internetverbindung weiter, z. B. wenn der Router ausfällt oder das Volumen aufgebraucht und gedrosselt ist; der Stand zeigt sein Video trotzdem. Außerdem bleibt die Datenrate des Routers für die Videokonferenz und die Übertragung der Kontaktdaten frei."
       ],
       "hinweise": [
        {
-        "text": "das 2,4-GHz-Band ist durch die Nachbarstände belegt, es gibt dort nur drei überlappungsfreie Kanäle",
+        "text": "das Video läuft auch ohne Internetverbindung weiter, z. B. wenn der Router ausfällt oder das Volumen aufgebraucht ist",
         "punkte": 2
        },
        {
-        "text": "im 5-GHz-Band gibt es viele freie Kanäle und höhere Datenraten, die kürzere Reichweite reicht für den Stand",
+        "text": "die Datenrate des Routers bleibt für Videokonferenz und CRM-Übertragung frei",
         "punkte": 1
        }
       ]
@@ -39541,7 +39545,7 @@
    "ausgangssituation": [
     "Im Bildungszentrum Kreidezeit waren am Montag von 9:15 Uhr bis 10:45 Uhr, also 1,5 Stunden lang, alle PCs im 2. Obergeschoss extrem langsam. Ursache war ein Switch, den eine Dozentin mitgebracht und mit zwei Patchkabeln an zwei Netzwerkdosen angeschlossen hatte; das Ziehen eines Kabels beendete die Störung.",
     "Betroffen waren 24 der 80 Beschäftigten; die verlorene Arbeitszeit kostete 1.872,00 €. Die Schutzfunktionen am Etagenswitch einzurichten und zu dokumentieren dauert 3 Stunden zu je 75,00 €.",
-    "Das Netz soll an den 22 Arbeitstagen eines Monats von 7:00 Uhr bis 17:00 Uhr, also 220 Stunden, zu mindestens 99,5 % verfügbar sein."
+    "Die erste Meldung ging um 9:35 Uhr bei der Hotline ein. Bis zum Ende der Störung riefen 18 Beschäftigte wegen derselben Störung an, ein Anruf dauerte im Schnitt 4 Minuten. E-Mail und Intranet waren während der Störung kaum erreichbar."
    ],
    "aufgabe": {
     "titel": "Etagennetz nach einer Störung absichern",
@@ -39607,27 +39611,27 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ausfallzeit, die im Monat höchstens erlaubt ist, in Minuten."
+       "Berechnen Sie den Anteil der Störungsdauer, der verging, bevor die erste Meldung bei der Hotline einging, in Prozent (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 66,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 22.22,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "erlaubter Ausfall: 100 % − 99,5 % = 0,5 %",
-       "0,5 % von 220 h = 1,1 h = 66 min"
+       "9:15 Uhr bis 9:35 Uhr = 20 min, Störungsdauer 1,5 h = 90 min",
+       "20 min / 90 min · 100 % = 22,22 %"
       ],
       "hinweise": [
        {
-        "text": "0,5 % der Betriebszeit",
+        "text": "Zeit bis zur ersten Meldung",
         "punkte": 1
        },
        {
-        "text": "in Minuten umgerechnet",
+        "text": "auf die Störungsdauer bezogen",
         "punkte": 1
        }
       ]
@@ -39636,26 +39640,27 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tatsächliche Verfügbarkeit des Netzes in diesem Monat, wenn es keine weitere Störung gab, in Prozent (zwei Nachkommastellen)."
+       "Berechnen Sie die Zeit, in der die Hotline durch die Anrufe zu dieser Störung belegt war, in Stunden (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 99.32,
-       "toleranz": 0.005,
+       "einheit": "h",
+       "ergebnis": 1.2,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(220 h − 1,5 h) / 220 h · 100 % = 99,32 %"
+       "18 · 4 min = 72 min",
+       "72 min / 60 = 1,2 h"
       ],
       "hinweise": [
        {
-        "text": "Ausfall von der Betriebszeit abgezogen",
+        "text": "Gesprächszeit aller Anrufe",
         "punkte": 1
        },
        {
-        "text": "auf die Betriebszeit bezogen",
+        "text": "in Stunden umgerechnet",
         "punkte": 1
        }
       ]
@@ -39664,7 +39669,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Angaben, die im Störungsprotokoll stehen müssen."
+       "Nennen Sie drei Wege, auf denen die IT die Beschäftigten während einer Netzstörung informieren kann."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -39672,11 +39677,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Beginn und Ende der Störung",
-       "Symptome und betroffene Bereiche",
-       "Ursache",
-       "durchgeführte Maßnahmen",
-       "Zahl der betroffenen Beschäftigten",
+       "Durchsage bzw. Ansage über die Telefonanlage",
+       "SMS oder Messenger auf die Diensthandys",
+       "Aushang an den Etagen",
+       "Etagenverantwortliche bzw. Dozierende persönlich informieren",
+       "Ansage in der Warteschleife der Hotline",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -39792,7 +39797,7 @@
    "herkunft": 138,
    "firma": "Seniorenbetreuung Handreich",
    "ausgangssituation": [
-    "Die ambulante Seniorenbetreuung Handreich digitalisiert die 48 Personalakten seiner Beschäftigten mit zusammen 5.760 Seiten und führt sie künftig in einer Personalsoftware. In den Akten liegen auch Arbeitsunfähigkeitsbescheinigungen und Impfnachweise.",
+    "Die ambulante Seniorenbetreuung Handreich digitalisiert die 48 Personalakten ihrer Beschäftigten mit zusammen 5.760 Seiten und führt sie künftig in einer Personalsoftware. In den Akten liegen auch Arbeitsunfähigkeitsbescheinigungen und Impfnachweise.",
     "Der Dokumentenscanner schafft 30 Seiten je Minute. Klammern entfernen und Sortieren dauert je Akte 4 Minuten. Die fertige PDF-Datei hat im Schnitt 60 KB je Seite (1 MB = 1.000 KB).",
     "Ein Scan-Dienstleister bietet an: 0,09 € je Seite zuzüglich 120,00 € Pauschale für Abholung und Rücktransport. Ein Kollege schlägt vor, dass der IT-Azubi die Akten scannt."
    ],
@@ -39836,12 +39841,12 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Seiten je Minute ein Scanner schaffen müsste, damit das reine Scannen aller Seiten höchstens 1,5 Stunden dauert."
+       "Berechnen Sie die Scangeschwindigkeit in Seiten/min, die ein Scanner mindestens schaffen müsste, damit das reine Scannen aller Seiten höchstens 1,5 Stunden dauert."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Seiten",
+       "einheit": "Seiten/min",
        "ergebnis": 64,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -40041,108 +40046,110 @@
    "herkunft": 139,
    "firma": "Übersetzungsbüro Wortbrücke",
    "ausgangssituation": [
-    "Das Übersetzungsbüro Wortbrücke speichert Kundentexte (Verträge, Gutachten) auf einem Server: 1,4 TB Daten (1 TB = 1.000 GB = 1.000.000 MB). Geplant ist ein NAS als Sicherungsziel: freitags eine Vollsicherung, montags bis donnerstags je eine inkrementelle Sicherung. Je Tag ändern sich etwa 2 % der Daten.",
-    "Die Sicherungen der letzten 4 Wochen sollen aufbewahrt werden, dazu 25 % Reserve für Wachstum. Das NAS erhält zwei 8-TB-Festplatten im RAID 1.",
-    "Der Inhaber sagt: „Mit RAID 1 sind die Daten ja doppelt, das reicht als Sicherung.“"
+    "Das Übersetzungsbüro Wortbrücke ersetzt seinen alten Dateiserver durch ein NAS mit 4 Einschüben. Auf dem Server liegen heute 5,4 TB Kundentexte, Übersetzungsspeicher und Terminologiedatenbanken (1 TB = 1.000 GB). Der Bestand wächst jedes Jahr um 1,5 TB; das NAS soll 4 Jahre reichen.",
+    "Angeboten werden 4 Festplatten mit je 6 TB zu je 189,00 €. Zur Wahl stehen RAID 5, RAID 6 und RAID 10. Die Übersetzer speichern ständig viele kleine Änderungen in den gemeinsamen Datenbanken.",
+    "Das NAS wird jede Nacht auf ein zweites Gerät gesichert."
    ],
    "aufgabe": {
-    "titel": "NAS-Sicherung planen",
-    "punkte": 25,
+    "titel": "RAID-Stufe für ein neues NAS wählen",
+    "punkte": 24,
     "einleitung": [
-     "Sie planen die Sicherung."
+     "Sie wählen die RAID-Stufe und richten das NAS ein."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die Größe einer inkrementellen Sicherung in GB."
+       "Ermitteln Sie die nutzbare Kapazität der 4 Festplatten bei RAID 5, RAID 6 und RAID 10 in TB."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 28,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "RAID 5 in TB",
+         "art": "zahl",
+         "loesung": [
+          "18"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 6 in TB",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAID 10 in TB",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
       },
       "loesung": [
-       "1.400 GB · 2 % = 28 GB"
-      ],
-      "hinweise": [
-       {
-        "text": "2 % des Datenbestands",
-        "punkte": 1
-       }
+       "RAID 5: (4 − 1) · 6 TB = 18 TB",
+       "RAID 6: (4 − 2) · 6 TB = 12 TB",
+       "RAID 10: 4 · 6 TB / 2 = 12 TB"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicher für die Sicherungen einer Woche in TB (drei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 30 GB je inkrementeller Sicherung."
+       "Berechnen Sie den Datenbestand nach 4 Jahren in TB (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "TB",
-       "ergebnis": 1.512,
-       "toleranz": 0.0005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1.520
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (30 GB je inkrementeller Sicherung) rechnet, erhält bei richtigem Weg volle Punkte."
+       "ergebnis": 11.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "1,4 TB + 4 · 0,028 TB = 1,512 TB",
-       "Mit dem Vorgabewert (30 GB je inkrementeller Sicherung): 1,4 TB + 4 · 0,030 TB = 1,520 TB"
+       "Zuwachs: 4 · 1,5 TB = 6 TB",
+       "5,4 TB + 6 TB = 11,4 TB"
       ],
       "hinweise": [
        {
-        "text": "Vollsicherung",
+        "text": "Zuwachs in 4 Jahren",
         "punkte": 1
        },
        {
-        "text": "vier inkrementelle Sicherungen addiert",
+        "text": "zum heutigen Bestand addiert",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Speicher für 4 Wochen einschließlich Reserve in TB (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit 1,6 TB je Woche."
+       "Erläutern Sie, wie bei RAID 5 die Daten einer ausgefallenen Festplatte erhalten bleiben."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "TB",
-       "ergebnis": 7.56,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8.00
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (1,6 TB je Woche) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "4 · 1,512 TB = 6,048 TB",
-       "6,048 TB · 1,25 = 7,56 TB",
-       "Mit dem Vorgabewert (1,6 TB je Woche): 4 · 1,6 TB · 1,25 = 8,00 TB"
+       "RAID 5 speichert zu den Daten eine Paritätsinformation, die über alle Festplatten verteilt ist. Fällt eine Platte aus, lässt sich ihr Inhalt aus den Daten und der Parität der übrigen Platten berechnen; das NAS arbeitet weiter."
       ],
       "hinweise": [
        {
-        "text": "vier Wochen",
-        "punkte": 1
+        "text": "zu den Daten wird eine Paritätsinformation gespeichert, die über alle Festplatten verteilt ist",
+        "punkte": 2
        },
        {
-        "text": "25 % Reserve aufgeschlagen",
+        "text": "aus den Daten und der Parität der übrigen Festplatten lässt sich der Inhalt der ausgefallenen Platte berechnen",
         "punkte": 1
        }
       ]
@@ -40151,8 +40158,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das geplante NAS für die Sicherungen ausreicht.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Bedarf von 8,40 TB."
+       "Begründen Sie, warum für das NAS Festplatten für den Dauerbetrieb im NAS statt günstiger Desktop-Festplatten gewählt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40161,29 +40167,64 @@
        "zeilen": 5
       },
       "loesung": [
-       "RAID 1 spiegelt die beiden Platten; nutzbar sind nur 8 TB. Der Bedarf aus c von 7,56 TB liegt knapp darunter. Das NAS reicht, lässt aber kaum Luft, wenn die Daten stärker wachsen.",
-       "Mit dem Vorgabewert (einem Bedarf von 8,40 TB): 8,40 TB liegen über den 8 TB nutzbarem Speicher; das NAS reicht dann nicht, größere Platten oder mehr Einschübe sind nötig."
+       "NAS-Festplatten sind für den Betrieb rund um die Uhr ausgelegt, Desktop-Festplatten für einige Stunden am Tag. Sie vertragen die Vibrationen mehrerer Platten in einem Gehäuse. Ihre Firmware meldet Lesefehler schnell an das RAID, statt lange selbst zu versuchen; so fällt eine Platte nicht fälschlich aus dem Verbund."
       ],
       "hinweise": [
        {
-        "text": "RAID 1 aus zwei 8-TB-Platten bietet nur 8 TB nutzbar",
+        "text": "NAS-Festplatten sind für den Betrieb rund um die Uhr ausgelegt",
         "punkte": 1
        },
        {
-        "text": "Bedarf aus c mit den 8 TB verglichen",
+        "text": "sie vertragen die Vibrationen mehrerer Platten in einem Gehäuse",
         "punkte": 1
        },
        {
-        "text": "Entscheidung passend zum Ergebnis aus c (mit dem Ergebnis aus c: reicht knapp, wenig Luft für stärkeres Wachstum)",
+        "text": "ihre Firmware meldet Lesefehler schnell, sodass die Platte nicht fälschlich aus dem RAID-Verbund fällt",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit in Jahren, bis der Bestand die nutzbare Kapazität von RAID 10 erreicht (eine Nachkommastelle).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer nutzbaren Kapazität von 11 TB bei RAID 10."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 4.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.7
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einer nutzbaren Kapazität von 11 TB bei RAID 10) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "freie Kapazität: 12 TB − 5,4 TB = 6,6 TB",
+       "6,6 TB / 1,5 TB je Jahr = 4,4 Jahre",
+       "Mit dem Vorgabewert (einer nutzbaren Kapazität von 11 TB bei RAID 10): (11 TB − 5,4 TB) / 1,5 TB = 3,73 Jahre, gerundet 3,7 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "noch freie Kapazität",
+        "punkte": 1
+       },
+       {
+        "text": "durch den jährlichen Zuwachs geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Aussage des Inhabers falsch ist."
+       "Erläutern Sie, warum RAID 10 bei vielen kleinen Schreibzugriffen schneller ist als RAID 5."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40192,51 +40233,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "RAID 1 schützt nur gegen den Ausfall einer Festplatte. Wird eine Datei gelöscht oder von Schadsoftware verschlüsselt, ist sie auf beiden Platten sofort weg bzw. verschlüsselt. Diebstahl, Brand oder Überspannung treffen beide Platten zugleich."
+       "Bei RAID 5 muss bei jedem Schreiben die Parität neu berechnet werden; dafür liest das NAS alte Daten und alte Parität und schreibt beides neu. Bei vielen kleinen Änderungen bremst das. RAID 10 schreibt jeden Block nur gespiegelt auf zwei Platten, ohne Paritätsrechnung."
       ],
       "hinweise": [
        {
-        "text": "RAID 1 schützt nur gegen den Ausfall einer Festplatte",
+        "text": "RAID 5 muss bei jedem Schreiben die Parität neu berechnen und dafür auch alte Daten und alte Parität lesen",
         "punkte": 2
        },
        {
-        "text": "gelöschte Dateien, Schadsoftware, Diebstahl oder Brand treffen beide Platten zugleich",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Anteil der nutzbaren 8 TB, den die Sicherungen von 4 Wochen ohne Reserve belegen, in Prozent (eine Nachkommastelle).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit 1,6 TB je Woche."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 75.6,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 80.0
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (1,6 TB je Woche) rechnet, erhält bei richtigem Weg volle Punkte."
-      },
-      "loesung": [
-       "4 · 1,512 TB = 6,048 TB",
-       "6,048 TB / 8 TB · 100 % = 75,6 %",
-       "Mit dem Vorgabewert (1,6 TB je Woche): 4 · 1,6 TB = 6,4 TB; 6,4 TB / 8 TB · 100 % = 80 %"
-      ],
-      "hinweise": [
-       {
-        "text": "Sicherungen von 4 Wochen",
-        "punkte": 1
-       },
-       {
-        "text": "auf 8 TB bezogen",
+        "text": "RAID 10 schreibt jeden Block nur gespiegelt auf zwei Platten, ohne Paritätsrechnung",
         "punkte": 1
        }
       ]
@@ -40245,7 +40250,7 @@
       "nr": "g",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Bestandteile, die zu einem vollständigen Sicherungskonzept noch fehlen."
+       "Nennen Sie drei Ursachen, die zum Ausfall einer Festplatte im NAS führen können."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -40253,19 +40258,19 @@
        "form": "angaben"
       },
       "loesung": [
-       "eine Kopie außer Haus oder offline",
-       "eigene Zugangsdaten für das NAS, die im normalen Netz nicht genutzt werden",
-       "Überwachung der Sicherungsjobs mit Fehlermeldung",
-       "regelmäßige Wiederherstellungstests",
-       "schriftliches Sicherungskonzept",
+       "Verschleiß der Mechanik nach langer Laufzeit",
+       "Hitze durch schlechte Belüftung",
+       "Überspannung im Stromnetz",
+       "Erschütterungen oder Stöße",
+       "Fertigungsfehler",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "h",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie, warum regelmäßige Wiederherstellungstests nötig sind."
+       "Das NAS meldet den Ausfall einer Festplatte. Beschreiben Sie, wie Sie vorgehen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40274,40 +40279,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nur ein Test zeigt, ob die Sicherung wirklich lesbar und vollständig ist; eine Sicherung, die sich nicht zurückspielen lässt, ist wertlos. Der Test zeigt außerdem, wie lange die Wiederherstellung dauert. Der Ablauf wird geübt und dokumentiert, im Ernstfall passieren weniger Fehler."
+       "Anhand der Meldung wird die ausgefallene Platte bestimmt und gegen eine gleich große getauscht; danach wird der Neuaufbau (Rebuild) gestartet und überwacht. Vorher wird geprüft, ob die letzte Sicherung aktuell ist, denn bis der Neuaufbau fertig ist, kann ein weiterer Ausfall bei RAID 5 Daten kosten."
       ],
       "hinweise": [
        {
-        "text": "nur der Test zeigt, ob die Sicherung lesbar und vollständig ist",
-        "punkte": 1
+        "text": "die ausgefallene Platte anhand der Meldung bestimmen, gegen eine gleich große tauschen und den Neuaufbau (Rebuild) starten und überwachen",
+        "punkte": 2
        },
        {
-        "text": "die tatsächliche Dauer der Wiederherstellung wird bekannt",
-        "punkte": 1
-       },
-       {
-        "text": "der Ablauf wird geübt und dokumentiert, im Ernstfall passieren weniger Fehler",
+        "text": "vorher prüfen, ob die letzte Sicherung aktuell ist, weil während des Neuaufbaus ein weiterer Ausfall Daten kosten kann",
         "punkte": 1
        }
-      ]
-     },
-     {
-      "nr": "i",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie zwei Maßnahmen zum Schutz ausgelagerter Sicherungsmedien mit Kundentexten."
-      ],
-      "punkte": 2,
-      "angaben": 2,
-      "antwort": {
-       "form": "angaben"
-      },
-      "loesung": [
-       "Medien stark verschlüsseln (z. B. AES-256)",
-       "Passwort getrennt vom Medium aufbewahren",
-       "verschlossen transportieren und lagern",
-       "Zugang zum Lagerort nur für berechtigte Personen",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -40434,7 +40416,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Praxis den Dienstleister wegen der ärztlichen Schweigepflicht ausdrücklich zur Geheimhaltung verpflichten muss."
+       "Erläutern Sie, warum die Ärztinnen und Ärzte der Praxis den Dienstleister wegen der Schweigepflicht ausdrücklich zur Geheimhaltung verpflichten müssen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40443,15 +40425,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Patientendaten unterliegen der ärztlichen Schweigepflicht nach § 203 StGB. Externe Dienstleister dürfen an der Technik nur mitwirken, wenn die Praxis sie ausdrücklich und am besten schriftlich zur Geheimhaltung verpflichtet. Fehlt diese Verpflichtung, kann sich die Praxis strafbar machen, sobald der Dienstleister Patientendaten zu sehen bekommt."
+       "Patientendaten unterliegen der ärztlichen Schweigepflicht nach § 203 StGB. Externe Dienstleister dürfen an der Technik nur mitwirken, wenn die Ärztin bzw. der Arzt sie ausdrücklich, am besten schriftlich, zur Geheimhaltung verpflichtet hat. Fehlt diese Verpflichtung und offenbart der Dienstleister ein Patientengeheimnis unbefugt, macht sich nach § 203 Abs. 4 StGB auch die Ärztin bzw. der Arzt strafbar."
       ],
       "hinweise": [
        {
-        "text": "Patientendaten unterliegen der Schweigepflicht nach § 203 StGB, externe Dienstleister dürfen nur mitwirken, wenn die Praxis sie zur Geheimhaltung verpflichtet",
+        "text": "Patientendaten unterliegen der ärztlichen Schweigepflicht nach § 203 StGB, externe Dienstleister dürfen nur mitwirken, wenn die Ärztin bzw. der Arzt sie zur Geheimhaltung verpflichtet hat",
         "punkte": 2
        },
        {
-        "text": "ohne Verpflichtung macht sich die Praxis strafbar, wenn der Dienstleister Patientendaten sieht",
+        "text": "fehlt die Verpflichtung und offenbart der Dienstleister Patientendaten unbefugt, macht sich auch die Ärztin bzw. der Arzt strafbar",
         "punkte": 1
        }
       ]
@@ -40637,7 +40619,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wahrscheinlichkeit, eine 4-stellige Zahlen-PIN mit 10 Versuchen zu erraten in Prozent (eine Nachkommastelle)."
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, eine 4-stellige Zahlen-PIN mit 10 Versuchen zu erraten (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
@@ -40666,7 +40648,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wahrscheinlichkeit, eine 6-stellige Zahlen-PIN mit 10 Versuchen zu erraten in Prozent (drei Nachkommastellen)."
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, eine 6-stellige Zahlen-PIN mit 10 Versuchen zu erraten (drei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -40704,7 +40686,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Empfehlung: 6-stellige PIN mit Löschung nach 10 Fehlversuchen; mit 10 Versuchen ist Raten praktisch aussichtslos. Das MDM verbietet leicht erratbare Folgen wie 123.456 oder Geburtsdaten. Fingerabdruck oder Gesichtserkennung machen das Entsperren im Alltag trotzdem bequem."
+       "Empfehlung: 6-stellige PIN mit Löschung nach 10 Fehlversuchen; mit 10 Versuchen ist Raten praktisch aussichtslos. Das MDM verbietet leicht erratbare Folgen, z. B. die PIN 123456, und Geburtsdaten. Fingerabdruck oder Gesichtserkennung machen das Entsperren im Alltag trotzdem bequem."
       ],
       "hinweise": [
        {
@@ -40712,7 +40694,7 @@
         "punkte": 1
        },
        {
-        "text": "das MDM verbietet leicht erratbare Folgen wie 123.456 oder Geburtsdaten",
+        "text": "das MDM verbietet leicht erratbare Folgen, z. B. die PIN 123456, und Geburtsdaten",
         "punkte": 1
        },
        {
@@ -40743,7 +40725,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Ein Mitarbeiter verliert sein Diensthandy im Zug. Beschreiben Sie, was zu tun ist."
+       "Ein Außendienstmitarbeiter verlässt die Firma. Beschreiben Sie, wie sein Diensthandy zurückgenommen und für einen Nachfolger vorbereitet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40752,15 +40734,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Mitarbeiter meldet den Verlust sofort der IT. Diese sperrt das Gerät im MDM und löscht es aus der Ferne. Die SIM-Karte wird gesperrt, angemeldete Sitzungen des E-Mail-Kontos werden beendet und das Passwort geändert. Der Vorfall wird dokumentiert und geprüft, ob er der Aufsichtsbehörde gemeldet werden muss."
+       "Der Mitarbeiter gibt Gerät und Zubehör gegen Quittung zurück, sein Konto wird gesperrt. Das Gerät wird über das MDM auf Werkseinstellungen zurückgesetzt; eine Aktivierungssperre des Herstellerkontos wird gelöst, sonst lässt es sich nicht neu einrichten. Danach werden Inventar und Zuordnung im MDM auf den Nachfolger geändert und das Gerät neu eingerichtet."
       ],
       "hinweise": [
        {
-        "text": "Verlust sofort der IT melden, Gerät im MDM sperren und aus der Ferne löschen, SIM-Karte sperren, Sitzungen des E-Mail-Kontos beenden und das Passwort ändern",
+        "text": "Rückgabe von Gerät und Zubehör gegen Quittung, Konto sperren, Gerät im MDM auf Werkseinstellungen zurücksetzen und eine Aktivierungssperre des Herstellerkontos lösen",
         "punkte": 2
        },
        {
-        "text": "Vorfall dokumentieren und prüfen, ob eine Meldung an die Aufsicht nötig ist",
+        "text": "Inventar und Zuordnung im MDM auf den Nachfolger ändern und das Gerät neu einrichten",
         "punkte": 1
        }
       ]
@@ -40827,8 +40809,9 @@
    "herkunft": 142,
    "firma": "Sanitärgroßhandel Spülkante",
    "ausgangssituation": [
-    "Die Buchhalterin des Sanitärgroßhandels Spülkante erhält am Dienstag eine E-Mail des langjährigen Lieferanten. Absender: buchhaltung@rohrtechnik-meyer.de; bisher kamen Mails immer von buchhaltung@rohrtechnik-meier.de. Im Kopf der Mail steht als Antwortadresse zahlung.rohrtechnik@freemail.example.",
-    "Text: „Wegen einer Bankumstellung zahlen Sie bitte ab sofort nur noch auf unser neues Konto. Bitte überweisen Sie heute noch, sonst verfällt der Skonto.“ Angehängt ist eine Rechnung über 15.000,00 € netto zuzüglich 19 % Umsatzsteuer, die zu einer tatsächlichen Lieferung der letzten Woche passt."
+    "Die Buchhalterin des Sanitärgroßhandels Spülkante erhält am Dienstag eine E-Mail des langjährigen Lieferanten. Absender: buchhaltung@rohrtechnik-meyer.example; bisher kamen Mails immer von buchhaltung@rohrtechnik-meier.example. Im Kopf der Mail steht als Antwortadresse zahlung.rohrtechnik@freemail.example.",
+    "Text: „Wegen einer Bankumstellung zahlen Sie bitte ab sofort nur noch auf unser neues Konto. Bitte überweisen Sie heute noch, sonst verfällt der Skonto.“ Angehängt ist eine Rechnung über 15.000,00 € netto zuzüglich 19 % Umsatzsteuer, die zu einer tatsächlichen Lieferung der letzten Woche passt.",
+    "Der Großhandel hat eine Cyberversicherung. Sie ersetzt Schäden durch Zahlungsbetrug zu 80 %, nachdem eine Selbstbeteiligung von 2.500,00 € abgezogen wurde."
    ],
    "aufgabe": {
     "titel": "Lieferant meldet per E-Mail eine neue Bankverbindung",
@@ -40839,25 +40822,6 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie drei Warnzeichen in der E-Mail."
-      ],
-      "punkte": 3,
-      "angaben": 3,
-      "antwort": {
-       "form": "angaben"
-      },
-      "loesung": [
-       "leicht veränderte Absenderdomain (meyer statt meier)",
-       "Antwortadresse bei einem fremden Mailanbieter",
-       "Zeitdruck („heute noch“)",
-       "geänderte Bankverbindung per E-Mail",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "b",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Bruttobetrag der Rechnung in € (zwei Nachkommastellen)."
@@ -40881,10 +40845,46 @@
       ]
      },
      {
-      "nr": "c",
-      "operator": "beschreiben",
+      "nr": "b",
+      "operator": "berechnen",
       "text": [
-       "Beschreiben Sie, wie Sie vorgehen, bevor gezahlt wird."
+       "Eine Kollegin hat den Bruttobetrag bereits auf das neue Konto überwiesen, das Geld ist verloren. Berechnen Sie den Betrag, den die Versicherung ersetzt, in € (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Bruttobetrag von 18.000,00 €."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12280.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12400.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einem Bruttobetrag von 18.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "17.850,00 € − 2.500,00 € = 15.350,00 €",
+       "15.350,00 € · 80 % = 12.280,00 €",
+       "Mit dem Vorgabewert (einem Bruttobetrag von 18.000,00 €): (18.000,00 € − 2.500,00 €) · 80 % = 12.400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Selbstbeteiligung abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "80 % des Restes",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Betrüger eine Domain mit ähnlich geschriebenem Namen nutzen, statt einfach die echte Absenderadresse des Lieferanten einzutragen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40893,15 +40893,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Auf die Mail wird nicht geantwortet, und es wird keine Nummer aus der Mail angerufen. Die Buchhalterin ruft den Lieferanten über die bekannte Telefonnummer aus den Stammdaten an und lässt sich die Änderung bestätigen. Die Mail wird an die IT gemeldet."
+       "Wer die echte Domain des Lieferanten als Absender einträgt, fällt bei Prüfungen wie SPF, DKIM und DMARC auf; der Mailserver weist die Mail ab oder markiert sie. Die ähnliche Domain haben die Betrüger selbst registriert. Ihre Mails bestehen deshalb diese Prüfungen, und der Unterschied von einem Buchstaben fällt beim Lesen kaum auf."
       ],
       "hinweise": [
        {
-        "text": "nicht auf die Mail antworten und keine Nummer aus der Mail anrufen, den Lieferanten über die bekannte Telefonnummer aus den Stammdaten anrufen und die Änderung bestätigen lassen",
+        "text": "eine gefälschte echte Absenderdomain fällt bei Prüfungen wie SPF, DKIM und DMARC des Lieferanten auf und wird abgewiesen oder markiert",
         "punkte": 2
        },
        {
-        "text": "die Mail an die IT melden",
+        "text": "die ähnliche Domain gehört den Betrügern selbst, ihre Mails bestehen diese Prüfungen, und der Unterschied fällt beim Lesen kaum auf",
         "punkte": 1
        }
       ]
@@ -40945,11 +40945,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine zweite Person prüft die Änderung und ob der Kontrollanruf stattgefunden hat. So führt ein einzelner Fehler oder eine getäuschte Person nicht sofort zu einer Fehlzahlung in fünfstelliger Höhe. Außerdem wird Missbrauch durch Beschäftigte erschwert."
+       "Eine zweite Person prüft die Änderung und wie sie nachgewiesen wurde. So führt ein einzelner Fehler oder eine getäuschte Person nicht sofort zu einer Fehlzahlung in fünfstelliger Höhe. Außerdem wird Missbrauch durch Beschäftigte erschwert."
       ],
       "hinweise": [
        {
-        "text": "eine zweite Person prüft die Änderung und den Kontrollanruf",
+        "text": "eine zweite Person prüft die Änderung und ihren Nachweis",
         "punkte": 1
        },
        {
@@ -40966,7 +40966,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Eine Kollegin hat die Überweisung bereits ausgeführt. Beschreiben Sie, was jetzt zu tun ist."
+       "Beschreiben Sie, was nach der Überweisung jetzt zu tun ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40975,7 +40975,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Sofort die eigene Bank anrufen und einen Rückruf der Überweisung versuchen; die Bank des Empfängers soll das Geld sperren. Anzeige bei der Polizei erstatten. Den echten Lieferanten warnen, denn möglicherweise wurde sein Postfach geknackt."
+       "Sofort die eigene Bank anrufen und einen Rückruf der Überweisung versuchen; die Bank des Empfängers soll das Geld sperren. Anzeige bei der Polizei erstatten. Den echten Lieferanten warnen, denn möglicherweise wurde sein Postfach geknackt, und den Schaden unverzüglich der Versicherung melden."
       ],
       "hinweise": [
        {
@@ -40983,7 +40983,7 @@
         "punkte": 2
        },
        {
-        "text": "den echten Lieferanten warnen",
+        "text": "den echten Lieferanten warnen und den Schaden der Versicherung melden",
         "punkte": 1
        }
       ]
@@ -40992,7 +40992,7 @@
       "nr": "g",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Aufgaben der IT nach dem Vorfall."
+       "Nennen Sie drei Unterlagen, die für die Anzeige und die Versicherung gesichert werden."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -41000,11 +41000,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "eigene Postfächer auf fremde Weiterleitungsregeln prüfen",
-       "Anmeldungen am Mailsystem auf fremde Zugriffe prüfen",
-       "bei Verdacht Passwörter ändern",
-       "Mailfilter warnt vor ähnlich geschriebenen Domains",
-       "externe Mails im Betreff kennzeichnen",
+       "die Mail als Datei mit vollständigem Kopf",
+       "der Überweisungsbeleg mit dem Empfängerkonto",
+       "die gefälschte Rechnung",
+       "Zeitpunkte von Eingang, Zahlung und Entdeckung",
+       "Gesprächsnotizen mit Bank und Lieferant",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -41012,7 +41012,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie die Kennzeichnung externer Mails mit „[EXTERN]“ im Betreff solche Betrugsversuche erschwert."
+       "Erläutern Sie, warum die Versicherung ihre Leistung kürzen könnte, wenn die Buchhaltung bei Änderungen von Bankverbindungen keinen festen Prüfablauf hatte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41021,15 +41021,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Kennzeichnung zeigt sofort, dass die Mail von außen kommt, auch wenn Name und Domain vertraut wirken. Die Beschäftigten werden dadurch aufmerksam und prüfen Absender und Anliegen genauer, bevor sie handeln."
+       "Cyberversicherungen verlangen im Vertrag oft feste Vorkehrungen, etwa schriftliche Regeln für Zahlungen und das Vier-Augen-Prinzip bei Stammdatenänderungen (Obliegenheiten). Fehlen sie, gilt das als grobe Fahrlässigkeit, und die Versicherung kann ihre Leistung kürzen."
       ],
       "hinweise": [
        {
-        "text": "eine Mail, die wie vom bekannten Lieferanten oder aus dem eigenen Haus aussieht, ist sofort als extern erkennbar",
+        "text": "Versicherungen verlangen im Vertrag oft feste Vorkehrungen, z. B. schriftliche Zahlungsregeln und das Vier-Augen-Prinzip (Obliegenheiten)",
         "punkte": 2
        },
        {
-        "text": "die Beschäftigten werden aufmerksam und prüfen Absender und Anliegen genauer",
+        "text": "wer sie verletzt, handelt grob fahrlässig, die Versicherung kann ihre Leistung dann kürzen",
         "punkte": 1
        }
       ]
@@ -41326,7 +41326,7 @@
    "firma": "Bildungsträger Wissensquell",
    "ausgangssituation": [
     "Der Bildungsträger Wissensquell hat 16 neue PCs für einen Schulungsraum gekauft, jeweils mit vorinstalliertem Windows 11 Pro (OEM-Lizenz). Alle PCs sollen dasselbe geprüfte Image mit Schulungssoftware erhalten; es ist 48 GB groß (48.000 MB).",
-    "Der Verteilserver schafft per Unicast insgesamt höchstens 100 MB/s, egal wie viele PCs gleichzeitig laden. Per Multicast erhalten alle PCs die Daten gleichzeitig mit 60 MB/s.",
+    "Der Verteilserver schafft per Unicast insgesamt höchstens 100 MB/s, egal wie viele PCs gleichzeitig laden. Per Multicast sendet er das Image nur einmal, und alle PCs erhalten die Daten gleichzeitig mit 60 MB/s.",
     "Nach dem Aufspielen braucht jeder PC 15 Minuten Nacharbeit, zusammen 240 Minuten. Ein Techniker hat 8 Stunden Zeit und beginnt mit der Nacharbeit erst nach der Verteilung."
    ],
    "aufgabe": {
@@ -41369,23 +41369,22 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der Verteilung per Multicast in Minuten (eine Nachkommastelle)."
+       "Berechnen Sie die Datenrate, die jeder PC per Unicast erhält, wenn alle 16 PCs gleichzeitig laden, in MB/s (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 13.3,
-       "toleranz": 0.05,
+       "einheit": "MB/s",
+       "ergebnis": 6.25,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "48.000 MB / 60 MB/s = 800 s",
-       "800 s / 60 = 13,3 min"
+       "100 MB/s / 16 PCs = 6,25 MB/s je PC"
       ],
       "hinweise": [
        {
-        "text": "Image durch die Multicast-Rate geteilt",
+        "text": "Rate des Servers auf die PCs aufgeteilt",
         "punkte": 1
        }
       ]
@@ -41486,7 +41485,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Image zuerst auf einen einzelnen PC verteilt wird."
+       "Erläutern Sie, warum das Image vor dem Erstellen mit Sysprep verallgemeinert wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41495,15 +41494,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Fehler im Image, etwa ein fehlender Treiber für die neuen PCs, fällt am Pilot-PC auf. So landet er nicht auf allen 16 PCs, und die doppelte Arbeit bleibt aus."
+       "Sysprep entfernt rechnerbezogene Angaben wie die Sicherheitskennung (SID), den Computernamen und gerätespezifische Treiber aus dem Image. Beim ersten Start erhält jeder PC eigene Kennungen; 16 PCs mit gleichen Kennungen würden in der Domäne und bei der Verwaltung Fehler verursachen."
       ],
       "hinweise": [
        {
-        "text": "ein Fehler im Image oder bei Treibern fällt an einem Gerät auf",
+        "text": "Sysprep entfernt rechnerbezogene Angaben wie die Sicherheitskennung (SID) und den Computernamen aus dem Image",
         "punkte": 2
        },
        {
-        "text": "er landet nicht auf allen 16 PCs, die Nacharbeit bleibt aus",
+        "text": "jeder PC erhält beim ersten Start eigene Kennungen, gleiche Kennungen würden in der Domäne Fehler verursachen",
         "punkte": 1
        }
       ]
@@ -41601,7 +41600,7 @@
    "herkunft": 145,
    "firma": "Kitaträger Sonnenbogen",
    "ausgangssituation": [
-    "Der Kitaträger Sonnenbogen richtet in 5 Kitas je einen Arbeitsplatz für die Kita-Leitung ein: Notebook für 899,00 €, Multifunktionsdrucker für 349,00 € und Zugang zu einer Verwaltungssoftware in der Cloud mit Daten der Kinder und Eltern.",
+    "Der Kitaträger Sonnenbogen richtet in 5 Kitas je einen Arbeitsplatz für die Kita-Leitung ein: Notebook für 899,00 €, Multifunktionsdrucker für 349,00 € und Zugang zu einer Verwaltungssoftware in der Cloud mit Daten der Kinder und Eltern. Der Multifunktionsdrucker steht jeweils im Flur und wird auch vom Team genutzt.",
     "Aufwand je Kita: 2,5 Stunden Vorbereitung im Büro, 1,2 Stunden Fahrzeit und 3 Stunden vor Ort. Für Projektmanagement werden 15 % auf die Summe aufgeschlagen; ein Personentag hat 8 Stunden.",
     "Der Techniker fährt jeden Dienstag und Donnerstag in eine Kita, beginnend am Dienstag, 02.03.2027. Die Kita-Leitungen klagen über Personalmangel und haben wenig Zeit."
    ],
@@ -41780,7 +41779,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Rechte in der Verwaltungssoftware so vergeben werden, dass jede Kita nur ihre eigenen Kinder sieht."
+       "Erläutern Sie, warum am Multifunktionsdrucker das Drucken mit PIN-Freigabe eingerichtet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41789,15 +41788,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Jede Leitung braucht für ihre Arbeit nur die Daten der Kinder und Eltern ihrer eigenen Kita (Need-to-know). Wird ein Konto missbraucht oder übernommen, sind nur die Daten einer Kita betroffen und nicht die aller fünf."
+       "Ohne Freigabe liegen Ausdrucke mit Daten der Kinder und Eltern im Ausgabefach im Flur, wo Teammitglieder oder Eltern sie sehen oder mitnehmen könnten. Mit PIN-Freigabe wird erst gedruckt, wenn die Leitung am Gerät ihre PIN eingibt und danebensteht."
       ],
       "hinweise": [
        {
-        "text": "jede Leitung braucht nur die Daten ihrer Kita (Need-to-know)",
+        "text": "Ausdrucke mit Daten der Kinder und Eltern liegen nicht offen im Ausgabefach, wo Team oder Eltern sie sehen könnten",
         "punkte": 2
        },
        {
-        "text": "wird ein Konto übernommen, sind nur die Daten einer Kita betroffen",
+        "text": "gedruckt wird erst, wenn die Leitung am Gerät ihre PIN eingibt und danebensteht",
         "punkte": 1
        }
       ]
@@ -42052,7 +42051,7 @@
       ],
       "hinweise": [
        {
-        "text": "Änderung schriftlich als Änderungsantrag aufnehmen, auswirkungen auf Termin, Kosten und Umfang bewerten und dem Kunden vorlegen",
+        "text": "Änderung schriftlich als Änderungsantrag aufnehmen, Auswirkungen auf Termin, Kosten und Umfang bewerten und dem Kunden vorlegen",
         "punkte": 2
        },
        {
@@ -42095,7 +42094,7 @@
       "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Risiken, wenn vier Techniker in drei Tagen arbeiten."
+       "Nennen Sie zwei Risiken, wenn kurzfristig zusätzliche Techniker in nur drei Tagen arbeiten."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -42123,7 +42122,7 @@
    "ausgangssituation": [
     "Die Lagerlogistik Palettenhaus stellt am Wochenende auf einen neuen Fileserver um. Auf dem alten Server liegen 1,8 Millionen Dateien. Laut Testlauf dauert eine vollständige Kopie mit Robocopy 9,5 Stunden; im Protokoll des Testlaufs schlugen 0,4 % der Dateien fehl. Am Montag um 6:00 Uhr beginnt die erste Schicht.",
     "Plan des Kollegen: Samstag 8:00 Uhr Server für alle sperren, alles kopieren, danach umstellen und testen.",
-    "Ihr Vorschlag: Am Freitag läuft eine Vorabkopie im laufenden Betrieb. Am Samstag muss dann nur eine Differenzkopie laufen; sie braucht 3 % der Zeit der vollständigen Kopie und zusätzlich 40 Minuten, um alle Dateien abzugleichen. Die Nutzer erreichen ihre Daten bisher über Netzlaufwerke, die per Gruppenrichtlinie zugeordnet werden."
+    "Ihr Vorschlag: Am Freitag läuft eine Vorabkopie im laufenden Betrieb. Am Samstag muss dann nur eine Differenzkopie laufen; sie braucht 3 % der Zeit der vollständigen Kopie und zusätzlich 40 Minuten, um alle Dateien abzugleichen. Die Nutzer erreichen ihre Daten über Netzlaufwerke."
    ],
    "aufgabe": {
     "titel": "Fileserver-Umzug am Wochenende",
@@ -42238,16 +42237,16 @@
          "Laufwerkszuordnungen auf den neuen Server umstellen",
          {
           "loesung": [
-           "3"
+           "5"
           ],
           "punkte": 1
          }
         ],
         [
-         "Entscheidung: Umzug bestätigen oder abbrechen",
+         "Entscheidung anhand der Stichproben, bevor etwas umgestellt wird: Umzug bestätigen oder abbrechen",
          {
           "loesung": [
-           "5"
+           "4"
           ],
           "punkte": 1
          }
@@ -42262,10 +42261,10 @@
          }
         ],
         [
-         "Stichproben: Dateien öffnen, Berechtigungen mit Testkonten prüfen",
+         "Stichproben auf dem neuen Server: Dateien öffnen, Berechtigungen mit Testkonten prüfen",
          {
           "loesung": [
-           "4"
+           "3"
           ],
           "punkte": 1
          }
@@ -42282,14 +42281,14 @@
        ]
       },
       "loesung": [
-       "1 abmelden und schreibschützen, 2 Differenzkopie, 3 umstellen, 4 Stichproben, 5 Entscheidung, 6 freigeben"
+       "1 abmelden und schreibschützen, 2 Differenzkopie, 3 Stichproben auf dem neuen Server, 4 Entscheidung vor dem Umstellen, 5 Laufwerkszuordnungen umstellen, 6 freigeben"
       ]
      },
      {
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Zweck des Entscheidungspunkts."
+       "Erläutern Sie, warum das Protokoll der Differenzkopie vor der Entscheidung ausgewertet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42298,15 +42297,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Am Entscheidungspunkt wird anhand vorher festgelegter Kriterien bewusst entschieden, ob der neue Server übernommen wird. Sind die Tests nicht bestanden, wird rechtzeitig abgebrochen und der alte Server weiterbenutzt, statt bis Montag weiterzuprobieren."
+       "Schon im Testlauf schlugen Dateien fehl. Ohne Auswertung des Protokolls fehlen solche Dateien unbemerkt auf dem neuen Server, und das fällt erst auf, wenn jemand sie braucht. Jede gemeldete Datei wird deshalb nachkopiert oder bewusst ausgenommen, solange der alte Server noch unverändert vorliegt."
       ],
       "hinweise": [
        {
-        "text": "anhand vorher festgelegter Kriterien wird bewusst entschieden, ob der neue Server übernommen wird",
+        "text": "Dateien, die nicht kopiert werden konnten, fehlen sonst unbemerkt auf dem neuen Server",
         "punkte": 2
        },
        {
-        "text": "bei Fehlern wird rechtzeitig abgebrochen und der alte Server weiterbenutzt, statt bis Montag weiterzuprobieren",
+        "text": "jede gemeldete Datei wird nachkopiert oder bewusst ausgenommen, solange der alte Server noch unverändert vorliegt",
         "punkte": 1
        }
       ]
@@ -42395,7 +42394,8 @@
    "firma": "Servicepartner Bitbrücke",
    "ausgangssituation": [
     "Der Servicepartner Bitbrücke betreut Kunden mit diesem Servicevertrag: Servicezeit Montag bis Freitag 8:00 bis 17:00 Uhr; Reaktions- und Erledigungszeiten laufen nur innerhalb der Servicezeit. Priorität 1: Reaktion 2 Stunden, Wiederherstellung 8 Stunden. Priorität 2: Reaktion 4 Stunden, Erledigung 16 Stunden. Priorität 3: Reaktion 9 Stunden, keine feste Erledigungszeit.",
-    "Am Freitag gehen drei Meldungen ein: 11:05 Uhr: Ein Kunde bestellt ein Benutzerkonto für eine neue Mitarbeiterin, die am Montag um 8:00 Uhr anfängt. 15:40 Uhr: Ein Einzelhändler meldet, dass das Kassensystem in seinem Laden komplett ausgefallen ist; er hat auch samstags geöffnet. 16:20 Uhr: Ein Steuerbüro meldet, dass ein Etagendrucker nicht mehr doppelseitig druckt; zwei andere Drucker funktionieren."
+    "Am Freitag gehen drei Meldungen ein: 11:05 Uhr: Ein Kunde bestellt ein Benutzerkonto für eine neue Mitarbeiterin, die am Montag um 8:00 Uhr anfängt. 15:40 Uhr: Ein Einzelhändler meldet, dass das Kassensystem in seinem Laden komplett ausgefallen ist; er hat auch samstags geöffnet. 16:20 Uhr: Ein Steuerbüro meldet, dass ein Etagendrucker nicht mehr doppelseitig druckt; zwei andere Drucker funktionieren.",
+    "Nach der Prioritätenliste des Servicepartners erhält das Kassensystem Priorität 1, das Benutzerkonto Priorität 2 und der Etagendrucker Priorität 3."
    ],
    "aufgabe": {
     "titel": "Drei Störungsmeldungen am Freitagnachmittag",
@@ -42406,44 +42406,28 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
+      "operator": "beschreiben",
       "text": [
-       "Ermitteln Sie die Priorität der drei Meldungen."
+       "Beschreiben Sie, wie Sie das Benutzerkonto für die neue Mitarbeiterin einrichten."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Benutzerkonto",
-         "art": "zahl",
-         "loesung": [
-          "2"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Kassensystem",
-         "art": "zahl",
-         "loesung": [
-          "1"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Etagendrucker",
-         "art": "zahl",
-         "loesung": [
-          "3"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Kassensystem: Geschäftsbetrieb steht, Priorität 1",
-       "Benutzerkonto: wichtig mit festem Termin, Priorität 2",
-       "Drucker: geringe Auswirkung, Ausweichdrucker vorhanden, Priorität 3"
+       "Das Konto wird nach der Namensregel des Kunden angelegt und den Gruppen ihrer Rolle zugeordnet; so erhält sie die nötigen Rechte und Laufwerke. Ein Postfach wird eingerichtet. Sie erhält ein Startpasswort, das bei der ersten Anmeldung geändert werden muss; es wird ihr sicher übergeben, z. B. persönlich über die Vorgesetzte."
+      ],
+      "hinweise": [
+       {
+        "text": "Konto nach der Namensregel des Kunden anlegen, Gruppen nach ihrer Rolle zuordnen und ein Postfach einrichten",
+        "punkte": 2
+       },
+       {
+        "text": "ein Startpasswort vergeben, das bei der ersten Anmeldung geändert werden muss, und es ihr sicher übergeben",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -42649,7 +42633,7 @@
       "nr": "i",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Priorität nach Auswirkung und Dringlichkeit festgelegt wird und nicht nach der Reihenfolge des Eingangs."
+       "Erläutern Sie, wozu bei der Kassenstörung eine Eskalation dient, wenn die vertragliche Wiederherstellungszeit überschritten zu werden droht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42658,15 +42642,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine später eingehende Meldung kann viel schwerere Folgen haben, etwa eine ausgefallene Kasse gegenüber einem Drucker ohne Duplex. Mit der Priorität nach Auswirkung und Dringlichkeit arbeiten die knappen Techniker dort, wo der größte Schaden droht."
+       "Droht die Frist zu reißen, wird die Störung rechtzeitig an die Teamleitung bzw. an Spezialisten weitergegeben. Sie können zusätzliche Mittel einsetzen, etwa einen weiteren Techniker oder ein Ersatzgerät. Der Kunde wird informiert, bevor die Frist verletzt ist, statt erst danach."
       ],
       "hinweise": [
        {
-        "text": "eine später eingehende Meldung kann viel schwerere Folgen haben, z. B. eine ausgefallene Kasse",
+        "text": "die Störung wird rechtzeitig an Teamleitung bzw. Spezialisten weitergegeben, die zusätzliche Mittel einsetzen können, z. B. ein Ersatzgerät",
         "punkte": 2
        },
        {
-        "text": "so werden die knappen Techniker dort eingesetzt, wo der größte Schaden droht",
+        "text": "der Kunde wird informiert, bevor die Frist verletzt ist",
         "punkte": 1
        }
       ]
@@ -42761,12 +42745,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "44 h / 19 PCs = 2,3158 h je PC",
-       "2,3158 h · 48 = 111,16 h"
+       "44 h · 48 / 19 = 111,16 h (die Stunden je PC, 44 h / 19 = 2,315789… h, nicht vorher runden)"
       ],
       "hinweise": [
        {
-        "text": "Stunden je fertigem PC",
+        "text": "Stunden je fertigem PC ohne Zwischenrundung",
         "punkte": 1
        },
        {
@@ -42814,7 +42797,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die voraussichtliche Gesamtdauer in ganzen Arbeitstagen, wenn es im selben Tempo weitergeht."
+       "Berechnen Sie die voraussichtliche Gesamtdauer in Arbeitstagen, aufgerundet auf ganze Arbeitstage, wenn es im selben Tempo weitergeht."
       ],
       "punkte": 3,
       "antwort": {
@@ -42825,16 +42808,16 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "19 PCs / 6 Tage = 3,17 PCs je Tag",
-       "48 / 3,17 = 15,16, also 16 Arbeitstage"
+       "48 PCs · 6 Tage / 19 PCs = 15,16 Arbeitstage",
+       "aufgerundet 16 Arbeitstage"
       ],
       "hinweise": [
        {
-        "text": "PCs je Tag bisher",
+        "text": "Tempo bisher auf 48 PCs hochgerechnet",
         "punkte": 1
        },
        {
-        "text": "auf 48 PCs hochgerechnet und aufgerundet",
+        "text": "auf ganze Arbeitstage aufgerundet",
         "punkte": 1
        }
       ]
@@ -42908,7 +42891,7 @@
       ],
       "hinweise": [
        {
-        "text": "Statusbericht mit Ampel, Ist-Stand und Prognose, ursachen und vorgeschlagene Maßnahmen",
+        "text": "Statusbericht mit Ampel, Ist-Stand und Prognose, Ursachen und vorgeschlagene Maßnahmen",
         "punkte": 2
        },
        {
@@ -43071,7 +43054,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Folge es hat, wenn sie das Notebook vor dem Widerruf wochenlang intensiv nutzt."
+       "Erläutern Sie, welche Folge es hat, wenn sie das Notebook vor dem Widerruf in den 14 Tagen täglich intensiv nutzt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43482,8 +43465,7 @@
    "firma": "Systemhaus Nordufer",
    "ausgangssituation": [
     "Kevin ist 19 Jahre alt und im 2. Ausbildungsjahr zum Fachinformatiker beim Systemhaus Nordufer, das in derselben Stadt ein eigenes Ladengeschäft für PCs und Smartphones betreibt. Er arbeitet montags bis freitags je 8 Stunden im Betrieb bzw. in der Berufsschule.",
-    "Ab Oktober 2026 möchte er samstags in einem Elektronikmarkt Kunden bei der Einrichtung von PCs und Smartphones helfen. Vereinfachte, angenommene Werte: Minijob-Grenze 603,00 € im Monat, Stundenlohn 14,60 €. Rentenversicherungsbeitrag im Minijob 18,6 %, davon trägt der Arbeitgeber 15 %, den Rest der Minijobber.",
-    "Nach dem Arbeitszeitgesetz darf die Arbeitszeit an Werktagen (Montag bis Samstag) im Durchschnitt 8 Stunden betragen; Arbeitszeiten bei mehreren Arbeitgebern werden zusammengerechnet."
+    "Ab Oktober 2026 möchte er samstags in einem Elektronikmarkt Kunden bei der Einrichtung von PCs und Smartphones helfen. Vereinfachte, angenommene Werte: Minijob-Grenze 603,00 € im Monat, Stundenlohn 14,60 €. Rentenversicherungsbeitrag im Minijob 18,6 %, davon trägt der Arbeitgeber 15 %, den Rest der Minijobber."
    ],
    "aufgabe": {
     "titel": "Azubi möchte samstags jobben",
@@ -43577,25 +43559,26 @@
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie die Stunden, die Kevin samstags nach dem Arbeitszeitgesetz höchstens arbeiten darf."
+       "Erläutern Sie, welche Rolle die Minijob-Zentrale bei Kevins Nebenjob spielt."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Stunden",
-       "ergebnis": 8,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "6 Werktage · 8 h = 48 h je Woche",
-       "48 h − 5 · 8 h = 8 h"
+       "Der Elektronikmarkt meldet Kevin bei der Minijob-Zentrale an und zahlt dorthin die Pauschalbeiträge zur Kranken- und Rentenversicherung und die übrigen Abgaben; auch Kevins Eigenanteil zur Rentenversicherung behält er ein und führt ihn dorthin ab. Kevin muss sich nicht selbst anmelden. Er gibt dem Arbeitgeber nur seine Daten und seine weiteren Beschäftigungen an, hier die Ausbildung."
       ],
       "hinweise": [
        {
-        "text": "Höchstarbeitszeit der Woche mit der Arbeitszeit montags bis freitags verglichen",
+        "text": "der Elektronikmarkt meldet Kevin bei der Minijob-Zentrale an und zahlt dorthin die Pauschalbeiträge und Abgaben für den Minijob",
+        "punkte": 2
+       },
+       {
+        "text": "Kevin muss sich nicht selbst anmelden, er gibt dem Arbeitgeber nur seine Daten und weitere Beschäftigungen an",
         "punkte": 1
        }
       ]
@@ -43604,7 +43587,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Punkte, die Kevin beim Nebenjob beachten muss."
+       "Nennen Sie drei Punkte, die Kevin mit dem Elektronikmarkt schriftlich vereinbaren sollte."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -43612,11 +43595,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "Zustimmung des Ausbildungsbetriebs",
-       "Arbeitszeiten beider Stellen zusammenrechnen",
-       "Ruhezeit von 11 Stunden einhalten",
-       "Berufsschule und Lernen dürfen nicht leiden",
-       "keine Betriebsgeheimnisse weitergeben",
+       "feste Arbeitszeit am Samstag",
+       "Stundenlohn",
+       "höchste Stundenzahl im Monat wegen der Minijob-Grenze",
+       "Kündigungsfrist",
+       "Tätigkeiten und Einsatzort",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -43648,36 +43631,6 @@
      },
      {
       "nr": "g",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum der Ausbildungsbetrieb seine Zustimmung verweigern könnte."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Kevin würde für einen Wettbewerber in derselben Stadt dieselben Leistungen anbieten. Er kennt Preise, Kunden und Abläufe seines Ausbildungsbetriebs. Außerdem kann die Arbeit am sechsten Tag Erholung und Ausbildungserfolg gefährden."
-      ],
-      "hinweise": [
-       {
-        "text": "Kevin würde für einen Wettbewerber in derselben Stadt arbeiten",
-        "punkte": 1
-       },
-       {
-        "text": "er kennt Preise, Kunden und Abläufe des Betriebs",
-        "punkte": 1
-       },
-       {
-        "text": "die Arbeit am Samstag kann Erholung und Ausbildungserfolg gefährden",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "h",
       "operator": "nennen",
       "text": [
        "Nennen Sie zwei Rechte, die Kevin auch im Minijob hat."
@@ -43691,32 +43644,49 @@
        "Mindestlohn",
        "Lohnfortzahlung an Feiertagen",
        "Lohnfortzahlung bei Krankheit",
-       "schriftlicher Nachweis der Arbeitsbedingungen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
-      "nr": "i",
+      "nr": "h",
       "operator": "berechnen",
       "text": [
-       "Der gesetzliche Urlaub beträgt 24 Werktage bei 6 Werktagen je Woche. Berechnen Sie Kevins Urlaubsanspruch im Minijob bei einem Arbeitstag je Woche."
+       "Berechnen Sie den Anteil des Arbeitgebers am gesamten Rentenversicherungsbeitrag im Minijob in Prozent (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 4,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 80.65,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 Werktage / 6 · 1 = 4 Urlaubstage"
+       "15 % / 18,6 % · 100 % = 80,65 %"
       ],
       "hinweise": [
        {
-        "text": "auf einen Arbeitstag je Woche umgerechnet",
+        "text": "Arbeitgeberanteil durch den gesamten Beitragssatz geteilt",
         "punkte": 1
        }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Folgen, wenn Kevins Verdienst im Nebenjob dauerhaft über der Minijob-Grenze liegt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "der Nebenjob wird auch in Kranken-, Pflege- und Arbeitslosenversicherung beitragspflichtig",
+       "Lohnsteuer nach Steuerklasse VI wird abgezogen",
+       "vom Mehrverdienst bleibt netto deutlich weniger übrig",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -43731,7 +43701,7 @@
    "firma": "Hörakustik Klangwelle",
    "ausgangssituation": [
     "Ein Systemhaus soll für die Hörakustik Klangwelle GmbH 6 Arbeitsplätze liefern, einrichten und betriebsbereit übergeben, einschließlich der Anbindung der Anpasssoftware an die Messgeräte.",
-    "Die Rechnung enthält netto: 6 PCs mit Monitor nach Rabatt 6.726,00 €, Arbeitszeit 1.870,00 € und Anfahrtspauschale 60,00 €, zusammen 8.656,00 €; dazu kommen 19 % Umsatzsteuer.",
+    "Die Rechnung enthält netto: 6 PCs mit Monitor nach Rabatt 6.726,00 €, Arbeitszeit 1.870,00 € und Anfahrtspauschale 60,00 €, zusammen 8.656,00 €; dazu kommen 19 % Umsatzsteuer. Der Stundensatz des Systemhauses beträgt 85,00 €.",
     "Zwei Wochen nach der Abnahme meldet die Kundin, dass an einem Arbeitsplatz die Messgeräte nicht erkannt werden."
    ],
    "aufgabe": {
@@ -43800,22 +43770,22 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag der Rechnung in € (zwei Nachkommastellen)."
+       "Berechnen Sie die abgerechnete Arbeitszeit in Stunden."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 10300.64,
-       "toleranz": 0.005,
+       "einheit": "h",
+       "ergebnis": 22,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "8.656,00 € · 1,19 = 10.300,64 €"
+       "1.870,00 € / 85,00 € je Stunde = 22 h"
       ],
       "hinweise": [
        {
-        "text": "19 % Umsatzsteuer aufgeschlagen",
+        "text": "Arbeitskosten durch den Stundensatz geteilt",
         "punkte": 1
        }
       ]
@@ -43824,7 +43794,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Folgen der Abnahme."
+       "Nennen Sie drei Angaben, die das Systemhaus vor dem Auftrag mit der Kundin klären muss, damit die Anbindung der Messgeräte gelingt."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -43832,18 +43802,19 @@
        "form": "angaben"
       },
       "loesung": [
-       "die Vergütung wird fällig",
-       "die Gefahr geht auf die Kundin über",
-       "die Verjährung der Mängelansprüche beginnt",
-       "die Kundin muss nun Mängel beweisen, die sie nicht vorbehalten hat",
+       "Hersteller und Modell der Messgeräte",
+       "Anschlussart der Messgeräte, z. B. USB oder Bluetooth",
+       "Version der Anpasssoftware und passende Treiber",
+       "Lizenzen und Zugangsdaten der Anpasssoftware",
+       "Ansprechpartner beim Hersteller der Software",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "e",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie die Rechte der Kundin wegen der nicht erkannten Messgeräte in der richtigen Reihenfolge."
+       "Erläutern Sie, warum das Systemhaus den Fehler kostenlos beheben muss, obwohl die Kundin die Arbeitsplätze schon abgenommen hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43852,15 +43823,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zuerst verlangt die Kundin Nacherfüllung und setzt eine angemessene Frist; beim Werkvertrag wählt das Systemhaus, ob es nachbessert oder neu herstellt. Läuft die Frist erfolglos ab, kann sie den Mangel selbst beseitigen lassen und die Kosten verlangen, zurücktreten oder die Vergütung mindern; bei Verschulden kommt Schadensersatz dazu."
+       "Die Abnahme beendet die Haftung des Systemhauses nicht; Mängel muss es auch danach im Rahmen der Mängelansprüche (Gewährleistung) kostenlos beseitigen. Geschuldet war die funktionierende Anbindung der Messgeräte; ein Arbeitsplatz, an dem sie nicht erkannt werden, ist mangelhaft."
       ],
       "hinweise": [
        {
-        "text": "zuerst Nacherfüllung mit angemessener Frist, das Systemhaus wählt Nachbesserung oder Neuherstellung",
+        "text": "die Abnahme beendet die Haftung nicht, Mängel muss das Systemhaus auch danach im Rahmen der Mängelansprüche (Gewährleistung) beseitigen",
         "punkte": 2
        },
        {
-        "text": "nach erfolglosem Fristablauf Selbstvornahme, Rücktritt oder Minderung, bei Verschulden Schadensersatz",
+        "text": "geschuldet war die funktionierende Anbindung, ein Arbeitsplatz ohne erkannte Messgeräte ist mangelhaft",
         "punkte": 1
        }
       ]
@@ -44060,7 +44031,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Frau Weber ist ab Beginn der Schwangerschaft bis vier Monate nach der Entbindung vor Kündigung geschützt. Während der Elternzeit besteht ebenfalls Kündigungsschutz, ab dem Verlangen der Elternzeit."
+       "Frau Weber ist ab Beginn der Schwangerschaft bis vier Monate nach der Entbindung vor Kündigung geschützt (§ 17 MuSchG). Während der Elternzeit besteht ebenfalls Kündigungsschutz; er beginnt mit dem Verlangen der Elternzeit, frühestens 8 Wochen vor ihrem Beginn (§ 18 BEEG)."
       ],
       "hinweise": [
        {
@@ -44068,7 +44039,7 @@
         "punkte": 2
        },
        {
-        "text": "danach bzw. zusätzlich während der Elternzeit",
+        "text": "während der Elternzeit, ab dem Verlangen, frühestens 8 Wochen vor ihrem Beginn",
         "punkte": 1
        }
       ]
@@ -44086,11 +44057,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Vertrag wird mit dem Sachgrund Vertretung von Frau Weber befristet. Er wird schriftlich abgeschlossen und vor Arbeitsbeginn von beiden unterschrieben. Das Ende wird an die Rückkehr von Frau Weber oder an ein festes Datum gekoppelt."
+       "Der Vertrag wird mit dem Sachgrund Vertretung von Frau Weber für die Dauer von Mutterschutz und Elternzeit befristet. Das Ende wird an die Rückkehr von Frau Weber oder an ein festes Datum gekoppelt."
       ],
       "hinweise": [
        {
-        "text": "Befristung mit dem Sachgrund Vertretung von Frau Weber, schriftlich und vor Arbeitsbeginn unterschrieben",
+        "text": "Befristung mit dem Sachgrund Vertretung von Frau Weber für die Dauer von Mutterschutz und Elternzeit",
         "punkte": 2
        },
        {
@@ -44159,7 +44130,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Vertretung nicht einfach das Konto von Frau Weber weiterbenutzen sollte."
+       "Begründen Sie, warum Frau Weber die Vertretung schon vor Beginn der Schutzfrist einarbeiten sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44168,19 +44139,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Änderungen wären nicht mehr einer Person zuzuordnen, und Frau Weber stünde für Handlungen in den Protokollen, die sie nicht getan hat. Außerdem dürfen Passwörter persönlicher Konten nicht weitergegeben werden."
+       "Nur Frau Weber kennt die Systeme und laufenden Aufgaben vollständig. In der Schutzfrist vor der Entbindung darf sie nur auf eigenen ausdrücklichen Wunsch arbeiten, nach der Entbindung gar nicht. Eine Übergabe von Person zu Person vermeidet Fehler, die entstehen, wenn sich die Vertretung nur aus Unterlagen einarbeitet."
       ],
       "hinweise": [
        {
-        "text": "Änderungen wären nicht mehr einer Person zuzuordnen",
+        "text": "nur sie kennt die Systeme und laufenden Aufgaben vollständig",
         "punkte": 1
        },
        {
-        "text": "Frau Weber würde für Handlungen verantwortlich gemacht, die sie nicht getan hat",
+        "text": "in der Schutzfrist vor der Entbindung darf sie nur auf eigenen ausdrücklichen Wunsch arbeiten, nach der Entbindung gar nicht",
         "punkte": 1
        },
        {
-        "text": "Passwörter persönlicher Konten dürfen nicht weitergegeben werden",
+        "text": "eine Übergabe von Person zu Person vermeidet Fehler, die bei einer Einarbeitung nur aus Unterlagen entstehen",
         "punkte": 1
        }
       ]
@@ -44235,7 +44206,7 @@
    "firma": "Netzwerkmontage Deckenhaken",
    "ausgangssituation": [
     "Der Auszubildende Emre (18 Jahre) der Netzwerkmontage Deckenhaken montiert am Dienstag, 10.11.2026, gegen 10:30 Uhr bei einem Kunden einen Access Point an der Decke. Er steigt dafür auf einen Bürostuhl mit Rollen, weil die Leiter im Firmenwagen liegt. Er stürzt und bricht sich das Handgelenk; der Betrieb erfährt noch am selben Tag davon.",
-    "Der Arzt schreibt ihn ab dem 11.11.2026 für 4 Wochen arbeitsunfähig. Ein Unfall muss dem Unfallversicherungsträger angezeigt werden, wenn er zu mehr als 3 Tagen Arbeitsunfähigkeit führt, und zwar binnen 3 Tagen, nachdem der Betrieb davon erfahren hat. Auszubildende erhalten bei Arbeitsunfähigkeit ihre Vergütung bis zu 6 Wochen weiter.",
+    "Der Arzt schreibt ihn ab dem 11.11.2026 für 4 Wochen arbeitsunfähig. Ein Unfall muss dem Unfallversicherungsträger angezeigt werden, wenn er zu mehr als 3 Tagen Arbeitsunfähigkeit führt, und zwar binnen 3 Tagen, nachdem der Betrieb davon erfahren hat. Auszubildende erhalten bei unverschuldeter Arbeitsunfähigkeit ihre Vergütung bis zu 6 Wochen weiter; der Betrieb geht davon aus, dass Emre die Arbeitsunfähigkeit nicht verschuldet hat.",
     "Im letzten Jahr gab es im Betrieb mit 60 Beschäftigten 3 meldepflichtige Unfälle."
    ],
    "aufgabe": {
@@ -44328,7 +44299,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Tag, bis zu dem der Betrieb die Vergütung höchstens weiterzahlen müsste."
+       "Ermitteln Sie den Tag, bis zu dem der Betrieb die Vergütung höchstens weiterzahlen müsste, wenn Emre über die 4 Wochen hinaus arbeitsunfähig bliebe."
       ],
       "punkte": 2,
       "antwort": {
@@ -44347,7 +44318,7 @@
        ]
       },
       "loesung": [
-       "6 Wochen ab Mittwoch, 11.11.2026, enden am Dienstag, 22.12.2026; die Arbeitsunfähigkeit endet vorher"
+       "6 Wochen ab Mittwoch, 11.11.2026, enden am Dienstag, 22.12.2026"
       ]
      },
      {
@@ -44384,7 +44355,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wer die Behandlung bezahlt."
+       "Erläutern Sie, welche Aufgabe die Fachkraft für Arbeitssicherheit nach dem Unfall übernimmt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44393,15 +44364,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Behandlung eines Arbeitsunfalls bezahlt die gesetzliche Unfallversicherung, hier die Berufsgenossenschaft, nicht die Krankenkasse. Ihre Beiträge zahlt allein der Arbeitgeber; dafür haftet er bei Arbeitsunfällen in der Regel nicht selbst."
+       "Die Fachkraft für Arbeitssicherheit untersucht gemeinsam mit dem Betrieb die Ursachen des Unfalls. Sie berät den Arbeitgeber, wie Montagen beim Kunden künftig sicher ablaufen, und schlägt Maßnahmen vor. Verantwortlich für die Umsetzung bleibt der Arbeitgeber."
       ],
       "hinweise": [
        {
-        "text": "die gesetzliche Unfallversicherung (Berufsgenossenschaft) trägt die Behandlung eines Arbeitsunfalls, nicht die Krankenkasse",
+        "text": "sie untersucht mit dem Betrieb die Ursachen des Unfalls und berät den Arbeitgeber, wie Montagen beim Kunden sicher ablaufen",
         "punkte": 2
        },
        {
-        "text": "die Beiträge zahlt allein der Arbeitgeber",
+        "text": "sie schlägt Maßnahmen vor, verantwortlich für die Umsetzung bleibt der Arbeitgeber",
         "punkte": 1
        }
       ]
@@ -44715,7 +44686,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Ausstattungsmerkmale für den Arbeitsplatz."
+       "Nennen Sie zwei Anforderungen an den Datenträger im PC der Grafikerin."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -44723,10 +44694,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Grafiktablett mit Stift",
-       "schneller Datenträger für Zwischendateien des Bildprogramms",
-       "leistungsfähige Grafikkarte",
-       "zweiter Monitor für Werkzeugleisten",
+       "schnelle NVMe-SSD für Programme und Zwischendateien des Bildprogramms",
+       "ausreichend groß, z. B. ab 1 TB, für offene Projekte",
+       "eigener Datenträger für Auslagerungs- und Zwischendateien",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -44772,7 +44742,7 @@
    "firma": "Baustoffprüfung Betonwürfel",
    "ausgangssituation": [
     "In der Baustoffprüfung Betonwürfel laufen Belastungsversuche bis zu 6 Stunden. Die Messdaten erfasst ein PC mit Messverstärker. Wegen einer Baustelle nebenan gibt es häufig kurze Stromausfälle und Spannungseinbrüche; dann bricht der Versuch ab und muss mit einem neuen Prüfkörper für 85,00 € wiederholt werden. Im Jahr laufen 180 Versuche, davon brechen 15 % ab.",
-    "Die Geräte am Messplatz nehmen mit Reserve 300 W auf. Angebote: A) 600 VA / 360 W, Offline (VFD), Umschaltzeit 8 ms; B) 1.000 VA / 600 W, Line-Interactive (VI), Umschaltzeit 4 ms; C) 1.000 VA / 900 W, Online-Doppelwandler (VFI), keine Umschaltzeit. Die USV kann den PC über USB benachrichtigen, wenn der Akku zur Neige geht."
+    "Die Geräte am Messplatz nehmen mit Reserve 300 W auf. Angebote: A) 600 VA / 360 W, Offline (VFD), Umschaltzeit 8 ms; B) 1.000 VA / 600 W, Line-Interactive (VI), Umschaltzeit 4 ms; C) 1.000 VA / 900 W, Online-Doppelwandler (VFI), keine Umschaltzeit. Im Labor steht neben dem Messplatz auch ein Laserdrucker."
    ],
    "aufgabe": {
     "titel": "USV für einen Messplatz im Baustofflabor",
@@ -44942,7 +44912,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wozu die USV den PC über USB benachrichtigt."
+       "Erläutern Sie, warum der Laserdrucker nicht an die USV angeschlossen wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44951,15 +44921,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Dauert der Ausfall länger, meldet die USV über USB, dass der Akku zur Neige geht. Die Messsoftware speichert dann die Daten, und der PC fährt sauber herunter, bevor der Akku leer ist. Die bis dahin erfassten Messwerte gehen nicht verloren."
+       "Beim Aufheizen der Fixiereinheit zieht ein Laserdrucker kurzzeitig ein Vielfaches seiner normalen Leistung. Das kann die USV überlasten, sodass sie abschaltet, oder ihren Akku schnell leeren. Für den Versuch ist der Drucker nicht nötig; fällt er aus, bricht kein Versuch ab."
       ],
       "hinweise": [
        {
-        "text": "bei einem langen Ausfall kann der PC die Messdaten speichern und sauber herunterfahren, bevor der Akku leer ist",
+        "text": "beim Aufheizen der Fixiereinheit zieht ein Laserdrucker kurzzeitig sehr viel Leistung, das kann die USV überlasten oder den Akku schnell leeren",
         "punkte": 2
        },
        {
-        "text": "so gehen die bis dahin erfassten Messwerte nicht verloren",
+        "text": "für den Versuch ist der Drucker nicht nötig, sein Ausfall bricht keinen Versuch ab",
         "punkte": 1
        }
       ]
@@ -44980,7 +44950,6 @@
        "Akkus nach Herstellerangabe, meist nach 3 bis 5 Jahren, tauschen",
        "Raumtemperatur im Blick behalten",
        "Benachrichtigung bei Störungen einrichten",
-       "Firmware aktuell halten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -45015,7 +44984,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Während einer Probemessung wird der Netzstecker der USV gezogen; die Messung muss ohne Unterbrechung weiterlaufen. Anschließend wird getestet, ob die Benachrichtigung über USB ankommt und die Software die Daten speichert. Das Ergebnis wird dokumentiert."
+       "Während einer Probemessung wird der Netzstecker der USV gezogen; die Messung muss ohne Unterbrechung weiterlaufen. Anschließend wird gemessen, wie lange die USV den Messplatz versorgen kann. Das Ergebnis wird dokumentiert."
       ],
       "hinweise": [
        {
@@ -45023,7 +44992,7 @@
         "punkte": 2
        },
        {
-        "text": "die Benachrichtigung über USB und das Herunterfahren testen und das Ergebnis dokumentieren",
+        "text": "die Überbrückungszeit mit dem Messplatz als Last messen und das Ergebnis dokumentieren",
         "punkte": 1
        }
       ]
@@ -45039,8 +45008,8 @@
    "herkunft": 158,
    "firma": "Energieversorger Netzfrequenz",
    "ausgangssituation": [
-    "Das Callcenter des Energieversorgers Netzfrequenz hat 40 Arbeitsplätze, die im Zwei-Schicht-Betrieb 10 Stunden an 250 Tagen im Jahr laufen, also 2.500 Stunden. Die 7 Jahre alten Tower-PCs nehmen im Betrieb durchschnittlich 68 W auf; sie erhalten keine Sicherheitsupdates mehr und müssen ersetzt werden.",
-    "Angebote (netto): Mini-PC, der mit einem VESA-Halter hinter den Monitor geschraubt wird, 560,00 €, durchschnittlich 16 W; kompakter Büro-Tower 540,00 €, durchschnittlich 45 W. Beide Geräte reichen für die Callcenter-Software. Strompreis 0,30 € je kWh.",
+    "Das Callcenter des Energieversorgers Netzfrequenz hat 40 Arbeitsplätze, die im Zwei-Schicht-Betrieb 16 Stunden an 250 Tagen im Jahr laufen, also 4.000 Stunden. Die 7 Jahre alten Tower-PCs nehmen im Betrieb durchschnittlich 68 W auf; sie erhalten keine Sicherheitsupdates mehr und müssen ersetzt werden.",
+    "Angebote (netto): Mini-PC, der mit einem VESA-Halter hinter den Monitor geschraubt wird, 560,00 €, durchschnittlich 16 W; kompakter Büro-Tower 540,00 €, durchschnittlich 45 W. Beide Geräte reichen für die Callcenter-Software. Strompreis 0,32 € je kWh.",
     "Die Beschäftigten telefonieren über ein Softphone mit USB-Headset."
    ],
    "aufgabe": {
@@ -45060,13 +45029,13 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "kWh",
-       "ergebnis": 5200,
+       "ergebnis": 8320,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Unterschied je Gerät: 68 W − 16 W = 52 W",
-       "40 · 52 W · 2.500 h = 5.200.000 Wh = 5.200 kWh"
+       "40 · 52 W · 4.000 h = 8.320.000 Wh = 8.320 kWh"
       ],
       "hinweise": [
        {
@@ -45074,7 +45043,7 @@
         "punkte": 1
        },
        {
-        "text": "mal 40 Geräte und 2.500 Stunden, in kWh",
+        "text": "mal 40 Geräte und 4.000 Stunden, in kWh",
         "punkte": 1
        }
       ]
@@ -45180,7 +45149,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Mini-PC kostet nur 20,00 € mehr. Er nimmt 29 W weniger auf und spart in 2.500 Stunden 72,5 kWh, also 21,75 € im Jahr. Der Mehrpreis ist damit nach etwa einem Jahr ausgeglichen; dazu kommen der freie Platz und weniger Lärm im Großraum."
+       "Der Mini-PC kostet nur 20,00 € mehr. Er nimmt 29 W weniger auf; in 4.000 Stunden sind das 116 kWh, also 37,12 € im Jahr, und der Mehrpreis ist nach gut einem halben Jahr ausgeglichen. Beide Geräte reichen für die Callcenter-Software, bei der Leistung gibt es also keinen Unterschied."
       ],
       "hinweise": [
        {
@@ -45188,11 +45157,11 @@
         "punkte": 1
        },
        {
-        "text": "29 W weniger sparen in 2.500 Stunden 72,5 kWh, also 21,75 € im Jahr",
+        "text": "der Mini-PC nimmt 29 W weniger auf, die Stromersparnis gleicht den Mehrpreis in kurzer Zeit aus",
         "punkte": 1
        },
        {
-        "text": "der Mehrpreis ist damit nach etwa einem Jahr ausgeglichen, dazu kommen Platz und Ruhe",
+        "text": "beide Geräte reichen für die Software, bei der Leistung gibt es keinen Unterschied",
         "punkte": 1
        }
       ]
@@ -45214,7 +45183,7 @@
       ],
       "hinweise": [
        {
-        "text": "Austausch außerhalb der Schichten oder platzweise in ruhigen Zeiten, mini-PCs vorher mit Image und Softphone vorbereiten",
+        "text": "Austausch außerhalb der Schichten oder platzweise in ruhigen Zeiten, Mini-PCs vorher mit Image und Softphone vorbereiten",
         "punkte": 2
        },
        {
@@ -45227,7 +45196,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Headset und Softphone nach dem Tausch an jedem Platz getestet werden."
+       "Erläutern Sie, warum ein Mini-PC bei hoher Dauerlast langsamer werden kann und was das für den Einbau hinter dem Monitor bedeutet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45236,42 +45205,36 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Headset ist das wichtigste Arbeitsmittel im Callcenter; funktioniert der Ton nicht, gehen Kundengespräche verloren. Auf neuer Hardware werden Audiogeräte oder Treiber oft anders erkannt, sodass das Softphone das falsche Gerät nutzt."
+       "Im kleinen Gehäuse ist wenig Platz für Kühler und Lüfter. Bei hoher Dauerlast wird es heiß, und der Prozessor senkt seinen Takt, um sich zu schützen (thermische Drosselung). Hinter dem Monitor dürfen die Lüftungsöffnungen deshalb nicht verdeckt werden; für die geringe Last der Callcenter-Software reicht die Kühlung dann."
       ],
       "hinweise": [
        {
-        "text": "das Headset ist das wichtigste Arbeitsmittel im Callcenter, ohne Ton gehen Gespräche verloren",
+        "text": "im kleinen Gehäuse ist wenig Platz für Kühlung, wird es zu heiß, senkt der Prozessor seinen Takt (thermische Drosselung)",
         "punkte": 2
        },
        {
-        "text": "auf neuer Hardware können Audiogeräte oder Treiber anders erkannt werden",
+        "text": "die Lüftungsöffnungen dürfen hinter dem Monitor nicht verdeckt werden, für die geringe Last der Callcenter-Software reicht die Kühlung dann",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "i",
-      "operator": "berechnen",
+      "operator": "nennen",
       "text": [
-       "Berechnen Sie den Gesamtpreis der 40 Mini-PCs einschließlich 19 % Umsatzsteuer in € (zwei Nachkommastellen)."
+       "Nennen Sie zwei Anschlüsse, die der Mini-PC am Callcenter-Arbeitsplatz mindestens braucht."
       ],
       "punkte": 2,
+      "angaben": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 26656.00,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "angaben"
       },
       "loesung": [
-       "40 · 560,00 € = 22.400,00 €",
-       "22.400,00 € · 1,19 = 26.656,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Nettopreis aller Geräte",
-        "punkte": 1
-       }
+       "USB für das Headset",
+       "Monitoranschluss wie DisplayPort oder HDMI",
+       "Netzwerkanschluss (RJ45)",
+       "USB für Tastatur und Maus",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -45393,7 +45356,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob der Mobilfunktarif für die tägliche Übertragung ausreicht.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 0,9 GB je Arbeitstag."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 1,2 GB je Arbeitstag."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45403,7 +45366,7 @@
       },
       "loesung": [
        "1,08 GB · 21 = 22,68 GB im Monat liegen über den 20 GB des Tarifs. Dazu kommt Volumen für E-Mail und Updates. Der Tarif reicht nicht; ein größerer Tarif oder die Übertragung im WLAN des Büros ist nötig.",
-       "Mit dem Vorgabewert (0,9 GB je Arbeitstag): 0,9 GB · 21 = 18,9 GB liegen knapp unter 20 GB; der Tarif reicht dann gerade, lässt aber kaum Luft."
+       "Mit dem Vorgabewert (1,2 GB je Arbeitstag): 1,2 GB · 21 = 25,2 GB liegen über den 20 GB des Tarifs; der Tarif reicht dann ebenfalls nicht."
       ],
       "hinweise": [
        {
@@ -45459,7 +45422,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Geht das Tablet verloren oder wird es gestohlen, sind nur die Fotos des Tages betroffen. Die Fotos liegen dann nur an einem gesicherten Ort im Büro, der gesichert wird. Außerdem bleibt der Speicher des Tablets frei."
+       "Geht das Tablet verloren oder wird es gestohlen, sind nur die Fotos des Tages betroffen. Die Fotos liegen dann nur noch auf dem Speicher im Büro, der regelmäßig gesichert wird. Außerdem bleibt der Speicher des Tablets frei."
       ],
       "hinweise": [
        {
@@ -45467,7 +45430,7 @@
         "punkte": 1
        },
        {
-        "text": "die Fotos liegen dann nur an einem gesicherten Ort im Büro",
+        "text": "die Fotos liegen dann nur noch auf dem Speicher im Büro, der regelmäßig gesichert wird",
         "punkte": 1
        },
        {
