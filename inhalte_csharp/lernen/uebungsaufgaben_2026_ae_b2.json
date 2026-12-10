@@ -12027,7 +12027,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Mergesort (O(n log n)) braucht für 1 000 Werte ebenfalls 0,5 Sekunden (vereinfacht angenommen). Berechnen Sie den Faktor, um den die Zeit bei 64 000 Werten wächst, mit ungerundeten Logarithmen. Runden Sie auf zwei Nachkommastellen."
+       "Mergesort (O(n log n)) braucht für 1 000 Werte ebenfalls 0,5 Sekunden (vereinfacht angenommen). Berechnen Sie den Faktor, um den die Zeit bei 64 000 Werten wächst, mit log2(64 000) = 15,9658 und log2(1 000) = 9,9658. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29394,59 +29394,39 @@
       ]
      },
      {
-      "nr": "da",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die minimale Zahl der Testfälle beim paarweisen Testen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Testfälle paarweise (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "9"
-         ],
-         "punkte": 2
-        }
-       ]
-      },
-      "loesung": [
-       "Die minimale Zahl ist 9, weil allein die 9 Paare aus Browser und Zahlungsart verschiedene Testfälle brauchen."
-      ]
-     },
-     {
-      "nr": "db",
+      "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die eingesparte Testzeit des paarweisen Testens gegenüber der vollständigen Kombination in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Ein Werkzeug für paarweises Testen erzeugt 10 Testfälle. Berechnen Sie die eingesparte Testzeit gegenüber der vollständigen Kombination in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 1.8,
+       "ergebnis": 1.6,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 2.4,
+       "ersatz_ergebnis": 2.0,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1da",
-       "text": "Folgefehler: Wer in Teil da 6 Testfälle ermittelt hat, erhält (216 - 72) / 60 = 2,40 Stunden."
+       "bezug": "1b",
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit einer Dauer von 240 Minuten. Dann ergibt sich (240 - 120) / 60 = 2,00 Stunden."
       },
       "loesung": [
-       "Paarweise: 9 · 12 = 108 Minuten",
-       "Ersparnis: (216 - 108) / 60 = 1,80 Stunden"
+       "Paarweise: 10 · 12 = 120 Minuten",
+       "Ersparnis: (216 - 120) / 60 = 1,60 Stunden"
       ],
       "hinweise": [
        {
-        "text": "paarweise Dauer = Testfälle aus Teil da · 12 Minuten",
+        "text": "paarweise Dauer: 10 Testfälle · 12 Minuten",
         "punkte": 1
        },
        {
-        "text": "(Dauer aus Teil b - paarweise Dauer) / 60",
+        "text": "Differenz zur Dauer aus Teil b",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung der Differenz in Stunden (/ 60)",
         "punkte": 1
        }
       ]
@@ -29455,7 +29435,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Testfalltabelle mit der minimalen Zahl von Testfällen, die alle Wertepaare abdeckt."
+       "Erstellen Sie eine Testfalltabelle mit möglichst wenigen Testfällen, die alle Wertepaare abdeckt."
       ],
       "punkte": 5,
       "antwort": {
@@ -29472,11 +29452,11 @@
        "TF7: B3, Rechnung, Express",
        "TF8: B3, Karte, Standard",
        "TF9: B3, Lastschrift, Express",
-       "Jedes der 21 Paare kommt in mindestens einem Testfall vor."
+       "Jedes der 21 Paare kommt in mindestens einem Testfall vor. Weniger als 9 Testfälle sind nicht möglich, weil allein die Paare aus Browser und Zahlungsart verschiedene Testfälle brauchen."
       ],
       "hinweise": [
        {
-        "text": "jede Kombination aus Browser und Zahlungsart genau einmal",
+        "text": "alle Wertepaare aus Browser und Zahlungsart abgedeckt",
         "punkte": 2
        },
        {
@@ -29493,22 +29473,26 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wann paarweises Testen nicht ausreicht."
+       "Erläutern Sie in zwei Punkten, wann paarweises Testen nicht ausreicht und wie das Team dieses Risiko auffängt."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei B3 mit Karte und Express.",
-       "Diese Kombination fehlt in der Tabelle aus Teil e."
+       "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei B3 mit Karte und Express. Diese Kombination fehlt in der Tabelle aus Teil e.",
+       "Das Team ergänzt bekannte riskante Dreierkombinationen gezielt als eigene Testfälle oder lässt ein Werkzeug alle Dreierkombinationen abdecken (Abdeckungsgrad 3)."
       ],
       "hinweise": [
        {
         "text": "wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, z. B. B3 mit Karte und Express; diese Kombination muss in der Tabelle nicht vorkommen",
-        "punkte": 3
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. bekannte riskante Dreierkombinationen gezielt ergänzen oder ein Werkzeug mit Dreifach-Abdeckung nutzen",
+        "punkte": 2
        }
       ]
      }
@@ -29757,7 +29741,7 @@
    "herkunft": 278,
    "firma": "Fliesenleger Mosaikwerk",
    "ausgangssituation": [
-    "Der Fliesenleger Mosaikwerk berechnet den Bedarf an Fliesenkartons mit der Java-Methode aus Anlage 1. Ein Karton enthält 1,44 m²."
+    "Der Fliesenleger Mosaikwerk berechnet den Bedarf an Fliesenkartons mit der Java-Methode aus Anlage 1. Ein Karton enthält 1,5 m². Ein angebrochener Karton wird ganz gezählt."
    ],
    "anlagen": [
     {
@@ -29770,7 +29754,7 @@
       "  if (verschnittProzent < 0 || verschnittProzent > 30)",
       "    throw new IllegalArgumentException(\"Verschnitt\");",
       "  double bedarf = flaeche * (1 + verschnittProzent / 100);",
-      "  return (int) Math.ceil(bedarf / 1.44);",
+      "  return (int) (bedarf / 1.5) + 1;",
       "}"
      ]
     }
@@ -29796,15 +29780,15 @@
       },
       "loesung": [
        "Bedarf: 12,5 · 1,10 = 13,75 m²",
-       "13,75 / 1,44 = 9,55, aufgerundet 10 Kartons"
+       "13,75 / 1,5 = 9,17, aufgerundet 10 Kartons"
       ],
       "hinweise": [
        {
-        "text": "12,5 · 1,10 = 13,75 m²",
+        "text": "Bedarf mit Verschnitt: 12,5 m² · 1,10",
         "punkte": 1
        },
        {
-        "text": "13,75 / 1,44 = 9,55, aufgerundet",
+        "text": "Bedarf / 1,5 m², angebrochener Karton zählt ganz",
         "punkte": 1
        }
       ],
@@ -29814,30 +29798,27 @@
      },
      {
       "nr": "b",
-      "operator": "erstellen",
+      "operator": "ermitteln",
       "text": [
-       "Erstellen Sie den JUnit-5-Test für diesen Fall."
+       "Ermitteln Sie das Ergebnis des Codes aus Anlage 1 für den Aufruf kartons(3, 0)."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kartons laut Code (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        }
+       ]
       },
       "loesung": [
-       "@Test",
-       "void kartonsMitVerschnitt() {",
-       "  assertEquals(10, rechner.kartons(12.5, 10));",
-       "}"
-      ],
-      "hinweise": [
-       {
-        "text": "@Test-Methode mit assertEquals(erwartet, rechner.kartons(12.5, 10))",
-        "punkte": 2
-       },
-       {
-        "text": "erwarteter Wert aus Teil a als ganze Zahl",
-        "punkte": 1
-       }
+       "Bedarf 3 m², 3 / 1,5 = 2,0; (int) 2,0 + 1 = 3 Kartons.",
+       "Richtig wären 2 Kartons, der Code zählt einen Karton zu viel."
       ],
       "anlagen": [
        "1"
@@ -29849,7 +29830,7 @@
       "text": [
        "Ergänzen Sie die Tabelle, ob der Aufruf eine Ausnahme auslöst (ja/nein)."
       ],
-      "punkte": 6,
+      "punkte": 7,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -29857,6 +29838,15 @@
         "Ausnahme"
        ],
        "zeilen": [
+        [
+         "kartons(-1, 5)",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
         [
          "kartons(0, 15)",
          {
@@ -29914,8 +29904,8 @@
        ]
       },
       "loesung": [
-       "Fläche 0: Ausnahme",
-       "Fläche 0,01 m²: gerade noch gültig, 1 Karton",
+       "Fläche -1 und 0: Ausnahme",
+       "Fläche 0,01 m²: gerade noch gültig",
        "Verschnitt -0,1: Ausnahme",
        "Verschnitt 0: gerade noch gültig",
        "Verschnitt 30: gerade noch gültig",
@@ -29927,41 +29917,9 @@
      },
      {
       "nr": "d",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie einen Ausnahmetest mit assertThrows für den Verschnitt 30,1 %."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "@Test",
-       "void verschnittZuGross() {",
-       "  IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> rechner.kartons(5, 30.1));",
-       "  assertTrue(e.getMessage().contains(\"Verschnitt\"));",
-       "}"
-      ],
-      "hinweise": [
-       {
-        "text": "assertThrows(IllegalArgumentException.class, () -> rechner.kartons(5, 30.1))",
-        "punkte": 2
-       },
-       {
-        "text": "Meldung der Ausnahme prüfen, sie enthält Verschnitt",
-        "punkte": 1
-       }
-      ],
-      "anlagen": [
-       "1"
-      ]
-     },
-     {
-      "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Der Test kartons(4.32, 0) erwartet 3 Kartons, liefert aber 4. Erläutern Sie die Ursache."
+       "Erläutern Sie, warum ein Test mit den Werten aus Teil a den Fehler im Code nicht aufdeckt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29970,12 +29928,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "4,32 / 1,44 ergibt im Typ double 3,0000000000000004 statt genau 3, weil beide Zahlen binär nicht exakt darstellbar sind.",
-       "Math.ceil rundet diesen Wert auf 4 auf. Exakt aufgehende Werte gehören deshalb immer in die Testdaten."
+       "13,75 / 1,5 geht nicht auf. In diesem Fall liefert (int) ... + 1 dasselbe wie Aufrunden, der Test besteht.",
+       "Nur wenn der Bedarf genau ein Vielfaches von 1,5 m² ist, zählt der Code einen Karton zu viel. Solche Werte gehören deshalb immer in die Testdaten."
       ],
       "hinweise": [
        {
-        "text": "4,32 / 1,44 ergibt im Typ double 3,0000000000000004, weil beide Zahlen binär nicht exakt darstellbar sind; Math.ceil rundet auf 4",
+        "text": "geht die Division nicht auf, liefert (int) + 1 dasselbe wie Aufrunden; nur wenn der Bedarf genau ein Vielfaches von 1,5 m² ist, zählt der Code einen Karton zu viel",
         "punkte": 3
        }
       ],
@@ -29984,29 +29942,50 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "korrigieren",
       "text": [
-       "Korrigieren Sie die Berechnung so, dass der Test besteht."
+       "Korrigieren Sie die Rückgabezeile der Methode."
       ],
       "punkte": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 2
       },
       "loesung": [
-       "BigDecimal bedarf = BigDecimal.valueOf(flaeche).multiply(BigDecimal.ONE.add(BigDecimal.valueOf(verschnittProzent).divide(BigDecimal.valueOf(100))));",
-       "return bedarf.divide(new BigDecimal(\"1.44\"), 0, RoundingMode.CEILING).intValue();",
-       "Gleichwertig: vor Math.ceil auf 6 Nachkommastellen runden."
+       "return (int) Math.ceil(bedarf / 1.5);",
+       "Gleichwertig: Rest mit % prüfen und nur bei Rest größer 0 einen Karton addieren."
       ],
       "hinweise": [
        {
-        "text": "mit BigDecimal rechnen und mit RoundingMode.CEILING teilen oder vor Math.ceil auf wenige Nachkommastellen runden",
+        "text": "return (int) Math.ceil(bedarf / 1.5);",
         "punkte": 2
        }
       ],
       "anlagen": [
        "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die ein Testfall für kartons im Testfallkatalog enthält."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eindeutige Testfallnummer",
+       "Ziel oder geprüfte Anforderung",
+       "Vorbedingung",
+       "Eingabewerte (Fläche, Verschnitt)",
+       "erwartetes Ergebnis oder erwartete Ausnahme",
+       "Nachbedingung",
+       "Priorität",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -30226,28 +30205,25 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Ein weiterer Testkunde gibt einen Kasten mit nur 17 Glasflaschen zurück. Berechnen Sie das Pfand für diesen Kasten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Laut Lastenheft muss der Automat mindestens 98 % der pfandpflichtigen Behälter erkennen. Im Abnahmetest wurden von 750 eingelegten Behältern 731 erkannt. Berechnen Sie die Erkennungsquote (Ergebnis in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2.86,
+       "einheit": "%",
+       "ergebnis": 97.47,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1,50 € + 17 · 0,08 € = 1,50 € + 1,36 € = 2,86 €",
-       "Ein Kasten mit fehlenden Flaschen ist ein eigener Testfall, weil die Flaschen einzeln gezählt werden."
+       "731 / 750 · 100 = 97,47 %",
+       "Die Quote liegt unter 98 %, die Anforderung ist im Abnahmetest nicht erfüllt."
       ],
       "hinweise": [
        {
-        "text": "leerer Kasten 1,50 € + 17 · 0,08 €",
+        "text": "erkannte Behälter / eingelegte Behälter · 100",
         "punkte": 1
        }
-      ],
-      "anlagen": [
-       "1"
       ]
      },
      {
@@ -30257,6 +30233,7 @@
        "Erstellen Sie zwei Grenzfall-Testfälle, die im Anwendungsfall nicht beschrieben sind."
       ],
       "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 4
@@ -30325,7 +30302,7 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie für das Tageslimit ein Akzeptanzszenario im Format Given-When-Then."
+       "Erstellen Sie für das Tageslimit ein Akzeptanzszenario im Format Given-When-Then mit einem konkreten Datum."
       ],
       "punkte": 4,
       "antwort": {
@@ -30336,7 +30313,7 @@
        "Given der Reitschüler hat am 09.11.2026 schon 2 Reitstunden gebucht",
        "When er eine dritte Reitstunde am 09.11.2026 bucht",
        "Then wird die Buchung abgelehnt",
-       "And er sieht die Meldung „Höchstens 2 Reitstunden pro Tag“"
+       "Gleichwertig: eine zusätzliche And-Zeile mit der Meldung an den Reitschüler."
       ],
       "hinweise": [
        {
@@ -30348,182 +30325,73 @@
         "punkte": 1
        },
        {
-        "text": "Then: Buchung abgelehnt, mit Meldung",
+        "text": "Then: Buchung abgelehnt",
         "punkte": 1
        },
        {
-        "text": "konkretes Datum in allen Schritten gleich",
+        "text": "konkretes Datum, in allen Schritten derselbe Tag",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Die Reitstunde beginnt am Montag, 09.11.2026, um 10:00 Uhr. Ergänzen Sie die Beispieltabelle mit der Stornogebühr."
+       "Erläutern Sie zwei Unklarheiten in den Akzeptanzkriterien, die vor der Umsetzung mit der Reitschule geklärt werden müssen."
       ],
       "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Stornozeitpunkt",
-        "Gebühr in Euro"
-       ],
-       "zeilen": [
-        [
-         "08.11.2026, 09:59 Uhr",
-         {
-          "loesung": [
-           "0,00",
-           "0.00",
-           "0",
-           "0,00 €",
-           "0,00€",
-           "0.00 €",
-           "0.00€",
-           "0 €",
-           "0€",
-           "0,00 Euro",
-           "0,00Euro",
-           "0.00 Euro",
-           "0.00Euro",
-           "0 Euro",
-           "0Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "08.11.2026, 10:00 Uhr",
-         {
-          "loesung": [
-           "0,00",
-           "0.00",
-           "0",
-           "0,00 €",
-           "0,00€",
-           "0.00 €",
-           "0.00€",
-           "0 €",
-           "0€",
-           "0,00 Euro",
-           "0,00Euro",
-           "0.00 Euro",
-           "0.00Euro",
-           "0 Euro",
-           "0Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "08.11.2026, 10:01 Uhr",
-         {
-          "loesung": [
-           "45,00",
-           "45.00",
-           "45",
-           "45,00 €",
-           "45,00€",
-           "45.00 €",
-           "45.00€",
-           "45 €",
-           "45€",
-           "45,00 Euro",
-           "45,00Euro",
-           "45.00 Euro",
-           "45.00Euro",
-           "45 Euro",
-           "45Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "09.11.2026, 09:00 Uhr",
-         {
-          "loesung": [
-           "45,00",
-           "45.00",
-           "45",
-           "45,00 €",
-           "45,00€",
-           "45.00 €",
-           "45.00€",
-           "45 €",
-           "45€",
-           "45,00 Euro",
-           "45,00Euro",
-           "45.00 Euro",
-           "45.00Euro",
-           "45 Euro",
-           "45Euro"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "loesung": [
-       "09:59 Uhr am Vortag: 24 Stunden 1 Minute vorher, 0,00 Euro",
-       "10:00 Uhr am Vortag: genau 24 Stunden vorher, 0,00 Euro",
-       "10:01 Uhr am Vortag: 23 Stunden 59 Minuten vorher, 45,00 Euro",
-       "09:00 Uhr am selben Tag: 1 Stunde vorher, 45,00 Euro"
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie den Abstand zwischen der Stornierung am 08.11.2026 um 10:01 Uhr und dem Beginn der Reitstunde in Minuten."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Abstand in Minuten",
-         "art": "zahl",
-         "loesung": [
-          "1439"
-         ],
-         "punkte": 2
-        }
-       ]
-      },
-      "loesung": [
-       "Von 10:01 Uhr am Vortag bis 10:00 Uhr sind es 23 Stunden 59 Minuten = 1 439 Minuten."
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum der Stornozeitpunkt genau 24 Stunden vor Beginn in der Tabelle stehen muss."
-      ],
-      "punkte": 3,
-      "angaben": 1,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "„Mindestens 24 Stunden“ schließt genau 24 Stunden ein, die Stornierung ist dann noch kostenlos.",
-       "Ein Fehler wie „> 24 Stunden“ statt „>= 24 Stunden“ fällt nur mit diesem Grenzfall auf."
+       "Ob stornierte Reitstunden beim Tageslimit von 2 Stunden mitzählen, legen die Kriterien nicht fest.",
+       "Ob die Gebühr auch fällig wird, wenn die Reitschule die Stunde absagt (etwa wegen Krankheit eines Pferdes), ist offen.",
+       "Gleichwertig: ob „selber Tag“ den Kalendertag meint, wie mit Gruppenstunden umgegangen wird, wie die Gebühr bezahlt wird."
       ],
       "hinweise": [
        {
-        "text": "„mindestens 24 Stunden“ schließt genau 24 Stunden ein, die Stornierung ist kostenlos; ein Fehler wie > statt >= fällt nur mit diesem Fall auf",
-        "punkte": 3
+        "text": "je richtige Unklarheit mit Erläuterung, z. B. ob stornierte Reitstunden beim Tageslimit mitzählen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Unklarheit mit Erläuterung, z. B. ob die 45,00 Euro auch fällig werden, wenn die Reitschule die Stunde absagt",
+        "punkte": 2
        }
       ]
      },
      {
-      "nr": "e",
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Im Oktober wurden 64 Reitstunden storniert, 15 davon weniger als 24 Stunden vor Beginn. Berechnen Sie die Stornogebühren für Oktober in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 675,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 45,00 € = 675,00 €",
+       "Die übrigen 49 Stornierungen sind kostenlos."
+      ],
+      "hinweise": [
+       {
+        "text": "gebührenpflichtige Stornierungen · 45,00 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie das Szenario mit Beispieltabelle (Scenario Outline) für die Stornogebühr."
+       "Erstellen Sie ein Szenario mit Beispieltabelle (Scenario Outline) für die Stornogebühr."
       ],
       "punkte": 3,
       "antwort": {
@@ -30537,22 +30405,22 @@
        "  Then beträgt die Gebühr <gebuehr>",
        "  Examples:",
        "    | zeitpunkt | gebuehr |",
-       "    | 08.11.2026 10:00 | 0,00 Euro |",
-       "    | 08.11.2026 10:01 | 45,00 Euro |"
+       "    | 07.11.2026 18:00 | 0,00 Euro |",
+       "    | 09.11.2026 08:00 | 45,00 Euro |"
       ],
       "hinweise": [
        {
-        "text": "Given Reitstunde am 09.11.2026 um 10:00 Uhr, When Stornierung am <zeitpunkt>, Then Gebühr <gebuehr>",
+        "text": "Given/When/Then mit den Platzhaltern <zeitpunkt> und <gebuehr>",
         "punkte": 2
        },
        {
-        "text": "Examples-Tabelle mit den Spalten zeitpunkt und gebuehr",
+        "text": "Examples-Tabelle mit den Spalten zeitpunkt und gebuehr und mindestens zwei Zeilen",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie in zwei Punkten den Unterschied zwischen Akzeptanztest und Systemtest und wer die Akzeptanzkriterien festlegt."
@@ -30577,6 +30445,26 @@
         "text": "die Akzeptanzkriterien legt der Auftraggeber fest, in Scrum der Product Owner zusammen mit dem Team",
         "punkte": 2
        }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile, Akzeptanzkriterien als ausführbare Szenarien in Given-When-Then zu schreiben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gemeinsame Sprache von Fachbereich und Entwicklung",
+       "Missverständnisse fallen vor der Umsetzung auf",
+       "Szenarien lassen sich automatisiert ausführen",
+       "sie dienen als stets aktuelle Dokumentation",
+       "sie laufen bei jeder Änderung als Regressionstest mit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -30615,65 +30503,55 @@
    ],
    "aufgabe": {
     "titel": "Datei-Upload im Bewerbungsportal mit Grenzwerten testen",
-    "punkte": 25,
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Zahl der gültigen und ungültigen Äquivalenzklassen (jeder erlaubte Dateityp ist eine eigene Klasse)."
+       "Ergänzen Sie die Tabelle mit der Regel aus Anlage 1, die der Testfall verletzt (Anzahl, Typ, Größe oder keine)."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "Merkmal",
-        "gültige Klassen (Anzahl)",
-        "ungültige Klassen (Anzahl)"
+        "Testfall",
+        "verletzte Regel"
        ],
        "zeilen": [
         [
-         "Dateigröße",
+         "4 PDF-Dateien mit je 1 000 000 Byte",
          {
           "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "2"
+           "Anzahl"
           ],
           "punkte": 1
          }
         ],
         [
-         "Dateityp",
+         "1 Datei plan.docx mit 300 000 Byte",
          {
           "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "1"
+           "Typ"
           ],
           "punkte": 1
          }
         ],
         [
-         "Dateianzahl",
+         "2 Dateien: foto.jpg mit 0 Byte und brief.pdf mit 80 000 Byte",
          {
           "loesung": [
-           "1"
+           "Größe"
           ],
           "punkte": 1
-         },
+         }
+        ],
+        [
+         "3 Dateien: a.pdf, b.jpg, c.png mit je 4 000 000 Byte",
          {
           "loesung": [
-           "2"
+           "keine"
           ],
           "punkte": 1
          }
@@ -30681,9 +30559,10 @@
        ]
       },
       "loesung": [
-       "Dateigröße: gültig 1 bis 5 000 000 Byte; ungültig 0 Byte und über 5 000 000 Byte",
-       "Dateityp: gültig PDF, JPG, PNG; ungültig jeder andere Typ, etwa DOCX",
-       "Dateianzahl: gültig 1 bis 3; ungültig 0 und mehr als 3"
+       "4 Dateien: zu viele Dateien (Anzahl)",
+       "plan.docx: unerlaubter Dateityp",
+       "foto.jpg mit 0 Byte: leere Datei, Regel zur Größe verletzt",
+       "3 erlaubte Dateien unter 5 MB: keine Regel verletzt"
       ],
       "anlagen": [
        "1"
@@ -30691,33 +30570,33 @@
      },
      {
       "nr": "b",
-      "operator": "erstellen",
+      "operator": "erlaeutern",
       "text": [
-       "Erstellen Sie mit möglichst wenigen Testfällen konkrete Testdaten, die alle gültigen Klassen abdecken."
+       "Erläutern Sie zwei Werte der Dateigröße, die in den Testdaten stehen müssen, um die Schwächen der Prüfung aus Anlage 2 aufzudecken."
       ],
-      "punkte": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "TF1: 1 Datei bewerbung.pdf mit 200 000 Byte",
-       "TF2: 2 Dateien, darunter foto.jpg mit 1 500 000 Byte",
-       "TF3: 3 Dateien, darunter zeugnis.png mit 4 000 000 Byte",
-       "Drei Testfälle genügen, weil die gültigen Klassen von Größe und Anzahl in diesen Testfällen mit abgedeckt werden."
+       "0 Byte: Die Zeile prüft keine Untergrenze, eine leere Datei würde angenommen, obwohl sie laut Anlage 1 ungültig ist.",
+       "5 000 001 Byte: der erste Wert über der Grenze der Schule; die Zeile rechnet mit 1 024 statt 1 000 und nimmt ihn an."
       ],
       "hinweise": [
        {
-        "text": "je erlaubtem Dateityp ein Testfall, weil eine Datei nur einen Typ hat",
+        "text": "je richtiger Wert mit Erläuterung, z. B. 0 Byte: die Zeile prüft keine Untergrenze, eine leere Datei würde angenommen",
         "punkte": 2
        },
        {
-        "text": "Dateigröße und Dateianzahl jeweils mit konkretem gültigem Wert",
-        "punkte": 1
+        "text": "je richtiger Wert mit Erläuterung, z. B. 5 000 001 Byte: knapp über der Grenze der Schule, die Zeile nimmt ihn an",
+        "punkte": 2
        }
       ],
       "anlagen": [
-       "1"
+       "1",
+       "2"
       ]
      },
      {
@@ -30749,113 +30628,42 @@
      },
      {
       "nr": "d",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie die Tabelle für die Dateigröße mit dem Ergebnis laut Pflichtenheft und laut Code (angenommen oder abgelehnt)."
+       "Berechnen Sie, um wie viel Prozent die Grenze aus Teil c über der Grenze der Schule liegt (Ergebnis in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 10,
+      "punkte": 3,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Dateigröße in Byte",
-        "laut Pflichtenheft",
-        "laut Code"
-       ],
-       "zeilen": [
-        [
-         "0",
-         {
-          "loesung": [
-           "abgelehnt"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "1",
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "5 000 000",
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "5 000 001",
-         {
-          "loesung": [
-           "abgelehnt"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "angenommen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "5 242 881",
-         {
-          "loesung": [
-           "abgelehnt"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "abgelehnt"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 4.86,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 4.0,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 5 200 000 Byte. Dann ergibt sich (5 200 000 - 5 000 000) / 5 000 000 · 100 = 4,00 %."
       },
       "loesung": [
-       "0 Byte: leer, laut Pflichtenheft abgelehnt; der Code prüft keine Untergrenze und nimmt an",
-       "1 Byte und 5 000 000 Byte: beide angenommen",
-       "5 000 001 Byte: laut Pflichtenheft abgelehnt, der Code nimmt bis 5 242 880 Byte an",
-       "5 242 881 Byte: beide lehnen ab",
-       "Die Grenzwerte 0 und 5 000 001 decken die Abweichungen auf; das Pflichtenheft sollte die Grenze in Byte nennen."
+       "(5 242 880 - 5 000 000) / 5 000 000 · 100 = 4,86 %"
       ],
-      "anlagen": [
-       "1",
-       "2"
+      "hinweise": [
+       {
+        "text": "Differenz der Grenzen in Byte",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz / 5 000 000 · 100",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Eine Datei heißt lebenslauf.pdf, enthält aber ein ausführbares Programm. Erläutern Sie in zwei Punkten, warum dieser Testfall nötig ist und wie die Software den Typ zuverlässig prüft."
+       "Eine Datei heißt lebenslauf.pdf, enthält aber ein ausführbares Programm. Erläutern Sie in zwei Punkten, warum dieser Testfall nötig ist und wie die Software den Dateityp zuverlässig prüft."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -30865,7 +30673,7 @@
       },
       "loesung": [
        "Prüft die Software nur die Dateiendung, kann ein Angreifer Schadsoftware hochladen, die Mitarbeiter später öffnen.",
-       "Zuverlässig ist die Prüfung des Dateiinhalts, etwa der ersten Bytes (eine PDF-Datei beginnt mit %PDF), zusätzlich zur Endung. Erwartet ist die Ablehnung mit einer verständlichen Meldung."
+       "Zuverlässig ist die Prüfung des Dateiinhalts, etwa der ersten Bytes (eine PDF-Datei beginnt mit %PDF), zusätzlich zur Endung."
       ],
       "hinweise": [
        {
@@ -30873,9 +30681,31 @@
         "punkte": 2
        },
        {
-        "text": "Inhalt prüfen, etwa die ersten Bytes (PDF beginnt mit %PDF), zusätzlich zur Endung; Ablehnung mit verständlicher Meldung",
+        "text": "Inhalt prüfen, etwa die ersten Bytes (PDF beginnt mit %PDF), zusätzlich zur Endung",
         "punkte": 2
        }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Testfälle für den Upload, die sich nicht aus den Regeln in Anlage 1 ergeben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dateiname mit Umlauten oder Leerzeichen",
+       "zweimal dieselbe Datei in einer Bewerbung",
+       "Abbruch der Verbindung während des Hochladens",
+       "sehr langer Dateiname",
+       "doppelte Endung wie zeugnis.pdf.exe",
+       "Endung in Großbuchstaben wie FOTO.JPG",
+       "Datei mit Passwortschutz",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -30927,7 +30757,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zweigüberdeckung, die T1 bis T4 erreichen."
+       "Ermitteln Sie die Zweigüberdeckung in Prozent, die T1 bis T4 erreichen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31075,7 +30905,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mutationsscore in Prozent."
+       "Berechnen Sie den Mutationsscore der Testfälle T1 bis T4 mit Ihrem Ergebnis aus Teil c (Ergebnis in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -31083,14 +30913,19 @@
        "einheit": "%",
        "ergebnis": 50,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 75,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 3 getöteten Mutanten. Dann ergibt sich 3 / 4 · 100 = 75 %."
       },
       "loesung": [
        "2 getötete von 4 Mutanten: 2 / 4 · 100 = 50 %"
       ],
       "hinweise": [
        {
-        "text": "getötete Mutanten / alle Mutanten · 100",
+        "text": "getötete Mutanten aus Teil c / alle Mutanten · 100",
         "punkte": 1
        }
       ],
@@ -31246,7 +31081,7 @@
    "firma": "Architekturbüro Hellwig",
    "ausgangssituation": [
     "Das Architekturbüro Hellwig vergibt für Pläne Mitarbeiterkürzel. Die Regeln stehen in Anlage 1.",
-    "Die Funktion kuerzel(vorname, nachname, vergeben) wird testgetrieben entwickelt. Die Tests entstehen in der Reihenfolge aus Anlage 2."
+    "Die Funktion kuerzel(vorname, nachname, vergeben) soll testgetrieben entwickelt werden. Die geplanten Testfälle ohne erwartetes Ergebnis zeigt Anlage 2."
    ],
    "anlagen": [
     {
@@ -31262,42 +31097,80 @@
     {
      "nr": "2",
      "art": "text",
-     "titel": "Tests",
+     "titel": "Geplante Testfälle",
      "zeilen": [
-      "T1: (Lena, Brandt, keine) erwartet LBR",
-      "T2: (Max, Ostermann, keine) erwartet MOS",
-      "T3: (Jonas, Öztürk, keine) erwartet JOE",
-      "T4: (Lea, Brück, {LBR}) erwartet LBR2"
+      "T1: (Lena, Brandt, vergeben: keine)",
+      "T2: (Jonas, Öztürk, vergeben: keine)",
+      "T3: (Tom, Hansen, vergeben: THA)",
+      "T4: (Ida, Strauß, vergeben: keine)"
      ]
     }
    ],
    "aufgabe": {
     "titel": "Mitarbeiterkürzel testgetrieben entwickeln",
-    "punkte": 23,
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
-      "operator": "beschreiben",
+      "operator": "ergaenzen",
       "text": [
-       "Beschreiben Sie die einfachste Implementierung, mit der T1 grün wird."
+       "Ergänzen Sie die Tabelle mit dem erwarteten Kürzel für die Testfälle aus Anlage 2."
       ],
-      "punkte": 2,
-      "angaben": 1,
+      "punkte": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "erwartetes Kürzel"
+       ],
+       "zeilen": [
+        [
+         "T1",
+         {
+          "loesung": [
+           "LBR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T2",
+         {
+          "loesung": [
+           "JOE"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T3",
+         {
+          "loesung": [
+           "THA2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T4",
+         {
+          "loesung": [
+           "IST"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
       "loesung": [
-       "Nach T1 genügt: gib \"LBR\" zurück (Fake it)."
-      ],
-      "hinweise": [
-       {
-        "text": "feste Rückgabe gib \"LBR\" zurück (Fake it)",
-        "punkte": 2
-       }
+       "T1: LBR",
+       "T2: Öztürk wird zu OEZTUERK, also JOE",
+       "T3: THA ist vergeben, die kleinste freie Zahl ab 2 ergibt THA2",
+       "T4: Strauß wird zu STRAUSS, also IST"
       ],
       "anlagen": [
+       "1",
        "2"
       ]
      },
@@ -31305,7 +31178,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum T2 als Triangulation dient."
+       "Erläutern Sie, in welcher Reihenfolge die Testfälle im TDD-Zyklus geschrieben werden sollten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31314,12 +31187,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "T2 verlangt ein anderes Ergebnis, die feste Rückgabe reicht nicht mehr.",
-       "Es entsteht die allgemeine Regel groß(vorname[0] + nachname[0..1])."
+       "Zuerst der einfachste Fall T1, dann die Ersetzungen (T2, T4), zuletzt das vergebene Kürzel T3.",
+       "Jeder neue Test verlangt genau ein neues Verhalten. So bleibt jeder Schritt klein und ein roter Test zeigt eindeutig, was fehlt."
       ],
       "hinweise": [
        {
-        "text": "T2 verlangt ein anderes Ergebnis, die feste Rückgabe reicht nicht mehr; es entsteht die allgemeine Regel groß(vorname[0] + nachname[0..1])",
+        "text": "vom einfachsten Fall zu den Sonderfällen, z. B. zuerst T1, dann Umlaute und ß, zuletzt das vergebene Kürzel; jeder neue Test verlangt genau ein neues Verhalten",
         "punkte": 3
        }
       ],
@@ -31329,81 +31202,9 @@
      },
      {
       "nr": "c",
-      "operator": "ergaenzen",
-      "text": [
-       "Der Code nach T2 bildet nur groß(vorname[0] + nachname[0..1]). Ergänzen Sie die Tabelle für T2 bis T4."
-      ],
-      "punkte": 6,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Test",
-        "Ergebnis des Codes nach T2",
-        "Test grün oder rot"
-       ],
-       "zeilen": [
-        [
-         "T2",
-         {
-          "loesung": [
-           "MOS"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "grün"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "T3",
-         {
-          "loesung": [
-           "JÖZ",
-           "JöZ"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "rot"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "T4",
-         {
-          "loesung": [
-           "LBR"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "rot"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "loesung": [
-       "T2: MOS, wie erwartet, grün",
-       "T3: ohne Ersetzung entsteht JÖZ, erwartet JOE, rot",
-       "T4: der Code liefert LBR, obwohl LBR vergeben ist, erwartet LBR2, rot"
-      ],
-      "anlagen": [
-       "2"
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Pseudocode, der T1 bis T4 erfüllt."
+       "Erstellen Sie den Pseudocode, der alle Testfälle aus Anlage 2 erfüllt."
       ],
       "punkte": 6,
       "antwort": {
@@ -31420,8 +31221,7 @@
        "  solange (basis + z) in vergeben",
        "    z = z + 1",
        "  ende solange",
-       "  gib basis + z zurück",
-       "Nach jedem grünen Schritt wird aufgeräumt (Refactor), etwa durch die eigene Funktion ersetzeUmlaute."
+       "  gib basis + z zurück"
       ],
       "hinweise": [
        {
@@ -31442,66 +31242,10 @@
       ]
      },
      {
-      "nr": "e",
-      "operator": "ergaenzen",
+      "nr": "d",
+      "operator": "beschreiben",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Kürzel."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Vorname, Nachname",
-        "vergeben",
-        "Kürzel"
-       ],
-       "zeilen": [
-        [
-         "Lukas Bräuer",
-         "LBR, LBR2",
-         {
-          "loesung": [
-           "LBR3"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Jana Strauß",
-         "keine",
-         {
-          "loesung": [
-           "JST"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Uwe Ölmann",
-         "keine",
-         {
-          "loesung": [
-           "UOE"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "loesung": [
-       "Lukas Bräuer: BRAEUER ergibt LBR, LBR und LBR2 sind vergeben, also LBR3",
-       "Jana Strauß: STRAUSS ergibt JST",
-       "Uwe Ölmann: OELMANN ergibt UOE"
-      ],
-      "anlagen": [
-       "1"
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie eine Lücke der Regeln, die ein weiterer Testfall zeigen würde."
+       "Beschreiben Sie einen Testfall, der die Regel „kleinste freie Zahl“ prüft und nicht nur das Anhängen einer 2."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31510,13 +31254,43 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben, die Regel legt das Ergebnis nicht fest.",
-       "Gleichwertig: Doppelnamen mit Bindestrich oder Leerzeichen, Namen mit Akzentbuchstaben wie é."
+       "Beispiel: (Tom, Hansen, vergeben: THA, THA3) erwartet THA2, weil die 2 noch frei ist.",
+       "Gleichwertig: (Tom, Hansen, vergeben: THA, THA2) erwartet THA3. Ein Code, der immer nur 2 anhängt, fällt mit beiden Testfällen auf."
       ],
       "hinweise": [
        {
-        "text": "eine richtige Lücke mit Erläuterung, z. B. ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben, die Regel legt das Ergebnis nicht fest",
+        "text": "je richtiger Testfall mit Beschreibung, z. B. vergeben THA und THA3, erwartet THA2, weil die kleinste freie Zahl genutzt wird",
         "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Lücken der Regeln aus Anlage 1, die weitere Testfälle zeigen würden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben, die Regel legt das Ergebnis nicht fest.",
+       "Für Doppelnamen mit Bindestrich oder Leerzeichen und für Buchstaben mit Akzent wie é fehlt eine Regel."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lücke mit Erläuterung, z. B. ein Nachname mit nur einem Buchstaben wie „O“ hat keinen zweiten Buchstaben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lücke mit Erläuterung, z. B. Doppelnamen mit Bindestrich oder Buchstaben mit Akzent wie é",
+        "punkte": 2
        }
       ],
       "anlagen": [
@@ -31586,7 +31360,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die zwei Begriffe Stub und Treiber."
+       "Erläutern Sie zwei Nachteile, wenn alle Module der Hundeschule auf einmal integriert würden (Big-Bang-Integration)."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31595,18 +31369,21 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Stub ersetzt ein aufgerufenes Modul, das noch fehlt, und liefert feste Antworten.",
-       "Ein Treiber ersetzt den noch fehlenden Aufrufer und ruft das zu testende Modul mit Testdaten auf."
+       "Tritt ein Fehler auf, lässt er sich schwer einem Modul oder einer Schnittstelle zuordnen, weil alle Module gleichzeitig zusammenkommen.",
+       "Integriert und getestet werden kann erst, wenn alle Module fertig sind; Fehler an den Schnittstellen fallen spät und teuer auf."
       ],
       "hinweise": [
        {
-        "text": "Stub: Platzhalter für ein aufgerufenes Modul, liefert feste Antworten",
+        "text": "je ein richtiger Nachteil mit Erläuterung, z. B. Fehler lassen sich schwer einem Modul oder einer Schnittstelle zuordnen, weil alles gleichzeitig zusammenkommt",
         "punkte": 2
        },
        {
-        "text": "Treiber: Testprogramm, das ein Modul anstelle des noch fehlenden Aufrufers mit Testdaten aufruft",
+        "text": "je ein richtiger Nachteil mit Erläuterung, z. B. integriert und getestet werden kann erst, wenn alle Module fertig sind; Schnittstellenfehler fallen spät auf",
         "punkte": 2
        }
+      ],
+      "anlagen": [
+       "1"
       ]
      },
      {
@@ -31943,8 +31720,12 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. keine personenbezogenen Daten echter Kunden, Grenzwerte und ungültige Fälle gezielt in gewünschter Menge",
-        "punkte": 4
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. keine personenbezogenen Daten echter Kunden im Test",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Grenzwerte und ungültige Fälle gezielt in gewünschter Menge",
+        "punkte": 2
        }
       ]
      },
@@ -32138,7 +31919,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Fehlerentdeckungsrate des Systemtests bezogen auf die geschätzten echten Fehler (Ergebnis in Prozent)."
+       "Berechnen Sie die Fehlerentdeckungsrate des Systemtests bezogen auf die geschätzten echten Fehler aus Teil b (Ergebnis in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -32146,14 +31927,19 @@
        "einheit": "%",
        "ergebnis": 80,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 75,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 64 geschätzten echten Fehlern. Dann ergibt sich 48 / 64 · 100 = 75 %."
       },
       "loesung": [
        "48 / 60 · 100 = 80 %"
       ],
       "hinweise": [
        {
-        "text": "gefundene echte Fehler / geschätzte echte Fehler · 100",
+        "text": "gefundene echte Fehler / geschätzte echte Fehler aus Teil b · 100",
         "punkte": 1
        }
       ]
@@ -32264,7 +32050,7 @@
    ],
    "aufgabe": {
     "titel": "Prüfmuster für Kfz-Kennzeichen testen",
-    "punkte": 23,
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
@@ -32274,6 +32060,7 @@
        "Erstellen Sie drei gültige und vier ungültige Testkennzeichen mit Begründung."
       ],
       "punkte": 7,
+      "angaben": 7,
       "antwort": {
        "form": "zeilen",
        "zeilen": 8
@@ -32285,12 +32072,32 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges gültiges Kennzeichen mit Begründung, etwa kürzeste Form, längste Ziffernfolge, Kennung am Ende",
-        "punkte": 3
+        "text": "je richtiges gültiges Kennzeichen mit Begründung, z. B. „K-A 1“ als kürzeste Form",
+        "punkte": 1
        },
        {
-        "text": "je richtiges ungültiges Kennzeichen mit Begründung, etwa Kleinbuchstaben, fünf Ziffern, drei Buchstaben nach dem Bindestrich, falsche Kennung",
-        "punkte": 4
+        "text": "je richtiges gültiges Kennzeichen mit Begründung, z. B. „HH-XY 9999“ mit längster Ziffernfolge",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiges gültiges Kennzeichen mit Begründung, z. B. „B-X 7E“ mit Kennung am Ende",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiges ungültiges Kennzeichen mit Begründung, z. B. „k-ab 1“ mit Kleinbuchstaben",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiges ungültiges Kennzeichen mit Begründung, z. B. „B-X 12345“ mit fünf Ziffern",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiges ungültiges Kennzeichen mit Begründung, z. B. „B-XYZ 1“ mit drei Buchstaben nach dem Bindestrich",
+        "punkte": 1
+       },
+       {
+        "text": "je richtiges ungültiges Kennzeichen mit Begründung, z. B. „B-X 1A“ mit unzulässiger Kennung",
+        "punkte": 1
        }
       ],
       "anlagen": [
@@ -32299,86 +32106,29 @@
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis laut Regel und dem Ergebnis des umgesetzten Ausdrucks (gültig oder ungültig)."
+       "Erläutern Sie zwei Abweichungen des umgesetzten Ausdrucks von der Regel, jeweils mit einem Kennzeichen, an dem sie sich zeigt."
       ],
-      "punkte": 8,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Kennzeichen",
-        "erwartet laut Regel",
-        "Ergebnis des Ausdrucks"
-       ],
-       "zeilen": [
-        [
-         "LÖ-AB 12",
-         {
-          "loesung": [
-           "gültig"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ungültig"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "HH-XY 0123",
-         {
-          "loesung": [
-           "ungültig"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "gültig"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "B-X 7E",
-         {
-          "loesung": [
-           "gültig"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "gültig"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "ABCD-X 1",
-         {
-          "loesung": [
-           "ungültig"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ungültig"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "LÖ-AB 12: erwartet gültig, der Ausdruck lehnt ab, weil Ö nicht in [A-Z] liegt; Test nicht bestanden",
-       "HH-XY 0123: erwartet ungültig, der Ausdruck nimmt an, weil [0-9] auch die Null am Anfang erlaubt; Test nicht bestanden",
-       "B-X 7E: gültig und gültig, bestanden",
-       "ABCD-X 1: ungültig und ungültig, bestanden"
+       "Das Unterscheidungszeichen erlaubt nur [A-Z], Umlaute fehlen: „LÖ-AB 12“ ist laut Regel gültig, wird aber abgelehnt.",
+       "Die Ziffern [0-9]{1,4} erlauben eine führende Null: „HH-XY 0123“ ist laut Regel ungültig, wird aber angenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Abweichung mit Kennzeichen, z. B. Umlaute fehlen in [A-Z], „LÖ-AB 12“ wird abgelehnt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Abweichung mit Kennzeichen, z. B. [0-9]{1,4} erlaubt eine führende Null, „HH-XY 0123“ wird angenommen",
+        "punkte": 2
+       }
       ],
       "anlagen": [
        "1"
@@ -32414,29 +32164,51 @@
      },
      {
       "nr": "d",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie in zwei Punkten, warum beide Fehler nur mit gezielt gewählten Testdaten auffallen."
+       "Nennen Sie drei Angaben, die die Meldung an die Sachbearbeitung bei einem abgelehnten Kennzeichen enthalten sollte."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Der Umlautfehler zeigt sich nur mit einem Unterscheidungszeichen, das einen Umlaut enthält; übliche Testdaten wie „B“ oder „HH“ finden ihn nicht.",
-       "Die führende Null fällt nur auf, wenn ein Testfall gezielt mit 0 beginnt. Testdaten müssen deshalb aus jeder einzelnen Regel abgeleitet werden."
+       "der eingegebene Wert",
+       "welche Regel verletzt ist, z. B. zu viele Ziffern",
+       "ein Beispiel für das richtige Format",
+       "das betroffene Eingabefeld",
+       "ein Hinweis, wie die Eingabe korrigiert wird",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Kennzeichen, die die Regel aus Anlage 1 für das Unterscheidungszeichen B ohne die Kennung E oder H zulässt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kennzeichen",
+       "ergebnis": 7019298,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Buchstabenfolgen nach dem Bindestrich: 26 + 26² = 702",
+       "Zahlen ohne führende Null: 1 bis 9 999, also 9 999",
+       "702 · 9 999 = 7 019 298 Kennzeichen"
       ],
       "hinweise": [
        {
-        "text": "der Umlautfehler zeigt sich nur mit einem Unterscheidungszeichen, das einen Umlaut enthält; übliche Testdaten wie B oder HH finden ihn nicht",
-        "punkte": 2
-       },
-       {
-        "text": "die führende Null fällt nur auf, wenn ein Testfall gezielt mit 0 beginnt; Testdaten müssen aus jeder einzelnen Regel abgeleitet werden",
-        "punkte": 2
+        "text": "(26 + 26²) Buchstabenfolgen · 9 999 Zahlen",
+        "punkte": 1
        }
+      ],
+      "anlagen": [
+       "1"
       ]
      }
     ]
@@ -32763,7 +32535,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum ein INNER JOIN für Teil b nicht reicht."
+       "Erläutern Sie, wie die Datenbank selbst sicherstellt, dass zu einer Behandlung höchstens eine Rechnung angelegt werden kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32772,12 +32544,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ein INNER JOIN liefert nur Zeilen, die in beiden Tabellen einen Partner haben. Behandlungen ohne Rechnung würden also gerade fehlen.",
-       "Der LEFT JOIN behält alle Behandlungen und füllt die Spalten von rechnung mit NULL, diese Zeilen filtert IS NULL heraus."
+       "Die Spalte beh_id in rechnung erhält eine UNIQUE-Bedingung, z. B. CREATE UNIQUE INDEX ux_rechnung_beh ON rechnung(beh_id).",
+       "Ein zweiter Eintrag mit derselben beh_id wird dann von der Datenbank abgewiesen, auch wenn das Programm die Prüfung vergisst."
       ],
       "hinweise": [
        {
-        "text": "ein INNER JOIN liefert nur Behandlungen mit passender Rechnung, gerade die gesuchten fehlen; der LEFT JOIN behält alle Behandlungen und füllt die Spalten von rechnung mit NULL",
+        "text": "UNIQUE-Bedingung auf rechnung.beh_id; ein zweiter Eintrag mit derselben beh_id wird von der Datenbank abgewiesen",
         "punkte": 3
        }
       ]
@@ -32827,7 +32599,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen WHERE und HAVING an der Abfrage aus Teil d."
+       "Erläutern Sie, warum Datumswerte, die als Text im Format JJJJ-MM-TT gespeichert sind, trotzdem richtig sortiert und verglichen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32836,12 +32608,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "WHERE filtert einzelne Zeilen vor dem Gruppieren. Mit WHERE b.betrag > 50 fielen die beiden kleinen Behandlungen der Katze weg, obwohl ihr Umsatz über 50 Euro liegt.",
-       "HAVING filtert nach dem Gruppieren ganze Gruppen und darf Aggregatfunktionen wie SUM enthalten."
+       "Texte werden Zeichen für Zeichen von links verglichen.",
+       "Weil Jahr, Monat und Tag in dieser Reihenfolge und in fester Länge mit führender Null stehen, entspricht die Textreihenfolge der zeitlichen Reihenfolge. Im Format TT.MM.JJJJ wäre das nicht so."
       ],
       "hinweise": [
        {
-        "text": "WHERE filtert einzelne Behandlungen vor dem Gruppieren und kann keine Summen prüfen; HAVING filtert nach dem Gruppieren ganze Tierarten und darf SUM enthalten",
+        "text": "Text wird Zeichen für Zeichen von links verglichen; bei Jahr, Monat, Tag in fester Länge mit führender Null entspricht diese Reihenfolge der zeitlichen",
         "punkte": 3
        }
       ]
@@ -32865,7 +32637,7 @@
      "nr": "1",
      "art": "datenbank",
      "titel": "Datenbank der Werkstatt",
-     "heute": "2026-10-20",
+     "heute": "2026-10-18",
      "zeigen": "modell_und_daten",
      "tabellen": [
       {
@@ -33185,24 +32957,25 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Zeilen, die Ihre Anweisung aus Teil c ändert."
+       "Ermitteln Sie aus Anlage 1 die Zahl der Aufträge, die am 18.10.2026 noch nicht fertig sind und deren Eingang mehr als 3 Tage zurückliegt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "geänderte Zeilen (Anzahl)",
+         "name": "überfällige Aufträge (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "2"
+          "3"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Geändert werden die Aufträge 3 und 4, also 2 Zeilen."
+       "Nicht fertig sind die Aufträge 3 (10 Tage), 4 (4 Tage), 5 (13 Tage) und 6 (3 Tage).",
+       "Mehr als 3 Tage liegen bei den Aufträgen 3, 4 und 5 zurück, also 3 Aufträge; Auftrag 6 liegt genau auf der Zusage."
       ],
       "anlagen": [
        "1"
@@ -33227,8 +33000,12 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, etwa dieselbe Bedingung zuerst als SELECT prüfen, UPDATE in einer Transaktion mit Vergleich der geänderten Zeilen und COMMIT oder ROLLBACK, Sicherung der Tabelle",
-        "punkte": 4
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. je richtiger Schritt mit Beschreibung, z. B. dieselbe Bedingung zuerst als SELECT ausführen und die Treffer prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. je richtiger Schritt mit Beschreibung, z. B. UPDATE in einer Transaktion ausführen und erst nach Vergleich der geänderten Zeilen COMMIT",
+        "punkte": 2
        }
       ]
      }
