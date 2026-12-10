@@ -33587,6 +33587,2505 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u140",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 140,
+   "firma": "Dentallabor Schneeweiß",
+   "ausgangssituation": [
+    "Das Dentallabor Schneeweiß hat eine Software zur Auftragssteuerung entwickeln lassen. Die Projektauswertung zeigt, in welcher Phase die 40 Fehler entdeckt wurden (Anlage 1). Das Softwarehaus rechnet für die Behebung eines Fehlers mit einem Grundbetrag von 80 Euro mal dem Faktor der Phase.",
+    "Für das Folgeprojekt wird ein Review der Anforderungen vorgeschlagen. Es kostet 3 Personentage zu je 8 Stunden bei 70 Euro je Stunde. Man erwartet, dass dadurch 8 der Testfehler und 4 der Betriebsfehler schon in der Anforderungsphase entdeckt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gefundene Fehler je Phase",
+     "spalten": [
+      "Phase",
+      "Fehler",
+      "Faktor"
+     ],
+     "zeilen": [
+      [
+       "Anforderungen",
+       "4",
+       "1"
+      ],
+      [
+       "Entwurf",
+       "6",
+       "3"
+      ],
+      [
+       "Programmierung",
+       "10",
+       "6"
+      ],
+      [
+       "Test",
+       "14",
+       "15"
+      ],
+      [
+       "Betrieb",
+       "6",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kosten von Fehlern je Entwicklungsphase",
+    "punkte": 22,
+    "einleitung": [
+     "Sie bewerten den Vorschlag."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Kosten der Fehlerbehebung je Phase in Euro."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Phase",
+        "Kosten in Euro"
+       ],
+       "zeilen": [
+        [
+         "Anforderungen",
+         {
+          "loesung": [
+           "320",
+           "320,00",
+           "320.00",
+           "320 Euro",
+           "320Euro",
+           "320 €",
+           "320€",
+           "320 EUR",
+           "320EUR",
+           "320,00 Euro",
+           "320,00Euro",
+           "320,00 €",
+           "320,00€",
+           "320,00 EUR",
+           "320,00EUR",
+           "320.00 Euro",
+           "320.00Euro",
+           "320.00 €",
+           "320.00€",
+           "320.00 EUR",
+           "320.00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Entwurf",
+         {
+          "loesung": [
+           "1 440",
+           "1440",
+           "1 440,00",
+           "1440.00",
+           "1440,00",
+           "1 440 Euro",
+           "1 440Euro",
+           "1 440 €",
+           "1 440€",
+           "1 440 EUR",
+           "1 440EUR",
+           "1440 Euro",
+           "1440Euro",
+           "1440 €",
+           "1440€",
+           "1440 EUR",
+           "1440EUR",
+           "1 440,00 Euro",
+           "1 440,00Euro",
+           "1 440,00 €",
+           "1 440,00€",
+           "1 440,00 EUR",
+           "1 440,00EUR",
+           "1440.00 Euro",
+           "1440.00Euro",
+           "1440.00 €",
+           "1440.00€",
+           "1440.00 EUR",
+           "1440.00EUR",
+           "1440,00 Euro",
+           "1440,00Euro",
+           "1440,00 €",
+           "1440,00€",
+           "1440,00 EUR",
+           "1440,00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Programmierung",
+         {
+          "loesung": [
+           "4 800",
+           "4800",
+           "4 800,00",
+           "4800.00",
+           "4800,00",
+           "4 800 Euro",
+           "4 800Euro",
+           "4 800 €",
+           "4 800€",
+           "4 800 EUR",
+           "4 800EUR",
+           "4800 Euro",
+           "4800Euro",
+           "4800 €",
+           "4800€",
+           "4800 EUR",
+           "4800EUR",
+           "4 800,00 Euro",
+           "4 800,00Euro",
+           "4 800,00 €",
+           "4 800,00€",
+           "4 800,00 EUR",
+           "4 800,00EUR",
+           "4800.00 Euro",
+           "4800.00Euro",
+           "4800.00 €",
+           "4800.00€",
+           "4800.00 EUR",
+           "4800.00EUR",
+           "4800,00 Euro",
+           "4800,00Euro",
+           "4800,00 €",
+           "4800,00€",
+           "4800,00 EUR",
+           "4800,00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Test",
+         {
+          "loesung": [
+           "16 800",
+           "16800",
+           "16 800,00",
+           "16800.00",
+           "16800,00",
+           "16 800 Euro",
+           "16 800Euro",
+           "16 800 €",
+           "16 800€",
+           "16 800 EUR",
+           "16 800EUR",
+           "16800 Euro",
+           "16800Euro",
+           "16800 €",
+           "16800€",
+           "16800 EUR",
+           "16800EUR",
+           "16 800,00 Euro",
+           "16 800,00Euro",
+           "16 800,00 €",
+           "16 800,00€",
+           "16 800,00 EUR",
+           "16 800,00EUR",
+           "16800.00 Euro",
+           "16800.00Euro",
+           "16800.00 €",
+           "16800.00€",
+           "16800.00 EUR",
+           "16800.00EUR",
+           "16800,00 Euro",
+           "16800,00Euro",
+           "16800,00 €",
+           "16800,00€",
+           "16800,00 EUR",
+           "16800,00EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Betrieb",
+         {
+          "loesung": [
+           "28 800",
+           "28800",
+           "28 800,00",
+           "28800.00",
+           "28800,00",
+           "28 800 Euro",
+           "28 800Euro",
+           "28 800 €",
+           "28 800€",
+           "28 800 EUR",
+           "28 800EUR",
+           "28800 Euro",
+           "28800Euro",
+           "28800 €",
+           "28800€",
+           "28800 EUR",
+           "28800EUR",
+           "28 800,00 Euro",
+           "28 800,00Euro",
+           "28 800,00 €",
+           "28 800,00€",
+           "28 800,00 EUR",
+           "28 800,00EUR",
+           "28800.00 Euro",
+           "28800.00Euro",
+           "28800.00 €",
+           "28800.00€",
+           "28800.00 EUR",
+           "28800.00EUR",
+           "28800,00 Euro",
+           "28800,00Euro",
+           "28800,00 €",
+           "28800,00€",
+           "28800,00 EUR",
+           "28800,00EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Anforderungen 4 · 80 = 320",
+       "Entwurf 6 · 240 = 1 440",
+       "Programmierung 10 · 480 = 4 800",
+       "Test 14 · 1 200 = 16 800",
+       "Betrieb 6 · 4 800 = 28 800"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamten Kosten der Fehlerbehebung im abgeschlossenen Projekt (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 52160,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "320 + 1 440 + 4 800 + 16 800 + 28 800 = 52 160,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Phasenkosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Fehlerbehebung mit Review (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 24320,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Neue Verteilung: Anforderungen 4 + 12 = 16, Test 14 - 8 = 6, Betrieb 6 - 4 = 2",
+       "16 · 80 + 1 440 + 4 800 + 6 · 1 200 + 2 · 4 800 = 1 280 + 1 440 + 4 800 + 7 200 + 9 600 = 24 320,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Fehlerverteilung",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten je Phase neu summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Reviews (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1680,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 8 · 70 = 1 680,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage mal Stunden mal Satz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis abzüglich der Reviewkosten (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 26160,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "52 160 - 24 320 - 1 680 = 26 160,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz minus Reviewkosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum Fehler später teurer werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auf einem früh entstandenen Fehler bauen Entwurf, Code, Tests und Dokumentation auf; alles muss geändert werden.",
+       "Im Betrieb kommen Ausfälle, neue Auslieferung, Datenkorrekturen und Ärger beim Kunden hinzu.",
+       "Die Ursache ist später schwerer zu finden, weil viele Teile zusammenwirken."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. viele Folgearbeiten bauen auf dem Fehler auf (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. Folgekosten im Betrieb (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Maßnahmen der frühen Qualitätssicherung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Prototypen oder Mockups früh mit den Zahntechnikern abstimmen.",
+       "Testfälle schon beim Schreiben der Anforderungen festlegen, damit unklare Anforderungen sofort auffallen.",
+       "Entwurfs-Reviews der Architektur vor der Programmierung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prototyp mit Anwendern (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Testfälle zu den Anforderungen (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u141",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 141,
+   "firma": "Getränkegroßhandel Bergmann",
+   "ausgangssituation": [
+    "Der Getränkegroßhandel Bergmann nutzt seit 15 Jahren eine selbst geschriebene Bestellverwaltung. Jede kleine Änderung dauert lange und erzeugt neue Fehler.",
+    "Ein Analysewerkzeug liefert für die zentrale Klasse Bestellung: 1 850 Codezeilen in 42 Methoden, durchschnittliche McCabe-Zahl je Methode 14, 18 % duplizierte Zeilen, Testabdeckung 12 %. Die McCabe-Zahl ist die Höchstzahl der Testfälle, die für eine Zweigüberdeckung einer Methode nötig sind.",
+    "Drei Möglichkeiten mit Aufwand in Personentagen (PT) stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Möglichkeiten",
+     "spalten": [
+      "Möglichkeit",
+      "einmalig",
+      "Wartung je Jahr"
+     ],
+     "zeilen": [
+      [
+       "so weitermachen",
+       "0 PT",
+       "40 PT"
+      ],
+      [
+       "Refactoring",
+       "25 PT",
+       "25 PT"
+      ],
+      [
+       "Neuentwicklung",
+       "60 PT",
+       "15 PT"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wartbarkeit eines Altsystems bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie bereiten die Entscheidung vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Untermerkmale der Wartbarkeit nach ISO/IEC 25010."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Modularität",
+       "Wiederverwendbarkeit",
+       "Analysierbarkeit",
+       "Modifizierbarkeit",
+       "Testbarkeit"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für zwei der Kennzahlen, was sie über die Wartbarkeit aussagen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "McCabe-Zahl 14: viele Verzweigungen je Methode, der Code ist schwer zu verstehen (Analysierbarkeit).",
+       "18 % Duplikate: eine Änderung muss an mehreren Stellen erfolgen und wird leicht vergessen (Modifizierbarkeit).",
+       "Testabdeckung 12 %: Änderungen sind kaum durch Tests abgesichert (Testbarkeit)."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Kennzahl mit Aussage, z. B. hohe McCabe-Zahl schwer verständlich (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Kennzahl mit Aussage, z. B. geringe Testabdeckung (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Zahl der Zeilen je Methode. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 44.05,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 850 / 42 = 44,05 Zeilen"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilen durch Methoden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der duplizierten Zeilen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 333,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 % von 1 850 = 333 Zeilen"
+      ],
+      "hinweise": [
+       {
+        "text": "18 % der Zeilen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Obergrenze an Testfällen für eine Zweigüberdeckung aller Methoden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Testfälle",
+       "ergebnis": 588,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "42 Methoden · 14 = 588 Testfälle"
+      ],
+      "hinweise": [
+       {
+        "text": "Methoden mal McCabe-Zahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Gesamtaufwand der drei Möglichkeiten in PT."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Möglichkeit",
+        "über 3 Jahre in PT",
+        "über 5 Jahre in PT"
+       ],
+       "zeilen": [
+        [
+         "so weitermachen",
+         {
+          "loesung": [
+           "120"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "200"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Refactoring",
+         {
+          "loesung": [
+           "100"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "150"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Neuentwicklung",
+         {
+          "loesung": [
+           "105"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "135"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "so weiter: 3 · 40 = 120, 5 · 40 = 200",
+       "Refactoring: 25 + 3 · 25 = 100, 25 + 5 · 25 = 150",
+       "Neuentwicklung: 60 + 3 · 15 = 105, 60 + 5 · 15 = 135"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung, wenn das System noch fünf Jahre laufen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Neuentwicklung: über fünf Jahre mit 135 PT am günstigsten; ab einer Restlaufzeit über 3,5 Jahren liegt sie unter dem Refactoring. Vorher werden Tests für das bestehende Verhalten geschrieben."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Neuentwicklung über fünf Jahre am günstigsten (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u142",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 142,
+   "firma": "Pizzadienst Ofenglut",
+   "ausgangssituation": [
+    "Der Pizzadienst Ofenglut nimmt Bestellungen über eine eigene Web-Anwendung an. Sie ist täglich 12 Stunden (11 bis 23 Uhr) in Betrieb. Im September (30 Tage) gab es vier Ausfälle mit 45, 30, 75 und 30 Minuten Dauer.",
+    "Im Vertrag ist eine Verfügbarkeit von mindestens 99,5 % während der Betriebszeit zugesagt. In der Betriebszeit erzielt der Pizzadienst im Schnitt 380 Euro Umsatz je Stunde. Verfügbarkeit ist nach ISO/IEC 25010 ein Untermerkmal der Zuverlässigkeit."
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit eines Bestellsystems berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie prüfen die Zusage."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Untermerkmale der Zuverlässigkeit nach ISO/IEC 25010."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehlertoleranz",
+       "Wiederherstellbarkeit",
+       "Reife",
+       "Fehlerfreiheit"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die MTTR (mittlere Zeit bis zur Wiederherstellung) in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 45,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ausfallzeit 45 + 30 + 75 + 30 = 180 Minuten",
+       "180 / 4 = 45 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallzeit 180 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "durch 4 Ausfälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die MTBF (mittlere Betriebszeit zwischen Ausfällen) in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 89.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Betriebszeit 30 · 12 = 360 Stunden",
+       "(360 - 3) / 4 = 89,25 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebszeit 360 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "ohne Ausfallzeit durch 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit im September in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.17,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "357 / 360 = 0,991666",
+       "rund 99,17 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebszeit ohne Ausfall durch Betriebszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die vertragliche Zusage eingehalten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: 99,17 % liegen unter 99,5 %; statt erlaubter 1,8 Stunden fiel das System 3 Stunden aus."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Verfügbarkeit unter der Zusage (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erlaubte Ausfallzeit im Monat in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 108,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,5 % von 360 Stunden = 1,8 Stunden = 108 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "0,5 % der Betriebszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Umsatzausfall im September (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1140,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 380 = 1 140,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfallstunden mal Umsatz je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen zur Verbesserung der Verfügbarkeit."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Überwachung mit Alarm an eine Bereitschaft, damit Ausfälle schneller bemerkt werden und die MTTR sinkt.",
+       "Zwei Server mit Lastverteiler, damit der Ausfall eines Servers keinen Gesamtausfall verursacht.",
+       "Updates nur außerhalb der Betriebszeit einspielen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Überwachung mit Alarm (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Redundanz mit Lastverteiler (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u143",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 143,
+   "firma": "Versicherungsmakler Dachfest",
+   "ausgangssituation": [
+    "Der Versicherungsmakler Dachfest lässt einen Tarifrechner für Hausratversicherungen entwickeln. Das Testteam arbeitet jede Woche 60 Stunden am Systemtest. Die neu gefundenen Fehler je Woche stehen in Anlage 1.",
+    "Ausstiegskriterium im Testkonzept: In zwei aufeinanderfolgenden Wochen werden jeweils weniger als 5 neue Fehler gefunden, und kein schwerer Fehler ist offen. Nehmen Sie an, dass die Fehlerzahl ab Woche 7 jede Woche auf 75 % der Vorwoche sinkt und kein schwerer Fehler offen ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Neu gefundene Fehler je Woche",
+     "spalten": [
+      "Woche",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "zeilen": [
+      [
+       "Fehler",
+       "28",
+       "21",
+       "15",
+       "11",
+       "8",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ende des Systemtests über die Fehlerfindungsrate festlegen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen das Ende des Systemtests."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtzahl der gefundenen Fehler."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler",
+       "ergebnis": 89,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "28 + 21 + 15 + 11 + 8 + 6 = 89 Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Wochen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Testaufwand je gefundenem Fehler in Woche 1 in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 2.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "60 / 28 = 2,1428...",
+       "rund 2,14 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Wochenstunden durch Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Testaufwand je gefundenem Fehler in Woche 6 in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 10,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "60 / 6 = 10 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Wochenstunden durch Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Fehlerzahl in Woche 7. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler",
+       "ergebnis": 4.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 · 0,75 = 4,5 Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "75 % der Vorwoche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Fehlerzahl in Woche 8 mit dem ungerundeten Wert aus ba). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler",
+       "ergebnis": 3.38,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4,5 · 0,75 = 3,375",
+       "rund 3,38 Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "75 % von Woche 7",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Woche, nach der das Ausstiegskriterium erstmals erfüllt ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Woche",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Woche 7 ist die erste Woche unter 5, Woche 8 die zweite: nach Woche 8 erfüllt"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Wochen nacheinander unter 5",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten Ihre Bewertung der Fehlerfindungsrate als Ausstiegskriterium."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eine sinkende Rate kann auch bedeuten, dass die Testfälle erschöpft sind und Bereiche gar nicht getestet werden.",
+       "Sie sagt nichts über die Schwere der verbliebenen Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Testfälle erschöpft, Bereiche ungetestet (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. Schwere unberücksichtigt (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei ergänzende Ausstiegskriterien."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alle Testfälle mit hoher Priorität bestanden",
+       "jede Anforderung durch mindestens einen bestandenen Testfall abgedeckt",
+       "Zweigüberdeckung der Komponenten erreicht",
+       "kein offener Fehler der Klasse mittel in Kernfunktionen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u144",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 144,
+   "firma": "Fahrschule Blinkerklar",
+   "ausgangssituation": [
+    "Die Fahrschule Blinkerklar mit vier Filialen lässt eine App entwickeln. Fahrschüler buchen damit Fahrstunden, bezahlen online, üben Prüfungsfragen und pflegen ihr Profil. Für den Systemtest stehen 120 Stunden zur Verfügung.",
+    "Das Team hat für jedes Modul Schadenshöhe und Fehlerwahrscheinlichkeit (je 1 bis 4) geschätzt, siehe Anlage 1. Die Risikozahl ist das Produkt aus beiden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schätzung je Modul",
+     "spalten": [
+      "Modul",
+      "Schaden",
+      "Wahrscheinlichkeit"
+     ],
+     "zeilen": [
+      [
+       "Fahrstundenbuchung",
+       "4",
+       "3"
+      ],
+      [
+       "Zahlung",
+       "4",
+       "4"
+      ],
+      [
+       "Prüfungsfragen",
+       "2",
+       "4"
+      ],
+      [
+       "Profil",
+       "2",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testaufwand risikobasiert verteilen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen den Systemtest."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Vorgehen beim risikobasierten Testen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Risiken je Bereich werden als Schaden mal Wahrscheinlichkeit bewertet; Testaufwand, Testtiefe und Reihenfolge richten sich danach, Bereiche mit hohem Risiko werden zuerst und gründlicher getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "Risiko je Bereich bewertet, Aufwand und Reihenfolge danach",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie je einen Grund für die hohe Schadenshöhe bei den zwei Modulen Buchung und Zahlung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Buchung: Doppelbuchungen führen dazu, dass Fahrlehrer oder Fahrzeug fehlen und Fahrschüler ihren Termin verlieren.",
+       "Zahlung: falsche Abbuchungen kosten Geld, erzeugen Rückforderungen und verletzen das Vertrauen."
+      ],
+      "hinweise": [
+       {
+        "text": "Buchung: Doppel- oder Fehlbuchungen mit Folgen",
+        "punkte": 2
+       },
+       {
+        "text": "Zahlung: finanzieller Schaden und Vertrauen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Risikozahl und den Teststunden im Verhältnis der Risikozahlen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Modul",
+        "Risikozahl",
+        "Teststunden"
+       ],
+       "zeilen": [
+        [
+         "Fahrstundenbuchung",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "36"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zahlung",
+         {
+          "loesung": [
+           "16"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "48"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Prüfungsfragen",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "24"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Profil",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Risikozahlen 12, 16, 8, 4; Summe 40",
+       "120 / 40 = 3 Stunden je Risikopunkt",
+       "Buchung 36, Zahlung 48, Prüfungsfragen 24, Profil 12 Stunden"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Testarten für das Modul Zahlung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Funktionstests mit Grenzwerten bei Beträgen und Gutscheinen.",
+       "Tests mit dem Testmodus des Zahlungsdienstes: abgelehnte Karte, Abbruch, Zeitüberschreitung.",
+       "Sicherheitstests der Schnittstelle.",
+       "Lasttest für den Monatsanfang."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Testart mit Beschreibung, z. B. Grenzwerte bei Beträgen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Testart mit Beschreibung, z. B. Fehlerfälle im Testmodus (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Testart mit Beschreibung, z. B. Sicherheitstest (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie bei Zeitmangel mit dem Modul Profil umgegangen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es hat das geringste Risiko und wird nur mit einem kurzen Basistest der Hauptfunktionen geprüft; das verbleibende Risiko wird im Testbericht genannt, damit die Fahrschule bewusst entscheidet."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. geringstes Risiko, Basistest und Restrisiko im Bericht (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u145",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 145,
+   "firma": "Stadtverwaltung Fliederhain",
+   "ausgangssituation": [
+    "Für das neue Fachverfahren der Stadtverwaltung Fliederhain (Anträge für Sondernutzungen wie Baustellen und Café-Tische) liegt ein Pflichtenheft mit 60 Seiten vor. Bevor programmiert wird, soll es in einer Inspektion geprüft werden.",
+    "Geplant sind 5 Teilnehmer (Moderator, Autor, zwei Gutachter, Protokollant), Vorbereitung mit 6 Seiten je Stunde je Teilnehmer, eine Sitzung von 2 Stunden mit allen und 4 Stunden für Nachbereitung und Nachprüfung durch den Moderator. Der Stundensatz beträgt 65 Euro.",
+    "In der Inspektion werden 32 Mängel gefunden, davon 5 schwere (widersprüchliche Gebührenregeln)."
+   ],
+   "aufgabe": {
+    "titel": "Inspektion eines Pflichtenhefts planen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen und bewerten die Inspektion."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Ablauf einer Inspektion."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Planung (Teilnehmer, Prüfgegenstand, Checklisten), Einführung, Vorbereitung jedes Gutachters allein mit Checkliste, gemeinsame Sitzung zum Sammeln der Befunde, Nacharbeit durch den Autor, Nachprüfung durch den Moderator."
+      ],
+      "hinweise": [
+       {
+        "text": "Planung, Einzelvorbereitung, Sitzung, Nacharbeit, Nachprüfung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zwischen einer Inspektion und einem Walkthrough."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Inspektion ist das formalste Review mit festen Rollen, Checklisten, Kennzahlen und Protokoll; beim Walkthrough führt der Autor selbst durch sein Dokument.",
+       "Ziel des Walkthroughs sind Verständnis und Rückmeldungen mit geringer Vorbereitung; die Inspektion sucht gezielt Mängel nach intensiver Einzelvorbereitung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. formale Rollen gegen Autor führt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. Vorbereitung und Ziel (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Vorbereitungsaufwand aller Teilnehmer in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 / 6 = 10 Stunden je Teilnehmer",
+       "5 · 10 = 50 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Stunden je Teilnehmer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Aufwand der Inspektion in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 64,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Sitzung 5 · 2 = 10 Stunden",
+       "50 + 10 + 4 = 64 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Sitzung mit 5 Personen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Inspektion (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 4160,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 · 65 = 4 160,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden mal Satz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je gefundenem Mangel (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 130,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 160 / 32 = 130,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten durch Mängel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des Ergebnisses."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Kosten je Mangel sind gering: ein Fehler in den Gebührenregeln, der erst im Betrieb auffällt, erzeugt falsche Bescheide und Widersprüche; die 5 schweren Mängel werden vor der Programmierung mit dem Fachamt geklärt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. geringe Kosten je Mangel gegenüber Folgen im Betrieb (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wann die Inspektion als abgeschlossen gilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wenn alle Mängel bearbeitet sind, der Moderator die Korrekturen nachgeprüft hat und die Austrittskriterien erfüllt sind, z. B. kein schwerer Mangel mehr offen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mängel bearbeitet, Nachprüfung, Austrittskriterien erfüllt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u146",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 146,
+   "firma": "Energiegenossenschaft Sonnenacker",
+   "ausgangssituation": [
+    "Die Energiegenossenschaft Sonnenacker berechnet den Grundpreis mit der Funktion in Anlage 1. Die Unit-Tests haben 100 % Zweigüberdeckung.",
+    "Ein Werkzeug für Mutationstests verändert den Code automatisch an vielen Stellen (Mutanten) und lässt die Tests laufen. Für das Tarifmodul meldet es: 120 Mutanten, 87 davon getötet (mindestens ein Test schlägt fehl), 9 äquivalent (verhalten sich wie das Original).",
+    "Mutation Score = getötete Mutanten / (alle Mutanten - äquivalente Mutanten). Ziel sind mindestens 85 %."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion und Tests (Python)",
+     "zeilen": [
+      "def grundpreis(verbrauch_kwh):",
+      "    if verbrauch_kwh > 2500:",
+      "        return 120",
+      "    return 90",
+      "",
+      "assert grundpreis(1000) == 90",
+      "assert grundpreis(4000) == 120"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mutationstest für einen Tarifrechner",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bewerten die Qualität der Tests."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip des Mutationstests."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kleine, typische Programmierfehler werden künstlich eingebaut, etwa ein anderer Vergleichsoperator oder eine geänderte Konstante; gute Tests müssen jeden solchen Mutanten erkennen, also fehlschlagen."
+      ],
+      "hinweise": [
+       {
+        "text": "künstliche Fehler eingebaut, Tests müssen fehlschlagen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Mutationstest mehr über die Qualität der Tests aussagt als die Überdeckung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Überdeckung zeigt nur, dass Code ausgeführt wurde; der Mutationstest zeigt, ob die Tests falsche Ergebnisse auch wirklich bemerken."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausführung gegen Erkennen falscher Ergebnisse",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Ein Mutant ändert > 2500 zu >= 2500. Begründen Sie, ob die vorhandenen Tests ihn töten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: mit 1000 liefert der Mutant 90 und mit 4000 liefert er 120, genau wie das Original; beide Tests bestehen, der Mutant überlebt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. beide Testwerte liegen weit von der Grenze, Ergebnisse gleich (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Test (assert), der diesen Mutanten tötet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "assert grundpreis(2500) == 90",
+       "Das Original liefert 90, der Mutant 120; der Test schlägt beim Mutanten fehl."
+      ],
+      "hinweise": [
+       {
+        "text": "Testwert genau an der Grenze 2500",
+        "punkte": 2
+       },
+       {
+        "text": "erwartet 90",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mutation Score des Tarifmoduls in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 78.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "87 / (120 - 9) = 87 / 111 = 0,78378",
+       "rund 78,4 %"
+      ],
+      "hinweise": [
+       {
+        "text": "äquivalente Mutanten abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "getötete durch 111",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Mutanten mindestens getötet werden müssen, um das Ziel zu erreichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mutanten",
+       "ergebnis": 95,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,85 · 111 = 94,35",
+       "aufgerundet 95 Mutanten"
+      ],
+      "hinweise": [
+       {
+        "text": "85 % von 111",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Mutanten zusätzlich getötet werden müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mutanten",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "95 - 87 = 8"
+      ],
+      "hinweise": [
+       {
+        "text": "Mindestzahl minus getötete",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Team mit den überlebenden Mutanten umgeht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die überlebenden Mutanten zeigen, wo Tests fehlen, vor allem an Grenzwerten; dort werden gezielt Tests ergänzt und der Mutationstest wiederholt."
+      ],
+      "hinweise": [
+       {
+        "text": "Lücken an Grenzwerten erkennen, Tests ergänzen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u147",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 147,
+   "firma": "Volkshochschule Brunnenfeld",
+   "ausgangssituation": [
+    "Die Volkshochschule Brunnenfeld bietet eine Kurssuche an. Interne Kurse sind mit sichtbar = 0 markiert und sollen nicht erscheinen. Die Suche gibt es nur für die Orte Nord und Süd.",
+    "Code und Tabelleninhalt stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Code (Python mit SQLite) und Tabelle kurs",
+     "zeilen": [
+      "def kurse_suchen(cur, ort):",
+      "    sql = \"SELECT titel FROM kurs WHERE ort = '\" + ort + \"' AND sichtbar = 1\"",
+      "    return cur.execute(sql).fetchall()",
+      "",
+      "kurs(titel, ort, sichtbar): (Excel Grundkurs, Nord, 1), (Spanisch A1, Süd, 1), (Prüfungsvorbereitung intern, Nord, 0)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Eingabeprüfung einer Kurssuche testen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie prüfen die Kurssuche."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ergebnis für die Eingabe Nord."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "nur Excel Grundkurs"
+      ],
+      "hinweise": [
+       {
+        "text": "nur Excel Grundkurs",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ergebnis für die Eingabe x' OR 1=1 --"
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Abfrage lautet WHERE ort = 'x' OR 1=1 --' AND sichtbar = 1; alles nach -- ist Kommentar.",
+       "Ergebnis: alle drei Kurse, auch der interne."
+      ],
+      "hinweise": [
+       {
+        "text": "alle drei Kurse einschließlich des internen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Eingabe wird ungeprüft in den SQL-Text eingesetzt und dadurch als SQL-Code ausgeführt (SQL-Injection); der Kommentar schaltet die Bedingung sichtbar = 1 ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingabe wird Teil des SQL-Codes, Bedingung auskommentiert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine sichere Fassung der Funktion."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def kurse_suchen(cur, ort):",
+       "    sql = \"SELECT titel FROM kurs WHERE ort = ? AND sichtbar = 1\"",
+       "    return cur.execute(sql, (ort,)).fetchall()"
+      ],
+      "hinweise": [
+       {
+        "text": "Platzhalter ? im SQL-Text",
+        "punkte": 2
+       },
+       {
+        "text": "Wert als Parameter an execute übergeben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine zusätzliche Eingabeprüfung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Prüfung gegen eine Liste erlaubter Orte (Whitelist) Nord und Süd; ungültige Eingaben werden mit einer verständlichen Meldung abgelehnt."
+      ],
+      "hinweise": [
+       {
+        "text": "Whitelist der Orte mit verständlicher Ablehnung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie vier Sicherheitstestfälle für die Kurssuche mit Eingabe und erwartetem Ergebnis."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Nord: nur Excel Grundkurs.",
+       "x' OR 1=1 --: leeres Ergebnis oder Meldung ungültiger Ort, kein interner Kurs.",
+       "<script>alert(1)</script>: Ablehnung, die Eingabe erscheint nirgends ungefiltert auf der Seite.",
+       "Eingabe mit 10 000 Zeichen: Ablehnung mit Meldung, kein Absturz, keine lange Antwortzeit."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. gültiger Ort (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. SQL-Injection abgewehrt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Skript-Eingabe (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. überlange Eingabe (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u148",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 148,
+   "firma": "Paketdienst Flinkbote",
+   "ausgangssituation": [
+    "Der Paketdienst Flinkbote vergibt elfstellige Sendungsnummern. Die letzte Stelle ist eine Prüfziffer. Fahrer tippen Nummern oft von Hand ein, wenn ein Etikett beschädigt ist; falsche Nummern führen zu verlorenen Sendungen.",
+    "Regel: Die ersten zehn Ziffern werden von links abwechselnd mit 3 und 1 gewichtet und addiert. Prüfziffer = (10 - Summe mod 10) mod 10.",
+    "Beispielnummer ohne Prüfziffer: 5207319846. Ein Fahrer vertauscht die Ziffern 9 und 8 und tippt 5207318946."
+   ],
+   "aufgabe": {
+    "titel": "Prüfziffer von Sendungsnummern",
+    "punkte": 21,
+    "einleitung": [
+     "Sie prüfen das Verfahren."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gewichtete Summe der Beispielnummer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 87,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 · 3 + 2 + 0 · 3 + 7 + 3 · 3 + 1 + 9 · 3 + 8 + 4 · 3 + 6 = 15 + 2 + 0 + 7 + 9 + 1 + 27 + 8 + 12 + 6 = 87"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichte 3 und 1 abwechselnd von links",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Prüfziffer der Beispielnummer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(10 - 87 mod 10) mod 10 = (10 - 7) mod 10 = 3",
+       "vollständige Nummer 52073198463"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Summe mod 10",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gewichtete Summe der vertauschten Eingabe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 85,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 + 2 + 0 + 7 + 9 + 1 + 8 · 3 + 9 + 12 + 6 = 85"
+      ],
+      "hinweise": [
+       {
+        "text": "vertauschte Ziffern neu gewichtet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Vertauschen erkannt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Summe 85 ergibt Prüfziffer 5; da 5 nicht der Prüfziffer 3 entspricht, wird der Fehler erkannt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. andere Prüfziffer 5 statt 3 (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Funktion in Pseudocode oder Python, die eine vollständige elfstellige Nummer als Zeichenkette auf Gültigkeit prüft."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "def gueltig(nummer):",
+       "    if len(nummer) != 11 or not nummer.isdigit():",
+       "        return False",
+       "    summe = 0",
+       "    for i in range(10):",
+       "        gewicht = 3 if i % 2 == 0 else 1",
+       "        summe += int(nummer[i]) * gewicht",
+       "    return (10 - summe % 10) % 10 == int(nummer[10])"
+      ],
+      "hinweise": [
+       {
+        "text": "Länge 11 und nur Ziffern geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "Schleife über die ersten zehn Ziffern mit Gewicht 3/1",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleich der berechneten mit der elften Ziffer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Fehlerarten: eine, die das Verfahren erkennt, und eine, die es nicht erkennt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Erkannt: jeder Fehler in einer einzelnen Ziffer und die meisten Vertauschungen benachbarter Ziffern.",
+       "Nicht erkannt: Vertauschung benachbarter Ziffern mit dem Unterschied 5 (z. B. 0 und 5) und mehrere Fehler, die sich aufheben."
+      ],
+      "hinweise": [
+       {
+        "text": "erkannt: einzelne Ziffer oder Vertauschung",
+        "punkte": 2
+       },
+       {
+        "text": "nicht erkannt: Unterschied 5 oder sich aufhebende Fehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Prüfung der Datenintegrität dient."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur formal richtige Nummern gelangen ins System; falsche Zuordnungen von Sendungen werden schon bei der Eingabe verhindert."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlerhafte Nummern schon bei der Eingabe abgewiesen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u149",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 149,
+   "firma": "Wasserverband Quellgrund",
+   "ausgangssituation": [
+    "Der Wasserverband Quellgrund sammelt die pH-Werte seiner Messstellen in einer SQLite-Tabelle (Anlage 1). Seit einem Update der Messstation tauchen merkwürdige Werte in den Berichten auf.",
+    "Gültig sind pH-Werte von 0 bis 14; je Messstelle und Zeitpunkt darf es nur einen Wert geben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Tabelle messwerte(id, messstelle, zeitpunkt, ph)",
+     "zeilen": [
+      "(1, M1, 2026-06-01 08:00, 7.2)",
+      "(2, M1, 2026-06-01 09:00, 7.3)",
+      "(3, M2, 2026-06-01 08:00, 14.1)",
+      "(4, M2, 2026-06-01 08:00, 6.9)",
+      "(5, M3, 2026-06-01 08:00, -0.4)",
+      "(6, M3, 2026-06-01 09:00, NULL)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Plausibilität von Messwerten mit SQL prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie prüfen die Daten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die id, messstelle und ph aller Werte außerhalb des gültigen Bereichs oder ohne Wert liefert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT id, messstelle, ph",
+       "FROM messwerte",
+       "WHERE ph IS NULL OR ph < 0 OR ph > 14;"
+      ],
+      "hinweise": [
+       {
+        "text": "Spalten id, messstelle, ph",
+        "punkte": 1
+       },
+       {
+        "text": "Bereichsprüfung ph < 0 OR ph > 14",
+        "punkte": 2
+       },
+       {
+        "text": "ph IS NULL",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die drei ids, die diese Abfrage liefert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "id 3 (M2, 14.1), id 5 (M3, -0.4), id 6 (M3, ohne Wert)"
+      ],
+      "hinweise": [
+       {
+        "text": "id 3",
+        "punkte": 1
+       },
+       {
+        "text": "id 5",
+        "punkte": 1
+       },
+       {
+        "text": "id 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die doppelte Messungen je Messstelle und Zeitpunkt mit ihrer Anzahl liefert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT messstelle, zeitpunkt, COUNT(*) AS anzahl",
+       "FROM messwerte",
+       "GROUP BY messstelle, zeitpunkt",
+       "HAVING COUNT(*) > 1;"
+      ],
+      "hinweise": [
+       {
+        "text": "COUNT(*) mit Ausgabe von Messstelle und Zeitpunkt",
+        "punkte": 1
+       },
+       {
+        "text": "GROUP BY messstelle, zeitpunkt",
+        "punkte": 2
+       },
+       {
+        "text": "HAVING COUNT(*) > 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ergebnis dieser Abfrage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M2, 2026-06-01 08:00, anzahl 2"
+      ],
+      "hinweise": [
+       {
+        "text": "M2 um 08:00 mit Anzahl 2",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Tabellendefinition so, dass solche Daten künftig abgewiesen werden."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "CREATE TABLE messwerte (",
+       "  id INTEGER PRIMARY KEY,",
+       "  messstelle TEXT NOT NULL,",
+       "  zeitpunkt TEXT NOT NULL,",
+       "  ph REAL NOT NULL CHECK (ph BETWEEN 0 AND 14),",
+       "  UNIQUE (messstelle, zeitpunkt)",
+       ");"
+      ],
+      "hinweise": [
+       {
+        "text": "ph NOT NULL",
+        "punkte": 1
+       },
+       {
+        "text": "CHECK auf 0 bis 14",
+        "punkte": 2
+       },
+       {
+        "text": "UNIQUE über Messstelle und Zeitpunkt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Prüfung der vorhandenen Daten regelmäßig abläuft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Prüfabfragen laufen jede Nacht als geplanter Auftrag; Treffer werden an die Fachabteilung gemeldet und nicht still gelöscht, damit ein Defekt an der Messstation erkannt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "geplanter Auftrag, Meldung statt stillem Löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
