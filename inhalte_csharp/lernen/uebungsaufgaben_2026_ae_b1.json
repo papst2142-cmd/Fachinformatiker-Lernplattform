@@ -9537,7 +9537,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der berechneten Abdeckung je Modul in Prozent."
+       "Ergänzen Sie die Tabelle mit der berechneten Abdeckung je Modul in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -9551,9 +9551,15 @@
          "Tarife",
          {
           "loesung": [
+           "80,0",
            "80",
+           "80.0",
+           "80,0 %",
+           "80,0%",
            "80 %",
-           "80%"
+           "80%",
+           "80.0 %",
+           "80.0%"
           ],
           "punkte": 1
          }
@@ -9562,9 +9568,15 @@
          "Zaehlerstaende",
          {
           "loesung": [
+           "80,0",
            "80",
+           "80.0",
+           "80,0 %",
+           "80,0%",
            "80 %",
-           "80%"
+           "80%",
+           "80.0 %",
+           "80.0%"
           ],
           "punkte": 1
          }
@@ -9574,17 +9586,11 @@
          {
           "loesung": [
            "33,3",
-           "33,33",
            "33.3",
-           "33.33",
            "33,3 %",
            "33,3%",
-           "33,33 %",
-           "33,33%",
            "33.3 %",
-           "33.3%",
-           "33.33 %",
-           "33.33%"
+           "33.3%"
           ],
           "punkte": 1
          }
@@ -9593,9 +9599,15 @@
          "Mahnwesen",
          {
           "loesung": [
+           "75,0",
            "75",
+           "75.0",
+           "75,0 %",
+           "75,0%",
            "75 %",
-           "75%"
+           "75%",
+           "75.0 %",
+           "75.0%"
           ],
           "punkte": 1
          }
@@ -18587,7 +18599,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit Parkhaus, Ebene, Stellplatz, ElektroStellplatz als Unterklasse, Ticket, Dauerparkkarte, Kassenautomat und Anzeige, mit Beziehungen und Multiplizitäten."
+       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit Parkhaus, Ebene, Stellplatz, ElektroStellplatz als Unterklasse, Ticket, Dauerparkkarte, Kassenautomat und Anzeige, mit den wichtigsten Attributen, Beziehungen und Multiplizitäten."
       ],
       "punkte": 6,
       "antwort": {
@@ -18723,7 +18735,7 @@
       ],
       "hinweise": [
        {
-        "text": "Höchstbetrag angewendet",
+        "text": "Gebühr ohne Höchstbetrag (16,40 Euro) ermittelt",
         "punkte": 1
        }
       ]
@@ -18796,7 +18808,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die geänderten und neuen Klassen in UML-Textnotation: ein Wertobjekt Geldbetrag mit Betrag, Währung und Rechenmethoden samt Regel für verschiedene Währungen, eine Klasse Wechselkurs sowie Reise und Buchung mit dem bei der Buchung gespeicherten Kurs."
+       "Erstellen Sie die geänderten und neuen Klassen in UML-Textnotation mit Datentypen: ein Wertobjekt Geldbetrag mit Betrag, Währung und Rechenmethoden samt Regel für verschiedene Währungen, eine Klasse Wechselkurs mit Gültigkeitsdatum sowie Reise und Buchung mit dem bei der Buchung gespeicherten Kurs."
       ],
       "punkte": 7,
       "antwort": {
@@ -19062,7 +19074,7 @@
       ],
       "hinweise": [
        {
-        "text": "Höchstbetrag angewendet",
+        "text": "gebührenpflichtige 270 Minuten ermittelt",
         "punkte": 1
        }
       ]
@@ -19089,19 +19101,19 @@
       ],
       "hinweise": [
        {
-        "text": "erster Testfall vollständig",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, 15 Minuten ohne Fahrzeug, frei (1 P.)",
         "punkte": 1
        },
        {
-        "text": "zweiter Testfall vollständig",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, fremde Ladekarte, bleibt reserviert (1 P.)",
         "punkte": 1
        },
        {
-        "text": "dritter Testfall vollständig",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. lädt, Akku voll, belegt ohne Ladung (1 P.)",
         "punkte": 1
        },
        {
-        "text": "vierter Testfall vollständig",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. belegt ohne Ladung, Hardwarefehler, gestört (1 P.)",
         "punkte": 1
        },
        {
@@ -19369,7 +19381,7 @@
       "nr": "ca",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Nachricht in der Warteschlange als JSON mit eindeutiger Kennung, Auftragsnummer, Verweis auf die Datei und Zeitpunkt des Einstellens."
+       "Erstellen Sie die Nachricht in der Warteschlange als JSON mit eindeutiger Kennung, Auftragsnummer, Verweis auf die Datei und Zeitpunkt des Einstellens im ISO-8601-Format."
       ],
       "punkte": 4,
       "antwort": {
@@ -19386,7 +19398,7 @@
         "punkte": 1
        },
        {
-        "text": "Auftragsnummer als Zahl",
+        "text": "Auftragsnummer",
         "punkte": 1
        },
        {
@@ -19394,7 +19406,7 @@
         "punkte": 1
        },
        {
-        "text": "Zeitpunkt im ISO-Format",
+        "text": "Zeitpunkt im ISO-8601-Format",
         "punkte": 1
        }
       ]
@@ -19488,7 +19500,7 @@
       "nr": "ab",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit dem Interface Lieferquelle, einem Adapter, der Datei des Altsystems und der Klasse Lieferung."
+       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit dem Interface Lieferquelle, einem Adapter, der Datei des Altsystems und der Klasse Lieferung mit Attributen und Datentypen."
       ],
       "punkte": 4,
       "antwort": {
@@ -19593,7 +19605,7 @@
       "nr": "bb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Lieferung als JSON-Objekt mit den Feldern mitgliedNr, name, datum, tonnen und art."
+       "Erstellen Sie die Lieferung als JSON-Objekt mit den Feldern mitgliedNr, name, datum, tonnen und art in passenden JSON-Datentypen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19601,8 +19613,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "{\"mitgliedNr\": 4711, \"name\": \"Bauer Hinrichs\", \"datum\": \"2026-08-01\", \"tonnen\": \"18.240\", \"art\": \"Winterweizen\"}",
-       "tonnen als Zeichenkette mit drei Nachkommastellen (auch als Zahl 18.24 vertretbar, dann ohne feste Stellen)."
+       "{\"mitgliedNr\": 4711, \"name\": \"Bauer Hinrichs\", \"datum\": \"2026-08-01\", \"tonnen\": 18.24, \"art\": \"Winterweizen\"}",
+       "tonnen als JSON-Zahl, datum als Zeichenkette im ISO-Format."
       ],
       "hinweise": [
        {
@@ -19747,7 +19759,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Anforderung für das Pflichtenheft zur Speicherung und Löschung der Check-ins mit 30 Tagen Aufbewahrung der Rohdaten."
+       "Erstellen Sie eine prüfbare Muss-Anforderung für das Pflichtenheft zur Aufbewahrungsdauer der Check-ins mit Mitgliedsnummer (30 Tage) und ihrem Zweck."
       ],
       "punkte": 3,
       "antwort": {
@@ -19768,11 +19780,11 @@
         "punkte": 1
        },
        {
-        "text": "tägliche automatische Löschung",
+        "text": "Zweck genannt, z. B. Klärung von Streitfällen",
         "punkte": 1
        },
        {
-        "text": "dauerhaft nur Zählwerte ohne Personenbezug",
+        "text": "als prüfbare Muss-Anforderung formuliert",
         "punkte": 1
        }
       ]
@@ -19858,7 +19870,7 @@
         "punkte": 1
        },
        {
-        "text": "Auslastung ohne Personenbezug",
+        "text": "Auslastung mit dem Attribut Anzahl",
         "punkte": 1
        }
       ]
@@ -19910,12 +19922,12 @@
      "art": "text",
      "titel": "Mängel aus der ersten Sichtung",
      "zeilen": [
-      "Das Geburtsdatum wird in drei freien Textfeldern ohne Hinweis auf das Format abgefragt.",
-      "Die Auswahlliste „Behandlung“ zeigt nur interne Kürzel wie KG, MT, MLD und KGG.",
-      "Nach dem Klick auf „Abschicken“ lädt die Seite bei einem Fehler neu, und alle Eingaben sind gelöscht.",
-      "Die einzige Fehlermeldung lautet „Fehler 17: Ungültige Eingabe“.",
-      "Ein gebuchter Termin kann online weder verschoben noch abgesagt werden.",
-      "Der Knopf „Abschicken“ ist grau wie ein deaktivierter Knopf, ist aber jederzeit klickbar."
+      "M1: Das Geburtsdatum wird in drei freien Textfeldern ohne Hinweis auf das Format abgefragt.",
+      "M2: Die Auswahlliste „Behandlung“ zeigt nur interne Kürzel wie KG, MT, MLD und KGG.",
+      "M3: Nach dem Klick auf „Abschicken“ lädt die Seite bei einem Fehler neu, und alle Eingaben sind gelöscht.",
+      "M4: Die einzige Fehlermeldung lautet „Fehler 17: Ungültige Eingabe“.",
+      "M5: Ein gebuchter Termin kann online weder verschoben noch abgesagt werden.",
+      "M6: Der Knopf „Abschicken“ ist grau wie ein deaktivierter Knopf, ist aber jederzeit klickbar."
      ]
     }
    ],
@@ -19930,7 +19942,7 @@
       "nr": "aa",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die Mängel 1 bis 4 den verletzten Grundsatz der Interaktion nach DIN EN ISO 9241-110."
+       "Ergänzen Sie die Tabelle für die vier Mängel M2, M3, M5 und M6 mit dem verletzten Grundsatz der Interaktion nach DIN EN ISO 9241-110."
       ],
       "punkte": 4,
       "antwort": {
@@ -19941,7 +19953,7 @@
        ],
        "zeilen": [
         [
-         "1 Kürzel KG, MT, MLD ohne Erklärung",
+         "M2 Kürzel KG, MT, MLD ohne Erklärung",
          {
           "loesung": [
            "Selbstbeschreibungsfähigkeit"
@@ -19950,7 +19962,7 @@
          }
         ],
         [
-         "2 Eingaben gehen nach einem Fehler verloren",
+         "M3 Eingaben gehen nach einem Fehler verloren",
          {
           "loesung": [
            "Robustheit gegen Benutzungsfehler",
@@ -19961,7 +19973,7 @@
          }
         ],
         [
-         "3 Termin kann online weder verschoben noch abgesagt werden",
+         "M5 Termin kann online weder verschoben noch abgesagt werden",
          {
           "loesung": [
            "Aufgabenangemessenheit"
@@ -19970,7 +19982,7 @@
          }
         ],
         [
-         "4 grauer, aber aktiver Knopf",
+         "M6 grauer, aber aktiver Knopf",
          {
           "loesung": [
            "Erwartungskonformität",
@@ -19985,15 +19997,15 @@
        "1"
       ],
       "loesung": [
-       "1 Selbstbeschreibungsfähigkeit, 2 Robustheit gegen Benutzungsfehler (früher Fehlertoleranz), 3 Aufgabenangemessenheit, 4 Erwartungskonformität.",
-       "Ebenso: „Fehler 17“ ohne Hinweis = Robustheit gegen Benutzungsfehler; Geburtsdatum ohne Formathinweis = Selbstbeschreibungsfähigkeit."
+       "M2 Selbstbeschreibungsfähigkeit, M3 Robustheit gegen Benutzungsfehler (früher Fehlertoleranz), M5 Aufgabenangemessenheit, M6 Erwartungskonformität.",
+       "Ebenso: M4 „Fehler 17“ ohne Hinweis = Robustheit gegen Benutzungsfehler; M1 Geburtsdatum ohne Formathinweis = Selbstbeschreibungsfähigkeit."
       ]
      },
      {
       "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie die Zuordnung für die Mängel 2 und 4."
+       "Begründen Sie die Zuordnung für die zwei Mängel M3 und M6."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -20005,16 +20017,16 @@
        "1"
       ],
       "loesung": [
-       "2: Ein kleiner Fehler darf nicht zu großem Korrekturaufwand führen; hier ist alles neu einzugeben.",
-       "4: Grau bedeutet üblicherweise „nicht verfügbar“; der Knopf verhält sich anders als erwartet."
+       "M3: Ein kleiner Fehler darf nicht zu großem Korrekturaufwand führen; hier ist alles neu einzugeben.",
+       "M6: Grau bedeutet üblicherweise „nicht verfügbar“; der Knopf verhält sich anders als erwartet."
       ],
       "hinweise": [
        {
-        "text": "Mangel 2: großer Korrekturaufwand bei kleinem Fehler",
+        "text": "M3: großer Korrekturaufwand bei kleinem Fehler",
         "punkte": 3
        },
        {
-        "text": "Mangel 4: Grau widerspricht der Erwartung",
+        "text": "M6: Grau widerspricht der Erwartung",
         "punkte": 3
        }
       ]
@@ -20023,7 +20035,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie für die Mängel 1 bis 3 je eine konkrete Verbesserung der Maske."
+       "Beschreiben Sie für die drei Mängel M2, M3 und M5 je eine konkrete Verbesserung der Maske."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -20035,22 +20047,22 @@
        "1"
       ],
       "loesung": [
-       "1: Die Auswahlliste zeigt Klartext, z. B. „Krankengymnastik (KG)“ und „Manuelle Lymphdrainage (MLD)“, mit kurzer Erklärung.",
-       "2: Die Eingaben werden vor dem Absenden im Browser geprüft; bei einem Fehler auf dem Server bleiben alle Eingaben erhalten, die Meldung steht am Feld.",
-       "3: Die Bestätigungsmail enthält einen Link, über den der Termin verschoben oder abgesagt werden kann.",
+       "M2: Die Auswahlliste zeigt Klartext, z. B. „Krankengymnastik (KG)“ und „Manuelle Lymphdrainage (MLD)“, mit kurzer Erklärung.",
+       "M3: Die Eingaben werden vor dem Absenden im Browser geprüft; bei einem Fehler auf dem Server bleiben alle Eingaben erhalten, die Meldung steht am Feld.",
+       "M5: Die Bestätigungsmail enthält einen Link, über den der Termin verschoben oder abgesagt werden kann.",
        "Ebenso: Knopf in der Hauptfarbe mit eindeutiger Beschriftung wie „Termin verbindlich buchen“; Geburtsdatum in einem Feld mit Platzhalter TT.MM.JJJJ."
       ],
       "hinweise": [
        {
-        "text": "Klartext in der Auswahlliste",
+        "text": "je richtige Verbesserung, z. B. M2 Klartext in der Auswahlliste (2 P.)",
         "punkte": 2
        },
        {
-        "text": "Eingaben bleiben erhalten",
+        "text": "je richtige Verbesserung, z. B. M3 Eingaben bleiben erhalten (2 P.)",
         "punkte": 2
        },
        {
-        "text": "Verschieben und Absagen online",
+        "text": "je richtige Verbesserung, z. B. M5 Verschieben und Absagen online (2 P.)",
         "punkte": 2
        }
       ]
@@ -20719,7 +20731,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie für die Meldungen M1 bis M3 aus Anlage 1 je eine verständliche Meldung."
+       "Erstellen Sie für die Meldungen M1 bis M3 aus Anlage 1 je eine verständliche Meldung, die den Fehler und die Abhilfe nennt."
       ],
       "punkte": 6,
       "antwort": {
@@ -20736,15 +20748,15 @@
       ],
       "hinweise": [
        {
-        "text": "M1: Fehler an der IBAN und Abhilfe (DE, 22 Zeichen) genannt",
+        "text": "M1: Fehler und Abhilfe genannt, z. B. DE und 22 Zeichen",
         "punkte": 2
        },
        {
-        "text": "M2: fehlende Ziffer und Abhilfe mit Beispiel genannt",
+        "text": "M2: Fehler und Abhilfe genannt, z. B. alle 5 Ziffern",
         "punkte": 2
        },
        {
-        "text": "M3: betroffene Felder genannt bzw. Meldung je Feld",
+        "text": "M3: Fehler und Abhilfe je Feld, z. B. Meldung am Feld mit Sprunglink",
         "punkte": 2
        }
       ]
@@ -21348,7 +21360,7 @@
       "nr": "bd",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Aufgabe zuerst überarbeitet werden soll."
+       "Begründen Sie, welche Aufgabe zuerst und welche danach überarbeitet werden soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21361,7 +21373,7 @@
       ],
       "hinweise": [
        {
-        "text": "Aufgabe C wegen niedrigster Quote zuerst, danach D, erneuter Test",
+        "text": "C zuerst wegen niedrigster Quote und langer Zeit, danach D wegen zweitniedrigster Quote",
         "punkte": 3
        }
       ]
@@ -21605,9 +21617,9 @@
    "bereich": "b1",
    "thema": "Bedienoberflächen",
    "herkunft": 89,
-   "firma": "Hotel Am Kornmarkt",
+   "firma": "Hotel Wolkenhof",
    "ausgangssituation": [
-    "Das Hotel Am Kornmarkt nutzt ein Check-in-Terminal im Foyer. Die Software zeigt bisher nur deutsche Texte, die fest im Quellcode stehen.",
+    "Das Hotel Wolkenhof nutzt ein Check-in-Terminal im Foyer. Die Software zeigt bisher nur deutsche Texte, die fest im Quellcode stehen.",
     "Künftig sollen auch Englisch, Polnisch und Arabisch angeboten werden. Beobachtungen und Planungswerte stehen in Anlage 1."
    ],
    "anlagen": [
@@ -21928,7 +21940,7 @@
       ],
       "hinweise": [
        {
-        "text": "Fokusreihenfolge nach Anordnung bzw. Gesprächsablauf, Löschen am Ende",
+        "text": "Fokusreihenfolge nach Anordnung bzw. Gesprächsablauf",
         "punkte": 2
        },
        {
@@ -21940,7 +21952,7 @@
         "punkte": 2
        },
        {
-        "text": "Tastenkürzel zum Speichern und Abbrechen, sichtbar erklärt",
+        "text": "Tastenkürzel zum Speichern und Abbrechen",
         "punkte": 2
        }
       ]
@@ -22210,7 +22222,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie das Wireframe der Startseite für den PC in Textform mit den Bereichen von oben nach unten und ihrem Inhalt."
+       "Erstellen Sie das Wireframe der Startseite für den PC in Textform mit den Bereichen von oben nach unten, ihrem Inhalt und einer Anordnung nach der Zugriffsstatistik."
       ],
       "punkte": 8,
       "antwort": {
@@ -22231,7 +22243,7 @@
       "hinweise": [
        {
         "text": "Kopfzeile mit Hauptmenü und Anmeldung",
-        "punkte": 1
+        "punkte": 2
        },
        {
         "text": "Suchfeld groß ganz oben",
@@ -22242,16 +22254,8 @@
         "punkte": 2
        },
        {
-        "text": "Veranstaltungen in einem eigenen Bereich",
-        "punkte": 1
-       },
-       {
-        "text": "Fußzeile mit Kontakt und Pflichtangaben",
-        "punkte": 1
-       },
-       {
-        "text": "Bilder nur als Platzhalter",
-        "punkte": 1
+        "text": "Veranstaltungen und Digitale Ausleihe weiter unten",
+        "punkte": 2
        }
       ]
      }
@@ -22313,16 +22317,10 @@
        "einheit": "Klicks",
        "ergebnis": 3,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2
       },
       "loesung": [
        "Hauptkategorie, Unterkategorie, Produkt: 3 Klicks"
-      ],
-      "hinweise": [
-       {
-        "text": "Hauptkategorie, Unterkategorie und Produkt gezählt",
-        "punkte": 1
-       }
       ]
      },
      {
@@ -22624,7 +22622,7 @@
       ],
       "hinweise": [
        {
-        "text": "knapper Abstand, schwache Offline-Fähigkeit der Web-App, Test im Keller",
+        "text": "je stichhaltiges Argument, z. B. knapper Abstand bei schwacher Offline-Fähigkeit der Web-App (3 P.)",
         "punkte": 3
        }
       ]
@@ -23271,7 +23269,7 @@
        "form": "tabelle",
        "spalten": [
         "Geburtsdatum",
-        "Alter am Kursbeginn",
+        "Alter am Kursbeginn in Jahren",
         "Anmeldung zulässig"
        ],
        "zeilen": [
@@ -23279,7 +23277,8 @@
          "01.02.2011",
          {
           "loesung": [
-           "16"
+           "16",
+           "16 Jahre"
           ],
           "punkte": 1
          },
@@ -23295,7 +23294,8 @@
          "02.02.2011",
          {
           "loesung": [
-           "15"
+           "15",
+           "15 Jahre"
           ],
           "punkte": 1
          },
@@ -23312,7 +23312,8 @@
          "31.01.2011",
          {
           "loesung": [
-           "16"
+           "16",
+           "16 Jahre"
           ],
           "punkte": 1
          },
@@ -23609,7 +23610,7 @@
    ],
    "aufgabe": {
     "titel": "Mehrstufige Reparaturmeldung mit Abbruchquoten verbessern",
-    "punkte": 26,
+    "punkte": 29,
     "einleitung": [
      "Sie werten das Formular aus und verbessern es."
     ],
@@ -23730,20 +23731,25 @@
       "nr": "ba",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche zwei Schritte am meisten verbessert werden müssen."
+       "Begründen Sie für die zwei Schritte mit den höchsten Abbruchquoten, warum sie zuerst verbessert werden müssen."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 7
       },
       "loesung": [
-       "S2 und S1 haben die höchsten Abbruchquoten; dort gehen die meisten Mieter verloren. In S1 stört die unnötige Vertragsnummer, in S2 die lange Liste."
+       "S2 hat die höchste Abbruchquote; die lange Liste mit 48 Schadensarten überfordert.",
+       "S1 hat die zweithöchste Quote; die unnötige Eingabe der Vertragsnummer trotz Anmeldung stört."
       ],
       "hinweise": [
        {
-        "text": "S2 und S1 wegen der höchsten Abbruchquoten, mit Ursache",
+        "text": "S2: höchste Quote, Ursache lange Liste",
+        "punkte": 3
+       },
+       {
+        "text": "S1: zweithöchste Quote, Ursache unnötige Vertragsnummer",
         "punkte": 3
        }
       ]
@@ -23932,7 +23938,7 @@
       "nr": "ac",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Mindestkantenlänge einer Bedienfläche in ganzen Pixeln."
+       "Ermitteln Sie die Mindestkantenlänge einer Bedienfläche, aufgerundet auf ganze Pixel."
       ],
       "punkte": 3,
       "antwort": {
@@ -23940,7 +23946,7 @@
        "einheit": "Pixel",
        "ergebnis": 51,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2
       },
       "anlagen": [
        "1"
@@ -23952,10 +23958,6 @@
       "hinweise": [
        {
         "text": "9 mm in Zoll mal Pixeldichte",
-        "punkte": 1
-       },
-       {
-        "text": "auf ganze Pixel aufgerundet",
         "punkte": 1
        }
       ]
@@ -23997,7 +23999,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Bewertung, ob alle 120 Artikel auf eine Seite passen."
+       "Begründen Sie Ihre Bewertung, ob alle 120 Artikel bei Knöpfen von 100 x 100 Pixeln auf eine Seite passen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -24010,7 +24012,7 @@
       ],
       "hinweise": [
        {
-        "text": "reicht nicht, kleinere Knöpfe ungeeignet, Warengruppen",
+        "text": "je stichhaltiges Argument, z. B. 77 Plätze reichen nicht für 120 Artikel (3 P.)",
         "punkte": 3
        }
       ]
@@ -24035,19 +24037,15 @@
       ],
       "hinweise": [
        {
-        "text": "Warengruppen als Reiter",
-        "punkte": 1
-       },
-       {
         "text": "fester Bereich für die zwölf häufigsten Artikel",
         "punkte": 2
        },
        {
-        "text": "übrige Artikel der gewählten Gruppe",
-        "punkte": 1
+        "text": "übrige Artikel nach Warengruppen geordnet",
+        "punkte": 2
        },
        {
-        "text": "Bon mit Summe und Bezahlknöpfen",
+        "text": "Bon mit Positionen und Summe",
         "punkte": 1
        },
        {
