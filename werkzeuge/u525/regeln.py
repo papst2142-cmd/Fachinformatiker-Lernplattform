@@ -62,14 +62,14 @@ REGELN = {
     "P12-770 A8/P12-773 A2/P12-775 A6 Orte": (False, "echter Ort (Liste) zusammen mit Betrieb (Hotel, Klinikum, Verband, Stadtwerke ...) oder echte Marke in Firma/Lage"),
     "P12-771 A3 Ergebnis in Lage": (False, "Rechen-/Zellenergebnis (>= 10 oder mit Komma) steht schon in Lage, Einleitung oder Anlage"),
     "P12-771 A4 je richtige gleichwertig": (False, "Haekchen 'richtige ...' einer Teilaufgabe mit gleichen Punkten"),
-    "P12-772 A1 doppelte Einheit": (True, "keine doppelte Einheit ('in € in €') in Einheit, Feld- oder Spaltennamen"),
+    "P12-772 A1 doppelte Einheit": (True, "keine doppelte oder falsche Einheit in Einheit, Feld- oder Spaltennamen ('in € in €', zwei 'in <Einheit>', € bei Prozent/Menge/Minuten; UP-18 A1)"),
     "P12-772 A2 Ersatzwert": (True, "ersatz_ergebnis ungleich ergebnis"),
     "P12-773 A3/P12-778 A2c Einheit im Fragetext": (False, "Rechenfeld mit Einheit nennt sie im Teiltext ausserhalb von Klammerwerten (Zaehlwort 'Zahl/wie viele' genuegt)"),
     "P12-773 A4 Tausender nicht als Dezimal": (False, "Zelle mit Tausenderform (1.050) nimmt keine Dezimalform (1,05/1.05) an"),
     "P12-775 A1 Vorgabewert": (True, "'Falls Sie ... nicht ..., rechnen Sie mit X': X lesbar, ungleich Ergebnis des Vorteils, Rechenteil mit ersatz_ergebnis"),
     "P12-775 A3 Haekchen-Kern": (True, "kein Haekchen beginnt mit 'z. B.'"),
     "P12-775 A5/P12-781 A4 Themendoppel": (False, "zwei Aufgaben der ganzen Datei mit mindestens drei gleichen Rechenergebnissen (ohne 0-5 und 100) "
-                                                  "ODER mindestens drei Teilpaare mit gleichem Operator und gemeinsamem seltenem Schlagwort (in hoechstens 3 Aufgaben; "
+                                                  "ODER mindestens zwei Teilpaare mit gleichem Operator und gemeinsamem seltenem Schlagwort (in hoechstens 4 Aufgaben; staerkste zuerst; "
                                                   "alle Formen, auch Erklaerfragen; Themenliste: u525.py themen <teil>)"),
     "P12-778 A2a verraten": (False, "Rechenergebnis/Zellenwert (Zahl >= 10 oder mit Komma, Text >= 6 Zeichen) woertlich in Text eines anderen Teils oder Lage"),
     "P12-778 A2b erste/zweite": (False, "kein Haekchen 'erste/zweite/dritte ... z. B.' statt 'richtige ..., z. B.'"),
@@ -86,6 +86,7 @@ REGELN = {
     "P12-783 Frage 1 Geldspalten": (False, "Datenbank-Anlage: Spalte mit Geldnamen (Preis, Betrag, Kosten, Umsatz, Gehalt ...) und Zahlentyp ohne \"geld\": true"),
     "UP-17 Geld mit Tausenderpunkt": (False, "Betrag mit Euro in Lage, Anlagen-Text, Teiltext, Musterloesung, Ersatztext und Haekchen: Einheit '€' (nicht Euro/EUR), "
                                               "ab 1.000 mit Tausenderpunkt und zwei Stellen ('1.250,50 €'), kein Leerzeichen als Tausendertrenner"),
+    "UP-22 Teilfolge": (False, "Teilaufgaben lueckenlos: Buchstaben a, b, c ...; Unterteile aa, ab, ac ... ohne Luecke und nie einzeln ('ba' ohne 'bb')"),
     "Lader-Form": (True, "jedes Haekchen >= 1 P., Rechenteil: Haekchen + Ergebnis = Punkte"),
 }
 HART = [r for r, (h, _) in REGELN.items() if h]
@@ -135,8 +136,10 @@ def themen(alle):
     return {u["kennung"]: [(t["nr"], t.get("operator", ""), schlagworte(tx(t.get("text")))) for t in u["aufgabe"]["teile"]] for u in alle}
 
 
-def themen_paare(alle, selten=3, mind=3):
-    """UP-08 4: Paare ueber die ganze Datei mit mind. drei Teilpaaren gleichen Operators und gemeinsamem seltenem Schlagwort."""
+def themen_paare(alle, selten=4, mind=2):
+    """UP-08 4, UP-23 6: Paare ueber die ganze Datei mit mind. zwei Teilpaaren gleichen Operators und gemeinsamem seltenem
+    Schlagwort (in hoechstens vier Aufgaben); staerkste zuerst. Abgestimmt an den von Chat belegten Doppeln (ap1 8 von 12,
+    dazu dv_b1 u726 ~ u786)."""
     th = themen(alle)
     df = {}
     for v in th.values():
@@ -149,8 +152,8 @@ def themen_paare(alle, selten=3, mind=3):
             tp = [(x[0], y[0], {w for w in x[2] & y[2] if df[w] <= selten}) for x in th[a] for y in th[b] if x[1] == y[1]]
             tp = [p for p in tp if p[2]]
             if len(tp) >= mind:
-                paare[(a, b)] = sorted({w for p in tp for w in p[2]})
-    return paare
+                paare[(a, b)] = (len(tp), sorted({w for p in tp for w in p[2]}), [f"{x}/{y}" for x, y, _ in tp])
+    return {k: v[1] + ["Teile " + " ".join(v[2])] for k, v in sorted(paare.items(), key=lambda kv: -kv[1][0])}
 
 
 GELD_BETRAG = re.compile(r"(?<![\d.,])(-?\d[\d.\u00a0\u202f ]*\d(?:,\d+)?|-?\d(?:,\d+)?)\s?(€|Euro\b|EUR\b)")
@@ -158,7 +161,8 @@ GELD_BETRAG = re.compile(r"(?<![\d.,])(-?\d[\d.\u00a0\u202f ]*\d(?:,\d+)?|-?\d(?
 
 def geld_betraege(text):
     """UP-17: Fundtexte fuer Betraege, die nicht "1.250,50 €" (ab 1.000) bzw. "€" schreiben."""
-    funde = []
+    funde = [f"{m.group(0)} statt ausgeschrieben" for m in re.finditer(r"\d+(?:,\d+)?\s?(?:Mio|Mrd)\.?\s?(?:€|Euro)", text)]  # UP-21 3
+    funde += [f"{m.group(0)} Leerzeichen als Tausendertrenner" for m in re.finditer(r"(?<![\d,.])\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?![\d])(?!\s?(?:€|Euro|EUR))", text)]
     for m in GELD_BETRAG.finditer(text):
         zahl, einheit = m.group(1), m.group(2)
         if einheit != "€":
@@ -189,8 +193,17 @@ def stellen(v):
 
 
 def zahl_rx(v):
-    """Zahl als Suchmuster: Komma oder Punkt, nicht Teil einer laengeren Zahl."""
-    return r"(?<![\d,.])" + re.escape(komma(v)).replace(",", "[,.]") + r"(?![\d]|[,.]\d)"
+    """Zahl als Suchmuster: Komma oder Punkt, Tausender mit oder ohne Trenner ("6000", "6.000", "6 000"; UP-18 A2), nicht Teil
+    einer laengeren Zahl."""
+    roh = komma(v)
+    vz, roh = ("-", roh[1:]) if roh.startswith("-") else ("", roh)
+    ganz, _, rest = roh.partition(",")
+    gruppen = []
+    while len(ganz) > 3:
+        gruppen.insert(0, ganz[-3:])
+        ganz = ganz[:-3]
+    muster = re.escape(vz) + "[.\u00a0\u202f ]?".join([ganz] + gruppen) + ("[,.]" + rest if rest else "")
+    return r"(?<![\d,.])" + muster + r"(?:[,.]0+)?(?![\d]|[,.]\d)"   # "6.000,00" ist 6000
 
 
 EINHEIT_DAZWISCHEN = r"(?:\s*[A-Za-zÄÖÜäöüßµ/€%°]+(?:/[A-Za-z]+)?)?"
@@ -229,6 +242,8 @@ def vorgabe(text):
 
 def toleranz_soll(an, text):
     """(soll, stellen): halbe letzte Stelle der Anzeige (P12-769 A1), nie aus dem gespeicherten Wert."""
+    if re.search(r"\bauf ganze\b", text):  # UP-18 A3, UP-10 Punkt 3: "auf ganze ... gerundet" = halbe Einheit
+        return 0.5, 0
     n = vorgabe(text)
     if n is None and GELD_RX.search(an.get("einheit", "")):
         n = 2
@@ -318,6 +333,15 @@ def aufgabe(u, teil, F):
     if not ap1 and not 3 <= len(ta) <= 6:
         F["R-A8 Punkte je TA"].append(f"{k}: {len(ta)} TA")
 
+    if not ap1:  # UP-22 2: Teilfolge
+        nrs = [t["nr"] for t in au["teile"]]
+        haupt = sorted({x[0] for x in nrs})
+        if haupt != [chr(ord("a") + i) for i in range(len(haupt))]:
+            F["UP-22 Teilfolge"].append(f"{k}: Teile {haupt}")
+        for hb in haupt:
+            unter = [x[1:] for x in nrs if x[0] == hb and len(x) > 1]
+            if unter and (len(unter) < 2 or unter != [chr(ord("a") + i) for i in range(len(unter))] or hb in nrs):
+                F["UP-22 Teilfolge"].append(f"{k}: {hb} mit {[hb + x for x in unter]}")
     erg, vorerg = {}, []
     for t in au["teile"]:
         n, text, an, hs = t["nr"], texte[t["nr"]], t["antwort"], t.get("hinweise", [])
@@ -339,15 +363,15 @@ def aufgabe(u, teil, F):
             if (not re.search(r"\b(zwei|drei|vier|je|beide[nr]?|und)\b", text) and re.search(r"; |\bsowie\b", ht)
                     and not re.match(r"(ja|nein|nicht|kein)\b", ht)):
                 F["P12-782 A3 zwei Antworten je Haekchen"].append(f"{k} {n}: {ht[:50]}")
-        richtige = [h["punkte"] for h in hs if h["text"].startswith("richtig")]
+        richtige = [h["punkte"] for h in hs if re.match(r"(?:je )?richtig", h["text"])]
         if len(set(richtige)) > 1:
             F["P12-771 A4 je richtige gleichwertig"].append(f"{k} {n}: {richtige}")
         if (re.search(r"\b(?:eine[nr]?|ein|zwei|drei|vier|je)\s+(?:\w+e[nr]?\s+)?(Maßnahmen?|Vorteile?|Nachteile?|Gründe?|Risiken|Risiko|"
                       r"Ursachen?|Vorschläge?|Möglichkeiten?|Verbesserung(?:en)?)\b", text)
-                and an["form"] in ("zeilen", "angaben") and hs and not all(re.match(r"richtig|passend", h["text"]) for h in hs)
+                and an["form"] in ("zeilen", "angaben") and hs and not all(re.match(r"(?:je )?(?:richtig|passend)", h["text"]) for h in hs)
                 and not text.startswith("Begründen")):
             F["P12-782 A3/R-A7 feste Massnahme"].append(f"{k} {n}: {text[:50]}")
-        if (an["form"] == "angaben" or any(h["text"].startswith("richtig") for h in hs)) and not any("gleichwertig" in x for x in t.get("loesung", [])):
+        if (an["form"] == "angaben" or any(re.match(r"(?:je )?richtig", h["text"]) for h in hs)) and not any("gleichwertig" in x for x in t.get("loesung", [])):
             F["P12-778 A4 gleichwertig"].append(f"{k} {n}")
         for mw in re.finditer(r"\bin ([A-ZÄÖÜ][a-zäöüß]+e)\b(?! [a-zäöü])", text):
             if mw.group(1) in NICHT_DATIV:
@@ -356,7 +380,9 @@ def aufgabe(u, teil, F):
             F["P12-778 A2d Trennschaerfe"].append(f"{k} {n}: Auswahl {len(an['richtig'])}/{len(an['optionen'])}")
         namen = [f.get("name", "") for f in an.get("felder", [])] + list(an.get("spalten", [])) + [an.get("einheit", "")]
         for s in namen:
-            if re.search(r"\bin (\S+).*\bin \1(?!\w)|(€|%)\s*in\s*\2", s):
+            einh = [e for e in re.findall(r"\bin (€|%|[A-Za-zÄÖÜäöüß/]+)", s) if e not in ("der", "die", "den", "dem", "einem", "einer", "eine", "Summe")]
+            if (re.search(r"\bin (\S+).*\bin \1(?!\w)|(€|%)\s*in\s*\2", s) or len(einh) >= 2
+                    or ("€" in s and re.search(r"Prozent|%|Menge|Anzahl|[Mm]inuten|Stunden|Tage", s))):  # UP-18 A1
                 F["P12-772 A1 doppelte Einheit"].append(f"{k} {n}: {s}")
         if "Falls Sie" in text:
             mf = re.search(r"Falls Sie (\w+)\)?(?: (?:und|oder) (\w+)\)?)? nicht [^,]*, rechnen Sie mit (?:[^\d]{0,40}?)(-?\d[\d.,\u00a0 ]*)", text)
@@ -368,11 +394,14 @@ def aufgabe(u, teil, F):
                 if mf:
                     roh = re.sub(r"[\u00a0 ]", "", mf.group(3)).rstrip(".,")
                     roh = roh.replace(".", "") if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", roh) else roh
-                    xv = float(roh.replace(",", "."))
+                    try:
+                        xv = float(roh.replace(",", "."))
+                    except ValueError:  # Datum oder Uhrzeit als Vorgabe ("15.05.2026"): keine Zahl zum Vergleichen
+                        xv = None
                 else:
                     xv = float(ZAHLWORT[mw.group(3)])
                 mf = mf or mw
-                if abs(xv - vor[mf.group(1)]["antwort"].get("ergebnis", 1e300)) < 1e-9:
+                if xv is not None and abs(xv - vor[mf.group(1)]["antwort"].get("ergebnis", 1e300)) < 1e-9:
                     F["P12-775 A1 Vorgabewert"].append(f"{k} {n}: Vorgabe {komma(xv)} = Ergebnis {mf.group(1)}")
                 if an["form"] == "rechnen" and "ersatz_ergebnis" not in an:
                     F["P12-775 A1 Vorgabewert"].append(f"{k} {n}: Vorgabe ohne ersatz_ergebnis")

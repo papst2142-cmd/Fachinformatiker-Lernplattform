@@ -130,6 +130,7 @@ GEGENPROBEN = {
         hinweise=[{"text": "Schirmung", "punkte": 2}, {"text": "Filter", "punkte": 2}]),
     "P12-783 Frage 1 Geldspalten": lambda u: u["anlagen"][0]["tabellen"][1]["spalten"][1].pop("geld"),
     "UP-17 Geld mit Tausenderpunkt": _set(["ausgangssituation"], ["Die Wartung kostet 1250,50 €."]),
+    "UP-22 Teilfolge": lambda u: teil(u, "d").update(nr="da"),
     "Lader-Form": lambda u: teil(u, "a")["hinweise"][0].update(punkte=1),
 }
 
@@ -184,9 +185,32 @@ ZUSATZ = [
         _set(["aufgabe", "a", "antwort", "_stellen"], {"ergebnis": 2}))),
     ("UP-17 Geld mit Tausenderpunkt", "UP-17 Leerzeichen als Tausendertrenner", _set(["ausgangssituation"], ["Budget 1 893,00 €."])),
     ("UP-17 Geld mit Tausenderpunkt", "UP-17 Euro statt €", _set(["ausgangssituation"], ["Die Wartung kostet 380,00 Euro."])),
+    ("P12-772 A1 doppelte Einheit", "UP-18 A1 zwei Einheiten im Feldnamen", lambda u: (u["aufgabe"]["teile"].append(
+        dict(_luecke("300000,00"), text="Ergänzen Sie die kritische Menge.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="kritische Menge in Audiominuten je Jahr in €"), u["aufgabe"].update(punkte=22))),
+    ("P12-772 A1 doppelte Einheit", "UP-18 A1 € bei Prozent", lambda u: (u["aufgabe"]["teile"].append(
+        dict(_luecke("4,49"), text="Ergänzen Sie den Gewinn.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="Gewinn in Prozent der Selbstkosten in €"), u["aufgabe"].update(punkte=22))),
+    ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-18 A2 Kette Luecke 6000 -> 6.000,00 €", _folgeteil(["6.000,00 € / 2 = 3.000,00 €"], 3000.0, _luecke("6000,00"))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet braucht 0,5", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.005))),
+    ("UP-17 Geld mit Tausenderpunkt", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
+    ("UP-17 Geld mit Tausenderpunkt", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Zelle 2,00 ohne Vorgabe", _zwei_zellen(["2,00", "2.00"])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Lueckenfeld 2,00 Tage ohne Vorgabe", lambda u: (u["aufgabe"]["teile"].append(_luecke("2,00 Tage")),
                                                                                          u["aufgabe"].update(punkte=22))),
+]
+
+
+# Erlaubte Faelle (Regel darf NICHT finden): Antworten von Chat auf Fragen der Teil-Threads
+NEGATIV = [
+    ("P12-782 A3/R-A7 feste Massnahme", "UP-18 A4 'je richtige ..., z. B.' ist erfuellt", lambda u: teil(u, "b").update(
+        antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
+        hinweise=[{"text": "je richtige Maßnahme, z. B. Schirmung", "punkte": 2}, {"text": "je richtige Maßnahme, z. B. Filter", "punkte": 2}])),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet mit 0,5", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
 ]
 
 
@@ -225,5 +249,14 @@ def lauf():
         else:
             fehler += 1
             print(f"FEHLER: Gegenprobe ohne Fund: {name} (gefunden nur: {[x for x in F if F[x]]})")
-    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {fehler} Fehler")
+    for r, name, aenderung in NEGATIV:
+        liste = [probe()]
+        aenderung(liste[0])
+        F, _ = regeln.pruefe(liste, "dv_b1")
+        if F[r]:
+            fehler += 1
+            print(f"FEHLER: erlaubter Fall gefunden: {name}: {F[r][0]}")
+        else:
+            print(f"gut  {name}: kein Fund")
+    print(f"Selbsttest: {len(regeln.REGELN)} Regeln, {len(ZUSATZ)} Zusatzproben, {len(NEGATIV)} erlaubte Faelle, {fehler} Fehler")
     return 1 if fehler else 0
