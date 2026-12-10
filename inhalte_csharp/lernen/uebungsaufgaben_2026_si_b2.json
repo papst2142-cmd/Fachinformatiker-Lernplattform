@@ -5587,22 +5587,23 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Bandbreite der Access-Ports. Geben Sie das Ergebnis in Gbit/s an."
+       "Berechnen Sie, welche Datenmenge alle Access-Ports bei Volllast zusammen in einer Sekunde übertragen. Geben Sie das Ergebnis in GB an (1 Byte = 8 Bit)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Gbit/s",
-       "ergebnis": 48,
+       "einheit": "GB",
+       "ergebnis": 6,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "48 · 1 Gbit/s = 48 Gbit/s"
+       "48 · 1 Gbit/s = 48 Gbit/s",
+       "48 Gbit / 8 = 6 GB je Sekunde"
       ],
       "hinweise": [
        {
-        "text": "Ports mal Bandbreite",
+        "text": "Ports mal Bandbreite, in Byte umgerechnet",
         "punkte": 1
        }
       ]
@@ -5651,11 +5652,13 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 25 Gbit/s."
       },
       "loesung": [
-       "48 : 20 = 2,4 : 1"
+       "Access-Seite 48 · 1 Gbit/s = 48 Gbit/s",
+       "48 : 20 = 2,4 : 1",
+       "mit dem Vorgabewert: 48 : 25 ≈ 1,9 : 1"
       ],
       "hinweise": [
        {
-        "text": "Access durch Uplink geteilt",
+        "text": "Access-Bandbreite durch Uplink geteilt",
         "punkte": 1
        }
       ]
@@ -5741,6 +5744,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
+       "Access-Seite 48 · 1 Gbit/s = 48 Gbit/s, Uplink nur noch eine Leitung mit 10 Gbit/s",
        "48 : 10 = 4,8 : 1"
       ],
       "hinweise": [
@@ -7960,7 +7964,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Server-Ports bei voller Ausbaustufe."
+       "Berechnen Sie die Zahl der physischen Server-Ports aller Leaf-Switches bei voller Ausbaustufe."
       ],
       "punkte": 2,
       "antwort": {
@@ -7968,10 +7972,16 @@
        "einheit": "Ports",
        "ergebnis": 1536,
        "toleranz": 0,
+       "ersatz_ergebnis": 1440,
        "punkte_ergebnis": 1
       },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 30 Leaf-Switches."
+      },
       "loesung": [
-       "32 · 48 = 1.536 Server-Ports"
+       "32 · 48 = 1.536 Server-Ports",
+       "mit dem Vorgabewert: 30 · 48 = 1.440 Server-Ports"
       ],
       "hinweise": [
        {
@@ -8709,28 +8719,28 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, was SD-WAN über die 36 Monate im Mittel je Filiale und Monat kostet, zum Vergleich mit den 450,00 € je MPLS-Leitung. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
+       "Die Geschäftsführung stimmt dem Umstieg nur zu, wenn SD-WAN über 36 Monate mindestens 30 % günstiger ist als MPLS. Berechnen Sie die höchsten SD-WAN-Gesamtkosten, die diese Vorgabe erfüllen. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 296.94,
+       "ergebnis": 136080.00,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 300.93,
+       "ersatz_ergebnis": 140000.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 130.000,00 €."
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 200.000,00 €."
       },
       "loesung": [
-       "128.280,00 € / (12 Filialen · 36 Monate) = 128.280,00 € / 432 = 296,94 €",
-       "mit dem Vorgabewert: 130.000,00 € / 432 = 300,93 €"
+       "194.400,00 € · (1 − 0,30) = 136.080,00 €",
+       "mit dem Vorgabewert: 200.000,00 € · 0,7 = 140.000,00 €"
       ],
       "hinweise": [
        {
-        "text": "Gesamtkosten durch Filialen und Monate geteilt",
+        "text": "MPLS-Kosten um 30 % verringert",
         "punkte": 1
        }
       ]
@@ -10055,7 +10065,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Die Firewall gibt je öffentlicher Adresse vereinfacht nur 60.000 Ports für PAT frei, die übrigen braucht sie selbst. Berechnen Sie die Zahl der nötigen öffentlichen Adressen."
+       "Der Hersteller empfiehlt, je öffentlicher Adresse höchstens 60.000 gleichzeitige Übersetzungen einzuplanen, damit Ports nach dem Schließen einer Verbindung erst nach einer Wartezeit wieder vergeben werden. Berechnen Sie die Zahl der nötigen öffentlichen Adressen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11981,22 +11991,22 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bandbreitenbedarf eines Klassenraums in der Spitze. Geben Sie das Ergebnis in Mbit/s an."
+       "Berechnen Sie den Bandbreitenbedarf in der Spitze, wenn alle 38 Klassenräume gleichzeitig intensiv arbeiten würden. Geben Sie das Ergebnis in Mbit/s an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Mbit/s",
-       "ergebnis": 60,
+       "ergebnis": 2280,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 2 Mbit/s = 60 Mbit/s"
+       "38 · 30 · 2 Mbit/s = 2.280 Mbit/s"
       ],
       "hinweise": [
        {
-        "text": "Tablets mal Bedarf",
+        "text": "alle Räume mit je 30 Tablets zu 2 Mbit/s angesetzt",
         "punkte": 1
        }
       ]
@@ -12045,11 +12055,12 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 20 Räumen."
       },
       "loesung": [
-       "23 · 60 Mbit/s = 1.380 Mbit/s"
+       "23 · 30 · 2 Mbit/s = 1.380 Mbit/s",
+       "mit dem Vorgabewert: 20 · 30 · 2 Mbit/s = 1.200 Mbit/s"
       ],
       "hinweise": [
        {
-        "text": "Räume mal Bedarf je Raum",
+        "text": "Räume mal Bedarf je Raum (30 Tablets zu 2 Mbit/s)",
         "punkte": 1
        }
       ]
@@ -13356,15 +13367,15 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Am Eröffnungstag kommen in den ersten Stunden 400 Geräte pro Stunde an. Berechnen Sie, nach wie vielen Stunden ab 9 Uhr der Pool dann erschöpft ist. Runden Sie auf eine Nachkommastelle."
+       "Am Eröffnungstag kommen in den ersten Stunden 380 Geräte pro Stunde an. Berechnen Sie, nach wie vielen Stunden ab 9 Uhr der Pool dann erschöpft ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 2.6,
+       "ergebnis": 2.7,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 2.5,
+       "ersatz_ergebnis": 2.6,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -13373,8 +13384,8 @@
       },
       "loesung": [
        "Jede Belegung dauert 3 + 8 = 11 Stunden, bis zum Abend wird keine Adresse frei",
-       "1.021 / 400 ≈ 2,553, gerundet 2,6 Stunden, also gegen 11:33 Uhr",
-       "mit dem Vorgabewert: 1.000 / 400 = 2,5 Stunden"
+       "1.021 / 380 ≈ 2,687, gerundet 2,7 Stunden, also gegen 11:41 Uhr",
+       "mit dem Vorgabewert: 1.000 / 380 ≈ 2,632, gerundet 2,6 Stunden"
       ],
       "hinweise": [
        {
@@ -14890,15 +14901,15 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Mit N+1 läuft ein Server mehr als in Teil ab. Berechnen Sie die nutzbare Leistung aller Server bei höchstens 70 % Auslastung. Geben Sie das Ergebnis in Anfragen pro Sekunde an."
+       "Mit N+1 wird ein Server mehr als in Teil ab aufgestellt, und alle laufen. Berechnen Sie, wie viele Anfragen pro Sekunde alle diese Server zusammen bei voller Auslastung (100 %) schaffen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Anfragen/s",
-       "ergebnis": 1225,
+       "ergebnis": 1750,
        "toleranz": 0,
-       "ersatz_ergebnis": 1050,
+       "ersatz_ergebnis": 1500,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -14906,8 +14917,9 @@
        "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 5 Servern."
       },
       "loesung": [
-       "7 Server · 250 Anfragen/s · 0,7 = 1.225 Anfragen/s",
-       "mit dem Vorgabewert: 6 Server · 250 Anfragen/s · 0,7 = 1.050 Anfragen/s"
+       "6 + 1 = 7 Server",
+       "7 Server · 250 Anfragen/s = 1.750 Anfragen/s",
+       "mit dem Vorgabewert: (5 + 1) · 250 Anfragen/s = 1.500 Anfragen/s"
       ],
       "hinweise": [
        {
@@ -18382,27 +18394,28 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bandbreite, die für alles andere bleibt. Geben Sie das Ergebnis in Mbit/s mit einer Nachkommastelle an."
+       "Berechnen Sie, wie viel Prozent der Upload-Leitung von 50 Mbit/s Echtzeit und Büro zusammen garantiert bekommen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Mbit/s",
-       "ergebnis": 15.5,
-       "toleranz": 0.05,
-       "ersatz_ergebnis": 15.0,
+       "einheit": "%",
+       "ergebnis": 64,
+       "toleranz": 0,
+       "ersatz_ergebnis": 66,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1da",
-       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 47 Mbit/s."
+       "bezug": "1db",
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit 25 Mbit/s."
       },
       "loesung": [
-       "47,5 − 24 − 8 = 15,5 Mbit/s"
+       "(24 Mbit/s + 8 Mbit/s) / 50 Mbit/s · 100 % = 64 %",
+       "mit dem Vorgabewert: (25 Mbit/s + 8 Mbit/s) / 50 Mbit/s · 100 % = 66 %"
       ],
       "hinweise": [
        {
-        "text": "Büro abgezogen",
+        "text": "Büro mitgerechnet",
         "punkte": 1
        }
       ]
