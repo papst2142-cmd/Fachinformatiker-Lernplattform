@@ -479,18 +479,21 @@ public sealed partial class StadtSzene
     /// Fussweg das Gleis kreuzt, liegt ein Belag in Richtung der Strasse (so breit wie sie) ueber dem
     /// Schotter, die Schienen schauen heraus; an Strassen stehen davor Warnkreuze.
     /// </summary>
-    private static List<(Vector2 Mitte, bool Strasse)> Gleis(List<Teil> teile, List<Streifen> streifen, List<Bahnuebergang.Kreuz> andreaskreuze, List<Vector2> p, List<List<Vector2>> strassen, List<List<Vector2>> wege)
+    private static List<(Vector2 Mitte, bool Strasse)> Gleis(List<Teil> teile, List<Streifen> streifen, List<Bahnuebergang.Kreuz> andreaskreuze, List<Vector2> p, List<List<Vector2>> strassen, List<List<Vector2>> wege, IReadOnlyList<float> strassenGehweg)
     {
         streifen.Add(new Streifen(p, GleisBreite, 0.004f, Hoehe.Gleisbett, Farben.Gleisbett));
         var uebergaenge = new List<(Vector2 Mitte, Vector2 Richtung, float Breite)>();
         foreach (var (linien, breite, farbe, kreuze) in (IEnumerable<(List<List<Vector2>>, float, Vector3, bool)>)
             [(strassen, StrassenBreite, Farben.Strasse, true), (wege, WegBreite, Mischen(Farben.Strasse, Weiss, 0.45f), false)])
         {
-            foreach (var linie in linien)
+            for (var li = 0; li < linien.Count; li++)
             {
+                var linie = linien[li];
+                // Welle A 1.59.0: Gehweg der Strasse fuer die Lage der Schranke (Bahnuebergang.SeitlichBei)
+                var gehweg = kreuze && li < strassenGehweg.Count ? strassenGehweg[li] : 0f;
                 foreach (var (mitte, richtung, sinus) in Kreuzungen(p, linie))
                 {
-                    Uebergang(streifen, andreaskreuze, p, mitte, richtung, sinus, breite, farbe, kreuze);
+                    Uebergang(streifen, andreaskreuze, p, mitte, richtung, sinus, breite, farbe, kreuze, gehweg);
                     uebergaenge.Add((mitte, richtung, breite));
                 }
             }
@@ -599,7 +602,7 @@ public sealed partial class StadtSzene
     }
 
     /// <summary>Bahnuebergang: Belag in Richtung der Strasse ueber dem Gleisbett, an Strassen Warnkreuze davor.</summary>
-    private static void Uebergang(List<Streifen> streifen, List<Bahnuebergang.Kreuz> kreuze, IReadOnlyList<Vector2> gleis, Vector2 mitte, Vector2 richtung, float sinus, float breite, Vector3 farbe, bool mitKreuzen)
+    private static void Uebergang(List<Streifen> streifen, List<Bahnuebergang.Kreuz> kreuze, IReadOnlyList<Vector2> gleis, Vector2 mitte, Vector2 richtung, float sinus, float breite, Vector3 farbe, bool mitKreuzen, float gehweg)
     {
         var halb = ((GleisBreite / 2) + 0.12f) / sinus;
         streifen.Add(new Streifen([mitte - (richtung * halb), mitte + (richtung * halb)], breite, Hoehe.Gleisbett, Hoehe.Uebergang, farbe));
@@ -609,7 +612,7 @@ public sealed partial class StadtSzene
         }
         // P8-49 (Nico, Variante c): Andreaskreuz mit Lichtern und Halbschranke je Fahrtrichtung rechts vor dem Gleis (P8-50),
         // diagonal gegenueber, ausserhalb des Lichtraums (mit den Laternen im Paket-Netz, Bahnuebergang.Hinzu in PaketNetzBauen; im Netz der Stadt leuchtet nichts)
-        kreuze.AddRange(Bahnuebergang.Plaetze(mitte, richtung, sinus, gleis));
+        kreuze.AddRange(Bahnuebergang.Plaetze(mitte, richtung, sinus, gleis, gehweg));
     }
 
     /// <summary>

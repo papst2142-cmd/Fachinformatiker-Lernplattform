@@ -24,6 +24,36 @@ public static class Bahnuebergang
     /// <summary>Abstand des Masts von der Strassenmitte: Schranke und Antrieb bleiben ausserhalb von Fahrbahn und Rand.</summary>
     public const float Seitlich = Nachtlicht.Rand + 0.23f;
 
+    /// <summary>
+    /// Welle A 1.59.0 (Nico P12-765/777, Bilder P3-06 "Ja, so bauen"): vorderste Kante der Ausstattung zur Strasse hin, vom Mast
+    /// gemessen: der offene Baum (Drehpunkt 0,21 plus halbe Dicke 0,014; der Antrieb reicht bis 0,215).
+    /// </summary>
+    public const float VorneVomMast = -SchrankeX + 0.014f;
+
+    /// <summary>
+    /// Welle A 1.59.0: Abstand des Masts von der Strassenmitte an einer Strasse mit <paramref name="gehweg"/>: die vorderste
+    /// Kante buendig an der hinteren Gehwegkante, der Gehweg bleibt frei (wie die Laternen hinten an der Gehwegkante, nur
+    /// ragt nichts auf den Gehweg). Ohne Gehweg oder ohne <see cref="Neu"/> wie bisher <see cref="Seitlich"/>.
+    /// </summary>
+    public static float SeitlichBei(float gehweg) => Neu && gehweg > 0 ? (StadtSzene.StrassenBreite / 2) + gehweg + VorneVomMast : Seitlich;
+
+    /// <summary>
+    /// Welle A 1.59.0 (Plan P3 Abschnitt 1 T3): neue Schranke (Lage hinter dem Gehweg, langer Baum). Vorgabe aus (das bisherige
+    /// Spiel der App bleibt unveraendert); das Godot-Spiel schaltet sie mit <see cref="NeuImProzess"/> fuer seinen Prozess an.
+    /// Tests setzen <see cref="NeuFuerTests"/> (AsyncLocal, Sammelliste 307).
+    /// </summary>
+    public static bool Neu => NeuLokal.Value ?? _neuProzess;
+
+    private static volatile bool _neuProzess;
+
+    /// <summary>Godot-Spiel: neue Schranke fuer den ganzen Prozess (einmal beim Start, vor dem Bau der Stadt).</summary>
+    public static void NeuImProzess() => _neuProzess = true;
+
+    /// <summary>Nur Tests: neue Schranke an/aus fuer diesen Ablauf (null = wie der Prozess).</summary>
+    public static bool? NeuFuerTests { get => NeuLokal.Value; set => NeuLokal.Value = value; }
+
+    private static readonly AsyncLocal<bool?> NeuLokal = new();
+
     /// <summary>Abstand der Ausstattung vom Lichtraum (Sockel, Antrieb und Schranke reichen bis 0,06 zum Gleis hin).</summary>
     public const float Luft = 0.05f;
 
@@ -40,9 +70,10 @@ public static class Bahnuebergang
 
     /// <summary>
     /// Eine Ausstattung: Fuss des Masts, Blickrichtung des Kreuzes (vom Gleis weg, zum kommenden Verkehr), Richtung zur
-    /// Strassenmitte und Drehpunkt der Schranke (fuer die spaetere Bewegung).
+    /// Strassenmitte, Drehpunkt der Schranke (fuer die Bewegung) und Laenge des Baums (Welle A 1.59.0: Drehpunkt bis
+    /// Strassenmitte; bisher <see cref="SchrankeLaenge"/>).
     /// </summary>
-    public sealed record Kreuz(Vector2 Fuss, Vector2 Blick, Vector2 ZurStrasse)
+    public sealed record Kreuz(Vector2 Fuss, Vector2 Blick, Vector2 ZurStrasse, float Baum = SchrankeLaenge)
     {
         /// <summary>Lage im Raum: x = von der Strasse weg, y = oben, z = Blick (rechtshaendig, nicht gespiegelt).</summary>
         public Matrix4x4 Lage => new(-ZurStrasse.X, 0, -ZurStrasse.Y, 0, 0, 1, 0, 0, Blick.X, 0, Blick.Y, 0, Fuss.X, 0, Fuss.Y, 1);
@@ -66,8 +97,11 @@ public static class Bahnuebergang
     /// Gleis (z. B. im Bogen) naeher, rueckt die Ausstattung in Schritten von 0,02 entlang der Strasse vom Gleis weg, bis
     /// keine Ecke im Lichtraum liegt.
     /// </summary>
-    public static IEnumerable<Kreuz> Plaetze(Vector2 mitte, Vector2 richtung, float sinus, IReadOnlyList<Vector2> gleis)
+    public static IEnumerable<Kreuz> Plaetze(Vector2 mitte, Vector2 richtung, float sinus, IReadOnlyList<Vector2> gleis, float gehweg = 0)
     {
+        // Welle A 1.59.0: hinter dem Gehweg, der Baum reicht geschlossen vom Drehpunkt bis zur Strassenmitte
+        var seitlich = SeitlichBei(gehweg);
+        var baum = seitlich == Seitlich ? SchrankeLaenge : seitlich + SchrankeX;
         foreach (var vor in (float[])[-1f, 1f])
         {
             // das Auto kommt von der Seite "vor" und faehrt in Richtung -richtung * vor; rechts davon = Rechts(fahrt)
@@ -76,7 +110,7 @@ public static class Bahnuebergang
             Kreuz k;
             do
             {
-                k = new Kreuz(mitte + (richtung * vor * laengs) + (rechts * Seitlich), richtung * vor, -rechts);
+                k = new Kreuz(mitte + (richtung * vor * laengs) + (rechts * seitlich), richtung * vor, -rechts, baum);
                 laengs += 0.02f;
             }
             while (Grundpunkte(k).Any(p => Kurve.Abstand(p, gleis) < LichtraumHalb + Luft) && laengs < 5f);
@@ -103,7 +137,7 @@ public static class Bahnuebergang
             var w = Vector3.Transform(netz.Ort(e), lage);
             punkte.Add(new Vector2(w.X, w.Z));
         }
-        punkte.Add(k.Drehpunkt + (k.ZurStrasse * SchrankeLaenge));
+        punkte.Add(k.Drehpunkt + (k.ZurStrasse * k.Baum));
         return punkte;
     }
 
@@ -123,7 +157,10 @@ public static class Bahnuebergang
     }
 
     /// <summary>Netz einer Ausstattung im eigenen Raum (x = von der Strasse weg, y = oben, z = Blick) und die Ecken der Lichter.</summary>
-    public static (Netz Netz, int LichtVon, int LichtBis) Bauen()
+    public static (Netz Netz, int LichtVon, int LichtBis) Bauen() => Bauen(SchrankeLaenge);
+
+    /// <summary>Wie <see cref="Bauen()"/> mit einem Baum der Laenge <paramref name="baum"/> (Welle A 1.59.0).</summary>
+    public static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum)
     {
         var s = new Netz();
         s.Hinzu(Q(-0.06f, 0f, -0.06f, 0.06f, 0.05f, 0.06f, Dunkel));
@@ -152,8 +189,8 @@ public static class Bahnuebergang
         const int teile = 6;
         for (var i = 0; i < teile; i++)
         {
-            var y1 = SchrankeVon + (SchrankeLaenge * i / teile);
-            s.Hinzu(Q(SchrankeX - 0.014f, y1, -0.014f, SchrankeX + 0.014f, y1 + (SchrankeLaenge / teile), 0.014f, i % 2 == 0 ? Weiss : Rot));
+            var y1 = SchrankeVon + (baum * i / teile);
+            s.Hinzu(Q(SchrankeX - 0.014f, y1, -0.014f, SchrankeX + 0.014f, y1 + (baum / teile), 0.014f, i % 2 == 0 ? Weiss : Rot));
         }
         return (s, lichtVon, lichtBis);
     }
@@ -164,12 +201,28 @@ public static class Bahnuebergang
     /// <summary>Welle Nachladen: Muster einmal gebaut (nie geaendert, nur kopiert).</summary>
     private static readonly Lazy<(Netz Netz, int LichtVon, int LichtBis)> MusterMitLicht = new(Bauen);
 
+    private static readonly Dictionary<float, (Netz Netz, int LichtVon, int LichtBis)> MusterJeBaum = [];
+
+    /// <summary>Welle A 1.59.0: Muster je Laenge des Baums (einmal gebaut, nie geaendert, nur kopiert).</summary>
+    private static (Netz Netz, int LichtVon, int LichtBis) MusterLang(float baum)
+    {
+        lock (MusterJeBaum)
+        {
+            if (!MusterJeBaum.TryGetValue(baum, out var m))
+            {
+                m = Bauen(baum);
+                MusterJeBaum[baum] = m;
+            }
+            return m;
+        }
+    }
+
     /// <summary>Wie <see cref="Hinzu(Netz, IEnumerable{Kreuz})"/>, nur Kreuze, fuer die <paramref name="nimmt"/> (Muster, Lage) ja sagt.</summary>
     public static void Hinzu(Netz ziel, IEnumerable<Kreuz> kreuze, Func<Netz, Matrix4x4, bool>? nimmt)
     {
-        var (s, lichtVon, lichtBis) = MusterMitLicht.Value;
         foreach (var k in kreuze)
         {
+            var (s, lichtVon, lichtBis) = k.Baum == SchrankeLaenge ? MusterMitLicht.Value : MusterLang(k.Baum);
             if (nimmt is not null && !nimmt(s, k.Lage))
             {
                 continue;
