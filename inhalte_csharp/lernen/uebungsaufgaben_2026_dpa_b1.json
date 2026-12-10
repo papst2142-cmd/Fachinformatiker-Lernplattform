@@ -46291,6 +46291,3193 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b1_u480",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 480,
+   "firma": "Baumarkt Kardenfeld",
+   "ausgangssituation": [
+    "Der Baumarkt Kardenfeld plant vier Selbstbedienungskassen zu je 25.000,00 €. Sie werden über fünf Jahre gleichmäßig abgeschrieben. Für Wartung und Software fallen 8.000,00 € pro Jahr an.",
+    "Die Filialleitung schätzt die Wirkung pro Jahr so: 3.000 eingesparte Kassierstunden zu 22,00 € je Stunde und 2.000.000,00 € Umsatz über die neuen Kassen, von dem 0,5 % als zusätzlicher Schwund durch nicht gescannte Ware verloren gehen. Die Schätzungen sind unsicher (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Annahmen des Basisfalls pro Jahr",
+     "spalten": [
+      "Größe",
+      "Wert im Basisfall"
+     ],
+     "zeilen": [
+      [
+       "eingesparte Kassierstunden",
+       "3.000 h"
+      ],
+      [
+       "Kosten je Kassierstunde",
+       "22,00 €"
+      ],
+      [
+       "Umsatz über die neuen Kassen",
+       "2.000.000,00 €"
+      ],
+      [
+       "Schwundquote auf diesen Umsatz",
+       "0,5 %"
+      ],
+      [
+       "laufende Kosten (Wartung, Software)",
+       "8.000,00 €"
+      ],
+      [
+       "Abschreibung (4 · 25.000,00 € / 5 Jahre)",
+       "20.000,00 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Jahresergebnis von Selbstbedienungskassen eines Baumarkts mit einer Sensitivitätsanalyse prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen das Jahresergebnis berechnen und prüfen, wie stark es von den unsicheren Schätzungen abhängt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck einer Sensitivitätsanalyse."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Man verändert jeweils eine unsichere Eingangsgröße und lässt die anderen gleich. So sieht man, wie stark das Ergebnis auf jede Größe reagiert und welche Schätzung man besonders absichern oder beobachten muss."
+      ],
+      "hinweise": [
+       {
+        "text": "Wirkung jeder einzelnen unsicheren Größe auf das Ergebnis erkennen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Jahresergebnis der Selbstbedienungskassen im Basisfall in € (Anlage 1). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 28000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3.000 h · 22,00 € = 66.000,00 €; Schwund 0,5 % · 2.000.000,00 € = 10.000,00 €; 66.000,00 € − 10.000,00 € − 8.000,00 € − 20.000,00 € = 28.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "eingesparte Personalkosten",
+        "punkte": 1
+       },
+       {
+        "text": "Schwund",
+        "punkte": 1
+       },
+       {
+        "text": "laufende Kosten und Abschreibung abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Jahresergebnis in €, wenn jeweils nur eine Größe um 20 % niedriger oder höher ist als im Basisfall; alle anderen Werte bleiben wie in Anlage 1."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Veränderte Größe",
+        "Ergebnis bei −20 % in €",
+        "Ergebnis bei +20 % in €"
+       ],
+       "zeilen": [
+        [
+         "eingesparte Kassierstunden",
+         {
+          "loesung": [
+           "14.800,00",
+           "14.800,00 €",
+           "14.800,00€",
+           "14.800,00 Euro",
+           "14.800,00Euro",
+           "14.800,00 EUR",
+           "14.800,00EUR",
+           "14800,00",
+           "14800,00 €",
+           "14800,00€",
+           "14800,00 Euro",
+           "14800,00Euro",
+           "14800,00 EUR",
+           "14800,00EUR",
+           "14800.00",
+           "14800.00 €",
+           "14800.00€",
+           "14800.00 Euro",
+           "14800.00Euro",
+           "14800.00 EUR",
+           "14800.00EUR",
+           "14.800",
+           "14.800 €",
+           "14.800€",
+           "14.800 Euro",
+           "14.800Euro",
+           "14.800 EUR",
+           "14.800EUR",
+           "14800",
+           "14800 €",
+           "14800€",
+           "14800 Euro",
+           "14800Euro",
+           "14800 EUR",
+           "14800EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "41.200,00",
+           "41.200,00 €",
+           "41.200,00€",
+           "41.200,00 Euro",
+           "41.200,00Euro",
+           "41.200,00 EUR",
+           "41.200,00EUR",
+           "41200,00",
+           "41200,00 €",
+           "41200,00€",
+           "41200,00 Euro",
+           "41200,00Euro",
+           "41200,00 EUR",
+           "41200,00EUR",
+           "41200.00",
+           "41200.00 €",
+           "41200.00€",
+           "41200.00 Euro",
+           "41200.00Euro",
+           "41200.00 EUR",
+           "41200.00EUR",
+           "41.200",
+           "41.200 €",
+           "41.200€",
+           "41.200 Euro",
+           "41.200Euro",
+           "41.200 EUR",
+           "41.200EUR",
+           "41200",
+           "41200 €",
+           "41200€",
+           "41200 Euro",
+           "41200Euro",
+           "41200 EUR",
+           "41200EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Schwundquote",
+         {
+          "loesung": [
+           "30.000,00",
+           "30.000,00 €",
+           "30.000,00€",
+           "30.000,00 Euro",
+           "30.000,00Euro",
+           "30.000,00 EUR",
+           "30.000,00EUR",
+           "30000,00",
+           "30000,00 €",
+           "30000,00€",
+           "30000,00 Euro",
+           "30000,00Euro",
+           "30000,00 EUR",
+           "30000,00EUR",
+           "30000.00",
+           "30000.00 €",
+           "30000.00€",
+           "30000.00 Euro",
+           "30000.00Euro",
+           "30000.00 EUR",
+           "30000.00EUR",
+           "30.000",
+           "30.000 €",
+           "30.000€",
+           "30.000 Euro",
+           "30.000Euro",
+           "30.000 EUR",
+           "30.000EUR",
+           "30000",
+           "30000 €",
+           "30000€",
+           "30000 Euro",
+           "30000Euro",
+           "30000 EUR",
+           "30000EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "26.000,00",
+           "26.000,00 €",
+           "26.000,00€",
+           "26.000,00 Euro",
+           "26.000,00Euro",
+           "26.000,00 EUR",
+           "26.000,00EUR",
+           "26000,00",
+           "26000,00 €",
+           "26000,00€",
+           "26000,00 Euro",
+           "26000,00Euro",
+           "26000,00 EUR",
+           "26000,00EUR",
+           "26000.00",
+           "26000.00 €",
+           "26000.00€",
+           "26000.00 Euro",
+           "26000.00Euro",
+           "26000.00 EUR",
+           "26000.00EUR",
+           "26.000",
+           "26.000 €",
+           "26.000€",
+           "26.000 Euro",
+           "26.000Euro",
+           "26.000 EUR",
+           "26.000EUR",
+           "26000",
+           "26000 €",
+           "26000€",
+           "26000 Euro",
+           "26000Euro",
+           "26000 EUR",
+           "26000EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "laufende Kosten",
+         {
+          "loesung": [
+           "29.600,00",
+           "29.600,00 €",
+           "29.600,00€",
+           "29.600,00 Euro",
+           "29.600,00Euro",
+           "29.600,00 EUR",
+           "29.600,00EUR",
+           "29600,00",
+           "29600,00 €",
+           "29600,00€",
+           "29600,00 Euro",
+           "29600,00Euro",
+           "29600,00 EUR",
+           "29600,00EUR",
+           "29600.00",
+           "29600.00 €",
+           "29600.00€",
+           "29600.00 Euro",
+           "29600.00Euro",
+           "29600.00 EUR",
+           "29600.00EUR",
+           "29.600",
+           "29.600 €",
+           "29.600€",
+           "29.600 Euro",
+           "29.600Euro",
+           "29.600 EUR",
+           "29.600EUR",
+           "29600",
+           "29600 €",
+           "29600€",
+           "29600 Euro",
+           "29600Euro",
+           "29600 EUR",
+           "29600EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "26.400,00",
+           "26.400,00 €",
+           "26.400,00€",
+           "26.400,00 Euro",
+           "26.400,00Euro",
+           "26.400,00 EUR",
+           "26.400,00EUR",
+           "26400,00",
+           "26400,00 €",
+           "26400,00€",
+           "26400,00 Euro",
+           "26400,00Euro",
+           "26400,00 EUR",
+           "26400,00EUR",
+           "26400.00",
+           "26400.00 €",
+           "26400.00€",
+           "26400.00 Euro",
+           "26400.00Euro",
+           "26400.00 EUR",
+           "26400.00EUR",
+           "26.400",
+           "26.400 €",
+           "26.400€",
+           "26.400 Euro",
+           "26.400Euro",
+           "26.400 EUR",
+           "26.400EUR",
+           "26400",
+           "26400 €",
+           "26400€",
+           "26400 Euro",
+           "26400Euro",
+           "26400 EUR",
+           "26400EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Stunden 2.400 h: 2.400 · 22,00 € − 0,5 % · 2.000.000,00 € − 8.000,00 € − 20.000,00 € = 14.800,00 €; 3.600 h: 3.600 · 22,00 € − 0,5 % · 2.000.000,00 € − 8.000,00 € − 20.000,00 € = 41.200,00 €",
+       "Schwund 0,4 %: 3.000 · 22,00 € − 0,4 % · 2.000.000,00 € − 8.000,00 € − 20.000,00 € = 30.000,00 €; 0,6 %: 3.000 · 22,00 € − 0,6 % · 2.000.000,00 € − 8.000,00 € − 20.000,00 € = 26.000,00 €",
+       "laufende Kosten 6.400,00 €: 3.000 · 22,00 € − 0,5 % · 2.000.000,00 € − 6.400,00 € − 20.000,00 € = 29.600,00 €; 9.600,00 €: 3.000 · 22,00 € − 0,5 % · 2.000.000,00 € − 9.600,00 € − 20.000,00 € = 26.400,00 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, welche Schätzung die Filialleitung am genauesten absichern sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die eingesparten Kassierstunden: Bei ±20 % schwankt das Ergebnis zwischen 14.800,00 € und 41.200,00 €, also um 26.400,00 €; bei Schwund (4.000,00 €) und laufenden Kosten (3.200,00 €) nur wenig. Die Stundenersparnis ist zudem am unsichersten, weil Kunden die Kassen erst annehmen müssen."
+      ],
+      "hinweise": [
+       {
+        "text": "eingesparte Stunden, größte Schwankungsbreite mit Zahlen belegt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Jahresergebnis in € für einen ungünstigen Fall, in dem nur 2.700 Kassierstunden eingespart werden und der Schwund 1 % des Umsatzes beträgt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 11400.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2.700 h · 22,00 € = 59.400,00 €; Schwund 1 % · 2.000.000,00 € = 20.000,00 €; 59.400,00 € − 20.000,00 € − 8.000,00 € − 20.000,00 € = 11.400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Personalkosten für 2.700 h im ungünstigen Fall",
+        "punkte": 1
+       },
+       {
+        "text": "doppelter Schwund mit 1 %",
+        "punkte": 1
+       },
+       {
+        "text": "beide festen Kostenblöcke abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kennzahlen, mit denen die Filialleitung nach der Einführung prüft, ob die Annahmen eintreffen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anteil der Bons über die neuen Kassen",
+       "tatsächlich eingesparte Kassierstunden je Monat",
+       "Inventurdifferenz je Warengruppe",
+       "Wartezeit an den Kassen",
+       "Störungen je Kasse",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u481",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 481,
+   "firma": "Glasfaser Wegwartenhain GmbH",
+   "ausgangssituation": [
+    "Die Glasfaser Wegwartenhain GmbH misst die Erstlösungsquote ihrer Hotline bisher so: Die Mitarbeitenden setzen nach jedem Gespräch selbst einen Haken „gelöst“. So ergibt sich eine Quote von 88 %.",
+    "Ein Abgleich über die Kundennummern zeigt, wie viele Kunden innerhalb von sieben Tagen wegen desselben Anliegens erneut angerufen haben (Anlage 1). Künftig soll ein Erstkontakt als gelöst gelten, wenn kein solcher erneuter Anruf folgt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Erstkontakte und erneute Anrufe eines Monats",
+     "spalten": [
+      "Anliegen",
+      "Erstkontakte",
+      "erneuter Anruf binnen 7 Tagen"
+     ],
+     "zeilen": [
+      [
+       "Rechnung",
+       "400",
+       "60"
+      ],
+      [
+       "Störung",
+       "450",
+       "150"
+      ],
+      [
+       "Vertrag",
+       "150",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erstlösungsquote einer Hotline mit einer neuen Messmethode berechnen und einen Kennzahlensteckbrief erstellen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Erstlösungsquote neu messen und die Kennzahl eindeutig beschreiben."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die bisherige Quote von 88 % die Erstlösung zu günstig darstellen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Haken ist eine Selbsteinschätzung direkt nach dem Gespräch. Ob das Problem beim Kunden wirklich behoben ist, zeigt sich oft erst später; zudem wird ein Haken leichter gesetzt, wenn die eigene Leistung gemessen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Selbsteinschätzung im Gespräch, Erfolg zeigt sich erst später",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Erstlösungsquote nach der neuen Methode je Anliegen in Prozent (Anlage 1). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anliegen",
+        "Erstlösungsquote in %"
+       ],
+       "zeilen": [
+        [
+         "Rechnung",
+         {
+          "loesung": [
+           "85,0",
+           "85.0",
+           "85,0 %",
+           "85,0%",
+           "85.0 %",
+           "85.0%",
+           "85",
+           "85 %",
+           "85%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Störung",
+         {
+          "loesung": [
+           "66,7",
+           "66.7",
+           "66,7 %",
+           "66,7%",
+           "66.7 %",
+           "66.7%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Vertrag",
+         {
+          "loesung": [
+           "80,0",
+           "80.0",
+           "80,0 %",
+           "80,0%",
+           "80.0 %",
+           "80.0%",
+           "80",
+           "80 %",
+           "80%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Rechnung: (400 − 60) / 400 = 85,0 %",
+       "Störung: (450 − 150) / 450 = 66,7 %",
+       "Vertrag: (150 − 30) / 150 = 80,0 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, bei welchem Anliegen die Hotline zuerst ansetzen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei Störungen: Dort ist die Quote mit 66,7 % am niedrigsten, und mit 150 erneuten Anrufen entsteht dort auch die meiste zusätzliche Arbeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Störung, niedrigste Quote und meiste erneute Anrufe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Kennzahlensteckbrief für die neue Erstlösungsquote mit sieben Angaben."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Bezeichnung und Ziel: Erstlösungsquote, Anliegen sollen beim ersten Kontakt gelöst werden",
+       "Formel: Erstkontakte ohne erneuten Anruf zum selben Anliegen binnen 7 Tagen / alle Erstkontakte · 100",
+       "Einheit: Prozent",
+       "Datenquelle: Telefonanlage und Ticketsystem, verknüpft über die Kundennummer",
+       "Erhebungsrhythmus: monatlich, je Anliegen",
+       "Zielwert: z. B. 80 %",
+       "Verantwortlich: Leitung der Hotline"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezeichnung und Ziel",
+        "punkte": 1
+       },
+       {
+        "text": "Formel mit 7-Tage-Regel",
+        "punkte": 1
+       },
+       {
+        "text": "Einheit",
+        "punkte": 1
+       },
+       {
+        "text": "Datenquelle",
+        "punkte": 1
+       },
+       {
+        "text": "Erhebungsrhythmus",
+        "punkte": 1
+       },
+       {
+        "text": "Zielwert",
+        "punkte": 1
+       },
+       {
+        "text": "Verantwortliche Stelle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen der neuen Methode."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ruft der Kunde wegen eines anderen Anliegens erneut an, muss das Anliegen sauber unterschieden werden, sonst wird ein gelöster Fall falsch gezählt.",
+       "Ein Kunde, der nicht erneut anruft, kann trotzdem unzufrieden sein, z. B. weil er aufgegeben oder gekündigt hat.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterte Grenze, z. B. Anliegen müssen eindeutig unterschieden werden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterte Grenze, z. B. kein erneuter Anruf heißt nicht sicher gelöst",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Datenfelder, die für die neue Messung bei jedem Kontakt erfasst werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kundennummer",
+       "Kategorie des Anliegens",
+       "Datum und Uhrzeit des Kontakts",
+       "Kennzeichen Erstkontakt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u482",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 482,
+   "firma": "Umweltlabor Seggenried",
+   "ausgangssituation": [
+    "Das Umweltlabor Seggenried untersucht Wasserproben für Gemeinden. Im Rahmenvertrag ist vereinbart: „Mindestens 90 % der Proben eines Quartals werden innerhalb von 5 Arbeitstagen nach Eingang befundet.“",
+    "Der Laborleiter berichtet, die durchschnittliche Bearbeitungszeit liege bei rund 4 Arbeitstagen, die Zusage sei also sicher. Anlage 1 zeigt die 150 Proben, die im laufenden Quartal bis Ende November befundet wurden. Für Dezember werden 70 weitere Proben erwartet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bearbeitungszeit der Proben bis Ende November",
+     "spalten": [
+      "Arbeitstage bis zum Befund",
+      "Zahl der Proben"
+     ],
+     "zeilen": [
+      [
+       "2",
+       "20"
+      ],
+      [
+       "3",
+       "40"
+      ],
+      [
+       "4",
+       "45"
+      ],
+      [
+       "5",
+       "21"
+      ],
+      [
+       "6",
+       "14"
+      ],
+      [
+       "7",
+       "6"
+      ],
+      [
+       "9",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erreichbarkeit einer vertraglichen Fristquote für Wasserproben eines Umweltlabors berechnen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen prüfen, ob die Zusage im Quartal noch eingehalten werden kann."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Proben, die bis Ende November fristgerecht befundet wurden (Anlage 1)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Proben",
+       "ergebnis": 126,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 40 + 45 + 21 = 126 Proben mit höchstens 5 Arbeitstagen"
+      ],
+      "hinweise": [
+       {
+        "text": "Proben mit 2 bis 5 Arbeitstagen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die durchschnittliche Bearbeitungszeit die Zusage nicht belegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Zusage betrifft den Anteil der Proben innerhalb der Frist. Ein Durchschnitt unter 5 Tagen kann entstehen, obwohl viele Proben länger brauchen, weil schnelle Proben die langsamen ausgleichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zusage ist ein Anteil, Durchschnitt gleicht lange durch kurze Zeiten aus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Proben im ganzen Quartal mindestens fristgerecht befundet sein müssen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Proben",
+       "ergebnis": 198,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Proben im Quartal: 150 + 70 = 220; 90 % · 220 = 198 Proben"
+      ],
+      "hinweise": [
+       {
+        "text": "Proben des Quartals",
+        "punkte": 1
+       },
+       {
+        "text": "90 % davon",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele der 70 Dezember-Proben fristgerecht befundet werden müssten. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 125 fristgerechten Proben bis Ende November und 200 mindestens nötigen Proben im Quartal."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Proben",
+       "ergebnis": 72,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 75
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 125 fristgerechten Proben bis Ende November und 200 mindestens nötigen Proben im Quartal."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "198 − 126 = 72 Proben"
+      ],
+      "hinweise": [
+       {
+        "text": "nötige Proben minus bisher fristgerechte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob das Labor die Zusage im Quartal noch einhalten kann und was die Laborleitung jetzt tun sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein: Es müssten 72 Proben fristgerecht sein, im Dezember kommen aber nur 70. Selbst ohne jede weitere Verspätung wird die Zusage verfehlt; die Leitung sollte die Gemeinden informieren und die Ursachen der langen Fälle abstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erreichbar, nötige Zahl größer als die Dezember-Proben, Kunden informieren und Ursachen angehen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Bausteine einer laufenden Überwachung, mit der das Labor ein solches Verfehlen künftig früh erkennt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine tägliche Liste aller offenen Proben mit der verbleibenden Frist; Proben, die am dritten Arbeitstag noch keinen Befund haben, werden hervorgehoben und vorgezogen.",
+       "Die Fristquote wird laufend für das Quartal berechnet und zusammen mit der noch nötigen Zahl fristgerechter Proben angezeigt; unterschreitet sie 92 %, wird die Leitung informiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebener Baustein, z. B. Liste offener Proben mit Restfrist, frühe Hervorhebung",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig beschriebener Baustein, z. B. laufende Quartalsquote mit nötiger Restzahl und Warnschwelle",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen für Bearbeitungszeiten über 5 Arbeitstage."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Nachmessung nach auffälligem Wert",
+       "Ausfall eines Messgeräts",
+       "Probenstau nach Starkregen",
+       "fehlende Angaben auf dem Probenbegleitschein",
+       "Personalausfall",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u483",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 483,
+   "firma": "Stadtbibliothek Dostenbühl",
+   "ausgangssituation": [
+    "Die Stadtbibliothek Dostenbühl berichtet dem Kulturausschuss einmal im Jahr. Der Ausschuss wünscht sich eine einzige Zahl, die zeigt, wie gut die Bibliothek ihre Ziele erreicht.",
+    "Die Leitung hat vier Kennzahlen mit Gewichten festgelegt (Anlage 1). Bei den Kosten je Ausleihe ist ein niedriger Wert besser; der Zielerreichungsgrad ist dort Ziel / Ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennzahlen des Jahres",
+     "spalten": [
+      "Kennzahl",
+      "Ist",
+      "Ziel",
+      "Gewicht"
+     ],
+     "zeilen": [
+      [
+       "Ausleihen je Einwohner",
+       "4,2",
+       "5,0",
+       "40 %"
+      ],
+      [
+       "aktive Leseausweise",
+       "9.000",
+       "10.000",
+       "30 %"
+      ],
+      [
+       "Besuche von Veranstaltungen",
+       "6.600",
+       "6.000",
+       "20 %"
+      ],
+      [
+       "Kosten je Ausleihe",
+       "2,50 €",
+       "2,00 €",
+       "10 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gewichteten Zielerreichungsindex für die Kennzahlen einer Stadtbibliothek mit und ohne Deckelung bilden",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen den Index berechnen und seine Aussagekraft einschätzen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Zielerreichungsgrad jeder Kennzahl in Prozent (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kennzahl",
+        "Zielerreichungsgrad in %"
+       ],
+       "zeilen": [
+        [
+         "Ausleihen je Einwohner",
+         {
+          "loesung": [
+           "84",
+           "84 %",
+           "84%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "aktive Leseausweise",
+         {
+          "loesung": [
+           "90",
+           "90 %",
+           "90%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Besuche von Veranstaltungen",
+         {
+          "loesung": [
+           "110",
+           "110 %",
+           "110%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kosten je Ausleihe",
+         {
+          "loesung": [
+           "80",
+           "80 %",
+           "80%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4,2 / 5,0 = 84 %",
+       "9.000 / 10.000 = 90 %",
+       "6.600 / 6.000 = 110 %",
+       "Kosten: Ziel / Ist = 2,00 € / 2,50 € = 80 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei den Kosten je Ausleihe Ziel durch Ist gerechnet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei den Kosten ist weniger besser. Mit Ist / Ziel ergäbe ein zu teurer Wert über 100 % und sähe wie eine Übererfüllung aus; Ziel / Ist liegt unter 100 %, wenn die Kosten über dem Ziel liegen."
+      ],
+      "hinweise": [
+       {
+        "text": "weniger ist besser, deshalb Ziel durch Ist, sonst erscheint Überschreitung als Erfolg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gewichteten Gesamtindex ohne Begrenzung in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 85 % für Ausleihen, 92 % für Leseausweise, 105 % für Veranstaltungen und 75 % für Kosten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90.1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 85 % für Ausleihen, 92 % für Leseausweise, 105 % für Veranstaltungen und 75 % für Kosten."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,4 · 84 % + 0,3 · 90 % + 0,2 · 110 % + 0,1 · 80 % = 33,6 % + 27,0 % + 22,0 % + 8,0 % = 90,6 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Grade mal Gewicht",
+        "punkte": 1
+       },
+       {
+        "text": "Summe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gewichteten Gesamtindex in Prozent, wenn jeder Zielerreichungsgrad auf höchstens 100 % begrenzt wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 85 % für Ausleihen, 92 % für Leseausweise, 105 % für Veranstaltungen und 75 % für Kosten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 88.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 89.1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 85 % für Ausleihen, 92 % für Leseausweise, 105 % für Veranstaltungen und 75 % für Kosten."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Veranstaltungen 110 % → 100 %: 0,4 · 84 % + 0,3 · 90 % + 0,2 · 100 % + 0,1 · 80 % = 88,6 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Begrenzung auf 100 % bei Veranstaltungen",
+        "punkte": 1
+       },
+       {
+        "text": "gewichtete Summe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Begrenzung auf 100 % sinnvoll sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Begrenzung gleicht eine Übererfüllung bei einer Kennzahl Lücken bei anderen aus. So könnten viele Veranstaltungen verdecken, dass zu wenig ausgeliehen wird, obwohl das Ausleihziel stärker gewichtet ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Übererfüllung verdeckt Zielverfehlung bei anderen Kennzahlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob eine einzige Indexzahl für den Kulturausschuss genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein: Die Zahl zeigt nur, dass insgesamt etwas fehlt, aber nicht wo. Der Ausschuss braucht zusätzlich die vier Einzelwerte, um zu sehen, dass vor allem Ausleihen und Kosten das Ziel verfehlen."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Zahl verbirgt die Ursachen, Einzelwerte zusätzlich nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die neben dem Index im Bericht an den Ausschuss stehen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Einzelwerte der vier Kennzahlen",
+       "Verlauf über die letzten Jahre",
+       "Vergleich mit ähnlichen Bibliotheken",
+       "Gründe für Abweichungen",
+       "geplante Maßnahmen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u484",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 484,
+   "firma": "Spritzguss Ampferstieg GmbH",
+   "ausgangssituation": [
+    "Die Spritzguss Ampferstieg GmbH fertigt Gehäuseteile auf Spritzgießmaschinen. Die Schichtleitung soll auf einem großen Bildschirm in der Halle jederzeit sehen, ob das Schichtziel erreicht wird. Die Daten kommen alle 30 Sekunden aus dem Fertigungsleitsystem.",
+    "Anlage 1 zeigt den Stand der Frühschicht um 10:00 Uhr an Maschine 4."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Stand Maschine 4 um 10:00 Uhr",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Schicht",
+       "06:00 bis 14:00 Uhr"
+      ],
+      [
+       "Soll der Schicht",
+       "4.800 Teile"
+      ],
+      [
+       "produziert seit 06:00 Uhr",
+       "2.160 Teile"
+      ],
+      [
+       "davon Ausschuss",
+       "108 Teile"
+      ],
+      [
+       "Stillstände seit Schichtbeginn",
+       "25 min Werkzeugwechsel, 10 min Materialmangel"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schichtziel einer Spritzgießmaschine hochrechnen und das Hallendashboard gestalten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen den Stand hochrechnen und die Anzeige für die Halle entwerfen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit einer linearen Hochrechnung, wie viele Teile bis Schichtende produziert werden (Anlage 1)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Teile",
+       "ergebnis": 4320,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2.160 Teile / 4 h = 540 Teile je Stunde; 540 · 8 h = 4.320 Teile"
+      ],
+      "hinweise": [
+       {
+        "text": "Teile je Stunde bisher",
+        "punkte": 1
+       },
+       {
+        "text": "mal Schichtdauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Teile je Stunde im Rest der Schicht produziert werden müssen, damit das Soll erreicht wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Teile je Stunde",
+       "ergebnis": 660,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(4.800 − 2.160) Teile / 4 h = 2.640 / 4 = 660 Teile je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "fehlende Teile",
+        "punkte": 1
+       },
+       {
+        "text": "durch verbleibende Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die bisherige Ausschussquote in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "108 / 2.160 = 5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausschuss durch produzierte Teile",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Elemente des Hallendashboards jeweils mit Darstellungsform."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fortschrittsbalken der produzierten Teile mit einer Markierung, wo das Soll zur aktuellen Uhrzeit stehen müsste.",
+       "Große Zahl der Hochrechnung bis Schichtende, eingefärbt nach Abstand zum Soll.",
+       "Liste der Stillstände der Schicht mit Grund und Dauer, längster oben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebenes Element, z. B. Fortschritt gegen Soll zur Uhrzeit",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebenes Element, z. B. Hochrechnung als große Zahl mit Farbe",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebenes Element, z. B. Stillstände mit Grund und Dauer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Anzeige für einen Hallenbildschirm anders gestaltet werden muss als ein Bericht für den Schreibtisch."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Bildschirm wird im Vorbeigehen aus mehreren Metern gelesen. Er braucht deshalb wenige Elemente, sehr große Schrift und klare Farben, damit die Lage in wenigen Sekunden erfasst wird; Einzelheiten gehören in einen Bericht."
+      ],
+      "hinweise": [
+       {
+        "text": "Lesen aus Entfernung und im Vorbeigehen: wenige große Elemente",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Grenze der linearen Hochrechnung in dieser Schicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie unterstellt, dass die restlichen vier Stunden genauso verlaufen wie die ersten. Die 35 Minuten Stillstand bis 10:00 Uhr wiederholen sich vielleicht nicht; dann ist die Hochrechnung zu niedrig, bei neuen Störungen zu hoch."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Verlauf unterstellt, Stillstände verzerren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen, mit denen fehlerhafte Maschinendaten erkannt werden, bevor sie angezeigt werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zähler darf nicht rückwärts laufen",
+       "Meldung fehlt länger als zwei Minuten",
+       "Stückzahl je Minute über der technisch möglichen",
+       "Zeitstempel in der Zukunft",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u485",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 485,
+   "firma": "Turnverein Klettenhorst 1898 e. V.",
+   "ausgangssituation": [
+    "Der Turnverein Klettenhorst 1898 e. V. hat 600 Mitglieder. Der ehrenamtliche Kassenwart verwaltet die Beiträge mit einer Tabellenkalkulation und verschickt Briefe. Eine Online-Mitgliederverwaltung soll eingeführt werden; die Mitgliederversammlung muss zustimmen.",
+    "Anlage 1 zeigt die erhobenen Werte pro Jahr heute und mit der neuen Lösung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Werte pro Jahr",
+     "spalten": [
+      "Wert",
+      "heute",
+      "künftig"
+     ],
+     "zeilen": [
+      [
+       "Rücklastschriften (je 5,00 € Gebühr)",
+       "80",
+       "20"
+      ],
+      [
+       "Briefe an Mitglieder (je 0,95 € Porto)",
+       "1.200",
+       "300"
+      ],
+      [
+       "Softwarekosten",
+       "0,00 €",
+       "600,00 €"
+      ],
+      [
+       "Arbeitszeit des Kassenwarts",
+       "12 h je Monat",
+       "3 h je Monat"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kosten einer Online-Mitgliederverwaltung je Mitglied für die Mitgliederversammlung eines Vereins aufbereiten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Zahlen für die Mitgliederversammlung aufbereiten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Geldkosten heute und künftig in € (Anlage 1)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kostenart",
+        "heute in €",
+        "künftig in €"
+       ],
+       "zeilen": [
+        [
+         "Rücklastschriftgebühren",
+         {
+          "loesung": [
+           "400,00",
+           "400,00 €",
+           "400,00€",
+           "400,00 Euro",
+           "400,00Euro",
+           "400,00 EUR",
+           "400,00EUR",
+           "400.00",
+           "400.00 €",
+           "400.00€",
+           "400.00 Euro",
+           "400.00Euro",
+           "400.00 EUR",
+           "400.00EUR",
+           "400",
+           "400 €",
+           "400€",
+           "400 Euro",
+           "400Euro",
+           "400 EUR",
+           "400EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "100,00",
+           "100,00 €",
+           "100,00€",
+           "100,00 Euro",
+           "100,00Euro",
+           "100,00 EUR",
+           "100,00EUR",
+           "100.00",
+           "100.00 €",
+           "100.00€",
+           "100.00 Euro",
+           "100.00Euro",
+           "100.00 EUR",
+           "100.00EUR",
+           "100",
+           "100 €",
+           "100€",
+           "100 Euro",
+           "100Euro",
+           "100 EUR",
+           "100EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Porto",
+         {
+          "loesung": [
+           "1.140,00",
+           "1.140,00 €",
+           "1.140,00€",
+           "1.140,00 Euro",
+           "1.140,00Euro",
+           "1.140,00 EUR",
+           "1.140,00EUR",
+           "1140,00",
+           "1140,00 €",
+           "1140,00€",
+           "1140,00 Euro",
+           "1140,00Euro",
+           "1140,00 EUR",
+           "1140,00EUR",
+           "1140.00",
+           "1140.00 €",
+           "1140.00€",
+           "1140.00 Euro",
+           "1140.00Euro",
+           "1140.00 EUR",
+           "1140.00EUR",
+           "1.140",
+           "1.140 €",
+           "1.140€",
+           "1.140 Euro",
+           "1.140Euro",
+           "1.140 EUR",
+           "1.140EUR",
+           "1140",
+           "1140 €",
+           "1140€",
+           "1140 Euro",
+           "1140Euro",
+           "1140 EUR",
+           "1140EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "285,00",
+           "285,00 €",
+           "285,00€",
+           "285,00 Euro",
+           "285,00Euro",
+           "285,00 EUR",
+           "285,00EUR",
+           "285.00",
+           "285.00 €",
+           "285.00€",
+           "285.00 Euro",
+           "285.00Euro",
+           "285.00 EUR",
+           "285.00EUR",
+           "285",
+           "285 €",
+           "285€",
+           "285 Euro",
+           "285Euro",
+           "285 EUR",
+           "285EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Summe einschließlich Software",
+         {
+          "loesung": [
+           "1.540,00",
+           "1.540,00 €",
+           "1.540,00€",
+           "1.540,00 Euro",
+           "1.540,00Euro",
+           "1.540,00 EUR",
+           "1.540,00EUR",
+           "1540,00",
+           "1540,00 €",
+           "1540,00€",
+           "1540,00 Euro",
+           "1540,00Euro",
+           "1540,00 EUR",
+           "1540,00EUR",
+           "1540.00",
+           "1540.00 €",
+           "1540.00€",
+           "1540.00 Euro",
+           "1540.00Euro",
+           "1540.00 EUR",
+           "1540.00EUR",
+           "1.540",
+           "1.540 €",
+           "1.540€",
+           "1.540 Euro",
+           "1.540Euro",
+           "1.540 EUR",
+           "1.540EUR",
+           "1540",
+           "1540 €",
+           "1540€",
+           "1540 Euro",
+           "1540Euro",
+           "1540 EUR",
+           "1540EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "985,00",
+           "985,00 €",
+           "985,00€",
+           "985,00 Euro",
+           "985,00Euro",
+           "985,00 EUR",
+           "985,00EUR",
+           "985.00",
+           "985.00 €",
+           "985.00€",
+           "985.00 Euro",
+           "985.00Euro",
+           "985.00 EUR",
+           "985.00EUR",
+           "985",
+           "985 €",
+           "985€",
+           "985 Euro",
+           "985Euro",
+           "985 EUR",
+           "985EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gebühren: 80 · 5,00 € = 400,00 €; 20 · 5,00 € = 100,00 €",
+       "Porto: 1.200 · 0,95 € = 1.140,00 €; 300 · 0,95 € = 285,00 €",
+       "Summe heute 400,00 € + 1.140,00 € = 1.540,00 €; künftig 100,00 € + 285,00 € + 600,00 € = 985,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die Geldkosten je Mitglied und Jahr sinken. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.500,00 € heute und 1.000,00 € künftig. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 0.93,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.83
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.500,00 € heute und 1.000,00 € künftig."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(1.540,00 € − 985,00 €) / 600 Mitglieder = 0,925 € ≈ 0,93 € je Mitglied und Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Summen",
+        "punkte": 1
+       },
+       {
+        "text": "durch 600 Mitglieder",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Stunden ehrenamtlicher Arbeit pro Jahr frei werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 108,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(12 h − 3 h) · 12 Monate = 108 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz je Monat mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte, wie Sie die Ergebnisse für die Mitgliederversammlung aufbereiten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine einzige Folie oder Seite mit der Kernaussage oben: Die Kosten sinken je Mitglied, und der Kassenwart gewinnt Zeit.",
+       "Ein Säulendiagramm stellt die Kosten heute und künftig je Kostenart nebeneinander; mehr Diagramme braucht es nicht.",
+       "Einfache Sprache ohne Fachbegriffe; offene Punkte wie Datenschutz und Hilfe für Mitglieder ohne Internet werden direkt angesprochen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebener Punkt, z. B. eine Seite mit Kernaussage",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebener Punkt, z. B. ein Diagramm heute gegen künftig",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebener Punkt, z. B. einfache Sprache, Bedenken vorwegnehmen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie die frei werdenden Stunden nicht in € umrechnen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Kassenwart arbeitet ehrenamtlich und unbezahlt; ein Stundensatz würde Geldkosten vortäuschen, die der Verein nie hatte. Die Entlastung wird deshalb in Stunden genannt, das versteht die Versammlung auch so."
+      ],
+      "hinweise": [
+       {
+        "text": "Ehrenamt unbezahlt, Umrechnung täuscht Geldkosten vor",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Fragen, die in der Mitgliederversammlung voraussichtlich gestellt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wo werden die Daten gespeichert und wer hat Zugriff?",
+       "Was ist mit Mitgliedern ohne Internet?",
+       "Wie lange läuft der Vertrag und wie kommt man wieder heraus?",
+       "Wer pflegt das System, wenn der Kassenwart wechselt?",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u486",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 486,
+   "firma": "Kletterhallen Griffwerk Wickenhain",
+   "ausgangssituation": [
+    "Die Kletterhallen Griffwerk Wickenhain haben in ihren beiden Hallen je 100 Mitglieder befragt: „Wie zufrieden sind Sie mit unserer Halle?“ Geantwortet wurde auf einer Skala von 1 (sehr zufrieden) bis 5 (sehr unzufrieden).",
+    "Die Geschäftsführung will wissen, welche Halle besser dasteht und wo sie zuerst handeln muss (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zahl der Antworten je Stufe",
+     "spalten": [
+      "Halle",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "zeilen": [
+      [
+       "Nord",
+       "42",
+       "18",
+       "0",
+       "10",
+       "30"
+      ],
+      [
+       "Süd",
+       "12",
+       "43",
+       "38",
+       "5",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zufriedenheitsbefragung zweier Kletterhallen mit Mittelwert, Top-2-Box und Bottom-2-Box auswerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Befragung mit verschiedenen Kennzahlen auswerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Hallen den Mittelwert der Antworten (Anlage 1). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Halle",
+        "Mittelwert"
+       ],
+       "zeilen": [
+        [
+         "Nord",
+         {
+          "loesung": [
+           "2,68",
+           "2.68"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Süd",
+         {
+          "loesung": [
+           "2,42",
+           "2.42"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nord: (42 · 1 + 18 · 2 + 0 · 3 + 10 · 4 + 30 · 5) / 100 = 268 / 100 = 2,68",
+       "Süd: (12 · 1 + 43 · 2 + 38 · 3 + 5 · 4 + 2 · 5) / 100 = 242 / 100 = 2,42"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Hallen den Anteil der Antworten 1 und 2 (Top-2-Box) und den Anteil der Antworten 4 und 5 (Bottom-2-Box) in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Halle",
+        "Top-2-Box in %",
+        "Bottom-2-Box in %"
+       ],
+       "zeilen": [
+        [
+         "Nord",
+         {
+          "loesung": [
+           "60",
+           "60 %",
+           "60%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "40",
+           "40 %",
+           "40%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Süd",
+         {
+          "loesung": [
+           "55",
+           "55 %",
+           "55%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7",
+           "7 %",
+           "7%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nord: (42 + 18) / 100 = 60 %; (10 + 30) / 100 = 40 %",
+       "Süd: (12 + 43) / 100 = 55 %; (5 + 2) / 100 = 7 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum Mittelwert und Top-2-Box hier zu verschiedenen Rangfolgen der Hallen führen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In Nord sind die Antworten gespalten: viele sehr Zufriedene, aber auch 30 sehr Unzufriedene. Die Top-2-Box zählt nur die Zufriedenen, der Mittelwert wird von den vielen Fünfen nach oben gezogen.",
+       "In Süd liegen die meisten Antworten bei 2 und 3. Das ergibt einen guten Mittelwert, aber eine kleinere Top-2-Box, weil die Dreien dort nicht zählen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Grund, z. B. Nord gespalten, Fünfen ziehen den Mittelwert, Top-2-Box sieht sie nicht",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläuterter Grund, z. B. Süd mittig, guter Mittelwert, Dreien fehlen in der Top-2-Box",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, in welcher Halle die Geschäftsführung zuerst handeln sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In Nord: 40 % der Befragten sind unzufrieden, davon 30 sehr unzufrieden. Diese Gruppe kündigt am ehesten; in Süd sind es nur 7 %."
+      ],
+      "hinweise": [
+       {
+        "text": "Nord, hohe Bottom-2-Box, Kündigungsgefahr",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum der Mittelwert einer solchen Skala mit Vorsicht zu lesen ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Stufen sind Ränge; ob der Abstand von 1 zu 2 genauso groß ist wie von 4 zu 5, ist nicht gesichert.",
+       "Derselbe Mittelwert kann aus ganz verschiedenen Verteilungen entstehen, z. B. alle antworten 3 oder die Hälfte 1 und die Hälfte 5.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Grund, z. B. Stufen sind Ränge ohne gleiche Abstände",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterter Grund, z. B. gleicher Mittelwert bei ganz verschiedener Verteilung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die die Auswertung für die Geschäftsführung ergänzen sollten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vollständige Verteilung je Halle als Balken",
+       "Gründe aus einer offenen Frage",
+       "Rücklaufquote je Halle",
+       "Vergleich mit der letzten Befragung",
+       "Zufriedenheit nach Mitgliedsdauer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u487",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 487,
+   "firma": "Radwerk Lauchwinkel GmbH",
+   "ausgangssituation": [
+    "Die Radwerk Lauchwinkel GmbH montiert Akkus für E-Bikes. Bisher prüft der Wareneingang jede Lieferung aller Lieferanten gleich, je Lieferung 1 Stunde.",
+    "Künftig soll die Prüfschärfe von der Qualität des Lieferanten im letzten Halbjahr abhängen, gemessen in ppm (fehlerhafte Teile je eine Million gelieferte Teile). Anlage 1 zeigt die Werte, Anlage 2 die Regel."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Lieferanten im letzten Halbjahr",
+     "spalten": [
+      "Lieferant",
+      "gelieferte Teile",
+      "fehlerhafte Teile",
+      "Lieferungen je Monat"
+     ],
+     "zeilen": [
+      [
+       "L1 Zellverbinder",
+       "400.000",
+       "120",
+       "20"
+      ],
+      [
+       "L2 Gehäuse",
+       "150.000",
+       "180",
+       "10"
+      ],
+      [
+       "L3 Steckverbinder",
+       "80.000",
+       "360",
+       "8"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Regel für die Prüfschärfe",
+     "spalten": [
+      "Prüfschärfe",
+      "Bedingung",
+      "Prüfaufwand"
+     ],
+     "zeilen": [
+      [
+       "reduziert",
+       "unter 500 ppm",
+       "jede fünfte Lieferung, je 1 h"
+      ],
+      [
+       "normal",
+       "500 bis 2.000 ppm",
+       "jede Lieferung, je 1 h"
+      ],
+      [
+       "verschärft",
+       "über 2.000 ppm",
+       "jede Lieferung, je 2 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Prüfschärfe im Wareneingang eines E-Bike-Herstellers aus den ppm-Werten der Lieferanten ableiten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Lieferanten bewerten und den Prüfaufwand nach der neuen Regel bestimmen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Qualität der Lieferanten in ppm und nicht in Prozent angegeben wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Fehleranteile sind sehr klein, z. B. 0,03 %. In ppm werden daraus gut lesbare ganze Zahlen, und Unterschiede zwischen Lieferanten fallen sofort auf."
+      ],
+      "hinweise": [
+       {
+        "text": "sehr kleine Anteile werden lesbare ganze Zahlen, Unterschiede sichtbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Fehleranteil jedes Lieferanten in ppm (Anlage 1)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Lieferant",
+        "Fehleranteil in ppm"
+       ],
+       "zeilen": [
+        [
+         "L1 Zellverbinder",
+         {
+          "loesung": [
+           "300",
+           "300 ppm",
+           "300ppm"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "L2 Gehäuse",
+         {
+          "loesung": [
+           "1.200",
+           "1200",
+           "1200 ppm",
+           "1200ppm"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "L3 Steckverbinder",
+         {
+          "loesung": [
+           "4.500",
+           "4500",
+           "4500 ppm",
+           "4500ppm"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "L1: 120 / 400.000 · 1.000.000 = 300 ppm",
+       "L2: 180 / 150.000 · 1.000.000 = 1.200 ppm",
+       "L3: 360 / 80.000 · 1.000.000 = 4.500 ppm"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Prüfschärfe jedes Lieferanten nach Anlage 2. Falls Sie b) nicht lösen konnten, rechnen Sie mit 450 ppm für L1, 1.900 ppm für L2 und 2.400 ppm für L3."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Lieferant",
+        "Prüfschärfe"
+       ],
+       "zeilen": [
+        [
+         "L1 Zellverbinder",
+         {
+          "loesung": [
+           "reduziert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L2 Gehäuse",
+         {
+          "loesung": [
+           "normal"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L3 Steckverbinder",
+         {
+          "loesung": [
+           "verschärft",
+           "verschaerft"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "L1: 300 ppm unter 500 → reduziert",
+       "L2: 1.200 ppm zwischen 500 und 2.000 → normal",
+       "L3: 4.500 ppm über 2.000 → verschärft"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Prüfaufwand des Wareneingangs je Monat in Stunden nach der neuen Regel. Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, normal für L2 und verschärft für L3."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 46
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit normal für L1, normal für L2 und verschärft für L3."
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "L1: 20 / 5 · 1 h = 4 h; L2: 10 · 1 h = 10 h; L3: 8 · 2 h = 16 h; zusammen 30 h (bisher 38 · 1 h = 38 h)"
+      ],
+      "hinweise": [
+       {
+        "text": "L1 jede fünfte Lieferung",
+        "punkte": 1
+       },
+       {
+        "text": "L3 doppelter Aufwand",
+        "punkte": 1
+       },
+       {
+        "text": "Summe der drei Lieferanten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Lieferant mit der kleinsten Liefermenge künftig am stärksten geprüft wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Entscheidend ist der Fehleranteil, nicht die Menge: L3 liefert zwar am wenigsten, hat aber mit Abstand den höchsten ppm-Wert. Ein vertauschter Steckverbinder kann einen ganzen Akku unbrauchbar machen."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehleranteil statt Menge entscheidet, L3 höchster Wert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die die Radwerk Lauchwinkel GmbH von Lieferant L3 verlangen kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ursachenanalyse der Fehler mit Bericht",
+       "eigene Endprüfung jeder Lieferung beim Lieferanten",
+       "Prüfprotokoll mit jeder Lieferung",
+       "Lieferantenaudit vor Ort",
+       "Rückmeldung jeder Reklamation mit Maßnahme",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u488",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 488,
+   "firma": "Apotheke Salbeihain",
+   "ausgangssituation": [
+    "Die Apotheke Salbeihain möchte weniger Kapital im Lager binden. Für zwei Warengruppen liegen Wareneinsatz und durchschnittlicher Lagerbestand des letzten Jahres vor (Anlage 1).",
+    "Für die Kosmetik kennt die Inhaberin nur den Lagerbestand an fünf Stichtagen (Anlage 2); der Wareneinsatz der Kosmetik betrug 120.000,00 €."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Warengruppen des letzten Jahres",
+     "spalten": [
+      "Warengruppe",
+      "Wareneinsatz",
+      "durchschnittlicher Lagerbestand"
+     ],
+     "zeilen": [
+      [
+       "verschreibungspflichtige Arzneimittel",
+       "1.300.000,00 €",
+       "65.000,00 €"
+      ],
+      [
+       "freiverkäufliche Arzneimittel",
+       "380.000,00 €",
+       "47.500,00 €"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Lagerbestand der Kosmetik an Stichtagen",
+     "spalten": [
+      "Stichtag",
+      "Lagerbestand"
+     ],
+     "zeilen": [
+      [
+       "1. Januar",
+       "40.000,00 €"
+      ],
+      [
+       "31. März",
+       "35.000,00 €"
+      ],
+      [
+       "30. Juni",
+       "38.000,00 €"
+      ],
+      [
+       "30. September",
+       "36.000,00 €"
+      ],
+      [
+       "31. Dezember",
+       "38.500,00 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lagerumschlag je Warengruppe einer Apotheke beurteilen und frei werdendes Kapital berechnen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen den Lagerumschlag beurteilen und zeigen, wie viel Kapital frei werden kann."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den durchschnittlichen Lagerbestand der Kosmetik in € (Anlage 2). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 37500.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "(40.000,00 € + 35.000,00 € + 38.000,00 € + 36.000,00 € + 38.500,00 €) / 5 = 187.500,00 € / 5 = 37.500,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "alle fünf Stichtage addiert",
+        "punkte": 1
+       },
+       {
+        "text": "durch 5 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Umschlagshäufigkeit jeder Warengruppe. Runden Sie auf eine Nachkommastelle. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem durchschnittlichen Lagerbestand der Kosmetik von 40.000,00 €."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Warengruppe",
+        "Umschlagshäufigkeit"
+       ],
+       "zeilen": [
+        [
+         "verschreibungspflichtige Arzneimittel",
+         {
+          "loesung": [
+           "20,0",
+           "20.0",
+           "20"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "freiverkäufliche Arzneimittel",
+         {
+          "loesung": [
+           "8,0",
+           "8.0",
+           "8"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Kosmetik",
+         {
+          "loesung": [
+           "3,2",
+           "3,0",
+           "3.2",
+           "3.0",
+           "3"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1.300.000,00 € / 65.000,00 € = 20,0",
+       "380.000,00 € / 47.500,00 € = 8,0",
+       "120.000,00 € / 37.500,00 € = 3,2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Kapital in € frei wird, wenn die Umschlagshäufigkeit der Kosmetik auf 6 steigt. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem durchschnittlichen Lagerbestand von 40.000,00 €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 17500.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20000.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit einem durchschnittlichen Lagerbestand von 40.000,00 €."
+      },
+      "loesung": [
+       "künftiger Bestand 120.000,00 € / 6 = 20.000,00 €; 37.500,00 € − 20.000,00 € = 17.500,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "künftiger Bestand aus Wareneinsatz und Umschlag",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz zum heutigen Bestand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, bei welcher Warengruppe die Inhaberin ansetzen sollte und mit welcher Maßnahme."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei der Kosmetik: Sie schlägt nur rund dreimal im Jahr um, also liegt jede Ware etwa vier Monate. Das Sortiment sollte auf gut verkäufliche Marken verkleinert und kleiner nachbestellt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Kosmetik, niedrigster Umschlag, Sortiment straffen oder kleiner bestellen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum verschreibungspflichtige Arzneimittel einen so hohen Umschlag erreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Großhandel liefert mehrmals täglich; seltene Präparate werden erst bei Vorlage des Rezepts bestellt und kaum auf Vorrat gehalten. Im Lager liegt nur, was regelmäßig verordnet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "häufige Belieferung, Bestellung erst bei Bedarf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum ein hoher Lagerumschlag für eine Apotheke besonders wichtig ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Arzneimittel und Kosmetik haben ein Verfallsdatum; was lange liegt, muss abgeschrieben und entsorgt werden.",
+       "Jeder Euro im Regal fehlt als Liquidität, z. B. für Löhne oder neue Geräte.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Grund, z. B. Verfall der Ware",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläuterter Grund, z. B. gebundenes Kapital fehlt als Liquidität",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u489",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 489,
+   "firma": "Hausarztpraxis Kerbelhang",
+   "ausgangssituation": [
+    "Die Hausarztpraxis Kerbelhang will ihre Papierakten digitalisieren und künftig eingehende Arztbriefe scannen. Geplant sind im ersten Jahr 80.000 Seiten (50.000 Seiten Altbestand und 30.000 Seiten laufender Eingang), ab dem zweiten Jahr 30.000 Seiten je Jahr.",
+    "Zwei Möglichkeiten werden verglichen (Anlage 1). Der Leasingvertrag für den eigenen Scanner kann jährlich gekündigt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Möglichkeiten",
+     "spalten": [
+      "Möglichkeit",
+      "feste Kosten",
+      "Kosten je Seite"
+     ],
+     "zeilen": [
+      [
+       "eigenes Scannen (Leasing, Wartung, Lizenz, Personal)",
+       "6.000,00 € pro Jahr",
+       "0,08 €"
+      ],
+      [
+       "Scandienstleister (Abholung und Rückgabe inklusive)",
+       "keine",
+       "0,20 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kosten des Digitalisierens von Patientenakten einer Hausarztpraxis über zwei Jahre vergleichen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Kosten beider Möglichkeiten und einer Mischlösung vergleichen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Kostenfunktionen beider Möglichkeiten für x Seiten pro Jahr (Anlage 1)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "eigenes Scannen: K(x) = 6.000,00 € + 0,08 € · x",
+       "Dienstleister: K(x) = 0,20 € · x"
+      ],
+      "hinweise": [
+       {
+        "text": "eigenes Scannen mit festen und variablen Kosten",
+        "punkte": 2
+       },
+       {
+        "text": "Dienstleister nur variabel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten beider Möglichkeiten im ersten und im zweiten Jahr und für beide Jahre zusammen in €."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Möglichkeit",
+        "1. Jahr in €",
+        "2. Jahr in €",
+        "zusammen in €"
+       ],
+       "zeilen": [
+        [
+         "eigenes Scannen",
+         {
+          "loesung": [
+           "12.400,00",
+           "12.400,00 €",
+           "12.400,00€",
+           "12.400,00 Euro",
+           "12.400,00Euro",
+           "12.400,00 EUR",
+           "12.400,00EUR",
+           "12400,00",
+           "12400,00 €",
+           "12400,00€",
+           "12400,00 Euro",
+           "12400,00Euro",
+           "12400,00 EUR",
+           "12400,00EUR",
+           "12400.00",
+           "12400.00 €",
+           "12400.00€",
+           "12400.00 Euro",
+           "12400.00Euro",
+           "12400.00 EUR",
+           "12400.00EUR",
+           "12.400",
+           "12.400 €",
+           "12.400€",
+           "12.400 Euro",
+           "12.400Euro",
+           "12.400 EUR",
+           "12.400EUR",
+           "12400",
+           "12400 €",
+           "12400€",
+           "12400 Euro",
+           "12400Euro",
+           "12400 EUR",
+           "12400EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8.400,00",
+           "8.400,00 €",
+           "8.400,00€",
+           "8.400,00 Euro",
+           "8.400,00Euro",
+           "8.400,00 EUR",
+           "8.400,00EUR",
+           "8400,00",
+           "8400,00 €",
+           "8400,00€",
+           "8400,00 Euro",
+           "8400,00Euro",
+           "8400,00 EUR",
+           "8400,00EUR",
+           "8400.00",
+           "8400.00 €",
+           "8400.00€",
+           "8400.00 Euro",
+           "8400.00Euro",
+           "8400.00 EUR",
+           "8400.00EUR",
+           "8.400",
+           "8.400 €",
+           "8.400€",
+           "8.400 Euro",
+           "8.400Euro",
+           "8.400 EUR",
+           "8.400EUR",
+           "8400",
+           "8400 €",
+           "8400€",
+           "8400 Euro",
+           "8400Euro",
+           "8400 EUR",
+           "8400EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "20.800,00",
+           "20.800,00 €",
+           "20.800,00€",
+           "20.800,00 Euro",
+           "20.800,00Euro",
+           "20.800,00 EUR",
+           "20.800,00EUR",
+           "20800,00",
+           "20800,00 €",
+           "20800,00€",
+           "20800,00 Euro",
+           "20800,00Euro",
+           "20800,00 EUR",
+           "20800,00EUR",
+           "20800.00",
+           "20800.00 €",
+           "20800.00€",
+           "20800.00 Euro",
+           "20800.00Euro",
+           "20800.00 EUR",
+           "20800.00EUR",
+           "20.800",
+           "20.800 €",
+           "20.800€",
+           "20.800 Euro",
+           "20.800Euro",
+           "20.800 EUR",
+           "20.800EUR",
+           "20800",
+           "20800 €",
+           "20800€",
+           "20800 Euro",
+           "20800Euro",
+           "20800 EUR",
+           "20800EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Dienstleister",
+         {
+          "loesung": [
+           "16.000,00",
+           "16.000,00 €",
+           "16.000,00€",
+           "16.000,00 Euro",
+           "16.000,00Euro",
+           "16.000,00 EUR",
+           "16.000,00EUR",
+           "16000,00",
+           "16000,00 €",
+           "16000,00€",
+           "16000,00 Euro",
+           "16000,00Euro",
+           "16000,00 EUR",
+           "16000,00EUR",
+           "16000.00",
+           "16000.00 €",
+           "16000.00€",
+           "16000.00 Euro",
+           "16000.00Euro",
+           "16000.00 EUR",
+           "16000.00EUR",
+           "16.000",
+           "16.000 €",
+           "16.000€",
+           "16.000 Euro",
+           "16.000Euro",
+           "16.000 EUR",
+           "16.000EUR",
+           "16000",
+           "16000 €",
+           "16000€",
+           "16000 Euro",
+           "16000Euro",
+           "16000 EUR",
+           "16000EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "6.000,00",
+           "6.000,00 €",
+           "6.000,00€",
+           "6.000,00 Euro",
+           "6.000,00Euro",
+           "6.000,00 EUR",
+           "6.000,00EUR",
+           "6000,00",
+           "6000,00 €",
+           "6000,00€",
+           "6000,00 Euro",
+           "6000,00Euro",
+           "6000,00 EUR",
+           "6000,00EUR",
+           "6000.00",
+           "6000.00 €",
+           "6000.00€",
+           "6000.00 Euro",
+           "6000.00Euro",
+           "6000.00 EUR",
+           "6000.00EUR",
+           "6.000",
+           "6.000 €",
+           "6.000€",
+           "6.000 Euro",
+           "6.000Euro",
+           "6.000 EUR",
+           "6.000EUR",
+           "6000",
+           "6000 €",
+           "6000€",
+           "6000 Euro",
+           "6000Euro",
+           "6000 EUR",
+           "6000EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "22.000,00",
+           "22.000,00 €",
+           "22.000,00€",
+           "22.000,00 Euro",
+           "22.000,00Euro",
+           "22.000,00 EUR",
+           "22.000,00EUR",
+           "22000,00",
+           "22000,00 €",
+           "22000,00€",
+           "22000,00 Euro",
+           "22000,00Euro",
+           "22000,00 EUR",
+           "22000,00EUR",
+           "22000.00",
+           "22000.00 €",
+           "22000.00€",
+           "22000.00 Euro",
+           "22000.00Euro",
+           "22000.00 EUR",
+           "22000.00EUR",
+           "22.000",
+           "22.000 €",
+           "22.000€",
+           "22.000 Euro",
+           "22.000Euro",
+           "22.000 EUR",
+           "22.000EUR",
+           "22000",
+           "22000 €",
+           "22000€",
+           "22000 Euro",
+           "22000Euro",
+           "22000 EUR",
+           "22000EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "eigen: 6.000,00 € + 0,08 € · 80.000 = 12.400,00 €; 6.000,00 € + 0,08 € · 30.000 = 8.400,00 €; zusammen 20.800,00 €",
+       "Dienstleister: 0,20 € · 80.000 = 16.000,00 €; 0,20 € · 30.000 = 6.000,00 €; zusammen 22.000,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten beider Jahre zusammen in €, wenn die Praxis im ersten Jahr selbst scannt, den Leasingvertrag danach kündigt und ab dem zweiten Jahr den Dienstleister beauftragt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 18400.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6.000,00 € + 0,08 € · 80.000 + 0,20 € · 30.000 = 6.000,00 € + 6.400,00 € + 6.000,00 € = 18.400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Jahr eigenes Scannen",
+        "punkte": 1
+       },
+       {
+        "text": "zweites Jahr Dienstleister",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, welche Lösung die Praxis wählen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Mischlösung: Bei der großen Menge im ersten Jahr lohnen die festen Kosten des eigenen Scanners, bei 30.000 Seiten je Jahr ist der Dienstleister günstiger. Zusammen kostet die Mischlösung 18.400,00 € und damit weniger als jede reine Lösung."
+      ],
+      "hinweise": [
+       {
+        "text": "Mischlösung, große Menge selbst, kleine Menge extern, am günstigsten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gesichtspunkte außer den Kosten, die bei der Wahl des Dienstleisters zu prüfen sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Patientenakten unterliegen der Schweigepflicht und sind Gesundheitsdaten; mit dem Dienstleister ist ein Vertrag zur Auftragsverarbeitung mit strengen Schutzmaßnahmen nötig.",
+       "Während die Akten abgeholt sind, müssen sie für dringende Behandlungen trotzdem verfügbar sein, z. B. über einen Eildienst.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Gesichtspunkt, z. B. Schweigepflicht, Gesundheitsdaten, Auftragsverarbeitung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterter Gesichtspunkt, z. B. Verfügbarkeit der Akten während der Abholung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Prüfungen, mit denen die Praxis die Qualität der Scans sicherstellt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Seitenzahl je Akte vergleichen",
+       "Lesbarkeit in Stichproben prüfen",
+       "richtige Zuordnung zum Patienten prüfen",
+       "Vorder- und Rückseiten vollständig",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
