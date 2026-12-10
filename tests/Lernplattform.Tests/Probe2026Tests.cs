@@ -248,7 +248,7 @@ public class Probe2026Tests
     {
         private readonly TempOrdner _ordner = new();
 
-        public JsonObject Werte { get; private set; } = [];
+        public JsonObject Werte { get; set; } = [];
 
         public DateTimeOffset Jetzt { get; set; } = DateTimeOffset.Parse("2026-12-10T10:00:00Z", CultureInfo.InvariantCulture);
 
@@ -323,6 +323,40 @@ public class Probe2026Tests
         Assert.Equal(new UebungErgebnis(1, A(701).Aufgabe.Punkte, eintrag.Zeit), letzte["dv_b1_u701"]);
         Assert.Equal(new UebungErgebnis(1, A(703).Aufgabe.Punkte, eintrag.Zeit), letzte["dv_b1_u703"]);
         Assert.Equal(4, Uebung2026.Stand(Bestand.Fuer(Fr, EchtSaetze.B1), letzte, 0).Bearbeitet);
+    }
+
+    /// <summary>
+    /// Nutzertext <see cref="EchtTexte.ProbeEntfernt"/> (P12-811 Punkt 3): fehlt eine Übungsaufgabe der offenen Probeklausur (der Satz
+    /// laesst sich nicht mehr bauen und gilt als geloescht), endet sie mit diesem Hinweis, wird nicht gewertet (keine Buchung), fertige
+    /// bleiben im Verlauf. Gegenprobe: ein geloeschter Satz im echten Format nennt den alten Hinweis.
+    /// </summary>
+    [Fact]
+    public void A3_ProbeEntfernt_OffeneEndet_NichtGewertet_FertigeBleiben()
+    {
+        using var g = new Geraet();
+        var satz = Probe2026.Bauen(Kennung(701, 703, 704, 705), Bestand, Zeitfrage)!;
+        // eine fertige Probeklausur im Verlauf
+        var fertig = g.Pruefung(satz);
+        fertig.Starten(satz, Probe2026.Art);
+        fertig.Abgeben(false);
+        fertig.Abschliessen();
+        Assert.Single(Gesamtstand.Verlauf(g.Lernstand));
+        // eine zweite offen, dann fehlt eine ihrer Aufgaben (Bauen gibt null -> Bestand meldet den Satz als geloescht)
+        g.Pruefung(satz).Starten(satz, Probe2026.Art);
+        var json = (JsonObject)JsonNode.Parse(Datei())!;
+        ((JsonArray)json["aufgaben"]!).RemoveAt(4);                         // dv_b1_u705 gibt es nicht mehr
+        var ohne705 = Uebung2026.Laden(Encoding.UTF8.GetBytes(json.ToJsonString()));
+        Assert.Null(Probe2026.Bauen(satz.Kennung, ohne705, Zeitfrage));
+        EchtAblauf Ohne(string art) => new(() => new EchtBestand([], []) { Geloescht = new HashSet<(string, int)> { (satz.Kennung, 1) } },
+            new EchtAblage(() => g.Werte.DeepClone().AsObject(), aendern => { var neu = g.Werte.DeepClone().AsObject(); aendern(neu); g.Werte = neu; return true; }), () => g.Schreiber, () => g.Jetzt, KlausurTests.Berlin);
+        var schritt = Ohne(Probe2026.Art).Zeigen();
+        Assert.Equal((EchtAnsicht.Auswahl, EchtTexte.ProbeEntfernt), (schritt.Ansicht, schritt.Hinweis));
+        Assert.False(g.Werte.ContainsKey(EchtAblage.Schluessel));          // offene beendet
+        Assert.Single(Gesamtstand.Verlauf(g.Lernstand));                   // nicht gewertet, die fertige bleibt
+        // Gegenprobe: derselbe Weg im echten Format nennt den Hinweis fuer Saetze
+        var echt = g.Pruefung(satz);
+        echt.Starten(satz, "echt_konzeption");
+        Assert.Equal(EchtTexte.SatzEntfernt, Ohne("echt_konzeption").Zeigen().Hinweis);
     }
 
     [Fact]
