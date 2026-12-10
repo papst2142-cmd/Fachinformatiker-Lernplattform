@@ -9,7 +9,7 @@
    "herkunft": 495,
    "firma": "Stadtwerke Fliederbruch",
    "ausgangssituation": [
-    "Die Stadtwerke Fliederbruch versorgen 48 000 Haushalte mit Strom. Alle Haushalte haben einen intelligenten Zähler, der alle 15 Minuten einen Messwert liefert.",
+    "Die Stadtwerke Fliederbruch versorgen 48.000 Haushalte mit Strom. Alle Haushalte haben einen intelligenten Zähler, der alle 15 Minuten einen Messwert liefert.",
     "Die Abteilung Vertrieb möchte untersuchen, wie Wetter und Tarif den Verbrauch beeinflussen."
    ],
    "anlagen": [
@@ -288,7 +288,7 @@
       },
       "loesung": [
        "Messwerte pro Zähler und Tag: 24 · 4 = 96",
-       "Messwerte pro Tag: 48 000 · 96 = 4 608 000"
+       "Messwerte pro Tag: 48.000 · 96 = 4.608.000"
       ],
       "hinweise": [
        {
@@ -301,7 +301,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Rohdatenvolumen pro Jahr in GB. Falls Sie da nicht gelöst haben, rechnen Sie mit 5 000 000 Messwerten pro Tag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Rohdatenvolumen pro Jahr in GB. Falls Sie da nicht gelöst haben, rechnen Sie mit 5.000.000 Messwerten pro Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -313,10 +313,10 @@
        "ersatz_ergebnis": 73.00
       },
       "loesung": [
-       "Messwerte pro Jahr: 4 608 000 · 365 = 1 681 920 000",
-       "Volumen pro Tag: 4 608 000 · 40 Byte = 184 320 000 Byte = 184,32 MB",
-       "Volumen pro Jahr: 184 320 000 Byte · 365 = 67 276 800 000 Byte, also etwa 67,28 GB",
-       "Mit dem Vorgabewert (5 000 000 Messwerten pro Tag): 5 000 000 · 40 Byte · 365 = 73 000 000 000 Byte = 73,00 GB."
+       "Messwerte pro Jahr: 4.608.000 · 365 = 1.681.920.000",
+       "Volumen pro Tag: 4.608.000 · 40 Byte = 184.320.000 Byte = 184,32 MB",
+       "Volumen pro Jahr: 184.320.000 Byte · 365 = 67.276.800.000 Byte, also etwa 67,28 GB",
+       "Mit dem Vorgabewert (5.000.000 Messwerten pro Tag): 5.000.000 · 40 Byte · 365 = 73.000.000.000 Byte = 73,00 GB."
       ],
       "hinweise": [
        {
@@ -330,7 +330,7 @@
       ],
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Folgefehler: Wer da nicht gelöst hat, rechnet mit 5 000 000 Messwerten pro Tag und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer da nicht gelöst hat, rechnet mit 5.000.000 Messwerten pro Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -831,7 +831,7 @@
     "punkte": 23,
     "einleitung": [
      "Zielformat: probe_id (Form P-NNNN), wert_ugkg (Mikrogramm je Kilogramm, Dezimalpunkt) und datum (JJJJ-MM-TT). Auszüge der Geräte stehen in Anlage 1.",
-     "Im letzten Monat lieferten die Geräte zusammen 1 240 Zeilen. 37 Zeilen konnten nicht verarbeitet werden."
+     "Im letzten Monat lieferten die Geräte zusammen 1.240 Zeilen. 37 Zeilen konnten nicht verarbeitet werden."
     ],
     "teile": [
      {
@@ -890,7 +890,8 @@
           "loesung": [
            "12500",
            "12500.0",
-           "12500,0"
+           "12500,0",
+           "12.500"
           ],
           "punkte": 1
          },
@@ -913,7 +914,8 @@
           "loesung": [
            "3400",
            "3400.0",
-           "3400,0"
+           "3400,0",
+           "3.400"
           ],
           "punkte": 1
          },
@@ -961,8 +963,8 @@
        "1"
       ],
       "loesung": [
-       "Zeile 1: P-0815, 12,5 mg/kg · 1 000 = 12500, 2026-10-05.",
-       "Zeile 2: P-0816 (Großbuchstaben, Bindestrich), 0,0034 g/kg · 1 000 000 = 3400, 2026-10-05.",
+       "Zeile 1: P-0815, 12,5 mg/kg · 1.000 = 12500, 2026-10-05.",
+       "Zeile 2: P-0816 (Großbuchstaben, Bindestrich), 0,0034 g/kg · 1.000.000 = 3400, 2026-10-05.",
        "Zeile 3: P-0817, 850 bleibt 850, 10/05/2026 wird 2026-10-05.",
        "Zeile 4: P-0818, wert_ugkg NULL, 2026-10-06, zusätzlich Merkmal unter_nachweisgrenze = 1."
       ]
@@ -1008,11 +1010,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "37 / 1 240 = 0,0298, also etwa 2,98 % abgelehnte Zeilen"
+       "37 / 1.240 = 0,0298, also etwa 2,98 % abgelehnte Zeilen"
       ],
       "hinweise": [
        {
-        "text": "Ansatz 37 / 1 240",
+        "text": "Ansatz 37 / 1.240",
         "punkte": 1
        }
       ]
@@ -1396,7 +1398,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "kg",
-       "ergebnis": 286.0,
+       "ergebnis": 286,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -1404,7 +1406,7 @@
        "1"
       ],
       "loesung": [
-       "12,5 + 8,0 + 20,0 + 150,0 + 95,5 = 286,0 kg"
+       "12,5 + 8,0 + 20,0 + 150,0 + 95,5 = 286 kg"
       ],
       "hinweise": [
        {
@@ -1518,7 +1520,7 @@
     "punkte": 21,
     "einleitung": [
      "Bei einem Test erscheint der Gast Jürgen Weiß im neuen System als J?rgen Wei?. Ein Kollege hatte die Datei vorher in einem Editor geöffnet und gespeichert, danach stand dort JÃ¼rgen WeiÃŸ.",
-     "Die Exportdatei enthält 1 008 000 Zeichen, davon sind 21 600 Zeichen keine ASCII-Zeichen (Umlaute, ß, é). Alle diese Zeichen belegen in UTF-8 zwei Byte, in Windows-1252 ein Byte."
+     "Die Exportdatei enthält 1.008.000 Zeichen, davon sind 21.600 Zeichen keine ASCII-Zeichen (Umlaute, ß, é). Alle diese Zeichen belegen in UTF-8 zwei Byte, in Windows-1252 ein Byte."
     ],
     "teile": [
      {
@@ -1564,8 +1566,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Windows-1252: 1 008 000 Zeichen = 1 008 000 Byte",
-       "UTF-8: 1 008 000 + 21 600 = 1 029 600 Byte, weil jedes der 21 600 Zeichen ein Byte mehr braucht"
+       "Windows-1252: 1.008.000 Zeichen = 1.008.000 Byte",
+       "UTF-8: 1.008.000 + 21.600 = 1.029.600 Byte, weil jedes der 21.600 Zeichen ein Byte mehr braucht"
       ],
       "hinweise": [
        {
@@ -1589,15 +1591,15 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "21 600 / 1 008 000 = 0,0214, also etwa 2,14 %"
+       "21.600 / 1.008.000 = 0,0214, also etwa 2,14 %"
       ],
       "hinweise": [
        {
-        "text": "Zunahme 21 600 Byte",
+        "text": "Zunahme 21.600 Byte",
         "punkte": 1
        },
        {
-        "text": "bezogen auf 1 008 000 Byte",
+        "text": "bezogen auf 1.008.000 Byte",
         "punkte": 1
        }
       ]
@@ -1886,7 +1888,8 @@
            "1234,50",
            "1234,5",
            "1234.5",
-           "123450"
+           "123450",
+           "123.450"
           ],
           "punkte": 1
          },
@@ -1907,7 +1910,8 @@
            "980",
            "980.0",
            "980,0",
-           "98000"
+           "98000",
+           "98.000"
           ],
           "punkte": 1
          },
@@ -1925,7 +1929,8 @@
           "loesung": [
            "12050.75",
            "12050,75",
-           "1205075"
+           "1205075",
+           "1.205.075"
           ],
           "punkte": 1
          },
@@ -2140,11 +2145,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 12 · 86 400 = 25 920 000"
+       "25 · 12 · 86.400 = 25.920.000"
       ],
       "hinweise": [
        {
-        "text": "86 400 Sekunden je Tag angesetzt",
+        "text": "86.400 Sekunden je Tag angesetzt",
         "punkte": 1
        }
       ]
@@ -2153,7 +2158,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf pro Jahr für CSV in GB. Falls Sie ba nicht gelöst haben, rechnen Sie mit 25 000 000 Zeilen pro Tag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Speicherbedarf pro Jahr für CSV in GB. Falls Sie ba nicht gelöst haben, rechnen Sie mit 25.000.000 Zeilen pro Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2165,13 +2170,13 @@
        "ersatz_ergebnis": 346.75
       },
       "loesung": [
-       "CSV pro Tag: 25 920 000 · 38 Byte = 984 960 000 Byte, also etwa 0,98 GB",
-       "CSV pro Jahr: 984 960 000 · 365 = 359 510 400 000 Byte, also etwa 359,51 GB",
-       "Mit dem Vorgabewert (25 000 000 Zeilen pro Tag): 25 000 000 · 38 Byte · 365 = 346 750 000 000 Byte = 346,75 GB."
+       "CSV pro Tag: 25.920.000 · 38 Byte = 984.960.000 Byte, also etwa 0,98 GB",
+       "CSV pro Jahr: 984.960.000 · 365 = 359.510.400.000 Byte, also etwa 359,51 GB",
+       "Mit dem Vorgabewert (25.000.000 Zeilen pro Tag): 25.000.000 · 38 Byte · 365 = 346.750.000.000 Byte = 346,75 GB."
       ],
       "hinweise": [
        {
-        "text": "CSV pro Tag 984 960 000 Byte",
+        "text": "CSV pro Tag 984.960.000 Byte",
         "punkte": 1
        },
        {
@@ -2181,7 +2186,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 25 000 000 Zeilen pro Tag und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 25.000.000 Zeilen pro Tag und erhält die volle Punktzahl."
       }
      },
      {
@@ -2199,8 +2204,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Parquet pro Tag: 984 960 000 / 8 = 123 120 000 Byte, also etwa 123,12 MB",
-       "Parquet pro Jahr: 359 510 400 000 / 8 = 44 938 800 000 Byte, also etwa 44,94 GB"
+       "Parquet pro Tag: 984.960.000 / 8 = 123.120.000 Byte, also etwa 123,12 MB",
+       "Parquet pro Jahr: 359.510.400.000 / 8 = 44.938.800.000 Byte, also etwa 44,94 GB"
       ],
       "hinweise": [
        {
@@ -2224,11 +2229,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 12 · 1 440 = 432 000 Zeilen pro Tag, das ist ein Sechzigstel der Sekundenwerte"
+       "25 · 12 · 1.440 = 432.000 Zeilen pro Tag, das ist ein Sechzigstel der Sekundenwerte"
       ],
       "hinweise": [
        {
-        "text": "1 440 Minuten je Tag angesetzt",
+        "text": "1.440 Minuten je Tag angesetzt",
         "punkte": 1
        }
       ]
@@ -2354,7 +2359,8 @@
          "1",
          {
           "loesung": [
-           "1001"
+           "1001",
+           "1.001"
           ],
           "punkte": 1
          }
@@ -2364,7 +2370,8 @@
          "2",
          {
           "loesung": [
-           "1002"
+           "1002",
+           "1.002"
           ],
           "punkte": 1
          }
@@ -2374,7 +2381,8 @@
          "3",
          {
           "loesung": [
-           "1003"
+           "1003",
+           "1.003"
           ],
           "punkte": 1
          }
@@ -2384,7 +2392,8 @@
          "1",
          {
           "loesung": [
-           "1002"
+           "1002",
+           "1.002"
           ],
           "punkte": 1
          }
@@ -2394,7 +2403,8 @@
          "2",
          {
           "loesung": [
-           "1004"
+           "1004",
+           "1.004"
           ],
           "punkte": 1
          }
@@ -3384,7 +3394,7 @@
      "titel": "Vorhandene Quellen",
      "zeilen": [
       "1. Online-Anträge mit festen Formularfeldern in einer Datenbank",
-      "2. Mängelmeldungen über eine App mit Text, Standort und Fotos (im Mittel 2,5 Fotos zu je 3 MB je Meldung, etwa 1 800 Meldungen im Monat)",
+      "2. Mängelmeldungen über eine App mit Text, Standort und Fotos (im Mittel 2,5 Fotos zu je 3 MB je Meldung, etwa 1.800 Meldungen im Monat)",
       "3. Belegungsdaten von 400 Parksensoren als JSON-Nachrichten",
       "4. Bescheide als PDF-Dokumente"
      ]
@@ -3394,7 +3404,7 @@
     "titel": "Speicherarchitektur für den Bürgerservice einer Kommune zwischen Data Lake und Warehouse wählen",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt die vorhandenen Quellen. Rechnen Sie dezimal (1 GB = 1 000 MB)."
+     "Anlage 1 zeigt die vorhandenen Quellen. Rechnen Sie dezimal (1 GB = 1.000 MB)."
     ],
     "teile": [
      {
@@ -3536,11 +3546,11 @@
        "1"
       ],
       "loesung": [
-       "1 800 · 2,5 · 3 MB = 13 500 MB = 13,5 GB"
+       "1.800 · 2,5 · 3 MB = 13.500 MB = 13,5 GB"
       ],
       "hinweise": [
        {
-        "text": "1 800 · 2,5 · 3 MB angesetzt",
+        "text": "1.800 · 2,5 · 3 MB angesetzt",
         "punkte": 1
        }
       ]
@@ -3934,7 +3944,7 @@
       "GET /v1/stunden?station=4711&von=2025-10-01&bis=2025-10-07",
       "Kopfzeile: X-Api-Key: <Schlüssel>",
       "Antwort: {\"station\": \"4711\", \"werte\": [{\"zeit\": \"2025-10-01T00:00Z\", \"temp\": 9.4}, ...], \"weiter\": \"/v1/stunden?...&seite=2\"}",
-      "Bedingungen: höchstens 168 Werte je Abruf, höchstens 60 Abrufe je Minute und 1 000 Abrufe je Tag.",
+      "Bedingungen: höchstens 168 Werte je Abruf, höchstens 60 Abrufe je Minute und 1.000 Abrufe je Tag.",
       "Bei Überschreitung antwortet der Dienst mit dem Statuscode 429."
      ]
     }
@@ -4021,11 +4031,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Werte je Standort: 365 · 24 = 8 760; für drei Standorte 26 280 Werte"
+       "Werte je Standort: 365 · 24 = 8.760; für drei Standorte 26.280 Werte"
       ],
       "hinweise": [
        {
-        "text": "8 760 Werte je Standort",
+        "text": "8.760 Werte je Standort",
         "punkte": 1
        }
       ]
@@ -4048,7 +4058,7 @@
        "1"
       ],
       "loesung": [
-       "Abrufe je Standort: 8 760 / 168 = 52,14, also aufgerundet 53 Abrufe; für drei Standorte 159 Abrufe"
+       "Abrufe je Standort: 8.760 / 168 = 52,14, also aufgerundet 53 Abrufe; für drei Standorte 159 Abrufe"
       ],
       "hinweise": [
        {
@@ -4081,12 +4091,12 @@
       ],
       "loesung": [
        "159 / 60 = 2,65, aufgerundet 3; es werden drei Minutenfenster mit 60, 60 und 39 Abrufen gebraucht, der Abruf reicht also in die dritte Minute.",
-       "Das Tageslimit von 1 000 Abrufen reicht aus; später genügt täglich ein Abruf je Standort (24 Werte), also 3 Abrufe pro Tag.",
+       "Das Tageslimit von 1.000 Abrufen reicht aus; später genügt täglich ein Abruf je Standort (24 Werte), also 3 Abrufe pro Tag.",
        "Mit dem Vorgabewert (100 Abrufen): 100 / 60 = 1,67, aufgerundet 2 Minutenfenster."
       ],
       "hinweise": [
        {
-        "text": "Tageslimit reicht, Abrufe aller Standorte unter 1 000",
+        "text": "Tageslimit reicht, Abrufe aller Standorte unter 1.000",
         "punkte": 1
        }
       ],
@@ -4156,7 +4166,7 @@
    "herkunft": 510,
    "firma": "Getränkewelt Sauer GmbH",
    "ausgangssituation": [
-    "Die Getränkewelt Sauer GmbH betreibt 40 Märkte mit je etwa 2 500 Artikeln. Für ein neues Data Warehouse wird die Körnung der Faktentabelle diskutiert."
+    "Die Getränkewelt Sauer GmbH betreibt 40 Märkte mit je etwa 2.500 Artikeln. Für ein neues Data Warehouse wird die Körnung der Faktentabelle diskutiert."
    ],
    "anlagen": [
     {
@@ -4164,8 +4174,8 @@
      "art": "text",
      "titel": "Varianten und Fragen der Fachabteilung",
      "zeilen": [
-      "Variante A: eine Zeile je Bonposition; im Mittel 9 000 Bonpositionen je Markt und Tag",
-      "Variante B: eine Zeile je Markt, Artikel und Tag; im Mittel werden je Markt und Tag 1 100 verschiedene Artikel verkauft",
+      "Variante A: eine Zeile je Bonposition; im Mittel 9.000 Bonpositionen je Markt und Tag",
+      "Variante B: eine Zeile je Markt, Artikel und Tag; im Mittel werden je Markt und Tag 1.100 verschiedene Artikel verkauft",
       "F1: Welche Artikel werden häufig zusammen gekauft?",
       "F2: Wie entwickelt sich der Absatz je Artikel und Monat?",
       "F3: Wann am Tag ist der Andrang an den Kassen am größten?",
@@ -4228,11 +4238,11 @@
        "1"
       ],
       "loesung": [
-       "40 · 9 000 · 365 = 131 400 000 Zeilen; 131 400 000 · 60 Byte = 7 884 000 000 Byte, also etwa 7,88 GB"
+       "40 · 9.000 · 365 = 131.400.000 Zeilen; 131.400.000 · 60 Byte = 7.884.000.000 Byte, also etwa 7,88 GB"
       ],
       "hinweise": [
        {
-        "text": "131 400 000 Zeilen pro Jahr",
+        "text": "131.400.000 Zeilen pro Jahr",
         "punkte": 1
        },
        {
@@ -4259,11 +4269,11 @@
        "1"
       ],
       "loesung": [
-       "40 · 1 100 · 365 = 16 060 000 Zeilen; 16 060 000 · 60 Byte = 963 600 000 Byte, also etwa 0,96 GB"
+       "40 · 1.100 · 365 = 16.060.000 Zeilen; 16.060.000 · 60 Byte = 963.600.000 Byte, also etwa 0,96 GB"
       ],
       "hinweise": [
        {
-        "text": "16 060 000 Zeilen pro Jahr",
+        "text": "16.060.000 Zeilen pro Jahr",
         "punkte": 1
        },
        {
@@ -4659,7 +4669,7 @@
     "punkte": 22,
     "einleitung": [
      "Das Marketing möchte nun alle Kassenbons mit den Kartendaten verknüpfen, um daraus Kundengruppen zu bilden. Eine Idee ist auch, Kunden mit häufigen Käufen von glutenfreien Produkten oder Schwangerschaftstests eigene Angebote zu schicken.",
-     "Zahlen eines Monats: 312 000 Bons, davon 87 360 mit Kundenkarte. 14 200 aktive Karteninhaber, davon haben 9 230 die zweite Einwilligung erteilt."
+     "Zahlen eines Monats: 312.000 Bons, davon 87.360 mit Kundenkarte. 14.200 aktive Karteninhaber, davon haben 9.230 die zweite Einwilligung erteilt."
     ],
     "teile": [
      {
@@ -4677,11 +4687,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "87 360 / 312 000 = 0,28, also 28 %"
+       "87.360 / 312.000 = 0,28, also 28 %"
       ],
       "hinweise": [
        {
-        "text": "Ansatz 87 360 / 312 000",
+        "text": "Ansatz 87.360 / 312.000",
         "punkte": 1
        }
       ]
@@ -4701,11 +4711,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 230 / 14 200 = 0,65, also 65 %"
+       "9.230 / 14.200 = 0,65, also 65 %"
       ],
       "hinweise": [
        {
-        "text": "Ansatz 9 230 / 14 200",
+        "text": "Ansatz 9.230 / 14.200",
         "punkte": 1
        }
       ]
@@ -5370,7 +5380,7 @@
        "1"
       ],
       "loesung": [
-       "2026-01 mit 780, 2026-02 mit 740, 2026-03 mit 670 (nur zwei Sorten), 2026-04 mit 1 040 Flaschen."
+       "2026-01 mit 780, 2026-02 mit 740, 2026-03 mit 670 (nur zwei Sorten), 2026-04 mit 1.040 Flaschen."
       ]
      },
      {
@@ -5418,7 +5428,7 @@
       "KD_NR | ANREDE | NAME | KENNZ | EZ | OP_SUMME",
       "K0815 | 1 | Hoffmann, Peter | HB-PH 512 | 03/19 | 0,00",
       "K0816 | 3 | Fliesen Ortmann GmbH | HB-FO 77 | 11/23 | 1.240,10",
-      "Bedeutung: ANREDE 1 = Herr, 2 = Frau, 3 = Firma; EZ = Erstzulassung als Monat/Jahr zweistellig (alle Fahrzeuge des Bestands sind nach 2000 zugelassen); OP_SUMME = offene Posten in Euro.",
+      "Bedeutung: ANREDE 1 = Herr, 2 = Frau, 3 = Firma; EZ = Erstzulassung als Monat/Jahr zweistellig (alle Fahrzeuge des Bestands sind nach 2000 zugelassen); OP_SUMME = offene Posten in €.",
       "Ziel: kunden_nr, kundenart (Privat oder Firma), anrede, vorname, nachname_oder_firma, kennzeichen, erstzulassung (JJJJ-MM), offene_posten (Dezimalpunkt)"
      ]
     }
@@ -5428,7 +5438,7 @@
     "punkte": 27,
     "einleitung": [
      "Anlage 1 zeigt einen Auszug aus der Quelle und die Zielfelder.",
-     "In der Quelle stehen 6 820 Kunden mit offenen Posten von insgesamt 48.312,40 €."
+     "In der Quelle stehen 6.820 Kunden mit offenen Posten von insgesamt 48.312,40 €."
     ],
     "teile": [
      {
@@ -5581,7 +5591,7 @@
       "nr": "da",
       "operator": "ermitteln",
       "text": [
-       "Nach dem Testlauf meldet das CRM 6 790 übernommene Kunden und offene Posten von 47.072,30 €. Ermitteln Sie, wie viele Kunden fehlen."
+       "Nach dem Testlauf meldet das CRM 6.790 übernommene Kunden und offene Posten von 47.072,30 €. Ermitteln Sie, wie viele Kunden fehlen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5592,7 +5602,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "6 820 − 6 790 = 30 Kunden fehlen"
+       "6.820 − 6.790 = 30 Kunden fehlen"
       ]
      },
      {
@@ -5811,7 +5821,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "365 + 365 + 366 = 1 096, weil 2028 ein Schaltjahr ist"
+       "365 + 365 + 366 = 1.096, weil 2028 ein Schaltjahr ist"
       ],
       "hinweise": [
        {
@@ -6187,7 +6197,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 · 220 · 30 MB = 264 000 MB = 264 GB pro Jahr"
+       "40 · 220 · 30 MB = 264.000 MB = 264 GB pro Jahr"
       ],
       "hinweise": [
        {
@@ -6231,7 +6241,7 @@
    "herkunft": 518,
    "firma": "Möbelhaus Eichenkamp",
    "ausgangssituation": [
-    "Das Möbelhaus Eichenkamp möchte wissen, warum Kunden unzufrieden sind. Dafür gibt es Freitext-Bewertungen aus dem Onlineshop (Anlage 1) und 2 400 gescannte Lieferscheine pro Monat."
+    "Das Möbelhaus Eichenkamp möchte wissen, warum Kunden unzufrieden sind. Dafür gibt es Freitext-Bewertungen aus dem Onlineshop (Anlage 1) und 2.400 gescannte Lieferscheine pro Monat."
    ],
    "anlagen": [
     {
@@ -6489,12 +6499,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Felder pro Monat: 2 400 · 6 = 14 400",
-       "Voraussichtlich falsch erkannt: 14 400 · 0,035 = 504 Felder"
+       "Felder pro Monat: 2.400 · 6 = 14.400",
+       "Voraussichtlich falsch erkannt: 14.400 · 0,035 = 504 Felder"
       ],
       "hinweise": [
        {
-        "text": "14 400 Felder pro Monat",
+        "text": "14.400 Felder pro Monat",
         "punkte": 1
        }
       ]
@@ -6944,12 +6954,12 @@
        "ersatz_ergebnis": 60
       },
       "loesung": [
-       "45 GB = 45 000 MB; 45 000 MB / 10 MB/s = 4 500 s = 75 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 45 000 MB / 12,5 MB/s = 3 600 s = 60 Minuten."
+       "45 GB = 45.000 MB; 45.000 MB / 10 MB/s = 4.500 s = 75 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 45.000 MB / 12,5 MB/s = 3.600 s = 60 Minuten."
       ],
       "hinweise": [
        {
-        "text": "45 000 MB durch die nutzbare Rate in MB/s",
+        "text": "45.000 MB durch die nutzbare Rate in MB/s",
         "punkte": 1
        }
       ],
@@ -6974,8 +6984,8 @@
        "ersatz_ergebnis": 360
       },
       "loesung": [
-       "6 · 45 GB = 270 GB = 270 000 MB; 270 000 / 10 = 27 000 s = 450 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 270 000 MB / 12,5 MB/s = 21 600 s = 360 Minuten."
+       "6 · 45 GB = 270 GB = 270.000 MB; 270.000 / 10 = 27.000 s = 450 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 270.000 MB / 12,5 MB/s = 21.600 s = 360 Minuten."
       ],
       "hinweise": [
        {
@@ -7026,8 +7036,8 @@
        "ersatz_ergebnis": 120
       },
       "loesung": [
-       "270 GB / 3 = 90 GB; 90 000 MB / 10 MB/s = 9 000 s = 150 Minuten, das passt in 240 Minuten",
-       "Mit dem Vorgabewert (12,5 MB/s): 90 000 MB / 12,5 MB/s = 7 200 s = 120 Minuten."
+       "270 GB / 3 = 90 GB; 90.000 MB / 10 MB/s = 9.000 s = 150 Minuten, das passt in 240 Minuten",
+       "Mit dem Vorgabewert (12,5 MB/s): 90.000 MB / 12,5 MB/s = 7.200 s = 120 Minuten."
       ],
       "hinweise": [
        {
@@ -7224,7 +7234,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25 · 250 = 6 250"
+       "25 · 250 = 6.250"
       ],
       "hinweise": [
        {
@@ -7237,7 +7247,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Positionen pro Jahr. Falls Sie ba nicht gelöst haben, rechnen Sie mit 6 000 Aufträgen pro Jahr."
+       "Berechnen Sie die Zahl der Positionen pro Jahr. Falls Sie ba nicht gelöst haben, rechnen Sie mit 6.000 Aufträgen pro Jahr."
       ],
       "punkte": 2,
       "antwort": {
@@ -7249,12 +7259,12 @@
        "ersatz_ergebnis": 25200
       },
       "loesung": [
-       "6 250 · 4,2 = 26 250",
-       "Mit dem Vorgabewert (6 000 Aufträgen pro Jahr): 6 000 · 4,2 = 25 200 Positionen."
+       "6.250 · 4,2 = 26.250",
+       "Mit dem Vorgabewert (6.000 Aufträgen pro Jahr): 6.000 · 4,2 = 25.200 Positionen."
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 6 000 Aufträgen pro Jahr und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 6.000 Aufträgen pro Jahr und erhält die volle Punktzahl."
       }
      },
      {
@@ -7740,7 +7750,8 @@
          "R-3",
          {
           "loesung": [
-           "1250"
+           "1250",
+           "1.250"
           ],
           "punkte": 1
          },
@@ -8370,7 +8381,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die die Schlüssel vereinheitlicht und je Gemeinde gemeinde, einwohner, kunden und Kunden je 1 000 Einwohner (je_1000, zwei Nachkommastellen) liefert; Gemeinden ohne Kunden sollen mit 0 erscheinen."
+       "Erstellen Sie eine SQL-Abfrage, die die Schlüssel vereinheitlicht und je Gemeinde gemeinde, einwohner, kunden und Kunden je 1.000 Einwohner (je_1000, zwei Nachkommastellen) liefert; Gemeinden ohne Kunden sollen mit 0 erscheinen."
       ],
       "punkte": 6,
       "antwort": {
@@ -8486,7 +8497,7 @@
        "1"
       ],
       "loesung": [
-       "Moorhausen 5 000 Einwohner, 2 Kunden, 0,40; Ammerdorf 12 400 Einwohner, 3 Kunden, 0,24; Birkenfeld 8 600 Einwohner, 1 Kunde, 0,12; Heidekamp 3 100 Einwohner, 0 Kunden, 0,00 (nur mit LEFT JOIN)."
+       "Moorhausen 5.000 Einwohner, 2 Kunden, 0,40; Ammerdorf 12.400 Einwohner, 3 Kunden, 0,24; Birkenfeld 8.600 Einwohner, 1 Kunde, 0,12; Heidekamp 3.100 Einwohner, 0 Kunden, 0,00 (nur mit LEFT JOIN)."
       ]
      },
      {
@@ -8712,7 +8723,7 @@
        "  CAST(substr(zeile, 35, 7) AS INTEGER) / 10.0 AS menge_kg,",
        "  CAST(substr(zeile, 42, 3) AS INTEGER) / 100.0 AS fett_prozent",
        "FROM roh;",
-       "Werte: 000127, Hof Lindner, 2026-10-05, 4 326,0 kg, 4,10 %; 000245, Hof Brune, 2026-10-05, 3 860,0 kg, 3,90 %; 000301, Hof Saathoff, 2026-10-05, 3 038,5 kg, 4,30 %.",
+       "Werte: 000127, Hof Lindner, 2026-10-05, 4.326,0 kg, 4,10 %; 000245, Hof Brune, 2026-10-05, 3.860,0 kg, 3,90 %; 000301, Hof Saathoff, 2026-10-05, 3.038,5 kg, 4,30 %.",
        "Die Lieferantennummer bleibt TEXT, damit die führenden Nullen erhalten bleiben."
       ],
       "hinweise": [
@@ -8740,7 +8751,7 @@
        "2"
       ],
       "loesung": [
-       "4 326,0 + 3 860,0 + 3 038,5 = 11 224,5 kg"
+       "4.326,0 + 3.860,0 + 3.038,5 = 11.224,5 kg"
       ],
       "hinweise": [
        {
@@ -8753,7 +8764,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mengengewichteten Fettgehalt in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtmenge von 11 000 kg. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den mengengewichteten Fettgehalt in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtmenge von 11.000 kg. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -8768,12 +8779,12 @@
        "2"
       ],
       "loesung": [
-       "(4 326 · 4,1 + 3 860 · 3,9 + 3 038,5 · 4,3) / 11 224,5 = 45 856,15 / 11 224,5 = 4,09 %",
-       "Mit dem Vorgabewert (einer Gesamtmenge von 11 000 kg): 45 856,15 / 11 000 = 4,17 %."
+       "(4.326 · 4,1 + 3.860 · 3,9 + 3.038,5 · 4,3) / 11.224,5 = 45.856,15 / 11.224,5 = 4,09 %",
+       "Mit dem Vorgabewert (einer Gesamtmenge von 11.000 kg): 45.856,15 / 11.000 = 4,17 %."
       ],
       "hinweise": [
        {
-        "text": "Summe Menge mal Fettgehalt 45 856,15",
+        "text": "Summe Menge mal Fettgehalt 45.856,15",
         "punkte": 1
        },
        {
@@ -8783,14 +8794,14 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer Gesamtmenge von 11 000 kg und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer Gesamtmenge von 11.000 kg und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Die Lieferung eines Monats hat 1 850 Sätze. Berechnen Sie die erwartete Dateigröße in Byte."
+       "Die Lieferung eines Monats hat 1.850 Sätze. Berechnen Sie die erwartete Dateigröße in Byte."
       ],
       "punkte": 2,
       "antwort": {
@@ -8804,7 +8815,7 @@
        "1"
       ],
       "loesung": [
-       "Satzlänge: 44 Zeichen plus 2 Byte Zeilenende = 46 Byte; 1 850 · 46 = 85 100 Byte"
+       "Satzlänge: 44 Zeichen plus 2 Byte Zeilenende = 46 Byte; 1.850 · 46 = 85.100 Byte"
       ],
       "hinweise": [
        {
@@ -8857,7 +8868,7 @@
    "herkunft": 527,
    "firma": "Parkhaus am Theater GmbH",
    "ausgangssituation": [
-    "Die Parkhaus am Theater GmbH wertet Parkdauern aus. Die Schranken speichern Ein- und Ausfahrt in Ortszeit ohne Angabe der Zeitzone. Die Bezahlautomaten speichern Zahlungen in koordinierter Weltzeit (UTC). Der Tarif beträgt 2 € je angefangene Stunde."
+    "Die Parkhaus am Theater GmbH wertet Parkdauern aus. Die Schranken speichern Ein- und Ausfahrt in Ortszeit ohne Angabe der Zeitzone. Die Bezahlautomaten speichern Zahlungen in koordinierter Weltzeit (UTC). Der Tarif beträgt 2,00 € je angefangene Stunde."
    ],
    "anlagen": [
     {
@@ -8913,7 +8924,7 @@
        "1"
       ],
       "loesung": [
-       "03:10 minus 01:50 = 1 Stunde 20 Minuten, also 2 angefangene Stunden und 4 €"
+       "03:10 minus 01:50 = 1 Stunde 20 Minuten, also 2 angefangene Stunden und 4,00 €"
       ],
       "hinweise": [
        {
@@ -8965,7 +8976,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 Stunden 20 Minuten sind 3 angefangene Stunden, also 6 €"
+       "2 Stunden 20 Minuten sind 3 angefangene Stunden, also 6,00 €"
       ],
       "hinweise": [
        {
@@ -9137,7 +9148,7 @@
    "herkunft": 528,
    "firma": "Heimstatt eG",
    "ausgangssituation": [
-    "Die Wohnungsbaugenossenschaft Heimstatt eG mit 3 200 Wohnungen möchte eine Datenstrategie entwickeln. Als ersten Schritt sollen Sie ein Inventar der Datenquellen anlegen."
+    "Die Wohnungsbaugenossenschaft Heimstatt eG mit 3.200 Wohnungen möchte eine Datenstrategie entwickeln. Als ersten Schritt sollen Sie ein Inventar der Datenquellen anlegen."
    ],
    "anlagen": [
     {
@@ -10882,7 +10893,7 @@
     "punkte": 23,
     "einleitung": [
      "Im Monat gibt es etwa 1,2 Millionen Fahrten, ein Dokument hat im Mittel 1,5 KB. Ein Berater schlägt vor, die Daten nach dem ELT-Ansatz in drei Schichten (Rohschicht, bereinigte Schicht, Auswertungsschicht) bereitzustellen.",
-     "Rechnen Sie mit 1 KB = 1 000 Byte, 1 GB = 10^9 Byte und 30 Tagen im Monat."
+     "Rechnen Sie mit 1 KB = 1.000 Byte, 1 GB = 10^9 Byte und 30 Tagen im Monat."
     ],
     "teile": [
      {
@@ -10977,7 +10988,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 200 000 · 1 500 Byte = 1 800 000 000 Byte = 1,8 GB pro Monat"
+       "1.200.000 · 1.500 Byte = 1.800.000.000 Byte = 1,8 GB pro Monat"
       ],
       "hinweise": [
        {
@@ -11035,7 +11046,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "350 Stationen · 24 Stunden · 30 Tage = 252 000 Zeilen pro Monat"
+       "350 Stationen · 24 Stunden · 30 Tage = 252.000 Zeilen pro Monat"
       ],
       "hinweise": [
        {
@@ -11181,7 +11192,7 @@
     "titel": "Lagerbestände eines Pharmagroßhändlers als nicht summierbare Kennzahl richtig bereitstellen",
     "punkte": 24,
     "einleitung": [
-     "Ein neuer Bericht zeigt für ein Schmerzmittel in der ersten Oktoberwoche vom 05. bis 07.10. einen Bestand von 7 320 Packungen. Die Lagerleitung hält das für unmöglich, weil die Lager zusammen nur etwa 2 500 Packungen fassen. Anlage 1 zeigt einen Auszug für dieses Schmerzmittel."
+     "Ein neuer Bericht zeigt für ein Schmerzmittel in der ersten Oktoberwoche vom 05. bis 07.10. einen Bestand von 7.320 Packungen. Die Lagerleitung hält das für unmöglich, weil die Lager zusammen nur etwa 2.500 Packungen fassen. Anlage 1 zeigt einen Auszug für dieses Schmerzmittel."
     ],
     "teile": [
      {
@@ -11271,7 +11282,7 @@
       "nr": "ba",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie der falsche Wert von 7 320 entsteht."
+       "Erläutern Sie, wie der falsche Wert von 7.320 entsteht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -11283,7 +11294,7 @@
        "1"
       ],
       "loesung": [
-       "Der Bericht summiert alle neun Momentaufnahmen: 2 500 + 2 400 + 2 420 = 7 320; damit wird jede Packung bis zu dreimal gezählt."
+       "Der Bericht summiert alle neun Momentaufnahmen: 2.500 + 2.400 + 2.420 = 7.320; damit wird jede Packung bis zu dreimal gezählt."
       ],
       "hinweise": [
        {
@@ -11321,7 +11332,7 @@
       "loesung": [
        "SELECT SUM(stueck) FROM fakt_bestand",
        "WHERE datum = (SELECT MAX(datum) FROM fakt_bestand);",
-       "Ergebnis: 960 + 940 + 520 = 2 420 Packungen am 08.10."
+       "Ergebnis: 960 + 940 + 520 = 2.420 Packungen am 08.10."
       ],
       "hinweise": [
        {
@@ -11361,7 +11372,7 @@
        "SELECT AVG(tagessumme) FROM (",
        "  SELECT datum, SUM(stueck) AS tagessumme FROM fakt_bestand GROUP BY datum",
        ");",
-       "Ergebnis: (2 500 + 2 400 + 2 420 + 2 420) / 4 = 2 435 Packungen."
+       "Ergebnis: (2.500 + 2.400 + 2.420 + 2.420) / 4 = 2.435 Packungen."
       ],
       "hinweise": [
        {
@@ -12603,11 +12614,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Summe 4 960 / 11 = 450,9 µS/cm"
+       "Summe 4.960 / 11 = 450,9 µS/cm"
       ],
       "hinweise": [
        {
-        "text": "Summe 4 960",
+        "text": "Summe 4.960",
         "punkte": 1
        }
       ]
@@ -12627,7 +12638,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(4 960 - 39 - 1 240) / 9 = 3 681 / 9 = 409,0 µS/cm"
+       "(4.960 - 39 - 1.240) / 9 = 3.681 / 9 = 409,0 µS/cm"
       ],
       "hinweise": [
        {
@@ -14285,7 +14296,7 @@
        "ersatz_ergebnis": 380.00
       },
       "loesung": [
-       "120 · 4 · 0,95 € = 456 € im Jahr",
+       "120 · 4 · 0,95 € = 456,00 € im Jahr",
        "Mit dem Vorgabewert (100 Heften je Versand): 100 · 4 · 0,95 € = 380,00 €."
       ],
       "hinweise": [
@@ -14603,12 +14614,12 @@
        "1"
       ],
       "loesung": [
-       "Summe Ausschuss 30 + 20 + 30 + 0 + 15 + 20 + 50 - 10 = 155, Summe gestartet 6 100.",
-       "Quote = 155 / 6 100 = 2,54 %"
+       "Summe Ausschuss 30 + 20 + 30 + 0 + 15 + 20 + 50 - 10 = 155, Summe gestartet 6.100.",
+       "Quote = 155 / 6.100 = 2,54 %"
       ],
       "hinweise": [
        {
-        "text": "Summe Ausschuss 155 mit FA8 negativ und Summe gestartet 6 100",
+        "text": "Summe Ausschuss 155 mit FA8 negativ und Summe gestartet 6.100",
         "punkte": 1
        }
       ]
@@ -14631,7 +14642,7 @@
        "1"
       ],
       "loesung": [
-       "(30 + 15 + 20) / (1 000 + 600 + 900) = 65 / 2 500 = 2,60 %"
+       "(30 + 15 + 20) / (1.000 + 600 + 900) = 65 / 2.500 = 2,60 %"
       ],
       "hinweise": [
        {
@@ -14675,7 +14686,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Sie ist noch nicht verlässlich: Sie beruht auf nur drei Aufträgen mit 2 500 Teilen; die übrigen Rückmeldungen müssen geklärt und dann einbezogen werden."
+       "Sie ist noch nicht verlässlich: Sie beruht auf nur drei Aufträgen mit 2.500 Teilen; die übrigen Rückmeldungen müssen geklärt und dann einbezogen werden."
       ],
       "hinweise": [
        {
@@ -15177,7 +15188,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gewichteten Datenqualitätsindex in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den gewichteten Datenqualitätsindex in Prozent. Falls Sie aa nicht gelöst haben, rechnen Sie mit den Quoten 90 %, 90 %, 100 % und 80 %. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15185,17 +15196,23 @@
        "einheit": "%",
        "ergebnis": 90.70,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90.00
       },
       "loesung": [
-       "Index = 0,3 · 92 + 0,3 · 95 + 0,2 · 98 + 0,2 · 75 = 27,6 + 28,5 + 19,6 + 15,0 = 90,7 %"
+       "Index = 0,3 · 92 + 0,3 · 95 + 0,2 · 98 + 0,2 · 75 = 27,6 + 28,5 + 19,6 + 15,0 = 90,7 %",
+       "Mit dem Vorgabewert (den Quoten 90 %, 90 %, 100 % und 80 %): 0,3 · 90 + 0,3 · 90 + 0,2 · 100 + 0,2 · 80 = 90,00 %."
       ],
       "hinweise": [
        {
         "text": "Quoten mit Gewichten multipliziert und addiert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit den Quoten 90 %, 90 %, 100 % und 80 % und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "ac",
@@ -15322,30 +15339,30 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Index, wenn Aktualität und Vollständigkeit 100 % erreichen. Falls Sie ab nicht gelöst haben, rechnen Sie mit einem Index von 88 %. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele der 200 Aufträge in der Dimension Aktualität fehlerfrei sein müssten, damit der Index den Zielwert von 95 % erreicht; die übrigen Quoten bleiben unverändert. Falls Sie ab nicht gelöst haben, rechnen Sie mit einem Index von 92 %."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 98.10,
-       "toleranz": 0.005,
+       "einheit": "Aufträge",
+       "ergebnis": 193,
+       "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 95.40
+       "ersatz_ergebnis": 180
       },
       "loesung": [
-       "90,7 + 5,0 + 2,4 = 98,1 % und damit über dem Zielwert",
-       "Mit dem Vorgabewert (einem Index von 88 %): 88,0 + 5,0 + 2,4 = 95,4 %."
+       "Es fehlen 95 - 90,7 = 4,3 Prozentpunkte. 4,3 / 0,2 = 21,5 Prozentpunkte mehr Aktualität, also 75 + 21,5 = 96,5 %; 0,965 · 200 = 193 Aufträge",
+       "Mit dem Vorgabewert (einem Index von 92 %): (95 - 92) / 0,2 = 15 Prozentpunkte, also 90 %; 0,90 · 200 = 180 Aufträge."
       ],
       "hinweise": [
        {
-        "text": "beide Steigerungen zum Index addiert",
+        "text": "fehlende Prozentpunkte durch das Gewicht 0,2 geteilt",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit einem Index von 88 % und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ab nicht gelöst hat, rechnet mit einem Index von 92 % und erhält die volle Punktzahl."
       }
      },
      {
@@ -15540,13 +15557,13 @@
        "ersatz_ergebnis": 14.11
       },
       "loesung": [
-       "Abweichungsquadrate zum Mittelwert 36: 169, 25, 81, 81, 676, 49, 1; Summe 1 082.",
-       "Varianz = 1 082 / 6 = 180,33, Standardabweichung = 13,43 Jahre",
-       "Mit dem Vorgabewert (einem Mittelwert von 40 Jahren): Abweichungsquadrate zu 40: 289, 81, 25, 169, 484, 121, 25; Summe 1 194; Varianz 1 194 / 6 = 199; Standardabweichung 14,11 Jahre."
+       "Abweichungsquadrate zum Mittelwert 36: 169, 25, 81, 81, 676, 49, 1; Summe 1.082.",
+       "Varianz = 1.082 / 6 = 180,33, Standardabweichung = 13,43 Jahre",
+       "Mit dem Vorgabewert (einem Mittelwert von 40 Jahren): Abweichungsquadrate zu 40: 289, 81, 25, 169, 484, 121, 25; Summe 1.194; Varianz 1.194 / 6 = 199; Standardabweichung 14,11 Jahre."
       ],
       "hinweise": [
        {
-        "text": "Summe der Abweichungsquadrate 1 082",
+        "text": "Summe der Abweichungsquadrate 1.082",
         "punkte": 1
        },
        {
@@ -15574,8 +15591,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Die drei neuen Werte haben die Abweichung 0, die Summe bleibt 1 082.",
-       "Varianz = 1 082 / 9 = 120,22, Standardabweichung = 10,96 Jahre"
+       "Die drei neuen Werte haben die Abweichung 0, die Summe bleibt 1.082.",
+       "Varianz = 1.082 / 9 = 120,22, Standardabweichung = 10,96 Jahre"
       ],
       "hinweise": [
        {
@@ -15806,7 +15823,7 @@
        "1"
       ],
       "loesung": [
-       "T2: 750 km, 240 / 750 · 100 = 32,0 l. T3: 750 km, 255 / 750 · 100 = 34,0 l. T4: 1 050 km, 120 / 1 050 · 100 = 11,4 l."
+       "T2: 750 km, 240 / 750 · 100 = 32,0 l. T3: 750 km, 255 / 750 · 100 = 34,0 l. T4: 1.050 km, 120 / 1.050 · 100 = 11,4 l."
       ]
      },
      {
@@ -15938,11 +15955,11 @@
        "1"
       ],
       "loesung": [
-       "1 050 km, 480 / 1 050 · 100 = 45,7 l, immer noch knapp über 45 l"
+       "1.050 km, 480 / 1.050 · 100 = 45,7 l, immer noch knapp über 45 l"
       ],
       "hinweise": [
        {
-        "text": "Strecke 1 050 km",
+        "text": "Strecke 1.050 km",
         "punkte": 1
        }
       ]
@@ -15983,13 +16000,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "Regel 1: Der Kilometerstand muss größer sein als der letzte Stand dieses Fahrzeugs und darf höchstens 2 000 km darüber liegen; besser wird er automatisch aus der Telematik des Lkw übernommen.",
+       "Regel 1: Der Kilometerstand muss größer sein als der letzte Stand dieses Fahrzeugs und darf höchstens 2.000 km darüber liegen; besser wird er automatisch aus der Telematik des Lkw übernommen.",
        "Regel 2: Die Tankmenge darf das Tankvolumen des Fahrzeugs nicht überschreiten, sonst wird die Buchung markiert.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtige Validierungsregel mit Beschreibung, z. B. Kilometerstand größer als zuletzt, höchstens 2 000 km mehr",
+        "text": "richtige Validierungsregel mit Beschreibung, z. B. Kilometerstand größer als zuletzt, höchstens 2.000 km mehr",
         "punkte": 2
        },
        {
@@ -16392,7 +16409,7 @@
     "titel": "Einsatzzeiten eines ambulanten Pflegedienstes per SQL auf Plausibilität einteilen",
     "punkte": 25,
     "einleitung": [
-     "Anlage 1 zeigt die Tabelle einsatz in SQLite (Zeitangaben als Text JJJJ-MM-TT HH:MM). Ein Tag hat 1 440 Minuten."
+     "Anlage 1 zeigt die Tabelle einsatz in SQLite (Zeitangaben als Text JJJJ-MM-TT HH:MM). Ein Tag hat 1.440 Minuten."
     ],
     "teile": [
      {
@@ -16432,7 +16449,7 @@
       ],
       "hinweise": [
        {
-        "text": "Differenz der Julianischen Tage mal 1 440",
+        "text": "Differenz der Julianischen Tage mal 1.440",
         "punkte": 1
        },
        {
@@ -16688,7 +16705,7 @@
     "titel": "Gewichtsangaben im Artikelstamm eines Versandhändlers für Gartenbedarf vereinheitlichen",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt. Versandstufen: bis 1 000 g 4,90 €, über 1 000 g bis 2 000 g 6,90 €.",
+     "Anlage 1 zeigt einen Ausschnitt. Versandstufen: bis 1.000 g 4,90 €, über 1.000 g bis 2.000 g 6,90 €.",
      "Ein Programm hat bisher nur die führende Zahl gelesen und als Kilogramm gedeutet (1,2 kg wurde also 1 kg, 800 g wurde 800 kg)."
     ],
     "teile": [
@@ -16706,7 +16723,7 @@
       },
       "loesung": [
        "Regel 1: Leerzeichen entfernen, klein schreiben, ein Komma als Dezimaltrennzeichen wird zum Punkt.",
-       "Regel 2: Einheiten kg, g und gr erkennen; kg wird mal 1 000 gerechnet, gr ist gleich g; das Ergebnis wird auf ganze Gramm gerundet.",
+       "Regel 2: Einheiten kg, g und gr erkennen; kg wird mal 1.000 gerechnet, gr ist gleich g; das Ergebnis wird auf ganze Gramm gerundet.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -16814,7 +16831,7 @@
        "1"
       ],
       "loesung": [
-       "A1 1 200 g, A2 800 g, A3 500 g, A5 2 000 g, A6 350 g.",
+       "A1 1.200 g, A2 800 g, A3 500 g, A5 2.000 g, A6 350 g.",
        "Nicht eindeutig sind A4 und A7; beide gehen zur Klärung an den Einkauf."
       ]
      },
@@ -16835,7 +16852,7 @@
       ],
       "loesung": [
        "A4 hat keine Einheit, 1200 kann Gramm oder Kilogramm sein.",
-       "A7 enthält einen Punkt, der als Tausendertrennzeichen (1 500 g) oder als Dezimalpunkt (1,5 g) gemeint sein kann."
+       "A7 enthält einen Punkt, der als Tausendertrennzeichen (1.500 g) oder als Dezimalpunkt (1,5 g) gemeint sein kann."
       ],
       "hinweise": [
        {
@@ -17009,7 +17026,7 @@
       ],
       "loesung": [
        "Stufe 4,90 €: A2 (800 g), A3 (500 g), A6 (350 g).",
-       "Stufe 6,90 €: A1 (1 200 g), A5 (2 000 g, genau die Obergrenze)."
+       "Stufe 6,90 €: A1 (1.200 g), A5 (2.000 g, genau die Obergrenze)."
       ]
      },
      {
@@ -17056,7 +17073,7 @@
       },
       "loesung": [
        "Datenmodell: Das Gewicht wird als ganze Zahl in einer festen Einheit gespeichert, zum Beispiel gewicht_g INTEGER NOT NULL CHECK (gewicht_g > 0); die Einheit steht im Feldnamen und nicht im Wert.",
-       "Übernahme: Je Lieferant wird festgelegt, in welcher Spalte und Einheit das Gewicht kommt; umgewandelt wird nach den Regeln von oben, nicht eindeutige Werte werden abgewiesen und mit Grund protokolliert. Eine Plausibilitätsregel je Warengruppe (zum Beispiel Saatgut höchstens 2 000 g) zeigt Einheitenfehler sofort.",
+       "Übernahme: Je Lieferant wird festgelegt, in welcher Spalte und Einheit das Gewicht kommt; umgewandelt wird nach den Regeln von oben, nicht eindeutige Werte werden abgewiesen und mit Grund protokolliert. Eine Plausibilitätsregel je Warengruppe (zum Beispiel Saatgut höchstens 2.000 g) zeigt Einheitenfehler sofort.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -17394,7 +17411,7 @@
        "SELECT buchung_id, konto, betrag FROM ziel",
        "EXCEPT",
        "SELECT buchung_id, konto, betrag FROM quelle;",
-       "Ergebnis: B7 4713 1 250,00. B5 fehlt also im Ziel, B7 ist mit falschem Betrag angekommen."
+       "Ergebnis: B7 4713 1.250,00. B5 fehlt also im Ziel, B7 ist mit falschem Betrag angekommen."
       ],
       "hinweise": [
        {
@@ -18106,7 +18123,7 @@
    "herkunft": 556,
    "firma": "Flussland AG",
    "ausgangssituation": [
-    "Die Kfz-Versicherung Flussland AG erhält rund 1 200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12 €. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
+    "Die Kfz-Versicherung Flussland AG erhält rund 1.200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12,00 €. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
     "Niemand fühlt sich für die Datenqualität zuständig: Die Fachabteilung verweist auf die IT, die IT auf die Fachabteilung."
    ],
    "aufgabe": {
@@ -18247,8 +18264,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Fehlende Schadendaten je Monat: 1 200 · 9 % = 108.",
-       "Kosten je Monat: 108 · 12 € = 1.296,00 €; je Jahr: 1.296 · 12 = 15.552,00 €"
+       "Fehlende Schadendaten je Monat: 1.200 · 9 % = 108.",
+       "Kosten je Monat: 108 · 12,00 € = 1.296,00 €; je Jahr: 1.296 · 12 = 15.552,00 €"
       ],
       "hinweise": [
        {
@@ -18425,7 +18442,7 @@
     "titel": "Wohnfläche und Kaltmiete im Bestand einer Wohnungsgenossenschaft plausibilisieren",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt; für fünf Wohnungen sind die Kennzahlen schon berechnet. Plausibel sind nach Erfahrung der Genossenschaft eine Kaltmiete von 6 bis 16 € je m² und mindestens 10 m² Fläche je Zimmer."
+     "Anlage 1 zeigt einen Ausschnitt; für fünf Wohnungen sind die Kennzahlen schon berechnet. Plausibel sind nach Erfahrung der Genossenschaft eine Kaltmiete von 6 bis 16,00 € je m² und mindestens 10 m² Fläche je Zimmer."
     ],
     "teile": [
      {
@@ -18577,7 +18594,7 @@
        "1"
       ],
       "loesung": [
-       "W03 (66,67 €) liegt über 16 €, W06 (1,00 €) unter 6 € je m²."
+       "W03 (66,67 €) liegt über 16,00 €, W06 (1,00 €) unter 6,00 € je m²."
       ]
      },
      {
@@ -18705,7 +18722,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der einfache Mittelwert wird durch W03 stark verfälscht (15,63 statt rund 9,5 €).",
+       "Der einfache Mittelwert wird durch W03 stark verfälscht (15,63 statt rund 9,50 €).",
        "Auf Summenebene gleichen sich die Fehler fast aus (9,47 zu 9,49 €), weil W03 zu wenig Fläche und W06 zu wenig Miete hat; eine Prüfung nur über Summen oder Gesamtdurchschnitte würde die Fehler nicht zeigen, deshalb muss jeder Datensatz einzeln geprüft werden.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
@@ -18736,7 +18753,7 @@
       ],
       "loesung": [
        "W03: Komma verrutscht, gemeint sind wahrscheinlich 78 m² (dann 6,67 € je m² und 39 m² je Zimmer)",
-       "W06: Miete ohne Null erfasst, gemeint sind etwa 540 € (10,00 € je m²)",
+       "W06: Miete ohne Null erfasst, gemeint sind etwa 540,00 € (10,00 € je m²)",
        "W08: Etage oder Hausnummer im Feld Zimmer, bei 39 m² ist eine Ein- oder Zweizimmerwohnung wahrscheinlich",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -19261,11 +19278,11 @@
        "1"
       ],
       "loesung": [
-       "1 036,4 / 8 = 129,55 mg/dl"
+       "1.036,4 / 8 = 129,55 mg/dl"
       ],
       "hinweise": [
        {
-        "text": "Summe 1 036,4",
+        "text": "Summe 1.036,4",
         "punkte": 1
        }
       ]
@@ -20749,7 +20766,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Wertabweichungen in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Wertabweichungen in €. Falls Sie ca nicht gelöst haben, rechnen Sie mit den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -20757,23 +20774,29 @@
        "einheit": "€",
        "ergebnis": -266.55,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": -265.00
       },
       "loesung": [
-       "-2,25 + 0 - 41,80 + 7,50 - 360,00 + 130,00 = -266,55 €"
+       "-2,25 + 0 - 41,80 + 7,50 - 360,00 + 130,00 = -266,55 €",
+       "Mit dem Vorgabewert (den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 €): -3,00 - 40,00 + 8,00 - 350,00 + 120,00 = -265,00 €."
       ],
       "hinweise": [
        {
         "text": "Vorzeichen beachtet",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 € und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Wertabweichungen in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Wertabweichungen in €. Falls Sie ca nicht gelöst haben, rechnen Sie mit den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -20781,17 +20804,23 @@
        "einheit": "€",
        "ergebnis": 541.55,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 521.00
       },
       "loesung": [
-       "2,25 + 41,80 + 7,50 + 360,00 + 130,00 = 541,55 €"
+       "2,25 + 41,80 + 7,50 + 360,00 + 130,00 = 541,55 €",
+       "Mit dem Vorgabewert (den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 €): 3,00 + 40,00 + 8,00 + 350,00 + 120,00 = 521,00 €."
       ],
       "hinweise": [
        {
         "text": "Beträge ohne Vorzeichen addiert",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit den Wertabweichungen -3,00 €, -40,00 €, +8,00 €, -350,00 € und +120,00 € und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "db",
@@ -21152,7 +21181,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sie dürfen nicht ungeprüft abgerechnet werden, weil die Gebühr sonst auf falschen Daten beruht (bei L3 144 € zu viel). Sie werden bis zur Klärung zurückgehalten."
+       "Sie dürfen nicht ungeprüft abgerechnet werden, weil die Gebühr sonst auf falschen Daten beruht (bei L3 zahlt der Kunde 144,00 € zu viel). Sie werden bis zur Klärung zurückgehalten."
       ],
       "hinweise": [
        {
@@ -22387,7 +22416,8 @@
          "K2",
          {
           "loesung": [
-           "+497112345678"
+           "+497112345678",
+           "+497.112.345.678"
           ],
           "punkte": 1
          }
@@ -22396,7 +22426,8 @@
          "K3",
          {
           "loesung": [
-           "+49715198765"
+           "+49715198765",
+           "+49.715.198.765"
           ],
           "punkte": 1
          }
@@ -22405,7 +22436,8 @@
          "K4",
          {
           "loesung": [
-           "+49715198765"
+           "+49715198765",
+           "+49.715.198.765"
           ],
           "punkte": 1
          }
@@ -22414,7 +22446,8 @@
          "K5",
          {
           "loesung": [
-           "+491725556667"
+           "+491725556667",
+           "+491.725.556.667"
           ],
           "punkte": 1
          }
@@ -22438,7 +22471,8 @@
          "K8",
          {
           "loesung": [
-           "+4315123456"
+           "+4315123456",
+           "+4.315.123.456"
           ],
           "punkte": 1
          }
@@ -22836,7 +22870,7 @@
        "1"
       ],
       "loesung": [
-       "|80 - 70| + |35 - 0| + |60 - 90| = 10 + 35 + 30 = 75 €"
+       "|80 - 70| + |35 - 0| + |60 - 90| = 10 + 35 + 30 = 75,00 €"
       ],
       "hinweise": [
        {
@@ -22939,7 +22973,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Bei Q5 stehen drei gleiche Spenden von 30 €, aber nur 60 € in der Summe. Mit dem Kontoauszug wird geprüft, ob eine Spende doppelt erfasst wurde; die falsche Zeile oder die Summe wird mit Beleg berichtigt."
+       "Bei Q5 stehen drei gleiche Spenden von 30,00 €, aber nur 60,00 € in der Summe. Mit dem Kontoauszug wird geprüft, ob eine Spende doppelt erfasst wurde; die falsche Zeile oder die Summe wird mit Beleg berichtigt."
       ],
       "hinweise": [
        {
@@ -23290,7 +23324,7 @@
    "herkunft": 571,
    "firma": "Möbelwerkstätten Eichberg KG",
    "ausgangssituation": [
-    "Die Möbelwerkstätten Eichberg KG führen ein neues ERP-System ein. Für die Übernahme des Artikelstamms mit 4 000 Artikeln wurden Abnahmekriterien vereinbart. Die Geschäftsführung fragt, ob die Übernahme wie geplant stattfinden kann."
+    "Die Möbelwerkstätten Eichberg KG führen ein neues ERP-System ein. Für die Übernahme des Artikelstamms mit 4.000 Artikeln wurden Abnahmekriterien vereinbart. Die Geschäftsführung fragt, ob die Übernahme wie geplant stattfinden kann."
    ],
    "anlagen": [
     {
@@ -23434,10 +23468,10 @@
        "1"
       ],
       "loesung": [
-       "Bezeichnung: (4 000 - 12) / 4 000 = 99,70 %, erfüllt.",
-       "Gewicht: (4 000 - 180) / 4 000 = 95,50 %, nicht erfüllt.",
-       "Warengruppe: (4 000 - 9) / 4 000 = 99,78 % (99,775 kaufmännisch gerundet), nicht erfüllt, weil 100 % verlangt sind.",
-       "Dubletten: 26 / 4 000 = 0,65 %, nicht erfüllt."
+       "Bezeichnung: (4.000 - 12) / 4.000 = 99,70 %, erfüllt.",
+       "Gewicht: (4.000 - 180) / 4.000 = 95,50 %, nicht erfüllt.",
+       "Warengruppe: (4.000 - 9) / 4.000 = 99,78 % (99,775 kaufmännisch gerundet), nicht erfüllt, weil 100 % verlangt sind.",
+       "Dubletten: 26 / 4.000 = 0,65 %, nicht erfüllt."
       ]
      },
      {
@@ -23480,11 +23514,11 @@
        "1"
       ],
       "loesung": [
-       "99 % von 4 000 sind 3 960 gefüllte Werte, vorhanden sind 3 820; es fehlen mindestens 140"
+       "99 % von 4.000 sind 3.960 gefüllte Werte, vorhanden sind 3.820; es fehlen mindestens 140"
       ],
       "hinweise": [
        {
-        "text": "3 960 gefüllte Werte nötig",
+        "text": "3.960 gefüllte Werte nötig",
         "punkte": 1
        }
       ]
@@ -23507,7 +23541,7 @@
        "1"
       ],
       "loesung": [
-       "0,5 % von 4 000 sind 20; mindestens 26 - 20 = 6, sinnvoll ist es, alle 26 zu bereinigen"
+       "0,5 % von 4.000 sind 20; mindestens 26 - 20 = 6, sinnvoll ist es, alle 26 zu bereinigen"
       ],
       "hinweise": [
        {
@@ -24334,7 +24368,7 @@
        "1"
       ],
       "loesung": [
-       "(40 + 38 + 46 + 45) / (400 + 380 + 420 + 410) = 169 / 1 610 = 10,50 %"
+       "(40 + 38 + 46 + 45) / (400 + 380 + 420 + 410) = 169 / 1.610 = 10,50 %"
       ],
       "hinweise": [
        {
@@ -24361,11 +24395,11 @@
        "1"
       ],
       "loesung": [
-       "(27 + 22 + 17 + 18) / (450 + 430 + 400 + 440) = 84 / 1 720 = 4,88 %"
+       "(27 + 22 + 17 + 18) / (450 + 430 + 400 + 440) = 84 / 1.720 = 4,88 %"
       ],
       "hinweise": [
        {
-        "text": "Summen 84 und 1 720",
+        "text": "Summen 84 und 1.720",
         "punkte": 1
        }
       ]
@@ -24574,7 +24608,7 @@
    "herkunft": 575,
    "firma": "Bürgerenergie Sonnenacker",
    "ausgangssituation": [
-    "Die Bürgerenergie Sonnenacker betreibt einen Solarpark mit 2 000 kW Nennleistung (kWp). Ein Sensor misst die Einstrahlung in W/m², der Zähler am Wechselrichter die Leistung in kW. Ein Monatsbericht soll nur plausible Daten enthalten."
+    "Die Bürgerenergie Sonnenacker betreibt einen Solarpark mit 2.000 kW Nennleistung (kWp). Ein Sensor misst die Einstrahlung in W/m², der Zähler am Wechselrichter die Leistung in kW. Ein Monatsbericht soll nur plausible Daten enthalten."
    ],
    "anlagen": [
     {
@@ -24629,7 +24663,7 @@
     "titel": "Einstrahlungs- und Leistungsdaten eines Solarparks gegeneinander plausibilisieren",
     "punkte": 22,
     "einleitung": [
-     "Anlage 1 zeigt die Messwerte eines Tages. Die Performance Ratio (PR) ist hier vereinfacht PR = Leistung / (Einstrahlung / 1 000 · 2 000); üblich sind Werte zwischen 0,6 und 0,95.",
+     "Anlage 1 zeigt die Messwerte eines Tages. Die Performance Ratio (PR) ist hier vereinfacht PR = Leistung / (Einstrahlung / 1.000 · 2.000); üblich sind Werte zwischen 0,6 und 0,95.",
      "Zusätzlich gelten zwei Regeln ohne PR: R1 Die Leistung ist nicht größer als die Nennleistung. R2 Ohne Einstrahlung ist die Leistung 0."
     ],
     "teile": [
@@ -24697,9 +24731,9 @@
        "1"
       ],
       "loesung": [
-       "08:00: 480 / (0,3 · 2 000) = 480 / 600 = 0,80.",
-       "10:00: 1 050 / 1 400 = 0,75. 12:00: 2 400 / 1 700 = 1,41.",
-       "14:00: 1 280 / 1 600 = 0,80. 16:00: 120 / 800 = 0,15."
+       "08:00: 480 / (0,3 · 2.000) = 480 / 600 = 0,80.",
+       "10:00: 1.050 / 1.400 = 0,75. 12:00: 2.400 / 1.700 = 1,41.",
+       "14:00: 1.280 / 1.600 = 0,80. 16:00: 120 / 800 = 0,15."
       ]
      },
      {
@@ -24757,7 +24791,7 @@
        "1"
       ],
       "loesung": [
-       "R1 verletzt 12:00 mit 2 400 kW, R2 verletzt 22:00 mit 35 kW bei Einstrahlung 0. Auffällig sind damit insgesamt 12:00, 16:00 und 22:00."
+       "R1 verletzt 12:00 mit 2.400 kW, R2 verletzt 22:00 mit 35 kW bei Einstrahlung 0. Auffällig sind damit insgesamt 12:00, 16:00 und 22:00."
       ]
      },
      {
@@ -25061,7 +25095,7 @@
        "SELECT l.schueler FROM lastschrift l",
        "LEFT JOIN teilnahme t ON t.schueler = l.schueler",
        "WHERE t.schueler IS NULL;",
-       "Ergebnis: S5 (Lastschrift über 50 € ohne aktiven Kurs)."
+       "Ergebnis: S5 (Lastschrift über 50,00 € ohne aktiven Kurs)."
       ],
       "hinweise": [
        {
@@ -25125,7 +25159,7 @@
        "1"
       ],
       "loesung": [
-       "S4 60 € (keine Lastschrift) und S3 5 €, zusammen 65 € im Monat"
+       "S4 60,00 € (keine Lastschrift) und S3 5,00 €, zusammen 65,00 € im Monat"
       ],
       "hinweise": [
        {
@@ -25152,7 +25186,7 @@
        "1"
       ],
       "loesung": [
-       "S5 50 € im Monat ohne aktiven Kurs; der Betrag muss geprüft und gegebenenfalls erstattet werden"
+       "S5 50,00 € im Monat ohne aktiven Kurs; der Betrag muss geprüft und gegebenenfalls erstattet werden"
       ],
       "hinweise": [
        {
@@ -25731,7 +25765,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den durchschnittlichen Füllgrad der vier Pflichtfelder in Prozent."
+       "Berechnen Sie den durchschnittlichen Füllgrad der vier Pflichtfelder in Prozent. Falls Sie ba nicht gelöst haben, rechnen Sie mit den Füllgraden 85 %, 75 %, 65 % und 95 %."
       ],
       "punkte": 2,
       "antwort": {
@@ -25739,20 +25773,26 @@
        "einheit": "%",
        "ergebnis": 75,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 80
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "(80 + 70 + 60 + 90) / 4 = 75 %"
+       "(80 + 70 + 60 + 90) / 4 = 75 %",
+       "Mit dem Vorgabewert (den Füllgraden 85 %, 75 %, 65 % und 95 %): (85 + 75 + 65 + 95) / 4 = 80 %."
       ],
       "hinweise": [
        {
         "text": "Mittel der vier Füllgrade",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit den Füllgraden 85 %, 75 %, 65 % und 95 % und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "bc",
@@ -25877,7 +25917,7 @@
    "herkunft": 579,
    "firma": "Stadtwerke Kupferaue",
    "ausgangssituation": [
-    "Die Stadtwerke Kupferaue erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
+    "Die Stadtwerke Kupferaue erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1.530.000 kWh Verlust (Einspeisung 10.080.000 kWh minus abgerechneter Verbrauch 8.550.000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
    ],
    "anlagen": [
     {
@@ -26008,7 +26048,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10 080 000 kWh / 1,12 = 9 000 000 kWh"
+       "10.080.000 kWh / 1,12 = 9.000.000 kWh"
       ],
       "hinweise": [
        {
@@ -26021,7 +26061,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Verlust in kWh. Falls Sie bc nicht gelöst haben, rechnen Sie mit 9 500 000 kWh."
+       "Berechnen Sie den richtigen Verlust in kWh. Falls Sie bc nicht gelöst haben, rechnen Sie mit 9.500.000 kWh."
       ],
       "punkte": 2,
       "antwort": {
@@ -26033,8 +26073,8 @@
        "ersatz_ergebnis": 950000
       },
       "loesung": [
-       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung",
-       "Mit dem Vorgabewert (9 500 000 kWh): 9 500 000 kWh - 8 550 000 kWh = 950 000 kWh.",
+       "9.000.000 kWh - 8.550.000 kWh = 450.000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung",
+       "Mit dem Vorgabewert (9.500.000 kWh): 9.500.000 kWh - 8.550.000 kWh = 950.000 kWh.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -26045,7 +26085,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bc",
-       "text": "Folgefehler: Wer bc nicht gelöst hat, rechnet mit 9 500 000 kWh und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bc nicht gelöst hat, rechnet mit 9.500.000 kWh und erhält die volle Punktzahl."
       }
      },
      {
@@ -26061,7 +26101,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Abweichung beträgt 1 530 000 - 450 000 = 1 080 000 kWh; das sind genau 12 % der richtigen Einspeisung (0,12 · 9 000 000). Der Fehler der Einspeisung geht vollständig in die Differenz ein, deshalb steigt der Verlust um 240 %."
+       "Die Abweichung beträgt 1.530.000 - 450.000 = 1.080.000 kWh; das sind genau 12 % der richtigen Einspeisung (0,12 · 9.000.000). Der Fehler der Einspeisung geht vollständig in die Differenz ein, deshalb steigt der Verlust um 240 %."
       ],
       "hinweise": [
        {
@@ -26153,7 +26193,7 @@
     "titel": "Artikeldaten eines Gartenversands über eine REST-API an einen Marktplatz liefern",
     "punkte": 25,
     "einleitung": [
-     "Anlage 1 zeigt die geplante Anfrage. Der Bestand umfasst 18 450 Artikel; eine Seite liefert höchstens 200 Artikel. Die API erlaubt je Partner 60 Anfragen pro Minute. Täglich ändern sich etwa 2 % der Artikel; für den Änderungsabruf gibt es einen Filter geaendert_seit."
+     "Anlage 1 zeigt die geplante Anfrage. Der Bestand umfasst 18.450 Artikel; eine Seite liefert höchstens 200 Artikel. Die API erlaubt je Partner 60 Anfragen pro Minute. Täglich ändern sich etwa 2 % der Artikel; für den Änderungsabruf gibt es einen Filter geaendert_seit."
     ],
     "teile": [
      {
@@ -26276,7 +26316,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 450 / 200 = 92,25, also 93 Anfragen"
+       "18.450 / 200 = 92,25, also 93 Anfragen"
       ],
       "hinweise": [
        {
@@ -26324,7 +26364,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 % von 18 450 = 369 Artikel; 369 / 200 = 1,845, also 2 Anfragen"
+       "2 % von 18.450 = 369 Artikel; 369 / 200 = 1,845, also 2 Anfragen"
       ],
       "hinweise": [
        {
@@ -26614,7 +26654,7 @@
        "LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31'",
        "WHERE k.region = 'Nord'",
        "GROUP BY k.kd_nr, k.name;",
-       "Ergebnis: 1001 Hansen Elektro 2 Aufträge 1 630,00; 1003 Lichtbau Petersen 2 Aufträge 2 000,00; 1004 Kraft und Sohn 0 Aufträge 0."
+       "Ergebnis: 1001 Hansen Elektro 2 Aufträge 1.630,00; 1003 Lichtbau Petersen 2 Aufträge 2.000,00; 1004 Kraft und Sohn 0 Aufträge 0."
       ],
       "hinweise": [
        {
@@ -27124,7 +27164,7 @@
     "titel": "Verfügbarkeit der Sendungsverfolgung einer Spedition in Reihenschaltung berechnen",
     "punkte": 20,
     "einleitung": [
-     "Anlage 1 zeigt die Jahresverfügbarkeiten. Ein Großkunde verlangt im Vertrag eine Verfügbarkeit von mindestens 99,0 %. Rechnen Sie mit 8 760 Stunden je Jahr."
+     "Anlage 1 zeigt die Jahresverfügbarkeiten. Ein Großkunde verlangt im Vertrag eine Verfügbarkeit von mindestens 99,0 %. Rechnen Sie mit 8.760 Stunden je Jahr."
     ],
     "teile": [
      {
@@ -27214,12 +27254,12 @@
        "ersatz_ergebnis": 96.4
       },
       "loesung": [
-       "(1 - 0,98904) · 8 760 h = 96,0 Stunden je Jahr",
-       "Mit der gerundeten Gesamtverfügbarkeit 98,90 %: 0,011 · 8 760 h = 96,4 Stunden (ebenfalls richtig)."
+       "(1 - 0,98904) · 8.760 h = 96,0 Stunden je Jahr",
+       "Mit der gerundeten Gesamtverfügbarkeit 98,90 %: 0,011 · 8.760 h = 96,4 Stunden (ebenfalls richtig)."
       ],
       "hinweise": [
        {
-        "text": "(1 - Verfügbarkeit) mal 8 760 h",
+        "text": "(1 - Verfügbarkeit) mal 8.760 h",
         "punkte": 1
        }
       ],
@@ -27241,7 +27281,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Anforderung von 99,0 % wird mit 98,90 % knapp verfehlt; erlaubt wären 1 % von 8 760 h = 87,6 Stunden Ausfall, erwartet sind rund 96 Stunden."
+       "Die Anforderung von 99,0 % wird mit 98,90 % knapp verfehlt; erlaubt wären 1 % von 8.760 h = 87,6 Stunden Ausfall, erwartet sind rund 96 Stunden."
       ],
       "hinweise": [
        {
@@ -27320,12 +27360,12 @@
        "ersatz_ergebnis": 52.6
       },
       "loesung": [
-       "(1 - 0,99399) · 8 760 h = 52,7 Stunden je Jahr; die Anforderung ist damit erfüllt.",
-       "Mit der gerundeten Gesamtverfügbarkeit 99,40 %: 0,006 · 8 760 h = 52,6 Stunden (ebenfalls richtig)."
+       "(1 - 0,99399) · 8.760 h = 52,7 Stunden je Jahr; die Anforderung ist damit erfüllt.",
+       "Mit der gerundeten Gesamtverfügbarkeit 99,40 %: 0,006 · 8.760 h = 52,6 Stunden (ebenfalls richtig)."
       ],
       "hinweise": [
        {
-        "text": "(1 - neue Verfügbarkeit) mal 8 760 h",
+        "text": "(1 - neue Verfügbarkeit) mal 8.760 h",
         "punkte": 1
        }
       ],
@@ -27497,7 +27537,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Server mindestens nötig sind."
+       "Ermitteln Sie, wie viele Server mindestens nötig sind. Falls Sie ba nicht gelöst haben, rechnen Sie mit einer Verfügbarkeit von 99,995 % bei zwei Servern."
       ],
       "punkte": 2,
       "antwort": {
@@ -27505,11 +27545,17 @@
        "einheit": "Server",
        "ergebnis": 3,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 2
       },
       "loesung": [
-       "Zwei Server erreichen 99,99 % nicht (99,96 %), nötig sind mindestens drei Server."
-      ]
+       "Zwei Server erreichen 99,99 % nicht (99,96 %), nötig sind mindestens drei Server.",
+       "Mit dem Vorgabewert (einer Verfügbarkeit von 99,995 % bei zwei Servern): 99,995 % liegt über 99,99 %, also genügen zwei Server."
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit einer Verfügbarkeit von 99,995 % bei zwei Servern und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "ca",
@@ -27526,11 +27572,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 24 · 60 = 43 200 Minuten; 0,0001 · 43 200 = 4,32 Minuten"
+       "30 · 24 · 60 = 43.200 Minuten; 0,0001 · 43.200 = 4,32 Minuten"
       ],
       "hinweise": [
        {
-        "text": "43 200 Minuten je Monat",
+        "text": "43.200 Minuten je Monat",
         "punkte": 1
        }
       ]
@@ -27550,7 +27596,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "0,0004 · 43 200 = 17,28 Minuten, das Vierfache des erlaubten Werts"
+       "0,0004 · 43.200 = 17,28 Minuten, das Vierfache des erlaubten Werts"
       ],
       "hinweise": [
        {
@@ -27847,7 +27893,7 @@
    "herkunft": 586,
    "firma": "Bibliotheksverbund Westtal",
    "ausgangssituation": [
-    "Der Bibliotheksverbund Westtal stellt seinen 40 Mitgliedsbibliotheken eine Auswertungsdatenbank bereit. Die Tabelle ausleihe(id, bibliothek_id, datum, medium_id) enthält 12 000 000 Zeilen aus 48 Monaten, gleichmäßig auf Bibliotheken und Monate verteilt."
+    "Der Bibliotheksverbund Westtal stellt seinen 40 Mitgliedsbibliotheken eine Auswertungsdatenbank bereit. Die Tabelle ausleihe(id, bibliothek_id, datum, medium_id) enthält 12.000.000 Zeilen aus 48 Monaten, gleichmäßig auf Bibliotheken und Monate verteilt."
    ],
    "anlagen": [
     {
@@ -27940,7 +27986,7 @@
        "1"
       ],
       "loesung": [
-       "12 000 000 / 40 / 48 = 6 250 Zeilen, nur rund 0,05 % der Tabelle"
+       "12.000.000 / 40 / 48 = 6.250 Zeilen, nur rund 0,05 % der Tabelle"
       ],
       "hinweise": [
        {
@@ -27964,7 +28010,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "300 · 6 Sekunden = 1 800 Sekunden = 30 Minuten je Tag"
+       "300 · 6 Sekunden = 1.800 Sekunden = 30 Minuten je Tag"
       ],
       "hinweise": [
        {
@@ -28083,7 +28129,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den zusätzlichen Speicher des Index in MB bei 30 Byte je Eintrag (1 MB = 1 000 000 Byte)."
+       "Berechnen Sie den zusätzlichen Speicher des Index in MB bei 30 Byte je Eintrag (1 MB = 1.000.000 Byte)."
       ],
       "punkte": 2,
       "antwort": {
@@ -28094,7 +28140,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 000 000 · 30 Byte = 360 000 000 Byte = 360 MB"
+       "12.000.000 · 30 Byte = 360.000.000 Byte = 360 MB"
       ],
       "hinweise": [
        {
@@ -28122,7 +28168,7 @@
      "art": "text",
      "titel": "Mengen und Preise",
      "zeilen": [
-      "je Mandant und Jahr durchschnittlich 1 800 Belege",
+      "je Mandant und Jahr durchschnittlich 1.800 Belege",
       "je Beleg durchschnittlich 0,3 MB (PDF)",
       "Online-Speicher im Produktivsystem: 0,10 € je GB und Monat",
       "Archivspeicher: 0,01 € je GB und Monat"
@@ -28133,7 +28179,7 @@
     "titel": "Revisionssicheres Belegarchiv einer Steuerkanzlei mit Speicher- und Kostenrechnung planen",
     "punkte": 25,
     "einleitung": [
-     "Anlage 1 zeigt die Mengen und Preise. Vereinfacht gilt für Buchungsbelege eine Aufbewahrungsfrist von 8 Jahren. Rechnen Sie mit 1 GB = 1 000 MB."
+     "Anlage 1 zeigt die Mengen und Preise. Vereinfacht gilt für Buchungsbelege eine Aufbewahrungsfrist von 8 Jahren. Rechnen Sie mit 1 GB = 1.000 MB."
     ],
     "teile": [
      {
@@ -28197,7 +28243,7 @@
        "1"
       ],
       "loesung": [
-       "420 · 1 800 = 756 000 Belege; 756 000 · 0,3 MB = 226 800 MB = 226,8 GB"
+       "420 · 1.800 = 756.000 Belege; 756.000 · 0,3 MB = 226.800 MB = 226,8 GB"
       ],
       "hinweise": [
        {
@@ -28222,8 +28268,8 @@
        "ersatz_ergebnis": 2000.0
       },
       "loesung": [
-       "8 · 226,8 GB = 1 814,4 GB",
-       "Mit dem Vorgabewert (250 GB je Jahr): 8 · 250 GB = 2 000,0 GB."
+       "8 · 226,8 GB = 1.814,4 GB",
+       "Mit dem Vorgabewert (250 GB je Jahr): 8 · 250 GB = 2.000,0 GB."
       ],
       "hinweise": [
        {
@@ -28240,7 +28286,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2.000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28255,8 +28301,8 @@
        "1"
       ],
       "loesung": [
-       "1 814,4 GB · 0,10 € · 12 = 2.177,28 €",
-       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,10 € · 12 = 2.400,00 €."
+       "1.814,4 GB · 0,10 € · 12 = 2.177,28 €",
+       "Mit dem Vorgabewert (2.000 GB): 2.000 GB · 0,10 € · 12 = 2.400,00 €."
       ],
       "hinweise": [
        {
@@ -28266,14 +28312,14 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2 000 GB und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2.000 GB und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2 000 GB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in €. Falls Sie bb nicht gelöst haben, rechnen Sie mit 2.000 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28288,9 +28334,9 @@
        "1"
       ],
       "loesung": [
-       "1 814,4 GB · 0,01 € · 12 = 217,728 €, rund 217,73 €",
+       "1.814,4 GB · 0,01 € · 12 = 217,728 €, rund 217,73 €",
        "Die Auslagerung spart rund 1.959,55 € je Jahr; zusätzlich werden Sicherungen kleiner und schneller.",
-       "Mit dem Vorgabewert (2 000 GB): 2 000 GB · 0,01 € · 12 = 240,00 €."
+       "Mit dem Vorgabewert (2.000 GB): 2.000 GB · 0,01 € · 12 = 240,00 €."
       ],
       "hinweise": [
        {
@@ -28300,7 +28346,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2 000 GB und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 2.000 GB und erhält die volle Punktzahl."
       }
      },
      {
@@ -28593,7 +28639,7 @@
        "1"
       ],
       "loesung": [
-       "(420 + 0 + 150) / (420 + 380 + 300) = 570 / 1 100 = rund 51,8 %"
+       "(420 + 0 + 150) / (420 + 380 + 300) = 570 / 1.100 = rund 51,8 %"
       ],
       "hinweise": [
        {
@@ -28872,7 +28918,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 · 10^9 Byte · 8 = 96 · 10^9 Bit; 96 · 10^9 Bit / 50 · 10^6 Bit/s = 1 920 Sekunden = 32 Minuten"
+       "12 · 10^9 Byte · 8 = 96 · 10^9 Bit; 96 · 10^9 Bit / 50 · 10^6 Bit/s = 1.920 Sekunden = 32 Minuten"
       ],
       "hinweise": [
        {
@@ -29123,7 +29169,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 60 / 5 = 288 Messungen je Parkhaus und Tag; 14 · 288 = 4 032 Messwerte"
+       "24 · 60 / 5 = 288 Messungen je Parkhaus und Tag; 14 · 288 = 4.032 Messwerte"
       ],
       "hinweise": [
        {
@@ -29136,7 +29182,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 4 000 Messwerten je Tag."
+       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 4.000 Messwerten je Tag."
       ],
       "punkte": 2,
       "antwort": {
@@ -29148,8 +29194,8 @@
        "ersatz_ergebnis": 1460000
       },
       "loesung": [
-       "4 032 · 365 = 1 471 680 Messwerte",
-       "Mit dem Vorgabewert (4 000 Messwerten je Tag): 4 000 · 365 = 1 460 000 Messwerte."
+       "4.032 · 365 = 1.471.680 Messwerte",
+       "Mit dem Vorgabewert (4.000 Messwerten je Tag): 4.000 · 365 = 1.460.000 Messwerte."
       ],
       "hinweise": [
        {
@@ -29159,14 +29205,14 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 4 000 Messwerten je Tag und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 4.000 Messwerten je Tag und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Falls Sie cb nicht gelöst haben, rechnen Sie mit 1 500 000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1.000.000 Byte). Falls Sie cb nicht gelöst haben, rechnen Sie mit 1.500.000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -29178,9 +29224,9 @@
        "ersatz_ergebnis": 180.0
       },
       "loesung": [
-       "1 471 680 · 120 Byte = 176 601 600 Byte, also rund 176,6 MB je Jahr.",
+       "1.471.680 · 120 Byte = 176.601.600 Byte, also rund 176,6 MB je Jahr.",
        "Die Datenmenge ist klein, ein Archiv aller Jahre kann ohne Weiteres angeboten werden.",
-       "Mit dem Vorgabewert (1 500 000 Messwerten je Jahr): 1 500 000 · 120 Byte = 180 000 000 Byte = 180,0 MB."
+       "Mit dem Vorgabewert (1.500.000 Messwerten je Jahr): 1.500.000 · 120 Byte = 180.000.000 Byte = 180,0 MB."
       ],
       "hinweise": [
        {
@@ -29190,7 +29236,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1 500 000 Messwerten je Jahr und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1.500.000 Messwerten je Jahr und erhält die volle Punktzahl."
       }
      }
     ]
@@ -29428,7 +29474,8 @@
            "3006",
            "3 006,00",
            "3.006,00",
-           "3 006"
+           "3 006",
+           "3.006"
           ],
           "punkte": 1
          }
@@ -29440,7 +29487,7 @@
       ],
       "loesung": [
        "lehmann sieht die Filialen 2 und 5.",
-       "Filiale 2: 2 110,00 + 1 990,50 = 4 100,50. Filiale 5: 1 475,60 + 1 530,40 = 3 006,00."
+       "Filiale 2: 2.110,00 + 1.990,50 = 4.100,50. Filiale 5: 1.475,60 + 1.530,40 = 3.006,00."
       ]
      },
      {
@@ -29692,7 +29739,7 @@
        "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe",
        "FROM leistung",
        "GROUP BY monat, bereich;",
-       "Ergebnis: 2026-08 Arznei 1 85.20; 2026-08 Krankenhaus 2 6000.00; 2026-09 Arznei 2 162.80."
+       "Ergebnis: 2026-08 Arznei 1 85.20; 2026-08 Krankenhaus 2 6000.00; 2026-09 Arznei 2.162.80."
       ],
       "hinweise": [
        {
@@ -30843,11 +30890,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 24 · 60 = 43 200 Minuten; 0,05 % davon = 21,6 Minuten"
+       "30 · 24 · 60 = 43.200 Minuten; 0,05 % davon = 21,6 Minuten"
       ],
       "hinweise": [
        {
-        "text": "43 200 Minuten im September",
+        "text": "43.200 Minuten im September",
         "punkte": 1
        }
       ]
@@ -30870,7 +30917,7 @@
        "2"
       ],
       "loesung": [
-       "Ausfall laut Vertrag 12 + 25 + 8 = 45 Minuten; 1 - 45 / 43 200 = 0,998958, also rund 99,90 %"
+       "Ausfall laut Vertrag 12 + 25 + 8 = 45 Minuten; 1 - 45 / 43.200 = 0,998958, also rund 99,90 %"
       ],
       "hinweise": [
        {
@@ -30897,7 +30944,7 @@
        "1"
       ],
       "loesung": [
-       "99,90 % liegt im Bereich 99,0 % bis unter 99,95 %: 10 % von 1.800,00 € = 180 €"
+       "99,90 % liegt im Bereich 99,0 % bis unter 99,95 %: 10 % von 1.800,00 € = 180,00 €"
       ],
       "hinweise": [
        {
@@ -30924,7 +30971,7 @@
        "2"
       ],
       "loesung": [
-       "45 + 40 = 85 Minuten; 1 - 85 / 43 200 = 0,998032, also rund 99,80 %; die Gutschrift bliebe bei 10 %"
+       "45 + 40 = 85 Minuten; 1 - 85 / 43.200 = 0,998032, also rund 99,80 %; die Gutschrift bliebe bei 10 %"
       ],
       "hinweise": [
        {
@@ -30949,7 +30996,7 @@
        "2"
       ],
       "loesung": [
-       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 € gleichen den Schaden für Kunden und Ruf nicht aus.",
+       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180,00 € gleichen den Schaden für Kunden und Ruf nicht aus.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
@@ -31031,7 +31078,7 @@
     "titel": "Datenverlust bei Ausfällen der Maschinendatenerfassung einer Molkerei aus MTBF und MTTR ableiten",
     "punkte": 21,
     "einleitung": [
-     "Anlage 1 zeigt die sechs Ausfälle des letzten Jahres (8 760 Stunden)."
+     "Anlage 1 zeigt die sechs Ausfälle des letzten Jahres (8.760 Stunden)."
     ],
     "teile": [
      {
@@ -31128,7 +31175,7 @@
        "1"
       ],
       "loesung": [
-       "(8 760 - 30) / 6 = 8 730 / 6 = 1 455 Stunden"
+       "(8.760 - 30) / 6 = 8.730 / 6 = 1.455 Stunden"
       ],
       "hinweise": [
        {
@@ -31141,7 +31188,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit des Erfassungssystems in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit des Erfassungssystems in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1.500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31153,8 +31200,8 @@
        "ersatz_ergebnis": 99.67
       },
       "loesung": [
-       "1 455 / (1 455 + 5) = 0,996575, also rund 99,66 %",
-       "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 505 = 0,996678, also 99,67 %."
+       "1.455 / (1.455 + 5) = 0,996575, also rund 99,66 %",
+       "Mit dem Vorgabewert (einer MTBF von 1.500 Stunden): 1.500 / 1.505 = 0,996678, also 99,67 %."
       ],
       "hinweise": [
        {
@@ -31164,14 +31211,14 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1 500 Stunden und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1.500 Stunden und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt, Angabe in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt, Angabe in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1.500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31183,8 +31230,8 @@
        "ersatz_ergebnis": 99.87
       },
       "loesung": [
-       "1 455 / 1 457 = 0,998627, also rund 99,86 %",
-       "Mit dem Vorgabewert (einer MTBF von 1 500 Stunden): 1 500 / 1 502 = 0,998668, also 99,87 %."
+       "1.455 / 1.457 = 0,998627, also rund 99,86 %",
+       "Mit dem Vorgabewert (einer MTBF von 1.500 Stunden): 1.500 / 1.502 = 0,998668, also 99,87 %."
       ],
       "hinweise": [
        {
@@ -31194,7 +31241,7 @@
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1 500 Stunden und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit einer MTBF von 1.500 Stunden und erhält die volle Punktzahl."
       }
      },
      {
@@ -31414,7 +31461,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Ausfallzeit in Stunden je Jahr (8 760 Stunden) mit der gerundeten Gesamtverfügbarkeit aus bb. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die erwartete Ausfallzeit in Stunden je Jahr (8.760 Stunden) mit der gerundeten Gesamtverfügbarkeit aus bb. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -31426,12 +31473,12 @@
        "ersatz_ergebnis": 43.8
       },
       "loesung": [
-       "(1 - 0,9964) · 8 760 = 31,536, also rund 31,5 Stunden je Jahr.",
-       "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 8 760 = 43,8 Stunden."
+       "(1 - 0,9964) · 8.760 = 31,536, also rund 31,5 Stunden je Jahr.",
+       "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 8.760 = 43,8 Stunden."
       ],
       "hinweise": [
        {
-        "text": "(1 - Verfügbarkeit) mal 8 760 Stunden",
+        "text": "(1 - Verfügbarkeit) mal 8.760 Stunden",
         "punkte": 1
        }
       ],
@@ -31665,8 +31712,8 @@
        "ersatz_ergebnis": 2000
       },
       "loesung": [
-       "20 · 80 GB = 1 600 GB",
-       "Mit dem Vorgabewert (25 Medien): 25 · 80 GB = 2 000 GB."
+       "20 · 80 GB = 1.600 GB",
+       "Mit dem Vorgabewert (25 Medien): 25 · 80 GB = 2.000 GB."
       ],
       "hinweise": [
        {
@@ -31847,7 +31894,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 10^12 Byte · 8 = 16 · 10^12 Bit; 16 · 10^12 / 40 · 10^6 Bit/s = 400 000 Sekunden = rund 111,1 Stunden"
+       "2 · 10^12 Byte · 8 = 16 · 10^12 Bit; 16 · 10^12 / 40 · 10^6 Bit/s = 400.000 Sekunden = rund 111,1 Stunden"
       ],
       "hinweise": [
        {
@@ -31871,7 +31918,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 GB + 365 · 15 GB = 2 000 GB + 5 475 GB = 7 475 GB; 7 475 · 0,02 € = 149,50 € im Monat"
+       "2.000 GB + 365 · 15 GB = 2.000 GB + 5.475 GB = 7.475 GB; 7.475 · 0,02 € = 149,50 € im Monat"
       ],
       "hinweise": [
        {
@@ -31884,7 +31931,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die monatlichen Speicherkosten nach einem Jahr höher sind als zu Beginn. Falls Sie bb nicht gelöst haben, rechnen Sie mit 160 €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Prozent die monatlichen Speicherkosten nach einem Jahr höher sind als zu Beginn. Falls Sie bb nicht gelöst haben, rechnen Sie mit 160,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31896,18 +31943,18 @@
        "ersatz_ergebnis": 300.00
       },
       "loesung": [
-       "zu Beginn 2 000 · 0,02 € = 40,00 €; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
-       "Mit dem Vorgabewert (160 €): 160 / 40 = 4, also 300,00 % höher."
+       "zu Beginn 2.000 · 0,02 € = 40,00 €; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
+       "Mit dem Vorgabewert (160,00 €): 160 / 40 = 4, also 300,00 % höher."
       ],
       "hinweise": [
        {
-        "text": "Kosten zu Beginn mit 2 000 GB",
+        "text": "Kosten zu Beginn mit 2.000 GB",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 160 € und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 160,00 € und erhält die volle Punktzahl."
       }
      },
      {
@@ -31947,7 +31994,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "16 · 10^12 Bit / 100 · 10^6 Bit/s = 160 000 Sekunden = rund 44,4 Stunden, also fast zwei Tage"
+       "16 · 10^12 Bit / 100 · 10^6 Bit/s = 160.000 Sekunden = rund 44,4 Stunden, also fast zwei Tage"
       ],
       "hinweise": [
        {
@@ -32407,7 +32454,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "24 · 60 / 10 = 144 Messungen je Station und Tag; 8 · 144 · 365 = 420 480 Datensätze"
+       "24 · 60 / 10 = 144 Messungen je Station und Tag; 8 · 144 · 365 = 420.480 Datensätze"
       ],
       "hinweise": [
        {
@@ -32779,7 +32826,7 @@
     "titel": "Verfügbarkeit der Pegeldaten-Schnittstelle eines Wasserverbands aus Prüfprotokollen berechnen",
     "punkte": 21,
     "einleitung": [
-     "Eine Prüfung gilt als erfolgreich, wenn Status 200 zurückkommt und die Antwortzeit höchstens 2 000 ms beträgt. Bei Zeitüberschreitung sind status_code und antwort_ms NULL. Anlage 1 zeigt einen Auszug."
+     "Eine Prüfung gilt als erfolgreich, wenn Status 200 zurückkommt und die Antwortzeit höchstens 2.000 ms beträgt. Bei Zeitüberschreitung sind status_code und antwort_ms NULL. Anlage 1 zeigt einen Auszug."
     ],
     "teile": [
      {
@@ -33251,7 +33298,7 @@
       [
        "kalt",
        "2,00",
-       "Bereitstellung bis 12 Stunden, 3 € je abgerufenem TB"
+       "Bereitstellung bis 12 Stunden, 3,00 € je abgerufenem TB"
       ]
      ]
     }
@@ -33325,7 +33372,7 @@
        "1"
       ],
       "loesung": [
-       "60 TB · 20 € = 1.200,00 € je Monat"
+       "60 TB · 20,00 € = 1.200,00 € je Monat"
       ],
       "hinweise": [
        {
@@ -33353,7 +33400,7 @@
       ],
       "loesung": [
        "Aufteilung: heiß 5 % = 3 TB, warm 15 % = 9 TB, kalt 80 % = 48 TB.",
-       "Speicher: 3 · 20 + 9 · 10 + 48 · 2 = 60 + 90 + 96 = 246 €; Abruf 2 TB · 3 € = 6 €; zusammen 252 € je Monat."
+       "Speicher: 3 · 20 + 9 · 10 + 48 · 2 = 60 + 90 + 96 = 246,00 €; Abruf 2 TB · 3,00 € = 6,00 €; zusammen 252,00 € je Monat."
       ],
       "hinweise": [
        {
@@ -33361,7 +33408,7 @@
         "punkte": 1
        },
        {
-        "text": "Abrufgebühr 6 €",
+        "text": "Abrufgebühr 6,00 €",
         "punkte": 1
        }
       ]
@@ -33370,7 +33417,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis je Jahr in €. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 1.300,00 € und 300 €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis je Jahr in €. Falls Sie ba und bb nicht gelöst haben, rechnen Sie mit 1.300,00 € und 300,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -33383,7 +33430,7 @@
       },
       "loesung": [
        "(1.200 - 252) · 12 = 948 · 12 = 11.376,00 € je Jahr",
-       "Mit dem Vorgabewert (1.300,00 € und 300 €): (1.300 - 300) · 12 = 12.000,00 €."
+       "Mit dem Vorgabewert (1.300,00 € und 300,00 €): (1.300 - 300) · 12 = 12.000,00 €."
       ],
       "hinweise": [
        {
@@ -33393,7 +33440,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 1.300,00 € und 300 € und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba und bb nicht gelöst hat, rechnet mit 1.300,00 € und 300,00 € und erhält die volle Punktzahl."
       }
      },
      {
@@ -36063,7 +36110,7 @@
     "titel": "Kundendaten für den Außendienst eines Agrarhandels offline bereitstellen und synchronisieren",
     "punkte": 21,
     "einleitung": [
-     "Jeder Mitarbeiter betreut ein Gebiet mit durchschnittlich 1 800 Kunden. Ein Kundendatensatz mit Historie umfasst etwa 4 KB. Täglich ändern sich 3 % der Datensätze eines Gebiets. Rechnen Sie mit 1 MB = 1 000 KB und 22 Arbeitstagen je Monat."
+     "Jeder Mitarbeiter betreut ein Gebiet mit durchschnittlich 1.800 Kunden. Ein Kundendatensatz mit Historie umfasst etwa 4 KB. Täglich ändern sich 3 % der Datensätze eines Gebiets. Rechnen Sie mit 1 MB = 1.000 KB und 22 Arbeitstagen je Monat."
     ],
     "teile": [
      {
@@ -36125,7 +36172,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 800 · 4 KB = 7 200 KB = 7,2 MB"
+       "1.800 · 4 KB = 7.200 KB = 7,2 MB"
       ],
       "hinweise": [
        {
@@ -36149,7 +36196,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 % von 1 800 = 54 Datensätze; 54 · 4 KB = 216 KB"
+       "3 % von 1.800 = 54 Datensätze; 54 · 4 KB = 216 KB"
       ],
       "hinweise": [
        {
@@ -36174,8 +36221,8 @@
        "ersatz_ergebnis": 5.50
       },
       "loesung": [
-       "216 KB · 22 = 4 752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen",
-       "Mit dem Vorgabewert (250 KB je Tag): 250 KB · 22 = 5 500 KB = 5,50 MB."
+       "216 KB · 22 = 4.752 KB = rund 4,75 MB; die Mengen sind auch über langsame Verbindungen schnell übertragen",
+       "Mit dem Vorgabewert (250 KB je Tag): 250 KB · 22 = 5.500 KB = 5,50 MB."
       ],
       "hinweise": [
        {
@@ -36271,7 +36318,7 @@
    ],
    "aufgabe": {
     "titel": "Sicherungsfenster und Wahl zwischen differenzieller und inkrementeller Sicherung für eine Versandapotheke",
-    "punkte": 27,
+    "punkte": 26,
     "einleitung": [
      "Der Datenbestand wächst um 30 % je Jahr. Sonntags läuft eine Vollsicherung. Täglich ändern sich 4 % des Bestands, vereinfacht jeden Tag andere Daten. Rechnen Sie mit 1 TB = 10^12 Byte, 1 GB = 10^9 Byte und 1 MB = 10^6 Byte."
     ],
@@ -36313,7 +36360,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1,8 · 10^12 Byte / 100 · 10^6 Byte/s = 18 000 Sekunden = 5 Stunden"
+       "1,8 · 10^12 Byte / 100 · 10^6 Byte/s = 18.000 Sekunden = 5 Stunden"
       ],
       "hinweise": [
        {
@@ -36337,7 +36384,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1,8 TB · 1,3 = 2,34 TB; 23 400 Sekunden = 6,5 Stunden, das Fenster von 6 Stunden reicht nicht mehr"
+       "1,8 TB · 1,3 = 2,34 TB; 23.400 Sekunden = 6,5 Stunden, das Fenster von 6 Stunden reicht nicht mehr"
       ],
       "hinweise": [
        {
@@ -36361,7 +36408,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 Stunden · 3 600 s · 100 · 10^6 Byte/s = 2,16 · 10^12 Byte = 2,16 TB"
+       "6 Stunden · 3.600 s · 100 · 10^6 Byte/s = 2,16 · 10^12 Byte = 2,16 TB"
       ],
       "hinweise": [
        {
@@ -36374,22 +36421,22 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tägliche Änderungsmenge in GB."
+       "Berechnen Sie die Datenmenge aller inkrementellen Sicherungen von Montag bis Samstag in GB."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 72,
+       "ergebnis": 432,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 % von 1 800 GB = 72 GB"
+       "Täglich 4 % von 1.800 GB = 72 GB; inkrementell wird nur die Änderung des Tages gesichert: 6 · 72 = 432 GB"
       ],
       "hinweise": [
        {
-        "text": "Bestand in GB umgerechnet",
+        "text": "tägliche Änderung 4 % von 1.800 GB",
         "punkte": 1
        }
       ]
@@ -36431,12 +36478,12 @@
          }
         ],
         [
-         "Samstag",
+         "Freitag",
          {
           "loesung": [
-           "432",
-           "432 GB",
-           "432GB"
+           "360",
+           "360 GB",
+           "360GB"
           ],
           "punkte": 1
          }
@@ -36444,14 +36491,14 @@
        ]
       },
       "loesung": [
-       "Differenziell wird alles seit der Vollsicherung gesichert: Montag 72, Dienstag 144, Mittwoch 216, Donnerstag 288, Freitag 360, Samstag 432 GB."
+       "Differenziell wird alles seit der Vollsicherung gesichert: Montag 72, Dienstag 144, Mittwoch 216, Donnerstag 288, Freitag 360 GB."
       ]
      },
      {
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB. Falls Sie ca nicht gelöst haben, rechnen Sie mit 80 GB je Tag."
+       "Berechnen Sie den Speicherbedarf der differenziellen Sicherungen von Montag bis Samstag in GB."
       ],
       "punkte": 2,
       "antwort": {
@@ -36459,37 +36506,30 @@
        "einheit": "GB",
        "ergebnis": 1512,
        "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1680
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1 512 GB; inkrementell wären es nur 6 · 72 = 432 GB",
-       "Mit dem Vorgabewert (80 GB je Tag): 80 · 21 = 1 680 GB."
+       "72 · (1 + 2 + 3 + 4 + 5 + 6) = 72 · 21 = 1.512 GB"
       ],
       "hinweise": [
        {
         "text": "Summe der sechs Tagesmengen",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ca",
-       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 80 GB je Tag und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "da",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle für eine Wiederherstellung am Samstagabend."
+       "Ergänzen Sie die Tabelle für die Wiederherstellung am Samstagabend."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Verfahren",
-        "Zahl der Sicherungen",
-        "einzuspielende Menge in GB"
+        "Zahl der einzuspielenden Sicherungen"
        ],
        "zeilen": [
         [
@@ -36497,14 +36537,6 @@
          {
           "loesung": [
            "7"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "2232",
-           "2232 GB",
-           "2232GB"
           ],
           "punkte": 1
          }
@@ -36516,12 +36548,13 @@
            "2"
           ],
           "punkte": 1
-         },
+         }
+        ],
+        [
+         "täglich Vollsicherung statt Sonntag",
          {
           "loesung": [
-           "2232",
-           "2232 GB",
-           "2232GB"
+           "1"
           ],
           "punkte": 1
          }
@@ -36529,8 +36562,9 @@
        ]
       },
       "loesung": [
-       "Inkrementell: Vollsicherung plus sechs Inkremente, 7 Sicherungen, 1 800 + 432 = 2 232 GB.",
-       "Differenziell: Vollsicherung plus Samstagssicherung, 2 Sicherungen, ebenfalls 2 232 GB, weil jeden Tag andere Daten geändert werden."
+       "Inkrementell: Vollsicherung plus sechs Inkremente, 7 Sicherungen.",
+       "Differenziell: Vollsicherung plus Samstagssicherung, 2 Sicherungen.",
+       "Bei täglicher Vollsicherung genügt die Sicherung vom Samstag, 1 Sicherung."
       ]
      },
      {
@@ -36611,7 +36645,7 @@
     "titel": "Zweckänderung bei der Warenkorbanalyse eines Gartenversands datenschutzrechtlich prüfen",
     "punkte": 23,
     "einleitung": [
-     "Das Marketing plant zwei Vorhaben (Anlage 1). Bestand: 48 000 Kundenkonten; 31 200 Kunden haben ausdrücklich in personalisierte E-Mail-Werbung auf Grundlage ihrer Käufe eingewilligt, der Einwilligungstext nennt diese Auswertung. Die Geschäftsführung legt fest, dass E-Mail-Werbung nur mit ausdrücklicher Einwilligung verschickt wird."
+     "Das Marketing plant zwei Vorhaben (Anlage 1). Bestand: 48.000 Kundenkonten; 31.200 Kunden haben ausdrücklich in personalisierte E-Mail-Werbung auf Grundlage ihrer Käufe eingewilligt, der Einwilligungstext nennt diese Auswertung. Die Geschäftsführung legt fest, dass E-Mail-Werbung nur mit ausdrücklicher Einwilligung verschickt wird."
     ],
     "teile": [
      {
@@ -36726,7 +36760,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "31 200 / 48 000 = 0,65 = 65 %; die übrigen 16 800 Kunden erhalten keine Empfehlungs-E-Mails"
+       "31.200 / 48.000 = 0,65 = 65 %; die übrigen 16.800 Kunden erhalten keine Empfehlungs-E-Mails"
       ],
       "hinweise": [
        {
@@ -36779,7 +36813,7 @@
    "herkunft": 619,
    "firma": "Fitnessverbund Schwungrad",
    "ausgangssituation": [
-    "Der Fitnessverbund Schwungrad betreibt vier Studios mit zusammen 2 400 Mitgliedern. Die Geschäftsleitung möchte vorhersagen, welche Mitglieder bald kündigen."
+    "Der Fitnessverbund Schwungrad betreibt vier Studios mit zusammen 2.400 Mitgliedern. Die Geschäftsleitung möchte vorhersagen, welche Mitglieder bald kündigen."
    ],
    "anlagen": [
     {
@@ -36819,7 +36853,7 @@
     "titel": "Gesundheitsdaten für eine Kündigungsprognose in einem Fitnessverbund datenschutzrechtlich prüfen",
     "punkte": 23,
     "einleitung": [
-     "Anlage 1 zeigt die Daten, die in ein Prognosemodell einfließen sollen. Eine Einwilligung zur Nutzung der Gesundheitsangaben für Auswertungen liegt von 1 380 Mitgliedern vor."
+     "Anlage 1 zeigt die Daten, die in ein Prognosemodell einfließen sollen. Eine Einwilligung zur Nutzung der Gesundheitsangaben für Auswertungen liegt von 1.380 Mitgliedern vor."
     ],
     "teile": [
      {
@@ -36886,7 +36920,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 380 / 2 400 = 0,575 = 57,5 %"
+       "1.380 / 2.400 = 0,575 = 57,5 %"
       ],
       "hinweise": [
        {
@@ -37090,7 +37124,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "45 · 60 = 2 700 Messpunkte je Tag; 2 700 · 365 = 985 500 Messpunkte je Jahr"
+       "45 · 60 = 2.700 Messpunkte je Tag; 2.700 · 365 = 985.500 Messpunkte je Jahr"
       ],
       "hinweise": [
        {
@@ -37103,7 +37137,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf je Kunde und Jahr in MB bei 20 Byte je Messpunkt (1 MB = 10^6 Byte). Falls Sie ba nicht gelöst haben, rechnen Sie mit 1 000 000 Messpunkten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Speicherbedarf je Kunde und Jahr in MB bei 20 Byte je Messpunkt (1 MB = 10^6 Byte). Falls Sie ba nicht gelöst haben, rechnen Sie mit 1.000.000 Messpunkten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -37115,8 +37149,8 @@
        "ersatz_ergebnis": 20.00
       },
       "loesung": [
-       "985 500 · 20 Byte = 19 710 000 Byte = 19,71 MB",
-       "Mit dem Vorgabewert (1 000 000 Messpunkten): 1 000 000 · 20 Byte = 20 000 000 Byte = 20,00 MB."
+       "985.500 · 20 Byte = 19.710.000 Byte = 19,71 MB",
+       "Mit dem Vorgabewert (1.000.000 Messpunkten): 1.000.000 · 20 Byte = 20.000.000 Byte = 20,00 MB."
       ],
       "hinweise": [
        {
@@ -37126,7 +37160,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 1 000 000 Messpunkten und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 1.000.000 Messpunkten und erhält die volle Punktzahl."
       }
      },
      {
@@ -37906,7 +37940,7 @@
    "herkunft": 623,
    "firma": "Stadtwerke Funkenau",
    "ausgangssituation": [
-    "Die Stadtwerke Funkenau wollen Viertelstundenwerte von 18 000 intelligenten Stromzählern auswerten, um Lastspitzen im Netz vorherzusagen."
+    "Die Stadtwerke Funkenau wollen Viertelstundenwerte von 18.000 intelligenten Stromzählern auswerten, um Lastspitzen im Netz vorherzusagen."
    ],
    "aufgabe": {
     "titel": "Zählernummern von Smart Metern eines Stadtwerks sicher pseudonymisieren",
@@ -37974,7 +38008,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10^8 = 100 000 000 mögliche Nummern; 100 000 000 / 50 000 000 je Sekunde = 2 Sekunden"
+       "10^8 = 100.000.000 mögliche Nummern; 100.000.000 / 50.000.000 je Sekunde = 2 Sekunden"
       ],
       "hinweise": [
        {
@@ -37998,7 +38032,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10^12 / 5 · 10^7 = 20 000 Sekunden = 5,56 Stunden; auch längere Nummern schützen nicht"
+       "10^12 / 5 · 10^7 = 20.000 Sekunden = 5,56 Stunden; auch längere Nummern schützen nicht"
       ],
       "hinweise": [
        {
@@ -38090,7 +38124,7 @@
    "herkunft": 624,
    "firma": "Haftpflicht Leuchtturm AG",
    "ausgangssituation": [
-    "Die Haftpflicht Leuchtturm AG möchte die Notizen ihres Callcenters mit einem Textanalyseverfahren nach häufigen Beschwerdegründen auswerten. Insgesamt liegen 120 000 Notizen vor."
+    "Die Haftpflicht Leuchtturm AG möchte die Notizen ihres Callcenters mit einem Textanalyseverfahren nach häufigen Beschwerdegründen auswerten. Insgesamt liegen 120.000 Notizen vor."
    ],
    "anlagen": [
     {
@@ -38247,7 +38281,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "120 000 · 0,035 = 4 200 Notizen"
+       "120.000 · 0,035 = 4.200 Notizen"
       ],
       "hinweise": [
        {
@@ -38269,7 +38303,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein: Rund 4 200 Notizen enthalten noch Angaben zu Personen, darunter möglicherweise Gesundheitsdaten. Die Daten bleiben personenbezogen und brauchen weiter den vollen Schutz."
+       "Nein: Rund 4.200 Notizen enthalten noch Angaben zu Personen, darunter möglicherweise Gesundheitsdaten. Die Daten bleiben personenbezogen und brauchen weiter den vollen Schutz."
       ],
       "hinweise": [
        {
@@ -38683,7 +38717,7 @@
    "herkunft": 627,
    "firma": "Stadt Hohenquell",
    "ausgangssituation": [
-    "Die Stadt Hohenquell vergibt Termine für Pass, Meldewesen und Kfz-Zulassung über ein Online-System. Im letzten Jahr wurden an drei Standorten 38 000 Termine gebucht. Jeder Datensatz enthält Name, Geburtsdatum, Anliegen, Standort, Termin und Sachbearbeiter-ID."
+    "Die Stadt Hohenquell vergibt Termine für Pass, Meldewesen und Kfz-Zulassung über ein Online-System. Im letzten Jahr wurden an drei Standorten 38.000 Termine gebucht. Jeder Datensatz enthält Name, Geburtsdatum, Anliegen, Standort, Termin und Sachbearbeiter-ID."
    ],
    "aufgabe": {
     "titel": "Datenschutzbeauftragten bei der Auswertung der Bürgerservice-Termine einbinden",
@@ -38798,7 +38832,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "52 · 5 · 9 = 2 340 Zeitfenster je Standort"
+       "52 · 5 · 9 = 2.340 Zeitfenster je Standort"
       ],
       "hinweise": [
        {
@@ -38811,7 +38845,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Zeitfenster aller Standorte zusammen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2 500 Zeitfenstern je Standort."
+       "Berechnen Sie die Zahl der Zeitfenster aller Standorte zusammen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2.500 Zeitfenstern je Standort."
       ],
       "punkte": 2,
       "antwort": {
@@ -38823,8 +38857,8 @@
        "ersatz_ergebnis": 7500
       },
       "loesung": [
-       "2 340 · 3 = 7 020 Zeitfenster",
-       "Mit dem Vorgabewert (2 500 Zeitfenstern je Standort): 2 500 · 3 = 7 500 Zeitfenster."
+       "2.340 · 3 = 7.020 Zeitfenster",
+       "Mit dem Vorgabewert (2.500 Zeitfenstern je Standort): 2.500 · 3 = 7.500 Zeitfenster."
       ],
       "hinweise": [
        {
@@ -38834,14 +38868,14 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2 500 Zeitfenstern je Standort und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2.500 Zeitfenstern je Standort und erhält die volle Punktzahl."
       }
      },
      {
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittliche Zahl der Termine je Zeitfenster aller Standorte. Falls Sie cb nicht gelöst haben, rechnen Sie mit 7 500 Zeitfenstern. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die durchschnittliche Zahl der Termine je Zeitfenster aller Standorte. Falls Sie cb nicht gelöst haben, rechnen Sie mit 7.500 Zeitfenstern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -38853,8 +38887,8 @@
        "ersatz_ergebnis": 5.07
       },
       "loesung": [
-       "38 000 / 7 020 = 5,41 Termine je Zeitfenster",
-       "Mit dem Vorgabewert (7 500 Zeitfenstern): 38 000 / 7 500 = 5,07 Termine je Zeitfenster."
+       "38.000 / 7.020 = 5,41 Termine je Zeitfenster",
+       "Mit dem Vorgabewert (7.500 Zeitfenstern): 38.000 / 7.500 = 5,07 Termine je Zeitfenster."
       ],
       "hinweise": [
        {
@@ -38864,7 +38898,7 @@
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 7 500 Zeitfenstern und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 7.500 Zeitfenstern und erhält die volle Punktzahl."
       }
      },
      {
@@ -38880,7 +38914,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Ja: Statt 38 000 Einzelterminen mit Namen und Geburtsdatum enthält der Analysedatensatz nur Zählwerte ohne Personenbezug. Für die Personalplanung reichen diese vollständig, denn es geht um Auslastung, nicht um einzelne Bürger; das setzt Datenminimierung um."
+       "Ja: Statt 38.000 Einzelterminen mit Namen und Geburtsdatum enthält der Analysedatensatz nur Zählwerte ohne Personenbezug. Für die Personalplanung reichen diese vollständig, denn es geht um Auslastung, nicht um einzelne Bürger; das setzt Datenminimierung um."
       ],
       "hinweise": [
        {
@@ -38931,7 +38965,7 @@
       [
        "B4",
        "Aufträge mit Patientennamen und Befunden",
-       "1 800"
+       "1.800"
       ],
       [
        "B5",
@@ -39125,7 +39159,7 @@
        "1"
       ],
       "loesung": [
-       "0,1 + 0,5 + 0,1 + 1 800 + 4 + 25 + 600 + 0,3 = 2 430 GB"
+       "0,1 + 0,5 + 0,1 + 1.800 + 4 + 25 + 600 + 0,3 = 2.430 GB"
       ],
       "hinweise": [
        {
@@ -39138,7 +39172,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil des streng vertraulichen Umfangs in Prozent. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2 500 GB. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil des streng vertraulichen Umfangs in Prozent. Falls Sie ca nicht gelöst haben, rechnen Sie mit 2.500 GB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -39153,8 +39187,8 @@
        "1"
       ],
       "loesung": [
-       "1 800 + 600 = 2 400 GB; 2 400 / 2 430 = 0,9877, also 98,8 %",
-       "Mit dem Vorgabewert (2 500 GB): 2 400 / 2 500 = 0,96, also 96,0 %."
+       "1.800 + 600 = 2.400 GB; 2.400 / 2.430 = 0,9877, also 98,8 %",
+       "Mit dem Vorgabewert (2.500 GB): 2.400 / 2.500 = 0,96, also 96,0 %."
       ],
       "hinweise": [
        {
@@ -39164,7 +39198,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2 500 GB und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ca nicht gelöst hat, rechnet mit 2.500 GB und erhält die volle Punktzahl."
       }
      },
      {
@@ -39228,13 +39262,13 @@
    "herkunft": 629,
    "firma": "Ingenieurbüro Brückenblick",
    "ausgangssituation": [
-    "Das Ingenieurbüro Brückenblick überwacht Brücken mit Sensoren und schickt jede Woche ein Archiv mit Messdaten an ein Partnerbüro. Das Archiv ist vereinfacht 2 000 000 000 Byte groß und enthält auch Namen und Telefonnummern der Prüfer."
+    "Das Ingenieurbüro Brückenblick überwacht Brücken mit Sensoren und schickt jede Woche ein Archiv mit Messdaten an ein Partnerbüro. Das Archiv ist vereinfacht 2.000.000.000 Byte groß und enthält auch Namen und Telefonnummern der Prüfer."
    ],
    "aufgabe": {
     "titel": "Wöchentliche Messdaten eines Ingenieurbüros hybrid verschlüsselt übermitteln",
     "punkte": 22,
     "einleitung": [
-     "Bisher wird es mit einem Passwort verschlüsselt, das per E-Mail hinterhergeschickt wird. Vereinfacht gilt: AES-256 verschlüsselt 1 000 000 000 Byte je Sekunde; RSA-4096 mit OAEP verschlüsselt höchstens 446 Byte je Operation und schafft 2 000 Operationen je Sekunde."
+     "Bisher wird es mit einem Passwort verschlüsselt, das per E-Mail hinterhergeschickt wird. Vereinfacht gilt: AES-256 verschlüsselt 1.000.000.000 Byte je Sekunde; RSA-4096 mit OAEP verschlüsselt höchstens 446 Byte je Operation und schafft 2.000 Operationen je Sekunde."
     ],
     "teile": [
      {
@@ -39301,7 +39335,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 000 000 / 1 000 000 000 = 2 Sekunden"
+       "2.000.000.000 / 1.000.000.000 = 2 Sekunden"
       ],
       "hinweise": [
        {
@@ -39325,7 +39359,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 000 000 / 446 = 4 484 304,9, aufgerundet 4 484 305 Operationen"
+       "2.000.000.000 / 446 = 4.484.304,9, aufgerundet 4.484.305 Operationen"
       ],
       "hinweise": [
        {
@@ -39338,7 +39372,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer von 4 500 000 RSA-Operationen in Minuten. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Dauer von 4.500.000 RSA-Operationen in Minuten. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -39349,11 +39383,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "4 500 000 / 2 000 = 2 250 Sekunden = 37,5 Minuten; reines RSA ist für große Datenmengen ungeeignet"
+       "4.500.000 / 2.000 = 2.250 Sekunden = 37,5 Minuten; reines RSA ist für große Datenmengen ungeeignet"
       ],
       "hinweise": [
        {
-        "text": "Operationen durch 2 000 je Sekunde",
+        "text": "Operationen durch 2.000 je Sekunde",
         "punkte": 1
        }
       ]
@@ -39650,7 +39684,7 @@
    "herkunft": 631,
    "firma": "Stadt Wiesenbrück",
    "ausgangssituation": [
-    "Die Stadt Wiesenbrück möchte wissen, wie viele Personen sowohl Kurse der Volkshochschule (3 200 Personen) als auch die Stadtbibliothek (9 500 Personen) nutzen. Beide Einrichtungen dürfen ihre Namenslisten nicht untereinander austauschen."
+    "Die Stadt Wiesenbrück möchte wissen, wie viele Personen sowohl Kurse der Volkshochschule (3.200 Personen) als auch die Stadtbibliothek (9.500 Personen) nutzen. Beide Einrichtungen dürfen ihre Namenslisten nicht untereinander austauschen."
    ],
    "aufgabe": {
     "titel": "Teilnehmende von Volkshochschule und Stadtbibliothek per Schlüssel-Hash abgleichen",
@@ -39764,11 +39798,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "520 / 3 200 = 0,1625, also 16,25 %"
+       "520 / 3.200 = 0,1625, also 16,25 %"
       ],
       "hinweise": [
        {
-        "text": "Treffer des zweiten Laufs bezogen auf 3 200",
+        "text": "Treffer des zweiten Laufs bezogen auf 3.200",
         "punkte": 1
        }
       ]
@@ -40067,7 +40101,7 @@
    "herkunft": 633,
    "firma": "Modehaus Seidenfaden Online GmbH",
    "ausgangssituation": [
-    "Die Modehaus Seidenfaden Online GmbH speichert seit sechs Jahren jeden Klick ihres Onlineshops als Rohdatensatz in einem Data Lake: Zeitpunkt, Seite, Cookie-ID und vollständige IP-Adresse. Es fallen im Mittel 1 200 000 Ereignisse je Tag an."
+    "Die Modehaus Seidenfaden Online GmbH speichert seit sechs Jahren jeden Klick ihres Onlineshops als Rohdatensatz in einem Data Lake: Zeitpunkt, Seite, Cookie-ID und vollständige IP-Adresse. Es fallen im Mittel 1.200.000 Ereignisse je Tag an."
    ],
    "anlagen": [
     {
@@ -40223,7 +40257,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 · 365 = 2 190 Tage; 2 190 · 1 200 000 = 2 628 000 000 Ereignisse"
+       "6 · 365 = 2.190 Tage; 2.190 · 1.200.000 = 2.628.000.000 Ereignisse"
       ],
       "hinweise": [
        {
@@ -40247,7 +40281,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "90 · 1 200 000 = 108 000 000 Ereignisse"
+       "90 · 1.200.000 = 108.000.000 Ereignisse"
       ],
       "hinweise": [
        {
@@ -40271,7 +40305,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 - 90 / 2 190 = 1 - 0,041096 = 0,958904, also 95,89 % weniger"
+       "1 - 90 / 2.190 = 1 - 0,041096 = 0,958904, also 95,89 % weniger"
       ],
       "hinweise": [
        {
@@ -40934,7 +40968,7 @@
    "herkunft": 636,
    "firma": "Buchhandelskette Eselsohr",
    "ausgangssituation": [
-    "Die Buchhandelskette Eselsohr verschickt einen Newsletter an 22 000 Abonnenten. Die Buchempfehlungen werden für jeden Abonnenten anhand seiner Käufe der letzten zwei Jahre berechnet (Profiling) und auf berechtigte Interessen gestützt."
+    "Die Buchhandelskette Eselsohr verschickt einen Newsletter an 22.000 Abonnenten. Die Buchempfehlungen werden für jeden Abonnenten anhand seiner Käufe der letzten zwei Jahre berechnet (Profiling) und auf berechtigte Interessen gestützt."
    ],
    "anlagen": [
     {
@@ -41001,7 +41035,7 @@
     "titel": "Widerspruch gegen Profiling im Newsletter einer Buchhandelskette umsetzen",
     "punkte": 21,
     "einleitung": [
-     "Nach einem Pressebericht haben 1 540 Abonnenten dem Profiling widersprochen, möchten den Newsletter aber weiter erhalten. Die Abonnenten liegen in der Tabelle abonnent; widerspruch_profiling = 1 bedeutet Widerspruch, 0 oder NULL (noch keine Angabe) bedeutet kein Widerspruch. Anlage 1 zeigt Testdaten."
+     "Nach einem Pressebericht haben 1.540 Abonnenten dem Profiling widersprochen, möchten den Newsletter aber weiter erhalten. Die Abonnenten liegen in der Tabelle abonnent; widerspruch_profiling = 1 bedeutet Widerspruch, 0 oder NULL (noch keine Angabe) bedeutet kein Widerspruch. Anlage 1 zeigt Testdaten."
     ],
     "teile": [
      {
@@ -41068,7 +41102,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 540 / 22 000 = 0,07, also 7 %"
+       "1.540 / 22.000 = 0,07, also 7 %"
       ],
       "hinweise": [
        {
@@ -41092,7 +41126,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "22 000 - 1 540 = 20 460 Abonnenten"
+       "22.000 - 1.540 = 20.460 Abonnenten"
       ],
       "hinweise": [
        {
@@ -41580,7 +41614,7 @@
    "herkunft": 639,
    "firma": "Sportverband Talaue",
    "ausgangssituation": [
-    "Ein Mitarbeiter der Geschäftsstelle des Sportverbands Talaue hat einen unverschlüsselten USB-Stick in der Bahn verloren. Darauf liegt eine Excel-Auswertung mit 3 400 Mitgliedern: Name, Anschrift, Geburtsdatum, IBAN und Beitragsgruppe."
+    "Ein Mitarbeiter der Geschäftsstelle des Sportverbands Talaue hat einen unverschlüsselten USB-Stick in der Bahn verloren. Darauf liegt eine Excel-Auswertung mit 3.400 Mitgliedern: Name, Anschrift, Geburtsdatum, IBAN und Beitragsgruppe."
    ],
    "aufgabe": {
     "titel": "Verlorener USB-Stick mit Mitgliederdaten eines Sportverbands als Datenpanne behandeln",
@@ -41680,11 +41714,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "120 / 3 400 = 0,035294, also 3,53 %"
+       "120 / 3.400 = 0,035294, also 3,53 %"
       ],
       "hinweise": [
        {
-        "text": "120 durch 3 400",
+        "text": "120 durch 3.400",
         "punkte": 1
        }
       ]
@@ -41793,7 +41827,7 @@
    "herkunft": 640,
    "firma": "Maklerbüro Giebelhaus",
    "ausgangssituation": [
-    "Das Maklerbüro Giebelhaus in Moorwinkel hat am 07.09.2026 von einem Adresshändler 5 000 Datensätze gekauft: Name, Anschrift, Baujahr des Hauses und geschätzte Wohnfläche von Eigentümern in der Region. Eigentümer älterer Häuser sollen per Brief angeschrieben werden, um ihnen einen Verkauf anzubieten."
+    "Das Maklerbüro Giebelhaus in Moorwinkel hat am 07.09.2026 von einem Adresshändler 5.000 Datensätze gekauft: Name, Anschrift, Baujahr des Hauses und geschätzte Wohnfläche von Eigentümern in der Region. Eigentümer älterer Häuser sollen per Brief angeschrieben werden, um ihnen einen Verkauf anzubieten."
    ],
    "aufgabe": {
     "titel": "Gekaufte Eigentümeradressen für die Werbung eines Maklerbüros prüfen",
@@ -41898,11 +41932,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 000 · 0,94 = 4 700 zustellbare Anschriften; 4 700 - 240 = 4 460 Datensätze"
+       "5.000 · 0,94 = 4.700 zustellbare Anschriften; 4.700 - 240 = 4.460 Datensätze"
       ],
       "hinweise": [
        {
-        "text": "6 % von 5 000 abgezogen",
+        "text": "6 % von 5.000 abgezogen",
         "punkte": 1
        }
       ]
@@ -42305,23 +42339,23 @@
      "zeilen": [
       [
        "Gemeinde Moorwinkel",
-       "12 800"
+       "12.800"
       ],
       [
        "Gemeinde Reetbach",
-       "9 600"
+       "9.600"
       ],
       [
        "Gemeinde Schilfhaven",
-       "6 400"
+       "6.400"
       ],
       [
        "Bergbahn Reetkopf",
-       "19 200"
+       "19.200"
       ],
       [
        "Schifffahrt Schilfhaven",
-       "16 000"
+       "16.000"
       ]
      ]
     }
@@ -42330,7 +42364,7 @@
     "titel": "Gemeinsame Verantwortlichkeit für die Auswertung einer regionalen Gästekarte",
     "punkte": 22,
     "einleitung": [
-     "Im letzten Sommer wurden 64 000 Scans von 9 200 Karten erfasst (Anlage 1). Die zentrale Auswertung kostet im Jahr 18.000,00 € und wird nach der Zahl der Scans auf die Partner umgelegt."
+     "Im letzten Sommer wurden 64.000 Scans von 9.200 Karten erfasst (Anlage 1). Die zentrale Auswertung kostet im Jahr 18.000,00 € und wird nach der Zahl der Scans auf die Partner umgelegt."
     ],
     "teile": [
      {
@@ -42391,7 +42425,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "64 000 / 9 200 = 6,956…, also rund 7,0 Scans je Karte"
+       "64.000 / 9.200 = 6,956…, also rund 7,0 Scans je Karte"
       ],
       "hinweise": [
        {
@@ -42550,7 +42584,7 @@
        "1"
       ],
       "loesung": [
-       "18.000,00 € / 64 000 Scans = 0,28125 € je Scan.",
+       "18.000,00 € / 64.000 Scans = 0,28125 € je Scan.",
        "Moorwinkel 12.800 · 0,28125 = 3.600,00 €; Reetbach 2.700,00 €; Schilfhaven 1.800,00 €; Bergbahn 5.400,00 €; Schifffahrt 4.500,00 €."
       ]
      },
@@ -43134,7 +43168,7 @@
     "titel": "Fahrtdaten eines Carsharing-Anbieters räumlich vergröbert an die Stadtplanung geben",
     "punkte": 20,
     "einleitung": [
-     "Die Rohdaten enthalten je Fahrt die Kundennummer, Start- und Zielkoordinate mit sechs Nachkommastellen und Start- und Endzeit auf die Sekunde. Im Monat gibt es 46 080 Fahrten. Das Geschäftsgebiet ist ein Rechteck von 12 km mal 8 km. Ein Grad geografischer Breite entspricht vereinfacht 111 km."
+     "Die Rohdaten enthalten je Fahrt die Kundennummer, Start- und Zielkoordinate mit sechs Nachkommastellen und Start- und Endzeit auf die Sekunde. Im Monat gibt es 46.080 Fahrten. Das Geschäftsgebiet ist ein Rechteck von 12 km mal 8 km. Ein Grad geografischer Breite entspricht vereinfacht 111 km."
     ],
     "teile": [
      {
@@ -43222,7 +43256,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 000 m / 500 m = 24 Spalten; 8 000 m / 500 m = 16 Zeilen; 24 · 16 = 384 Zellen"
+       "12.000 m / 500 m = 24 Spalten; 8.000 m / 500 m = 16 Zeilen; 24 · 16 = 384 Zellen"
       ],
       "hinweise": [
        {
@@ -43247,8 +43281,8 @@
        "ersatz_ergebnis": 128
       },
       "loesung": [
-       "46 080 / 384 = 120 Fahrten je Startzelle und Monat",
-       "Mit dem Vorgabewert (360 Zellen): 46 080 / 360 = 128 Fahrten je Startzelle."
+       "46.080 / 384 = 120 Fahrten je Startzelle und Monat",
+       "Mit dem Vorgabewert (360 Zellen): 46.080 / 360 = 128 Fahrten je Startzelle."
       ],
       "hinweise": [
        {
@@ -43791,7 +43825,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Wert l der Tabelle. Falls Sie aa nicht gelöst haben, rechnen Sie mit den Werten 2, 3 und 2 je Gruppe."
+       "Ermitteln Sie den Wert l der Tabelle. Falls Sie aa nicht gelöst haben, rechnen Sie mit den Werten 2, 2 und 3 je Gruppe."
       ],
       "punkte": 2,
       "antwort": {
@@ -43807,7 +43841,7 @@
       ],
       "loesung": [
        "Die kleinste Zahl verschiedener Diagnosen je Gruppe ist 1 (Gruppe 20-29), also l = 1.",
-       "Mit dem Vorgabewert (den Werten 2, 3 und 2 je Gruppe): kleinster Wert der Gruppen: 2, also l = 2."
+       "Mit dem Vorgabewert (den Werten 2, 2 und 3 je Gruppe): kleinster Wert der Gruppen: 2, also l = 2."
       ],
       "hinweise": [
        {
@@ -43817,7 +43851,7 @@
       ],
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit den Werten 2, 3 und 2 je Gruppe und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit den Werten 2, 2 und 3 je Gruppe und erhält die volle Punktzahl."
       }
      },
      {
@@ -44280,7 +44314,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "140 Höfe · 365 Tage = 51 100 Prüfungen"
+       "140 Höfe · 365 Tage = 51.100 Prüfungen"
       ],
       "hinweise": [
        {
@@ -44350,7 +44384,7 @@
     "titel": "Passwortstärke verschlüsselter Lohnarchive eines Bauunternehmens berechnen",
     "punkte": 20,
     "einleitung": [
-     "Vereinfacht wird angenommen, dass ein Angreifer mit gestohlenem Archiv eine Milliarde Passwörter je Sekunde ausprobieren kann. Das Alphabet hat 26 Kleinbuchstaben, ein Jahr hat 31 536 000 Sekunden."
+     "Vereinfacht wird angenommen, dass ein Angreifer mit gestohlenem Archiv eine Milliarde Passwörter je Sekunde ausprobieren kann. Das Alphabet hat 26 Kleinbuchstaben, ein Jahr hat 31.536.000 Sekunden."
     ],
     "teile": [
      {
@@ -44412,7 +44446,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "26^6 = 308 915 776 Passwörter"
+       "26^6 = 308.915.776 Passwörter"
       ],
       "hinweise": [
        {
@@ -44425,7 +44459,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller dieser Passwörter braucht, Angabe in Sekunden. Falls Sie ba nicht gelöst haben, rechnen Sie mit 300 000 000 Passwörtern. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller dieser Passwörter braucht, Angabe in Sekunden. Falls Sie ba nicht gelöst haben, rechnen Sie mit 300.000.000 Passwörtern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -44437,8 +44471,8 @@
        "ersatz_ergebnis": 0.30
       },
       "loesung": [
-       "308 915 776 / 1 000 000 000 = 0,31 Sekunden",
-       "Mit dem Vorgabewert (300 000 000 Passwörtern): 300 000 000 / 1 000 000 000 = 0,30 Sekunden."
+       "308.915.776 / 1.000.000.000 = 0,31 Sekunden",
+       "Mit dem Vorgabewert (300.000.000 Passwörtern): 300.000.000 / 1.000.000.000 = 0,30 Sekunden."
       ],
       "hinweise": [
        {
@@ -44448,7 +44482,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 300 000 000 Passwörtern und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 300.000.000 Passwörtern und erhält die volle Punktzahl."
       }
      },
      {
@@ -44466,7 +44500,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62^10 = 839 299 365 868 340 224 Passwörter; / 1 000 000 000 = 839 299 365,87 Sekunden; / 31 536 000 = 26,6 Jahre"
+       "62^10 = 839.299.365.868.340.224 Passwörter; / 1.000.000.000 = 839.299.365,87 Sekunden; / 31.536.000 = 26,6 Jahre"
       ],
       "hinweise": [
        {
@@ -44778,7 +44812,7 @@
    "herkunft": 652,
    "firma": "Energie Heidegrund GmbH",
    "ausgangssituation": [
-    "Die Energie Heidegrund GmbH führt ein neues Abrechnungssystem ein, das ein externer Dienstleister testet. Bisher wurde dafür eine vollständige Kopie der Produktionsdatenbank mit 250 000 Kunden in die Testumgebung geladen."
+    "Die Energie Heidegrund GmbH führt ein neues Abrechnungssystem ein, das ein externer Dienstleister testet. Bisher wurde dafür eine vollständige Kopie der Produktionsdatenbank mit 250.000 Kunden in die Testumgebung geladen."
    ],
    "aufgabe": {
     "titel": "Testdaten für das Abrechnungssystem eines Energieversorgers maskieren",
@@ -45140,7 +45174,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Fälle, die in den verdeckten Feldern liegen. Falls Sie ba nicht gelöst haben, rechnen Sie mit den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen."
+       "Berechnen Sie die Zahl der Fälle, die in den verdeckten Feldern liegen. Falls Sie ba nicht gelöst haben, rechnen Sie mit den verdeckten Feldern Auental 3+ Personen und Birkhof 1 Person."
       ],
       "punkte": 2,
       "antwort": {
@@ -45149,14 +45183,14 @@
        "ergebnis": 23,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5
+       "ersatz_ergebnis": 18
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "3 + 6 + 12 + 2 = 23 Fälle",
-       "Mit dem Vorgabewert (den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen): 3 + 2 = 5 Fälle."
+       "Mit dem Vorgabewert (den verdeckten Feldern Auental 3+ Personen und Birkhof 1 Person): 11 + 7 = 18 Fälle."
       ],
       "hinweise": [
        {
@@ -45166,7 +45200,7 @@
       ],
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit den verdeckten Feldern Auental 3+ Personen und Birkhof 1 Person und erhält die volle Punktzahl."
       }
      },
      {
@@ -46266,7 +46300,7 @@
     "titel": "Automatische Ablehnung durch ein Betrugserkennungsmodell bei einem Autoleasing-Anbieter prüfen",
     "punkte": 21,
     "einleitung": [
-     "In einem Testlauf mit 10 000 vergangenen Anträgen, darunter 50 nachgewiesene Betrugsfälle, lagen 300 Anträge über 0,8. Davon waren 40 tatsächlich Betrug."
+     "In einem Testlauf mit 10.000 vergangenen Anträgen, darunter 50 nachgewiesene Betrugsfälle, lagen 300 Anträge über 0,8. Davon waren 40 tatsächlich Betrug."
     ],
     "teile": [
      {
@@ -46465,7 +46499,7 @@
     "titel": "Personenbezug der Daten für die Absatzprognose einer Bäckereikette prüfen",
     "punkte": 21,
     "einleitung": [
-     "Im letzten Jahr gab es 2 628 000 Kassenbons, 35 % davon mit gescannter Bonuskarte. Zur Verfügung stehen Kassenbons (Artikel, Menge, Filiale, Uhrzeit, Zahlart), bei Kartenzahlung die gekürzte Kartennummer mit Transaktionskennzeichen, die Bonuskarten-Nummer mit Name und E-Mail, Wetterdaten je Filialort und Aufnahmen einer Kamera über der Theke."
+     "Im letzten Jahr gab es 2.628.000 Kassenbons, 35 % davon mit gescannter Bonuskarte. Zur Verfügung stehen Kassenbons (Artikel, Menge, Filiale, Uhrzeit, Zahlart), bei Kartenzahlung die gekürzte Kartennummer mit Transaktionskennzeichen, die Bonuskarten-Nummer mit Name und E-Mail, Wetterdaten je Filialort und Aufnahmen einer Kamera über der Theke."
     ],
     "teile": [
      {
@@ -46556,7 +46590,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 628 000 · 0,35 = 919 800 Bons"
+       "2.628.000 · 0,35 = 919.800 Bons"
       ],
       "hinweise": [
        {
@@ -46691,7 +46725,7 @@
     "titel": "Nächtliche ETL-Strecke für die Filialdaten eines Optikerverbunds ordnen und das Ladefenster berechnen",
     "punkte": 26,
     "einleitung": [
-     "Zur Wahl stehen eine zentrale Lösung (jede Nacht werden die Daten aller Filialen in ein Data Warehouse geladen) und eine dezentrale Lösung (eine Auswertungssoftware fragt bei Bedarf alle 18 Filialdatenbanken direkt ab). Anlage 1 zeigt die ungeordneten Schritte der zentralen Lösung. Je Filiale fallen im Mittel 42 000 Zeilen je Nacht an, der Ladeprozess schafft 5 000 Zeilen je Minute. Das Ladefenster reicht von 01:00 Uhr bis 04:00 Uhr."
+     "Zur Wahl stehen eine zentrale Lösung (jede Nacht werden die Daten aller Filialen in ein Data Warehouse geladen) und eine dezentrale Lösung (eine Auswertungssoftware fragt bei Bedarf alle 18 Filialdatenbanken direkt ab). Anlage 1 zeigt die ungeordneten Schritte der zentralen Lösung. Je Filiale fallen im Mittel 42.000 Zeilen je Nacht an, der Ladeprozess schafft 5.000 Zeilen je Minute. Das Ladefenster reicht von 01:00 Uhr bis 04:00 Uhr."
     ],
     "teile": [
      {
@@ -46862,7 +46896,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 · 42 000 = 756 000 Zeilen; 756 000 / 5 000 = 151,2 Minuten"
+       "18 · 42.000 = 756.000 Zeilen; 756.000 / 5.000 = 151,2 Minuten"
       ],
       "hinweise": [
        {
@@ -46916,7 +46950,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "20 · 42 000 · 1,15 = 966 000 Zeilen; 966 000 / 5 000 = 193,2 Minuten"
+       "20 · 42.000 · 1,15 = 966.000 Zeilen; 966.000 / 5.000 = 193,2 Minuten"
       ],
       "hinweise": [
        {
@@ -46976,7 +47010,7 @@
     "titel": "Englische Schnittstellenbeschreibung eines Paketdienstes für den Abruf von Zustelldaten auswerten",
     "punkte": 20,
     "einleitung": [
-     "Der Shop verschickt im Mittel 5 830 Pakete je Tag. Geplant ist, einmal täglich alle Sendungen der letzten 14 Tage neu abzurufen, nicht nur die Sendungen des Vortags."
+     "Der Shop verschickt im Mittel 5.830 Pakete je Tag. Geplant ist, einmal täglich alle Sendungen der letzten 14 Tage neu abzurufen, nicht nur die Sendungen des Vortags."
     ],
     "teile": [
      {
@@ -47052,7 +47086,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 830 · 14 = 81 620 Sendungen"
+       "5.830 · 14 = 81.620 Sendungen"
       ],
       "hinweise": [
        {
@@ -47065,7 +47099,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit Anlage 1, wie viele Sendungen bei ParcelNord im Mittel höchstens abrufbar sind."
+       "Berechnen Sie mit Anlage 1, wie viele Sendungen des Shops bei ParcelNord im Mittel höchstens abrufbar sind."
       ],
       "punkte": 2,
       "antwort": {
@@ -47079,7 +47113,7 @@
        "1"
       ],
       "loesung": [
-       "Sendungen bleiben 90 Tage abrufbar: 5 830 · 90 = 524 700 Sendungen"
+       "Sendungen bleiben 90 Tage abrufbar: 5.830 · 90 = 524.700 Sendungen"
       ],
       "hinweise": [
        {
@@ -47514,7 +47548,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Abfrage, die für November 2026 den Ort jeder Anlage und ihren durchschnittlichen Tagesumsatz (Spalte mittel, zwei Nachkommastellen) aus tageswert ausgibt, nur für Anlagen mit einem Durchschnitt unter 900 €, aufsteigend nach dem Durchschnitt sortiert."
+       "Erstellen Sie eine Abfrage, die für November 2026 den Ort jeder Anlage und ihren durchschnittlichen Tagesumsatz (Spalte mittel, zwei Nachkommastellen) aus tageswert ausgibt, nur für Anlagen mit einem Durchschnitt unter 900,00 €, aufsteigend nach dem Durchschnitt sortiert."
       ],
       "punkte": 5,
       "antwort": {
@@ -47749,7 +47783,7 @@
         [
          "104 (Beispiel)",
          "Jahrgang 2091 liegt in der Zukunft",
-         "Plausibilität"
+         "Gültigkeit (Wertebereich)"
         ],
         [
          "103",
@@ -47908,7 +47942,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Der vollständige Export hat 1 240 Zeilen, davon 40 überzählige Dubletten. Berechnen Sie die Dublettenquote bezogen auf den Export in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Der vollständige Export hat 1.240 Zeilen, davon 40 überzählige Dubletten. Berechnen Sie die Dublettenquote bezogen auf den Export in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -47919,7 +47953,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 / 1 240 = 0,032258, also 3,23 %"
+       "40 / 1.240 = 0,032258, also 3,23 %"
       ],
       "hinweise": [
        {
@@ -47943,15 +47977,15 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 240 - 40 = 1 200 Teilnehmende; 1 200 - 24 - 9 - 6 = 1 161 sofort wertbar; 1 161 / 1 200 = 0,9675, also 96,75 %"
+       "1.240 - 40 = 1.200 Teilnehmende; 1.200 - 24 - 9 - 6 = 1.161 sofort wertbar; 1.161 / 1.200 = 0,9675, also 96,75 %"
       ],
       "hinweise": [
        {
-        "text": "1 200 Teilnehmende ohne Dubletten",
+        "text": "1.200 Teilnehmende ohne Dubletten",
         "punkte": 1
        },
        {
-        "text": "1 161 sofort wertbar",
+        "text": "1.161 sofort wertbar",
         "punkte": 1
        }
       ]
@@ -47960,7 +47994,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Der Verein verlangt, dass mindestens 98 % der Teilnehmenden ohne Dubletten gewertet werden. Berechnen Sie, wie viele dieser Fälle mindestens durch Rückfrage geklärt werden müssen. Falls Sie cb nicht gelöst haben, rechnen Sie mit 1 160 sofort wertbaren Teilnehmenden."
+       "Der Verein verlangt, dass mindestens 98 % der Teilnehmenden ohne Dubletten gewertet werden. Berechnen Sie, wie viele dieser Fälle mindestens durch Rückfrage geklärt werden müssen. Falls Sie cb nicht gelöst haben, rechnen Sie mit 1.160 sofort wertbaren Teilnehmenden."
       ],
       "punkte": 2,
       "antwort": {
@@ -47972,18 +48006,18 @@
        "ersatz_ergebnis": 16
       },
       "loesung": [
-       "0,98 · 1 200 = 1 176; 1 176 - 1 161 = 15 Fälle",
-       "Mit dem Vorgabewert (1 160 sofort wertbaren Teilnehmenden): 0,98 · 1 200 = 1 176; 1 176 - 1 160 = 16 Fälle."
+       "0,98 · 1.200 = 1.176; 1.176 - 1.161 = 15 Fälle",
+       "Mit dem Vorgabewert (1.160 sofort wertbaren Teilnehmenden): 0,98 · 1.200 = 1.176; 1.176 - 1.160 = 16 Fälle."
       ],
       "hinweise": [
        {
-        "text": "98 % von 1 200 minus sofort wertbare",
+        "text": "98 % von 1.200 minus sofort wertbare",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1 160 sofort wertbaren Teilnehmenden und erhält die volle Punktzahl."
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1.160 sofort wertbaren Teilnehmenden und erhält die volle Punktzahl."
       }
      }
     ]
@@ -48640,7 +48674,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Nach der Bereinigung waren die Ladepunkte im November (30 Tage) zusammen 1 593 Stunden belegt. Berechnen Sie die Auslastung bezogen auf die Öffnungszeit in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Nach der Bereinigung waren die Ladepunkte im November (30 Tage) zusammen 1.593 Stunden belegt. Berechnen Sie die Auslastung bezogen auf die Öffnungszeit in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -48651,7 +48685,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Verfügbar: 6 · 18 h · 30 = 3 240 Stunden; 1 593 / 3 240 = 0,4917, also 49,2 %"
+       "Verfügbar: 6 · 18 h · 30 = 3.240 Stunden; 1.593 / 3.240 = 0,4917, also 49,2 %"
       ],
       "hinweise": [
        {
@@ -48679,7 +48713,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 593 · 1,2 = 1 911,6 Stunden; verfügbar 6 · 18 · 31 = 3 348 Stunden; 1 911,6 / 3 348 = 0,5710, also 57,1 %"
+       "1.593 · 1,2 = 1.911,6 Stunden; verfügbar 6 · 18 · 31 = 3.348 Stunden; 1.911,6 / 3.348 = 0,5710, also 57,1 %"
       ],
       "hinweise": [
        {
@@ -48692,7 +48726,7 @@
       "nr": "cc",
       "operator": "begruenden",
       "text": [
-       "Ab einer Auslastung von 60 % sollen 2 weitere Ladepunkte gebaut werden. Begründen Sie, ob nach der Erwartung für Dezember gebaut wird."
+       "Ab einer Auslastung von 60 % sollen 2 weitere Ladepunkte gebaut werden. Begründen Sie, warum die Auslastung bezogen auf die ganze Öffnungszeit für diese Entscheidung allein nicht genügt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48701,11 +48735,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein: Die erwartete Auslastung liegt unter der Schwelle von 60 %. Die Entwicklung wird aber beobachtet, weil die Belegung steigt und Spitzenzeiten trotzdem knapp sein können."
+       "Die Auslastung ist ein Mittelwert über alle Stunden. Zu Spitzenzeiten, z. B. morgens und am frühen Abend, können alle Ladepunkte belegt sein und Kunden abgewiesen werden, während sie mittags leer stehen. Für die Entscheidung braucht man zusätzlich die Belegung je Stunde oder die Zahl abgewiesener Ladewünsche."
       ],
       "hinweise": [
        {
-        "text": "nein, unter 60 %, weiter beobachten",
+        "text": "Mittelwert verdeckt Spitzenzeiten, Belegung je Stunde oder abgewiesene Kunden nötig",
         "punkte": 3
        }
       ]
@@ -48727,7 +48761,7 @@
     "titel": "Verbindungs- und Speicherauslastung der Bestelldatenbank eines Blumenlieferdienstes vor dem Valentinstag prüfen",
     "punkte": 21,
     "einleitung": [
-     "Die Datenbank erlaubt höchstens 400 gleichzeitige Verbindungen; die bisher höchste Zahl lag bei 236. Am Valentinstag werden in der Spitze 55 % mehr gleichzeitige Verbindungen erwartet. Der Datenträger fasst 2 000 GB, belegt sind 1 310 GB; der Bestand wächst um 38 GB je Monat. Ab einer Belegung von 85 % meldet die Überwachung eine Warnung."
+     "Die Datenbank erlaubt höchstens 400 gleichzeitige Verbindungen; die bisher höchste Zahl lag bei 236. Am Valentinstag werden in der Spitze 55 % mehr gleichzeitige Verbindungen erwartet. Der Datenträger fasst 2.000 GB, belegt sind 1.310 GB; der Bestand wächst um 38 GB je Monat. Ab einer Belegung von 85 % meldet die Überwachung eine Warnung."
     ],
     "teile": [
      {
@@ -48873,7 +48907,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 310 / 2 000 = 0,655, also 65,5 %"
+       "1.310 / 2.000 = 0,655, also 65,5 %"
       ],
       "hinweise": [
        {
@@ -48897,7 +48931,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Warnschwelle 2 000 · 0,85 = 1 700 GB; Spielraum 1 700 - 1 310 = 390 GB; 390 / 38 = 10,26. Nach 10 Monaten sind 1 690 GB belegt, nach 11 Monaten 1 728 GB: überschritten nach 11 Monaten."
+       "Warnschwelle 2.000 · 0,85 = 1.700 GB; Spielraum 1.700 - 1.310 = 390 GB; 390 / 38 = 10,26. Nach 10 Monaten sind 1.690 GB belegt, nach 11 Monaten 1.728 GB: überschritten nach 11 Monaten."
       ],
       "hinweise": [
        {
@@ -49125,7 +49159,7 @@
     "titel": "Projektkosten der Reisekostenauswertung eines Ingenieurbüros über eine Sicht ohne Personendaten bereitstellen",
     "punkte": 20,
     "einleitung": [
-     "Bisher vergibt die IT Leserechte je Person und Tabelle, im Mittel 5 Rechte je Konto. Bei der letzten Überprüfung der 140 Konten hatten 23 Konten mehr Rechte als nötig, 6 weitere gehörten bereits ausgeschiedenen Beschäftigten. Künftig werden diese 6 Konten gelöscht, und jedes der übrigen 134 Konten erhält genau eine Rolle; die vier Rollen haben zusammen 14 Rechte. Bei einer Überprüfung braucht die IT je Konto 4 Minuten und zusätzlich je Recht 1 Minute."
+     "Bisher vergibt die IT Leserechte je Person und Tabelle, im Mittel 5 Rechte je Konto. Bei der letzten Überprüfung der 140 Konten hatten 23 Konten mehr Rechte als nötig, 6 weitere gehörten bereits ausgeschiedenen Beschäftigten. Künftig erhält jedes Konto genau eine von vier Rollen. Bei einer Überprüfung braucht die IT je Konto 4 Minuten und zusätzlich je Recht 1 Minute."
     ],
     "teile": [
      {
@@ -49274,7 +49308,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Rechte heute: 140 · 5 = 700. Dauer: 140 · 4 min + 700 · 1 min = 560 min + 700 min = 1 260 min = 21 Stunden"
+       "Rechte heute: 140 · 5 = 700. Dauer: 140 · 4 min + 700 · 1 min = 560 min + 700 min = 1.260 min = 21 Stunden"
       ],
       "hinweise": [
        {
@@ -49322,7 +49356,7 @@
     "titel": "Kennzeichenerkennung am Parkplatz eines Hallenbads datenschutzgerecht gestalten",
     "punkte": 20,
     "einleitung": [
-     "Im Mittel fahren 1 240 Fahrzeuge je Tag ein. Bisher werden Kennzeichen mit Ein- und Ausfahrtzeit 90 Tage gespeichert. In den letzten 90 Tagen parkten 4 588 Fahrzeuge länger als 3 Stunden. Künftig wird ein Datensatz bei der Ausfahrt sofort gelöscht, wenn die Parkzeit 3 Stunden nicht übersteigt; nur die übrigen Datensätze werden 90 Tage für Rückfragen zur Gebühr aufbewahrt."
+     "Im Mittel fahren 1.240 Fahrzeuge je Tag ein. Ein Datensatz wird bei der Ausfahrt sofort gelöscht, wenn die Parkzeit 3 Stunden nicht übersteigt; die übrigen Datensätze werden für Rückfragen zur Gebühr aufbewahrt. In den letzten 90 Tagen parkten 4.588 Fahrzeuge länger als 3 Stunden; die Gebühr betrug im Mittel 6,50 € je Fahrzeug."
     ],
     "teile": [
      {
@@ -49372,22 +49406,22 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Datensätze bei der bisherigen Regel im Mittel gespeichert sind."
+       "Berechnen Sie, wie viele Fahrzeuge je Tag im Mittel länger als 3 Stunden parkten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Datensätze",
-       "ergebnis": 111600,
-       "toleranz": 0,
+       "einheit": "Fahrzeuge je Tag",
+       "ergebnis": 50.98,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1 240 Datensätze je Tag · 90 Tage = 111 600 Datensätze"
+       "4.588 Fahrzeuge / 90 Tage = 50,977, also 50,98 Fahrzeuge je Tag"
       ],
       "hinweise": [
        {
-        "text": "Einfahrten je Tag mal 90 Tage",
+        "text": "Fahrzeuge durch 90 Tage",
         "punkte": 1
        }
       ]
@@ -49396,41 +49430,35 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die Zahl der gespeicherten Datensätze mit der künftigen Regel sinkt. Falls Sie ba nicht gelöst haben, rechnen Sie mit 100 000 bisher gespeicherten Datensätzen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühreneinnahmen der letzten 90 Tage in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 95.89,
+       "einheit": "€",
+       "ergebnis": 29822.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 95.41
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Künftig gespeichert: 4 588 Datensätze. (111 600 - 4 588) / 111 600 = 107 012 / 111 600 = 0,958889, also 95,89 %",
-       "Mit dem Vorgabewert (100 000 bisher gespeicherten Datensätzen): (100 000 - 4 588) / 100 000 = 0,95412, also 95,41 %."
+       "4.588 Fahrzeuge · 6,50 € = 29.822,00 €"
       ],
       "hinweise": [
        {
-        "text": "künftig gespeicherte Datensätze 4 588",
+        "text": "Fahrzeuge mit Gebühr aus der Lage",
         "punkte": 1
        },
        {
-        "text": "Differenz durch bisherige Zahl",
+        "text": "mit der mittleren Gebühr multipliziert",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 100 000 bisher gespeicherten Datensätzen und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "bc",
-      "operator": "erlaeutern",
+      "operator": "begruenden",
       "text": [
-       "Erläutern Sie, welchen Grundsatz der DSGVO die künftige Regel umsetzt."
+       "Der Förderverein des Bades möchte die aufbewahrten Kennzeichen nutzen, um Stammgäste zu ermitteln und ihnen eine Mitgliedschaft anzubieten. Begründen Sie, warum das nicht zulässig ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49439,11 +49467,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Speicherbegrenzung nach Art. 5 Abs. 1 lit. e DSGVO: Daten dürfen nur so lange gespeichert werden, wie es der Zweck erfordert. Für Fahrzeuge, die innerhalb der freien Parkzeit ausfahren, ist der Zweck mit der Ausfahrt erfüllt; ihre Kennzeichen werden nicht mehr gebraucht."
+       "Die Datensätze wurden nur für die Berechnung der Parkgebühr und Rückfragen dazu erhoben. Die Nutzung für Werbung des Fördervereins ist ein anderer, nicht vereinbarer Zweck und verletzt die Zweckbindung nach Art. 5 Abs. 1 lit. b DSGVO; zudem gingen die Daten an einen anderen Verantwortlichen."
       ],
       "hinweise": [
        {
-        "text": "Speicherbegrenzung, nur so lange wie der Zweck, Zweck mit Ausfahrt erfüllt",
+        "text": "erhoben nur für Gebühr und Rückfragen, Werbung ist ein anderer Zweck, Zweckbindung",
         "punkte": 3
        }
       ]
