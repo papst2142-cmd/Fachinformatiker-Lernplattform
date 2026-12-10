@@ -771,14 +771,15 @@
     "titel": "Backupkonzept nach einem Ransomware-Vorfall",
     "punkte": 20,
     "einleitung": [
-     "Geplant sind eine wöchentliche Vollsicherung und sechs tägliche Sicherungen; aufbewahrt werden vier Wochen."
+     "Geplant sind tägliche Sicherungen auf ein NAS, die vier Wochen aufbewahrt werden.",
+     "Zusätzlich kommt eine unveränderbare Kopie in einen Cloudspeicher: Sie beginnt mit einer Vollsicherung der 2 TB, danach wird täglich nur die Änderung übertragen. Jeder Stand ist 30 Tage gegen Löschen gesperrt; nach 30 Tagen liegen also die Vollsicherung und 29 tägliche Änderungen im Speicher. Der Anbieter berechnet 18 € je TB und Monat. Rechnen Sie mit 1 TB = 1.000 GB."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welches Verfahren Sie für die täglichen Sicherungen empfehlen."
+       "Begründen Sie, warum die Sicherungen mehrere Wochen aufbewahrt werden, obwohl täglich gesichert wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -787,11 +788,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Inkrementell nach der wöchentlichen Vollsicherung: Es werden nur die seit der letzten Sicherung geänderten Daten gesichert; das spart Zeit und Speicher. (Differenziell ist ebenfalls richtig, wenn die schnellere Rücksicherung mit nur zwei Ständen begründet wird.)"
+       "Ransomware und Datenfehler werden oft erst nach Tagen oder Wochen bemerkt. Dann sind auch die jüngsten Sicherungen schon verschlüsselt oder fehlerhaft; nur ältere, saubere Stände erlauben die Wiederherstellung."
       ],
       "hinweise": [
        {
-        "text": "Verfahren mit Zeit, Speicher oder Rücksicherung schlüssig begründet",
+        "text": "Angriff oder Fehler oft spät bemerkt, jüngste Sicherungen schon betroffen, ältere saubere Stände nötig",
         "punkte": 3
        }
       ]
@@ -800,42 +801,42 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf bei inkrementellen Sicherungen in TB. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie (Angaben in GB, TB und Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "inkrementelle Sicherung je Tag in TB",
+         "name": "Änderung je Tag in GB",
          "art": "zahl",
          "loesung": [
-          "0,06"
+          "60,00"
          ],
          "punkte": 1
         },
         {
-         "name": "eine Woche in TB",
+         "name": "belegter Speicher nach 30 Tagen in TB",
          "art": "zahl",
          "loesung": [
-          "2,36"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "vier Wochen in TB",
-         "art": "zahl",
-         "loesung": [
-          "9,44"
+          "3,74"
          ],
          "punkte": 2
+        },
+        {
+         "name": "Kosten je Monat in €",
+         "art": "zahl",
+         "loesung": [
+          "67,32"
+         ],
+         "punkte": 1
         }
        ]
       },
       "loesung": [
-       "2 TB · 0,03 = 0,06 TB je Tag",
-       "Woche: 2 TB + 6 · 0,06 TB = 2,36 TB",
-       "vier Wochen: 4 · 2,36 TB = 9,44 TB"
+       "2.000 GB · 0,03 = 60 GB je Tag",
+       "2 TB + 29 · 0,06 TB = 3,74 TB",
+       "3,74 TB · 18 € = 67,32 €"
       ]
      },
      {
@@ -896,7 +897,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier Maßnahmen, damit Angreifer die Sicherungen nicht verschlüsseln oder löschen können."
+       "Nennen Sie vier Maßnahmen, die das Backupsystem selbst vor Angreifern schützen."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -904,12 +905,13 @@
        "form": "angaben"
       },
       "loesung": [
-       "unveränderbarer Speicher (Immutable, WORM)",
        "eigene Zugangsdaten für das Backupsystem",
        "Backupsystem nicht in der Domäne",
        "MFA für die Backupverwaltung",
-       "Offline-Kopie",
        "Löschschutz mit Wartezeit",
+       "eigenes, getrenntes Verwaltungsnetz",
+       "Alarm bei ungewöhnlichen Löschungen",
+       "zeitnahe Updates des Backupsystems",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -1584,7 +1586,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die beiden Kennzahlen RTO und RPO am Beispiel des Laborservers."
+       "Erläutern Sie zwei Wirkungen des Ersatzservers als Kaltreserve: warum er den Wiederanlauf verkürzt und warum er den Datenverlust nicht verringert."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1593,16 +1595,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "RTO (Recovery Time Objective): Zeit, nach der der Dienst spätestens wieder laufen muss; hier 4 Stunden nach dem Ausfall.",
-       "RPO (Recovery Point Objective): wie weit der wiederhergestellte Datenstand höchstens zurückliegen darf; hier dürfen höchstens die Daten der letzten 4 Stunden verloren gehen."
+       "Der baugleiche Ersatzserver muss nicht erst beschafft werden; die Zeit bis zum Wiederanlauf (RTO) sinkt.",
+       "Er enthält aber keine aktuellen Daten; zurückgespielt wird die letzte Nachtsicherung. Was seit 22:00 Uhr geändert wurde, bleibt verloren; der Datenverlust (RPO) hängt nur von der Häufigkeit der Sicherung ab."
       ],
       "hinweise": [
        {
-        "text": "RTO als höchste Ausfallzeit bis zum Wiederanlauf erläutert",
+        "text": "Ersatzserver spart Beschaffung, Wiederanlauf schneller",
         "punkte": 2
        },
        {
-        "text": "RPO als höchster zulässiger Datenverlust in Zeit erläutert",
+        "text": "Daten kommen nur aus der letzten Sicherung, Datenverlust hängt vom Sicherungsabstand ab",
         "punkte": 2
        }
       ]
@@ -2787,7 +2789,7 @@
    "firma": "Ingenieurbüro Stahlbogen GmbH",
    "ausgangssituation": [
     "Nach einem Vorfall mit gestohlenen VPN-Zugangsdaten führt die Ingenieurbüro Stahlbogen GmbH für alle Fernzugriffe eine Mehrfaktor-Authentifizierung (MFA) ein. 60 Mitarbeiter arbeiten von außen, davon 4 Administratoren.",
-    "Geplant: Die Administratoren melden sich mit FIDO2-Sicherheitsschlüsseln an (je zwei Schlüssel), alle übrigen Mitarbeiter mit einer Authenticator-App auf dem Diensthandy, die Anmeldungen per Push-Nachricht bestätigt."
+    "Geplant: Die Administratoren melden sich mit FIDO2-Sicherheitsschlüsseln an (je zwei Schlüssel), alle übrigen Mitarbeiter mit einer Authenticator-App auf dem Diensthandy."
    ],
    "aufgabe": {
     "titel": "Mehrfaktor-Authentifizierung für Fernzugriffe",
@@ -2831,7 +2833,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Push-Bestätigung ohne Zahlenabgleich eine Schwachstelle ist."
+       "Erläutern Sie, warum die Administratoren je zwei FIDO2-Schlüssel erhalten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2840,11 +2842,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Kennt ein Angreifer das Passwort, kann er so oft Anmeldungen auslösen, bis der genervte Nutzer eine Push-Nachricht bestätigt (MFA-Fatigue). Mit Zahlenabgleich muss der Nutzer eine Zahl vom Anmeldebildschirm eingeben, die nur der echte Anmelder sieht."
+       "Der zweite Schlüssel ist ein Ersatz: Geht ein Schlüssel verloren oder kaputt, kann sich der Administrator weiter anmelden. Ohne Ersatz wäre er ausgesperrt, und eine Notfall-Zurücksetzung wäre ein unsicherer Umweg für Angreifer."
       ],
       "hinweise": [
        {
-        "text": "wiederholte Push-Anfragen, bis der Nutzer bestätigt; Zahlenabgleich verhindert das",
+        "text": "zweiter Schlüssel als Ersatz bei Verlust oder Defekt, kein Aussperren bzw. unsicherer Notweg",
         "punkte": 3
        }
       ]
@@ -4698,7 +4700,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, die verhindern, dass das Zertifikat unbemerkt abläuft."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie den privaten Schlüssel des Servers schützen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4707,16 +4709,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Automatische Verlängerung per ACME-Protokoll einrichten.",
-       "Ablaufdaten im Monitoring überwachen und rechtzeitig warnen lassen."
+       "Dateirechte so setzen, dass nur der Webserver-Dienst den Schlüssel lesen kann.",
+       "Sicherungskopie des Schlüssels nur verschlüsselt und getrennt aufbewahren.",
+       "Schlüssel nie per E-Mail weitergeben und nicht im Webverzeichnis ablegen; bei Verdacht auf Diebstahl Zertifikat sperren und neu ausstellen."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Verlängerung per ACME",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Dateirechte nur für den Webserver-Dienst",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Ablaufdatum im Monitoring überwachen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. verschlüsselte Sicherungskopie",
         "punkte": 2
        }
       ]
@@ -12962,9 +12965,9 @@
      },
      {
       "nr": "c",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie mit zwei Argumenten, warum sich das Büro trotzdem gegen die günstigste Variante entscheiden könnte."
+       "Beschreiben Sie zwei Aufgaben der eigenen IT, die bei der Miete der Anbieter übernimmt, außer der Datenlöschung."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -12973,16 +12976,17 @@
        "zeilen": 7
       },
       "loesung": [
-       "Beim Kauf sind 33.000 € sofort gebunden; Leasing und Miete schonen die Liquidität und sind gleichmäßig planbar.",
-       "Bei der Miete übernimmt der Anbieter Service, Austausch und Rücknahme mit Datenlöschung; das entlastet eine kleine IT, und der Restwert ist beim Kauf nur geschätzt."
+       "Service und Reparatur: Der Anbieter behebt Defekte, die eigene IT muss keine Ersatzteile beschaffen.",
+       "Austausch: Ein defektes Notebook wird durch ein Ersatzgerät ersetzt, der Mitarbeiter kann schnell weiterarbeiten.",
+       "Rücknahme am Vertragsende: Die Geräte werden abgeholt, die eigene IT muss sie nicht verkaufen oder entsorgen."
       ],
       "hinweise": [
        {
-        "text": "je richtiges Argument mit Begründung, z. B. Liquidität",
+        "text": "je richtige Aufgabe mit Beschreibung, z. B. Service und Reparatur",
         "punkte": 3
        },
        {
-        "text": "je richtiges Argument mit Begründung, z. B. Service und Entlastung",
+        "text": "je richtige Aufgabe mit Beschreibung, z. B. Austausch gegen ein Ersatzgerät",
         "punkte": 3
        }
       ]
@@ -12991,7 +12995,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie das Modell „Device as a Service“."
+       "Erläutern Sie den Unterschied zwischen dem Leasing und der Miete in diesen Angeboten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -13000,11 +13004,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Geräte werden gegen eine monatliche Gebühr je Gerät gemietet; Service, Austausch defekter Geräte, Rücknahme und Datenlöschung sind enthalten, nach Vertragsende gibt es neue Geräte."
+       "Beim Leasing wird nur die Nutzung der Geräte finanziert; Service und Austausch bleiben bei der eigenen IT. Bei der Miete (Device as a Service) sind diese Leistungen in der Gebühr je Gerät enthalten."
       ],
       "hinweise": [
        {
-        "text": "Miete je Gerät mit enthaltenen Leistungen",
+        "text": "Leasing nur Finanzierung mit eigenem Service, Miete mit enthaltenen Leistungen",
         "punkte": 3
        }
       ]
@@ -22186,7 +22190,7 @@
     "titel": "Freie Kühlung für den Serverraum mit dem Kapitalwert bewerten",
     "punkte": 20,
     "einleitung": [
-     "Vereinfacht: Strompreis 0,28 € je kWh, Kalkulationszins 6 %, Rentenbarwertfaktor für 5 Jahre und 6 % = 4,212364. Die IT-Geräte verbrauchen 60.000 kWh im Jahr, Beleuchtung und USV-Verluste 4.000 kWh."
+     "Vereinfacht: Strompreis 0,28 € je kWh, Kalkulationszins 6 %, Rentenbarwertfaktor für 5 Jahre und 6 % = 4,212364. Je kWh entstehen 0,38 kg CO2."
     ],
     "teile": [
      {
@@ -22315,51 +22319,42 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtverbräuche in kWh und die Kennzahl PUE vorher und nachher. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie den CO2-Ausstoß der Klimatisierung (Angaben in kg und t). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Gesamtverbrauch vorher in kWh",
+         "name": "CO2 je Jahr vorher in kg",
          "art": "zahl",
          "loesung": [
-          "90000,0"
+          "9880,0"
          ],
          "punkte": 1
         },
         {
-         "name": "Kennzahl PUE vorher",
+         "name": "CO2 je Jahr nachher in kg",
          "art": "zahl",
          "loesung": [
-          "1,5"
+          "3040,0"
          ],
          "punkte": 1
         },
         {
-         "name": "Gesamtverbrauch nachher in kWh",
+         "name": "eingespartes CO2 in 5 Jahren in t",
          "art": "zahl",
          "loesung": [
-          "72000,0"
+          "34,2"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Kennzahl PUE nachher",
-         "art": "zahl",
-         "loesung": [
-          "1,2"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
-       "60.000 + 26.000 + 4.000 = 90.000 kWh",
-       "PUE = Gesamtverbrauch / IT-Verbrauch = 90.000 / 60.000 = 1,5",
-       "60.000 + 8.000 + 4.000 = 72.000 kWh",
-       "72.000 / 60.000 = 1,2"
+       "26.000 kWh · 0,38 kg = 9.880 kg",
+       "8.000 kWh · 0,38 kg = 3.040 kg",
+       "(9.880 kg − 3.040 kg) · 5 = 34.200 kg = 34,2 t"
       ]
      },
      {
@@ -22377,7 +22372,6 @@
        "erwartete Entwicklung der Strompreise",
        "Förderprogramme",
        "längere tatsächliche Nutzungsdauer",
-       "geringere CO2-Emissionen",
        "Redundanz der Kühlung",
        "Filterung der Außenluft",
        "Platzbedarf und Genehmigungen für Außengeräte",
