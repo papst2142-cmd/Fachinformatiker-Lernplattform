@@ -44,7 +44,7 @@
       ],
       [
        "6",
-       "Netzpläne als eingescannte Zeichnungen"
+       "Netzpläne des vorgelagerten Netzbetreibers als eingescannte Zeichnungen"
       ]
      ]
     }
@@ -61,7 +61,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle für die Quellen 1 bis 3 mit dem Strukturgrad (strukturiert, semistrukturiert, unstrukturiert) und mit intern oder extern."
+       "Ergänzen Sie die Tabelle für die Quellen 1, 3 und 5 mit dem Strukturgrad (strukturiert, semistrukturiert, unstrukturiert) und mit intern oder extern."
       ],
       "punkte": 6,
       "antwort": {
@@ -74,21 +74,6 @@
        "zeilen": [
         [
          "1 Kundenstamm",
-         {
-          "loesung": [
-           "strukturiert"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "intern"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "2 Zählerstände (CSV)",
          {
           "loesung": [
            "strukturiert"
@@ -116,35 +101,9 @@
           ],
           "punkte": 1
          }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Kundenstamm: strukturiert (feste Tabellen und Datentypen), intern.",
-       "Zählerstände als CSV: strukturiert (feste Spalten, ein Datensatz je Zeile), intern (eigener Messstellenbetrieb).",
-       "Wetterdaten als JSON: semistrukturiert (Schlüssel-Wert-Paare und Verschachtelung, Struktur in den Daten selbst beschrieben), extern."
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle für die Quellen 4 bis 6 mit dem Strukturgrad (strukturiert, semistrukturiert, unstrukturiert) und mit intern oder extern."
-      ],
-      "punkte": 6,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Quelle",
-        "Strukturgrad",
-        "intern/extern"
-       ],
-       "zeilen": [
+        ],
         [
-         "4 E-Mails",
+         "5 Tarifblätter (PDF)",
          {
           "loesung": [
            "unstrukturiert"
@@ -157,9 +116,50 @@
           ],
           "punkte": 1
          }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kundenstamm: strukturiert (feste Tabellen und Datentypen), intern.",
+       "Wetterdaten als JSON: semistrukturiert (Schlüssel-Wert-Paare und Verschachtelung, Struktur in den Daten selbst beschrieben), extern.",
+       "Tarifblätter als PDF: unstrukturiert (Fließtext und Layout), intern."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für die Quellen 2, 4 und 6 mit dem Strukturgrad (strukturiert, semistrukturiert, unstrukturiert) und mit intern oder extern."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Quelle",
+        "Strukturgrad",
+        "intern/extern"
+       ],
+       "zeilen": [
+        [
+         "2 Zählerstände (CSV)",
+         {
+          "loesung": [
+           "strukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         }
         ],
         [
-         "5 Tarifblätter (PDF)",
+         "4 E-Mails",
          {
           "loesung": [
            "unstrukturiert"
@@ -183,7 +183,7 @@
          },
          {
           "loesung": [
-           "intern"
+           "extern"
           ],
           "punkte": 1
          }
@@ -194,8 +194,9 @@
        "1"
       ],
       "loesung": [
+       "Zählerstände als CSV: strukturiert (feste Spalten, ein Datensatz je Zeile), intern (eigener Messstellenbetrieb).",
        "E-Mails: unstrukturiert (Freitext), die Kopfzeilen wie Absender und Datum sind semistrukturiert, intern.",
-       "Tarifblätter als PDF: unstrukturiert, intern. Eingescannte Netzpläne: unstrukturiert (Bilddaten), intern."
+       "Netzpläne des vorgelagerten Netzbetreibers als Scan: unstrukturiert (Bilddaten), extern."
       ]
      },
      {
@@ -754,7 +755,8 @@
       "loesung": [
        "Auswertungen brauchen nur einen Join von den Fakten zu jeder Dimension, die Abfragen sind dadurch einfacher und schneller als über viele normalisierte Tabellen.",
        "Die Dimensionen enthalten verständliche Attribute, sodass Fachanwender in einem BI-Werkzeug selbst nach Warengruppe oder Wochentag filtern können.",
-       "Zusätzlich bleibt die Kassendatenbank von schweren Auswertungen frei."
+       "Zusätzlich bleibt die Kassendatenbank von schweren Auswertungen frei.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -840,7 +842,8 @@
       "loesung": [
        "Extract: Die Exportdateien der drei Geräte werden aus ihren Ausgabeordnern abgeholt und unverändert in einem Eingangsbereich (Staging) abgelegt, mit Zeitpunkt und Gerät.",
        "Transform: Je Gerät wird die Datei mit dem passenden Trennzeichen gelesen, Einheiten werden in µg/kg umgerechnet, Probennummern vereinheitlicht und Datumsangaben in das Format JJJJ-MM-TT gebracht; jede Zeile wird gegen Regeln geprüft (Probennummer vorhanden, Wert numerisch oder n.n., Datum gültig).",
-       "Load: Gültige Zeilen werden in die Tabelle der Auswertungsdatenbank geschrieben, die Anzahl geladener Zeilen wird protokolliert."
+       "Load: Gültige Zeilen werden in die Tabelle der Auswertungsdatenbank geschrieben, die Anzahl geladener Zeilen wird protokolliert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -1022,7 +1025,8 @@
       "loesung": [
        "Abgelehnte Zeilen werden nicht verworfen, sondern mit Grund (z. B. Datum ungültig) in eine Fehlertabelle bzw. einen Quarantäneordner geschrieben.",
        "Ein Ladeprotokoll hält je Lauf gelesene, geladene und abgelehnte Zeilen fest; die Summe muss die gelesene Anzahl ergeben.",
-       "Die Laborleitung prüft die Fehlerliste, korrigierte Zeilen werden erneut geladen, und häufige Fehler führen zu einer Anpassung der Exporteinstellung am Gerät."
+       "Die Laborleitung prüft die Fehlerliste, korrigierte Zeilen werden erneut geladen, und häufige Fehler führen zu einer Anpassung der Exporteinstellung am Gerät.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -1110,7 +1114,8 @@
       },
       "loesung": [
        "JSON kann verschachtelte Strukturen und Listen enthalten (Positionen in der Bestellung), CSV kennt nur flache Zeilen und Spalten.",
-       "JSON kennt Datentypen wie Zahl, Text, Wahrheitswert und null, in CSV ist jeder Wert zunächst Text."
+       "JSON kennt Datentypen wie Zahl, Text, Wahrheitswert und null, in CSV ist jeder Wert zunächst Text.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1305,7 +1310,8 @@
        "Elemente können beliebig verschachtelt werden",
        "Elemente können Attribute tragen (z. B. nr und gewicht)",
        "Namen beschreiben die Bedeutung der Daten selbst",
-       "Struktur kann mit einem Schema (XSD) verbindlich festgelegt werden"
+       "Struktur kann mit einem Schema (XSD) verbindlich festgelegt werden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1404,7 +1410,7 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht in Euro. Ermitteln Sie seinen Wert. Runden Sie auf zwei Nachkommastellen."
+       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1477,7 +1483,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Zwei Dateien liefern (Sendungen und Packstücke, verbunden über die Sendungsnummer) oder die Fracht nur in der ersten Zeile jeder Sendung angeben und dies in der Schnittstellenbeschreibung festhalten."
+       "Zwei Dateien liefern (Sendungen und Packstücke, verbunden über die Sendungsnummer) oder die Fracht nur in der ersten Zeile jeder Sendung angeben und dies in der Schnittstellenbeschreibung festhalten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -1660,7 +1667,8 @@
       "loesung": [
        "Die Zahl der Datensätze ist vor und nach der Übernahme gleich.",
        "Eine Suche nach typischen Fehlmustern (Ã, Ersatzzeichen) im neuen System liefert keinen Treffer.",
-       "Stichproben mit Umlauten werden mit dem Original verglichen."
+       "Stichproben mit Umlauten werden mit dem Original verglichen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2096,7 +2104,8 @@
       },
       "loesung": [
        "Parquet speichert spaltenweise: Eine Auswertung, die nur Wert und Sensor braucht, liest nur diese Spalten statt jeder ganzen Zeile.",
-       "Gleichartige Werte einer Spalte lassen sich stark komprimieren, und Parquet speichert Datentypen und Schema mit, sodass beim Lesen nichts geraten werden muss."
+       "Gleichartige Werte einer Spalte lassen sich stark komprimieren, und Parquet speichert Datentypen und Schema mit, sodass beim Lesen nichts geraten werden muss.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -2226,7 +2235,8 @@
       "loesung": [
        "Sekundenwerte 90 Tage im schnellen Speicher für Fehlersuche, danach löschen oder in ein günstiges Archiv verschieben.",
        "Minutenwerte mehrere Jahre im Data Warehouse für Trend- und Ausschussanalysen.",
-       "Die Verdichtung läuft täglich als Ladeschritt, und die Fristen werden mit Produktion und Qualitätssicherung schriftlich festgelegt."
+       "Die Verdichtung läuft täglich als Ladeschritt, und die Fristen werden mit Produktion und Qualitätssicherung schriftlich festgelegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -2727,7 +2737,8 @@
        "Datenschutzbeauftragten beteiligen und prüfen, ob eine Datenschutz-Folgenabschätzung nötig ist",
        "für die Risikoanalyse nur pseudonymisierte oder auf Gebiete verdichtete Daten verwenden",
        "Vertrag mit dem Adresshändler über Herkunft, Einwilligungen und Haftung",
-       "Quelle Q2 durch eine lizenzierte Schnittstelle ersetzen"
+       "Quelle Q2 durch eine lizenzierte Schnittstelle ersetzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2877,7 +2888,8 @@
       },
       "loesung": [
        "Typ 1 überschreibt das Attribut, die Historie geht verloren; alle früheren Zahlungen erscheinen dann unter der neuen Region.",
-       "Typ 2 legt bei einer Änderung eine neue Zeile mit Gültigkeitszeitraum an, die alte Zeile bleibt mit Enddatum erhalten."
+       "Typ 2 legt bei einer Änderung eine neue Zeile mit Gültigkeitszeitraum an, die alte Zeile bleibt mit Enddatum erhalten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -3176,7 +3188,8 @@
       },
       "loesung": [
        "Der Lauf überträgt nur wenige tausend statt 2,4 Millionen Zeilen und ist damit viel schneller.",
-       "Das Quellsystem wird weniger belastet."
+       "Das Quellsystem wird weniger belastet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3445,7 +3458,8 @@
       },
       "loesung": [
        "Nur die Online-Anträge passen direkt in ein Data Warehouse.",
-       "Die JSON-Nachrichten der Parksensoren müssen erst in Spalten zerlegt werden; Fotos und PDF-Bescheide sind nur über ihre Metadaten oder mit Texterkennung auswertbar."
+       "Die JSON-Nachrichten der Parksensoren müssen erst in Spalten zerlegt werden; Fotos und PDF-Bescheide sind nur über ihre Metadaten oder mit Texterkennung auswertbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -3757,7 +3771,8 @@
       },
       "loesung": [
        "Sternschema: nur ein Join, einfache und schnelle Abfragen",
-       "Schneeflockenschema: keine Wiederholung der Abteilungsnamen, eine Umbenennung ändert nur eine Zeile"
+       "Schneeflockenschema: keine Wiederholung der Abteilungsnamen, eine Umbenennung ändert nur eine Zeile",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3863,7 +3878,8 @@
       "loesung": [
        "Die Abteilung darf nicht einfach überschrieben werden, sonst erscheinen die 14 Stunden aus diesem Schuljahr rückwirkend in der neuen Abteilung.",
        "Für die Klassen des neuen Schuljahrs werden neue Zeilen in dim_klasse mit der Abteilung Wirtschaftsinformatik und einem Gültigkeitszeitraum angelegt (sich langsam ändernde Dimension Typ 2).",
-       "Die bestehenden Fakten verweisen weiter auf die alten Zeilen, neue Fakten auf die neuen Zeilen."
+       "Die bestehenden Fakten verweisen weiter auf die alten Zeilen, neue Fakten auf die neuen Zeilen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4154,7 +4170,8 @@
       "loesung": [
        "Die Körnung legt fest, was eine Zeile der Faktentabelle genau darstellt, also den Detailgrad (z. B. eine Bonposition oder ein Artikel je Markt und Tag).",
        "Alle Kennzahlen und Dimensionen müssen zu dieser Körnung passen; werden Zeilen unterschiedlicher Körnung gemischt, entstehen beim Summieren falsche Ergebnisse.",
-       "Eine zu grobe Körnung lässt sich später nicht mehr verfeinern, weil die Details nicht gespeichert wurden."
+       "Eine zu grobe Körnung lässt sich später nicht mehr verfeinern, weil die Details nicht gespeichert wurden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4271,7 +4288,8 @@
       },
       "loesung": [
        "F1: Die Zuordnung der Artikel zu einem Bon geht verloren.",
-       "F3: Die Uhrzeit ist nicht mehr enthalten."
+       "F3: Die Uhrzeit ist nicht mehr enthalten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4297,7 +4315,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Variante A als feinste Körnung speichern, weil 7,88 GB im Jahr für ein Warehouse unproblematisch sind, und für schnelle Monatsberichte zusätzlich eine verdichtete Tabelle nach Variante B aus den Positionen erzeugen."
+       "Variante A als feinste Körnung speichern, weil 7,88 GB im Jahr für ein Warehouse unproblematisch sind, und für schnelle Monatsberichte zusätzlich eine verdichtete Tabelle nach Variante B aus den Positionen erzeugen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4362,7 +4381,8 @@
        "Das Datumsformat ist verschieden (JJJJ-MM-TT und TT.MM.JJJJ).",
        "Der Betrag steht einmal in Euro und einmal in Cent.",
        "Im Hofladen fehlt die Menge, sie ist immer 1.",
-       "Im Onlineshop ist der Preis ein Stückpreis, der Umsatz ist Preis mal Menge."
+       "Im Onlineshop ist der Preis ein Stückpreis, der Umsatz ist Preis mal Menge.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4678,7 +4698,8 @@
       },
       "loesung": [
        "Für personenbezogene Kundengruppen dürfen nur Bons von Karteninhabern mit der zweiten Einwilligung verwendet werden (Art. 6 Abs. 1 Buchst. a DSGVO).",
-       "Bons ohne Karte und Bons von Kunden ohne zweite Einwilligung dürfen nur anonym ausgewertet werden, z. B. als Absatz je Markt und Warengruppe."
+       "Bons ohne Karte und Bons von Kunden ohne zweite Einwilligung dürfen nur anonym ausgewertet werden, z. B. als Absatz je Markt und Warengruppe.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4754,7 +4775,8 @@
       },
       "loesung": [
        "Vor der Verknüpfung filtert die Ladestrecke nur Bons von Kunden mit gültiger zweiter Einwilligung; ein Widerruf wirkt beim nächsten Lauf.",
-       "Die Analyse arbeitet mit einem Pseudonym statt Name und Anschrift; die Zuordnung liegt getrennt beim Kundenservice."
+       "Die Analyse arbeitet mit einem Pseudonym statt Name und Anschrift; die Zuordnung liegt getrennt beim Kundenservice.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -4781,7 +4803,8 @@
       },
       "loesung": [
        "Der Datenschutzbeauftragte prüft das Vorhaben, und es wird geprüft, ob eine Datenschutz-Folgenabschätzung nötig ist (umfangreiches Profiling).",
-       "Die Datenschutzhinweise des Bonusprogramms beschreiben die Bildung von Kundengruppen verständlich, und Rohdaten werden nach einer festgelegten Frist gelöscht."
+       "Die Datenschutzhinweise des Bonusprogramms beschreiben die Bildung von Kundengruppen verständlich, und Rohdaten werden nach einer festgelegten Frist gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -5051,15 +5074,16 @@
       "loesung": [
        "Die IP-Adresse wird vor der Bereitstellung gekürzt (z. B. letztes Byte auf 0 setzen) oder mit einem geheimen Schlüssel gehasht, falls Sitzungen zusammengefasst werden sollen.",
        "Die ungekürzten Protokolle werden nur kurz für Sicherheitszwecke aufbewahrt und danach gelöscht.",
-       "Für die Seitenauswertung reichen Pfad, Zeitpunkt und Statuscode, die IP-Adresse wird gar nicht in das Warehouse übernommen (Datenminimierung)."
+       "Für die Seitenauswertung reichen Pfad, Zeitpunkt und Statuscode, die IP-Adresse wird gar nicht in das Warehouse übernommen (Datenminimierung).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "erster Vorschlag, z. B. kürzen oder mit geheimem Schlüssel hashen",
+        "text": "richtiger Vorschlag mit Beschreibung, z. B. kürzen oder mit geheimem Schlüssel hashen",
         "punkte": 2
        },
        {
-        "text": "zweiter, anderer Vorschlag, z. B. gar nicht übernehmen (Datenminimierung) oder Rohprotokolle nur kurz aufbewahren",
+        "text": "richtiger Vorschlag mit Beschreibung, z. B. gar nicht übernehmen (Datenminimierung) oder Rohprotokolle nur kurz aufbewahren",
         "punkte": 2
        }
       ]
@@ -5159,7 +5183,8 @@
       },
       "loesung": [
        "In der langen Form ist der Monat ein Wert und kein Spaltenname; Filter, Gruppierung und Diagramme nach Monat funktionieren deshalb mit gewöhnlichen Abfragen.",
-       "Kommt ein neuer Monat hinzu, entstehen nur neue Zeilen; bei der breiten Form müsste jede Abfrage und das Tabellenschema geändert werden."
+       "Kommt ein neuer Monat hinzu, entstehen nur neue Zeilen; bei der breiten Form müsste jede Abfrage und das Tabellenschema geändert werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -5398,7 +5423,8 @@
        "Pflichtfeld ja/nein mit Standardwert",
        "Behandlung ungültiger Werte",
        "Verantwortlicher aus dem Fachbereich",
-       "Beispielwerte"
+       "Beispielwerte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5585,7 +5611,8 @@
       "loesung": [
        "Der fehlende Betrag entspricht genau dem Datensatz K0816; vermutlich wurde der Betrag mit Tausenderpunkt nicht umgewandelt und die Zeile abgelehnt.",
        "Die übrigen 29 fehlenden Kunden haben offenbar keine offenen Posten, denn die Differenz erklärt sich allein durch K0816; auch sie müssen über die Liste der abgelehnten Datensätze geklärt werden.",
-       "Abstimmsummen (Anzahl Datensätze, Summe eines Betragsfelds, Prüfsumme über Schlüssel) werden vor und nach der Übernahme gebildet und verglichen; jede Differenz muss durch die Liste abgelehnter Datensätze vollständig erklärt sein, sonst wird nicht freigegeben."
+       "Abstimmsummen (Anzahl Datensätze, Summe eines Betragsfelds, Prüfsumme über Schlüssel) werden vor und nach der Übernahme gebildet und verglichen; jede Differenz muss durch die Liste abgelehnter Datensätze vollständig erklärt sein, sonst wird nicht freigegeben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -5663,7 +5690,8 @@
       },
       "loesung": [
        "Die Dimension enthält fachliche Merkmale, die sich nicht berechnen lassen, z. B. Feiertage, Schulferien oder Geschäftsjahr.",
-       "Alle Berichte nutzen dieselben Bezeichnungen und Regeln, und BI-Werkzeuge können ohne eigene Formeln nach Wochentag oder Monat filtern."
+       "Alle Berichte nutzen dieselben Bezeichnungen und Regeln, und BI-Werkzeuge können ohne eigene Formeln nach Wochentag oder Monat filtern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -5695,7 +5723,8 @@
        "Wochenende ja/nein",
        "Kalenderwoche",
        "Feiertag ja/nein",
-       "Ferien ja/nein"
+       "Ferien ja/nein",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6064,7 +6093,8 @@
       ],
       "loesung": [
        "Termine aus der Praxisverwaltung (Raum, Arzt, Beginn, Ende, Terminart, erschienen ja/nein)",
-       "DICOM-Metadaten (Gerät, Zeitpunkt der Aufnahme, Dauer)"
+       "DICOM-Metadaten (Gerät, Zeitpunkt der Aufnahme, Dauer)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6112,7 +6142,8 @@
        "Abrechnungsziffern",
        "Arztbriefe",
        "Zusatz: Termine werden nur ohne Patientenbezug oder mit Pseudonym übernommen.",
-       "Zusatz: Der Datenschutzbeauftragte wird beteiligt, Zugriff erhält nur die Praxisleitung."
+       "Zusatz: Der Datenschutzbeauftragte wird beteiligt, Zugriff erhält nur die Praxisleitung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6234,7 +6265,8 @@
       },
       "loesung": [
        "Textanalyse mit Stichwortlisten oder einem trainierten Klassifikationsmodell, das jedem Text Kategorien und eine Stimmung zuordnet",
-       "Texterkennung (OCR) mit Feldvorlagen, die Lieferscheinnummer, Datum und Artikel an festen Stellen ausliest"
+       "Texterkennung (OCR) mit Feldvorlagen, die Lieferscheinnummer, Datum und Artikel an festen Stellen ausliest",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6456,7 +6488,8 @@
       "loesung": [
        "Felder mit geringer Erkennungssicherheit werden zur manuellen Prüfung markiert.",
        "Erkannte Werte werden gegen vorhandene Daten geprüft, z. B. muss die Lieferscheinnummer im Warenwirtschaftssystem existieren und das Datum plausibel sein.",
-       "Das Original-Scanbild bleibt mit dem Datensatz verknüpft, damit Fehler nachvollzogen werden können."
+       "Das Original-Scanbild bleibt mit dem Datensatz verknüpft, damit Fehler nachvollzogen werden können.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -6750,7 +6783,8 @@
       "loesung": [
        "Weg 1: Beim Laden wird für einen unbekannten Code sofort eine vorläufige Dimensionszeile (code ABEND, name noch offen) angelegt, die später nur ergänzt wird; die Fakten zeigen dann gleich auf den richtigen Schlüssel.",
        "Weg 2: Der Original-Code wird in der Faktentabelle oder im Eingangsbereich mitgespeichert, und nach der Ergänzung der Dimension werden die Zeilen mit -1 nachträglich umgeschlüsselt.",
-       "Zusätzlich meldet die Ladestrecke jeden Lauf mit Zeilen auf -1, damit die Dimension zeitnah gepflegt wird."
+       "Zusätzlich meldet die Ladestrecke jeden Lauf mit Zeilen auf -1, damit die Dimension zeitnah gepflegt wird.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -6976,7 +7010,8 @@
       "loesung": [
        "Nur geänderte Daten übertragen (inkrementelle Übertragung) statt der vollständigen Bestände.",
        "Die Abschlussberichte erst im Warehouse aus den Rohdaten berechnen, statt fertige Berichtsdateien zu übertragen.",
-       "Weitere Möglichkeit: Übertragung über den Tag verteilen (z. B. stündlich kleine Pakete) oder die Bandbreite erhöhen; der Erfolg jedes Laufs wird überwacht und bei Überschreitung des Fensters gemeldet."
+       "Weitere Möglichkeit: Übertragung über den Tag verteilen (z. B. stündlich kleine Pakete) oder die Bandbreite erhöhen; der Erfolg jedes Laufs wird überwacht und bei Überschreitung des Fensters gemeldet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -7475,7 +7510,8 @@
       },
       "loesung": [
        "Trennzeichen, Anführungszeichen und Kodierung (z. B. UTF-8) werden festgelegt.",
-       "Eine Kopfzeile mit festen Spaltennamen und die Zahl der Datensätze als Abstimmwert werden mitgeliefert, damit der Import geprüft werden kann."
+       "Eine Kopfzeile mit festen Spaltennamen und die Zahl der Datensätze als Abstimmwert werden mitgeliefert, damit der Import geprüft werden kann.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -7529,7 +7565,8 @@
       ],
       "loesung": [
        "Änderung 1: preis ist in Version 2 kein Zahlenwert mehr, sondern ein Objekt mit betrag und waehrung.",
-       "Änderung 2: Die Bedeutung von kinder ist verschieden; ein fehlendes Feld bedeutet in Version 1 null Kinder, null bedeutet in Version 2 unbekannt."
+       "Änderung 2: Die Bedeutung von kinder ist verschieden; ein fehlendes Feld bedeutet in Version 1 null Kinder, null bedeutet in Version 2 unbekannt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -7765,7 +7802,8 @@
       "loesung": [
        "Maßnahme 1: Jede Lieferung wird vor der Umwandlung gegen ein JSON-Schema je Version geprüft; unbekannte Versionen oder Felder führen zu einer Meldung statt zu stillen Fehlern.",
        "Maßnahme 2: Rohdaten werden unverändert gespeichert, damit nach einer Anpassung erneut geladen werden kann.",
-       "Maßnahme 3: Mit dem Portal wird vereinbart, dass Änderungen vorab angekündigt werden, und Abstimmwerte (Anzahl Buchungen, Summe der Preise) werden je Lauf mit dem Portal verglichen."
+       "Maßnahme 3: Mit dem Portal wird vereinbart, dass Änderungen vorab angekündigt werden, und Abstimmwerte (Anzahl Buchungen, Summe der Preise) werden je Lauf mit dem Portal verglichen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -8081,7 +8119,8 @@
       },
       "loesung": [
        "Die Tabelle wird jede Nacht nach dem Laden der Touren des Vortags neu aufgebaut (oder nur der laufende Monat ersetzt) und in einer Transaktion ausgetauscht, damit das Dashboard nie halbe Daten sieht.",
-       "Eine Zeile mit dem Zeitpunkt der letzten Aktualisierung wird mitgeschrieben und im Dashboard angezeigt (z. B. Stand: heute 02:15 Uhr)."
+       "Eine Zeile mit dem Zeitpunkt der letzten Aktualisierung wird mitgeschrieben und im Dashboard angezeigt (z. B. Stand: heute 02:15 Uhr).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -8272,7 +8311,8 @@
        "Bereitsteller der Daten",
        "Lizenzvermerk dl-de/by-2-0 mit Verweis auf den Lizenztext",
        "Verweis auf den Datensatz",
-       "Die Daten dürfen dann auch kommerziell genutzt werden."
+       "Die Daten dürfen dann auch kommerziell genutzt werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8411,7 +8451,8 @@
       },
       "loesung": [
        "Der AGS wird in allen Tabellen als TEXT mit genau acht Zeichen gespeichert, beim Laden wird er mit führenden Nullen aufgefüllt und eine Prüfregel weist Werte mit anderer Länge zurück.",
-       "Der Export erfolgt direkt als CSV aus dem Kundenprogramm, ohne Umweg über die Tabellenkalkulation."
+       "Der Export erfolgt direkt als CSV aus dem Kundenprogramm, ohne Umweg über die Tabellenkalkulation.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -8728,7 +8769,8 @@
       "loesung": [
        "Prüfung 1: Die Dateigröße muss ein Vielfaches von 46 sein und jede Zeile genau 44 Zeichen haben, sonst ist die Datei abgeschnitten oder falsch kodiert.",
        "Prüfung 2: Die numerischen Felder (Datum, Menge, Fett) enthalten nur Ziffern, das Datum ist gültig und der Fettgehalt liegt in einem plausiblen Bereich.",
-       "Prüfung 3: Anzahl der Sätze und Summe der Mengen werden mit einem Abstimmwert des Altsystems (z. B. Schlusssatz oder Begleitprotokoll) verglichen."
+       "Prüfung 3: Anzahl der Sätze und Summe der Mengen werden mit einem Abstimmwert des Altsystems (z. B. Schlusssatz oder Begleitprotokoll) verglichen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -8981,7 +9023,8 @@
       },
       "loesung": [
        "Alle Zeitstempel werden im Warehouse in UTC gespeichert; die Ortszeit wird nur für die Anzeige und für Auswertungen nach Tageszeit aus UTC berechnet.",
-       "Die Schranken sollen künftig mit Zeitzonenangabe oder direkt in UTC schreiben."
+       "Die Schranken sollen künftig mit Zeitzonenangabe oder direkt in UTC schreiben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -9077,7 +9120,8 @@
        "Zugriffsweg (Datenbankverbindung, Datei, Schnittstelle)",
        "Datenvolumen und Wachstum",
        "enthaltene personenbezogene Daten und Schutzbedarf",
-       "Nutzungsbedingungen"
+       "Nutzungsbedingungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9470,7 +9514,8 @@
       ],
       "loesung": [
        "Kleine Werte könnten Rückschlüsse auf einzelne Personen erlauben, z. B. wenn bekannt ist, wer an einem Sonntag am Moorpfad war; die Unterdrückung schützt die Anonymität.",
-       "Für die Auswertung heißt das: Die Summe ist eine Untergrenze, unterdrückte Gebiete hatten weniger als 30 Personen und dürfen nicht als null gewertet werden."
+       "Für die Auswertung heißt das: Die Summe ist eine Untergrenze, unterdrückte Gebiete hatten weniger als 30 Personen und dürfen nicht als null gewertet werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -9498,7 +9543,8 @@
       "loesung": [
        "Maßnahme 1: Ein Quellenregister mit Lizenz, Vertrag, Zweck und Ablaufdatum der Nutzungsrechte je Datenquelle führen.",
        "Maßnahme 2: Vor jeder Verknüpfung von Quellen (z. B. Befragung mit Mobilfunkdaten) prüfen und dokumentieren, ob dadurch Personen wieder bestimmbar werden; der Datenschutzbeauftragte wird beteiligt.",
-       "Maßnahme 3: Für Fotos schriftliche Nutzungsrechte einholen oder eigene bzw. lizenzierte Bilder verwenden und den Nachweis zur Broschüre ablegen."
+       "Maßnahme 3: Für Fotos schriftliche Nutzungsrechte einholen oder eigene bzw. lizenzierte Bilder verwenden und den Nachweis zur Broschüre ablegen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -9587,7 +9633,8 @@
       "loesung": [
        "Rechtsgrundlage ist eine Betriebsvereinbarung nach Art. 88 DSGVO oder Art. 6 Abs. 1 DSGVO, etwa berechtigtes Interesse nach Buchstabe f mit dokumentierter Abwägung; § 26 Abs. 1 BDSG ist nach dem Urteil des EuGH (C-34/21) nur eingeschränkt als Grundlage tragfähig.",
        "Krankheitstage sind Gesundheitsdaten nach Art. 9 DSGVO und dürfen nur in engen Grenzen genutzt werden; für eine Überstundenanalyse sind sie nicht erforderlich.",
-       "Eine Liste je Mitarbeiter ist für die Ursachenanalyse nicht nötig und widerspricht der Datenminimierung."
+       "Eine Liste je Mitarbeiter ist für die Ursachenanalyse nicht nötig und widerspricht der Datenminimierung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -9719,7 +9766,8 @@
        "Verknüpfung über ein Pseudonym, Namen und Personalnummern werden nicht übernommen",
        "Krankheitstage und Alter weglassen oder nur in groben Klassen verwenden",
        "nur Gruppen ab fünf Personen ausweisen, Regel in der Betriebsvereinbarung festhalten",
-       "Zugriff nur für das Analyseteam, Rohdaten nach Abschluss der Untersuchung löschen"
+       "Zugriff nur für das Analyseteam, Rohdaten nach Abschluss der Untersuchung löschen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10015,7 +10063,8 @@
       },
       "loesung": [
        "Risiko 1: Eine Person nutzt verschiedene Adressen und erscheint doppelt.",
-       "Risiko 2: Mehrere Personen teilen sich eine Adresse (z. B. ein Ehepaar) und würden fälschlich zusammengelegt."
+       "Risiko 2: Mehrere Personen teilen sich eine Adresse (z. B. ein Ehepaar) und würden fälschlich zusammengelegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -10212,7 +10261,8 @@
        "Die Spaltennamen sind verschieden (gtin und preis_netto, ean und ek).",
        "Das Format ist verschieden (CSV und XML).",
        "Es muss geklärt werden, ob ek ebenfalls ein Nettopreis je Stück ist.",
-       "Die GTIN muss als Text mit 13 Zeichen vorliegen."
+       "Die GTIN muss als Text mit 13 Zeichen vorliegen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10814,7 +10864,8 @@
       "loesung": [
        "Die Cloud-Plattform kann große Datenmengen selbst verarbeiten.",
        "Die Rohdaten bleiben erhalten, neue Fragestellungen lassen sich später ohne neuen Abruf aus der App beantworten.",
-       "Umwandlungen lassen sich jederzeit aus den Rohdaten wiederholen."
+       "Umwandlungen lassen sich jederzeit aus den Rohdaten wiederholen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10939,7 +10990,8 @@
       },
       "loesung": [
        "Es ist eine Obergrenze, weil nur dann für jede Station und Stunde eine Zeile entsteht, wenn in jeder Stunde an jeder Station ausgeliehen wird oder Nullzeilen angelegt werden.",
-       "Die Tabelle ist kleiner als ein Viertel der 1,2 Millionen Fahrten und schon verdichtet; Dashboards lesen deshalb deutlich weniger Daten und antworten schnell."
+       "Die Tabelle ist kleiner als ein Viertel der 1,2 Millionen Fahrten und schon verdichtet; Dashboards lesen deshalb deutlich weniger Daten und antworten schnell.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11269,7 +11321,8 @@
       "loesung": [
        "Im Datenkatalog wird der Bestand als semiadditive Kennzahl mit der Regel letzter Wert im Zeitraum beschrieben.",
        "Im BI-Werkzeug wird für die Zeitachse die Aggregation letzter Wert oder Durchschnitt fest eingestellt und eine freie Summe über die Zeit nicht angeboten.",
-       "Für Fragen nach Zu- und Abgängen wird zusätzlich eine Faktentabelle der Lagerbewegungen bereitgestellt, deren Mengen additiv sind."
+       "Für Fragen nach Zu- und Abgängen wird zusätzlich eine Faktentabelle der Lagerbewegungen bereitgestellt, deren Mengen additiv sind.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11516,7 +11569,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Geburtsdatum: Pflichtfeld, gültiges Datum im Format TT.MM.JJJJ, nicht nach dem Erfassungstag und nicht mehr als 120 Jahre davor."
+       "Geburtsdatum: Pflichtfeld, gültiges Datum im Format TT.MM.JJJJ, nicht nach dem Erfassungstag und nicht mehr als 120 Jahre davor.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11538,7 +11592,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Versichertennr: genau zehn Zeichen, erstes Zeichen ein Großbuchstabe A bis Z, danach neun Ziffern (Muster ^[A-Z][0-9]{9}$)."
+       "Versichertennr: genau zehn Zeichen, erstes Zeichen ein Großbuchstabe A bis Z, danach neun Ziffern (Muster ^[A-Z][0-9]{9}$).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11589,7 +11644,8 @@
       "loesung": [
        "Maßnahme 1: Die Erfassungsmaske prüft Pflichtfelder und lässt das Speichern ohne Geburtsdatum und Versichertennummer nicht zu.",
        "Maßnahme 2: Die Maske prüft Formate und Wertebereiche sofort bei der Eingabe, zum Beispiel kein Geburtsdatum in der Zukunft.",
-       "Maßnahme 3: Die Versichertennummer wird vom Kartenlesegerät der Gesundheitskarte übernommen statt abgetippt."
+       "Maßnahme 3: Die Versichertennummer wird vom Kartenlesegerät der Gesundheitskarte übernommen statt abgetippt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11927,7 +11983,8 @@
       "loesung": [
        "Regel 1: Je Gruppe wird ein führender Datensatz bestimmt, zum Beispiel der mit dem jüngsten Änderungsdatum: bei Anna Berg id 8, bei Tom Krüger id 5, bei Lisa Yilmaz id 4; bei Jan Ott sind beide gleich, hier bleibt die kleinere id 6.",
        "Regel 2: Widersprüchliche Werte wie die PLZ 10115 und 10117 werden aus dem jüngsten Datensatz übernommen oder vor dem Löschen beim Kunden geprüft.",
-       "Regel 3: Bestellungen und Einwilligungen der übrigen Datensätze werden auf den führenden Datensatz umgehängt, erst dann werden die Dubletten gelöscht."
+       "Regel 3: Bestellungen und Einwilligungen der übrigen Datensätze werden auf den führenden Datensatz umgehängt, erst dann werden die Dubletten gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -11958,7 +12015,8 @@
       },
       "loesung": [
        "Der Shop speichert die Adresse getrimmt und klein geschrieben und legt einen eindeutigen Index an, zum Beispiel CREATE UNIQUE INDEX ux_kunden_mail ON kunden(LOWER(TRIM(email)));",
-       "Die Registrierung prüft vorher, ob die Adresse schon existiert, und bietet dann die Anmeldung an."
+       "Die Registrierung prüft vorher, ob die Adresse schon existiert, und bietet dann die Anmeldung an.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -12293,7 +12351,8 @@
       },
       "loesung": [
        "Ursache 1: Im Altsystem wurden Kunden oder Depots gelöscht, obwohl noch Sendungen auf sie verwiesen.",
-       "Ursache 2: Die Stammdaten wurden nicht vollständig übernommen, zum Beispiel fehlten Kunde 104 und 106 im Export."
+       "Ursache 2: Die Stammdaten wurden nicht vollständig übernommen, zum Beispiel fehlten Kunde 104 und 106 im Export.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -12320,7 +12379,8 @@
       },
       "loesung": [
        "Die Tabelle sendung erhält Fremdschlüssel: kunde_id INTEGER NOT NULL REFERENCES kunde(kunde_id) ON DELETE RESTRICT und depot_id TEXT NOT NULL REFERENCES depot(depot_id); in SQLite muss die Prüfung je Verbindung mit PRAGMA foreign_keys = ON eingeschaltet werden.",
-       "Beim nächsten Import werden zuerst die Stammdaten und dann die Bewegungsdaten geladen; abgewiesene Zeilen landen in einer Fehlertabelle zur Klärung."
+       "Beim nächsten Import werden zuerst die Stammdaten und dann die Bewegungsdaten geladen; abgewiesene Zeilen landen in einer Fehlertabelle zur Klärung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -12547,7 +12607,8 @@
       },
       "loesung": [
        "39: Tippfehler, bei dem eine Ziffer fehlt (zum Beispiel 399), oder die Sonde war nicht vollständig eingetaucht.",
-       "1240: Verwechslung der Probe, Eintrag in der falschen Einheit oder ein echter Eintrag von Salz, etwa durch Streusalz."
+       "1240: Verwechslung der Probe, Eintrag in der falschen Einheit oder ein echter Eintrag von Salz, etwa durch Streusalz.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -12901,7 +12962,8 @@
       },
       "loesung": [
        "Maßnahme 1: Der Bericht zeigt Lücken offen mit Beginn und Dauer und kennzeichnet doppelte Werte.",
-       "Maßnahme 2: Die Ursache wird an der Quelle behoben: Die Logger puffern Werte bei Funkausfall und senden sie nach, der Server meldet einen Logger nach 30 Minuten ohne Wert per Alarm; doppelte Werte werden über einen eindeutigen Schlüssel aus Logger und Zeitpunkt abgewiesen."
+       "Maßnahme 2: Die Ursache wird an der Quelle behoben: Die Logger puffern Werte bei Funkausfall und senden sie nach, der Server meldet einen Logger nach 30 Minuten ohne Wert per Alarm; doppelte Werte werden über einen eindeutigen Schlüssel aus Logger und Zeitpunkt abgewiesen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -13182,7 +13244,8 @@
       ],
       "loesung": [
        "B4 reist am 05.07. ab und B7 reist am 05.07. an; das gilt nicht als Überlappung.",
-       "Die Bedingung a.nr < b.nr verhindert, dass jedes Paar doppelt oder eine Buchung mit sich selbst erscheint."
+       "Die Bedingung a.nr < b.nr verhindert, dass jedes Paar doppelt oder eine Buchung mit sich selbst erscheint.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -13560,7 +13623,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine Dublettenprüfung auf die IBAN über alle Verträge: Gehört dieselbe IBAN zu Versicherten mit verschiedenem Namen und verschiedener Anschrift, erzeugt das System eine Klärungsaufgabe. Zusätzlich wird der Kontoinhaber im SEPA-Mandat erfasst und mit dem Versicherungsnehmer abgeglichen."
+       "Eine Dublettenprüfung auf die IBAN über alle Verträge: Gehört dieselbe IBAN zu Versicherten mit verschiedenem Namen und verschiedener Anschrift, erzeugt das System eine Klärungsaufgabe. Zusätzlich wird der Kontoinhaber im SEPA-Mandat erfasst und mit dem Versicherungsnehmer abgeglichen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -13777,7 +13841,8 @@
       },
       "loesung": [
        "Zuerst wird die Zuordnungstabelle gefüllt: ('Mathe', 'Mathematik'), ('Mathematik ', 'Mathematik'), ('deutsch', 'Deutsch'), ('Engl.', 'Englisch').",
-       "Eine Fachkraft bestätigt die Zuordnung, damit keine falsche Annahme in die Daten gelangt; vor der Änderung wird eine Sicherung angelegt."
+       "Eine Fachkraft bestätigt die Zuordnung, damit keine falsche Annahme in die Daten gelangt; vor der Änderung wird eine Sicherung angelegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -13859,7 +13924,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Es wird eine Referenztabelle fach(fach_id, bezeichnung) angelegt, und noten speichert nur noch fach_id als Fremdschlüssel. Die Lehrkräfte wählen das Fach in einer Auswahlliste statt es zu tippen."
+       "Es wird eine Referenztabelle fach(fach_id, bezeichnung) angelegt, und noten speichert nur noch fach_id als Fremdschlüssel. Die Lehrkräfte wählen das Fach in einer Auswahlliste statt es zu tippen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -14181,7 +14247,8 @@
       "loesung": [
        "Maßnahme 1: Einmal im Jahr liegt dem Heft eine kurze Rückmeldekarte oder ein Link bei, mit dem Mitglieder ihre Anschrift bestätigen.",
        "Maßnahme 2: Ein Rückläufer wird sofort im Bestand markiert; das Heft geht erst nach Klärung wieder an diese Anschrift.",
-       "Maßnahme 3: Eine Person wird als Verantwortliche für die Mitgliederdaten benannt, die Änderungen zeitnah einpflegt."
+       "Maßnahme 3: Eine Person wird als Verantwortliche für die Mitgliederdaten benannt, die Änderungen zeitnah einpflegt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -14211,7 +14278,8 @@
       },
       "loesung": [
        "Art. 5 Abs. 1 Buchst. d DSGVO",
-       "Grundsatz der Richtigkeit: Daten müssen sachlich richtig und erforderlichenfalls auf dem neuesten Stand sein"
+       "Grundsatz der Richtigkeit: Daten müssen sachlich richtig und erforderlichenfalls auf dem neuesten Stand sein",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -14541,7 +14609,8 @@
       },
       "loesung": [
        "FA4: Der Auftrag ist vermutlich noch nicht zurückgemeldet oder wurde gar nicht gefertigt, die Werte 0 sind Platzhalter; es fehlt eine Statusangabe wie offen oder abgeschlossen.",
-       "FA8: Eine Korrektur einer früheren Rückmeldung wurde als negative Ausschussmenge eingetragen, statt die falsche Rückmeldung zu stornieren und neu zu erfassen."
+       "FA8: Eine Korrektur einer früheren Rückmeldung wurde als negative Ausschussmenge eingetragen, statt die falsche Rückmeldung zu stornieren und neu zu erfassen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -14568,7 +14637,8 @@
       },
       "loesung": [
        "Zum Beispiel: Die Stückzahlen werden direkt aus den Zählern der Maschinen übernommen (Betriebsdatenerfassung), statt am Schichtende geschätzt zu werden.",
-       "Oder: Die Erfassungsmaske prüft die Mengenbilanz, verlangt den Ausschussgrund aus einer Auswahlliste und erlaubt Korrekturen nur über eine Stornofunktion; in die Ausschussquote gehen nur abgeschlossene, geprüfte Rückmeldungen ein."
+       "Oder: Die Erfassungsmaske prüft die Mengenbilanz, verlangt den Ausschussgrund aus einer Auswahlliste und erlaubt Korrekturen nur über eine Stornofunktion; in die Ausschussquote gehen nur abgeschlossene, geprüfte Rückmeldungen ein.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -14788,6 +14858,40 @@
      },
      {
       "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Normalisierungen, die vor dem Vergleich sinnvoll sind."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Umlaute vereinheitlichen (ü zu ue, ö zu oe, ä zu ae, ß zu ss).",
+       "Groß- und Kleinschreibung angleichen und Leerzeichen am Rand entfernen.",
+       "Abkürzungen wie Str. zu Straße ausschreiben.",
+       "Danach haben Müller und Mueller die Distanz 0, und Feldstr. 7 gleicht Feldstraße 7.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Normalisierung mit Beschreibung, z. B. Umlaute und ß vereinheitlichen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Normalisierung mit Beschreibung, z. B. Groß- und Kleinschreibung und Leerzeichen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Normalisierung mit Beschreibung, z. B. Abkürzungen ausschreiben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, welche Paare nach folgender Regel Kandidaten sind: Distanz der normalisierten Nachnamen höchstens 2, gleicher Vorname, gleiches Geburtsdatum und gleiche normalisierte Anschrift."
@@ -14815,7 +14919,7 @@
       ]
      },
      {
-      "nr": "cc",
+      "nr": "db",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum diese Regel das Problem bei P4 vermeidet."
@@ -14837,40 +14941,7 @@
       ]
      },
      {
-      "nr": "da",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie drei Normalisierungen, die vor dem Vergleich sinnvoll sind."
-      ],
-      "punkte": 6,
-      "angaben": 3,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 6
-      },
-      "loesung": [
-       "Umlaute vereinheitlichen (ü zu ue, ö zu oe, ä zu ae, ß zu ss).",
-       "Groß- und Kleinschreibung angleichen und Leerzeichen am Rand entfernen.",
-       "Abkürzungen wie Str. zu Straße ausschreiben.",
-       "Danach haben Müller und Mueller die Distanz 0, und Feldstr. 7 gleicht Feldstraße 7."
-      ],
-      "hinweise": [
-       {
-        "text": "richtige Normalisierung mit Beschreibung, z. B. Umlaute und ß vereinheitlichen",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Normalisierung mit Beschreibung, z. B. Groß- und Kleinschreibung und Leerzeichen",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Normalisierung mit Beschreibung, z. B. Abkürzungen ausschreiben",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "db",
+      "nr": "dc",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, wie die Gemeinde mit den Kandidaten bis zur Bereinigung verfährt."
@@ -14882,7 +14953,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Kandidaten kommen in eine Klärungsliste. Eine zuständige Person der Steuerverwaltung prüft sie anhand von Hundemarke, Bankverbindung und Akte. Bestätigte Dubletten werden zusammengeführt, Zahlungen zugeordnet und zu viel gezahlte Steuer erstattet; jede Zusammenführung wird protokolliert, damit sie nachvollziehbar bleibt und rückgängig gemacht werden kann."
+       "Die Kandidaten kommen in eine Klärungsliste. Eine zuständige Person der Steuerverwaltung prüft sie anhand von Hundemarke, Bankverbindung und Akte. Bestätigte Dubletten werden zusammengeführt, Zahlungen zugeordnet und zu viel gezahlte Steuer erstattet; jede Zusammenführung wird protokolliert, damit sie nachvollziehbar bleibt und rückgängig gemacht werden kann.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15195,7 +15267,8 @@
       },
       "loesung": [
        "Aktualität: Die Monteure erfassen Stunden täglich per Tablet auf der Baustelle.",
-       "Vollständigkeit: Ein Auftrag lässt sich erst abschließen, wenn Material, Stunden und Kunde eingetragen sind."
+       "Vollständigkeit: Ein Auftrag lässt sich erst abschließen, wenn Material, Stunden und Kunde eingetragen sind.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15223,7 +15296,8 @@
       "loesung": [
        "Zusammenfassung: Index 90,7 % gegenüber Ziel 95 %, Ampel gelb; danach Prüfumfang und Stichtag (200 Aufträge, Zeitraum, Datenquelle).",
        "Je Dimension Prüfregel, Quote, Zahl der Fehler und typische Beispiele.",
-       "Ursachen, Maßnahmen mit Verantwortlichen und Termin sowie die Entwicklung gegenüber dem letzten Bericht; der Bericht wird regelmäßig mit denselben Regeln wiederholt."
+       "Ursachen, Maßnahmen mit Verantwortlichen und Termin sowie die Entwicklung gegenüber dem letzten Bericht; der Bericht wird regelmäßig mit denselben Regeln wiederholt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15313,7 +15387,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Die fehlenden Werte werden durch den Median ersetzt in Jahren. Berechnen Sie den Mittelwert dieser Liste. Runden Sie auf zwei Nachkommastellen."
+       "Die fehlenden Werte werden durch den Median ersetzt. Berechnen Sie den Mittelwert dieser Liste in Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15427,7 +15501,8 @@
       },
       "loesung": [
        "Der Mittelwert bleibt gleich, aber die Streuung wird künstlich kleiner, weil drei Werte genau in die Mitte gesetzt werden; die Altersgruppen wirken einheitlicher, als sie sind.",
-       "Ersetzte Werte sind nicht mehr von echten zu unterscheiden, wenn sie nicht gekennzeichnet werden."
+       "Ersetzte Werte sind nicht mehr von echten zu unterscheiden, wenn sie nicht gekennzeichnet werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15475,7 +15550,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Das Alter veraltet jedes Jahr und ist freiwillig. Besser wird bei Vertragsabschluss das Geburtsjahr erfasst, das für die Kursplanung genügt und weniger preisgibt als das volle Geburtsdatum; das System berechnet das Alter daraus. Der Zweck wird im Anmeldeformular erklärt, ersetzte Werte erhalten in der Auswertung eine Kennzeichnung."
+       "Das Alter veraltet jedes Jahr und ist freiwillig. Besser wird bei Vertragsabschluss das Geburtsjahr erfasst, das für die Kursplanung genügt und weniger preisgibt als das volle Geburtsdatum; das System berechnet das Alter daraus. Der Zweck wird im Anmeldeformular erklärt, ersetzte Werte erhalten in der Auswertung eine Kennzeichnung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15720,7 +15796,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122250 statt 122950 (Angabe in l/100 km). Berechnen Sie den Verbrauch von T4 mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
+       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122250 statt 122950. Berechnen Sie den Verbrauch von T4 in l/100 km mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -15783,7 +15859,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ein Tippfehler im Kilometerstand erklärt T5 nicht, vor allem passen 480 Liter nicht in den Tank. Wahrscheinlich wurde ein zweites Fahrzeug oder ein Kanister mit derselben Karte betankt; das muss mit Fahrer und Beleg der Tankstelle geklärt werden, weil auch ein Missbrauch der Karte möglich ist."
+       "Ein Tippfehler im Kilometerstand erklärt T5 nicht, vor allem passen 480 Liter nicht in den Tank. Wahrscheinlich wurde ein zweites Fahrzeug oder ein Kanister mit derselben Karte betankt; das muss mit Fahrer und Beleg der Tankstelle geklärt werden, weil auch ein Missbrauch der Karte möglich ist.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15806,7 +15883,8 @@
       },
       "loesung": [
        "Regel 1: Der Kilometerstand muss größer sein als der letzte Stand dieses Fahrzeugs und darf höchstens 2 000 km darüber liegen; besser wird er automatisch aus der Telematik des Lkw übernommen.",
-       "Regel 2: Die Tankmenge darf das Tankvolumen des Fahrzeugs nicht überschreiten, sonst wird die Buchung markiert."
+       "Regel 2: Die Tankmenge darf das Tankvolumen des Fahrzeugs nicht überschreiten, sonst wird die Buchung markiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -15832,7 +15910,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Jede Woche läuft die Verbrauchsprüfung über alle Fahrzeuge. Auffällige Buchungen gehen mit Beleg an die Fuhrparkleitung, Korrekturen werden mit Grund dokumentiert, und der ursprüngliche Wert bleibt erhalten."
+       "Jede Woche läuft die Verbrauchsprüfung über alle Fahrzeuge. Auffällige Buchungen gehen mit Beleg an die Fuhrparkleitung, Korrekturen werden mit Grund dokumentiert, und der ursprüngliche Wert bleibt erhalten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16021,7 +16100,8 @@
       },
       "loesung": [
        "Die Prüfziffer findet jede falsche einzelne Ziffer und die meisten Vertauschungen zweier benachbarter Ziffern.",
-       "Sie findet keine Vertauschung benachbarter Ziffern, die sich um 5 unterscheiden, und sie erkennt nicht, ob eine gültige ISBN zum richtigen Buch gehört."
+       "Sie findet keine Vertauschung benachbarter Ziffern, die sich um 5 unterscheiden, und sie erkennt nicht, ob eine gültige ISBN zum richtigen Buch gehört.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16081,7 +16161,8 @@
       "loesung": [
        "Regel 1: Bindestriche und Leerzeichen entfernen.",
        "Regel 2: Zehnstellige Nummern mit ihrer eigenen Prüfung (Modulo 11) prüfen und wie oben in eine ISBN-13 umwandeln.",
-       "Regel 3: Danach müssen genau 13 Ziffern stehen und die Prüfziffer muss stimmen; ungültige Zeilen werden nicht übernommen, sondern mit Grund in einer Fehlerliste an den Buchhandel zurückgemeldet."
+       "Regel 3: Danach müssen genau 13 Ziffern stehen und die Prüfziffer muss stimmen; ungültige Zeilen werden nicht übernommen, sondern mit Grund in einer Fehlerliste an den Buchhandel zurückgemeldet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16378,7 +16459,8 @@
       },
       "loesung": [
        "Die Grenze wird je Leistung festgelegt: WHEN leistung <> 'Nachtwache' AND (julianday(ende) - julianday(beginn)) * 1440 > 240 THEN 'prüfen'; für Nachtwachen gilt eine eigene Grenze, zum Beispiel 600 Minuten.",
-       "Die Grenzen stehen am besten in einer Tabelle je Leistung."
+       "Die Grenzen stehen am besten in einer Tabelle je Leistung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16404,7 +16486,8 @@
       ],
       "loesung": [
        "Ursache 1: Die Pflegekraft vergisst, den Einsatz zu beenden (E3, wohl auch E4).",
-       "Ursache 2: Die Zeit wird von Hand falsch eingetippt (E2, E6)."
+       "Ursache 2: Die Zeit wird von Hand falsch eingetippt (E2, E6).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16431,7 +16514,8 @@
       },
       "loesung": [
        "Maßnahme 1: Die App setzt Beginn und Ende per Knopfdruck mit der Gerätezeit und erinnert nach der geplanten Dauer an das Beenden.",
-       "Maßnahme 2: Ein Einsatz kann nur abgeschlossen werden, wenn das Ende nach dem Beginn liegt; nachträgliche Änderungen sind nur mit Begründung möglich und werden protokolliert."
+       "Maßnahme 2: Ein Einsatz kann nur abgeschlossen werden, wenn das Ende nach dem Beginn liegt; nachträgliche Änderungen sind nur mit Begründung möglich und werden protokolliert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16520,7 +16604,8 @@
       },
       "loesung": [
        "Regel 1: Leerzeichen entfernen, klein schreiben, ein Komma als Dezimaltrennzeichen wird zum Punkt.",
-       "Regel 2: Einheiten kg, g und gr erkennen; kg wird mal 1 000 gerechnet, gr ist gleich g; das Ergebnis wird auf ganze Gramm gerundet."
+       "Regel 2: Einheiten kg, g und gr erkennen; kg wird mal 1 000 gerechnet, gr ist gleich g; das Ergebnis wird auf ganze Gramm gerundet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -16869,7 +16954,8 @@
       },
       "loesung": [
        "Datenmodell: Das Gewicht wird als ganze Zahl in einer festen Einheit gespeichert, zum Beispiel gewicht_g INTEGER NOT NULL CHECK (gewicht_g > 0); die Einheit steht im Feldnamen und nicht im Wert.",
-       "Übernahme: Je Lieferant wird festgelegt, in welcher Spalte und Einheit das Gewicht kommt; umgewandelt wird nach den Regeln von oben, nicht eindeutige Werte werden abgewiesen und mit Grund protokolliert. Eine Plausibilitätsregel je Warengruppe (zum Beispiel Saatgut höchstens 2 000 g) zeigt Einheitenfehler sofort."
+       "Übernahme: Je Lieferant wird festgelegt, in welcher Spalte und Einheit das Gewicht kommt; umgewandelt wird nach den Regeln von oben, nicht eindeutige Werte werden abgewiesen und mit Grund protokolliert. Eine Plausibilitätsregel je Warengruppe (zum Beispiel Saatgut höchstens 2 000 g) zeigt Einheitenfehler sofort.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17044,7 +17130,8 @@
        "Zahl der Datensätze in Quelle und Ziel.",
        "Summe einer Betragsspalte.",
        "Prüfsumme über Schlüssel oder ganze Zeilen, zum Beispiel ein Hashwert.",
-       "Sie werden in der Quelle und nach dem Laden im Ziel gebildet und verglichen."
+       "Sie werden in der Quelle und nach dem Laden im Ziel gebildet und verglichen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17252,7 +17339,8 @@
       },
       "loesung": [
        "Punkt 1: Das Zahlenformat der Quelle wird ausdrücklich festgelegt, oder Beträge kommen in Cent als ganze Zahl; abgewiesene Zeilen landen mit Fehlergrund in einer eigenen Tabelle.",
-       "Punkt 2: Nach jedem Lauf werden Anzahl und Summe automatisch verglichen; bei Abweichung wird der Lauf als fehlerhaft markiert, die Daten werden nicht freigegeben und die Verantwortlichen benachrichtigt."
+       "Punkt 2: Nach jedem Lauf werden Anzahl und Summe automatisch verglichen; bei Abweichung wird der Lauf als fehlerhaft markiert, die Daten werden nicht freigegeben und die Verantwortlichen benachrichtigt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17445,7 +17533,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie am Beispiel der Menge den Unterschied zwischen einer Prüfregel, die einen Fehler ergibt, und einer, die nur einen Hinweis ergibt."
+       "Erläutern Sie am Beispiel der Menge den Unterschied zwischen einer Prüfregel, die einen Fehler ergibt, und einer, die nur einen Hinweis ergibt, und welche Folge beide für die Weiterverarbeitung des Datensatzes haben."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -17458,7 +17546,7 @@
       ],
       "hinweise": [
        {
-        "text": "Fehler: sicher falsch, nicht weiterverarbeitet; Hinweis: möglich, nur zur Prüfung gemeldet",
+        "text": "Folge richtig erläutert: Fehler, Datensatz wird nicht ungeprüft weiterverarbeitet; Hinweis, Datensatz bleibt in der Auswertung und wird nur geprüft",
         "punkte": 3
        }
       ]
@@ -17552,7 +17640,8 @@
       "loesung": [
        "P3: Die Kraft an der Kasse hat statt der Stornotaste eine negative Menge eingegeben.",
        "P5 und P8: Die Kassenuhr geht falsch, oder Bons wurden nach Schluss nachgebucht.",
-       "P6: Beim Preis ist das Komma verrutscht, 38,00 statt 3,80, vermutlich durch eine manuelle Preiseingabe."
+       "P6: Beim Preis ist das Komma verrutscht, 38,00 statt 3,80, vermutlich durch eine manuelle Preiseingabe.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17583,7 +17672,8 @@
       },
       "loesung": [
        "Maßnahme 1: Negative Mengen nur über die Stornofunktion mit Angabe des Bons; Preise kommen ausschließlich aus dem Artikelstamm, eine manuelle Änderung braucht eine Freigabe.",
-       "Maßnahme 2: Die Kassenuhr wird automatisch über das Netz gestellt; die Abfrage läuft jeden Abend, Fehler gehen an die Filialleitung."
+       "Maßnahme 2: Die Kassenuhr wird automatisch über das Netz gestellt; die Abfrage läuft jeden Abend, Fehler gehen an die Filialleitung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17842,7 +17932,8 @@
       "loesung": [
        "Schritt 1: Die exakt doppelten Zeilen werden entfernt (eine Zeile 400106 bleibt).",
        "Schritt 2: Für 400104 erhält eine der beiden Personen eine neue Nummer, alle Prüfungsleistungen werden anhand der Akte richtig zugeordnet.",
-       "Schritt 3: Bestätigte Doppelvergaben wie bei Klein und Yildiz werden auf eine Nummer zusammengeführt, die zweite Nummer wird gesperrt und nicht neu vergeben; jede Änderung wird protokolliert."
+       "Schritt 3: Bestätigte Doppelvergaben wie bei Klein und Yildiz werden auf eine Nummer zusammengeführt, die zweite Nummer wird gesperrt und nicht neu vergeben; jede Änderung wird protokolliert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -17872,7 +17963,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Im neuen System ist matrikel der Primärschlüssel, und das System vergibt die Nummer selbst fortlaufend; eine Vergabe von Hand ist nicht mehr möglich. Bei der Neuanlage warnt das System, wenn schon eine Person mit gleichem Namen und Geburtsdatum existiert."
+       "Im neuen System ist matrikel der Primärschlüssel, und das System vergibt die Nummer selbst fortlaufend; eine Vergabe von Hand ist nicht mehr möglich. Bei der Neuanlage warnt das System, wenn schon eine Person mit gleichem Namen und Geburtsdatum existiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18062,7 +18154,8 @@
       "loesung": [
        "Regel 1: Das Schadendatum ist ein Pflichtfeld.",
        "Regel 2: Das Schadendatum liegt nicht nach dem Meldedatum.",
-       "Regel 3: Das Schadendatum liegt innerhalb der Vertragslaufzeit, also nicht vor Vertragsbeginn und nicht nach Vertragsende; sonst wird die Meldung zur Prüfung des Versicherungsschutzes markiert."
+       "Regel 3: Das Schadendatum liegt innerhalb der Vertragslaufzeit, also nicht vor Vertragsbeginn und nicht nach Vertragsende; sonst wird die Meldung zur Prüfung des Versicherungsschutzes markiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18094,7 +18187,8 @@
       "loesung": [
        "Festlegen: Jede Regel steht in einem Regelkatalog mit Beschreibung, Prüflogik, Schwellenwert, Data Owner und Data Steward, zum Beispiel Anteil Meldungen mit Schadendatum mindestens 99,5 %.",
        "Messen: Die Regeln laufen automatisch nach jedem Import, die Ergebnisse erscheinen in einem Dashboard mit Ampel.",
-       "Weiterverfolgen: Wird ein Schwellenwert verfehlt, erhält der Data Steward eine Aufgabe, klärt die Ursache und lässt sie an der Quelle beheben (z. B. Pflichtfeld im Webformular, Absprache mit Maklern); bleibt das Problem, wird an den Data Owner eskaliert. Der Katalog wird regelmäßig überprüft."
+       "Weiterverfolgen: Wird ein Schwellenwert verfehlt, erhält der Data Steward eine Aufgabe, klärt die Ursache und lässt sie an der Quelle beheben (z. B. Pflichtfeld im Webformular, Absprache mit Maklern); bleibt das Problem, wird an den Data Owner eskaliert. Der Katalog wird regelmäßig überprüft.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18518,7 +18612,8 @@
       },
       "loesung": [
        "Der einfache Mittelwert wird durch W03 stark verfälscht (15,63 statt rund 9,5 Euro).",
-       "Auf Summenebene gleichen sich die Fehler fast aus (9,47 zu 9,49 Euro), weil W03 zu wenig Fläche und W06 zu wenig Miete hat; eine Prüfung nur über Summen oder Gesamtdurchschnitte würde die Fehler nicht zeigen, deshalb muss jeder Datensatz einzeln geprüft werden."
+       "Auf Summenebene gleichen sich die Fehler fast aus (9,47 zu 9,49 Euro), weil W03 zu wenig Fläche und W06 zu wenig Miete hat; eine Prüfung nur über Summen oder Gesamtdurchschnitte würde die Fehler nicht zeigen, deshalb muss jeder Datensatz einzeln geprüft werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18548,7 +18643,8 @@
       "loesung": [
        "W03: Komma verrutscht, gemeint sind wahrscheinlich 78 m² (dann 6,67 Euro je m² und 39 m² je Zimmer)",
        "W06: Miete ohne Null erfasst, gemeint sind etwa 540 Euro (10,00 Euro je m²)",
-       "W08: Etage oder Hausnummer im Feld Zimmer, bei 39 m² ist eine Ein- oder Zweizimmerwohnung wahrscheinlich"
+       "W08: Etage oder Hausnummer im Feld Zimmer, bei 39 m² ist eine Ein- oder Zweizimmerwohnung wahrscheinlich",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18565,7 +18661,8 @@
       },
       "loesung": [
        "Korrektur: Die Werte werden nicht geschätzt, sondern mit Mietvertrag und Grundriss geprüft und mit Quelle und Datum korrigiert.",
-       "Schutz: Die Erfassungsmaske prüft die beiden Regeln und verlangt bei einer Verletzung eine Bestätigung mit Begründung; die Prüfung läuft zusätzlich vor jeder Auswertung über den ganzen Bestand."
+       "Schutz: Die Erfassungsmaske prüft die beiden Regeln und verlangt bei einer Verletzung eine Bestätigung mit Begründung; die Prüfung läuft zusätzlich vor jeder Auswertung über den ganzen Bestand.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18797,7 +18894,8 @@
        "Tier 4 hat als Katze 4200 kg, wahrscheinlich in Gramm erfasst",
        "Geburtsjahr 1925 bei Tier 9 unmöglich, gemeint wohl 2025",
        "7 Chipnummern, aber nur 6 verschiedene: Tier 1 und Tier 7 haben dieselbe Nummer",
-       "drei Tiere haben keine Chipnummer"
+       "drei Tiere haben keine Chipnummer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18814,7 +18912,8 @@
       },
       "loesung": [
        "Data Profiling beschreibt die Daten ohne Vorwissen über Regeln (Füllgrad, Wertebereiche, Häufigkeiten, Muster) und zeigt, wo Probleme liegen könnten.",
-       "Eine regelbasierte Prüfung prüft festgelegte Anforderungen und zählt Verstöße; das Profil liefert die Grundlage, um sinnvolle Regeln aufzustellen."
+       "Eine regelbasierte Prüfung prüft festgelegte Anforderungen und zählt Verstöße; das Profil liefert die Grundlage, um sinnvolle Regeln aufzustellen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -18842,7 +18941,8 @@
       "loesung": [
        "tierart nur aus einer festen Liste (Auswahlfeld).",
        "Gewicht größer als 0 und je Tierart in einem Bereich, zum Beispiel Katze 0,5 bis 15 kg.",
-       "Geburtsjahr nicht in der Zukunft und höchstens 40 Jahre zurück; die Chipnummer ist eindeutig, wenn sie gefüllt ist, und hat genau 15 Ziffern."
+       "Geburtsjahr nicht in der Zukunft und höchstens 40 Jahre zurück; die Chipnummer ist eindeutig, wenn sie gefüllt ist, und hat genau 15 Ziffern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -19133,7 +19233,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Einheit wird als eigenes Pflichtfeld gespeichert und von der Schnittstelle des Geräts mitgeliefert. Beim Zusammenführen wird nach festgelegter Regel je Gerät in eine Zieleinheit umgerechnet, der Originalwert bleibt erhalten. Fehlt die Einheit, wird der Wert nicht übernommen, sondern als Fehler gemeldet."
+       "Die Einheit wird als eigenes Pflichtfeld gespeichert und von der Schnittstelle des Geräts mitgeliefert. Beim Zusammenführen wird nach festgelegter Regel je Gerät in eine Zieleinheit umgerechnet, der Originalwert bleibt erhalten. Fehlt die Einheit, wird der Wert nicht übernommen, sondern als Fehler gemeldet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -19381,7 +19482,8 @@
       "loesung": [
        "M3: nicht übernehmen, mit der Personalakte klären; vermutlich Tippfehler im Eintrittsjahr (zum Beispiel 2014 statt 1984).",
        "M5: nicht übernehmen, Eintritt und Austritt mit Vertrag und Kündigung klären und korrigieren.",
-       "M4: Hinweis von der Personalabteilung bestätigen lassen, dann übernehmen; jede Korrektur wird mit Quelle dokumentiert."
+       "M4: Hinweis von der Personalabteilung bestätigen lassen, dann übernehmen; jede Korrektur wird mit Quelle dokumentiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -19748,7 +19850,8 @@
       "loesung": [
        "die zu löschenden Zeilen vorher nur anzeigen und von einer Fachkraft prüfen lassen",
        "die zu löschenden Zeilen in eine Sicherungstabelle kopieren",
-       "Löschen in einer Transaktion, die bei falscher Zeilenzahl zurückgerollt wird"
+       "Löschen in einer Transaktion, die bei falscher Zeilenzahl zurückgerollt wird",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -20094,7 +20197,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Kunde gibt zuerst die PLZ ein, das Formular prüft sie gegen das Verzeichnis und bietet nur die passenden Orte und Straßen zur Auswahl an. Freitext ist nur nach ausdrücklicher Bestätigung möglich."
+       "Der Kunde gibt zuerst die PLZ ein, das Formular prüft sie gegen das Verzeichnis und bietet nur die passenden Orte und Straßen zur Auswahl an. Freitext ist nur nach ausdrücklicher Bestätigung möglich.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -20727,7 +20831,8 @@
       "loesung": [
        "P3: Verbrauch für einen Druckauftrag nicht oder zu niedrig gebucht",
        "P5: verbraucht oder verschrottet ohne Abgangsbuchung, oder Papier an einem anderen Lagerplatz",
-       "P6: Wareneingang nicht gebucht, möglicherweise unter einer anderen Artikelnummer (mit P5 vergleichen)"
+       "P6: Wareneingang nicht gebucht, möglicherweise unter einer anderen Artikelnummer (mit P5 vergleichen)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -20743,7 +20848,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Entnahmen werden direkt am Lager per Scanner auf den Auftrag gebucht, ein Wareneingang wird erst nach Buchung eingelagert; zusätzlich zeigt eine laufende Stichprobeninventur Abweichungen früher."
+       "Entnahmen werden direkt am Lager per Scanner auf den Auftrag gebucht, ein Wareneingang wird erst nach Buchung eingelagert; zusätzlich zeigt eine laufende Stichprobeninventur Abweichungen früher.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -20839,40 +20945,55 @@
    ],
    "aufgabe": {
     "titel": "Wiegedaten und GPS-Positionen der Müllabfuhr eines Abfallzweckverbands prüfen",
-    "punkte": 27,
+    "punkte": 26,
     "einleitung": [
-     "Das Verbandsgebiet liegt zwischen 49,10 und 49,20 Grad nördlicher Breite und zwischen 9,20 und 9,35 Grad östlicher Länge. Plausibel sind bei 120-Liter-Tonnen bis 60 kg, bei 240-Liter-Tonnen bis 110 kg. Ein Gewicht von 0 kg ist möglich (leere Tonne) und erhält nur einen Hinweis. Anlage 1 zeigt acht Leerungen."
+     "Das Verbandsgebiet liegt zwischen 49,10 und 49,20 Grad nördlicher Breite und zwischen 9,20 und 9,35 Grad östlicher Länge. Plausibel sind bei 120-Liter-Tonnen bis 60 kg, bei 240-Liter-Tonnen bis 110 kg. Ein Gewicht von 0 kg erhält nur einen Hinweis. Anlage 1 zeigt acht Leerungen."
     ],
     "teile": [
      {
-      "nr": "a",
-      "operator": "beschreiben",
+      "nr": "aa",
+      "operator": "begruenden",
       "text": [
-       "Beschreiben Sie drei Prüfregeln für Gewicht und Position; eine davon führt nur zu einem Hinweis, die anderen zu einem Fehler."
+       "Begründen Sie, warum die Position 0,000 / 0,000 bei L5 als Fehler gilt, obwohl beide Zahlen gültige Koordinaten sind."
       ],
-      "punkte": 6,
-      "angaben": 3,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 6
+       "zeilen": 3
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Regel G1 (Fehler): Das Gewicht liegt über der Grenze der Tonnengröße (120 l bis 60 kg, 240 l bis 110 kg).",
-       "Regel P1 (Fehler): Die Position liegt außerhalb des Verbandsgebiets; dazu zählt auch 0,000 / 0,000 als Zeichen für fehlenden Empfang.",
-       "Regel G2 (Hinweis): Das Gewicht ist 0, die Tonne war vielleicht leer oder wurde nicht gewogen."
+       "Der Punkt 0 / 0 liegt weit außerhalb des Verbandsgebiets (im Atlantik vor Westafrika). Ein Fahrzeug kann dort nicht gewesen sein; die Software hat bei fehlendem GPS-Empfang offenbar 0 als Ersatzwert gespeichert. Die Position ist also unbekannt und darf nicht als echter Ort gelten."
       ],
       "hinweise": [
        {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Fehler: Gewicht über Grenze der Tonnengröße",
-        "punkte": 2
-       },
+        "text": "außerhalb des Gebiets, 0 als Ersatzwert für fehlenden Empfang, Position unbekannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Obergrenze für das Gewicht von der Tonnengröße abhängt und nicht für alle Tonnen gleich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine 240-Liter-Tonne fasst doppelt so viel wie eine 120-Liter-Tonne und darf deshalb schwerer sein. Gälte für alle Tonnen die Grenze 110 kg, würde z. B. ein Tippfehler mit 100 kg bei einer 120-Liter-Tonne nicht auffallen; gälte überall 60 kg, würden richtige Wiegungen großer Tonnen als Fehler gemeldet."
+      ],
+      "hinweise": [
        {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Fehler: Position außerhalb, auch 0/0",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Hinweis: Gewicht 0",
-        "punkte": 2
+        "text": "größere Tonne fasst mehr; gemeinsame Grenze übersieht Fehler kleiner Tonnen oder meldet richtige große als Fehler",
+        "punkte": 3
        }
       ]
      },
@@ -21043,10 +21164,10 @@
       "nr": "ea",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei mögliche Ursachen, je eine für L4, L5 und L7."
+       "Nennen Sie zwei mögliche Ursachen, je eine für L4 und L7."
       ],
-      "punkte": 3,
-      "angaben": 3,
+      "punkte": 2,
+      "angaben": 2,
       "antwort": {
        "form": "angaben"
       },
@@ -21055,8 +21176,8 @@
       ],
       "loesung": [
        "L4: Tonne nicht herausgestellt oder leer, oder die Waage hat nicht ausgelöst",
-       "L5: GPS ohne Empfang, etwa in einer engen Gasse, Ersatzwert 0 gespeichert",
-       "L7: Fahrzeug außerhalb des Gebiets, etwa in einer Nachbargemeinde, oder Tonne falsch zugeordnet"
+       "L7: Fahrzeug außerhalb des Gebiets, etwa in einer Nachbargemeinde, oder Tonne falsch zugeordnet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21073,7 +21194,8 @@
       },
       "loesung": [
        "Abrechnung: Fehlerhafte Wiegungen werden markiert und nicht frei geschätzt, sondern nach einer in der Gebührensatzung festgelegten Ersatzregel berechnet, etwa als Durchschnitt der letzten Leerungen dieser Tonne; der Ersatzwert wird auf der Rechnung gekennzeichnet.",
-       "Vermeiden: Die Waagen werden regelmäßig geeicht, und die Software speichert bei fehlendem GPS-Empfang NULL statt 0, damit der Wert als fehlend erkennbar ist."
+       "Vermeiden: Die Waagen werden regelmäßig geeicht, und die Software speichert bei fehlendem GPS-Empfang NULL statt 0, damit der Wert als fehlend erkennbar ist.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -21431,7 +21553,8 @@
       "loesung": [
        "F2: Strecke aus einer vorigen Fahrt übernommen oder Taxameter zu spät gestartet",
        "F3: Fahrt storniert oder Fahrgast nicht erschienen, die Wartezeit lief aber",
-       "F5: Zeit von Hand nachgetragen und vertauscht oder Uhr des Taxameters während der Fahrt gestellt"
+       "F5: Zeit von Hand nachgetragen und vertauscht oder Uhr des Taxameters während der Fahrt gestellt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -21803,7 +21926,8 @@
        "Ausschlussregeln vor der Erhebung festlegen und im Bericht mit der Zahl der Ausschlüsse nennen",
        "Gutschein erst nach der Qualitätsprüfung vergeben",
        "einige Fragen umgekehrt formulieren, damit gleichförmiges Ankreuzen auffällt",
-       "Mindestzeit je Seite anzeigen"
+       "Mindestzeit je Seite anzeigen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -22107,7 +22231,8 @@
       },
       "loesung": [
        "Gemeldete Werte werden markiert und für die Steuerung nicht verwendet, aber nicht gelöscht.",
-       "Bei einem eingefrorenen oder unplausiblen Sensor erhält das Personal eine Meldung, der Sensor wird geprüft, und die Steuerung nutzt so lange einen Zeitplan als Ersatz."
+       "Bei einem eingefrorenen oder unplausiblen Sensor erhält das Personal eine Meldung, der Sensor wird geprüft, und die Steuerung nutzt so lange einen Zeitplan als Ersatz.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -22200,7 +22325,8 @@
       "loesung": [
        "Schritt 1: Die Angabe (0) nach der Ländervorwahl sowie Leerzeichen, Bindestriche, Schrägstriche und Klammern werden entfernt.",
        "Schritt 2: Eine führende 00 wird durch + ersetzt, eine einzelne führende 0 durch +49.",
-       "Schritt 3: Das Ergebnis muss mit + beginnen und danach 8 bis 15 Ziffern haben; sonst wird die Nummer als nicht umwandelbar gekennzeichnet."
+       "Schritt 3: Das Ergebnis muss mit + beginnen und danach 8 bis 15 Ziffern haben; sonst wird die Nummer als nicht umwandelbar gekennzeichnet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -22409,7 +22535,8 @@
       },
       "loesung": [
        "Eingabe: Das Formular hat ein Auswahlfeld für das Land und ein Feld nur für Ziffern.",
-       "Speicherung: Das System speichert die Nummer sofort im Format E.164 und gliedert sie nur für die Anzeige; Art der Nummer (Festnetz oder mobil) und die Einwilligung zur SMS stehen in eigenen Feldern."
+       "Speicherung: Das System speichert die Nummer sofort im Format E.164 und gliedert sie nur für die Anzeige; Art der Nummer (Festnetz oder mobil) und die Einwilligung zur SMS stehen in eigenen Feldern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23088,7 +23215,8 @@
       },
       "loesung": [
        "Die App zeigt zu jeder Zahl den Zeitpunkt der Meldung an, etwa Stand 10:05 Uhr.",
-       "Ist die Meldung älter als 30 Minuten, zeigt sie statt der Zahl einen Hinweis, dass der Stand unbekannt ist, und empfiehlt die Station nicht mehr automatisch."
+       "Ist die Meldung älter als 30 Minuten, zeigt sie statt der Zahl einen Hinweis, dass der Stand unbekannt ist, und empfiehlt die Station nicht mehr automatisch.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23114,7 +23242,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Jede Station sendet zusätzlich alle fünf Minuten ein Lebenszeichen (Heartbeat), auch wenn sich nichts ändert; bleibt es aus, alarmiert das System die Technik. Bei Netzausfall puffert die Station ihre Meldungen und sendet sie nach."
+       "Jede Station sendet zusätzlich alle fünf Minuten ein Lebenszeichen (Heartbeat), auch wenn sich nichts ändert; bleibt es aus, alarmiert das System die Technik. Bei Netzausfall puffert die Station ihre Meldungen und sendet sie nach.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23172,7 +23301,7 @@
    ],
    "aufgabe": {
     "titel": "Abnahmekriterien für die Übernahme des Artikelstamms eines Möbelherstellers bewerten",
-    "punkte": 24,
+    "punkte": 22,
     "einleitung": [
      "Anlage 1 zeigt die Ergebnisse eines Probelaufs. Die Quote ist bei den Füllgraden und der Warengruppe der Anteil der richtigen Artikel, bei den Dubletten der Anteil der überzähligen Artikel."
     ],
@@ -23346,27 +23475,6 @@
       ]
      },
      {
-      "nr": "cb",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie, wie viele Artikel mindestens einer gültigen Warengruppe zugeordnet werden müssen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Artikel",
-       "ergebnis": 9,
-       "toleranz": 0,
-       "punkte_ergebnis": 2
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "100 % verlangt, also alle 9 Artikel"
-      ]
-     },
-     {
       "nr": "cc",
       "operator": "ermitteln",
       "text": [
@@ -23429,7 +23537,8 @@
       },
       "loesung": [
        "Nach der Bereinigung folgt ein zweiter Probelauf mit denselben Prüfungen.",
-       "Sind alle Kriterien erfüllt, gibt der fachlich Verantwortliche die Übernahme schriftlich frei; die Prüfergebnisse werden dokumentiert."
+       "Sind alle Kriterien erfüllt, gibt der fachlich Verantwortliche die Übernahme schriftlich frei; die Prüfergebnisse werden dokumentiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23533,7 +23642,8 @@
       },
       "loesung": [
        "Charge: genau zwei Großbuchstaben und sechs Ziffern, Muster ^[A-Z]{2}[0-9]{6}$.",
-       "Verfall: Format MM/JJJJ mit Monat 01 bis 12."
+       "Verfall: Format MM/JJJJ mit Monat 01 bis 12.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23615,7 +23725,8 @@
        "zeilen": 2
       },
       "loesung": [
-       "Das Abgabedatum liegt nicht nach dem letzten Tag des Verfallsmonats."
+       "Das Abgabedatum liegt nicht nach dem letzten Tag des Verfallsmonats.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23744,7 +23855,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Charge und Verfall werden mit einem Scanner aus dem Data-Matrix-Code der Packung gelesen, den verschreibungspflichtige Arzneimittel tragen; die Software prüft dabei auch das Verfallsdatum und verhindert eine unzulässige Abgabe."
+       "Charge und Verfall werden mit einem Scanner aus dem Data-Matrix-Code der Packung gelesen, den verschreibungspflichtige Arzneimittel tragen; die Software prüft dabei auch das Verfallsdatum und verhindert eine unzulässige Abgabe.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23898,7 +24010,8 @@
       "loesung": [
        "F2: nur 16 Zeichen",
        "F4: O an der zehnten Stelle",
-       "F6: I an der zwölften Stelle"
+       "F6: I an der zwölften Stelle",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -24013,7 +24126,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Ersetzung wird nur als Vorschlag angezeigt und mit der Zulassungsbescheinigung abgeglichen; dauerhaft wird die FIN per Scanner vom Barcode oder über die Diagnoseschnittstelle gelesen, und die Erfassungsmaske prüft den regulären Ausdruck sofort."
+       "Die Ersetzung wird nur als Vorschlag angezeigt und mit der Zulassungsbescheinigung abgeglichen; dauerhaft wird die FIN per Scanner vom Barcode oder über die Diagnoseschnittstelle gelesen, und die Erfassungsmaske prüft den regulären Ausdruck sofort.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -24254,11 +24368,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Quote sank nach der Änderung um mehr als die Hälfte und liegt von Mai bis August unter dem Zielwert; die Werte von Juli und August zeigen, dass die Wirkung anhält."
+       "Die Maßnahme wirkt: Die Quote sank nach der Änderung um mehr als die Hälfte. Mai (6,00 %) und Juni (5,12 %) liegen noch knapp über dem Zielwert, Juli (4,25 %) und August (4,09 %) darunter; über den ganzen Zeitraum Mai bis August wird das Ziel erreicht, und die Wirkung hält an."
       ],
       "hinweise": [
        {
-        "text": "mehr als halbiert, unter Zielwert, Wirkung hält an",
+        "text": "wirkt: mehr als halbiert, Mai und Juni noch über, ab Juli und im Zeitraum unter dem Zielwert",
         "punkte": 3
        }
       ]
@@ -24398,7 +24512,8 @@
       },
       "loesung": [
        "Die Kennzahl wird monatlich automatisch aus dem Antragssystem berechnet und in einem Dashboard mit Ampel gezeigt: grün bis 5 %, gelb bis 7 %, rot darüber.",
-       "Eine verantwortliche Person untersucht bei Gelb oder Rot die Ursachen und leitet Maßnahmen ein."
+       "Eine verantwortliche Person untersucht bei Gelb oder Rot die Ursachen und leitet Maßnahmen ein.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -24442,9 +24557,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 575,
-   "firma": "Bürgerenergie Hohe Heide",
+   "firma": "Bürgerenergie Sonnenacker",
    "ausgangssituation": [
-    "Die Bürgerenergie Hohe Heide betreibt einen Solarpark mit 2 000 kW Nennleistung (kWp). Ein Sensor misst die Einstrahlung in W/m², der Zähler am Wechselrichter die Leistung in kW. Ein Monatsbericht soll nur plausible Daten enthalten."
+    "Die Bürgerenergie Sonnenacker betreibt einen Solarpark mit 2 000 kW Nennleistung (kWp). Ein Sensor misst die Einstrahlung in W/m², der Zähler am Wechselrichter die Leistung in kW. Ein Monatsbericht soll nur plausible Daten enthalten."
    ],
    "anlagen": [
     {
@@ -24696,7 +24811,8 @@
       },
       "loesung": [
        "Eine echte Störung, etwa ein ausgefallener Wechselrichter, Verschattung oder verschmutzte Module (echter Ertragsverlust).",
-       "Ein falsch kalibrierter oder verstellter Sensor, der zu viel Einstrahlung meldet; ein verschmutzter Sensor scheidet aus, er würde zu wenig messen und die PR zu hoch zeigen. Das muss vor Ort geprüft werden."
+       "Ein falsch kalibrierter oder verstellter Sensor, der zu viel Einstrahlung meldet; ein verschmutzter Sensor scheidet aus, er würde zu wenig messen und die PR zu hoch zeigen. Das muss vor Ort geprüft werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -25032,7 +25148,7 @@
       "nr": "ca",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Ursache der Unterschiede."
+       "Erläutern Sie die Ursache der Unterschiede an einem Beispiel aus Anlage 1."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -25071,7 +25187,8 @@
       },
       "loesung": [
        "Die Kursverwaltung ist die einzige führende Quelle; die Buchhaltung erzeugt die Lastschriften jeden Monat automatisch aus aktiver Teilnahme und Kursgebühr.",
-       "Bis zur Umstellung laufen die Abfragen aus a und b vor jedem Lastschriftlauf, Treffer werden vor dem Einzug geklärt."
+       "Bis zur Umstellung laufen die Abfragen aus a und b vor jedem Lastschriftlauf, Treffer werden vor dem Einzug geklärt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -25304,7 +25421,8 @@
        "Findable: jede Datei erhält eine eindeutige Kennung und Pflicht-Metadaten in einem zentralen Datenkatalog",
        "Accessible: Ablage auf einem zentralen Server mit Rollenrechten und ein Portal mit Anmeldung für Auftraggeber",
        "Interoperable: verbindliche Vorlage für Spaltennamen mit Einheit (z. B. nitrat_mg_l) und Bereitstellung als CSV in UTF-8",
-       "Reusable: Messmethode, Gerät, Probenahme und Bearbeiter dokumentieren und eine Lizenz oder Nutzungsvereinbarung festlegen"
+       "Reusable: Messmethode, Gerät, Probenahme und Bearbeiter dokumentieren und eine Lizenz oder Nutzungsvereinbarung festlegen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -25678,13 +25796,13 @@
       "antwort": {
        "form": "sql",
        "datenbank": "2",
-       "muster": "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL ORDER BY fehlend DESC",
+       "muster": "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL ORDER BY fehlend DESC, id",
        "reihenfolge": false,
        "pruefe": [],
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog ORDER BY fehlend DESC",
-        "SELECT id, name, COUNT(*) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL GROUP BY id, name ORDER BY fehlend DESC"
+        "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog ORDER BY fehlend DESC, id",
+        "SELECT id, name, COUNT(*) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL GROUP BY id, name ORDER BY fehlend DESC, id"
        ]
       },
       "anlagen": [
@@ -25698,7 +25816,7 @@
        "   + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend",
        "FROM katalog",
        "WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL",
-       "ORDER BY fehlend DESC;",
+       "ORDER BY fehlend DESC, id;",
        "Ergebnis im Ausschnitt: 4 Beitragseingänge 3, 2 Schäden Hausrat 2, 6 Tarife 2, 3 Makler 1."
       ],
       "hinweise": [
@@ -25726,7 +25844,8 @@
       "loesung": [
        "ein neuer Eintrag wird erst freigeschaltet, wenn alle Pflichtfelder gefüllt sind",
        "je Fachbereich ein Data Steward, der offene Einträge bis zu einem Termin ergänzt",
-       "monatlicher Bericht über den Füllgrad an die Data Owner"
+       "monatlicher Bericht über den Füllgrad an die Data Owner",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -25738,9 +25857,9 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 579,
-   "firma": "Stadtwerke Birkental",
+   "firma": "Stadtwerke Kupferaue",
    "ausgangssituation": [
-    "Die Stadtwerke Birkental erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
+    "Die Stadtwerke Kupferaue erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
    ],
    "anlagen": [
     {
@@ -25800,7 +25919,8 @@
       "loesung": [
        "Fehler in einer Kennzahl schnell bis zur Ursache zurückverfolgen",
        "vor einer Änderung sehen, welche Berichte betroffen sind (Auswirkungsanalyse)",
-       "gegenüber Prüfern und Regulierungsbehörde nachweisen, wie eine gemeldete Zahl entstanden ist"
+       "gegenüber Prüfern und Regulierungsbehörde nachweisen, wie eine gemeldete Zahl entstanden ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -25894,7 +26014,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung"
+       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -25942,8 +26063,12 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Änderung mit Beschreibung, z. B. Lineage vorwärts: alle Abnehmer ermitteln; Verantwortliche informieren, in Testumgebung prüfen",
-        "punkte": 3
+        "text": "Lineage vorwärts: alle Abnehmer ermitteln",
+        "punkte": 2
+       },
+       {
+        "text": "Verantwortliche informieren, in Testumgebung prüfen",
+        "punkte": 1
        }
       ]
      },
@@ -25961,7 +26086,8 @@
       },
       "loesung": [
        "Ein Metadaten-Werkzeug oder Datenkatalog erfasst die Abhängigkeiten automatisch aus den ETL-Jobs und SQL-Views.",
-       "Änderungen an Parametertabellen laufen über ein Änderungsverfahren mit Vier-Augen-Prinzip und Protokoll (wer, wann, alter und neuer Wert)."
+       "Änderungen an Parametertabellen laufen über ein Änderungsverfahren mit Vier-Augen-Prinzip und Protokoll (wer, wann, alter und neuer Wert).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -26024,19 +26150,20 @@
       "loesung": [
        "GET ist die HTTP-Methode zum Lesen.",
        "/api/v1/artikel ist der Endpunkt für die Ressource Artikel; die Parameter seite und groesse steuern die Paginierung.",
-       "Der Header Authorization übergibt ein Token, über das der Händler den Partner erkennt und berechtigt."
+       "Der Header Authorization übergibt ein Token, über das der Händler den Partner erkennt und berechtigt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtige Bestandteil mit Beschreibung, z. B. Methode GET zum Lesen",
+        "text": "richtiger Bestandteil mit Beschreibung, z. B. Methode GET zum Lesen",
         "punkte": 2
        },
        {
-        "text": "richtige Bestandteil mit Beschreibung, z. B. Endpunkt mit Parametern für die Paginierung",
+        "text": "richtiger Bestandteil mit Beschreibung, z. B. Endpunkt mit Parametern für die Paginierung",
         "punkte": 2
        },
        {
-        "text": "richtige Bestandteil mit Beschreibung, z. B. Header mit Token zur Berechtigung",
+        "text": "richtiger Bestandteil mit Beschreibung, z. B. Header mit Token zur Berechtigung",
         "punkte": 2
        }
       ]
@@ -26196,15 +26323,16 @@
       },
       "loesung": [
        "Aktualität: Preise und Bestände können täglich oder öfter übernommen werden statt nur wöchentlich; das senkt Verkäufe von Artikeln, die nicht mehr vorrätig sind.",
-       "Interoperabilität: JSON mit fest benannten Feldern ist maschinenlesbar; Excel-Dateien mit wechselndem Aufbau sind fehleranfällig. Auch die Zugänglichkeit steigt: Der Marktplatz ruft selbst ab, der Zugriff ist über das Token geregelt und einzeln entziehbar."
+       "Interoperabilität: JSON mit fest benannten Feldern ist maschinenlesbar; Excel-Dateien mit wechselndem Aufbau sind fehleranfällig. Auch die Zugänglichkeit steigt: Der Marktplatz ruft selbst ab, der Zugriff ist über das Token geregelt und einzeln entziehbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Aktualität: täglich statt wöchentlich, weniger Verkäufe ohne Bestand",
+        "text": "richtiger Vorteil mit Begründung, z. B. Aktualität: täglich statt wöchentlich, weniger Verkäufe ohne Bestand",
         "punkte": 3
        },
        {
-        "text": "Interoperabilität oder Zugänglichkeit passend begründet",
+        "text": "richtiger Vorteil mit Begründung, z. B. Interoperabilität: feste maschinenlesbare Felder statt wechselnder Excel-Aufbau",
         "punkte": 3
        }
       ]
@@ -26390,7 +26518,8 @@
       "loesung": [
        "Die View zeigt nur freigegebene Spalten und Zeilen; sensible Daten wie das Kreditlimit bleiben verborgen.",
        "Die Fachabteilung muss Tabellenstruktur und JOINs nicht kennen, sie fragt eine einfache Sicht ab.",
-       "Die Berechnungslogik steht an einer Stelle und liefert für alle Nutzer dieselben Zahlen."
+       "Die Berechnungslogik steht an einer Stelle und liefert für alle Nutzer dieselben Zahlen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -26420,11 +26549,12 @@
        "zeilen": 3
       },
       "loesung": [
-       "Eine View speichert keine Daten; aufwendige Views werden bei jeder Abfrage neu berechnet und können langsam sein. Views mit GROUP BY sind außerdem nicht änderbar."
+       "Eine View speichert keine Daten; aufwendige Views werden bei jeder Abfrage neu berechnet und können langsam sein. Views mit GROUP BY sind außerdem nicht änderbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "keine gespeicherten Daten, Neuberechnung kann langsam sein, mit GROUP BY nicht änderbar",
+        "text": "richtige Grenze mit Erläuterung, z. B. keine gespeicherten Daten und langsame Neuberechnung oder mit GROUP BY nicht änderbar",
         "punkte": 2
        }
       ]
@@ -26462,7 +26592,7 @@
       ],
       "hinweise": [
        {
-        "text": "Datumsbedingung in der JOIN-Bedingung des LEFT JOIN",
+        "text": "Datumsbedingung in der JOIN-Bedingung des LEFT JOIN oder gleichwertig mit SUM(CASE ...)",
         "punkte": 1
        },
        {
@@ -26653,7 +26783,7 @@
     "titel": "Rollen und Rechte-Matrix für die Patientendaten eines Versorgungszentrums entwerfen",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt die Rollen mit der Zahl der Personen, Anlage 2 den Entwurf der Rechte-Matrix. Rechte: L (lesen), S (lesen und schreiben), - (kein Zugriff). Es gibt fünf Datenbereiche."
+     "Die Abrechnung erstellt die Abrechnungen mit den Krankenkassen und schaut dazu nach, welche Termine stattgefunden haben; Termine selbst vergibt der Empfang. Anlage 1 zeigt die Rollen mit der Zahl der Personen, Anlage 2 den Entwurf der Rechte-Matrix. Rechte: L (lesen), S (lesen und schreiben), - (kein Zugriff). Es gibt fünf Datenbereiche."
     ],
     "teile": [
      {
@@ -27192,7 +27322,8 @@
       "loesung": [
        "die beiden Server fallen unabhängig voneinander aus, etwa keine gemeinsame Stromversorgung",
        "ein Lastverteiler schaltet bei Ausfall eines Servers automatisch um",
-       "jeder Server allein kann die volle Last tragen"
+       "jeder Server allein kann die volle Last tragen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -27204,13 +27335,13 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 584,
-   "firma": "Kreisverwaltung Zapfenwald",
+   "firma": "Kreisverwaltung Moosgrund",
    "ausgangssituation": [
-    "Die Kreisverwaltung Zapfenwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
+    "Die Kreisverwaltung Moosgrund betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
    ],
    "aufgabe": {
     "titel": "Zahl redundanter Datenbankserver für ein kommunales Fachverfahren bestimmen",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [
      "Die Server sollen parallel als Cluster betrieben werden: Das Verfahren läuft, solange mindestens ein Server arbeitet. Rechnen Sie mit einem Monat von 30 Tagen."
     ],
@@ -27267,29 +27398,36 @@
       "nr": "ba",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Verfügbarkeit in Prozent. Runden Sie auf vier Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit dem Ausfall und der Verfügbarkeit in Prozent. Runden Sie auf vier Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "parallele Server",
+        "Ausfall in %",
         "Verfügbarkeit in %"
        ],
        "zeilen": [
         [
-         "1",
+         "2",
          {
           "loesung": [
-           "98",
-           "98 %",
-           "98%"
+           "0,04",
+           "0,04 %",
+           "0,04%",
+           "0.04",
+           "0.04 %",
+           "0.04%",
+           "0,0400",
+           "0,0400 %",
+           "0,0400%",
+           "0.0400",
+           "0.0400 %",
+           "0.0400%"
           ],
           "punkte": 1
-         }
-        ],
-        [
-         "2",
+         },
          {
           "loesung": [
            "99,96",
@@ -27297,13 +27435,30 @@
            "99,96%",
            "99.96",
            "99.96 %",
-           "99.96%"
+           "99.96%",
+           "99,9600",
+           "99,9600 %",
+           "99,9600%",
+           "99.9600",
+           "99.9600 %",
+           "99.9600%"
           ],
           "punkte": 1
          }
         ],
         [
          "3",
+         {
+          "loesung": [
+           "0,0008",
+           "0,0008 %",
+           "0,0008%",
+           "0.0008",
+           "0.0008 %",
+           "0.0008%"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "99,9992",
@@ -27319,9 +27474,9 @@
        ]
       },
       "loesung": [
-       "Ein Server: 98 % (Ausfall 0,02).",
-       "Zwei Server: 1 - 0,02² = 0,9996, also 99,96 %.",
-       "Drei Server: 1 - 0,02³ = 0,999992, also 99,9992 %."
+       "Ein Server fällt mit 0,02 aus.",
+       "Zwei Server: Ausfall 0,02² = 0,0004, also 0,04 %; Verfügbarkeit 99,96 %.",
+       "Drei Server: Ausfall 0,02³ = 0,000008, also 0,0008 %; Verfügbarkeit 99,9992 %."
       ]
      },
      {
@@ -27385,7 +27540,7 @@
       ],
       "hinweise": [
        {
-        "text": "Ausfallwahrscheinlichkeit 0,0004",
+        "text": "Ausfallanteil mal Minuten je Monat",
         "punkte": 1
        }
       ]
@@ -27427,19 +27582,20 @@
       "loesung": [
        "Stromausfall im Rechenzentrum: getrennte Stromkreise und unterbrechungsfreie Stromversorgung.",
        "Fehlerhaftes Update der Datenbanksoftware: Updates zuerst in einer Testumgebung und dann nacheinander einspielen.",
-       "Ausfall des gemeinsamen Speichersystems oder Netzwerks: eigener Speicher je Server mit Replikation und doppelte Netzanbindung."
+       "Ausfall des gemeinsamen Speichersystems oder Netzwerks: eigener Speicher je Server mit Replikation und doppelte Netzanbindung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtige Fehlerursache mit Beschreibung, z. B. Strom: getrennte Kreise, USV",
+        "text": "richtige Fehlerursache mit passender Gegenmaßnahme, z. B. Strom: getrennte Kreise, USV",
         "punkte": 2
        },
        {
-        "text": "richtige Fehlerursache mit Beschreibung, z. B. Update: Testumgebung, nacheinander",
+        "text": "richtige Fehlerursache mit passender Gegenmaßnahme, z. B. Update: Testumgebung, nacheinander",
         "punkte": 2
        },
        {
-        "text": "richtige Fehlerursache mit Beschreibung, z. B. Speicher oder Netz: Replikation, doppelte Anbindung",
+        "text": "richtige Fehlerursache mit passender Gegenmaßnahme, z. B. Speicher oder Netz: Replikation, doppelte Anbindung",
         "punkte": 2
        }
       ]
@@ -27696,9 +27852,9 @@
      "titel": "Abfragepläne mit Index",
      "zeilen": [
       "Abfrage aus Anlage 1:",
-      "  SEARCH ausleihe USING COVERING INDEX (bibliothek_id=? AND datum>? AND datum<?)",
+      "  SEARCH ausleihe USING COVERING INDEX ix_1",
       "Abfrage nur mit Bedingung auf datum:",
-      "  SCAN ausleihe USING COVERING INDEX"
+      "  SCAN ausleihe USING COVERING INDEX ix_1"
      ]
     }
    ],
@@ -27748,7 +27904,8 @@
       },
       "loesung": [
        "zusätzlicher Speicherbedarf",
-       "Einfügen, Ändern und Löschen werden langsamer, weil der Index mitgepflegt wird"
+       "Einfügen, Ändern und Löschen werden langsamer, weil der Index mitgepflegt wird",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -28004,7 +28161,8 @@
        "Auffindbarkeit über einen Index",
        "Protokollierung der Zugriffe",
        "Einhaltung der Aufbewahrungsfristen",
-       "Lesbarkeit über die gesamte Frist"
+       "Lesbarkeit über die gesamte Frist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -28149,7 +28307,8 @@
       },
       "loesung": [
        "Mitarbeiter sehen nur die Belege der Mandanten, die sie betreuen.",
-       "Lesen ist erlaubt, Ändern und Löschen einzelner Belege ist für alle Nutzer gesperrt; jeder Zugriff wird protokolliert."
+       "Lesen ist erlaubt, Ändern und Löschen einzelner Belege ist für alle Nutzer gesperrt; jeder Zugriff wird protokolliert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -28424,7 +28583,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Verbindliche Liefervorlage: CSV in UTF-8, feste Spaltennamen, Codelisten für Geschlecht und Klassen, Datum nach ISO 8601, veröffentlicht mit Beschreibung im Datenkatalog. Besser noch eine direkte Schnittstelle zur Schulverwaltungssoftware."
+       "Verbindliche Liefervorlage: CSV in UTF-8, feste Spaltennamen, Codelisten für Geschlecht und Klassen, Datum nach ISO 8601, veröffentlicht mit Beschreibung im Datenkatalog. Besser noch eine direkte Schnittstelle zur Schulverwaltungssoftware.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -28447,7 +28607,8 @@
       },
       "loesung": [
        "Die Klasse muss dem Muster zwei Ziffern plus ein Kleinbuchstabe entsprechen.",
-       "Das Geburtsdatum muss ein gültiges ISO-Datum sein und ein Alter zwischen 5 und 21 Jahren ergeben; fehlerhafte Dateien gehen mit Prüfbericht an die Schule zurück."
+       "Das Geburtsdatum muss ein gültiges ISO-Datum sein und ein Alter zwischen 5 und 21 Jahren ergeben; fehlerhafte Dateien gehen mit Prüfbericht an die Schule zurück.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -28479,9 +28640,9 @@
      "art": "text",
      "titel": "Geplante Änderungen in dieser Reihenfolge",
      "zeilen": [
-      "a) Korrektur von zwölf falsch übertragenen Messwerten",
-      "b) Ergänzung der Messreihen des Jahres 2026",
-      "c) Umbenennung und Aufteilung der Spalte „position“ in „breite“ und „laenge“"
+      "Ä1 Korrektur von zwölf falsch übertragenen Messwerten",
+      "Ä2 Ergänzung der Messreihen des Jahres 2026",
+      "Ä3 Umbenennung und Aufteilung der Spalte „position“ in „breite“ und „laenge“"
      ]
     }
    ],
@@ -28556,7 +28717,7 @@
        ],
        "zeilen": [
         [
-         "a) Korrektur von zwölf Messwerten",
+         "Ä1 Korrektur von zwölf Messwerten",
          {
           "loesung": [
            "Korrektur",
@@ -28573,7 +28734,7 @@
          }
         ],
         [
-         "b) Ergänzung der Messreihen 2026",
+         "Ä2 Ergänzung der Messreihen 2026",
          {
           "loesung": [
            "Neben",
@@ -28590,7 +28751,7 @@
          }
         ],
         [
-         "c) Aufteilung der Spalte position",
+         "Ä3 Aufteilung der Spalte position",
          {
           "loesung": [
            "Haupt",
@@ -28621,7 +28782,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Änderung c) die Hauptversion erhöht."
+       "Begründen Sie Ihre Einstufung von Änderung Ä3."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28702,7 +28863,8 @@
       },
       "loesung": [
        "Den Datensatz in Teildateien je Jahr und Messgröße anbieten, damit Partner nur das Benötigte laden.",
-       "Eine Abfrageschnittstelle (API) bereitstellen, über die Partner gezielt Zeiträume und Messstationen abrufen."
+       "Eine Abfrageschnittstelle (API) bereitstellen, über die Partner gezielt Zeiträume und Messstationen abrufen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -28892,7 +29054,8 @@
        "Datenlizenz Deutschland Namensnennung 2.0",
        "Datenlizenz Deutschland Zero 2.0",
        "Creative Commons CC BY 4.0",
-       "CC0"
+       "CC0",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -28915,7 +29078,8 @@
        "Zeitraum der Daten",
        "räumlicher Bezug",
        "Format",
-       "Beschreibung der Felder mit Einheiten"
+       "Beschreibung der Felder mit Einheiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -29254,7 +29418,8 @@
       },
       "loesung": [
        "Die Rolle erhält nur SELECT auf v_mein_umsatz.",
-       "Sie erhält kein Recht auf umsatz und benutzer_filiale, sonst könnte sie die View umgehen oder sich selbst weitere Filialen zuordnen; benutzer_filiale pflegt nur die Verwaltung."
+       "Sie erhält kein Recht auf umsatz und benutzer_filiale, sonst könnte sie die View umgehen oder sich selbst weitere Filialen zuordnen; benutzer_filiale pflegt nur die Verwaltung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -29387,7 +29552,8 @@
       },
       "loesung": [
        "Vorteil: sehr schnelle Abfragen",
-       "Nachteil: nur so aktuell wie der letzte Aufbau oder zusätzlicher Speicher"
+       "Nachteil: nur so aktuell wie der letzte Aufbau oder zusätzlicher Speicher",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -29991,7 +30157,8 @@
       },
       "loesung": [
        "Der Datensatz existiert, ist aber anders benannt oder unzureichend beschrieben, z. B. fehlen Synonyme.",
-       "Der Datensatz ist im Katalog nicht erfasst oder existiert gar nicht."
+       "Der Datensatz ist im Katalog nicht erfasst oder existiert gar nicht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30128,7 +30295,8 @@
       "loesung": [
        "Zum Datensatz „Liegedauer je Anlauf“ werden Schlagworte und Synonyme wie „Liegezeit“ ergänzt, denn drei erfolglose Suchen meinten offensichtlich diesen Datensatz.",
        "Für „Stauplan“ prüft der Data Steward, ob die Daten in einem System vorhanden sind; wenn ja, werden sie im Katalog erfasst, sonst wird der Bedarf an die Fachabteilung gemeldet.",
-       "Die Treffer zu „schiffsanlauf“ werden auf aussagekräftige Titel und Beschreibungen geprüft, weil niemand einen Treffer geöffnet hat. Das Suchprotokoll wird monatlich ausgewertet."
+       "Die Treffer zu „schiffsanlauf“ werden auf aussagekräftige Titel und Beschreibungen geprüft, weil niemand einen Treffer geöffnet hat. Das Suchprotokoll wird monatlich ausgewertet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30319,7 +30487,8 @@
        "Konten ausgeschiedener Personen",
        "Sammelkonten ohne verantwortliche Person",
        "lange ungenutzte Konten",
-       "Rechte aus früheren Abteilungen"
+       "Rechte aus früheren Abteilungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -30461,7 +30630,8 @@
       "loesung": [
        "Austritte meldet die Personalabteilung automatisch an die IT, das Konto wird am Austrittstag gesperrt.",
        "Das Sammelkonto lager1 wird durch persönliche Konten der Lagermitarbeiter ersetzt.",
-       "Konten ohne Anmeldung seit 90 Tagen werden automatisch gesperrt und nach Rückfrage bei der Führungskraft wieder freigeschaltet oder gelöscht."
+       "Konten ohne Anmeldung seit 90 Tagen werden automatisch gesperrt und nach Rückfrage bei der Führungskraft wieder freigeschaltet oder gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30570,7 +30740,8 @@
       "loesung": [
        "Bezugszeitraum der Prozentangabe, z. B. Kalendermonat.",
        "Definition eines Ausfalls und Ort der Messung, z. B. Antwort der Startseite innerhalb von 5 Sekunden, von außen geprüft.",
-       "Ausnahmen wie Wartungsfenster mit Ankündigungsfrist sowie die Folgen einer Unterschreitung."
+       "Ausnahmen wie Wartungsfenster mit Ankündigungsfrist sowie die Folgen einer Unterschreitung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30731,7 +30902,8 @@
       },
       "loesung": [
        "Wartungen nur in einem festen Fenster außerhalb der Hauptzeit, z. B. zwischen 2 und 5 Uhr.",
-       "Eine eigene, höhere Zusage für die Hauptzeit von 18 bis 22 Uhr; dazu eigene Messung der Verfügbarkeit durch die Fahrschule."
+       "Eine eigene, höhere Zusage für die Hauptzeit von 18 bis 22 Uhr; dazu eigene Messung der Verfügbarkeit durch die Fahrschule.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31081,7 +31253,8 @@
       },
       "loesung": [
        "Zuerst wird jeder Parallelzweig zu einem Ersatzblock zusammengefasst: A = 1 - (1 - a1) · (1 - a2).",
-       "Danach werden die Verfügbarkeiten aller Blöcke der Reihe multipliziert."
+       "Danach werden die Verfügbarkeiten aller Blöcke der Reihe multipliziert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31267,7 +31440,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Einen zweiten Zahlungsdienst parallel anbinden, auf den die App bei einer Störung umschaltet. Alternativ den Fahrschein sofort ausstellen und die Zahlung bei einer Störung später nachholen, wenn das Risiko von Zahlungsausfällen vertretbar ist."
+       "Einen zweiten Zahlungsdienst parallel anbinden, auf den die App bei einer Störung umschaltet. Alternativ den Fahrschein sofort ausstellen und die Zahlung bei einer Störung später nachholen, wenn das Risiko von Zahlungsausfällen vertretbar ist.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31347,7 +31521,8 @@
       },
       "loesung": [
        "Es gibt nur einen Stand, jede Sicherung überschreibt die vorherige; ein spät bemerkter Fehler ist nicht mehr zu beheben.",
-       "Die Festplatte steht neben dem Server und wäre bei Brand, Diebstahl oder Verschlüsselung durch Schadsoftware ebenfalls verloren."
+       "Die Festplatte steht neben dem Server und wäre bei Brand, Diebstahl oder Verschlüsselung durch Schadsoftware ebenfalls verloren.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31471,7 +31646,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Großvatermedien und jeweils das aktuelle Vatermedium werden außer Haus gelagert, z. B. in einem Bankschließfach; alternativ zusätzlich verschlüsselt in einen Cloud-Speicher sichern. Ein Medium ist nach der Sicherung vom Netz getrennt."
+       "Die Großvatermedien und jeweils das aktuelle Vatermedium werden außer Haus gelagert, z. B. in einem Bankschließfach; alternativ zusätzlich verschlüsselt in einen Cloud-Speicher sichern. Ein Medium ist nach der Sicherung vom Netz getrennt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31559,7 +31735,8 @@
        "Rechenzentrum in der EU mit Vertrag zur Auftragsverarbeitung",
        "Verschlüsselung vor der Übertragung, Schlüssel nur beim Labor",
        "Versionierung oder unveränderbare Sicherungen gegen Schadsoftware",
-       "zugesicherte Verfügbarkeit und Wiederherstellungswege"
+       "zugesicherte Verfügbarkeit und Wiederherstellungswege",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -31931,7 +32108,8 @@
        "zeilen": 3
       },
       "loesung": [
-       "Das System entzieht befristete Rechte am Ablaufdatum automatisch und erinnert eine Woche vorher an eine mögliche Verlängerung, die wieder genehmigt werden muss."
+       "Das System entzieht befristete Rechte am Ablaufdatum automatisch und erinnert eine Woche vorher an eine mögliche Verlängerung, die wieder genehmigt werden muss.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32020,7 +32198,8 @@
        "Der Name sagt nichts über den Inhalt.",
        "„Okt“ ist kein eindeutiges Datum.",
        "Die Spaltenkürzel sind unverständlich und ohne Einheiten.",
-       "Es fehlen Herausgeber, Kontakt, Lizenz, Zeitzone und Angaben zu den Stationen."
+       "Es fehlen Herausgeber, Kontakt, Lizenz, Zeitzone und Angaben zu den Stationen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32385,7 +32564,8 @@
        "nur so aktuell wie ihre Pflege, neue Views fehlen leicht",
        "keine Abhängigkeiten zwischen einzelnen Spalten",
        "Art der Transformation fehlt",
-       "Fehler beim Eintragen fallen nicht auf"
+       "Fehler beim Eintragen fallen nicht auf",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -32520,7 +32700,8 @@
       },
       "loesung": [
        "Vorteil: Die Prüfaufrufe messen die Sicht der Nutzer einschließlich Netz und Firewall und laufen automatisch.",
-       "Nachteil: Ausfälle zwischen zwei Aufrufen werden nicht oder nur ungenau erfasst; ein Ausfall des Überwachungsdienstes kann als Ausfall der Schnittstelle erscheinen."
+       "Nachteil: Ausfälle zwischen zwei Aufrufen werden nicht oder nur ungenau erfasst; ein Ausfall des Überwachungsdienstes kann als Ausfall der Schnittstelle erscheinen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32575,7 +32756,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "An einem vollständigen Tag wurden 288 Prüfungen durchgeführt, davon 6 nicht erfolgreich (Angabe in Prozent). Berechnen Sie die Verfügbarkeit. Runden Sie auf zwei Nachkommastellen."
+       "An einem vollständigen Tag wurden 288 Prüfungen durchgeführt, davon 6 nicht erfolgreich. Berechnen Sie die Verfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32638,6 +32819,1411 @@
        {
         "text": "Ungenauigkeit etwa ein Prüfintervall je Ausfall, kurze Ausfälle übersehen",
         "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u605",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 605,
+   "firma": "Konzertkasse Taktvoll",
+   "ausgangssituation": [
+    "Die Konzertkasse Taktvoll verkauft Eintrittskarten online. Bei großen Vorverkäufen bremsen Auswertungen des Marketings die Verkaufsdatenbank aus. Die Prozessorlast steigt dann auf 85 %, davon gehen 30 Prozentpunkte auf Berichtsabfragen zurück."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Replikationsverzögerung in Sekunden",
+     "spalten": [
+      "Stunde",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "zeilen": [
+      [
+       "Verzögerung",
+       "2",
+       "3",
+       "2",
+       "45",
+       "4",
+       "3",
+       "2",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Berichtsabfragen einer Konzertkasse auf ein Lesereplikat verlagern und dessen Verzögerung bewerten",
+    "punkte": 24,
+    "einleitung": [
+     "Die IT richtet ein Lesereplikat ein: Eine zweite Datenbank erhält alle Änderungen asynchron und dient nur dem Lesen. Anlage 1 zeigt die stündlich gemessene Replikationsverzögerung eines Verkaufstags. Das Marketing benötigt Daten, die höchstens 15 Minuten alt sind."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie ein Lesereplikat die Verkaufsdatenbank entlastet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Berichtsabfragen werden auf das Replikat umgeleitet, die Verkaufsdatenbank verarbeitet nur noch Verkäufe. Lesen auf dem Replikat stört die Verkäufe nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Berichte auf das Replikat umgeleitet, Hauptdatenbank nur noch für Verkäufe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Arten synchrone und asynchrone Replikation."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Synchron: Eine Änderung gilt erst als abgeschlossen, wenn auch das Replikat sie gespeichert hat; nichts geht verloren, aber jeder Verkauf wird langsamer.",
+       "Asynchron: Die Hauptdatenbank bestätigt sofort, das Replikat übernimmt die Änderung kurz danach; schneller, aber das Replikat hängt etwas hinterher."
+      ],
+      "hinweise": [
+       {
+        "text": "synchron: erst nach Speicherung im Replikat bestätigt, langsamer, kein Verlust",
+        "punkte": 2
+       },
+       {
+        "text": "asynchron: sofort bestätigt, Replikat hängt hinterher",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zu erwartende Prozessorlast der Verkaufsdatenbank nach der Verlagerung in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 55,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "85 % - 30 Prozentpunkte = 55 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Berichtsanteil abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Verzögerung in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(2 + 3 + 2 + 45 + 4 + 3 + 2 + 3) / 8 = 64 / 8 = 8 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Messwerte summiert und durch ihre Anzahl geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Median der Verzögerung in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "sortiert 2, 2, 2, 3, 3, 3, 4, 45; Mittel der beiden mittleren Werte (3 + 3) / 2 = 3 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "sortiert, Mittel der beiden mittleren Werte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher der beiden Werte die typische Lage besser beschreibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Median, weil der einzelne Ausreißer von 45 Sekunden den Mittelwert stark nach oben zieht."
+      ],
+      "hinweise": [
+       {
+        "text": "Median, Ausreißer zieht den Mittelwert nach oben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Replikat die Anforderung des Marketings erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ja: Selbst der höchste gemessene Wert von 45 Sekunden liegt weit unter 15 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "erfüllt, auch der Höchstwert liegt weit unter 15 Minuten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Die IT möchte das Replikat bei einem Ausfall als Ersatz für die Verkaufsdatenbank nutzen. Erläutern Sie, welcher Datenverlust (RPO) im gemessenen Höchstfall auftreten kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fällt die Verkaufsdatenbank im Moment der höchsten Verzögerung aus, fehlen auf dem Replikat die Verkäufe der letzten 45 Sekunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkäufe der letzten 45 Sekunden fehlen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das asynchrone Replikat als Ersatz für die Verkaufsdatenbank geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur eingeschränkt: Es verkürzt die Wiederanlaufzeit deutlich, aber verlorene Verkäufe bedeuten bezahlte Karten ohne Eintrag oder doppelt verkaufte Plätze. Für den Ausfallbetrieb ist ein synchron angebundenes Replikat oder ein Abgleich mit den Zahlungseingängen nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "nur eingeschränkt: verlorene Verkäufe führen zu Doppelverkäufen, synchrones Replikat oder Abgleich nötig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u606",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 606,
+   "firma": "Volkskundemuseum Spinnrad",
+   "ausgangssituation": [
+    "Das Volkskundemuseum Spinnrad hat 60 TB an Scans von Fotos, Plakaten und Urkunden. Alles liegt bisher in der schnellsten Speicherklasse eines Cloud-Anbieters. Eine Auswertung zeigt: 5 % der Daten werden täglich genutzt, 15 % etwa monatlich, 80 % seltener als einmal im Jahr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Speicherklassen",
+     "spalten": [
+      "Speicherklasse",
+      "Euro je TB und Monat",
+      "Zugriff"
+     ],
+     "zeilen": [
+      [
+       "heiß",
+       "20",
+       "sofort"
+      ],
+      [
+       "warm",
+       "10",
+       "sofort, Abrufgebühr gering"
+      ],
+      [
+       "kalt",
+       "2",
+       "Bereitstellung bis 12 Stunden, 3 Euro je abgerufenem TB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Speicherklassen für das digitalisierte Bildarchiv eines Museums nach Zugriffshäufigkeit wählen",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Preise. Aus der kalten Klasse werden voraussichtlich 2 TB je Monat abgerufen. Abrufgebühren der warmen Klasse werden vernachlässigt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip der Speicherklassen (Tiering)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Daten liegen je nach Nutzung in unterschiedlich schnellen und teuren Speicherklassen: häufig genutzte im schnellen, teuren Speicher, selten genutzte im langsamen, günstigen Speicher. Die Kosten sinken deutlich."
+      ],
+      "hinweise": [
+       {
+        "text": "Ablage nach Nutzung: häufig genutzt schnell und teuer, selten genutzt langsam und günstig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folgen des Tierings für die Zugänglichkeit der Daten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Daten in der kalten Klasse sind nicht sofort abrufbar, und jeder Abruf kostet Geld. Die Einteilung muss deshalb zur tatsächlichen Nutzung passen."
+      ],
+      "hinweise": [
+       {
+        "text": "kalte Daten nicht sofort verfügbar, Abruf kostet, Einteilung muss zur Nutzung passen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten bei heutiger Speicherung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 1200,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "60 TB · 20 Euro = 1 200 Euro je Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "alles in der heißen Klasse",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten bei Verteilung nach Zugriffshäufigkeit einschließlich der Abrufgebühren in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 252,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aufteilung: heiß 5 % = 3 TB, warm 15 % = 9 TB, kalt 80 % = 48 TB.",
+       "Speicher: 3 · 20 + 9 · 10 + 48 · 2 = 60 + 90 + 96 = 246 Euro; Abruf 2 TB · 3 Euro = 6 Euro; zusammen 252 Euro je Monat."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufteilung 3, 9 und 48 TB",
+        "punkte": 1
+       },
+       {
+        "text": "Abrufgebühr 6 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 11376,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(1 200 - 252) · 12 = 948 · 12 = 11 376 Euro je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "monatliche Differenz mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln, nach denen Dateien automatisch zwischen den Klassen wandern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Datei, die 30 Tage nicht genutzt wurde, wandert von heiß nach warm; nach 365 Tagen ohne Zugriff nach kalt.",
+       "Dateien, die für eine Ausstellung vorgemerkt sind, werden vorher in die heiße Klasse geholt; Vorschaubilder bleiben immer heiß.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Abstufung nach Zeit ohne Zugriff",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Vorziehen für Ausstellungen oder Vorschaubilder immer heiß",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Forschende erfahren, dass ein Scan erst nach einer Wartezeit verfügbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Im Online-Katalog zeigt jeder Eintrag die Vorschau sofort und den Hinweis „hochaufgelöster Scan nach Anforderung innerhalb von 12 Stunden“. Nach dem Anfordern erhält die Person eine Benachrichtigung mit einem befristeten Download-Link."
+      ],
+      "hinweise": [
+       {
+        "text": "Hinweis im Katalog mit Wartezeit, Benachrichtigung mit Download-Link",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u607",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 607,
+   "firma": "Pflegedienst Herzenshand",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Herzenshand möchte, dass die Pflegedienstleitung Einsatzstunden selbst auswerten kann, ohne bei der IT nachzufragen. Die Daten kommen aus der Tourenplanung. Namen und Diagnosen der Klienten sollen in der Auswertung nicht erscheinen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten Data Mart",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "dim_leistung",
+       "spalten": [
+        {
+         "name": "leistung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Grundpflege"
+        ],
+        [
+         2,
+         "Behandlungspflege"
+        ],
+        [
+         3,
+         "Hauswirtschaft"
+        ]
+       ]
+      },
+      {
+       "name": "dim_zeit",
+       "spalten": [
+        {
+         "name": "datum_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "monat",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         20260901,
+         "2026-09"
+        ],
+        [
+         20260902,
+         "2026-09"
+        ],
+        [
+         20260915,
+         "2026-09"
+        ],
+        [
+         20261001,
+         "2026-10"
+        ]
+       ]
+      },
+      {
+       "name": "fakt_einsatz",
+       "spalten": [
+        {
+         "name": "einsatz_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "datum_id",
+         "typ": "INTEGER",
+         "fk": "dim_zeit.datum_id"
+        },
+        {
+         "name": "leistung_id",
+         "typ": "INTEGER",
+         "fk": "dim_leistung.leistung_id"
+        },
+        {
+         "name": "mitarbeiter_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "minuten",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         20260901,
+         1,
+         11,
+         45
+        ],
+        [
+         2,
+         20260901,
+         2,
+         11,
+         20
+        ],
+        [
+         3,
+         20260902,
+         1,
+         12,
+         60
+        ],
+        [
+         4,
+         20260902,
+         3,
+         12,
+         90
+        ],
+        [
+         5,
+         20260915,
+         1,
+         11,
+         30
+        ],
+        [
+         6,
+         20261001,
+         2,
+         12,
+         25
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sternschema und Auswertungssicht für die Einsatzstunden eines ambulanten Pflegedienstes",
+    "punkte": 22,
+    "einleitung": [
+     "Geplant ist ein Data Mart als Sternschema. Anlage 1 zeigt Testdaten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe Data Mart, Faktentabelle und Dimensionstabelle."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Data Mart: auf einen Fachbereich zugeschnittener Ausschnitt der Daten, hier für die Einsatzplanung.",
+       "Faktentabelle: messbare Ereignisse mit Kennzahlen, hier jeder Einsatz mit seinen Minuten.",
+       "Dimensionstabelle: beschreibt die Fakten und dient zum Filtern und Gruppieren, z. B. nach Zeit oder Leistungsart."
+      ],
+      "hinweise": [
+       {
+        "text": "Data Mart: Ausschnitt für einen Fachbereich",
+        "punkte": 2
+       },
+       {
+        "text": "Faktentabelle: Ereignisse mit Kennzahlen",
+        "punkte": 2
+       },
+       {
+        "text": "Dimensionstabelle: beschreibt, zum Filtern und Gruppieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere sinnvolle Dimensionen für diesen Pflegedienst."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mitarbeiter (Qualifikation, Team)",
+       "Tour oder Einsatzgebiet",
+       "Kostenträger (Pflegekasse, Selbstzahler)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für September 2026 die Stunden je Leistungsart auf zwei Nachkommastellen gerundet liefert (Spalten bezeichnung, stunden)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT l.bezeichnung, ROUND(SUM(f.minuten) / 60.0, 2) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id JOIN dim_zeit z ON z.datum_id = f.datum_id WHERE z.monat = '2026-09' GROUP BY l.bezeichnung",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT l.bezeichnung, ROUND(SUM(f.minuten) / 60.0, 2) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id GROUP BY l.bezeichnung",
+        "SELECT l.bezeichnung, SUM(f.minuten) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id JOIN dim_zeit z ON z.datum_id = f.datum_id WHERE z.monat = '2026-09' GROUP BY l.bezeichnung"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT l.bezeichnung, ROUND(SUM(f.minuten) / 60.0, 2) AS stunden",
+       "FROM fakt_einsatz f",
+       "JOIN dim_leistung l ON l.leistung_id = f.leistung_id",
+       "JOIN dim_zeit z ON z.datum_id = f.datum_id",
+       "WHERE z.monat = '2026-09'",
+       "GROUP BY l.bezeichnung;",
+       "Ergebnis: Grundpflege 2.25 (135 Minuten), Hauswirtschaft 1.5 (90 Minuten), Behandlungspflege 0.33 (20 Minuten). Einsatz 6 fällt in den Oktober."
+      ],
+      "hinweise": [
+       {
+        "text": "Join auf dim_zeit mit Filter monat = '2026-09'",
+        "punkte": 1
+       },
+       {
+        "text": "Minuten durch 60.0 in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Dimension Klient gestaltet wird, damit Auswertungen je Klient möglich sind, ohne Namen und Diagnosen zu zeigen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Dimension enthält nur eine künstliche Kennung und grobe Merkmale wie Pflegegrad, Altersgruppe und Einsatzgebiet. Name, Anschrift und Diagnosen bleiben in der Tourenplanung; die Zuordnung der Kennung zur Person kennt nur das Quellsystem."
+      ],
+      "hinweise": [
+       {
+        "text": "künstliche Kennung und grobe Merkmale, Zuordnung nur im Quellsystem",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Glossar der Kennzahlen die Selbstbedienung der Fachabteilung unterstützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Glossar legt für jede Kennzahl Name, Definition, Berechnung und Datenquelle fest, z. B. „Einsatzstunden = Summe der Minuten der durchgeführten Einsätze / 60“. So rechnen alle mit derselben Definition, und die Leitung deutet Ergebnisse ohne Rückfrage richtig."
+      ],
+      "hinweise": [
+       {
+        "text": "einheitliche Definition je Kennzahl, Deutung ohne Rückfrage",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Faktentabelle die Dauer in ganzen Minuten speichert und erst die Auswertung in Stunden umrechnet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ganze Minuten lassen sich ohne Rundungsfehler addieren. Würde jeder Einsatz schon in Stunden gerundet gespeichert (20 Minuten = 0,33 h), summierten sich die Rundungsfehler über viele Einsätze; erst die fertige Summe wird umgerechnet und einmal gerundet."
+      ],
+      "hinweise": [
+       {
+        "text": "ganze Minuten exakt summierbar, Rundung nur einmal nach der Summe statt Fehler je Einsatz",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u608",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 608,
+   "firma": "Feinkost Kräutergarten GmbH",
+   "ausgangssituation": [
+    "Die Feinkost Kräutergarten GmbH liefert zwölf Handelspartnern Abverkaufs- und Bestandsdaten ihrer Produkte. Bisher verschickt der Vertrieb jede Woche Excel-Dateien per E-Mail."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Lösungen",
+     "zeilen": [
+      "SFTP: nächtlich eine CSV-Datei je Partner auf einem gesicherten Server",
+      "REST-API: Partner rufen die Daten mit eigenem Zugangsschlüssel ab",
+      "Datenraum: gemeinsamer Cloud-Bereich, in dem Partner direkt auf freigegebene Tabellen zugreifen"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Bewertung",
+     "spalten": [
+      "Kriterium",
+      "Gewicht",
+      "SFTP",
+      "API",
+      "Datenraum"
+     ],
+     "zeilen": [
+      [
+       "Aktualität",
+       "30 %",
+       "4",
+       "9",
+       "8"
+      ],
+      [
+       "Sicherheit",
+       "25 %",
+       "7",
+       "8",
+       "9"
+      ],
+      [
+       "Aufwand der Partner",
+       "20 %",
+       "8",
+       "6",
+       "7"
+      ],
+      [
+       "Kosten",
+       "15 %",
+       "9",
+       "6",
+       "4"
+      ],
+      [
+       "Standardisierung",
+       "10 %",
+       "6",
+       "8",
+       "7"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Weg für die Lieferung von Abverkaufsdaten eines Feinkostherstellers an Handelspartner bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die drei Lösungen, Anlage 2 die Bewertung durch das Projektteam (1 = schlecht, 10 = sehr gut)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die drei Lösungen je, wie der Partner auf die Daten zugreift und wie der Zugriff auf seine eigenen Daten beschränkt wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SFTP: Anmeldung mit eigenem Konto und Schlüssel, Download der eigenen Datei; jedes Konto sieht nur sein Verzeichnis.",
+       "REST-API: Anfragen mit eigenem Zugangsschlüssel; der Server liefert anhand des Schlüssels nur die Daten dieses Partners.",
+       "Datenraum: Freigabe auf bestimmte Tabellen oder Sichten; der Partner sieht nur die für ihn freigegebenen, vorgefilterten Sichten.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Lösung mit Beschreibung, z. B. SFTP: eigenes Konto, nur eigenes Verzeichnis",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Lösung mit Beschreibung, z. B. API: Zugangsschlüssel, Server filtert",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Lösung mit Beschreibung, z. B. Datenraum: Freigabe nur vorgefilterter Sichten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Nutzwerten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Lösung",
+        "Nutzwert"
+       ],
+       "zeilen": [
+        [
+         "SFTP",
+         {
+          "loesung": [
+           "6,50",
+           "6.50",
+           "6,5",
+           "6.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "API",
+         {
+          "loesung": [
+           "7,60",
+           "7.60",
+           "7,6",
+           "7.6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datenraum",
+         {
+          "loesung": [
+           "7,35",
+           "7.35"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "SFTP: 1,20 + 1,75 + 1,60 + 1,35 + 0,60 = 6,50.",
+       "API: 2,70 + 2,00 + 1,20 + 0,90 + 0,80 = 7,60.",
+       "Datenraum: 2,40 + 2,25 + 1,40 + 0,60 + 0,70 = 7,35."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Gewichtung vor der Bewertung festgelegt wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Sonst könnte man die Gewichte nachträglich so wählen, dass die gewünschte Lösung gewinnt; die Entscheidung wäre nicht mehr nachvollziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "verhindert nachträgliches Zurechtrücken, Entscheidung bleibt nachvollziehbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Ergebnis eine klare Entscheidung für die API ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Nicht eindeutig: Die API liegt vorn, der Abstand zum Datenraum ist aber gering und liegt im Bereich der Unsicherheit der Bewertung. Beide sind deutlich besser als SFTP, vor allem wegen der Aktualität."
+      ],
+      "hinweise": [
+       {
+        "text": "Abstand zum Datenraum gering, beide deutlich vor SFTP",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie kleinere Partner ohne eigene IT eingebunden werden können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie rufen die Daten über eine einfache Weboberfläche ab, die selbst auf die API zugreift, oder erhalten zusätzlich eine CSV-Datei."
+      ],
+      "hinweise": [
+       {
+        "text": "Weboberfläche auf Basis der API oder zusätzlich CSV-Datei",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vereinbarungen, die mit allen Partnern vor dem Start getroffen werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Schnittstellenbeschreibung mit Feldern, Formaten, Einheiten und Aktualisierungszeiten.",
+       "Nutzungsvereinbarung: wofür der Partner die Daten verwenden und ob er sie weitergeben darf.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Vereinbarung mit Beschreibung, z. B. Schnittstellenbeschreibung",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vereinbarung mit Beschreibung, z. B. Nutzungsvereinbarung zu Zweck und Weitergabe",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u609",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 609,
+   "firma": "Druckerei Letterhaus",
+   "ausgangssituation": [
+    "Die Druckerei Letterhaus muss nach einem Brand im Serverraum alle Systeme aus Sicherungen in ein Ausweichrechenzentrum zurückholen. Ein Team arbeitet die Systeme nacheinander ab."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Systeme",
+     "spalten": [
+      "System",
+      "Dauer in h",
+      "benötigt",
+      "RTO ab Beginn in h"
+     ],
+     "zeilen": [
+      [
+       "Netz und Anmeldung",
+       "1",
+       "nichts",
+       "4"
+      ],
+      [
+       "Datenbankserver",
+       "2",
+       "Netz und Anmeldung",
+       "6"
+      ],
+      [
+       "ERP",
+       "1,5",
+       "Datenbankserver",
+       "6"
+      ],
+      [
+       "Produktionsplanung",
+       "1",
+       "ERP",
+       "6"
+      ],
+      [
+       "Webshop",
+       "1",
+       "ERP",
+       "8"
+      ],
+      [
+       "BI-Berichte",
+       "2",
+       "Datenbankserver",
+       "48"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wiederanlaufplan für die Systeme einer Druckerei nach Abhängigkeiten und Zielzeiten ordnen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt Dauer, Abhängigkeiten und Wiederanlaufzeit (RTO) der Systeme, gezählt ab Beginn der Wiederherstellung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck eines Wiederanlaufplans."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Er legt vorab fest, in welcher Reihenfolge, von wem und mit welchen Schritten Systeme nach einem Ausfall wiederhergestellt werden; im Ernstfall wird nicht improvisiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge, Zuständigkeit und Schritte vorab festgelegt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Abhängigkeiten zwischen Systemen dabei entscheidend sind."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Ein System kann erst laufen, wenn alle Systeme laufen, die es benötigt. Die Reihenfolge muss diese Abhängigkeiten einhalten und zugleich die wichtigsten Systeme zuerst zurückbringen."
+      ],
+      "hinweise": [
+       {
+        "text": "System läuft erst nach seinen Voraussetzungen, Reihenfolge danach",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Zeitpunkt in Stunden ab Beginn, an dem jedes System bei einer Reihenfolge, die alle Abhängigkeiten und RTO einhält, wieder läuft."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "System",
+        "läuft wieder nach (in Stunden)"
+       ],
+       "zeilen": [
+        [
+         "Netz und Anmeldung",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datenbankserver",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ERP",
+         {
+          "loesung": [
+           "4,5",
+           "4.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Produktionsplanung",
+         {
+          "loesung": [
+           "5,5",
+           "5.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Webshop",
+         {
+          "loesung": [
+           "6,5",
+           "6.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "BI-Berichte",
+         {
+          "loesung": [
+           "8,5",
+           "8.5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Reihenfolge Netz, Datenbank, ERP, Produktionsplanung, Webshop, BI-Berichte.",
+       "Alle RTO werden eingehalten; eine andere Reihenfolge verletzt ein RTO (z. B. Webshop vor Produktionsplanung ergibt 6,5 h > 6 h)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ein Mitarbeiter schlägt vor, die BI-Berichte direkt nach dem Datenbankserver herzustellen. Ergänzen Sie die Tabelle für diese Reihenfolge."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "System",
+        "läuft wieder nach (in Stunden)",
+        "RTO eingehalten (ja/nein)"
+       ],
+       "zeilen": [
+        [
+         "BI-Berichte",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ERP",
+         {
+          "loesung": [
+           "6,5",
+           "6.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Produktionsplanung",
+         {
+          "loesung": [
+           "7,5",
+           "7.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Webshop",
+         {
+          "loesung": [
+           "8,5",
+           "8.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "BI läuft nach 5 h, ERP nach 6,5 h, Produktionsplanung nach 7,5 h, Webshop nach 8,5 h.",
+       "ERP und Produktionsplanung (RTO 6 h) und Webshop (RTO 8 h) verfehlen ihr RTO; der Vorschlag ist abzulehnen."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die den Wiederanlauf künftig beschleunigen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein zweites Team stellt Systeme ohne gegenseitige Abhängigkeit parallel her, z. B. BI-Berichte und ERP nach dem Datenbankserver.",
+       "Für Datenbank und ERP werden vorbereitete Ersatzsysteme oder laufend replizierte Kopien im Ausweichrechenzentrum bereitgehalten; der Plan wird jährlich geübt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. parallele Wiederherstellung unabhängiger Systeme",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. vorbereitete Ersatzsysteme oder Replikate, Übung",
+        "punkte": 2
        }
       ]
      }
