@@ -110,15 +110,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Bestandteil mit Nutzen, z. B. Debugger: Haltepunkte und Variablenwerte (2 P.)",
+        "text": "je richtiger Bestandteil mit Nutzen, z. B. Debugger: Haltepunkte und Variablenwerte",
         "punkte": 2
        },
        {
-        "text": "je richtiger Bestandteil mit Nutzen, z. B. Syntaxhervorhebung und Autovervollständigung (2 P.)",
+        "text": "je richtiger Bestandteil mit Nutzen, z. B. Syntaxhervorhebung und Autovervollständigung",
         "punkte": 2
        },
        {
-        "text": "je richtiger Bestandteil mit Nutzen, z. B. Git-Anbindung zeigt Änderungen und Konflikte (2 P.)",
+        "text": "je richtiger Bestandteil mit Nutzen, z. B. Git-Anbindung zeigt Änderungen und Konflikte",
         "punkte": 2
        }
       ]
@@ -725,11 +725,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. package-lock.json einchecken (3 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. package-lock.json einchecken",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. npm ci auf Build-Server und neuen Rechnern (3 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. npm ci auf Build-Server und neuen Rechnern",
         "punkte": 3
        }
       ]
@@ -943,15 +943,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. npm audit in der CI mit Abbruch (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. npm audit in der CI mit Abbruch",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Pull Requests für Aktualisierungen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatische Pull Requests für Aktualisierungen",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. SBOM je Release oder feste Frist für kritische Lücken (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. SBOM je Release oder feste Frist für kritische Lücken",
         "punkte": 2
        }
       ]
@@ -1319,8 +1319,8 @@
          "beitrag(20, True)",
          {
           "loesung": [
-           "60",
            "60,00",
+           "60",
            "60.00",
            "60 Euro",
            "60Euro",
@@ -1348,8 +1348,8 @@
          "beitrag(25, True)",
          {
           "loesung": [
-           "90",
            "90,00",
+           "90",
            "90.00",
            "90 Euro",
            "90Euro",
@@ -1377,8 +1377,8 @@
          "beitrag(30, False)",
          {
           "loesung": [
-           "120",
            "120,00",
+           "120",
            "120.00",
            "120 Euro",
            "120Euro",
@@ -1406,8 +1406,8 @@
          "beitrag(18, False)",
          {
           "loesung": [
-           "60",
            "60,00",
+           "60",
            "60.00",
            "60 Euro",
            "60Euro",
@@ -2380,11 +2380,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. zweiter Container mit fester Version, gemeinsam per Compose gestartet (3 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. zweiter Container mit fester Version, gemeinsam per Compose gestartet",
         "punkte": 3
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Zugangsdaten außerhalb des Repositorys bzw. Testdaten per Skript (3 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Zugangsdaten außerhalb des Repositorys bzw. Testdaten per Skript",
         "punkte": 3
        }
       ]
@@ -2471,11 +2471,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Funktion mit Einsatz, z. B. Haltepunkt: Zustand an einer Zeile untersuchen (2 P.)",
+        "text": "je richtige Funktion mit Einsatz, z. B. Haltepunkt: Zustand an einer Zeile untersuchen",
         "punkte": 2
        },
        {
-        "text": "je richtige Funktion mit Einsatz, z. B. Watch oder Aufrufstapel (2 P.)",
+        "text": "je richtige Funktion mit Einsatz, z. B. Watch oder Aufrufstapel",
         "punkte": 2
        }
       ]
@@ -2857,15 +2857,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. einmal ganzen Bestand formatieren, eigener Commit (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. einmal ganzen Bestand formatieren, eigener Commit",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Regeln in Konfigurationsdatei, Formatieren beim Speichern (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Regeln in Konfigurationsdatei, Formatieren beim Speichern",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Pre-Commit-Hook bzw. Prüfung in der CI (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Pre-Commit-Hook bzw. Prüfung in der CI",
         "punkte": 2
        }
       ]
@@ -3017,11 +3017,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. geringer Gewinn je Start eingeordnet (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. geringer Gewinn je Start eingeordnet",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. eigenes Programm je Plattform bei AOT (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. eigenes Programm je Plattform bei AOT",
         "punkte": 3
        }
       ]
@@ -4264,15 +4264,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. Stufe ohne Codeänderung umstellbar (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Stufe ohne Codeänderung umstellbar",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. Zeitstempel, Stufe, Herkunft automatisch (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Zeitstempel, Stufe, Herkunft automatisch",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. Ausgabe in Dateien mit Wechsel oder zentralen Dienst (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Ausgabe in Dateien mit Wechsel oder zentralen Dienst",
         "punkte": 2
        }
       ]
@@ -4869,11 +4869,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Beschreibung, z. B. Abhängigkeiten automatisch aufgelöst (2 P.)",
+        "text": "je richtiger Vorteil mit Beschreibung, z. B. Abhängigkeiten automatisch aufgelöst",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Beschreibung, z. B. Version sichtbar, gezielt aktualisierbar, Zugriffsrechte (2 P.)",
+        "text": "je richtiger Vorteil mit Beschreibung, z. B. Version sichtbar, gezielt aktualisierbar, Zugriffsrechte",
         "punkte": 2
        }
       ]
@@ -4896,11 +4896,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Beschreibung, z. B. unabhängig von Störungen bzw. schneller (2 P.)",
+        "text": "je richtiger Vorteil mit Beschreibung, z. B. unabhängig von Störungen bzw. schneller",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Beschreibung, z. B. Kontrolle über fremde Pakete (2 P.)",
+        "text": "je richtiger Vorteil mit Beschreibung, z. B. Kontrolle über fremde Pakete",
         "punkte": 2
        }
       ]
@@ -5490,15 +5490,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Umgebungsvariablen oder Tresor, nur Vorlage im Repository (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Umgebungsvariablen oder Tresor, nur Vorlage im Repository",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Pre-Commit-Hook mit Geheimnis-Erkennung (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Pre-Commit-Hook mit Geheimnis-Erkennung",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Push-Scan auf dem Git-Server (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Push-Scan auf dem Git-Server",
         "punkte": 2
        }
       ]
@@ -5716,19 +5716,19 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Anforderung und Akzeptanzkriterien erfüllt (1 P.)",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Anforderung und Akzeptanzkriterien erfüllt",
         "punkte": 1
        },
        {
-        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Tests für Grenzfälle vorhanden (1 P.)",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Tests für Grenzfälle vorhanden",
         "punkte": 1
        },
        {
-        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. verständliche Namen, kein doppelter Code (1 P.)",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. verständliche Namen, kein doppelter Code",
         "punkte": 1
        },
        {
-        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Eingaben geprüft, keine Geheimnisse im Protokoll (1 P.)",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Eingaben geprüft, keine Geheimnisse im Protokoll",
         "punkte": 1
        }
       ]
@@ -6719,15 +6719,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Teilbuilds nur der betroffenen Teile (2 P.)",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Teilbuilds nur der betroffenen Teile",
         "punkte": 2
        },
        {
-        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Code-Verantwortliche je Ordner (2 P.)",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Code-Verantwortliche je Ordner",
         "punkte": 2
        },
        {
-        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Historie beim Umzug erhalten (2 P.)",
+        "text": "je richtiges Werkzeug oder richtige Regel mit Beschreibung, z. B. Historie beim Umzug erhalten",
         "punkte": 2
        }
       ]
@@ -6964,11 +6964,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Open Source wegen AGPL und Eigenentwicklung wegen Kosten und Risiko verworfen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Open Source wegen AGPL und Eigenentwicklung wegen Kosten und Risiko verworfen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. kommerzielle Bibliothek mit Vor- und Nachteilen empfohlen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. kommerzielle Bibliothek mit Vor- und Nachteilen empfohlen",
         "punkte": 3
        }
       ]
@@ -7109,10 +7109,10 @@
          "zwei native Apps",
          {
           "loesung": [
+           "63 000,00",
            "63 000",
            "63000",
            "63.000",
-           "63 000,00",
            "63000.00",
            "63000,00",
            "63 000 Euro",
@@ -7156,10 +7156,10 @@
          },
          {
           "loesung": [
+           "81 900,00",
            "81 900",
            "81900",
            "81.900",
-           "81 900,00",
            "81900.00",
            "81900,00",
            "81 900 Euro",
@@ -7206,10 +7206,10 @@
          "plattformübergreifend",
          {
           "loesung": [
+           "39 000,00",
            "39 000",
            "39000",
            "39.000",
-           "39 000,00",
            "39000.00",
            "39000,00",
            "39 000 Euro",
@@ -7253,10 +7253,10 @@
          },
          {
           "loesung": [
+           "50 700,00",
            "50 700",
            "50700",
            "50.700",
-           "50 700,00",
            "50700.00",
            "50700,00",
            "50 700 Euro",
@@ -7303,10 +7303,10 @@
          "PWA",
          {
           "loesung": [
+           "28 500,00",
            "28 500",
            "28500",
            "28.500",
-           "28 500,00",
            "28500.00",
            "28500,00",
            "28 500 Euro",
@@ -7350,10 +7350,10 @@
          },
          {
           "loesung": [
+           "37 050,00",
            "37 050",
            "37050",
            "37.050",
-           "37 050,00",
            "37050.00",
            "37050,00",
            "37 050 Euro",
@@ -7425,11 +7425,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Nativ zu teuer, PWA wegen Benachrichtigungen auf iOS schwach (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Nativ zu teuer, PWA wegen Benachrichtigungen auf iOS schwach",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Framework mit Kosten und Anforderungen empfohlen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Framework mit Kosten und Anforderungen empfohlen",
         "punkte": 3
        }
       ]
@@ -7977,15 +7977,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Prinzip mit Beschreibung, z. B. Arbeit sichtbar machen (2 P.)",
+        "text": "je richtiges Prinzip mit Beschreibung, z. B. Arbeit sichtbar machen",
         "punkte": 2
        },
        {
-        "text": "je richtiges Prinzip mit Beschreibung, z. B. WIP begrenzen, Pull-Prinzip (2 P.)",
+        "text": "je richtiges Prinzip mit Beschreibung, z. B. WIP begrenzen, Pull-Prinzip",
         "punkte": 2
        },
        {
-        "text": "je richtiges Prinzip mit Beschreibung, z. B. Fluss messen und verbessern, Regeln festhalten (2 P.)",
+        "text": "je richtiges Prinzip mit Beschreibung, z. B. Fluss messen und verbessern, Regeln festhalten",
         "punkte": 2
        }
       ]
@@ -8253,10 +8253,10 @@
          "R1",
          {
           "loesung": [
+           "12 000,00",
            "12 000",
            "12000",
            "12.000",
-           "12 000,00",
            "12000.00",
            "12000,00",
            "12 000 Euro",
@@ -8309,10 +8309,10 @@
          "R2",
          {
           "loesung": [
+           "15 000,00",
            "15 000",
            "15000",
            "15.000",
-           "15 000,00",
            "15000.00",
            "15000,00",
            "15 000 Euro",
@@ -8365,10 +8365,10 @@
          "R3",
          {
           "loesung": [
+           "4 000,00",
            "4 000",
            "4000",
            "4.000",
-           "4 000,00",
            "4000.00",
            "4000,00",
            "4 000 Euro",
@@ -8986,11 +8986,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. wirksam, aber keine Ursache behoben bzw. echte Fehler verdeckt (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. wirksam, aber keine Ursache behoben bzw. echte Fehler verdeckt",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. nur als markierte Übergangslösung (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. nur als markierte Übergangslösung",
         "punkte": 3
        }
       ]
@@ -9231,11 +9231,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Staging weicht vom Betrieb ab (Datenbank, Debug) (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Staging weicht vom Betrieb ab (Datenbank, Debug)",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. fehlende appsettings.Staging.json als Abhilfe (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. fehlende appsettings.Staging.json als Abhilfe",
         "punkte": 3
        }
       ]
@@ -9575,12 +9575,9 @@
          {
           "loesung": [
            "80,0",
-           "80",
            "80.0",
            "80,0 %",
            "80,0%",
-           "80 %",
-           "80%",
            "80.0 %",
            "80.0%"
           ],
@@ -9592,12 +9589,9 @@
          {
           "loesung": [
            "80,0",
-           "80",
            "80.0",
            "80,0 %",
            "80,0%",
-           "80 %",
-           "80%",
            "80.0 %",
            "80.0%"
           ],
@@ -9623,12 +9617,9 @@
          {
           "loesung": [
            "75,0",
-           "75",
            "75.0",
            "75,0 %",
            "75,0%",
-           "75 %",
-           "75%",
            "75.0 %",
            "75.0%"
           ],
@@ -9821,11 +9812,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Ausführung ist keine Prüfung der Ergebnisse (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Ausführung ist keine Prüfung der Ergebnisse",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Ergänzung durch Zweigabdeckung bzw. Reviews (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Ergänzung durch Zweigabdeckung bzw. Reviews",
         "punkte": 3
        }
       ]
@@ -10764,11 +10755,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. freies Boot wird reserviert (3 P.)",
+        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. freies Boot wird reserviert",
         "punkte": 3
        },
        {
-        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. Überschneidung wird abgelehnt (3 P.)",
+        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. Überschneidung wird abgelehnt",
         "punkte": 3
        },
        {
@@ -11695,11 +11686,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. Zeitüberschreitung mit Verhalten danach (3 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Zeitüberschreitung mit Verhalten danach",
         "punkte": 3
        },
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. Idempotenzschlüssel oder Ergebnis per Webhook (3 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Idempotenzschlüssel oder Ergebnis per Webhook",
         "punkte": 3
        }
       ]
@@ -12783,11 +12774,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Was gegenüber Wie, Lösungsentscheidungen fehlen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Was gegenüber Wie, Lösungsentscheidungen fehlen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Präzisierung und messbare Abnahmekriterien fehlen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Präzisierung und messbare Abnahmekriterien fehlen",
         "punkte": 3
        }
       ]
@@ -12820,39 +12811,39 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Zielbestimmung: Muss Ruhezeitprüfung, Abgrenzung Lohnabrechnung (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Zielbestimmung: Muss Ruhezeitprüfung, Abgrenzung Lohnabrechnung",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Einsatz: Pflegedienstleitung und Pflegekräfte (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Einsatz: Pflegedienstleitung und Pflegekräfte",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Produktumgebung: Server und App (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Produktumgebung: Server und App",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Funktionale Anforderungen: Dienstplan erstellen (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Funktionale Anforderungen: Dienstplan erstellen",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Produktdaten: Pflegekraft, Patient, Tour (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Produktdaten: Pflegekraft, Patient, Tour",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Nichtfunktionale Anforderungen: Antwortzeiten, Datenschutz (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Nichtfunktionale Anforderungen: Antwortzeiten, Datenschutz",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Schnittstellen: Export an die Abrechnung (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Schnittstellen: Export an die Abrechnung",
         "punkte": 1
        },
        {
-        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Benutzeroberfläche oder Qualität und Abnahme (1 P.)",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt, z. B. Benutzeroberfläche oder Qualität und Abnahme",
         "punkte": 1
        },
        {
-        "text": "sinnvolle Reihenfolge der Hauptpunkte (1 P.)",
+        "text": "sinnvolle Reihenfolge der Hauptpunkte",
         "punkte": 1
        }
       ]
@@ -14654,11 +14645,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung, z. B. Schritt 3: Maschine nicht verfügbar, Reservierung (2 P.)",
+        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung, z. B. Schritt 3: Maschine nicht verfügbar, Reservierung",
         "punkte": 2
        },
        {
-        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung, z. B. Schritt 5: Firmenkunde ohne Kaution, weiter mit Schritt 6 (2 P.)",
+        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung, z. B. Schritt 5: Firmenkunde ohne Kaution, weiter mit Schritt 6",
         "punkte": 2
        }
       ]
@@ -15057,11 +15048,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. eigene Attribute, gehört zu zwei Klassen (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. eigene Attribute, gehört zu zwei Klassen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. mehrere Bewertungen je Paar (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. mehrere Bewertungen je Paar",
         "punkte": 2
        }
       ]
@@ -16283,11 +16274,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. zwischenspeicherbare Endpunkte und Dauer (Cache-Control) (2 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. zwischenspeicherbare Endpunkte und Dauer (Cache-Control)",
         "punkte": 2
        },
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. höchstens 30 s alte Daten, vom Auftraggeber bestätigt (2 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. höchstens 30 s alte Daten, vom Auftraggeber bestätigt",
         "punkte": 2
        }
       ]
@@ -16480,11 +16471,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Ankündigung mit Datum, Antwortköpfe Deprecation und Sunset (3 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Ankündigung mit Datum, Antwortköpfe Deprecation und Sunset",
         "punkte": 3
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Nutzung beobachten, gezielt ansprechen, danach 410 Gone (3 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Nutzung beobachten, gezielt ansprechen, danach 410 Gone",
         "punkte": 3
        }
       ]
@@ -17356,11 +17347,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. Verschachtelung, beliebig viele Werte (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Verschachtelung, beliebig viele Werte",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. Prüfung von Datentypen und Pflichtfeldern (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. Prüfung von Datentypen und Pflichtfeldern",
         "punkte": 2
        }
       ]
@@ -17616,19 +17607,19 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Prüfregel, z. B. Wertebereich des Kanals 1 bis 64 (1 P.)",
+        "text": "je richtige Prüfregel, z. B. Wertebereich des Kanals 1 bis 64",
         "punkte": 1
        },
        {
-        "text": "je richtige Prüfregel, z. B. erlaubte Typen und Pflichtangabe je Typ (1 P.)",
+        "text": "je richtige Prüfregel, z. B. erlaubte Typen und Pflichtangabe je Typ",
         "punkte": 1
        },
        {
-        "text": "je richtige Prüfregel, z. B. Eindeutigkeit von Kanal und Kennung (1 P.)",
+        "text": "je richtige Prüfregel, z. B. Eindeutigkeit von Kanal und Kennung",
         "punkte": 1
        },
        {
-        "text": "je richtige Prüfregel, z. B. Verweise der Regeln auf vorhandene Geräte (1 P.)",
+        "text": "je richtige Prüfregel, z. B. Verweise der Regeln auf vorhandene Geräte",
         "punkte": 1
        }
       ]
@@ -17650,7 +17641,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Einordnung der eigenen Regeln mit Begründung, z. B. Eindeutigkeit über die ganze Anlage und Verweise nur im Programm, Wertebereiche und Typen per Schema (3 P.)",
+        "text": "richtige Einordnung der eigenen Regeln mit Begründung, z. B. Eindeutigkeit über die ganze Anlage und Verweise nur im Programm, Wertebereiche und Typen per Schema",
         "punkte": 3
        }
       ]
@@ -18626,11 +18617,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Substantiv mit Grund, z. B. Parkgebühr: berechneter Wert (3 P.)",
+        "text": "je richtiges Substantiv mit Grund, z. B. Parkgebühr: berechneter Wert",
         "punkte": 3
        },
        {
-        "text": "je richtiges Substantiv mit Grund, z. B. Kurzparker: Person unbekannt, nur Ticket (3 P.)",
+        "text": "je richtiges Substantiv mit Grund, z. B. Kurzparker: Person unbekannt, nur Ticket",
         "punkte": 3
        }
       ]
@@ -18835,11 +18826,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt mit Erläuterung, z. B. keine Währung im Wert (3 P.)",
+        "text": "je richtiger Punkt mit Erläuterung, z. B. keine Währung im Wert",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt mit Erläuterung, z. B. Gleitkomma ungenau, Dezimaltyp nötig (3 P.)",
+        "text": "je richtiger Punkt mit Erläuterung, z. B. Gleitkomma ungenau, Dezimaltyp nötig",
         "punkte": 3
        }
       ]
@@ -18942,11 +18933,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. Preis bliebe sonst nicht fest (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Preis bliebe sonst nicht fest",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. Beleg nachvollziehbar (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Beleg nachvollziehbar",
         "punkte": 2
        }
       ]
@@ -19142,19 +19133,19 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, 15 Minuten ohne Fahrzeug, frei (1 P.)",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, 15 Minuten ohne Fahrzeug, frei",
         "punkte": 1
        },
        {
-        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, fremde Ladekarte, bleibt reserviert (1 P.)",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. reserviert, fremde Ladekarte, bleibt reserviert",
         "punkte": 1
        },
        {
-        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. lädt, Akku voll, belegt ohne Ladung (1 P.)",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. lädt, Akku voll, belegt ohne Ladung",
         "punkte": 1
        },
        {
-        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. belegt ohne Ladung, Hardwarefehler, gestört (1 P.)",
+        "text": "je richtiger Testfall mit Ausgangszustand, Ereignis und Ergebnis, z. B. belegt ohne Ladung, Hardwarefehler, gestört",
         "punkte": 1
        },
        {
@@ -19773,11 +19764,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Speicherung nur so lange wie der Zweck (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Speicherung nur so lange wie der Zweck",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Zwecke brauchen keinen dauerhaften Personenbezug (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Zwecke brauchen keinen dauerhaften Personenbezug",
         "punkte": 3
        }
       ]
@@ -20099,15 +20090,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung, z. B. M2 Klartext in der Auswahlliste (2 P.)",
+        "text": "je richtige Verbesserung, z. B. M2 Klartext in der Auswahlliste",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung, z. B. M3 Eingaben bleiben erhalten (2 P.)",
+        "text": "je richtige Verbesserung, z. B. M3 Eingaben bleiben erhalten",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung, z. B. M5 Verschieben und Absagen online (2 P.)",
+        "text": "je richtige Verbesserung, z. B. M5 Verschieben und Absagen online",
         "punkte": 2
        }
       ]
@@ -20654,11 +20645,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. zu wenige Personen, niedriger Einzelwert (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. zu wenige Personen, niedriger Einzelwert",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. SUS zeigt nicht, wo Probleme liegen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. SUS zeigt nicht, wo Probleme liegen",
         "punkte": 3
        }
       ]
@@ -21159,15 +21150,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Touch-Ziele von 44 x 44 px (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Touch-Ziele von 44 x 44 px",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Warenkorb-Leiste am unteren Rand (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Warenkorb-Leiste am unteren Rand",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Bilder per srcset oder passende Eingabetypen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Bilder per srcset oder passende Eingabetypen",
         "punkte": 2
        }
       ]
@@ -21536,11 +21527,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Nachteil mit Erläuterung, z. B. Logik mit Oberfläche vermischt, nicht testbar (2 P.)",
+        "text": "je richtiger Nachteil mit Erläuterung, z. B. Logik mit Oberfläche vermischt, nicht testbar",
         "punkte": 2
        },
        {
-        "text": "je richtiger Nachteil mit Erläuterung, z. B. SQL aus Eingaben zusammengesetzt (SQL-Injection) (2 P.)",
+        "text": "je richtiger Nachteil mit Erläuterung, z. B. SQL aus Eingaben zusammengesetzt (SQL-Injection)",
         "punkte": 2
        }
       ]
@@ -21944,15 +21935,15 @@
       ],
       "hinweise": [
        {
-        "text": "M1: passender Grundsatz mit Begründung, z. B. Erwartungskonformität (2 P.)",
+        "text": "M1: passender Grundsatz mit Begründung, z. B. Erwartungskonformität",
         "punkte": 2
        },
        {
-        "text": "M2: passender Grundsatz mit Begründung, z. B. Selbstbeschreibungsfähigkeit (2 P.)",
+        "text": "M2: passender Grundsatz mit Begründung, z. B. Selbstbeschreibungsfähigkeit",
         "punkte": 2
        },
        {
-        "text": "M3: passender Grundsatz mit Begründung, z. B. Aufgabenangemessenheit oder Steuerbarkeit (2 P.)",
+        "text": "M3: passender Grundsatz mit Begründung, z. B. Aufgabenangemessenheit oder Steuerbarkeit",
         "punkte": 2
        }
       ]
@@ -22473,15 +22464,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Filter nach Merkmalen (2 P.)",
+        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Filter nach Merkmalen",
         "punkte": 2
        },
        {
-        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Brotkrumennavigation (2 P.)",
+        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Brotkrumennavigation",
         "punkte": 2
        },
        {
-        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Suche mit Vorschlägen und Synonymen oder Teilefinder (2 P.)",
+        "text": "je richtige Navigationshilfe mit Beschreibung, z. B. Suche mit Vorschlägen und Synonymen oder Teilefinder",
         "punkte": 2
        }
       ]
@@ -22681,7 +22672,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. knapper Abstand bei schwacher Offline-Fähigkeit der Web-App (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. knapper Abstand bei schwacher Offline-Fähigkeit der Web-App",
         "punkte": 3
        }
       ]
@@ -22869,19 +22860,19 @@
       ],
       "hinweise": [
        {
-        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Krankmeldung vor 7 Uhr am Smartphone (2 P.)",
+        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Krankmeldung vor 7 Uhr am Smartphone",
         "punkte": 2
        },
        {
-        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens drei Schritte, Bestätigung mit Datum (2 P.)",
+        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens drei Schritte, Bestätigung mit Datum",
         "punkte": 2
        },
        {
-        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Sprechtagtermine hintereinander buchen (2 P.)",
+        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Sprechtagtermine hintereinander buchen",
         "punkte": 2
        },
        {
-        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens 15 Minuten Pause, Übersicht mit Absage (2 P.)",
+        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens 15 Minuten Pause, Übersicht mit Absage",
         "punkte": 2
        }
       ]
@@ -23100,15 +23091,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M1 Alternativtext (2 P.)",
+        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M1 Alternativtext",
         "punkte": 2
        },
        {
-        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M3 Knopf per Klick und Tastatur (2 P.)",
+        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M3 Knopf per Klick und Tastatur",
         "punkte": 2
        },
        {
-        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M4 Warnung mit Verlängerung (2 P.)",
+        "text": "je richtige Behebung mit Bezug zum Mangel, z. B. M4 Warnung mit Verlängerung",
         "punkte": 2
        }
       ]
@@ -23694,12 +23685,9 @@
          {
           "loesung": [
            "15,0",
-           "15",
            "15.0",
            "15,0 %",
            "15,0%",
-           "15 %",
-           "15%",
            "15.0 %",
            "15.0%"
           ],
@@ -23832,11 +23820,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Vertragsnummer aus der Anmeldung übernehmen (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Vertragsnummer aus der Anmeldung übernehmen",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Kontaktdaten vorausfüllen (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Kontaktdaten vorausfüllen",
         "punkte": 2
        }
       ]
@@ -23859,11 +23847,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Gliederung in wenige Bereiche mit Symbol (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Gliederung in wenige Bereiche mit Symbol",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Suchfeld oder freie Beschreibung (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Suchfeld oder freie Beschreibung",
         "punkte": 2
        }
       ]
@@ -23887,15 +23875,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Regel mit passendem Grundsatz, z. B. Fortschrittsanzeige: Selbstbeschreibungsfähigkeit (3 P.)",
+        "text": "je richtige Regel mit passendem Grundsatz, z. B. Fortschrittsanzeige: Selbstbeschreibungsfähigkeit",
         "punkte": 3
        },
        {
-        "text": "je richtige Regel mit passendem Grundsatz, z. B. Zurück ohne Datenverlust, Zwischenspeichern: Steuerbarkeit (3 P.)",
+        "text": "je richtige Regel mit passendem Grundsatz, z. B. Zurück ohne Datenverlust, Zwischenspeichern: Steuerbarkeit",
         "punkte": 3
        },
        {
-        "text": "je richtige Regel mit passendem Grundsatz, z. B. Zusammenfassung vor dem Absenden: Robustheit gegen Benutzungsfehler (3 P.)",
+        "text": "je richtige Regel mit passendem Grundsatz, z. B. Zusammenfassung vor dem Absenden: Robustheit gegen Benutzungsfehler",
         "punkte": 3
        }
       ]
@@ -24072,7 +24060,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. 77 Plätze reichen nicht für 120 Artikel (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. 77 Plätze reichen nicht für 120 Artikel",
         "punkte": 3
        }
       ]
@@ -24178,15 +24166,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Mangel mit Erläuterung, z. B. Beschriftungen nicht mit den Feldern verknüpft (2 P.)",
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Beschriftungen nicht mit den Feldern verknüpft",
         "punkte": 2
        },
        {
-        "text": "je richtiger Mangel mit Erläuterung, z. B. Fehlermeldung wird nicht angesagt (2 P.)",
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Fehlermeldung wird nicht angesagt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Mangel mit Erläuterung, z. B. Knopf als div nicht per Tastatur bedienbar (2 P.)",
+        "text": "je richtiger Mangel mit Erläuterung, z. B. Knopf als div nicht per Tastatur bedienbar",
         "punkte": 2
        }
       ]
@@ -24260,11 +24248,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testweg mit Beschreibung, z. B. nur mit Tastatur bedienen (2 P.)",
+        "text": "je richtiger Testweg mit Beschreibung, z. B. nur mit Tastatur bedienen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testweg mit Beschreibung, z. B. Screenreader einschalten und Ansagen vergleichen oder Prüfwerkzeug (2 P.)",
+        "text": "je richtiger Testweg mit Beschreibung, z. B. Screenreader einschalten und Ansagen vergleichen oder Prüfwerkzeug",
         "punkte": 2
        }
       ]
@@ -24424,8 +24412,8 @@
          },
          {
           "loesung": [
-           "910",
            "910,00",
+           "910",
            "910.00",
            "910 Euro",
            "910Euro",
@@ -24463,9 +24451,9 @@
          },
          {
           "loesung": [
+           "3 360,00",
            "3 360",
            "3360",
-           "3 360,00",
            "3360.00",
            "3360,00",
            "3 360 Euro",
@@ -24516,9 +24504,9 @@
          },
          {
           "loesung": [
+           "13 440,00",
            "13 440",
            "13440",
-           "13 440,00",
            "13440.00",
            "13440,00",
            "13 440 Euro",
@@ -24587,11 +24575,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zur Rechnung, z. B. Papier zuerst als günstigste Variante, Fehler früh gefunden (3 P.)",
+        "text": "je stichhaltiges Argument zur Rechnung, z. B. Papier zuerst als günstigste Variante, Fehler früh gefunden",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument zur Aussage des Gesellen, z. B. danach klickbar auf dem Tablet, Bedienung im Einsatz prüfbar (3 P.)",
+        "text": "je stichhaltiges Argument zur Aussage des Gesellen, z. B. danach klickbar auf dem Tablet, Bedienung im Einsatz prüfbar",
         "punkte": 3
        }
       ]
@@ -24733,7 +24721,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. helles Grün unter 4,5 : 1, Dunkelgrün als Ersatz geeignet (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. helles Grün unter 4,5 : 1, Dunkelgrün als Ersatz geeignet",
         "punkte": 3
        }
       ]
@@ -24845,15 +24833,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Symbol und Text zusätzlich zur Farbe (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Symbol und Text zusätzlich zur Farbe",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prioritäten mit unterschiedlichem Ton (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prioritäten mit unterschiedlichem Ton",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Folgealarme zusammengeklappt oder Handlungshinweis (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Folgealarme zusammengeklappt oder Handlungshinweis",
         "punkte": 2
        }
       ]
@@ -25245,7 +25233,8 @@
        "text": "Rechnen Sie mit dem gerundeten Wert aus ba), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
-       "2 453,333... h · 45 Euro = 110 400,00 Euro pro Jahr"
+       "2 453,333... h · 45 Euro = 110 400,00 Euro pro Jahr",
+       "Ersatzwert: mit dem gerundeten Wert 2 453,33 h ergeben sich 110 399,85 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -25277,7 +25266,8 @@
        "text": "Rechnen Sie mit dem Ersatzergebnis aus bb) (110 399,85 Euro), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
-       "110 400,00 Euro · 0,80 = 88 320,00 Euro pro Jahr"
+       "110 400,00 Euro · 0,80 = 88 320,00 Euro pro Jahr",
+       "Ersatzwert: mit 110 399,85 Euro aus bb) ergeben sich 88 319,88 Euro; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -25413,11 +25403,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grundsatz mit Bezug, z. B. Selbstbeschreibungsfähigkeit: Arbeit nicht erkennbar (2 P.)",
+        "text": "je richtiger Grundsatz mit Bezug, z. B. Selbstbeschreibungsfähigkeit: Arbeit nicht erkennbar",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grundsatz mit Bezug, z. B. Steuerbarkeit oder Robustheit gegen Benutzungsfehler (2 P.)",
+        "text": "je richtiger Grundsatz mit Bezug, z. B. Steuerbarkeit oder Robustheit gegen Benutzungsfehler",
         "punkte": 2
        }
       ]
@@ -25517,7 +25507,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Merkmale einer verbesserten Lösung mit Fortschrittsanzeige und Abbrechen."
+       "Beschreiben Sie drei Merkmale einer verbesserten Lösung aus Sicht der Nutzer."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -25532,15 +25522,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Merkmal mit Beschreibung, z. B. Oberfläche bleibt bedienbar (2 P.)",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Oberfläche bleibt bedienbar",
         "punkte": 2
        },
        {
-        "text": "je richtiges Merkmal mit Beschreibung, z. B. Fortschritt mit Prozent und Restzeit (2 P.)",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Fortschritt mit Prozent und Restzeit",
         "punkte": 2
        },
        {
-        "text": "je richtiges Merkmal mit Beschreibung, z. B. Abbrechen ohne halbe Berichte (2 P.)",
+        "text": "je richtiges Merkmal mit Beschreibung, z. B. Abbrechen ohne halbe Berichte",
         "punkte": 2
        }
       ]
@@ -25702,11 +25692,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Bestätigen aus Gewohnheit ohne Lesen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Bestätigen aus Gewohnheit ohne Lesen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Rückfrage nennt die Akte nicht, Markierung kann wechseln (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Rückfrage nennt die Akte nicht, Markierung kann wechseln",
         "punkte": 3
        }
       ]
@@ -25753,15 +25743,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Papierkorb mit Wiederherstellen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Papierkorb mit Wiederherstellen",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Löschen getrennt in der geöffneten Akte (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Löschen getrennt in der geöffneten Akte",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Markierung bleibt stabil oder endgültiges Löschen nur berechtigt (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Markierung bleibt stabil oder endgültiges Löschen nur berechtigt",
         "punkte": 2
        }
       ]
@@ -26026,15 +26016,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Einführung beim ersten Start (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Einführung beim ersten Start",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. beschrifteter Knopf an der Schicht (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. beschrifteter Knopf an der Schicht",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Alltagssprache oder Hilfe an der Funktion (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Alltagssprache oder Hilfe an der Funktion",
         "punkte": 2
        }
       ]
@@ -26687,11 +26677,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Regel nicht testbar bzw. fehlt in anderen Zugängen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Regel nicht testbar bzw. fehlt in anderen Zugängen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Prüfung durch direkte Anfragen umgehbar (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Prüfung durch direkte Anfragen umgehbar",
         "punkte": 3
        }
       ]
@@ -26907,15 +26897,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Entscheidung mit Erläuterung, z. B. Eingabetaste und alte Reihenfolge (2 P.)",
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Eingabetaste und alte Reihenfolge",
         "punkte": 2
        },
        {
-        "text": "je richtige Entscheidung mit Erläuterung, z. B. Tastenkürzel übernommen (2 P.)",
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Tastenkürzel übernommen",
         "punkte": 2
        },
        {
-        "text": "je richtige Entscheidung mit Erläuterung, z. B. Vorbelegung von der Waage oder Beteiligung an Prototypen (2 P.)",
+        "text": "je richtige Entscheidung mit Erläuterung, z. B. Vorbelegung von der Waage oder Beteiligung an Prototypen",
         "punkte": 2
        }
       ]
@@ -27116,9 +27106,7 @@
          {
           "loesung": [
            "2,10",
-           "2,1",
-           "2.10",
-           "2.1"
+           "2.10"
           ],
           "punkte": 1
          },
@@ -27177,15 +27165,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Linienmuster und Markierungen (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Linienmuster und Markierungen",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Beschriftung direkt an der Linie (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Beschriftung direkt an der Linie",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. kontrastreiche Farben, dickere Linien oder Wertetabelle (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. kontrastreiche Farben, dickere Linien oder Wertetabelle",
         "punkte": 2
        }
       ]
@@ -27392,15 +27380,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Spielplan als Karten untereinander (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Spielplan als Karten untereinander",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. relative Breiten (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. relative Breiten",
         "punkte": 2
        },
        {
-        "text": "je richtige Änderung mit Beschreibung, z. B. Mindesthöhe statt fester Höhe (2 P.)",
+        "text": "je richtige Änderung mit Beschreibung, z. B. Mindesthöhe statt fester Höhe",
         "punkte": 2
        }
       ]
@@ -27527,11 +27515,8 @@
          "V1",
          {
           "loesung": [
-           "80",
            "80,00",
            "80.00",
-           "80 %",
-           "80%",
            "80,00 %",
            "80,00%",
            "80.00 %",
@@ -27555,11 +27540,8 @@
          "V2",
          {
           "loesung": [
-           "95",
            "95,00",
            "95.00",
-           "95 %",
-           "95%",
            "95,00 %",
            "95,00%",
            "95.00 %",
@@ -27569,11 +27551,8 @@
          },
          {
           "loesung": [
-           "38",
            "38,00",
            "38.00",
-           "38 %",
-           "38%",
            "38,00 %",
            "38,00%",
            "38.00 %",
@@ -27646,11 +27625,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. weniger gescheiterte Ausleihen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. weniger gescheiterte Ausleihen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. höhere Zufriedenheit bzw. Effizienz (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. höhere Zufriedenheit bzw. Effizienz",
         "punkte": 3
        }
       ]
@@ -27737,15 +27716,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. mehrdeutige Symbole ohne Text (2 P.)",
+        "text": "je richtiger Mangel mit Beschreibung, z. B. mehrdeutige Symbole ohne Text",
         "punkte": 2
        },
        {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. fehlende Zustandsanzeige (2 P.)",
+        "text": "je richtiger Mangel mit Beschreibung, z. B. fehlende Zustandsanzeige",
         "punkte": 2
        },
        {
-        "text": "je richtiger Mangel mit Beschreibung, z. B. keine Zusammenfassung vor dem Start (2 P.)",
+        "text": "je richtiger Mangel mit Beschreibung, z. B. keine Zusammenfassung vor dem Start",
         "punkte": 2
        }
       ]
@@ -27845,15 +27824,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. Symbol mit Text in wählbarer Sprache (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Symbol mit Text in wählbarer Sprache",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. Statusleiste mit Text (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Statusleiste mit Text",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. Wahl nach Wäscheart mit Bild oder Zusammenfassung vor dem Start (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Wahl nach Wäscheart mit Bild oder Zusammenfassung vor dem Start",
         "punkte": 2
        }
       ]
@@ -27875,7 +27854,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Symbole mehrdeutig und kulturell verschieden verstanden (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Symbole mehrdeutig und kulturell verschieden verstanden",
         "punkte": 3
        }
       ]
@@ -28020,15 +27999,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. Pfeiltasten, Enter, Esc (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Pfeiltasten, Enter, Esc",
         "punkte": 2
        },
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. markierter Vorschlag angesagt (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. markierter Vorschlag angesagt",
         "punkte": 2
        },
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. Zahl der Vorschläge angesagt (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Zahl der Vorschläge angesagt",
         "punkte": 2
        }
       ]
@@ -28074,15 +28053,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. Vergleich ohne Leerzeichen und Bindestriche (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Vergleich ohne Leerzeichen und Bindestriche",
         "punkte": 2
        },
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. Tippfehlertoleranz (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Tippfehlertoleranz",
         "punkte": 2
        },
        {
-        "text": "je richtige Anforderung mit Beschreibung, z. B. Synonyme und alte Nummern (2 P.)",
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Synonyme und alte Nummern",
         "punkte": 2
        }
       ]
@@ -28242,11 +28221,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M2 Menschen mit Zittern (2 P.)",
+        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M2 Menschen mit Zittern",
         "punkte": 2
        },
        {
-        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M5 Nutzer von Passwortmanagern (2 P.)",
+        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M5 Nutzer von Passwortmanagern",
         "punkte": 2
        }
       ]
@@ -28295,7 +28274,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Mittelpunktabstand unter 24 px, Kreise schneiden sich (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Mittelpunktabstand unter 24 px, Kreise schneiden sich",
         "punkte": 3
        }
       ]
@@ -28478,11 +28457,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. nur 25 Datensätze übertragen (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. nur 25 Datensätze übertragen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Vorteil mit Erläuterung, z. B. weniger Speicher im Browser (2 P.)",
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. weniger Speicher im Browser",
         "punkte": 2
        }
       ]
@@ -28565,15 +28544,15 @@
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe auf der Karte, z. B. Termin hervorgehoben (1 P.)",
+        "text": "je richtige Angabe auf der Karte, z. B. Termin hervorgehoben",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe auf der Karte, z. B. Zieladresse antippbar (1 P.)",
+        "text": "je richtige Angabe auf der Karte, z. B. Zieladresse antippbar",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe auf der Karte, z. B. Status und Packer (1 P.)",
+        "text": "je richtige Angabe auf der Karte, z. B. Status und Packer",
         "punkte": 1
        }
       ]
@@ -28595,7 +28574,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Packer brauchen nur Zeit, Ort und Team (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Packer brauchen nur Zeit, Ort und Team",
         "punkte": 3
        }
       ]
@@ -28707,11 +28686,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. ohne Testpersonen, schneller und günstiger (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. ohne Testpersonen, schneller und günstiger",
         "punkte": 2
        },
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. nur vermutete statt beobachtete Probleme (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. nur vermutete statt beobachtete Probleme",
         "punkte": 2
        }
       ]
@@ -28797,7 +28776,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. abnehmender Zuwachs je weiterem Gutachter (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. abnehmender Zuwachs je weiterem Gutachter",
         "punkte": 3
        }
       ]
@@ -28892,11 +28871,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Lösung für F4, z. B. Warnung mit Verlängerung und Zwischenspeichern (2 P.)",
+        "text": "je richtige Lösung für F4, z. B. Warnung mit Verlängerung und Zwischenspeichern",
         "punkte": 2
        },
        {
-        "text": "je richtige Lösung für F1, z. B. Bilder annehmen, Formate am Feld nennen (2 P.)",
+        "text": "je richtige Lösung für F1, z. B. Bilder annehmen, Formate am Feld nennen",
         "punkte": 2
        }
       ]
@@ -28943,15 +28922,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Benutzer mit Handschuhen (2 P.)",
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Benutzer mit Handschuhen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Blick auf die Ware statt auf den Bildschirm (2 P.)",
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Blick auf die Ware statt auf den Bildschirm",
         "punkte": 2
        },
        {
-        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Umgebung laut und kalt (2 P.)",
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Umgebung laut und kalt",
         "punkte": 2
        }
       ]
@@ -29051,15 +29030,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. große Bedienflächen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. große Bedienflächen",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Fehlermeldung bleibt bis zur Bestätigung (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Fehlermeldung bleibt bis zur Bestätigung",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Hardwaretasten oder Knöpfe für die Menge (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Hardwaretasten oder Knöpfe für die Menge",
         "punkte": 2
        }
       ]
@@ -29081,7 +29060,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Blick liegt auf der Ware, Vibration wirkt auch bei Lärm (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Blick liegt auf der Ware, Vibration wirkt auch bei Lärm",
         "punkte": 3
        }
       ]
@@ -29170,9 +29149,7 @@
          {
           "loesung": [
            "14,20",
-           "14,2",
-           "14.20",
-           "14.2"
+           "14.20"
           ],
           "punkte": 1
          },
@@ -29317,11 +29294,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Überstrahlen bei sehr hohem Kontrast (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Überstrahlen bei sehr hohem Kontrast",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Schatten und Ebenen auf Schwarz unsichtbar (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Schatten und Ebenen auf Schwarz unsichtbar",
         "punkte": 3
        }
       ]
@@ -29510,7 +29487,8 @@
       },
       "loesung": [
        "ASL = 39 / 1 = 39",
-       "FRE = 180 - 39 - 58,5 · 91 / 39 = 180 - 39 - 136,5 = 4,5, sehr schwer"
+       "FRE = 180 - 39 - 58,5 · 91 / 39 = 180 - 39 - 136,5 = 4,5, sehr schwer",
+       "Ersatzwert: mit dem gerundeten ASW 2,33 ergibt sich 180 - 39 - 136,305 = 4,7; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -29565,7 +29543,8 @@
       },
       "loesung": [
        "ASL = 65 / 9 = 7,222",
-       "FRE = 180 - 7,222 - 58,5 · 1,6154 = 180 - 7,222 - 94,5 = 78,3, leicht verständlich"
+       "FRE = 180 - 7,222 - 58,5 · 1,6154 = 180 - 7,222 - 94,5 = 78,3, leicht verständlich",
+       "Ersatzwert: mit dem gerundeten ASW 1,62 ergibt sich 180 - 7,222 - 94,77 = 78,0; auch dieses Ergebnis wird anerkannt."
       ],
       "hinweise": [
        {
@@ -29904,7 +29883,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. höherer Nutzwert und bessere Sicherheit bei B (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. höherer Nutzwert und bessere Sicherheit bei B",
         "punkte": 3
        }
       ]
@@ -29970,11 +29949,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Systemtest durch unabhängiges Testteam (2 P.)",
+        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Systemtest durch unabhängiges Testteam",
         "punkte": 2
        },
        {
-        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Abnahmetest durch die Bäckerei (2 P.)",
+        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Abnahmetest durch die Bäckerei",
         "punkte": 2
        }
       ]
@@ -30362,15 +30341,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. nur gefundene Fehler gezählt (2 P.)",
+        "text": "je richtige Grenze mit Erläuterung, z. B. nur gefundene Fehler gezählt",
         "punkte": 2
        },
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. Schwere nicht gewichtet (2 P.)",
+        "text": "je richtige Grenze mit Erläuterung, z. B. Schwere nicht gewichtet",
         "punkte": 2
        },
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. Codezeilen abhängig vom Stil (2 P.)",
+        "text": "je richtige Grenze mit Erläuterung, z. B. Codezeilen abhängig vom Stil",
         "punkte": 2
        }
       ]
@@ -30392,7 +30371,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Review und gezielte Tests mit Ursachenanalyse (3 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Review und gezielte Tests mit Ursachenanalyse",
         "punkte": 3
        }
       ]
@@ -30679,11 +30658,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Testfälle aus Betriebsfehlern (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Testfälle aus Betriebsfehlern",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Grenzfälle mit echten Abrechnungsfällen testen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Grenzfälle mit echten Abrechnungsfällen testen",
         "punkte": 2
        }
       ]
@@ -30809,11 +30788,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Aussage mit Erläuterung, z. B. Zahl unabhängiger Pfade (2 P.)",
+        "text": "je richtige Aussage mit Erläuterung, z. B. Zahl unabhängiger Pfade",
         "punkte": 2
        },
        {
-        "text": "je richtige Aussage mit Erläuterung, z. B. Obergrenze für Zweigüberdeckung (2 P.)",
+        "text": "je richtige Aussage mit Erläuterung, z. B. Obergrenze für Zweigüberdeckung",
         "punkte": 2
        }
       ]
@@ -30900,7 +30879,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. zusätzliche Entscheidung und Durchläufe für eine einfache Kappung (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. zusätzliche Entscheidung und Durchläufe für eine einfache Kappung",
         "punkte": 3
        }
       ]
@@ -31195,11 +31174,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. Ausführung statt Prüfung des Ergebnisses (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Ausführung statt Prüfung des Ergebnisses",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. fehlender Code wird nicht gemeldet (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. fehlender Code wird nicht gemeldet",
         "punkte": 2
        }
       ]
@@ -31223,11 +31202,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Verfahren mit Beschreibung, z. B. Grenzwerte bei 60 Tagen (2 P.)",
+        "text": "je richtiges Verfahren mit Beschreibung, z. B. Grenzwerte bei 60 Tagen",
         "punkte": 2
        },
        {
-        "text": "je richtiges Verfahren mit Beschreibung, z. B. Entscheidungstabelle für Kombinationen (2 P.)",
+        "text": "je richtiges Verfahren mit Beschreibung, z. B. Entscheidungstabelle für Kombinationen",
         "punkte": 2
        }
       ]
@@ -31291,15 +31270,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Fehler mit Auswirkung, z. B. Schleifengrenzen mit Ausnahme (2 P.)",
+        "text": "je richtiger Fehler mit Auswirkung, z. B. Schleifengrenzen mit Ausnahme",
         "punkte": 2
        },
        {
-        "text": "je richtiger Fehler mit Auswirkung, z. B. Ganzzahldivision (2 P.)",
+        "text": "je richtiger Fehler mit Auswirkung, z. B. Ganzzahldivision",
         "punkte": 2
        },
        {
-        "text": "je richtiger Fehler mit Auswirkung, z. B. leeres Feld oder null (2 P.)",
+        "text": "je richtiger Fehler mit Auswirkung, z. B. leeres Feld oder null",
         "punkte": 2
        }
       ]
@@ -31456,7 +31435,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Reviewkosten je Fehler weit unter den Kosten im Betrieb (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Reviewkosten je Fehler weit unter den Kosten im Betrieb",
         "punkte": 3
        }
       ]
@@ -31696,11 +31675,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. Fehlalarme (2 P.)",
+        "text": "je richtige Grenze mit Erläuterung, z. B. Fehlalarme",
         "punkte": 2
        },
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. fachliche Fehler übersehen (2 P.)",
+        "text": "je richtige Grenze mit Erläuterung, z. B. fachliche Fehler übersehen",
         "punkte": 2
        }
       ]
@@ -31847,11 +31826,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Schwere statt Quote entscheidet (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Schwere statt Quote entscheidet",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Unterschriftverlust ist wesentlicher Mangel (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Unterschriftverlust ist wesentlicher Mangel",
         "punkte": 3
        }
       ]
@@ -31960,27 +31939,27 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. Kennung und Titel (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. Kennung und Titel",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. Version und Umgebung (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. Version und Umgebung",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. Schritte zum Nachstellen (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. Schritte zum Nachstellen",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. erwartetes Ergebnis (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. erwartetes Ergebnis",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. tatsächliches Ergebnis (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. tatsächliches Ergebnis",
         "punkte": 1
        },
        {
-        "text": "je richtige Angabe mit Inhalt, z. B. Schweregrad und Priorität (1 P.)",
+        "text": "je richtige Angabe mit Inhalt, z. B. Schweregrad und Priorität",
         "punkte": 1
        }
       ]
@@ -32369,7 +32348,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zur Auswahl, z. B. seltener gefährlicher Fehler F4 ganz hinten, Gefahr wiegt schwerer als Zeit (3 P.)",
+        "text": "je stichhaltiges Argument zur Auswahl, z. B. seltener gefährlicher Fehler F4 ganz hinten, Gefahr wiegt schwerer als Zeit",
         "punkte": 3
        }
       ]
@@ -32395,11 +32374,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F1 wegen falscher Impftermine und größter Mehrarbeit (2 P.)",
+        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F1 wegen falscher Impftermine und größter Mehrarbeit",
         "punkte": 2
        },
        {
-        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F3 wegen Absturz mit Datenverlust (2 P.)",
+        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F3 wegen Absturz mit Datenverlust",
         "punkte": 2
        }
       ]
@@ -32626,15 +32605,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Prüfung, z. B. DE genau an der Grenze 2 kg (2 P.)",
+        "text": "je richtige Prüfung, z. B. DE genau an der Grenze 2 kg",
         "punkte": 2
        },
        {
-        "text": "je richtige Prüfung, z. B. DE knapp über 2 kg (2 P.)",
+        "text": "je richtige Prüfung, z. B. DE knapp über 2 kg",
         "punkte": 2
        },
        {
-        "text": "je richtige Prüfung, z. B. nicht unterstütztes Land wirft ValueError (2 P.)",
+        "text": "je richtige Prüfung, z. B. nicht unterstütztes Land wirft ValueError",
         "punkte": 2
        }
       ]
@@ -32656,7 +32635,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Grenzwerte zeigen Vergleichsfehler (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Grenzwerte zeigen Vergleichsfehler",
         "punkte": 3
        }
       ]
@@ -32873,15 +32852,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. Last über längere Zeit halten (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Last über längere Zeit halten",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. deutlich mehr Messwerte (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. deutlich mehr Messwerte",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. produktionsnahe Umgebung (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. produktionsnahe Umgebung",
         "punkte": 2
        }
       ]
@@ -32987,12 +32966,9 @@
          {
           "loesung": [
            "90,0",
-           "90",
            "90.0",
            "90,0 %",
            "90,0%",
-           "90 %",
-           "90%",
            "90.0 %",
            "90.0%"
           ],
@@ -33113,11 +33089,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Bestellungen durch kritische Fehler, Kosten für Reklamationen (3 P.)",
+        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Bestellungen durch kritische Fehler, Kosten für Reklamationen",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Lieferzeiten ohne Lagerschnittstelle, Vertrauensverlust (3 P.)",
+        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Lieferzeiten ohne Lagerschnittstelle, Vertrauensverlust",
         "punkte": 3
        }
       ]
@@ -33141,11 +33117,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. blockierte Tests nachholen (2 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. blockierte Tests nachholen",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. kritische Fehler beheben (2 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. kritische Fehler beheben",
         "punkte": 2
        }
       ]
@@ -33193,27 +33169,27 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. Code-Review (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. Code-Review",
         "punkte": 1
        },
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. Tests grün in der CI (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. Tests grün in der CI",
         "punkte": 1
        },
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. Abdeckung mindestens 80 % (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. Abdeckung mindestens 80 %",
         "punkte": 1
        },
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. keine kritischen Analysebefunde (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. keine kritischen Analysebefunde",
         "punkte": 1
        },
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. auf beiden Plattformen geprüft (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. auf beiden Plattformen geprüft",
         "punkte": 1
        },
        {
-        "text": "je richtiger prüfbarer Punkt, z. B. Dokumentation aktualisiert (1 P.)",
+        "text": "je richtiger prüfbarer Punkt, z. B. Dokumentation aktualisiert",
         "punkte": 1
        }
       ]
@@ -33285,11 +33261,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. einzelne Story gegen alle Stories (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. einzelne Story gegen alle Stories",
         "punkte": 2
        },
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. fachlich gegen Qualität (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. fachlich gegen Qualität",
         "punkte": 2
        }
       ]
@@ -33311,7 +33287,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. nicht auslieferbar, Velocity geschönt (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. nicht auslieferbar, Velocity geschönt",
         "punkte": 3
        }
       ]
@@ -33390,15 +33366,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Prüfung mit Beschreibung, z. B. Zeilenzahlen vergleichen (2 P.)",
+        "text": "je richtige Prüfung mit Beschreibung, z. B. Zeilenzahlen vergleichen",
         "punkte": 2
        },
        {
-        "text": "je richtige Prüfung mit Beschreibung, z. B. Prüfsummen (2 P.)",
+        "text": "je richtige Prüfung mit Beschreibung, z. B. Prüfsummen",
         "punkte": 2
        },
        {
-        "text": "je richtige Prüfung mit Beschreibung, z. B. referentielle Integrität (2 P.)",
+        "text": "je richtige Prüfung mit Beschreibung, z. B. referentielle Integrität",
         "punkte": 2
        }
       ]
@@ -33534,7 +33510,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. klein, aber jede fehlende Ausleihe ist ein verlorenes Medium (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. klein, aber jede fehlende Ausleihe ist ein verlorenes Medium",
         "punkte": 3
        }
       ]
@@ -33642,15 +33618,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. SAST in der CI (2 P.)",
+        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. SAST in der CI",
         "punkte": 2
        },
        {
-        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. DAST vor dem Release (2 P.)",
+        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. DAST vor dem Release",
         "punkte": 2
        },
        {
-        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. Penetrationstest vor dem Start (2 P.)",
+        "text": "je richtige Testart mit Einsatzzeitpunkt, z. B. Penetrationstest vor dem Start",
         "punkte": 2
        }
       ]
@@ -33792,11 +33768,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Angriffe angemeldeter Nutzer nur mit Testkonten prüfbar (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Angriffe angemeldeter Nutzer nur mit Testkonten prüfbar",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. bezahlte Zeit nicht mit Erkundung verbrauchen (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. bezahlte Zeit nicht mit Erkundung verbrauchen",
         "punkte": 3
        }
       ]
@@ -33879,8 +33855,8 @@
          "Anforderungen",
          {
           "loesung": [
-           "320",
            "320,00",
+           "320",
            "320.00",
            "320 Euro",
            "320Euro",
@@ -33908,9 +33884,9 @@
          "Entwurf",
          {
           "loesung": [
+           "1 440,00",
            "1 440",
            "1440",
-           "1 440,00",
            "1440.00",
            "1440,00",
            "1 440 Euro",
@@ -33951,9 +33927,9 @@
          "Programmierung",
          {
           "loesung": [
+           "4 800,00",
            "4 800",
            "4800",
-           "4 800,00",
            "4800.00",
            "4800,00",
            "4 800 Euro",
@@ -33994,9 +33970,9 @@
          "Test",
          {
           "loesung": [
+           "16 800,00",
            "16 800",
            "16800",
-           "16 800,00",
            "16800.00",
            "16800,00",
            "16 800 Euro",
@@ -34037,9 +34013,9 @@
          "Betrieb",
          {
           "loesung": [
+           "28 800,00",
            "28 800",
            "28800",
-           "28 800,00",
            "28800.00",
            "28800,00",
            "28 800 Euro",
@@ -34215,11 +34191,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. viele Folgearbeiten bauen auf dem Fehler auf (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. viele Folgearbeiten bauen auf dem Fehler auf",
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. Folgekosten im Betrieb (2 P.)",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Folgekosten im Betrieb",
         "punkte": 2
        }
       ]
@@ -34243,11 +34219,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prototyp mit Anwendern (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Prototyp mit Anwendern",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Testfälle zu den Anforderungen (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Testfälle zu den Anforderungen",
         "punkte": 2
        }
       ]
@@ -34342,11 +34318,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Kennzahl mit Aussage, z. B. hohe McCabe-Zahl schwer verständlich (2 P.)",
+        "text": "je richtige Kennzahl mit Aussage, z. B. hohe McCabe-Zahl schwer verständlich",
         "punkte": 2
        },
        {
-        "text": "je richtige Kennzahl mit Aussage, z. B. geringe Testabdeckung (2 P.)",
+        "text": "je richtige Kennzahl mit Aussage, z. B. geringe Testabdeckung",
         "punkte": 2
        }
       ]
@@ -34514,7 +34490,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Neuentwicklung über fünf Jahre am günstigsten (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Neuentwicklung über fünf Jahre am günstigsten",
         "punkte": 3
        }
       ]
@@ -34659,7 +34635,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Verfügbarkeit unter der Zusage (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Verfügbarkeit unter der Zusage",
         "punkte": 3
        }
       ]
@@ -34731,11 +34707,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Überwachung mit Alarm (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Überwachung mit Alarm",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Redundanz mit Lastverteiler (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Redundanz mit Lastverteiler",
         "punkte": 2
        }
       ]
@@ -34964,11 +34940,11 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Testfälle erschöpft, Bereiche ungetestet (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Testfälle erschöpft, Bereiche ungetestet",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. Schwere unberücksichtigt (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. Schwere unberücksichtigt",
         "punkte": 3
        }
       ]
@@ -35218,15 +35194,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Testart mit Beschreibung, z. B. Grenzwerte bei Beträgen (2 P.)",
+        "text": "je richtige Testart mit Beschreibung, z. B. Grenzwerte bei Beträgen",
         "punkte": 2
        },
        {
-        "text": "je richtige Testart mit Beschreibung, z. B. Fehlerfälle im Testmodus (2 P.)",
+        "text": "je richtige Testart mit Beschreibung, z. B. Fehlerfälle im Testmodus",
         "punkte": 2
        },
        {
-        "text": "je richtige Testart mit Beschreibung, z. B. Sicherheitstest (2 P.)",
+        "text": "je richtige Testart mit Beschreibung, z. B. Sicherheitstest",
         "punkte": 2
        }
       ]
@@ -35248,7 +35224,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. geringstes Risiko, Basistest und Restrisiko im Bericht (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. geringstes Risiko, Basistest und Restrisiko im Bericht",
         "punkte": 3
        }
       ]
@@ -35315,11 +35291,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. formale Rollen gegen Autor führt (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. formale Rollen gegen Autor führt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Unterschied mit Erläuterung, z. B. Vorbereitung und Ziel (2 P.)",
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. Vorbereitung und Ziel",
         "punkte": 2
        }
       ]
@@ -35439,7 +35415,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. geringe Kosten je Mangel gegenüber Folgen im Betrieb (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. geringe Kosten je Mangel gegenüber Folgen im Betrieb",
         "punkte": 3
        }
       ]
@@ -35568,7 +35544,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. beide Testwerte liegen weit von der Grenze, Ergebnisse gleich (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. beide Testwerte liegen weit von der Grenze, Ergebnisse gleich",
         "punkte": 3
        }
       ]
@@ -35883,19 +35859,19 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Skript-Eingabe abgelehnt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Skript-Eingabe abgelehnt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. überlange Eingabe ohne Absturz (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. überlange Eingabe ohne Absturz",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Ort außerhalb der Liste abgelehnt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Ort außerhalb der Liste abgelehnt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. leere Eingabe abgelehnt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. leere Eingabe abgelehnt",
         "punkte": 2
        }
       ]
@@ -36012,7 +35988,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. andere Prüfziffer 5 statt 3 (3 P.)",
+        "text": "je stichhaltiges Argument, z. B. andere Prüfziffer 5 statt 3",
         "punkte": 3
        }
       ]
@@ -36501,7 +36477,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zur Einhaltung der Frist, z. B. Frist gilt je Einzelfall, mehrere Fälle überschritten (3 P.)",
+        "text": "je stichhaltiges Argument zur Einhaltung der Frist, z. B. Frist gilt je Einzelfall, mehrere Fälle überschritten",
         "punkte": 3
        }
       ]
@@ -36525,15 +36501,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Prüfung bei jedem Build und täglich (2 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Prüfung bei jedem Build und täglich",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Build scheitert ab Stufe hoch, Ticket mit Frist (2 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Build scheitert ab Stufe hoch, Ticket mit Frist",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. automatische Update-Vorschläge mit Tests (2 P.)",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. automatische Update-Vorschläge mit Tests",
         "punkte": 2
        }
       ]
@@ -36693,7 +36669,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zur gesetzlichen Pflicht, z. B. Jugendschutzgesetz mit Altersgrenzen 16 und 18, Bußgeld (3 P.)",
+        "text": "je stichhaltiges Argument zur gesetzlichen Pflicht, z. B. Jugendschutzgesetz mit Altersgrenzen 16 und 18, Bußgeld",
         "punkte": 3
        }
       ]
@@ -36717,15 +36693,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Obstbrand genau 18 Jahre erlaubt, einen Tag jünger abgelehnt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Obstbrand genau 18 Jahre erlaubt, einen Tag jünger abgelehnt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Wein genau 16 Jahre erlaubt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Wein genau 16 Jahre erlaubt",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. ohne Geburtsdatum abgelehnt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. ohne Geburtsdatum abgelehnt",
         "punkte": 2
        }
       ]
@@ -36891,7 +36867,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zu Folgen der Quote, z. B. doppelte Arbeit, Kunden erleben Fehler erneut (3 P.)",
+        "text": "je stichhaltiges Argument zu Folgen der Quote, z. B. doppelte Arbeit, Kunden erleben Fehler erneut",
         "punkte": 3
        }
       ]
@@ -36914,11 +36890,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Nachtest durch eine andere Person (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Nachtest durch eine andere Person",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatisierter Test je Korrektur im Regressionstest (2 P.)",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatisierter Test je Korrektur im Regressionstest",
         "punkte": 2
        }
       ]
@@ -36982,7 +36958,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zur Trennung, z. B. Tests dürfen keine echten Daten ändern oder den Betrieb stören (3 P.)",
+        "text": "je stichhaltiges Argument zur Trennung, z. B. Tests dürfen keine echten Daten ändern oder den Betrieb stören",
         "punkte": 3
        }
       ]
@@ -37004,7 +36980,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument zum Datenschutz, z. B. Gesundheitsdaten nach Art. 9 DSGVO, keine Rechtsgrundlage, Datenminimierung (3 P.)",
+        "text": "je stichhaltiges Argument zum Datenschutz, z. B. Gesundheitsdaten nach Art. 9 DSGVO, keine Rechtsgrundlage, Datenminimierung",
         "punkte": 3
        }
       ]
@@ -37027,11 +37003,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Lösung mit Beschreibung, z. B. synthetische Daten mit realistischer Verteilung (2 P.)",
+        "text": "je richtige Lösung mit Beschreibung, z. B. synthetische Daten mit realistischer Verteilung",
         "punkte": 2
        },
        {
-        "text": "je richtige Lösung mit Beschreibung, z. B. vollständige Anonymisierung (2 P.)",
+        "text": "je richtige Lösung mit Beschreibung, z. B. vollständige Anonymisierung",
         "punkte": 2
        }
       ]
@@ -37182,15 +37158,15 @@
       ],
       "hinweise": [
        {
-        "text": "passende Frage zum Ziel, z. B. Wie oft ist die Menge falsch? (2 P.)",
+        "text": "passende Frage zum Ziel, z. B. Wie oft ist die Menge falsch?",
         "punkte": 2
        },
        {
-        "text": "je passende, messbare Metrik, z. B. Anteil falscher Berechnungen je Monat (2 P.)",
+        "text": "je passende, messbare Metrik, z. B. Anteil falscher Berechnungen je Monat",
         "punkte": 2
        },
        {
-        "text": "je passende, messbare Metrik, z. B. gemeldete Berechnungsfehler je Release (2 P.)",
+        "text": "je passende, messbare Metrik, z. B. gemeldete Berechnungsfehler je Release",
         "punkte": 2
        }
       ]
@@ -37287,11 +37263,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. Erhebung: jede Berechnung protokolliert, Korrekturen als Fehler markiert (2 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Erhebung: jede Berechnung protokolliert, Korrekturen als Fehler markiert",
         "punkte": 2
        },
        {
-        "text": "je richtige Festlegung mit Beschreibung, z. B. Bericht: monatlicher Verlauf mit Zielwert-Linie (2 P.)",
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Bericht: monatlicher Verlauf mit Zielwert-Linie",
         "punkte": 2
        }
       ]
@@ -37313,7 +37289,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Erläuterung, z. B. Werte automatisch übernehmen statt abtippen (3 P.)",
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Werte automatisch übernehmen statt abtippen",
         "punkte": 3
        }
       ]
