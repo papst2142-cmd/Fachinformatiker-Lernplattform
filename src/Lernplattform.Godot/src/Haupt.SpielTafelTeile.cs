@@ -156,7 +156,7 @@ public partial class Raster : Container
         {
             var schrift = l.GetThemeFont("font");
             var groesse = l.GetThemeFontSize("font_size");
-            var t = schrift.GetMultilineStringSize(l.Text, Godot.HorizontalAlignment.Left, Math.Max(1, w), groesse, -1, TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive | TextServer.LineBreakFlag.Mandatory);
+            var t = schrift.GetMultilineStringSize(Haupt.TextBei(l, w), Godot.HorizontalAlignment.Left, Math.Max(1, w), groesse, -1, TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive | TextServer.LineBreakFlag.Mandatory);
             return Math.Max(c.GetCombinedMinimumSize().Y, t.Y);
         }
         return c.GetCombinedMinimumSize().Y;
@@ -208,7 +208,7 @@ public partial class Raster : Container
                 {
                     var schrift = l.GetThemeFont("font");
                     var groesse = l.GetThemeFontSize("font_size");
-                    ch = Math.Min(h, schrift.GetMultilineStringSize(l.Text, Godot.HorizontalAlignment.Left, Math.Max(1, c.Size.X), groesse, -1, TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive | TextServer.LineBreakFlag.Mandatory).Y);
+                    ch = Math.Min(h, schrift.GetMultilineStringSize(Haupt.TextBei(l, c.Size.X), Godot.HorizontalAlignment.Left, Math.Max(1, c.Size.X), groesse, -1, TextServer.LineBreakFlag.WordBound | TextServer.LineBreakFlag.Adaptive | TextServer.LineBreakFlag.Mandatory).Y);
                 }
                 var mitte = (c.SizeFlagsVertical & SizeFlags.ShrinkCenter) == SizeFlags.ShrinkCenter;
                 var ende = (c.SizeFlagsVertical & SizeFlags.ShrinkEnd) == SizeFlags.ShrinkEnd;
@@ -241,7 +241,7 @@ public partial class KopfZeileGodot : Container
     public bool Untereinander { get; private set; }
 
     private float NatuerlichLinks() => _links is Godot.Label l
-        ? l.GetThemeFont("font").GetStringSize(l.Text, Godot.HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X
+        ? l.GetThemeFont("font").GetStringSize(Haupt.RohText(l), Godot.HorizontalAlignment.Left, -1, l.GetThemeFontSize("font_size")).X
         : _links.GetCombinedMinimumSize().X;
 
     public override Vector2 _GetMinimumSize()

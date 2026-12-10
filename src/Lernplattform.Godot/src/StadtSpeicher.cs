@@ -16,7 +16,8 @@ public static class StadtSpeicher
     public const string Vorsatz = "stadt_";
     private static readonly byte[] Kopf = "FISTADTZ"u8.ToArray();
     // 2: mit der Pruefzeile Tuerwege (GP-56, A 1.55.4); 3: mit den Pruefzeilen Tuerplatten und Wege-Stoss (A 1.56.1, GP-71/GP-72)
-    private const int Format = 3;
+    // 4: mit der Pruefzeile Modelle und Schere nach Herkunft (A 1.57.1, Sammelliste 561)
+    private const int Format = 4;
 
     /// <summary>Schluessel aus Programmstand und Eingaben (hex, 16 Zeichen).</summary>
     public static string Schluessel(params string[] eingaben)
@@ -143,6 +144,7 @@ public static class StadtSpeicher
         w.Write(d.Tuerwege);
         w.Write(d.Tuerplatten);
         w.Write(d.WegeStoss);
+        w.Write(d.Modelle);
         w.Write(d.Nah);
         w.Write(d.NahWeg);
         w.Write(d.Breite);
@@ -241,6 +243,7 @@ public static class StadtSpeicher
             Tuerwege = r.ReadString(),
             Tuerplatten = r.ReadString(),
             WegeStoss = r.ReadString(),
+            Modelle = r.ReadString(),
             Nah = r.ReadSingle(),
             NahWeg = r.ReadSingle(),
             Breite = r.ReadSingle(),
