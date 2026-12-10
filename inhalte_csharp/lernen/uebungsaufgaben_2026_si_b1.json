@@ -1676,11 +1676,11 @@
       ],
       "hinweise": [
        {
-        "text": "RTO mit 175 min gegen 240 min als eingehalten begründet",
+        "text": "RTO mit der Wiederherstellungsdauer aus c) verglichen und als eingehalten begründet (folgerichtig)",
         "punkte": 3
        },
        {
-        "text": "RPO mit 17,5 h gegen 4 h als verletzt begründet",
+        "text": "RPO mit dem möglichen Datenverlust aus b) verglichen und als verletzt begründet (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -1823,7 +1823,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in €. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 560 € Monatsrate. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1831,10 +1831,16 @@
        "einheit": "€",
        "ergebnis": 19836.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20160.00
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "551 € · 36 = 19.836,00 €"
+       "551 € · 36 = 19.836,00 €",
+       "mit dem Vorgabewert: 560 € · 36 = 20.160,00 €"
       ],
       "hinweise": [
        {
@@ -2612,7 +2618,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für die gesamte Aufbewahrung von vier Wochen in TB. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Speicherbedarf für die gesamte Aufbewahrung von vier Wochen in TB. Falls Sie aa) nicht lösen konnten, rechnen Sie mit 3 TB je Woche. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2620,10 +2626,16 @@
        "einheit": "TB",
        "ergebnis": 10.4,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12.0
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "4 · 2,6 TB = 10,4 TB (zuzüglich Reserve für Wachstum)"
+       "4 · 2,6 TB = 10,4 TB (zuzüglich Reserve für Wachstum)",
+       "mit dem Vorgabewert: 4 · 3 TB = 12,0 TB"
       ],
       "hinweise": [
        {
@@ -2719,22 +2731,23 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Datenmenge in GB, die im schlimmsten Fall verloren gehen kann."
+       "Die inkrementellen Sicherungen von Montag und Dienstag sind unbemerkt fehlgeschlagen. Am Mittwoch fällt der Server kurz vor der abendlichen Sicherung aus. Ermitteln Sie die Datenmenge in GB, die im schlimmsten Fall verloren geht."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 100,
+       "ergebnis": 300,
        "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Gesichert wird einmal täglich; im schlimmsten Fall gehen die Änderungen eines Tages verloren: 5 % von 2 TB = 100 GB (RPO 24 Stunden)."
+       "Letzte gute Sicherung ist die Vollsicherung vom Sonntag.",
+       "Verloren sind die Änderungen von Montag, Dienstag und Mittwoch: 3 · 5 % von 2 TB = 300 GB."
       ],
       "hinweise": [
        {
-        "text": "Änderungen eines Tages als größter Verlust erkannt",
+        "text": "letzte gute Sicherung erkannt, Änderungen von drei Tagen",
         "punkte": 1
        }
       ]
@@ -3258,7 +3271,7 @@
       ],
       "hinweise": [
        {
-        "text": "Vergleich 8,64 TB mit 7,68 TB und passende Maßnahme",
+        "text": "Ergebnis aus d) mit der Nutzkapazität verglichen und passende Maßnahme (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -3335,7 +3348,7 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Festplatten zu 8 TB das RAID 6 mindestens braucht."
+       "Ermitteln Sie, wie viele Festplatten zu 8 TB das RAID 6 mindestens braucht. Falls Sie b) nicht lösen konnten, rechnen Sie mit 25 TB Bedarf."
       ],
       "punkte": 3,
       "antwort": {
@@ -3343,11 +3356,17 @@
        "einheit": "Platten",
        "ergebnis": 5,
        "toleranz": 0.0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 6
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "(n − 2) · 8 TB ≥ 18,31 TB, also n − 2 ≥ 2,29",
-       "n − 2 = 3 Datenplatten, n = 5 Platten (24 TB Nutzkapazität)"
+       "n − 2 = 3 Datenplatten, n = 5 Platten (24 TB Nutzkapazität)",
+       "mit dem Vorgabewert: (n − 2) · 8 TB ≥ 25 TB, n − 2 = 4, n = 6 Platten"
       ],
       "hinweise": [
        {
@@ -4243,7 +4262,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Für die Ereignisse des Sprints werden 10 % der Arbeitszeit abgezogen. Berechnen Sie die verbleibende Zeit für die Umsetzung in Stunden."
+       "Für die Ereignisse des Sprints werden 10 % der Arbeitszeit abgezogen. Berechnen Sie die verbleibende Zeit für die Umsetzung in Stunden. Falls Sie ea) nicht lösen konnten, rechnen Sie mit 320 Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -4251,10 +4270,16 @@
        "einheit": "h",
        "ergebnis": 270,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 288
+      },
+      "ersatzwert": {
+       "bezug": "1ea",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "300 h · 0,9 = 270 h"
+       "300 h · 0,9 = 270 h",
+       "mit dem Vorgabewert: 320 h · 0,9 = 288 h"
       ],
       "hinweise": [
        {
@@ -5117,7 +5142,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den komprimierten Speicherbedarf für die gesamte Aufbewahrungszeit in TB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den komprimierten Speicherbedarf für die gesamte Aufbewahrungszeit in TB. Falls Sie fa) nicht lösen konnten, rechnen Sie mit 100 GB je Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5125,11 +5150,17 @@
        "einheit": "TB",
        "ergebnis": 1.94,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.80
+      },
+      "ersatzwert": {
+       "bezug": "1fa",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "108 GB · 180 = 19.440 GB",
-       "19.440 GB / 10 = 1.944 GB = 1,94 TB"
+       "19.440 GB / 10 = 1.944 GB = 1,94 TB",
+       "mit dem Vorgabewert: 100 GB · 180 / 10 = 1.800 GB = 1,80 TB"
       ],
       "hinweise": [
        {
@@ -6103,7 +6134,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate in Mbit/s, die ohne Overhead mindestens nötig ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenrate in Mbit/s, die ohne Overhead mindestens nötig ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6111,12 +6142,18 @@
        "einheit": "Mbit/s",
        "ergebnis": 22.22,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 18.52
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "60 GB · 8.000 = 480.000 Mbit",
        "6 h = 21.600 s",
-       "480.000 / 21.600 = 22,22 Mbit/s"
+       "480.000 / 21.600 = 22,22 Mbit/s",
+       "mit dem Vorgabewert: 50 GB · 8.000 = 400.000 Mbit; 400.000 / 21.600 = 18,52 Mbit/s"
       ],
       "hinweise": [
        {
@@ -6310,7 +6347,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gutschrift für Juni in €. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Gutschrift für Juni in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 99,85 % Verfügbarkeit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6318,10 +6355,16 @@
        "einheit": "€",
        "ergebnis": 320.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "99,65 % liegt unter 99,8 %; 10 % von 3.200,00 € = 320 €"
+       "99,65 % liegt unter 99,8 %; 10 % von 3.200,00 € = 320 €",
+       "mit dem Vorgabewert: 99,85 % liegt über 99,8 %, keine Gutschrift (0,00 €)"
       ],
       "hinweise": [
        {
@@ -6370,7 +6413,7 @@
       ],
       "hinweise": [
        {
-        "text": "nur 70 min gezählt und mit 86,4 min verglichen",
+        "text": "nur die Störung gezählt, die Wartung ausgenommen, mit der erlaubten Ausfallzeit aus a) verglichen (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -7561,7 +7604,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 TB heißen Daten und 6,25 TB SSD-Stufe. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -7571,7 +7614,8 @@
          "name": "Kosten Tiering in €",
          "art": "zahl",
          "loesung": [
-          "2136,00"
+          "2136,00",
+          "2175,00"
          ],
          "punkte": 2
         },
@@ -7587,7 +7631,8 @@
          "name": "Einsparung in %",
          "art": "zahl",
          "loesung": [
-          "70,33"
+          "70,33",
+          "69,79"
          ],
          "punkte": 2
         }
@@ -7596,7 +7641,8 @@
       "loesung": [
        "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
        "All-Flash: 40 · 180 € = 7.200,00 €",
-       "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %"
+       "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %",
+       "mit den Vorgabewerten: 6,25 · 180 € + 35 · 30 € = 2.175,00 €; (7.200 − 2.175) / 7.200 = 69,79 %"
       ]
      },
      {
@@ -7671,7 +7717,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nötige Größe der SSD-Stufe in TB, wenn die heißen Daten um 50 % wachsen und die Reserve bleibt."
+       "Berechnen Sie die nötige Größe der SSD-Stufe in TB, wenn die heißen Daten um 50 % wachsen und die Reserve bleibt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 6,4 TB heißen Daten."
       ],
       "punkte": 2,
       "antwort": {
@@ -7679,11 +7725,17 @@
        "einheit": "TB",
        "ergebnis": 9,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "4,8 TB · 1,5 = 7,2 TB",
-       "7,2 TB · 1,25 = 9 TB"
+       "7,2 TB · 1,25 = 9 TB",
+       "mit dem Vorgabewert: 6,4 TB · 1,5 · 1,25 = 12 TB"
       ],
       "hinweise": [
        {
@@ -8163,7 +8215,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Ein Test mit den eigenen Daten ergibt nur den Faktor 3:1. Berechnen Sie den physischen Speicherbedarf in TB. Runden Sie auf zwei Nachkommastellen."
+       "Ein Test mit den eigenen Daten ergibt nur den Faktor 3:1. Berechnen Sie den physischen Speicherbedarf in TB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 90 TB logischem Bedarf. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8171,10 +8223,16 @@
        "einheit": "TB",
        "ergebnis": 30.67,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 30.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "92 TB / 3 = 30,67 TB"
+       "92 TB / 3 = 30,67 TB",
+       "mit dem Vorgabewert: 90 TB / 3 = 30,00 TB"
       ],
       "hinweise": [
        {
@@ -8231,7 +8289,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Platzbedarf der täglichen Snapshots in TB. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Platzbedarf der täglichen Snapshots in TB. Falls Sie aa) nicht lösen konnten, rechnen Sie mit 0,25 TB je Snapshot. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -8239,10 +8297,16 @@
        "einheit": "TB",
        "ergebnis": 2.8,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.5
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "14 · 0,2 TB = 2,8 TB"
+       "14 · 0,2 TB = 2,8 TB",
+       "mit dem Vorgabewert: 14 · 0,25 TB = 3,5 TB"
       ],
       "hinweise": [
        {
@@ -8255,7 +8319,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Platzbedarf mit Reserve in TB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Platzbedarf mit Reserve in TB. Falls Sie ab) nicht lösen konnten, rechnen Sie mit 3 TB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8263,10 +8327,16 @@
        "einheit": "TB",
        "ergebnis": 3.36,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.60
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "2,8 TB · 1,2 = 3,36 TB"
+       "2,8 TB · 1,2 = 3,36 TB",
+       "mit dem Vorgabewert: 3 TB · 1,2 = 3,60 TB"
       ],
       "hinweise": [
        {
@@ -8571,7 +8641,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Laufwerke, die für das Backupfenster nötig ist."
+       "Ermitteln Sie die Zahl der Laufwerke, die für das Backupfenster nötig ist. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 40 Stunden."
       ],
       "punkte": 3,
       "antwort": {
@@ -8579,10 +8649,16 @@
        "einheit": "Laufwerke",
        "ergebnis": 3,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Backupfenster 12 h; 31,25 h / 12 h = 2,6, also 3 Laufwerke"
+       "Backupfenster 12 h; 31,25 h / 12 h = 2,6, also 3 Laufwerke",
+       "mit dem Vorgabewert: 40 h / 12 h = 3,33, also 4 Laufwerke"
       ],
       "hinweise": [
        {
@@ -8642,7 +8718,7 @@
       ],
       "hinweise": [
        {
-        "text": "Vergleich 9,6 Gbit/s mit 10 Gbit/s und Overhead",
+        "text": "Ergebnis aus c) mit 10 Gbit/s und dem Overhead verglichen (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -8860,11 +8936,11 @@
       ],
       "hinweise": [
        {
-        "text": "CPU-Verhältnis mit 3,56 gegen 3 als verletzt begründet",
+        "text": "CPU-Verhältnis aus ca) gegen 3 : 1 als verletzt begründet (folgerichtig)",
         "punkte": 3
        },
        {
-        "text": "Arbeitsspeicher mit 736 GB gegen 912 GB als verletzt begründet",
+        "text": "Arbeitsspeicher aus cb) gegen den Bedarf als verletzt begründet (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -8873,7 +8949,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl gleicher Hosts, die der Cluster nach der Erweiterung braucht."
+       "Ermitteln Sie die Zahl gleicher Hosts, die der Cluster nach der Erweiterung braucht. Falls Sie a) nicht lösen konnten, rechnen Sie mit 300 vCPU und 1.000 GB Arbeitsspeicher der VMs."
       ],
       "punkte": 2,
       "antwort": {
@@ -8881,10 +8957,16 @@
        "einheit": "Hosts",
        "ergebnis": 4,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Mit vier Hosts laufen nach einem Ausfall noch drei: 96 Kerne (2,375 : 1) und 1.104 GB, beides reicht."
+       "Mit vier Hosts laufen nach einem Ausfall noch drei: 96 Kerne (2,375 : 1) und 1.104 GB, beides reicht.",
+       "mit den Vorgabewerten: 3 Hosts tragen höchstens 288 vCPU, also 4 laufende Hosts nach einem Ausfall, 5 Hosts"
       ],
       "hinweise": [
        {
@@ -10142,7 +10224,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten einer reservierten VM in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten einer reservierten VM in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10150,10 +10232,16 @@
        "einheit": "€",
        "ergebnis": 87.60,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "146 € · 0,6 = 87,60 €"
+       "146 € · 0,6 = 87,60 €",
+       "mit dem Vorgabewert: 150 € · 0,6 = 90,00 €"
       ],
       "hinweise": [
        {
@@ -10190,7 +10278,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im Jahr in €, wenn der Webserver reserviert wird. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis im Jahr in €, wenn der Webserver reserviert wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10198,11 +10286,17 @@
        "einheit": "€",
        "ergebnis": 700.80,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 720.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "146 € − 87,60 € = 58,40 € je Monat",
-       "12 · 58,40 € = 700,80 €"
+       "12 · 58,40 € = 700,80 €",
+       "mit dem Vorgabewert: (150 € − 90 €) · 12 = 720,00 €"
       ],
       "hinweise": [
        {
@@ -10228,7 +10322,7 @@
       ],
       "hinweise": [
        {
-        "text": "Laufzeit unter 438 h mit den Kosten verglichen",
+        "text": "Laufzeiten mit der Grenze aus bb) und den Kosten verglichen (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -10237,7 +10331,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in €, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Runden Sie auf zwei Nachkommastellen."
+       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in €, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € rund um die Uhr und 45 € für die 220 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10245,10 +10339,16 @@
        "einheit": "€",
        "ergebnis": 102.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 105.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "146 € − 44 € = 102 €"
+       "146 € − 44 € = 102 €",
+       "mit den Vorgabewerten: 150 € − 45 € = 105,00 €"
       ],
       "hinweise": [
        {
@@ -12573,7 +12673,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie diesen Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie diesen Gewinn in Prozent der Selbstkosten. Falls Sie da) nicht lösen konnten, rechnen Sie mit 900 € Gewinn. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12581,10 +12681,16 @@
        "einheit": "%",
        "ergebnis": 5.78,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6.13
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "847,83 € / 14.674,00 € = 5,78 % statt 12 %"
+       "847,83 € / 14.674,00 € = 5,78 % statt 12 %",
+       "mit dem Vorgabewert: 900 € / 14.674,00 € = 6,13 %"
       ],
       "hinweise": [
        {
@@ -14281,7 +14387,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Arbeitsplätze, ab der das Paket seine Fixkosten deckt (Break-even)."
+       "Berechnen Sie die Zahl der Arbeitsplätze, ab der das Paket seine Fixkosten deckt (Break-even). Falls Sie b) nicht lösen konnten, rechnen Sie mit 20 € Deckungsbeitrag je Arbeitsplatz."
       ],
       "punkte": 2,
       "antwort": {
@@ -14289,10 +14395,16 @@
        "einheit": "Arbeitsplätze",
        "ergebnis": 400,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 320
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "6.400,00 € / 16 € = 400 Arbeitsplätze"
+       "6.400,00 € / 16 € = 400 Arbeitsplätze",
+       "mit dem Vorgabewert: 6.400,00 € / 20 € = 320 Arbeitsplätze"
       ],
       "hinweise": [
        {
@@ -14305,7 +14417,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in €. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 35 € variablen Kosten je Arbeitsplatz. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14315,7 +14427,8 @@
          "name": "Deckungsbeitrag je Arbeitsplatz beim Neukunden in €",
          "art": "zahl",
          "loesung": [
-          "9,00"
+          "9,00",
+          "7,00"
          ],
          "punkte": 1
         },
@@ -14323,7 +14436,8 @@
          "name": "zusätzlicher Deckungsbeitrag im Monat in €",
          "art": "zahl",
          "loesung": [
-          "1080,00"
+          "1080,00",
+          "840,00"
          ],
          "punkte": 2
         },
@@ -14331,7 +14445,8 @@
          "name": "langfristige Preisuntergrenze je Arbeitsplatz in €",
          "art": "zahl",
          "loesung": [
-          "43,00"
+          "43,00",
+          "45,00"
          ],
          "punkte": 2
         }
@@ -14340,7 +14455,8 @@
       "loesung": [
        "42 € − 33 € = 9 €",
        "120 · 9 € = 1.080,00 € (neues Betriebsergebnis 1.920,00 € + 1.080,00 € = 3.000,00 €)",
-       "langfristig: 33 € + 6.400,00 € / 640 = 33 € + 10 € = 43 €"
+       "langfristig: 33 € + 6.400,00 € / 640 = 33 € + 10 € = 43 €",
+       "mit dem Vorgabewert: 42 € − 35 € = 7 €; 120 · 7 € = 840,00 €; 35 € + 10 € = 45 €"
       ]
      },
      {
@@ -15729,7 +15845,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Personalkosten des Projekts in € mit 15 % Risikozuschlag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Personalkosten des Projekts in € mit 15 % Risikozuschlag. Falls Sie b) nicht lösen konnten, rechnen Sie mit 260 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15737,11 +15853,17 @@
        "einheit": "€",
        "ergebnis": 22080.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 22425.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "256 h · 75 € = 19.200,00 €",
-       "19.200,00 € · 1,15 = 22.080,00 €"
+       "19.200,00 € · 1,15 = 22.080,00 €",
+       "mit dem Vorgabewert: 260 h · 75 € · 1,15 = 22.425,00 €"
       ],
       "hinweise": [
        {
@@ -17607,7 +17729,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Speicherkosten in €. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Speicherkosten in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.500 TB bei Replikation und 800 TB bei Erasure Coding. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -17617,7 +17739,8 @@
          "name": "Replikation in €",
          "art": "zahl",
          "loesung": [
-          "45000,00"
+          "45000,00",
+          "37500,00"
          ],
          "punkte": 2
         },
@@ -17625,7 +17748,8 @@
          "name": "Erasure Coding in €",
          "art": "zahl",
          "loesung": [
-          "20625,00"
+          "20625,00",
+          "20000,00"
          ],
          "punkte": 2
         }
@@ -17634,7 +17758,8 @@
       "loesung": [
        "Replikation: 1.800 TB · 25 € = 45.000,00 €",
        "Erasure Coding: 825 TB · 25 € = 20.625,00 €",
-       "Ersparnis 24.375,00 €"
+       "Ersparnis 24.375,00 €",
+       "mit den Vorgabewerten: 1.500 TB · 25 € = 37.500,00 €; 800 TB · 25 € = 20.000,00 €"
       ]
      },
      {
@@ -17816,7 +17941,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte in DWPD und die Schreibmengen in TB über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte in DWPD und die Schreibmengen in TB über fünf Jahre. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,8 TB (RAID 10) und 1,2 TB (RAID 6) je SSD und Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -17826,7 +17951,8 @@
          "name": "RAID 10 in DWPD",
          "art": "zahl",
          "loesung": [
-          "0,20"
+          "0,20",
+          "0,21"
          ],
          "punkte": 1
         },
@@ -17834,7 +17960,8 @@
          "name": "RAID 6 in DWPD",
          "art": "zahl",
          "loesung": [
-          "0,29"
+          "0,29",
+          "0,31"
          ],
          "punkte": 1
         },
@@ -17842,7 +17969,8 @@
          "name": "RAID 6: Schreibmenge je SSD in fünf Jahren in TB",
          "art": "zahl",
          "loesung": [
-          "2053,13"
+          "2053,13",
+          "2190,00"
          ],
          "punkte": 2
         },
@@ -17860,7 +17988,8 @@
        "RAID 10: 0,75 / 3,84 = 0,20 DWPD",
        "RAID 6: 1,125 / 3,84 = 0,29 DWPD",
        "RAID 6 in fünf Jahren: 1,125 TB · 365 · 5 = 2.053,13 TB",
-       "1-DWPD-SSD: 3,84 TB · 365 · 5 = 7.008 TB (TBW)"
+       "1-DWPD-SSD: 3,84 TB · 365 · 5 = 7.008 TB (TBW)",
+       "mit den Vorgabewerten: 0,8 / 3,84 = 0,21; 1,2 / 3,84 = 0,31; 1,2 TB · 365 · 5 = 2.190,00 TB"
       ]
      },
      {
@@ -17909,7 +18038,7 @@
       ],
       "hinweise": [
        {
-        "text": "3 DWPD wegen fehlender Reserve bei 0,88 DWPD",
+        "text": "3 DWPD, weil beim Wert aus c) die Reserve fehlt (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -18290,7 +18419,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kapazitäten bei RF3 in TB. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kapazitäten bei RF3 in TB. Falls Sie b) nicht lösen konnten, rechnen Sie mit 90 TB Bruttokapazität. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18300,7 +18429,8 @@
          "name": "Nettokapazität bei RF3 in TB",
          "art": "zahl",
          "loesung": [
-          "30,72"
+          "30,72",
+          "30,00"
          ],
          "punkte": 1
         },
@@ -18308,7 +18438,8 @@
          "name": "Nettokapazität nach Ausfall eines Knotens in TB",
          "art": "zahl",
          "loesung": [
-          "23,04"
+          "23,04",
+          "22,50"
          ],
          "punkte": 1
         },
@@ -18316,7 +18447,8 @@
          "name": "nutzbar mit der 80-%-Grenze in TB",
          "art": "zahl",
          "loesung": [
-          "18,43"
+          "18,43",
+          "18,00"
          ],
          "punkte": 1
         }
@@ -18325,7 +18457,8 @@
       "loesung": [
        "RF3: 92,16 TB / 3 = 30,72 TB",
        "nach Ausfall: 69,12 TB / 3 = 23,04 TB",
-       "80 %: 23,04 TB · 0,8 = 18,43 TB; reicht nicht für 25 TB"
+       "80 %: 23,04 TB · 0,8 = 18,43 TB; reicht nicht für 25 TB",
+       "mit dem Vorgabewert: 90 TB / 3 = 30,00 TB; 67,5 TB / 3 = 22,50 TB; 22,50 TB · 0,8 = 18,00 TB"
       ]
      },
      {
@@ -18457,7 +18590,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die nötige Kühlleistung mit Reserve in kW. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die nötige Kühlleistung mit Reserve in kW. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,5 kW. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18465,10 +18598,16 @@
        "einheit": "kW",
        "ergebnis": 2.604,
        "toleranz": 0.0005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.000
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "2,17 kW · 1,2 = 2,604 kW"
+       "2,17 kW · 1,2 = 2,604 kW",
+       "mit dem Vorgabewert: 2,5 kW · 1,2 = 3,000 kW"
       ],
       "hinweise": [
        {
@@ -18503,7 +18642,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange die USV einen Stromausfall überbrückt, in Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die USV einen Stromausfall überbrückt, in Minuten. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2,5 kW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18511,11 +18650,17 @@
        "einheit": "min",
        "ergebnis": 33.18,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 28.80
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "1,2 kWh / 2,17 kW = 0,5530 h",
-       "0,5530 h · 60 = 33,18 min"
+       "0,5530 h · 60 = 33,18 min",
+       "mit dem Vorgabewert: 1,2 kWh / 2,5 kW · 60 = 28,80 min"
       ],
       "hinweise": [
        {
@@ -19508,7 +19653,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jede Variante die Zeit in Jahren, bis die 80-%-Grenze erreicht ist. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie für jede Variante die Zeit in Jahren, bis die 80-%-Grenze erreicht ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25 TB belegten Daten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19518,7 +19663,8 @@
          "name": "Variante A in Jahren",
          "art": "zahl",
          "loesung": [
-          "7,57"
+          "7,57",
+          "6,60"
          ],
          "punkte": 1
         },
@@ -19526,7 +19672,8 @@
          "name": "Variante B in Jahren",
          "art": "zahl",
          "loesung": [
-          "5,44"
+          "5,44",
+          "4,47"
          ],
          "punkte": 1
         },
@@ -19534,7 +19681,8 @@
          "name": "Variante C in Jahren",
          "art": "zahl",
          "loesung": [
-          "18,24"
+          "18,24",
+          "17,27"
          ],
          "punkte": 1
         }
@@ -19546,7 +19694,8 @@
       "loesung": [
        "A: 80 % von 56 TB = 44,8 TB; (44,8 − 22,08) / 3 = 7,57 Jahre",
        "B: 38,4 TB; (38,4 − 22,08) / 3 = 5,44 Jahre",
-       "C: 76,8 TB; (76,8 − 22,08) / 3 = 18,24 Jahre"
+       "C: 76,8 TB; (76,8 − 22,08) / 3 = 18,24 Jahre",
+       "mit dem Vorgabewert: (44,8 − 25) / 3 = 6,60; (38,4 − 25) / 3 = 4,47; (76,8 − 25) / 3 = 17,27 Jahre"
       ]
      },
      {
@@ -19575,7 +19724,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Das NAS baut das Array im laufenden Betrieb um und schichtet die belegten Daten mit 60 MB/s um. Berechnen Sie die Dauer des Umbaus in Stunden. Rechnen Sie mit 1 TB = 1.000.000 MB. Runden Sie auf zwei Nachkommastellen."
+       "Das NAS baut das Array im laufenden Betrieb um und schichtet die belegten Daten mit 60 MB/s um. Berechnen Sie die Dauer des Umbaus in Stunden. Rechnen Sie mit 1 TB = 1.000.000 MB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 25 TB belegten Daten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19583,12 +19732,18 @@
        "einheit": "h",
        "ergebnis": 102.22,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 115.74
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "22,08 TB = 22.080.000 MB",
        "22.080.000 MB / 60 MB/s = 368.000 s",
-       "368.000 s / 3.600 s/h = 102,22 h (gut vier Tage)"
+       "368.000 s / 3.600 s/h = 102,22 h (gut vier Tage)",
+       "mit dem Vorgabewert: 25.000.000 MB / 60 MB/s = 416.666,67 s = 115,74 h"
       ],
       "hinweise": [
        {
@@ -22482,7 +22637,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 70 Stunden erwarteter Gesamtdauer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -22490,15 +22645,21 @@
        "einheit": "€",
        "ergebnis": 570.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1045.00
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
        "erwartete Dauer gesamt: 17 + 9 + 22 + 12 + 5 = 65 h",
        "wahrscheinliche Werte: 16 + 8 + 20 + 11 + 4 = 59 h",
-       "(65 h − 59 h) · 95 € = 570,00 €"
+       "(65 h − 59 h) · 95 € = 570,00 €",
+       "mit dem Vorgabewert: (70 h − 59 h) · 95 € = 1.045,00 €"
       ],
       "hinweise": [
        {
@@ -23049,19 +23210,19 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Nach Verbesserungen sinkt der Zufluss auf 13 Tickets je Arbeitstag. Berechnen Sie, in wie vielen Arbeitstagen das Team einen Rückstau von 33 Tickets abbaut."
+       "Nach Verbesserungen sinkt der Zufluss auf 12 Tickets je Arbeitstag. Berechnen Sie, in wie vielen Arbeitstagen das Team einen Rückstau von 32 Tickets abbaut."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Arbeitstage",
-       "ergebnis": 11,
+       "ergebnis": 8,
        "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "16 − 13 = 3 Tickets je Arbeitstag Abbau",
-       "33 / 3 = 11 Arbeitstage"
+       "16 − 12 = 4 Tickets je Arbeitstag Abbau",
+       "32 / 4 = 8 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -23768,7 +23929,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die benötigte Nutzkapazität einschließlich Reserve in TB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die benötigte Nutzkapazität einschließlich Reserve in TB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 60 TB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23776,10 +23937,16 @@
        "einheit": "TB",
        "ergebnis": 74.88,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 72.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "62,4 TB · 1,2 = 74,88 TB"
+       "62,4 TB · 1,2 = 74,88 TB",
+       "mit dem Vorgabewert: 60 TB · 1,2 = 72,00 TB"
       ],
       "hinweise": [
        {
@@ -23792,7 +23959,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Festplatten für das RAID 6 (Anzahl)."
+       "Ermitteln Sie die Zahl der Festplatten für das RAID 6 (Anzahl). Falls Sie b) nicht lösen konnten, rechnen Sie mit 90 TB."
       ],
       "punkte": 3,
       "antwort": {
@@ -23800,11 +23967,17 @@
        "einheit": "Festplatten",
        "ergebnis": 6,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 7
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "74,88 TB / 20 TB = 3,74, aufgerundet 4 Datenplatten",
-       "4 + 2 Platten für die Paritäten = 6 Festplatten"
+       "4 + 2 Platten für die Paritäten = 6 Festplatten",
+       "mit dem Vorgabewert: 90 TB / 20 TB = 4,5, also 5 Datenplatten + 2 = 7 Festplatten"
       ],
       "hinweise": [
        {
@@ -24516,7 +24689,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die mittlere Zugriffszeit über der eines rein lokalen Zugriffs liegt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Prozent die mittlere Zugriffszeit über der eines rein lokalen Zugriffs liegt. Falls Sie b) nicht lösen konnten, rechnen Sie mit 117 ns. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24524,11 +24697,17 @@
        "einheit": "%",
        "ergebnis": 26.67,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 30.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "114 ns / 90 ns = 1,2667",
-       "1,2667 − 1 = 26,67 %"
+       "1,2667 − 1 = 26,67 %",
+       "mit dem Vorgabewert: 117 / 90 = 1,30; 30,00 %"
       ],
       "hinweise": [
        {
@@ -26064,7 +26243,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Setzen Sie den Trend der Testmigration fort und nehmen Sie an, dass der Abstand zwischen Testmigration und Go-Live wie im letzten Bericht bleibt. Ergänzen Sie den erwarteten Go-Live in KW."
+       "Ergänzen Sie den erwarteten Go-Live in KW, wenn sich der Trend der Testmigration fortsetzt und der Abstand zwischen Testmigration und Go-Live wie im letzten Bericht bleibt."
       ],
       "punkte": 3,
       "antwort": {
