@@ -284,7 +284,7 @@ public sealed class PruefungsteilSeite : UserControl
         var letzte = Uebung2026.Letzte(Gesamtstand.Uebungen(Zustand.Lernstand));
         var alt = Uebung2026.AlteForm(Zustand.Lernstand, AlteStellen(d, t)).Count;
         var stand = Uebung2026.Stand(d.Uebungen[t], letzte, alt);
-        return Beschriftungen.Einsetzen(Pruefungsteile.Stand, fragen.Fragen, fragen.Bearbeitet, fragen.Richtig)
+        return Beschriftungen.Einsetzen(EchtTexte.StandFragenNeu, fragen.Fragen, fragen.Bearbeitet, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, fragen.Richtig))
             + Beschriftungen.Einsetzen(EchtTexte.StandUebung, stand.Bearbeitet, stand.Alle)
             + (stand.Bearbeitet > 0 ? Beschriftungen.Einsetzen(EchtTexte.StandUebungProzent, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, stand.Prozent)) : "")
             + (stand.AlteForm > 0 ? Beschriftungen.Einsetzen(EchtTexte.StandAlteForm, stand.AlteForm) : "");

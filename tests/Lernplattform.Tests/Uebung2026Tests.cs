@@ -19,7 +19,10 @@ namespace Lernplattform.Tests;
 /// </summary>
 public class Uebung2026Tests
 {
-    private static readonly string Datei = Path.Combine(EchtTestDatei.Ordner, Uebung2026.Datei);
+    private static byte[]? Lesen(string name) =>
+        File.Exists(Path.Combine(EchtTestDatei.Ordner, name + ".json")) ? File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, name + ".json")) : null;
+
+    private static UebungBestand Echt => Uebung2026.LadenAlle(Lesen);
 
     private static UebungBestand Probe => Uebung2026.Laden(Uebung2026.ProbeDatei());
 
@@ -35,12 +38,36 @@ public class Uebung2026Tests
     // -- (1) Ladepruefung ---------------------------------------------------------------------------
 
     [Fact]
-    public void Datei_LaedtOhneFehler_Format7()
+    public void Dateien_JeTeilEine_LadenOhneFehler_Format7()
     {
-        var bestand = Uebung2026.Laden(File.ReadAllBytes(Datei));
-        Assert.Empty(bestand.Fehler);
+        Assert.Empty(Echt.Fehler);
         Assert.Equal(EchtSaetze.Format, (int)ProbeJson["format"]!);
-        Assert.Equal(7, (int)JsonNode.Parse(File.ReadAllBytes(Datei))!["format"]!);
+        Assert.Equal(6, Uebung2026.Teile.Count);
+        foreach (var teil in Uebung2026.Teile)
+        {
+            var datei = Lesen(Uebung2026.DateiName(teil));
+            Assert.NotNull(datei);
+            Assert.Equal(7, (int)JsonNode.Parse(datei)!["format"]!);
+        }
+        // Gegenprobe: die alte Sammeldatei gibt es nicht mehr (P12-760, je Teil-Thread eine Datei)
+        Assert.Null(Lesen("uebungsaufgaben_2026"));
+    }
+
+    [Fact]
+    public void Teildatei_NurAufgabenDesTeils_KennungUeberAlleEinmalig()
+    {
+        var probe = Uebung2026.ProbeDatei();
+        Assert.Empty(Uebung2026.Laden(probe, "dv_b1").Fehler);
+        var falsch = Uebung2026.Laden(probe, "ae_b1");
+        Assert.Empty(falsch.Aufgaben);
+        Assert.Contains("gehört nicht in die Datei uebungsaufgaben_2026_ae_b1.json", Assert.Single(falsch.Fehler).Meldung);
+        // dieselbe Aufgabe in zwei Dateien: nur in der Datei ihres Teils geladen, in der anderen als falsch gemeldet
+        var doppelt = Uebung2026.LadenAlle(n => n == Uebung2026.DateiName("dv_b1") ? probe : null);
+        Assert.Single(doppelt.Aufgaben);
+        Assert.Empty(doppelt.Fehler);
+        var zweimal = Uebung2026.LadenAlle(n => n == Uebung2026.DateiName("dv_b1") || n == Uebung2026.DateiName("dv_b2") ? probe : null);
+        Assert.Single(zweimal.Aufgaben);
+        Assert.Contains("uebungsaufgaben_2026_dv_b2.json", Assert.Single(zweimal.Fehler).Meldung);
     }
 
     [Fact]
@@ -119,7 +146,7 @@ public class Uebung2026Tests
     {
         var alt = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "szenarien_ap2.json")))!.AsArray();
         var zusatz = JsonNode.Parse(File.ReadAllBytes(Path.Combine(EchtTestDatei.Ordner, "rahmenplan_zusatz.json")))!["pruefungsbereiche"]!;
-        var alle = Uebung2026.Laden(File.ReadAllBytes(Datei)).Aufgaben.Concat(Probe.Aufgaben).ToList();
+        var alle = Echt.Aufgaben.Concat(Probe.Aufgaben).ToList();
         Assert.NotEmpty(alle);
         foreach (var a in alle)
         {

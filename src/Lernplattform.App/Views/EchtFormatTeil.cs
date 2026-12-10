@@ -1592,9 +1592,20 @@ public sealed partial class EchtFormatTeil
                 : Beschriftungen.Einsetzen(PruefungTexte.PunkteMuster, Nummer(ergebnis.Punkte)), "Zahl", FontWeight.Bold,
             LernTeile.Pinsel(Gesamtstand.Notenfarbe(uebung ? Uebung2026.Prozent(ergebnis.Punkte, gesamt) : ergebnis.Punkte)));
         punkte.Margin = new Thickness(0, 0, 18, 0);
-        var note = Schrift.Text(uebung ? Beschriftungen.Einsetzen(EchtTexte.UebungErgebnisZusatz, Beschriftungen.Einsetzen(EchtTexte.ProzentWert, Uebung2026.Prozent(ergebnis.Punkte, gesamt)))
-                : Beschriftungen.Einsetzen(PruefungTexte.NoteDauer, Navigation.NoteKurz, ergebnis.Note, Klausur.Zeittext(ergebnis.Dauer)),
-            "Normal", FontWeight.Bold);
+        // Fund U8 (P12-759): bei der Übung drei Textteile mit Abstand 8 (Entwurf "88 %  ·  ohne Note"), Texttest bleibt
+        Control note = uebung
+            ? new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8,
+                Children =
+                {
+                    Schrift.Text(Beschriftungen.Einsetzen(EchtTexte.ProzentWert, Uebung2026.Prozent(ergebnis.Punkte, gesamt)), "Normal", FontWeight.Bold),
+                    Schrift.Text(EchtTexte.UebungTrenner, "Normal", FontWeight.Bold),
+                    Schrift.Text(EchtTexte.UebungOhneNote, "Normal", FontWeight.Bold),
+                },
+            }
+            : Schrift.Text(Beschriftungen.Einsetzen(PruefungTexte.NoteDauer, Navigation.NoteKurz, ergebnis.Note, Klausur.Zeittext(ergebnis.Dauer)),
+                "Normal", FontWeight.Bold);
         note.VerticalAlignment = VerticalAlignment.Bottom;
         note.Margin = new Thickness(0, 0, 0, 6);
         _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name,

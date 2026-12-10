@@ -358,7 +358,9 @@ public static class EchtTexte
     public const string UebungAuswertenFrage = "Übungsaufgabe jetzt auswerten? Danach kannst du die Antworten nicht mehr ändern.";
     public const string UebungZurListe = "Zurück zur Liste";
     public const string UebungErgebnis = "%d von %d Punkten";
-    public const string UebungErgebnisZusatz = "%s · ohne Note";
+    // Fund U8 (P12-759): Prozent, Punkt und "ohne Note" als eigene Textteile, Abstand ueber das Layout
+    public const string UebungOhneNote = "ohne Note";
+    public const string UebungTrenner = "·";
     public const string ProzentWert = "%d %%";
     public const string UebungAngabe = "%d Aufgaben für %s im Format 2026, mit Punkten";
     public const string UebungWaehlen = "Übungsaufgabe wählen";
@@ -374,6 +376,8 @@ public static class EchtTexte
     public const string AlteFormAngesehen = "nur angesehen";
     public const string UebungAlteFormHinweis = "Alte Form: Übungsaufgaben ohne Punkte (bis Dezember 2026). Sie sind durch die neuen Aufgaben ersetzt; "
         + "deine Einträge bleiben hier stehen.";
+    // Fund U7 (P12-759): Stand-Zeile wie Entwurf v2 "Prüfungsfragen <n>: ..."
+    public const string StandFragenNeu = "Prüfungsfragen %d: %d bearbeitet, %s richtig";
     public const string StandUebung = " · Übungsaufgaben %d von %d";
     public const string StandUebungProzent = ", %s der Punkte";
     public const string StandAlteForm = " · alte Form: %d bearbeitet";

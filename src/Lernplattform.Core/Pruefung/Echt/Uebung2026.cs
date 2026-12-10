@@ -40,7 +40,8 @@ public sealed record UebungStand(int Bearbeitet, int Alle, int Prozent, int Alte
 /// <summary>
 /// U525 U0 (Weisung P12-754, Entwurf v2 U525-04 woertlich, Plan U525-01/02): Übungsaufgaben im Format 2026.
 /// <list type="bullet">
-/// <item>Datei <c>inhalte_csharp/lernen/uebungsaufgaben_2026.json</c> (nur angehaengt): {"format": 7, "aufgaben": [...]}, je Eintrag
+/// <item>Je Teil eine Datei <c>inhalte_csharp/lernen/uebungsaufgaben_2026_&lt;fr&gt;_&lt;b&gt;.json</c> (P12-760: ein Teil-Thread je Datei, keine
+/// Ueberschneidung; nur angehaengt): {"format": 7, "aufgaben": [...]}, je Eintrag
 /// "kennung" (z. B. dv_b1_u701), "fachrichtung", "bereich", "thema" (Thema des Bereichs), "herkunft" (Stelle der alten Aufgabe),
 /// "firma", "ausgangssituation", "anlagen" und "aufgabe" (eine Pruefungsaufgabe, Ladepruefung wie im echten Format).</item>
 /// <item>Ergebnis in der Tabelle „pruefungen“ unter der eigenen Art <see cref="Art"/> (ohne Note, nie im Verlauf der Pruefungen,
@@ -52,8 +53,33 @@ public sealed record UebungStand(int Bearbeitet, int Alle, int Prozent, int Alte
 public static class Uebung2026
 {
     public const string Art = "uebung_2026";
-    public const string DateiName = "uebungsaufgaben_2026";
-    public const string Datei = DateiName + ".json";
+    /// <summary>Teile mit eigener Datei (P12-760: je Fachrichtung und Bereich ein Teil-Thread, Dateikreise ohne Ueberschneidung; FISI und AP1 nach Plan U525-07).</summary>
+    public static readonly IReadOnlyList<string> Teile = ["ae_b1", "ae_b2", "dpa_b1", "dpa_b2", "dv_b1", "dv_b2"];
+
+    /// <summary>Name der Datei eines Teils ohne Endung (in <c>inhalte_csharp/lernen/</c>).</summary>
+    public static string DateiName(string teil) => "uebungsaufgaben_2026_" + teil;
+
+    /// <summary>Alle Teil-Dateien lesen; jede Aufgabe muss in der Datei ihres Teils stehen, Kennungen ueber alle Dateien einmalig.</summary>
+    public static UebungBestand LadenAlle(Func<string, byte[]?> lesen)
+    {
+        var aufgaben = new List<Uebungsaufgabe>();
+        var fehler = new List<EchtFehler>();
+        foreach (var teil in Teile)
+        {
+            var einzeln = Laden(lesen(DateiName(teil)), teil);
+            fehler.AddRange(einzeln.Fehler);
+            foreach (var a in einzeln.Aufgaben)
+            {
+                if (aufgaben.Any(b => b.Kennung == a.Kennung))
+                {
+                    fehler.Add(new(a.Kennung, "Kennung doppelt"));
+                    continue;
+                }
+                aufgaben.Add(a);
+            }
+        }
+        return new(aufgaben, fehler);
+    }
 
     /// <summary>Schluessel der laufenden Übung in einstellungen.json (getrennt von der laufenden Pruefung).</summary>
     public const string Ablage = "laufende_uebung_2026";
@@ -63,8 +89,9 @@ public static class Uebung2026
     public static bool IstUebung(string? art) => art == Art;
 
     /// <summary>Datei lesen und pruefen; null = Datei fehlt (keine Aufgaben, kein Fehler).</summary>
-    public static UebungBestand Laden(byte[]? datei)
+    public static UebungBestand Laden(byte[]? datei, string? teil = null)
     {
+        var Datei = (teil is null ? "uebungsaufgaben_2026" : DateiName(teil)) + ".json";
         if (datei is null)
         {
             return UebungBestand.Leer;
@@ -109,7 +136,12 @@ public static class Uebung2026
             var kennung = EchtSaetze.Text(knoten?["kennung"]) ?? string.Create(CultureInfo.InvariantCulture, $"Übungsaufgabe Nr. {i + 1}");
             try
             {
-                aufgaben.Add(Eintrag(kennung, knoten ?? throw new EchtLadefehler("Eintrag ist kein Objekt"), format.Value, aufgaben, herkunft));
+                var eintrag = Eintrag(kennung, knoten ?? throw new EchtLadefehler("Eintrag ist kein Objekt"), format.Value, aufgaben, herkunft);
+                if (teil is not null && eintrag.Fachrichtung + "_" + eintrag.Bereich != teil)
+                {
+                    throw new EchtLadefehler("gehört nicht in die Datei " + Datei);
+                }
+                aufgaben.Add(eintrag);
             }
             catch (EchtLadefehler f)
             {
