@@ -43979,6 +43979,2037 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u324",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 324,
+   "firma": "Möbelhaus Holzkontor Musterstadt",
+   "ausgangssituation": [
+    "Das Möbelhaus Holzkontor in Musterstadt lässt große Möbel von einer Spedition ausliefern. Die Spedition bietet eine REST-Schnittstelle, die je Lieferung den Status und die tatsächlich übergebenen Positionen als JSON liefert (Anlage 1).",
+    "Jede Antwort wird unverändert in der SQLite-Tabelle api_antwort gespeichert (Anlage 2). Ein Auftrag gilt als geliefert, wenn von jeder bestellten Position mindestens die bestellte Menge übergeben wurde, sonst als teilgeliefert. Zu viel gelieferte Stücke gehen zurück und zählen nicht als Fehlmenge."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Antwort der Spedition zur Lieferung L-7781",
+     "zeilen": [
+      "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kiel\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank des Möbelhauses",
+     "heute": "2026-11-05",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "api_antwort",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "json",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kiel\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
+        ],
+        [
+         2,
+         "{\"lieferung\": \"L-7790\", \"auftrag\": \"M-3310\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Lampe Mole\", \"menge\": 3}, {\"artikel\": \"Sessel Brise\", \"menge\": 1}]}"
+        ]
+       ]
+      },
+      {
+       "name": "auftrag",
+       "spalten": [
+        {
+         "name": "auftrag",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "M-3304",
+         "Familie Ostendorf",
+         "in_lieferung"
+        ],
+        [
+         "M-3310",
+         "Herr Brückner",
+         "in_lieferung"
+        ],
+        [
+         "M-3315",
+         "Frau Yilmaz",
+         "in_lieferung"
+        ]
+       ]
+      },
+      {
+       "name": "auftragsposition",
+       "spalten": [
+        {
+         "name": "pos_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "auftrag",
+         "typ": "TEXT",
+         "fk": "auftrag.auftrag"
+        },
+        {
+         "name": "artikel",
+         "typ": "TEXT"
+        },
+        {
+         "name": "menge",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "M-3304",
+         "Kommode Fjordlinie",
+         1
+        ],
+        [
+         2,
+         "M-3304",
+         "Stuhl Kiel",
+         4
+        ],
+        [
+         3,
+         "M-3304",
+         "Lampe Mole",
+         1
+        ],
+        [
+         4,
+         "M-3304",
+         "Regal Hafen",
+         1
+        ],
+        [
+         5,
+         "M-3310",
+         "Lampe Mole",
+         2
+        ],
+        [
+         6,
+         "M-3310",
+         "Sessel Brise",
+         1
+        ],
+        [
+         7,
+         "M-3315",
+         "Sessel Brise",
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lieferstatus einer Spedition per REST abrufen und mit Möbelaufträgen abgleichen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die HTTP-Methode für den Abruf des Status und die zu erwartenden Statuscodes für Erfolg und für eine unbekannte Liefernummer."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "HTTP-Methode",
+         "art": "text",
+         "loesung": [
+          "GET"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Statuscode bei Erfolg",
+         "art": "zahl",
+         "loesung": [
+          "200"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Statuscode bei unbekannter Liefernummer",
+         "art": "zahl",
+         "loesung": [
+          "404"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Der Status wird nur gelesen: GET auf die Ressource der Lieferung.",
+       "Erfolg: 200 OK; unbekannte Liefernummer: 404 Not Found."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für alle Aufträge jede Position mit Fehlmenge mit Auftrag, Artikel, bestellter und gelieferter Menge ausgibt; nicht gelieferte Positionen erscheinen mit 0."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT ap.auftrag, ap.artikel, ap.menge, COALESCE(g.menge, 0) FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.menge > COALESCE(g.menge, 0)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT ap.auftrag, ap.artikel, ap.menge, COALESCE(g.menge, 0) FROM auftragsposition ap JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.menge > COALESCE(g.menge, 0)",
+        "WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT ap.auftrag, ap.artikel, ap.menge, g.menge FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.menge > g.menge",
+        "WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT ap.auftrag, ap.artikel, ap.menge, COALESCE(g.menge, 0) FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.menge <> COALESCE(g.menge, 0)",
+        "WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT ap.auftrag, ap.artikel, ap.menge, COALESCE(g.menge, 0) FROM auftragsposition ap LEFT JOIN geliefert g ON g.artikel = ap.artikel WHERE ap.menge > COALESCE(g.menge, 0)"
+       ]
+      },
+      "loesung": [
+       "WITH geliefert AS (",
+       "  SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge",
+       "  FROM api_antwort a, json_each(a.json, '$.positionen') p)",
+       "SELECT ap.auftrag, ap.artikel, ap.menge AS bestellt, COALESCE(g.menge, 0) AS geliefert",
+       "FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel",
+       "WHERE ap.menge > COALESCE(g.menge, 0);",
+       "Ergebnis: M-3304 Stuhl Kiel bestellt 4, geliefert 3; M-3304 Lampe Mole bestellt 1, geliefert 0; M-3315 Sessel Brise bestellt 1, geliefert 0.",
+       "Fallen der Testdaten: Lampe Mole und Sessel Brise stehen nur in der Lieferung zu M-3310 (ohne Auftrag in der Verknüpfung gelten sie bei M-3304 und M-3315 als geliefert); Regal Hafen und Lampe Mole bei M-3310 wurden zu viel geliefert (mit <> statt > erschiene es); ohne LEFT JOIN oder ohne COALESCE fehlt die Lampe."
+      ],
+      "hinweise": [
+       {
+        "text": "json_each zerlegt die Positionen, json_extract liest Auftrag, Artikel und Menge",
+        "punkte": 1
+       },
+       {
+        "text": "LEFT JOIN über Auftrag und Artikel",
+        "punkte": 1
+       },
+       {
+        "text": "COALESCE auf 0 und Vergleich bestellt größer als geliefert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Prozent den Anteil der bestellten Stücke des Auftrags M-3304, die geliefert wurden (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 71.43,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Bestellt: 1 + 4 + 1 + 1 = 7 Stück.",
+       "Geliefert, je Position höchstens die Bestellmenge: 1 + 3 + 0 + 1 = 5 Stück (das zweite Regal zählt nicht).",
+       "5 / 7 = 71,43 %"
+      ],
+      "hinweise": [
+       {
+        "text": "bestellte Stücke 7 und gelieferte Stücke je Position höchstens bis zur Bestellmenge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine UPDATE-Anweisung, die jeden Auftrag mit dem Status in_lieferung auf geliefert setzt, wenn keine Position fehlt, sonst auf teilgeliefert."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'",
+       "pruefe": [
+        "auftrag"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge <> COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'",
+        "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'"
+       ]
+      },
+      "loesung": [
+       "UPDATE auftrag SET status = CASE WHEN EXISTS (",
+       "    WITH geliefert AS (... wie in Teil b ...)",
+       "    SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel",
+       "    WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0))",
+       "  THEN 'teilgeliefert' ELSE 'geliefert' END",
+       "WHERE status = 'in_lieferung';",
+       "Ergebnis: M-3304 teilgeliefert, M-3310 geliefert, M-3315 teilgeliefert.",
+       "Fallen der Testdaten: Mit <> statt > würde M-3310 wegen der Überlieferung teilgeliefert; ohne Auftrag im Abgleich gilt der Sessel aus der Lieferung zu M-3310 auch für M-3315, der Auftrag wäre falsch geliefert."
+      ],
+      "hinweise": [
+       {
+        "text": "CASE mit EXISTS auf die Fehlmengen des jeweiligen Auftrags (korrelierte Unterabfrage)",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung nur für Aufträge in Lieferung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Abgleich über den Artikelnamen fehleranfällig ist, und wie er sicherer wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Schreibt die Spedition einen Namen anders (Kürzel, Tippfehler, geänderte Bezeichnung), findet der Abgleich die Position nicht und meldet eine falsche Fehlmenge.",
+       "Sicherer ist eine gemeinsame, eindeutige Artikelnummer, die das Möbelhaus beim Auftrag an die Spedition übergibt."
+      ],
+      "hinweise": [
+       {
+        "text": "Namen können abweichend geschrieben oder geändert werden, dann findet der Abgleich nichts; sicherer ist eine gemeinsame Artikelnummer in beiden Systemen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen, bevor das Möbelhaus eine Antwort der Spedition verarbeitet."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Statuscode 200 prüfen",
+       "Inhaltstyp application/json prüfen",
+       "JSON gegen das vereinbarte Schema prüfen",
+       "Auftrag in der Antwort passt zum angefragten Auftrag",
+       "Menge ist eine positive ganze Zahl",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u325",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 325,
+   "firma": "Campingplatz Seewiese Musterstadt",
+   "ausgangssituation": [
+    "Der Campingplatz Seewiese in Musterstadt berechnet den Stellplatzpreis je Nacht nach Saison (Anlage 1, SQLite). Eine Buchung kann über eine Saisongrenze gehen; dann gilt für jede Nacht der Preis der Saison, in der die Nacht beginnt. Der Abreisetag ist keine Nacht.",
+    "Dazu kommt eine Kurtaxe von 2,00 Euro je Person und Nacht. Ein Kollege hat den Stellplatzpreis bisher mit der Abfrage in Anlage 2 berechnet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Platzverwaltung",
+     "heute": "2026-06-01",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "saison",
+       "spalten": [
+        {
+         "name": "name",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "von",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bis",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "Vorsaison",
+         "2026-04-01",
+         "2026-06-14",
+         22
+        ],
+        [
+         "Hauptsaison",
+         "2026-06-15",
+         "2026-09-06",
+         31
+        ],
+        [
+         "Nachsaison",
+         "2026-09-07",
+         "2026-10-13",
+         20
+        ],
+        [
+         "Herbstferien",
+         "2026-10-15",
+         "2026-10-31",
+         26
+        ]
+       ]
+      },
+      {
+       "name": "buchung",
+       "spalten": [
+        {
+         "name": "bid",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "gast",
+         "typ": "TEXT"
+        },
+        {
+         "name": "anreise",
+         "typ": "TEXT"
+        },
+        {
+         "name": "abreise",
+         "typ": "TEXT"
+        },
+        {
+         "name": "personen",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Brandauer",
+         "2026-06-12",
+         "2026-06-17",
+         2
+        ],
+        [
+         2,
+         "Coskun",
+         "2026-09-04",
+         "2026-09-09",
+         4
+        ],
+        [
+         3,
+         "Deller",
+         "2026-07-20",
+         "2026-07-24",
+         3
+        ],
+        [
+         4,
+         "Ebner",
+         "2026-06-10",
+         "2026-06-15",
+         2
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Abfrage des Kollegen",
+     "zeilen": [
+      "SELECT b.bid, (julianday(b.abreise) - julianday(b.anreise)) * s.preis AS stellplatz FROM buchung b JOIN saison s ON b.anreise BETWEEN s.von AND s.bis ORDER BY b.bid;"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Stellplatzpreise eines Campingplatzes über Saisonzeiträume berechnen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie in Euro das Ergebnis der Abfrage aus Anlage 2 für die Buchungen 1 und 2."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Stellplatz Buchung 1 laut Abfrage",
+         "art": "zahl",
+         "loesung": [
+          "110"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Stellplatz Buchung 2 laut Abfrage",
+         "art": "zahl",
+         "loesung": [
+          "155"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Buchung 1: Anreise in der Vorsaison, 5 Nächte · 22 Euro = 110 Euro.",
+       "Buchung 2: Anreise in der Hauptsaison, 5 Nächte · 31 Euro = 155 Euro."
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Abfrage aus Anlage 2 für Buchung 1 einen falschen Preis liefert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Join sucht nur die Saison, die das Anreisedatum enthält, und nimmt deren Preis für alle Nächte.",
+       "Buchung 1 hat 3 Nächte in der Vorsaison und 2 Nächte ab dem 15.06. in der Hauptsaison; diese beiden Nächte sind zu billig berechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "die Abfrage nimmt für alle Nächte den Preis der Anreisesaison; Buchung 1 reicht über die Saisongrenze am 15.06., zwei Nächte wären Hauptsaison",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage ohne Rekursion, die je Buchung und berührter Saison die Buchungsnummer, den Saisonnamen und die Zahl der Nächte in dieser Saison ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT b.bid, s.name, julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis >= b.anreise",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT b.bid, s.name, julianday(MIN(b.abreise, s.bis)) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis >= b.anreise",
+        "SELECT b.bid, s.name, julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von <= b.abreise AND s.bis >= b.anreise",
+        "SELECT b.bid, s.name, julianday(b.abreise) - julianday(b.anreise) FROM buchung b JOIN saison s ON b.anreise BETWEEN s.von AND s.bis"
+       ]
+      },
+      "loesung": [
+       "SELECT b.bid, s.name,",
+       "  julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) AS naechte",
+       "FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis >= b.anreise;",
+       "Ergebnis: 1 Vorsaison 3, 1 Hauptsaison 2, 2 Hauptsaison 3, 2 Nachsaison 2, 3 Hauptsaison 4, 4 Vorsaison 5.",
+       "Fallen der Testdaten: Buchung 4 reist genau am ersten Tag der Hauptsaison ab (mit <= erschiene eine Zeile mit 0 Nächten); ohne '+1 day' fehlt jeweils die letzte Nacht einer Saison."
+      ],
+      "hinweise": [
+       {
+        "text": "Join über die Überschneidung der Zeiträume (Saisonbeginn vor der Abreise, Saisonende nicht vor der Anreise)",
+        "punkte": 1
+       },
+       {
+        "text": "Nächte als Differenz aus dem späteren Beginn und dem früheren Ende, Saisonende plus ein Tag",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Euro den Gesamtpreis der Buchung 2 aus Stellplatz und Kurtaxe (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 173.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Stellplatz: 3 · 31 Euro + 2 · 20 Euro = 133,00 Euro",
+       "Kurtaxe: 5 Nächte · 4 Personen · 2,00 Euro = 40,00 Euro",
+       "Gesamt: 173,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Stellplatz je Nacht nach Saison (3 Nächte Hauptsaison, 2 Nächte Nachsaison)",
+        "punkte": 1
+       },
+       {
+        "text": "Kurtaxe Nächte mal Personen mal 2,00 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Prüfabfrage, die jede Saison ausgibt, auf die nicht genau am Folgetag ihres Endes eine andere Saison beginnt; die zeitlich letzte Saison wird nicht gemeldet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.name FROM saison s WHERE s.bis < (SELECT MAX(bis) FROM saison) AND NOT EXISTS (SELECT 1 FROM saison n WHERE n.von = date(s.bis, '+1 day'))",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT s.name FROM saison s WHERE NOT EXISTS (SELECT 1 FROM saison n WHERE n.von = date(s.bis, '+1 day'))",
+        "SELECT s.name FROM saison s WHERE s.bis < (SELECT MAX(bis) FROM saison) AND NOT EXISTS (SELECT 1 FROM saison n WHERE n.von = s.bis)"
+       ]
+      },
+      "loesung": [
+       "SELECT s.name FROM saison s",
+       "WHERE s.bis < (SELECT MAX(bis) FROM saison)",
+       "  AND NOT EXISTS (SELECT 1 FROM saison n WHERE n.von = date(s.bis, '+1 day'));",
+       "Ergebnis: Nachsaison (sie endet am 13.10., die Herbstferien beginnen erst am 15.10.; der 14.10. hat keinen Preis).",
+       "Eine Nacht in dieser Lücke fiele im Join aus Teil c ohne Meldung weg."
+      ],
+      "hinweise": [
+       {
+        "text": "NOT EXISTS auf eine Saison, die am Tag nach dem Ende beginnt (date mit '+1 day')",
+        "punkte": 1
+       },
+       {
+        "text": "letzte Saison ausnehmen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u326",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 326,
+   "firma": "Kita-Verbund Sonnenkinder Musterstadt",
+   "ausgangssituation": [
+    "Der Kita-Verbund Sonnenkinder in Musterstadt vergibt freie Plätze je Gruppe nach einer festen Regel: Geschwisterkinder zuerst, danach nach dem Eingangsdatum des Antrags. Bei gleichem Eingang entscheidet das beim Eingang gezogene Los (kleinere Zahl zuerst).",
+    "Die Anträge stehen in einer SQLite-Datenbank (Anlage 1). geschwister = 1 bedeutet, dass bereits ein Geschwisterkind im Verbund betreut wird. Freie Plätze einer Gruppe sind plaetze minus belegt. Nur Anträge mit dem Status offen nehmen an der Vergabe teil."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Platzvergabe",
+     "heute": "2026-04-01",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "gruppe",
+       "spalten": [
+        {
+         "name": "gruppe",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "plaetze",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "belegt",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "Krippe",
+         12,
+         10
+        ],
+        [
+         "Elementar",
+         25,
+         24
+        ]
+       ]
+      },
+      {
+       "name": "antrag",
+       "spalten": [
+        {
+         "name": "antrag_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kind",
+         "typ": "TEXT"
+        },
+        {
+         "name": "eingang",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geschwister",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "los",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "gruppe",
+         "typ": "TEXT",
+         "fk": "gruppe.gruppe"
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Mila S.",
+         "2026-01-15",
+         0,
+         7,
+         "Krippe",
+         "offen"
+        ],
+        [
+         2,
+         "Jonte K.",
+         "2026-02-03",
+         1,
+         2,
+         "Krippe",
+         "offen"
+        ],
+        [
+         3,
+         "Ava R.",
+         "2025-12-01",
+         0,
+         5,
+         "Krippe",
+         "offen"
+        ],
+        [
+         4,
+         "Theo B.",
+         "2026-03-10",
+         1,
+         1,
+         "Elementar",
+         "offen"
+        ],
+        [
+         5,
+         "Nele W.",
+         "2025-11-20",
+         0,
+         4,
+         "Elementar",
+         "offen"
+        ],
+        [
+         6,
+         "Ole M.",
+         "2026-01-15",
+         0,
+         3,
+         "Krippe",
+         "offen"
+        ],
+        [
+         7,
+         "Lia F.",
+         "2026-02-20",
+         0,
+         6,
+         "Elementar",
+         "offen"
+        ],
+        [
+         8,
+         "Paul H.",
+         "2025-10-01",
+         1,
+         8,
+         "Elementar",
+         "zurückgezogen"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Warteliste einer Kita mit Rangfolge und Platzvergabe per SQL führen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Rang der offenen Anträge der Krippe."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kind",
+        "Rang in der Krippe"
+       ],
+       "zeilen": [
+        [
+         "Mila S.",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Jonte K.",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ava R.",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ole M.",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Jonte K. ist Geschwisterkind und steht vorn, dann Ava R. (Eingang 01.12.2025).",
+       "Mila S. und Ole M. kamen am selben Tag; das Los 3 von Ole M. ist kleiner als 7."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Gruppe Gruppe, Kind und Rang aller offenen Anträge nach der Vergaberegel ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.gruppe, a.kind, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a WHERE a.status = 'offen'",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT a.gruppe, a.kind, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.antrag_id) AS rang FROM antrag a WHERE a.status = 'offen'",
+        "SELECT a.gruppe, a.kind, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.eingang, a.los) AS rang FROM antrag a WHERE a.status = 'offen'",
+        "SELECT a.gruppe, a.kind, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a ",
+        "SELECT a.gruppe, a.kind, ROW_NUMBER() OVER (ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a WHERE a.status = 'offen'"
+       ]
+      },
+      "loesung": [
+       "SELECT a.gruppe, a.kind,",
+       "  ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang",
+       "FROM antrag a WHERE a.status = 'offen';",
+       "Ergebnis Elementar: Theo B. 1, Nele W. 2, Lia F. 3. Ergebnis Krippe: Jonte K. 1, Ava R. 2, Ole M. 3, Mila S. 4.",
+       "Fallen der Testdaten: Paul H. hat zurückgezogen und wäre sonst Erster im Elementarbereich; nach antrag_id statt Los wäre Mila S. vor Ole M."
+      ],
+      "hinweise": [
+       {
+        "text": "ROW_NUMBER mit PARTITION BY gruppe",
+        "punkte": 1
+       },
+       {
+        "text": "Sortierung geschwister absteigend, dann Eingang, dann Los",
+        "punkte": 1
+       },
+       {
+        "text": "nur offene Anträge",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine UPDATE-Anweisung, die je Gruppe so vielen offenen Anträgen in der Reihenfolge der Vergaberegel den Status Zusage gibt, wie Plätze frei sind."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)",
+       "pruefe": [
+        "antrag"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe ) WHERE rang <= frei)",
+        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)",
+        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)"
+       ]
+      },
+      "loesung": [
+       "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (",
+       "  SELECT antrag_id FROM (",
+       "    SELECT a.antrag_id, g.plaetze - g.belegt AS frei,",
+       "      ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang",
+       "    FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen')",
+       "  WHERE rang <= frei);",
+       "Ergebnis: Zusage für Jonte K. und Ava R. (Krippe, 2 freie Plätze) und Theo B. (Elementar, 1 freier Platz)."
+      ],
+      "hinweise": [
+       {
+        "text": "Rang wie in Teil b zusammen mit den freien Plätzen aus gruppe",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung Rang höchstens frei, Änderung über antrag_id IN",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Verbund bei gleichem Eingang das Los statt der antrag_id verwendet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die antrag_id entsteht durch die Reihenfolge, in der das Büro die Anträge erfasst; sie sagt nichts über die Familie aus und kann beeinflusst werden.",
+       "Das beim Eingang gezogene Los ist neutral, wird gespeichert und lässt sich später gegenüber den Eltern belegen."
+      ],
+      "hinweise": [
+       {
+        "text": "die antrag_id hängt nur von der Reihenfolge der Erfassung im Büro ab und ist kein fachliches Kriterium; das vorab gezogene Los ist neutral und nachvollziehbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anforderungen der DSGVO an die gespeicherte Warteliste."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Löschung der Daten, wenn sie für die Vergabe nicht mehr nötig sind",
+       "Zugriff nur für berechtigte Personen",
+       "Zweckbindung: Nutzung nur für die Platzvergabe",
+       "Auskunft an die Eltern über die gespeicherten Daten",
+       "nur die nötigen Daten erheben (Datenminimierung)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u327",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 327,
+   "firma": "Outdoorshop Gipfelglück Musterstadt",
+   "ausgangssituation": [
+    "Der Onlineshop Gipfelglück in Musterstadt verkauft Outdoorausrüstung und möchte auf der Produktseite anzeigen, was andere Kunden zusätzlich gekauft haben. Grundlage sind die Bestellpositionen in einer SQLite-Datenbank (Anlage 1).",
+    "Legt ein Kunde denselben Artikel zweimal einzeln in den Warenkorb, entstehen zwei Positionen. Gezählt werden immer Bestellungen, nicht Positionen. Der Support eines Paares ist der Anteil aller Bestellungen, die beide Artikel enthalten. Die Konfidenz von A nach B ist der Anteil der Bestellungen mit A, die auch B enthalten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Bestellpositionen des Shops",
+     "heute": "2026-08-03",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "bestellposition",
+       "spalten": [
+        {
+         "name": "pos_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bestell_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "artikel",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "Zelt"
+        ],
+        [
+         2,
+         1,
+         "Isomatte"
+        ],
+        [
+         3,
+         1,
+         "Schlafsack"
+        ],
+        [
+         4,
+         1,
+         "Isomatte"
+        ],
+        [
+         5,
+         2,
+         "Zelt"
+        ],
+        [
+         6,
+         2,
+         "Isomatte"
+        ],
+        [
+         7,
+         3,
+         "Stirnlampe"
+        ],
+        [
+         8,
+         3,
+         "Schlafsack"
+        ],
+        [
+         9,
+         4,
+         "Zelt"
+        ],
+        [
+         10,
+         4,
+         "Schlafsack"
+        ],
+        [
+         11,
+         4,
+         "Isomatte"
+        ],
+        [
+         12,
+         5,
+         "Isomatte"
+        ],
+        [
+         13,
+         6,
+         "Stirnlampe"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Warenkorbanalyse eines Outdoorshops für Kaufempfehlungen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Artikel die Zahl der Bestellungen ausgibt, die diesen Artikel enthalten."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT artikel, COUNT(DISTINCT bestell_id) FROM bestellposition GROUP BY artikel",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT artikel, COUNT(*) FROM bestellposition GROUP BY artikel",
+        "SELECT artikel, COUNT(DISTINCT pos_id) FROM bestellposition GROUP BY artikel"
+       ]
+      },
+      "loesung": [
+       "SELECT artikel, COUNT(DISTINCT bestell_id) AS bestellungen FROM bestellposition GROUP BY artikel;",
+       "Ergebnis: Isomatte 4, Schlafsack 3, Stirnlampe 2, Zelt 3.",
+       "Falle der Testdaten: Bestellung 1 enthält die Isomatte zweimal; mit COUNT(*) ergäbe sich 5."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach Artikel",
+        "punkte": 1
+       },
+       {
+        "text": "Zählung der verschiedenen Bestellungen mit COUNT(DISTINCT bestell_id)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für den Artikel Schlafsack alle Begleitartikel mit der Zahl der gemeinsamen Bestellungen absteigend ausgibt; bei gleicher Zahl alphabetisch."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT b.artikel, COUNT(DISTINCT a.bestell_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
+       "reihenfolge": true,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT b.artikel, COUNT(*) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
+        "SELECT b.artikel, COUNT(DISTINCT a.bestell_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
+        "SELECT b.artikel, COUNT(DISTINCT b.pos_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel"
+       ]
+      },
+      "loesung": [
+       "SELECT b.artikel, COUNT(DISTINCT a.bestell_id) AS gemeinsam",
+       "FROM bestellposition a",
+       "JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel",
+       "WHERE a.artikel = 'Schlafsack'",
+       "GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel;",
+       "Ergebnis: Isomatte 2, Zelt 2, Stirnlampe 1.",
+       "Fallen der Testdaten: die doppelte Isomatte in Bestellung 1 (COUNT(*) ergibt 3); ohne Ungleich-Bedingung erscheint der Schlafsack als sein eigener Begleiter.",
+       "In der Anwendung wird der Artikel als Parameter übergeben, nie in den SQL-Text eingesetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "Self-Join der Tabelle über bestell_id, Artikel ungleich dem Ausgangsartikel",
+        "punkte": 1
+       },
+       {
+        "text": "Filter auf Schlafsack, Gruppierung nach Begleitartikel",
+        "punkte": 1
+       },
+       {
+        "text": "Zählung verschiedener Bestellungen und Sortierung nach Zahl und Name",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Prozent den Support des Paares Zelt und Isomatte (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Zelt und Isomatte stecken in den Bestellungen 1, 2 und 4.",
+       "3 / 6 Bestellungen = 50,00 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestellungen mit beiden Artikeln durch alle Bestellungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie in Prozent die Konfidenz von Isomatte nach Zelt (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Bestellungen mit Isomatte: 1, 2, 4 und 5 = 4 Bestellungen (die doppelte Position in Bestellung 1 zählt einmal).",
+       "Davon mit Zelt: 3; 3 / 4 = 75,00 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestellungen mit beiden Artikeln durch Bestellungen mit Isomatte, jede Bestellung einmal",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Shop eine Empfehlung erst ab einem Mindestsupport anzeigen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Paar, das nur in einer einzigen Bestellung vorkommt, kann eine Konfidenz von 100 % haben, obwohl es Zufall ist.",
+       "Der Mindestsupport stellt sicher, dass nur Paare empfohlen werden, die in genügend Bestellungen gemeinsam vorkommen."
+      ],
+      "hinweise": [
+       {
+        "text": "bei wenigen gemeinsamen Bestellungen ist die Konfidenz zufällig hoch; erst ein Mindestsupport sichert, dass das Paar oft genug vorkommt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schwächen dieser Empfehlungen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "sehr häufige Artikel erscheinen überall als Empfehlung",
+       "neue Artikel haben noch keine Daten (Kaltstart)",
+       "Zusammenhang ist keine Ursache",
+       "bei wenigen Bestellungen zufällige Werte",
+       "Saison oder Aktionen verzerren die Zahlen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u328",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 328,
+   "firma": "Prüfungsamt der Hochschule Musterstadt",
+   "ausgangssituation": [
+    "Das Prüfungsamt der Hochschule Musterstadt erstellt Berichte für die Studiengangsleitungen. Eine neue Kollegin soll die Abfragen übernehmen und vorher die Wirkung der JOIN-Arten verstehen. Testdaten der SQLite-Datenbank (Version 3.45, kennt RIGHT und FULL OUTER JOIN) zeigt Anlage 1.",
+    "Deniz Öz ist Gasthörer ohne Studiengang. Für einen Bericht hat die Kollegin die Abfrage in Anlage 2 geschrieben; der Bericht soll jeden Studiengang mit der Zahl seiner Studierenden ab dem 3. Semester zeigen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten des Prüfungsamts",
+     "heute": "2026-11-02",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "studiengang",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Informatik"
+        ],
+        [
+         2,
+         "Wirtschaftsinformatik"
+        ],
+        [
+         3,
+         "Medieninformatik"
+        ]
+       ]
+      },
+      {
+       "name": "studierende",
+       "spalten": [
+        {
+         "name": "matrikel",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "studiengang_id",
+         "typ": "INTEGER",
+         "fk": "studiengang.id"
+        },
+        {
+         "name": "semester",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1001,
+         "Anton Weil",
+         1,
+         5
+        ],
+        [
+         1002,
+         "Berit Haas",
+         1,
+         1
+        ],
+        [
+         1003,
+         "Cora Lind",
+         2,
+         3
+        ],
+        [
+         1004,
+         "Deniz Öz",
+         null,
+         2
+        ]
+       ]
+      },
+      {
+       "name": "anmeldung",
+       "spalten": [
+        {
+         "name": "anm_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "matrikel",
+         "typ": "INTEGER",
+         "fk": "studierende.matrikel"
+        },
+        {
+         "name": "modul",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1001,
+         "Datenbanken"
+        ],
+        [
+         2,
+         1002,
+         "Datenbanken"
+        ],
+        [
+         3,
+         1003,
+         "Datenbanken"
+        ],
+        [
+         4,
+         1001,
+         "Softwaretechnik"
+        ],
+        [
+         5,
+         1003,
+         "Softwaretechnik"
+        ],
+        [
+         6,
+         1004,
+         "Softwaretechnik"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Abfrage der Kollegin",
+     "zeilen": [
+      "SELECT g.bezeichnung, COUNT(s.matrikel) AS anzahl FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id WHERE s.semester >= 3 GROUP BY g.bezeichnung ORDER BY g.bezeichnung;"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "JOIN-Arten und Mengenoperationen an Daten eines Prüfungsamts ermitteln",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Ergebniszeilen, wenn studierende (links) und studiengang (rechts) über studiengang_id = id mit den genannten JOIN-Arten verbunden werden."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "INNER JOIN, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "LEFT JOIN, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RIGHT JOIN, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "FULL OUTER JOIN, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "CROSS JOIN ohne Bedingung, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "INNER JOIN: Anton, Berit und Cora haben einen passenden Studiengang.",
+       "LEFT JOIN: zusätzlich Deniz Öz mit NULL beim Studiengang.",
+       "RIGHT JOIN: die 3 Treffer und Medieninformatik ohne Studierende.",
+       "FULL OUTER JOIN: die 3 Treffer, Deniz Öz und Medieninformatik.",
+       "CROSS JOIN: 4 · 3, jede Person mit jedem Studiengang."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Medieninformatik im Ergebnis der Abfrage aus Anlage 2 fehlt, obwohl sie einen LEFT JOIN verwendet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der LEFT JOIN erzeugt für Medieninformatik eine Zeile, deren Spalten aus studierende NULL sind.",
+       "s.semester >= 3 ist für NULL nicht wahr; WHERE wirkt nach dem Join und entfernt die Zeile wieder. Der LEFT JOIN wirkt dadurch wie ein INNER JOIN."
+      ],
+      "hinweise": [
+       {
+        "text": "der LEFT JOIN liefert für Medieninformatik eine Zeile mit NULL; die WHERE-Bedingung auf s.semester ist für NULL nicht wahr und entfernt die Zeile, der LEFT JOIN wirkt wie ein INNER JOIN",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Abfrage aus Anlage 2 so, dass jeder Studiengang mit der Zahl seiner Studierenden ab dem 3. Semester erscheint."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id AND s.semester >= 3 GROUP BY g.bezeichnung",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT g.bezeichnung, COUNT(s.matrikel) AS anzahl FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id WHERE s.semester >= 3 GROUP BY g.bezeichnung ORDER BY g.bezeichnung",
+        "SELECT g.bezeichnung, COUNT(*) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id AND s.semester >= 3 GROUP BY g.bezeichnung",
+        "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id GROUP BY g.bezeichnung"
+       ]
+      },
+      "loesung": [
+       "SELECT g.bezeichnung, COUNT(s.matrikel) AS anzahl",
+       "FROM studiengang g",
+       "LEFT JOIN studierende s ON s.studiengang_id = g.id AND s.semester >= 3",
+       "GROUP BY g.bezeichnung ORDER BY g.bezeichnung;",
+       "Ergebnis: Informatik 1, Medieninformatik 0, Wirtschaftsinformatik 1.",
+       "Mit COUNT(*) stünde bei Medieninformatik 1, weil die NULL-Zeile mitgezählt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Semesterbedingung in die JOIN-Bedingung (ON) statt in WHERE",
+        "punkte": 2
+       },
+       {
+        "text": "COUNT über eine Spalte aus studierende, damit leere Studiengänge 0 zeigen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit einer Mengenoperation, die die Matrikelnummern ausgibt, die in beiden Modulen angemeldet sind."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT matrikel FROM anmeldung WHERE modul = 'Datenbanken' INTERSECT SELECT matrikel FROM anmeldung WHERE modul = 'Softwaretechnik'",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT matrikel FROM anmeldung WHERE modul = 'Datenbanken' UNION SELECT matrikel FROM anmeldung WHERE modul = 'Softwaretechnik'",
+        "SELECT matrikel FROM anmeldung WHERE modul = 'Datenbanken' EXCEPT SELECT matrikel FROM anmeldung WHERE modul = 'Softwaretechnik'"
+       ]
+      },
+      "loesung": [
+       "SELECT matrikel FROM anmeldung WHERE modul = 'Datenbanken'",
+       "INTERSECT",
+       "SELECT matrikel FROM anmeldung WHERE modul = 'Softwaretechnik';",
+       "Ergebnis: 1001 und 1003."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Teilabfragen je Modul, verbunden mit INTERSECT",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Ergebniszeilen, wenn die Matrikelnummern der Anmeldungen zu Datenbanken und die zu Softwaretechnik mit UNION und mit UNION ALL verbunden werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "UNION, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "UNION ALL, Zeilen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "UNION entfernt doppelte Werte: 1001, 1002, 1003 und 1004.",
+       "UNION ALL behält alle 3 + 3 Zeilen."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u329",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 329,
+   "firma": "Paketdienst Blitzbote Musterstadt",
+   "ausgangssituation": [
+    "Der Paketdienst Blitzbote in Musterstadt stellt von einem alten Programm ohne Fremdschlüssel auf eine neue Datenbank um. Vor der Übernahme sollen die Altdaten (Anlage 1, SQLite) geprüft werden. Ungültige Sendungen sollen nicht verloren gehen, sondern als Klärfälle bearbeitet werden.",
+    "Das Gewicht ist in Kilogramm angegeben und muss größer als 0 sein. Jede Sendung braucht einen vorhandenen Kunden und ein vorhandenes Depot."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Altdaten ohne Fremdschlüssel",
+     "heute": "2026-09-14",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         10,
+         "Gartenhof Lenz"
+        ],
+        [
+         11,
+         "Kanzlei Weber und Ruf"
+        ],
+        [
+         12,
+         "Bioladen Ähre"
+        ]
+       ]
+      },
+      {
+       "name": "depot",
+       "spalten": [
+        {
+         "name": "depot_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "D1",
+         "Musterstadt-Nord"
+        ],
+        [
+         "D2",
+         "Musterstadt-Süd"
+        ]
+       ]
+      },
+      {
+       "name": "sendung",
+       "spalten": [
+        {
+         "name": "sendung_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "depot_id",
+         "typ": "TEXT"
+        },
+        {
+         "name": "gewicht",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "P-9001",
+         10,
+         "D1",
+         2.4
+        ],
+        [
+         "P-9002",
+         14,
+         "D1",
+         1.1
+        ],
+        [
+         "P-9003",
+         11,
+         "D3",
+         0.8
+        ],
+        [
+         "P-9004",
+         12,
+         "D2",
+         0.0
+        ],
+        [
+         "P-9005",
+         11,
+         "D2",
+         5.6
+        ],
+        [
+         "P-9006",
+         15,
+         "D9",
+         -1.0
+        ],
+        [
+         "P-9007",
+         12,
+         "D1",
+         3.2
+        ],
+        [
+         "P-9008",
+         10,
+         null,
+         1.5
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Altdaten eines Paketdienstes vor der Migration auf Integrität prüfen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Prüfbericht als eine SQL-Abfrage, der je Prüfregel (Kunde fehlt, Depot fehlt, Gewicht ungültig) die Zahl der Verstöße ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT 'Kunde fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM kunde k WHERE k.kunde_id = s.kunde_id) UNION ALL SELECT 'Depot fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM depot d WHERE d.depot_id = s.depot_id) UNION ALL SELECT 'Gewicht ungültig', COUNT(*) FROM sendung s WHERE s.gewicht <= 0",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT 'Kunde fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM kunde k WHERE k.kunde_id = s.kunde_id) UNION ALL SELECT 'Depot fehlt', COUNT(*) FROM sendung s WHERE s.depot_id NOT IN (SELECT depot_id FROM depot) UNION ALL SELECT 'Gewicht ungültig', COUNT(*) FROM sendung s WHERE s.gewicht <= 0",
+        "SELECT 'Kunde fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM kunde k WHERE k.kunde_id = s.kunde_id) UNION ALL SELECT 'Depot fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM depot d WHERE d.depot_id = s.depot_id) UNION ALL SELECT 'Gewicht ungültig', COUNT(*) FROM sendung s WHERE s.gewicht < 0",
+        "SELECT 'Kunde fehlt', COUNT(*) FROM sendung s WHERE s.kunde_id IS NULL UNION ALL SELECT 'Depot fehlt', COUNT(*) FROM sendung s WHERE NOT EXISTS (SELECT 1 FROM depot d WHERE d.depot_id = s.depot_id) UNION ALL SELECT 'Gewicht ungültig', COUNT(*) FROM sendung s WHERE s.gewicht <= 0"
+       ]
+      },
+      "loesung": [
+       "SELECT 'Kunde fehlt' AS regel, COUNT(*) AS verstoesse FROM sendung s",
+       "WHERE NOT EXISTS (SELECT 1 FROM kunde k WHERE k.kunde_id = s.kunde_id)",
+       "UNION ALL",
+       "SELECT 'Depot fehlt', COUNT(*) FROM sendung s",
+       "WHERE NOT EXISTS (SELECT 1 FROM depot d WHERE d.depot_id = s.depot_id)",
+       "UNION ALL",
+       "SELECT 'Gewicht ungültig', COUNT(*) FROM sendung s WHERE s.gewicht <= 0;",
+       "Ergebnis: Kunde fehlt 2, Depot fehlt 3, Gewicht ungültig 2.",
+       "Fallen der Testdaten: P-9008 hat kein Depot (NULL); NOT IN findet diese Zeile nicht, NOT EXISTS schon. P-9004 wiegt genau 0 und ist ungültig."
+      ],
+      "hinweise": [
+       {
+        "text": "je Regel eine Teilabfrage mit COUNT, verbunden mit UNION ALL",
+        "punkte": 1
+       },
+       {
+        "text": "fehlende Kunden und Depots mit NOT EXISTS, Gewicht kleiner oder gleich 0",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Sendungen, die gegen mindestens eine Prüfregel verstoßen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fehlerhafte Sendungen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Fehlerhaft sind P-9002, P-9003, P-9004, P-9006 und P-9008.",
+       "P-9006 verstößt gegen alle drei Regeln und zählt nur einmal."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung für die neue Tabelle sendung_neu, die alle drei Prüfregeln als Einschränkungen enthält."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "CREATE TABLE sendung_neu (",
+       "  sendung_nr TEXT PRIMARY KEY,",
+       "  kunde_id INTEGER NOT NULL REFERENCES kunde(kunde_id),",
+       "  depot_id TEXT NOT NULL REFERENCES depot(depot_id),",
+       "  gewicht REAL NOT NULL CHECK (gewicht > 0));",
+       "NOT NULL beim Depot ist nötig, weil ein Fremdschlüssel NULL sonst zulässt."
+      ],
+      "hinweise": [
+       {
+        "text": "Primärschlüssel sendung_nr",
+        "punkte": 1
+       },
+       {
+        "text": "kunde_id und depot_id NOT NULL mit REFERENCES auf kunde und depot",
+        "punkte": 2
+       },
+       {
+        "text": "gewicht REAL NOT NULL mit CHECK (gewicht > 0)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Klärfälle mit dem ersten zutreffenden Grund in der Reihenfolge Kunde, Depot, Gewicht ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht <= 0",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT s.sendung_nr, CASE WHEN d.depot_id IS NULL THEN 'Kunde fehlt' WHEN k.kunde_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht <= 0",
+        "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht < 0",
+        "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR s.depot_id NOT IN (SELECT depot_id FROM depot) OR s.gewicht <= 0"
+       ]
+      },
+      "loesung": [
+       "SELECT s.sendung_nr,",
+       "  CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt'",
+       "       WHEN d.depot_id IS NULL THEN 'Depot fehlt'",
+       "       ELSE 'Gewicht ungültig' END AS grund",
+       "FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id",
+       "WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht <= 0;",
+       "Ergebnis: P-9002 Kunde fehlt, P-9003 Depot fehlt, P-9004 Gewicht ungültig, P-9006 Kunde fehlt, P-9008 Depot fehlt.",
+       "Nachweis: 3 gültige Sendungen plus 5 Klärfälle = 8 Sendungen, so viele wie in den Altdaten."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN auf kunde und depot, Bedingung auf fehlende Treffer oder ungültiges Gewicht",
+        "punkte": 1
+       },
+       {
+        "text": "CASE in der Reihenfolge der Gründe",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu PRAGMA foreign_key_check nach einem Import in SQLite dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Anweisung listet alle Zeilen, deren Fremdschlüssel auf keinen vorhandenen Datensatz zeigt.",
+       "Wichtig ist sie nach einem Import mit ausgeschalteter Fremdschlüsselprüfung (in SQLite ist sie ohne PRAGMA foreign_keys = ON sogar aus), weil Verstöße dann nicht gemeldet wurden."
+      ],
+      "hinweise": [
+       {
+        "text": "listet alle Zeilen, deren Fremdschlüssel ins Leere zeigt; wichtig, wenn mit ausgeschalteter Fremdschlüsselprüfung importiert wurde, weil SQLite dann nichts gemeldet hat",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
