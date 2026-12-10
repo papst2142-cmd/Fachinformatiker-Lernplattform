@@ -37296,6 +37296,2510 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u155",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 155,
+   "firma": "Spielwarenhandel Kreiselwerk",
+   "ausgangssituation": [
+    "Der Spielwarenhandel Kreiselwerk entwickelt seinen Onlineshop mit einem Team aus sechs Personen. Jede Änderung wird in einer CI-Pipeline geprüft. Die Prüfschritte stehen mit ihrer Dauer in Anlage 1.",
+    "Unit-Tests und statische Analyse brauchen nur das Ergebnis des Builds und können parallel laufen. Integrations- und End-to-End-Tests starten erst, wenn Unit-Tests und Analyse erfolgreich sind, und können ebenfalls parallel laufen.",
+    "Im letzten Monat liefen 200 Pipelines. Der CI-Dienst berechnet jede Minute eines Prüfschritts mit 0,008 Euro, auch wenn Schritte parallel laufen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Prüfschritte der Pipeline",
+     "spalten": [
+      "Prüfschritt",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Bauen (Build)",
+       "4 Minuten"
+      ],
+      [
+       "Unit-Tests",
+       "7 Minuten"
+      ],
+      [
+       "Statische Analyse",
+       "5 Minuten"
+      ],
+      [
+       "Integrationstests",
+       "14 Minuten"
+      ],
+      [
+       "End-to-End-Tests",
+       "21 Minuten"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Reihenfolge und Laufzeit einer CI-Pipeline planen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen die Pipeline und werten den letzten Monat aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Reihenfolge der Prüfschritte nach dem Prinzip schneller Rückmeldung (fail fast)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schnelle und billige Prüfungen laufen zuerst, damit häufige Fehler nach wenigen Minuten gemeldet werden. Scheitert der Build, sind alle Tests sinnlos; scheitern Unit-Tests oder Analyse, werden die teuren Integrations- und End-to-End-Tests gar nicht erst gestartet."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zur Reihenfolge, z. B. schnelle Prüfungen zuerst, teure Tests nur nach Erfolg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was geschieht, wenn die statische Analyse fehlschlägt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Pipeline bricht nach dieser Stufe ab, Integrations- und End-to-End-Tests starten nicht, und der Entwickler bekommt sofort eine Meldung mit den Befunden; die Änderung kann nicht zusammengeführt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Abbruch ohne teure Tests, Meldung an den Entwickler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Prüfschritte, die eine CI-Pipeline enthalten kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prüfung der Abhängigkeiten auf bekannte Lücken",
+       "Prüfung der Lizenzen",
+       "Prüfung der Formatierung",
+       "Suche nach Geheimnissen im Code",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der Pipeline ohne Parallelisierung (in Minuten)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 51,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 + 7 + 5 + 14 + 21 = 51 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aller Schritte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der Pipeline mit Parallelisierung (in Minuten)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 32,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Build 4 Minuten",
+       "Unit-Tests und Analyse parallel: der längere Schritt mit 7 Minuten",
+       "Integrations- und End-to-End-Tests parallel: der längere Schritt mit 21 Minuten",
+       "4 + 7 + 21 = 32 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "längerer Schritt von Unit-Tests und Analyse",
+        "punkte": 1
+       },
+       {
+        "text": "längerer Schritt von Integrations- und End-to-End-Tests",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeitersparnis durch die Parallelisierung im Verhältnis zur Laufzeit ohne Parallelisierung (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 37.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "51 - 32 = 19 Minuten",
+       "19 / 51 = 0,37254...",
+       "rund 37,25 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch 51 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die bezahlten Rechenminuten des letzten Monats (in Minuten)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 10200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bezahlt wird jeder Schritt, auch parallel: 51 Minuten je Pipeline",
+       "200 · 51 = 10 200 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aller Schritte je Lauf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des CI-Dienstes im letzten Monat (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 81.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 200 · 0,008 = 81,60 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Rechenminuten mal 0,008 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich die Parallelisierung lohnt, obwohl sie die Kosten des CI-Dienstes nicht senkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Entwickler warten je Lauf 19 Minuten weniger auf die Rückmeldung, im Monat 200 · 19 = 3 800 Minuten; ihre Arbeitszeit ist viel teurer als die Rechenminuten, und Fehler werden schneller behoben."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. kürzere Wartezeit der Entwickler, Arbeitszeit teurer als Rechenzeit",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u156",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 156,
+   "firma": "Bastelladen Klebestift",
+   "ausgangssituation": [
+    "Der Onlineshop des Bastelladens Klebestift liefert ab 40,00 Euro Warenwert versandkostenfrei, darunter kostet der Versand 3,95 Euro. Eine Kundin beschwert sich: Ihr Warenkorb mit 18,49 + 14,11 + 7,40 Euro wurde mit Versandkosten berechnet. Der Code steht in Anlage 1.",
+    "Die Hotline meldet 52 solche Beschwerden im Monat. Jede Erstattung kostet die Versandkosten und 5,50 Euro Bearbeitung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion versand (Python)",
+     "zeilen": [
+      "def versand(preise):",
+      "    gesamt = 0.0",
+      "    for p in preise:",
+      "        gesamt += p",
+      "    if gesamt >= 40.0:",
+      "        return 0.0",
+      "    return 3.95"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rundungsfehler bei der Versandkostengrenze",
+    "punkte": 20,
+    "einleitung": [
+     "Sie untersuchen den Fehler."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum versand([18.49, 14.11, 7.40]) den Wert 3.95 liefert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gleitkommazahlen (float) speichern Dezimalbrüche wie 18,49 nur näherungsweise im Binärsystem. Die schrittweise Addition ergibt 39,99999999999999 statt 40,00; der Vergleich gesamt >= 40.0 ist deshalb falsch, und es werden 3,95 Euro berechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "binäre Näherung, Summe knapp unter 40, Vergleich falsch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Darstellungen, mit denen Geldbeträge exakt gespeichert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ganze Cent-Beträge als Ganzzahl",
+       "Decimal in Python",
+       "BigDecimal in Java",
+       "decimal in C#",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine korrigierte Fassung der Funktion in Python, die mit ganzen Cent-Beträgen rechnet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def versand_cent(preise_cent):",
+       "    gesamt = sum(preise_cent)",
+       "    if gesamt >= 4000:",
+       "        return 0",
+       "    return 395",
+       "versand_cent([1849, 1411, 740]) liefert 0, weil die Summe genau 4000 Cent ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Preise als ganze Cent addiert",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleich mit 4000 Cent",
+        "punkte": 1
+       },
+       {
+        "text": "Rückgabe 0 bzw. 395 Cent",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Darstellung in ganzen Cent den Fehler behebt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ganze Zahlen werden exakt gespeichert; Addition und Vergleich liefern deshalb genau 4000 und nicht einen Wert knapp darunter."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Ganzzahlen exakt, Vergleich mit genau 4000",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je Beschwerde (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 9.45,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3,95 + 5,50 = 9,45 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Versandkosten plus Bearbeitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten durch den Fehler (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 491.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "52 · 9,45 = 491,40 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Beschwerden mal Kosten je Fall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Qualitätsmaßnahmen, die den Fehler vor der Auslieferung gefunden hätten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Grenzwerttest mit einem Warenkorb von genau 40,00 Euro aus mehreren Einzelpreisen.",
+       "Review-Regel oder Regel der statischen Analyse, die float für Geldbeträge verbietet."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Grenzwerttest genau 40,00 Euro aus mehreren Preisen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Regel gegen float bei Geld in Review oder Analyse",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u157",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 157,
+   "firma": "Gruppenreisen Wanderfalke",
+   "ausgangssituation": [
+    "Der Reiseveranstalter Gruppenreisen Wanderfalke lässt ein Buchungsportal für Gruppenreisen entwickeln. Das Pflichtenheft enthält 30 Anforderungen. Vor der Abnahme prüft die Qualitätssicherung, ob jede Anforderung getestet ist. Einen Ausschnitt der Rückverfolgbarkeitsmatrix (Traceability-Matrix) zeigt Anlage 1.",
+    "Gesamtauswertung: 27 der 30 Anforderungen haben mindestens einen Testfall; bei 22 Anforderungen sind alle zugeordneten Testfälle bestanden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt der Rückverfolgbarkeitsmatrix",
+     "spalten": [
+      "Anforderung",
+      "Testfälle",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "A01 Reise suchen",
+       "T01, T02, T03",
+       "alle bestanden"
+      ],
+      [
+       "A02 Gruppe buchen",
+       "T04, T05",
+       "T05 fehlgeschlagen"
+      ],
+      [
+       "A03 Anzahlung",
+       "T06",
+       "bestanden"
+      ],
+      [
+       "A04 Storno",
+       "keiner",
+       "nicht getestet"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anforderungsüberdeckung mit einer Rückverfolgbarkeitsmatrix",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bereiten die Abnahme vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck einer Rückverfolgbarkeitsmatrix."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie verknüpft jede Anforderung mit den Testfällen, die sie prüfen, und mit deren Ergebnis. So ist sichtbar, welche Anforderungen nicht getestet sind und welche Tests bei einer Änderung wiederholt werden müssen."
+      ],
+      "hinweise": [
+       {
+        "text": "Anforderung mit Testfällen und Ergebnis verknüpft, Lücken und betroffene Tests sichtbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau einer Rückverfolgbarkeitsmatrix."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zeilen sind Anforderungen mit Kennung, Spalten die zugeordneten Testfälle und ihre Ergebnisse; dazu Version und Datum des Testlaufs."
+      ],
+      "hinweise": [
+       {
+        "text": "Anforderungen mit Kennung, Testfälle, Ergebnisse, Stand",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anlässe, bei denen die Matrix ausgewertet wird."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "vor der Abnahme",
+       "bei Änderung einer Anforderung zur Auswahl der Regressionstests",
+       "nach jedem Testlauf zur Statusmeldung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anforderungsüberdeckung (in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "27 / 30 = 0,9 = 90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "27 durch 30",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Anforderungen, bei denen alle Testfälle bestanden sind (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 73.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "22 / 30 = 0,7333...",
+       "rund 73,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "22 durch 30",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Anforderungen, bei denen mindestens ein zugeordneter Testfall nicht bestanden ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anforderungen",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "27 - 22 = 5 Anforderungen"
+      ],
+      "hinweise": [
+       {
+        "text": "getestete minus vollständig bestandene",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Stand für eine Abnahme reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: Es gibt ungetestete Anforderungen, darunter das Storno, das rechtlich und finanziell wichtig ist; zudem sind Fehler in getesteten Anforderungen offen."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. ungetestetes Storno rechtlich und finanziell wichtig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen für die beiden Anforderungen A02 und A04."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A02: Fehler aus T05 im Fehlerbericht dokumentieren, beheben, T05 nachtesten und die Tests von A02 im Regressionstest wiederholen.",
+       "A04: Testfälle zum Storno aus dem Pflichtenheft ableiten, z. B. innerhalb und außerhalb der kostenlosen Frist und mit einzelnen Absagen, durchführen und in die Matrix eintragen."
+      ],
+      "hinweise": [
+       {
+        "text": "A02: Fehler beheben, T05 nachtesten, Regressionstest",
+        "punkte": 2
+       },
+       {
+        "text": "A04: Testfälle ableiten, durchführen, Matrix ergänzen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u158",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 158,
+   "firma": "Tierpark Flamingoteich",
+   "ausgangssituation": [
+    "Der Tierpark Flamingoteich verkauft Jahreskarten online, jedes Jahr am 1. Dezember mit Frühbucherpreis. Zum Verkaufsstart erwartet der Tierpark 480 gleichzeitig aktive Nutzer. Ein Nutzer schickt im Mittel nach einer Denkzeit von 11 Sekunden die nächste Anfrage.",
+    "Ein Lasttest zeigt: Der Server schafft höchstens 36 Anfragen je Sekunde. Gefordert ist eine mittlere Antwortzeit von höchstens 1 Sekunde.",
+    "Für geschlossene Systeme gilt das Antwortzeitgesetz: Durchsatz X = N / (R + Z) mit N Nutzern, Antwortzeit R und Denkzeit Z."
+   ],
+   "aufgabe": {
+    "titel": "Antwortzeitgesetz für den Jahreskarten-Shop anwenden",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bewerten die Leistung des Shops."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Testarten Lasttest, Stresstest und Dauertest."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Lasttest: Prüfung bei der erwarteten Last, ob die Anforderungen erfüllt sind.",
+       "Stresstest: Last über das Erwartete hinaus steigern, um die Belastungsgrenze und das Verhalten bei Überlast zu finden.",
+       "Dauertest: erwartete Last über viele Stunden, um Speicherlecks und langsam wachsende Probleme zu finden."
+      ],
+      "hinweise": [
+       {
+        "text": "Lasttest: erwartete Last, Anforderungen prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Stresstest: über die Grenze, Verhalten bei Überlast",
+        "punkte": 2
+       },
+       {
+        "text": "Dauertest: lange Zeit, Speicherlecks",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Durchsatz, der für die Anforderung nötig ist (in Anfragen pro Sekunde)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen/s",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "X = 480 / (1 + 11) = 480 / 12 = 40 Anfragen je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit R = 1 und Z = 11",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Antwortzeit, die sich bei 36 Anfragen je Sekunde einstellt (in Sekunden). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 2.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "R = N / X - Z",
+       "480 / 36 = 13,333...",
+       "13,333... - 11 = 2,333..., rund 2,33 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel nach R umgestellt",
+        "punkte": 1
+       },
+       {
+        "text": "480 durch 36",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Nutzer der Server bei 1 Sekunde Antwortzeit höchstens bedienen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nutzer",
+       "ergebnis": 432,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "N = X · (R + Z) = 36 · (1 + 11) = 432 Nutzer"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel nach N umgestellt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Lösungen mit je einem Vorteil und einem Nachteil."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Zweiter Server hinter einem Lastverteiler: hebt den Durchsatz über 40 Anfragen je Sekunde; kostet aber Betrieb und Tests.",
+       "Virtueller Warteraum, der nur so viele Nutzer in den Shop lässt, wie der Server bedienen kann: günstig und fair; die Wartenden brauchen aber Geduld."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lösung mit Vorteil und Nachteil, z. B. zweiter Server: mehr Durchsatz, höhere Kosten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Lösung mit Vorteil und Nachteil, z. B. Warteraum: günstig, Wartezeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Wirksamkeit der gewählten Lösung nachgewiesen wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nach der Änderung wird der Lasttest mit 480 Nutzern und 11 Sekunden Denkzeit wiederholt und die mittlere Antwortzeit gegen 1 Sekunde geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "Lasttest mit 480 Nutzern wiederholen, gegen 1 Sekunde prüfen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u159",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 159,
+   "firma": "Tourismusverband Felsenpfad",
+   "ausgangssituation": [
+    "Der Tourismusverband Felsenpfad lässt eine App mit Wanderrouten, Karten ohne Netz und Einkehrtipps entwickeln. Nach einem internen Test wurde die App vier Wochen lang an 700 freiwillige Wanderer ausgegeben. Das Ergebnis des Betatests steht in Anlage 1.",
+    "Von den Abstürzen unter Android traten 38 auf Geräten mit wenig Arbeitsspeicher beim Laden großer Karten auf.",
+    "Ziel für die Freigabe: mindestens 99,8 % absturzfreie Sitzungen über beide Plattformen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis des Betatests",
+     "spalten": [
+      "Plattform",
+      "Sitzungen",
+      "Abstürze"
+     ],
+     "zeilen": [
+      [
+       "Android",
+       "15 000",
+       "50"
+      ],
+      [
+       "iOS",
+       "9 000",
+       "6"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Betatest einer Wander-App auswerten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten den Betatest aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zwischen Alphatest und Betatest."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ort: Der Alphatest findet beim Hersteller statt, der Betatest bei echten Nutzern in ihrer eigenen Umgebung.",
+       "Beobachtung: Im Alphatest lassen sich Fehler direkt beobachten und nachstellen; der Betatest zeigt Fehler, die im Labor nicht auftreten, etwa durch schwaches Netz oder alte Geräte."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. beim Hersteller gegen bei echten Nutzern",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. unter Aufsicht beobachtbar gegen echte Geräte und Umgebung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Betatest für diese App besonders wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Karten ohne Netz, wechselnder Empfang im Gelände und viele verschiedene Geräte lassen sich im Labor kaum nachstellen; erst echte Wanderungen zeigen diese Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Gelände, Empfang und Gerätevielfalt im Labor kaum nachstellbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Abstürzen je 1 000 Sitzungen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Plattform",
+        "Abstürze je 1 000 Sitzungen"
+       ],
+       "zeilen": [
+        [
+         "Android",
+         {
+          "loesung": [
+           "3,33",
+           "3.33"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "iOS",
+         {
+          "loesung": [
+           "0,67",
+           "0.67"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamt",
+         {
+          "loesung": [
+           "2,33",
+           "2.33"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Android: 50 / 15 000 · 1 000 = 3,33",
+       "iOS: 6 / 9 000 · 1 000 = 0,67",
+       "gesamt: 56 / 24 000 · 1 000 = 2,33"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil absturzfreier Sitzungen über beide Plattformen (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.77,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(24 000 - 56) / 24 000 = 23 944 / 24 000 = 0,99766...",
+       "rund 99,77 %"
+      ],
+      "hinweise": [
+       {
+        "text": "absturzfreie durch alle Sitzungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Android-Abstürze auf Geräten mit wenig Arbeitsspeicher (in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 76,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "38 / 50 = 0,76 = 76 %"
+      ],
+      "hinweise": [
+       {
+        "text": "38 durch alle Android-Abstürze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Abstürze bei gleicher Sitzungszahl höchstens erlaubt sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Abstürze",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,2 % von 24 000 = 48 Abstürze"
+      ],
+      "hinweise": [
+       {
+        "text": "0,2 % aller Sitzungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, um wie viele Abstürze die Zahl mindestens sinken muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Abstürze",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "56 - 48 = 8 Abstürze"
+      ],
+      "hinweise": [
+       {
+        "text": "Abstürze minus erlaubte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine gezielte Maßnahme gegen die häufigste Absturzursache."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Karten in Kacheln laden und nur den sichtbaren Ausschnitt im Speicher halten, damit Geräte mit wenig Arbeitsspeicher nicht abstürzen; danach mit einer neuen Betaversion auf genau diesen Geräten erneut messen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Karten in Kacheln laden, nur sichtbaren Ausschnitt halten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u160",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 160,
+   "firma": "Fitnessstudio Hantelhain",
+   "ausgangssituation": [
+    "Das Fitnessstudio Hantelhain mit 2 800 Mitgliedern betreibt ein Portal für Kursbuchungen. Beim Code-Review fällt die Funktion in Anlage 1 auf.",
+    "Annahmen für einen Angreifer, der die Datenbank erbeutet (vereinfacht): Die Passwörter haben 8 Zeichen aus den 26 Kleinbuchstaben. Eine Grafikkarte berechnet 40 Milliarden MD5-Werte je Sekunde, aber nur 25 000 bcrypt-Werte (Kostenfaktor 12) je Sekunde. Ein Tag hat 86 400 Sekunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion speichere_passwort (Python)",
+     "zeilen": [
+      "import hashlib",
+      "def speichere_passwort(benutzer, passwort):",
+      "    h = hashlib.md5(passwort.encode()).hexdigest()",
+      "    db.execute(\"UPDATE mitglied SET pw = ? WHERE name = ?\", (h, benutzer))"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Passwortspeicherung im Mitgliederportal prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bewerten die Passwortspeicherung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schwächen dieser Passwortspeicherung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "MD5 ist sehr schnell und für Passwörter ungeeignet, weil Angreifer Milliarden Versuche je Sekunde machen können.",
+       "Es wird kein Salt verwendet: Gleiche Passwörter ergeben gleiche Hashwerte, und vorberechnete Tabellen (Rainbow Tables) können direkt genutzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "MD5 zu schnell, viele Versuche je Sekunde",
+        "punkte": 2
+       },
+       {
+        "text": "kein Salt, gleiche Hashwerte bzw. vorberechnete Tabellen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der möglichen Passwörter."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Passwörter",
+       "ergebnis": 208827064576,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "26 hoch 8 = 208 827 064 576"
+      ],
+      "hinweise": [
+       {
+        "text": "26 hoch 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller Passwörter mit MD5 braucht (in Sekunden). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 5.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "208 827 064 576 / 40 000 000 000 = 5,2206...",
+       "rund 5,22 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl durch 40 Milliarden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller Passwörter mit bcrypt braucht (in Tagen). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 96.68,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "208 827 064 576 / 25 000 = 8 353 082,58 Sekunden",
+       "8 353 082,58 / 86 400 = 96,679...",
+       "rund 96,68 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl durch 25 000",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Tage umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zusätzlich eine strengere Passwortregel nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auch mit bcrypt sind alle Passwörter aus 8 Kleinbuchstaben in rund drei Monaten durchprobiert; erst längere Passwörter mit mehr Zeichenarten vergrößern die Zahl der Möglichkeiten so stark, dass das Durchprobieren nicht mehr lohnt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. auch bcrypt in Monaten durchprobiert, Länge und Zeichenarten vergrößern den Suchraum",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine sichere Fassung der Funktion in Python mit bcrypt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "import bcrypt",
+       "def speichere_passwort(benutzer, passwort):",
+       "    h = bcrypt.hashpw(passwort.encode(), bcrypt.gensalt(rounds=12))",
+       "    db.execute(\"UPDATE mitglied SET pw = ? WHERE name = ?\", (h, benutzer))",
+       "bcrypt erzeugt für jedes Passwort ein eigenes Salt und speichert es im Hashwert mit; alternativ ist Argon2id geeignet."
+      ],
+      "hinweise": [
+       {
+        "text": "bcrypt.hashpw mit eigenem Salt je Passwort (gensalt)",
+        "punkte": 2
+       },
+       {
+        "text": "Kostenfaktor 12 angegeben",
+        "punkte": 1
+       },
+       {
+        "text": "Hashwert gespeichert, nicht das Passwort",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die bestehenden MD5-Werte umgestellt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei der nächsten erfolgreichen Anmeldung wird das eingegebene Passwort gegen den MD5-Wert geprüft und sofort mit bcrypt neu gespeichert. Konten ohne Anmeldung nach einer Frist müssen ihr Passwort zurücksetzen; die alten MD5-Werte werden gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "bei Anmeldung prüfen und neu speichern, Rest zurücksetzen, MD5-Werte löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u161",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 161,
+   "firma": "Druckerei Letternblau",
+   "ausgangssituation": [
+    "Die Druckerei Letternblau entwickelt ihre Software für Angebote und Druckaufträge mit einem kleinen eigenen Team. Die Inhaberin fragt in der Quartalsrunde, ob die Qualität besser geworden ist. Die Zahlen stehen in Anlage 1.",
+    "R1 bis R3 waren je ein Quartal im Betrieb, R4 erst seit sechs Wochen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zahlen je Release",
+     "spalten": [
+      "Release",
+      "Fehler im Betrieb",
+      "neue Funktionen (Story Points)"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "30",
+       "50"
+      ],
+      [
+       "R2",
+       "21",
+       "30"
+      ],
+      [
+       "R3",
+       "26",
+       "65"
+      ],
+      [
+       "R4",
+       "16",
+       "32"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fehlertrend über vier Releases vorstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie bereiten die Quartalsrunde vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abnahme der Fehlerzahl von R3 zu R4 (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 38.46,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(26 - 16) / 26 = 0,38461...",
+       "rund 38,46 % weniger Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch den Wert von R3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abnahme der Fehlerzahl von R1 zu R4 (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 46.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(30 - 16) / 30 = 0,46666...",
+       "rund 46,67 % weniger Fehler"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch den Wert von R1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Wert von R4 noch nicht endgültig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "R4 ist erst sechs Wochen im Betrieb, die anderen Releases je ein Quartal; Fehler aus R4 können noch gemeldet werden, der Vergleich ist deshalb zu günstig für R4."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. kürzerer Beobachtungszeitraum, Fehler kommen noch nach",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Fehlern je Story Point. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Release",
+        "Fehler je Story Point"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "0,60",
+           "0.60"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "0,70",
+           "0.70"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "0,40",
+           "0.40"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R4",
+         {
+          "loesung": [
+           "0,50",
+           "0.50"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 30 / 50 = 0,60",
+       "R2 21 / 30 = 0,70",
+       "R3 26 / 65 = 0,40",
+       "R4 16 / 32 = 0,50"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum diese Kennzahl für den Vergleich besser geeignet ist als die reine Fehlerzahl."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die reine Fehlerzahl hängt vom Umfang ab: R3 wirkt mit 26 Fehlern schlecht, hatte aber mehr als doppelt so viele neue Funktionen wie R2; bezogen auf den Umfang hat R3 den besten Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlerzahl hängt vom Umfang ab, Bezug auf Story Points macht vergleichbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die Quartalsrunde zwei Festlegungen: ein passendes Diagramm und die Kernaussage."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Diagramm: Linie der Fehler je Story Point über die vier Releases, wenn nötig mit Säulen der Fehlerzahl auf einer zweiten Achse.",
+       "Kernaussage: Je Funktionsumfang treten seit R2 weniger Fehler auf; R4 ist wegen der kurzen Zeit im Betrieb nur vorläufig."
+      ],
+      "hinweise": [
+       {
+        "text": "Diagramm passend zum Verlauf über Releases",
+        "punkte": 2
+       },
+       {
+        "text": "verständliche Kernaussage mit Vorbehalt zu R4",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, damit die Zahlen künftig besser vergleichbar sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehler jedes Releases werden über einen gleich langen Zeitraum nach der Auslieferung gezählt, z. B. die ersten zwölf Wochen, und nach Schwere getrennt ausgewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. gleich langer Zählzeitraum je Release",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u162",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 162,
+   "firma": "Textilpflege Seifenblase",
+   "ausgangssituation": [
+    "Die Großwäscherei Textilpflege Seifenblase für Hotels und Kliniken nutzt eine Software für Aufträge, Wiegen und Lieferscheine. Im letzten Jahr wurden 120 Fehler im Betrieb gemeldet und ihre Ursachen bestimmt, siehe Anlage 1.",
+    "Das Team kann im nächsten Quartal zwei Ursachen gründlich angehen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ursachen der Betriebsfehler",
+     "spalten": [
+      "Ursache",
+      "Anzahl"
+     ],
+     "zeilen": [
+      [
+       "Eingaben ohne Plausibilitätsprüfung",
+       "48"
+      ],
+      [
+       "Schnittstelle zur Waage",
+       "30"
+      ],
+      [
+       "Datum und Zeitzone",
+       "18"
+      ],
+      [
+       "Rundung bei Gewichtspreisen",
+       "14"
+      ],
+      [
+       "Sonstige",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Pareto-Analyse der Betriebsfehler einer Auftragssoftware",
+    "punkte": 22,
+    "einleitung": [
+     "Sie werten die Fehler aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Anteil jeder Ursache an allen Fehlern in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ursache",
+        "Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "Eingaben ohne Plausibilitätsprüfung",
+         {
+          "loesung": [
+           "40,00",
+           "40.00",
+           "40,00 %",
+           "40,00%",
+           "40.00 %",
+           "40.00%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Schnittstelle zur Waage",
+         {
+          "loesung": [
+           "25,00",
+           "25.00",
+           "25,00 %",
+           "25,00%",
+           "25.00 %",
+           "25.00%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Datum und Zeitzone",
+         {
+          "loesung": [
+           "15,00",
+           "15.00",
+           "15,00 %",
+           "15,00%",
+           "15.00 %",
+           "15.00%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Rundung bei Gewichtspreisen",
+         {
+          "loesung": [
+           "11,67",
+           "11.67",
+           "11,67 %",
+           "11,67%",
+           "11.67 %",
+           "11.67%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sonstige",
+         {
+          "loesung": [
+           "8,33",
+           "8.33",
+           "8,33 %",
+           "8,33%",
+           "8.33 %",
+           "8.33%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "48 / 120 = 40,00 %",
+       "30 / 120 = 25,00 %",
+       "18 / 120 = 15,00 %",
+       "14 / 120 = 11,67 %",
+       "10 / 120 = 8,33 %"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gemeinsamen Anteil der drei häufigsten Ursachen (in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 80,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(48 + 30 + 18) / 120 = 96 / 120 = 0,8 = 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der drei größten Anzahlen durch 120",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Pareto-Prinzip an diesem Beispiel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wenige Ursachen erzeugen den größten Teil der Wirkung: Hier verursachen zwei von fünf Ursachen fast zwei Drittel der Fehler. Ein Pareto-Diagramm zeigt die Ursachen als absteigend sortierte Säulen mit einer Linie der kumulierten Anteile."
+      ],
+      "hinweise": [
+       {
+        "text": "wenige Ursachen, großer Teil der Fehler, mit Bezug auf die Zahlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zwei Ursachen, die das Team angehen soll."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Eingaben ohne Plausibilitätsprüfung (48)",
+       "Schnittstelle zur Waage (30)"
+      ],
+      "hinweise": [
+       {
+        "text": "Eingaben ohne Plausibilitätsprüfung",
+        "punkte": 1
+       },
+       {
+        "text": "Schnittstelle zur Waage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fehler, der mit diesen zwei Ursachen erfasst wird (in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 65,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(48 + 30) / 120 = 78 / 120 = 0,65 = 65 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der zwei Anzahlen durch 120",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Schnittstelle zur Waage eine beispielhafte Ursachenanalyse mit der 5-Why-Methode (fünf Warum-Fragen mit Antwort)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Warum war der Lieferschein falsch? Das Gewicht war 0 kg.",
+       "Warum war das Gewicht 0 kg? Die Software hat keinen Wert von der Waage erhalten.",
+       "Warum kam kein Wert? Die Waage war gerade neu gestartet und hat nicht geantwortet.",
+       "Warum hat die Software trotzdem gespeichert? Sie behandelt eine fehlende Antwort wie den Wert 0.",
+       "Warum fiel das nicht im Test auf? Die Schnittstelle wurde nur mit einer immer erreichbaren Simulation getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "je sinnvolle Warum-Stufe, die auf der vorigen Antwort aufbaut, z. B. Gewicht 0 kg",
+        "punkte": 1
+       },
+       {
+        "text": "je sinnvolle Warum-Stufe, die auf der vorigen Antwort aufbaut, z. B. kein Wert von der Waage",
+        "punkte": 1
+       },
+       {
+        "text": "je sinnvolle Warum-Stufe, die auf der vorigen Antwort aufbaut, z. B. Waage startete neu",
+        "punkte": 1
+       },
+       {
+        "text": "je sinnvolle Warum-Stufe, die auf der vorigen Antwort aufbaut, z. B. fehlende Antwort als 0 behandelt",
+        "punkte": 1
+       },
+       {
+        "text": "je sinnvolle Warum-Stufe, die auf der vorigen Antwort aufbaut, z. B. Test nur mit immer erreichbarer Simulation",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, die an der gefundenen Grundursache ansetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehlende oder unplausible Werte lösen eine Meldung und eine Wiederholung aus, und die Testsimulation der Waage spielt auch Ausfälle und Zeitüberschreitungen nach."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Bezug zur Grundursache, z. B. fehlender Wert führt zu Meldung, Simulation mit Ausfällen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u163",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 163,
+   "firma": "Steuerberatung Zahlenwerk",
+   "ausgangssituation": [
+    "Die Steuerberatung Zahlenwerk lässt ihre Software für den Belegaustausch mit Mandanten weiterentwickeln. Die automatisierten Tests laufen inzwischen fast zwei Stunden, deshalb werden sie nur noch einmal pro Woche gestartet. Bestand und Vorschlag des Teams stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestand und Vorschlag",
+     "spalten": [
+      "Testart",
+      "Anzahl heute",
+      "Anzahl Vorschlag",
+      "Laufzeit je Test"
+     ],
+     "zeilen": [
+      [
+       "Unit-Tests",
+       "150",
+       "900",
+       "0,04 Sekunden"
+      ],
+      [
+       "Integrationstests",
+       "80",
+       "140",
+       "3 Sekunden"
+      ],
+      [
+       "End-to-End-Tests (Oberfläche)",
+       "160",
+       "25",
+       "40 Sekunden"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testpyramide für die Mandantensoftware planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie beraten das Team."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Modell der Testpyramide."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Viele schnelle, billige Unit-Tests bilden die breite Basis, weniger Integrationstests die Mitte und nur wenige langsame End-to-End-Tests die Spitze."
+      ],
+      "hinweise": [
+       {
+        "text": "viele Unit-Tests unten, wenige End-to-End-Tests oben, mit Begründung über Dauer und Kosten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der heutige Bestand dem Modell nicht entspricht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es gibt mehr End-to-End-Tests als Unit-Tests, also eine umgekehrte Pyramide (Eistüte); solche Tests sind langsam, brechen bei kleinen Änderungen der Oberfläche und zeigen schlecht, wo der Fehler liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. mehr End-to-End- als Unit-Tests, langsam und anfällig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit des heutigen Bestands (in Minuten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 110.77,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "150 · 0,04 = 6 s, 80 · 3 = 240 s, 160 · 40 = 6 400 s",
+       "zusammen 6 646 s",
+       "6 646 / 60 = 110,77 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Sekunden je Testart",
+        "punkte": 1
+       },
+       {
+        "text": "Summe in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit des Vorschlags (in Minuten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 24.27,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "900 · 0,04 = 36 s, 140 · 3 = 420 s, 25 · 40 = 1 000 s",
+       "zusammen 1 456 s",
+       "1 456 / 60 = 24,27 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der drei Testarten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der End-to-End-Tests an der heutigen Laufzeit (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 96.3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 400 / 6 646 = 0,96298...",
+       "rund 96,30 %"
+      ],
+      "hinweise": [
+       {
+        "text": "End-to-End-Sekunden durch Gesamtsekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des Vorschlags."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Vorschlag ist sinnvoll: Die Laufzeit sinkt auf etwa ein Fünftel, die Tests können bei jeder Änderung laufen und Fehler fallen sofort auf; die fachliche Logik wird dafür in Unit-Tests geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. kurze Laufzeit, Tests bei jeder Änderung möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Abläufe, die als End-to-End-Tests bleiben sollten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Anmeldung des Mandanten mit zweitem Faktor und Hochladen eines Belegs.",
+       "Abruf des Belegs in der Kanzlei und Freigabe einer Auswertung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Ablauf aus Sicht der Nutzer mit Beschreibung, z. B. Anmeldung und Beleg hochladen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Ablauf aus Sicht der Nutzer mit Beschreibung, z. B. Beleg in der Kanzlei abrufen und freigeben",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u164",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 164,
+   "firma": "Rollerverleih Flitzepunkt",
+   "ausgangssituation": [
+    "Der Rollerverleih Flitzepunkt prüft jede Änderung seiner App in einer CI-Pipeline. In den letzten 60 Läufen war die Pipeline 18 Mal rot. In 13 dieser Fälle lag es an denselben 3 Tests, die beim Wiederholen ohne Änderung grün waren. Jeder solche Fehlalarm kostet das Team im Mittel 20 Minuten.",
+    "Abgerechnet wird je Minute in Cent: Minuten zwischen 6 und 22 Uhr kosten 25 Cent, Minuten zwischen 22 und 6 Uhr 15 Cent. Jede Minute wird mit dem Tarif zu ihrem Beginn abgerechnet. Einer der instabilen Tests steht in Anlage 1. Die Pipeline läuft auch nachts."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Instabiler Test (Python)",
+     "zeilen": [
+      "def test_preis_fahrt():",
+      "    fahrt = Fahrt(beginn=datetime.now(), minuten=20)",
+      "    assert fahrt.preis_cent() == 500"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Instabile automatisierte Tests einer Verleih-App",
+    "punkte": 20,
+    "einleitung": [
+     "Sie untersuchen die instabilen Tests."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was instabile Tests (flaky tests) sind."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Instabile Tests liefern bei gleichem Code mal Erfolg und mal Fehler; das Team ignoriert rote Läufe dann irgendwann und übersieht echte Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Code, wechselndes Ergebnis, Gefahr des Ignorierens",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei typische Ursachen instabiler Tests."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abhängigkeit von Uhrzeit oder Datum",
+       "feste Wartezeiten bei asynchronen Abläufen",
+       "gemeinsame Testdaten, die sich Tests gegenseitig verändern",
+       "Abhängigkeit von externen Diensten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fehlalarme an den roten Läufen (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 72.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13 / 18 = 0,7222...",
+       "rund 72,22 %"
+      ],
+      "hinweise": [
+       {
+        "text": "13 durch 18",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Zeitverlust durch die Fehlalarme (in Stunden). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 4.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13 · 20 = 260 Minuten",
+       "260 / 60 = 4,333..., rund 4,33 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlalarme mal 20 Minuten in Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Zeitraum der Startzeit, in dem der Test in Anlage 1 fehlschlägt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Test erwartet 20 Minuten Tagtarif. Er schlägt fehl, sobald mindestens eine Minute ab 22 Uhr oder vor 6 Uhr beginnt, also bei einem Start von 21:41 Uhr bis 5:59 Uhr."
+      ],
+      "hinweise": [
+       {
+        "text": "Beginn 21:41 Uhr",
+        "punkte": 1
+       },
+       {
+        "text": "Ende 5:59 Uhr",
+        "punkte": 1
+       },
+       {
+        "text": "Begründung über die Tarifgrenze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis der Fahrt bei einem Start um 23:00 Uhr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Cent",
+       "ergebnis": 300,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 · 15 = 300 Cent"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Minuten im Nachttarif",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis der Fahrt bei einem Start um 21:50 Uhr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Cent",
+       "ergebnis": 400,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "21:50 bis 21:59: 10 · 25 = 250 Cent",
+       "22:00 bis 22:09: 10 · 15 = 150 Cent",
+       "250 + 150 = 400 Cent"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten an der Tarifgrenze aufgeteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine stabile Fassung des Tests mit festen Startzeiten für den Tagtarif und den Nachttarif."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def test_preis_fahrt_tag():",
+       "    fahrt = Fahrt(beginn=datetime(2026, 5, 4, 14, 0), minuten=20)",
+       "    assert fahrt.preis_cent() == 500",
+       "def test_preis_fahrt_nacht():",
+       "    fahrt = Fahrt(beginn=datetime(2026, 5, 4, 23, 0), minuten=20)",
+       "    assert fahrt.preis_cent() == 300"
+      ],
+      "hinweise": [
+       {
+        "text": "feste Startzeit statt datetime.now()",
+        "punkte": 2
+       },
+       {
+        "text": "Tagtest erwartet 500 Cent",
+        "punkte": 1
+       },
+       {
+        "text": "Nachttest mit passendem Erwartungswert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
