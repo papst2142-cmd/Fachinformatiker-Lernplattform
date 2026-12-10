@@ -52276,6 +52276,1287 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b1_u995",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessoptimierung",
+   "herkunft": 995,
+   "firma": "Wohnungsgenossenschaft Natternkopfried eG",
+   "ausgangssituation": [
+    "Die Wohnungsgenossenschaft Natternkopfried eG hat rund 1.100 Auszüge pro Jahr. Mitglieder warten im Mittel 38 Kalendertage auf die Abrechnung ihrer Mietkaution. Den größten Teil der Zeit liegt ein Fall und wartet auf einen Sammeltermin (Anlage 1); die eigentliche Bearbeitung dauert zusammen 5 Kalendertage.",
+    "Weil Fälle gleichmäßig über das Jahr ankommen, wartet ein Fall auf einen Sammeltermin im Mittel ein halbes Intervall. Auf die Fotos der Hausmeisterin wartet die Verwaltung im Mittel 4 Tage."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Sammeltermine im Ist-Ablauf",
+     "spalten": [
+      "Schritt",
+      "Sammeltermin",
+      "Intervall in Kalendertagen"
+     ],
+     "zeilen": [
+      [
+       "Protokoll in die Verwaltung",
+       "Postfach wird einmal pro Woche geleert",
+       "7"
+      ],
+      [
+       "Mietkonto abgleichen",
+       "Sammellauf der Buchhaltung einmal im Monat",
+       "30"
+      ],
+      [
+       "Abrechnung freigeben",
+       "wöchentliche Vorstandssitzung",
+       "7"
+      ],
+      [
+       "Kaution auszahlen",
+       "Zahllauf alle zwei Wochen",
+       "14"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Geplanter Soll-Ablauf",
+     "spalten": [
+      "Schritt",
+      "Soll"
+     ],
+     "zeilen": [
+      [
+       "Protokoll",
+       "Die Hausmeisterin erfasst Protokoll und Fotos auf dem Tablet; beides ist sofort in der Verwaltung."
+      ],
+      [
+       "Mietkonto",
+       "täglicher automatischer Abgleich"
+      ],
+      [
+       "Freigabe",
+       "Teamleitung gibt täglich frei"
+      ],
+      [
+       "Auszahlung",
+       "täglicher Zahllauf"
+      ],
+      [
+       "Bearbeitung",
+       "zusammen 3 Kalendertage"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wartezeiten durch Sammeltermine bei der Kautionsabrechnung einer Wohnungsgenossenschaft verkürzen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen zeigen, woher die Wartezeit kommt und wie stark der Soll-Ablauf sie senkt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein Fall auf einen Sammeltermin im Mittel ein halbes Intervall wartet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Fall kann zu jedem Zeitpunkt zwischen zwei Terminen ankommen: direkt vor dem Termin wartet er fast nicht, direkt danach ein ganzes Intervall. Bei gleichmäßiger Ankunft ergibt sich im Mittel die Hälfte."
+      ],
+      "hinweise": [
+       {
+        "text": "Ankunft gleichmäßig zwischen zwei Terminen, Mittel halbes Intervall",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Wartezeit je Sammeltermin in Kalendertagen (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Sammeltermin",
+        "mittlere Wartezeit in Tagen"
+       ],
+       "zeilen": [
+        [
+         "Postfach",
+         {
+          "loesung": [
+           "3,5",
+           "3.5",
+           "3,5 Tage",
+           "3,5Tage",
+           "3.5 Tage",
+           "3.5Tage"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sammellauf Mietkonto",
+         {
+          "loesung": [
+           "15",
+           "15 Tage",
+           "15Tage"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Vorstandssitzung",
+         {
+          "loesung": [
+           "3,5",
+           "3.5",
+           "3,5 Tage",
+           "3,5Tage",
+           "3.5 Tage",
+           "3.5Tage"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zahllauf",
+         {
+          "loesung": [
+           "7",
+           "7 Tage",
+           "7Tage"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "7 / 2 = 3,5 Tage",
+       "30 / 2 = 15 Tage",
+       "7 / 2 = 3,5 Tage",
+       "14 / 2 = 7 Tage",
+       "Probe: 3,5 + 4 + 15 + 3,5 + 7 + 5 = 38 Tage wie beobachtet"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Durchlaufzeit im Soll-Ablauf in Kalendertagen (Anlage 2). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kalendertage",
+       "ergebnis": 4.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Postfach und Fotowartezeit entfallen; Mietkonto täglich 1 / 2 = 0,5; Freigabe täglich 0,5; Zahllauf täglich 0,5; Bearbeitung 3; zusammen 4,5 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Postfach und Fotos entfallen",
+        "punkte": 1
+       },
+       {
+        "text": "drei tägliche Termine je 0,5 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "Bearbeitung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, welche Änderung allein die größte Wirkung hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der tägliche statt monatliche Abgleich des Mietkontos: Er senkt die mittlere Wartezeit von 15 auf 0,5 Tage, also um fast 15 der 38 Tage. Keine andere Änderung bringt so viel."
+      ],
+      "hinweise": [
+       {
+        "text": "Mietkonto-Abgleich, 15 Tage Wartezeit fast ganz weg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, wie die Wohnungsabnahme mit dem Tablet ablaufen soll."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Hausmeisterin geht ein vorgegebenes Formular Raum für Raum durch; Pflichtfelder und Pflichtfotos verhindern, dass etwas fehlt.",
+       "Das scheidende Mitglied unterschreibt auf dem Tablet und erhält das Protokoll sofort per E-Mail; der Fall erscheint ohne Postweg in der Verwaltung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebener Punkt, z. B. geführtes Formular mit Pflichtfeldern und Fotos",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig beschriebener Punkt, z. B. Unterschrift und sofortige Übermittlung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an das Tablet-Protokoll."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "funktioniert ohne Netz und überträgt später",
+       "Fotos werden dem Raum zugeordnet",
+       "Unterschrift auf dem Gerät",
+       "Daten nur für Berechtigte sichtbar",
+       "Export als PDF",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u996",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessoptimierung",
+   "herkunft": 996,
+   "firma": "Großwäscherei Zittergrasmoor KG",
+   "ausgangssituation": [
+    "Die Großwäscherei Zittergrasmoor KG wäscht Bettwäsche und Handtücher für 60 Hotels. Die Geschäftsführung möchte die Qualität monatlich mit einer Zahl verfolgen. Weil Reklamationen verschieden schwer wiegen, bekommt jede Art ein Gewicht (Anlage 1).",
+    "Im September wurden 350.000 Teile ausgeliefert, im Oktober 380.000 Teile."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Reklamationen nach Art",
+     "spalten": [
+      "Reklamationsart",
+      "Gewicht",
+      "September",
+      "Oktober"
+     ],
+     "zeilen": [
+      [
+       "Flecken nach der Wäsche",
+       "2",
+       "120",
+       "90"
+      ],
+      [
+       "Riss oder Loch",
+       "3",
+       "30",
+       "40"
+      ],
+      [
+       "Lieferung an falsches Hotel",
+       "5",
+       "12",
+       "6"
+      ],
+      [
+       "fehlende Teile",
+       "4",
+       "25",
+       "20"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Reklamationen einer Großwäscherei mit gewichteten Fehlerpunkten je 1.000 Teile bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Qualität beider Monate vergleichbar machen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Reklamationen gewichtet werden, statt sie nur zu zählen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Lieferung an ein falsches Hotel stört den Kunden viel stärker als ein Fleck. Ohne Gewicht zählen beide gleich, und eine Verbesserung bei vielen leichten Fehlern könnte eine Verschlechterung bei schweren verdecken."
+      ],
+      "hinweise": [
+       {
+        "text": "verschiedene Schwere, leichte Fehler verdecken sonst schwere",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerpunkte beider Monate (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monat",
+        "Fehlerpunkte"
+       ],
+       "zeilen": [
+        [
+         "September",
+         {
+          "loesung": [
+           "490"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Oktober",
+         {
+          "loesung": [
+           "410"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "September: 120 · 2 + 30 · 3 + 12 · 5 + 25 · 4 = 240 + 90 + 60 + 100 = 490",
+       "Oktober: 90 · 2 + 40 · 3 + 6 · 5 + 20 · 4 = 180 + 120 + 30 + 80 = 410"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Fehlerpunkte je 1.000 ausgelieferte Teile für beide Monate. Runden Sie auf zwei Nachkommastellen. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Fehlerpunkten im September und 400 im Oktober."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monat",
+        "Fehlerpunkte je 1.000 Teile"
+       ],
+       "zeilen": [
+        [
+         "September",
+         {
+          "loesung": [
+           "1,40",
+           "1,43",
+           "1.40",
+           "1.43"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Oktober",
+         {
+          "loesung": [
+           "1,08",
+           "1,05",
+           "1.08",
+           "1.05"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "September: 490 / 350.000 · 1.000 = 1,40",
+       "Oktober: 410 / 380.000 · 1.000 = 1,08"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob sich die Qualität verbessert hat und worauf die Geschäftsführung trotzdem achten sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: Je 1.000 Teile sinken die Fehlerpunkte von 1,40 auf 1,08, obwohl mehr ausgeliefert wurde. Die Risse sind aber von 30 auf 40 gestiegen; diese Art sollte gesondert beobachtet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "verbessert je 1.000 Teile, Risse steigen trotzdem",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen gegen die steigende Zahl der Risse."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wäschestücke werden nach einer festgelegten Zahl von Waschgängen ausgemustert; die Zahl wird über einen Chip im Saum gezählt.",
+       "Die Temperatur der Mangel und die Dosierung des Bleichmittels werden geprüft, weil zu viel Hitze und Chemie das Gewebe schwächen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebene Maßnahme, z. B. alte Wäsche planmäßig ausmustern",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig beschriebene Maßnahme, z. B. Mangeltemperatur und Chemie prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die eine Reklamation enthalten muss, damit sie ausgewertet werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hotel",
+       "Lieferdatum oder Lieferschein",
+       "Reklamationsart",
+       "Zahl der betroffenen Teile",
+       "Foto des Schadens",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u997",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessoptimierung",
+   "herkunft": 997,
+   "firma": "Hausgeräte Seifenkrautbühl GmbH",
+   "ausgangssituation": [
+    "Die Hausgeräte Seifenkrautbühl GmbH bearbeitet jährlich 36.000 Garantieanträge. Kundinnen und Kunden laden ein Foto des Kaufbelegs hoch; heute prüft eine Person jeden Antrag von Hand.",
+    "Künftig liest eine KI-gestützte Belegerkennung Kaufdatum, Händler und Gerätenummer aus und gibt zu jedem Feld einen Sicherheitswert. Erwartet wird: Bei 70 % der Anträge liegen alle Werte über der Schwelle; sie werden ohne Prüfung freigegeben, nur jeder 20. davon wird zur Kontrolle von einer Person geprüft. Die übrigen 30 % prüft eine Person wie bisher."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Erwartete Verteilung der Anträge",
+     "spalten": [
+      "Gruppe",
+      "Anteil",
+      "Behandlung"
+     ],
+     "zeilen": [
+      [
+       "alle Werte sicher",
+       "70 %",
+       "automatische Freigabe, jeder 20. Antrag zur Kontrolle"
+      ],
+      [
+       "mindestens ein Wert unsicher",
+       "30 %",
+       "Prüfung durch eine Person"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Garantieanträge eines Hausgeräteherstellers mit automatischer Belegerkennung und menschlicher Kontrolle umgestalten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen den neuen Ablauf beschreiben und die Rolle der Menschen darin bestimmen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Soll-Ablauf eines Antrags in drei Schritten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beleg hochladen: Das Foto wird geprüft, ob es lesbar ist; sonst wird der Kunde sofort um ein neues Foto gebeten.",
+       "Erkennung: Die KI liest die drei Felder und vergleicht sie mit Geräte- und Händlerdaten; je nach Sicherheitswert geht der Antrag in die automatische Freigabe oder zur Person.",
+       "Abschluss: Freigaben gehen an den Kundendienst; jede Ablehnung und jeder unsichere Antrag wird von einer Person entschieden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebener Schritt, z. B. Hochladen mit Lesbarkeitsprüfung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebener Schritt, z. B. Erkennung und Verzweigung nach Sicherheitswert",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig beschriebener Schritt, z. B. Freigabe oder Entscheidung durch eine Person",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Anträge pro Jahr künftig von einer Person geprüft werden (Anlage 1)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anträge",
+       "ergebnis": 12060,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30 % · 36.000 = 10.800; Kontrolle 70 % · 36.000 / 20 = 1.260; zusammen 12.060 Anträge"
+      ],
+      "hinweise": [
+       {
+        "text": "unsichere Anträge",
+        "punkte": 1
+       },
+       {
+        "text": "jeder 20. der sicheren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Anträge in Prozent, die ganz ohne menschliche Prüfung abgeschlossen werden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "70 % · (1 − 1 / 20) = 70 % · 95 % = 66,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anteil sicherer Anträge",
+        "punkte": 1
+       },
+       {
+        "text": "ohne die Kontrollstichprobe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken der automatischen Erkennung jeweils mit einer Gegenmaßnahme."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gefälschte oder bearbeitete Belege werden mit hoher Sicherheit gelesen und freigegeben; Gegenmaßnahme: Abgleich der Gerätenummer mit den Verkaufsdaten der Händler und auffällige Muster prüfen.",
+       "Die Erkennung wird bei neuen Belegformaten schlechter, ohne dass es auffällt; Gegenmaßnahme: Fehlerrate in der Kontrollstichprobe laufend auswerten und das Modell nachtrainieren.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläutertes Risiko mit Gegenmaßnahme, z. B. gefälschte Belege, Abgleich mit Verkaufsdaten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläutertes Risiko mit Gegenmaßnahme, z. B. nachlassende Erkennung, Kontrollstichprobe auswerten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Ablehnung nie allein von der Software entschieden werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Ablehnung hat eine rechtliche Wirkung für den Kunden. Nach der DSGVO dürfen Menschen solchen ausschließlich automatisierten Entscheidungen grundsätzlich nicht unterworfen werden; zudem kann die Software einen echten Beleg falsch lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "rechtliche Wirkung, Schutz vor rein automatisierter Entscheidung, Lesefehler möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Kennzahlen für den Betrieb der Belegerkennung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehlerrate in der Kontrollstichprobe",
+       "Anteil automatisch freigegebener Anträge",
+       "Durchlaufzeit je Antrag",
+       "Zahl der Beschwerden über Ablehnungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u998",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 998,
+   "firma": "Baustoffhandel Bärlauchstieg KG",
+   "ausgangssituation": [
+    "Die Baustoffhandel Bärlauchstieg KG beliefert Baustellen mit eigenen Lkw. Im April wurden Papierlieferscheine durch eine App ersetzt. Vor der Einführung wurden Ziele festgelegt: Fehlerquote der Lieferscheine höchstens 2,5 %, Klärfallquote der Rechnungen mindestens halbiert.",
+    "Anlage 1 zeigt die Werte je Dreimonatszeitraum (April als Umstellungsmonat ausgelassen). Papier, Druck und Archiv kosteten 0,40 € je Lieferschein; die App kostet 9.600,00 € pro Jahr; im Jahr gibt es rund 20.000 Lieferungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Werte vor und nach der Umstellung",
+     "spalten": [
+      "Kennzahl",
+      "Januar bis März",
+      "Mai bis Juli"
+     ],
+     "zeilen": [
+      [
+       "Lieferungen",
+       "4.800",
+       "5.200"
+      ],
+      [
+       "fehlerhafte Lieferscheine (Menge oder Unterschrift fehlt)",
+       "300",
+       "104"
+      ],
+      [
+       "Rechnungsklärfälle",
+       "180",
+       "78"
+      ],
+      [
+       "mittlere Zeit von Lieferung bis Rechnung",
+       "6,5 Tage",
+       "2,1 Tage"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wirkung digitaler Lieferscheine eines Baustoffhändlers an festgelegten Zielen prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen prüfen, ob die Ziele erreicht sind."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Zeiträume die Fehlerquote der Lieferscheine und die Klärfallquote in Prozent (Anlage 1). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kennzahl",
+        "Januar bis März in %",
+        "Mai bis Juli in %"
+       ],
+       "zeilen": [
+        [
+         "Fehlerquote",
+         {
+          "loesung": [
+           "6,25",
+           "6.25",
+           "6,25 %",
+           "6,25%",
+           "6.25 %",
+           "6.25%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2,00",
+           "2.00",
+           "2,00 %",
+           "2,00%",
+           "2.00 %",
+           "2.00%",
+           "2",
+           "2 %",
+           "2%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Klärfallquote",
+         {
+          "loesung": [
+           "3,75",
+           "3.75",
+           "3,75 %",
+           "3,75%",
+           "3.75 %",
+           "3.75%"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,50",
+           "1.50",
+           "1,50 %",
+           "1,50%",
+           "1.50 %",
+           "1.50%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlerquote: 300 / 4.800 = 6,25 %; 104 / 5.200 = 2,00 %",
+       "Klärfallquote: 180 / 4.800 = 3,75 %; 78 / 5.200 = 1,50 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent die Zeit von der Lieferung bis zur Rechnung gesunken ist. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 67.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(6,5 − 2,1) / 6,5 = 4,4 / 6,5 = 67,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz bezogen auf den alten Wert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob beide Ziele erreicht sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: Die Fehlerquote liegt mit 2,00 % unter 2,5 %. Die Klärfallquote ist von 3,75 % auf 1,50 % gefallen, also auf weniger als die Hälfte (1,875 %)."
+      ],
+      "hinweise": [
+       {
+        "text": "beide erreicht, mit Vergleich zu 2,5 % und zur Hälfte von 3,75 %",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Einflüsse, die den Vorher-Nachher-Vergleich verfälschen können."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Zeiträume liegen in verschiedenen Jahreszeiten; im Sommer wird mehr gebaut, mit anderen Kunden und Lieferungen als im Winter.",
+       "Rund um die Umstellung wurden die Fahrer geschult und genauer kontrolliert; ein Teil der Verbesserung kann von dieser Aufmerksamkeit kommen und später nachlassen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Einfluss, z. B. Jahreszeit und Auftragsmix verschieden",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläuterter Einfluss, z. B. Schulung und Aufmerksamkeit um die Umstellung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das jährliche Ergebnis aus wegfallenden Papierkosten minus den laufenden App-Kosten in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": -1600.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20.000 · 0,40 € = 8.000,00 €; 8.000,00 € − 9.600,00 € = −1.600,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Papierkosten pro Jahr",
+        "punkte": 1
+       },
+       {
+        "text": "App-Kosten abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kennzahlen, mit denen die Firma die App künftig laufend überwacht."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehlerquote der Lieferscheine je Monat",
+       "Klärfallquote der Rechnungen",
+       "Zeit von Lieferung bis Rechnung",
+       "Anteil Lieferscheine mit Foto",
+       "Ausfälle der App je Monat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u999",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 999,
+   "firma": "Aufzugsdienst Wiesenschaumhof GmbH",
+   "ausgangssituation": [
+    "Die Aufzugsdienst Wiesenschaumhof GmbH wartet Aufzüge in Wohn- und Bürogebäuden. Für jede Störung erhält sie eine Pauschale von 95,00 € je Störungsfall. Ist die Störung beim ersten Besuch nicht behoben, folgt ein Folgeeinsatz, der in der Pauschale enthalten ist.",
+    "Anlage 1 zeigt die Angaben je Technikerin bzw. Techniker und aus dem Einsatzsystem des letzten Jahres."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angaben",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Jahresbruttogehalt",
+       "54.000,00 €"
+      ],
+      [
+       "Arbeitgeberanteil Sozialversicherung",
+       "21 % des Bruttogehalts"
+      ],
+      [
+       "Fahrzeug und Werkzeug",
+       "12.000,00 € pro Jahr"
+      ],
+      [
+       "Anwesenheitsstunden",
+       "1.680 h pro Jahr, davon 75 % beim Kunden verrechenbar"
+      ],
+      [
+       "Störungsfälle im letzten Jahr",
+       "2.400, davon 1.860 beim ersten Besuch behoben"
+      ],
+      [
+       "Dauer eines ersten Einsatzes einschließlich Fahrt",
+       "1,8 h"
+      ],
+      [
+       "Dauer eines Folgeeinsatzes",
+       "1,5 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kostendeckenden Stundensatz und Kosten je Störungsfall eines Aufzugsdienstes berechnen und beurteilen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen prüfen, ob die Pauschale die Kosten deckt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Kosten je Technikerin bzw. Techniker in € und die verrechenbaren Stunden pro Jahr (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Größe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "jährliche Kosten in €",
+         {
+          "loesung": [
+           "77.340,00",
+           "77.340,00 €",
+           "77.340,00€",
+           "77.340,00 Euro",
+           "77.340,00Euro",
+           "77.340,00 EUR",
+           "77.340,00EUR",
+           "77340,00",
+           "77340,00 €",
+           "77340,00€",
+           "77340,00 Euro",
+           "77340,00Euro",
+           "77340,00 EUR",
+           "77340,00EUR",
+           "77340.00",
+           "77340.00 €",
+           "77340.00€",
+           "77340.00 Euro",
+           "77340.00Euro",
+           "77340.00 EUR",
+           "77340.00EUR",
+           "77.340",
+           "77.340 €",
+           "77.340€",
+           "77.340 Euro",
+           "77.340Euro",
+           "77.340 EUR",
+           "77.340EUR",
+           "77340",
+           "77340 €",
+           "77340€",
+           "77340 Euro",
+           "77340Euro",
+           "77340 EUR",
+           "77340EUR"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "verrechenbare Stunden",
+         {
+          "loesung": [
+           "1.260",
+           "1260"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "54.000,00 € · 1,21 = 65.340,00 €; + 12.000,00 € = 77.340,00 €",
+       "1.680 h · 75 % = 1.260 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den kostendeckenden Stundensatz in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 77.000,00 € und 1.250 h. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 61.38,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 61.60
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 77.000,00 € und 1.250 h."
+      },
+      "loesung": [
+       "77.340,00 € / 1.260 h = 61,38 € je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten durch verrechenbare Stunden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum im Stundensatz nur die verrechenbaren Stunden im Nenner stehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kosten fallen für alle Stunden an, bezahlt werden aber nur Stunden beim Kunden. Fahrten ins Lager, Schulungen und Pausen müssen deshalb über die verrechenbaren Stunden mitverdient werden; sonst ist der Satz zu niedrig."
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten aller Stunden müssen über die verrechenbaren verdient werden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Einsatzzeit je Störungsfall in Stunden einschließlich der Folgeeinsätze. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 2.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Folgeeinsätze 2.400 − 1.860 = 540, Anteil 540 / 2.400 = 22,5 %; 1,8 h + 0,225 · 1,5 h = 2,1375 h ≈ 2,14 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Folgeeinsätze",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil je Störungsfall",
+        "punkte": 1
+       },
+       {
+        "text": "Einsatzzeit aus Ersteinsatz und anteiligem Folgeeinsatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je Störungsfall in € mit den gerundeten Werten aus b) und d). Falls Sie b) oder d) nicht lösen konnten, rechnen Sie mit 60,00 € je Stunde und 2,20 h. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 131.35,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 132.00
+      },
+      "ersatzwert": {
+       "bezug": "1d",
+       "text": "Falls Sie b) oder d) nicht lösen konnten, rechnen Sie mit 60,00 € je Stunde und 2,20 h."
+      },
+      "loesung": [
+       "2,14 h · 61,38 € = 131,35 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Einsatzstunden mal Stundensatz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen zwei Punkte, wie der Aufzugsdienst die Unterdeckung abbauen kann."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mehr Störungen beim ersten Besuch beheben, z. B. mit den häufig benötigten Ersatzteilen im Fahrzeug: Jeder vermiedene Folgeeinsatz spart 1,5 h, und 540 Folgeeinsätze treiben die Kosten je Fall von 1,8 h auf 2,14 h.",
+       "Die Pauschale neu verhandeln: Ein Störungsfall kostet 131,35 €, die Pauschale bringt nur 95,00 €; ohne Anpassung verliert der Dienst bei jedem Fall Geld.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig begründeter Punkt, z. B. Erstbehebung verbessern, Folgeeinsätze vermeiden",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig begründeter Punkt, z. B. Pauschale an die Kosten anpassen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
