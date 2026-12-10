@@ -801,7 +801,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Cloud-Kopie. Alle Werte werden in GB, TB und € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie. Die Werte werden in GB, TB und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -2878,7 +2878,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Einführung. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Einführung. Die Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3491,7 +3491,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf aller 30 VMs. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie den Bedarf aller 30 VMs. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 3,
       "antwort": {
@@ -4378,7 +4378,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für das Durchprobieren aller Passwörter aus acht Kleinbuchstaben. Alle Werte werden in Sekunden und Tagen angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für das Durchprobieren aller Passwörter aus acht Kleinbuchstaben. Die Werte werden in Sekunden und Tagen angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -4854,7 +4854,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen des Angriffs. Alle Werte werden in Prozent und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kennzahlen des Angriffs. Die Werte werden in Prozent und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -7604,7 +7604,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 TB heißen Daten und 6,25 TB SSD-Stufe. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5 TB heißen Daten und 6,25 TB SSD-Stufe. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -8789,7 +8789,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 4,
       "antwort": {
@@ -9021,7 +9021,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1. Alle Werte werden in Prozent und GB angegeben."
+       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1. Die Werte werden in Prozent und GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -9071,7 +9071,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1. Alle Werte werden in Prozent und GB angegeben."
+       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1. Die Werte werden in Prozent und GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -9395,7 +9395,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten. Alle Werte werden in GB und Prozent angegeben."
+       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten. Die Werte werden in GB und Prozent angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -9811,7 +9811,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 6,
       "antwort": {
@@ -12113,7 +12113,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Alle Werte werden in € und Wochen angegeben."
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Die Werte werden in € und Wochen angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 5,
       "antwort": {
@@ -12344,7 +12344,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 4,
       "antwort": {
@@ -14119,7 +14119,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Alle Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Die Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -18109,7 +18109,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 6,
       "antwort": {
@@ -18224,7 +18224,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für den Fall, dass ein Host ausfällt. Alle Werte werden in GB und Prozent angegeben, Prozent mit zwei Nachkommastellen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 400 GB RAM nach der Anpassung."
+       "Ergänzen Sie die Werte für den Fall, dass ein Host ausfällt. Die Werte werden in GB und Prozent angegeben, Prozent mit zwei Nachkommastellen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 400 GB RAM nach der Anpassung."
       ],
       "punkte": 3,
       "antwort": {
@@ -18747,7 +18747,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für die Erneuerung von Hand. Alle Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für die Erneuerung von Hand. Die Werte werden in Stunden und € angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -18970,7 +18970,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Übertragung. Alle Werte werden in Mbit/s, Stunden und GB angegeben."
+       "Ergänzen Sie die Werte der Übertragung. Die Werte werden in Mbit/s, Stunden und GB angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -20020,7 +20020,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf des Archivs. Alle Werte werden in GB und TB angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf des Archivs. Die Werte werden in GB und TB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -20300,7 +20300,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf für 72 Stunden. Alle Werte werden in Mbit/s und TB angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf für 72 Stunden. Die Werte werden in Mbit/s und TB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -20342,7 +20342,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6. Alle Werte werden in TB angegeben."
+       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6. Die Werte werden in TB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 3,
       "antwort": {
@@ -20538,7 +20538,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Sitzungen je VM. Alle Werte werden in GB angegeben."
+       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Sitzungen je VM. Die Werte werden in GB angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 5,
       "antwort": {
@@ -20721,7 +20721,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für das Wochenende. Alle Werte werden in GB und Stunden angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für das Wochenende. Die Werte werden in GB und Stunden angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -21183,7 +21183,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte einschließlich der Snapshot-Spitze. Alle Werte werden in GB und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte einschließlich der Snapshot-Spitze. Die Werte werden in GB und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -21353,7 +21353,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts. Alle Werte werden in GB, Prozent und vCPU je Kern angegeben."
+       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts. Die Werte werden in GB, Prozent und vCPU je Kern angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -22002,7 +22002,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Umstellung. Alle Werte werden in € und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Umstellung. Die Werte werden in € und Monaten angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -22324,7 +22324,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Alle Werte werden in kWh, € und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Die Werte werden in kWh, € und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22446,7 +22446,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den CO2-Ausstoß der Klimatisierung. Alle Werte werden in kg und t angegeben. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie den CO2-Ausstoß der Klimatisierung. Die Werte werden in kg und t angegeben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -22767,7 +22767,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kapazität des Helpdesks je Arbeitstag. Alle Werte werden in Minuten und als Anzahl angegeben."
+       "Ergänzen Sie die Kapazität des Helpdesks je Arbeitstag. Die Werte werden in Minuten und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -22968,7 +22968,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert. Die Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -23125,7 +23125,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen des Teams. Alle Werte werden in Arbeitstagen und als Anzahl angegeben."
+       "Ergänzen Sie die Kennzahlen des Teams. Die Werte werden in Arbeitstagen und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -23878,7 +23878,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Datenmengen. Alle Werte werden in MB und TB angegeben. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Datenmengen. Die Werte werden in MB und TB angegeben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -24747,7 +24747,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU. Alle Werte werden in € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU. Die Werte werden in € angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24829,7 +24829,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährlichen Kosten beider Varianten. Alle Werte werden in € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährlichen Kosten beider Varianten. Die Werte werden in € angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25059,7 +25059,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Alle Werte werden in W, kWh und € angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Die Werte werden in W, kWh und € angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25191,7 +25191,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts. Alle Werte werden in ms, Prozent und vCPU angegeben. Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts. Die Werte werden in ms, Prozent und vCPU angegeben, Kennzahlen ohne Einheit. Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -25762,7 +25762,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert. Die Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25795,7 +25795,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte Ihres Vorschlags. Alle Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte Ihres Vorschlags. Die Werte werden in € und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -27951,7 +27951,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für beide MTU-Größen den Anteil der TCP-Nutzdaten auf der Leitung und die Rahmen je Sekunde bei voller Auslastung von 10 Gbit/s. Alle Werte werden in Prozent mit zwei Nachkommastellen und in Rahmen je Sekunde, auf ganze Rahmen gerundet angegeben."
+       "Ergänzen Sie für beide MTU-Größen den Anteil der TCP-Nutzdaten auf der Leitung und die Rahmen je Sekunde bei voller Auslastung von 10 Gbit/s. Die Werte werden in Prozent mit zwei Nachkommastellen und in Rahmen je Sekunde, auf ganze Rahmen gerundet angegeben, Kennzahlen ohne Einheit."
       ],
       "punkte": 4,
       "antwort": {
@@ -28265,7 +28265,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für September. Alle Werte werden in Prozent mit zwei Nachkommastellen und als Anzahl angegeben."
+       "Ergänzen Sie die Werte für September. Die Werte werden in Prozent mit zwei Nachkommastellen und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -28412,7 +28412,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Nutzkapazität des RAID. Alle Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Nutzkapazität des RAID. Die Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -28445,7 +28445,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Zuwachs je Woche. Alle Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Zuwachs je Woche. Die Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -28478,7 +28478,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Abgeschlossene Projekte mit zusammen 9 TiB werden ins Archiv verschoben. Ergänzen Sie die Werte danach. Alle Werte werden in TiB und in Prozent mit zwei Nachkommastellen angegeben. Rechnen Sie mit den gerundeten Werten aus Anlage 1."
+       "Abgeschlossene Projekte mit zusammen 9 TiB werden ins Archiv verschoben. Ergänzen Sie die Werte danach. Die Werte werden in TiB und in Prozent mit zwei Nachkommastellen angegeben. Rechnen Sie mit den gerundeten Werten aus Anlage 1."
       ],
       "punkte": 4,
       "antwort": {
@@ -30004,7 +30004,7 @@
          "art": "zahl",
          "loesung": [
           "14,67",
-          "17,33"
+          "16,00"
          ],
          "punkte": 2
         },
@@ -30013,7 +30013,7 @@
          "art": "zahl",
          "loesung": [
           "7,33",
-          "8,67"
+          "10,00"
          ],
          "punkte": 2
         }
@@ -30022,7 +30022,7 @@
       "loesung": [
        "Anteil Produktion: 36 · 8.000 / 14.000 = 20,57 GHz; sie braucht nur 14 GHz und erhält diese",
        "Rest 36 − 14 = 22 GHz im Verhältnis 4.000 : 2.000: Büro 22 · 2/3 = 14,67 GHz, Test 22 · 1/3 = 7,33 GHz",
-       "mit 40 GHz: Rest 26 GHz, Büro 17,33 GHz, Test 8,67 GHz"
+       "mit 40 GHz: Rest 26 GHz; der Anteil des Büros (17,33 GHz) liegt über seinem Bedarf, es erhält 16,00 GHz, der Rest von 10,00 GHz geht an Test"
       ]
      },
      {
@@ -30132,8 +30132,8 @@
       },
       "loesung": [
        "Shares der Pools an die Zahl der VMs anpassen und regelmäßig prüfen.",
-       "Für kritische Produktions-VMs (z. B. Qualitätsmessung) eine Reservierung setzen.",
-       "Test-VMs auf einen anderen Host verlagern oder mehr Kapazität schaffen."
+       "Test-VMs auf einen anderen Host verlagern oder mehr Kapazität schaffen.",
+       "Testläufe mit Volllast in Zeiten außerhalb der Produktion legen."
       ],
       "hinweise": [
        {
@@ -30141,7 +30141,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme, z. B. Reservierung für kritische VMs",
+        "text": "je richtige Maßnahme, z. B. Test-VMs auf einen anderen Host verlagern",
         "punkte": 2
        }
       ]
@@ -30281,7 +30281,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für einen Replikationslauf und den höchsten Verlust bei einem Ausfall; die Dauer geben Sie in Sekunden an. Alle Werte werden in MB angegeben."
+       "Ergänzen Sie die Werte für einen Replikationslauf und den höchsten Verlust bei einem Ausfall; die Dauer geben Sie in Sekunden an. Die Werte werden in MB und Sekunden angegeben, Anzahlen ohne Einheit."
       ],
       "punkte": 6,
       "antwort": {
@@ -32709,7 +32709,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Alle Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Die Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -35158,7 +35158,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die verfügbaren PT, den Aufwand der Must-Anforderungen und den Must-Anteil. Alle Werte werden in Personentagen und Prozent angegeben."
+       "Ergänzen Sie die verfügbaren PT, den Aufwand der Must-Anforderungen und den Must-Anteil. Die Werte werden in Personentagen und Prozent angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -35228,7 +35228,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Zur Halbzeit braucht R1 3 PT mehr, und die Inhaberin stuft die Gutscheine (R3) zum Must hoch, weil sie 40 % des Umsatzes im Dezember bringen. Ergänzen Sie den neuen Aufwand der Must-Anforderungen und den neuen Must-Anteil. Falls Sie b) nicht lösen konnten, rechnen Sie mit 32 verfügbaren PT. Alle Werte werden in Personentagen angegeben."
+       "Zur Halbzeit braucht R1 3 PT mehr, und die Inhaberin stuft die Gutscheine (R3) zum Must hoch, weil sie 40 % des Umsatzes im Dezember bringen. Ergänzen Sie den neuen Aufwand der Must-Anforderungen und den neuen Must-Anteil. Falls Sie b) nicht lösen konnten, rechnen Sie mit 32 verfügbaren PT. Die Werte werden in Personentagen und Prozent angegeben."
       ],
       "punkte": 4,
       "antwort": {
