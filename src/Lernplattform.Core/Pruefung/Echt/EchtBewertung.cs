@@ -133,7 +133,25 @@ public static class EchtBewertung
         return (umgekehrt & (umgekehrt + 1)) == 0;    // nur Einsen links, dann nur Nullen
     }
 
-    private static string OhneLeerraum(string? eingabe) => (eingabe ?? "").Trim().Replace(" ", "", StringComparison.Ordinal).Replace(" ", "", StringComparison.Ordinal);
+    /// <summary>
+    /// Zahl-Eingabe ohne Leerraum; ein angehaengtes Waehrungszeichen ("€", "EUR", "Euro", gross oder klein) faellt weg
+    /// (U525, Weisung UP-32 Punkt 1): "12,50 €" = "12,50 EUR" = "12,50".
+    /// </summary>
+    private static string OhneLeerraum(string? eingabe)
+    {
+        var roh = (eingabe ?? "").Trim().Replace(" ", "", StringComparison.Ordinal).Replace("\u00A0", "", StringComparison.Ordinal);
+        foreach (var waehrung in Waehrungen)
+        {
+            if (roh.EndsWith(waehrung, StringComparison.OrdinalIgnoreCase))
+            {
+                return roh[..^waehrung.Length];
+            }
+        }
+        return roh;
+    }
+
+    /// <summary>Angehaengte Waehrungszeichen, die eine Zahl-Eingabe tragen darf (laengste zuerst).</summary>
+    private static readonly string[] Waehrungen = ["Euro", "EUR", "€"];
 
     private static readonly AsyncLocal<bool> TausenderAlt = new();
 
