@@ -9,14 +9,34 @@ namespace Lernplattform.Tests;
 
 /// <summary>
 /// A 1.57.1 (Sammelliste 530, Nico 10.12.2026 Weisung P12-734 Frage 1 = b, Plan Meldung LAT-02): an einer Strasse mit Gehweg
-/// steht jede Laterne an der Hausseite des Gehwegs, die Fussplatte buendig mit der hinteren Gehwegkante (Nico P12-751), und der
-/// Gehweg zur Strasse hin bleibt frei fuer die Figur. Geprueft ueber alle Laternen der geltenden Stadt-Fassung (Nicos Ziel: die Figur geht auf dem Gehweg an
+/// steht jede Laterne an der Hausseite des Gehwegs, die sichtbare Kante des Fusses buendig mit der hinteren Gehwegkante (Nico
+/// P12-751, Fund F1 P12-755), und der Gehweg zur Strasse hin bleibt frei fuer die Figur. Geprueft ueber alle Laternen der geltenden Stadt-Fassung (Nicos Ziel: die Figur geht auf dem Gehweg an
 /// jeder Laterne vorbei), dazu Laufraster und Gegenprobe (Abstand wie bis A 1.57.0: jede Laterne sperrt den Gehweg).
 /// </summary>
 public sealed class LaternenLaufwegTests
 {
-    /// <summary>Halbe Breite der Fussplatte des Laternenmodells (gemessen am Modell bis 0,02 Hoehe, quadratisch).</summary>
-    private const float Platte = 0.074f;
+    /// <summary>
+    /// Sichtbare Oberseite des Fusses: der Ring des Paket-Modells zwischen 0,03 und 0,07 Hoehe (in Lage der Laterne, Mast im
+    /// Ursprung, Richtung +Z), im Godot-Spiel auf Gehweghoehe. Aus dem Modell gerechnet, nicht geschaetzt.
+    /// </summary>
+    private static readonly Lazy<List<Vector2>> Oberseite = new(() =>
+    {
+        var m = SpielGrafikTests.Bibliothek.Value.Modell("gy-lightpost-single")!;
+        var lage = Nachtlicht.Lage(m, new Nachtlicht.Laterne(0, Vector2.Zero, false, new Vector2(0, 1), Vector2.Zero));
+        var ring = new List<Vector2>();
+        for (var i = 0; i + 2 < m.Ecken.Length; i += 3)
+        {
+            var p = Vector3.Transform(new Vector3(m.Ecken[i], m.Ecken[i + 1], m.Ecken[i + 2]), lage);
+            if (p.Y is > 0.03f and < 0.07f)
+            {
+                ring.Add(new Vector2(p.X, p.Z));
+            }
+        }
+        return ring;
+    });
+
+    /// <summary>Halbe Breite der sichtbaren Oberseite quer zur Strasse (Ring, Richtung +Z).</summary>
+    private static float Platte => Oberseite.Value.Max(p => p.Y);
 
     /// <summary>Toleranz "buendig" (Weisung P12-751).</summary>
     private const float Buendig = 0.002f;
@@ -77,12 +97,11 @@ public sealed class LaternenLaufwegTests
         var funde = new List<string>();
         foreach (var (l, gw, d, bord, _) in mitGehweg)
         {
-            // Abnahmesatz 1 (P12-751): Fussplatte buendig mit der hinteren Gehwegkante, keine Ecke der Platte ueber die Kante
-            // (auch an Kurven) und keine zur Strasse hin vom Gehweg herunter
+            // Abnahmesatz 1 (P12-751, Fund F1 P12-755): sichtbare Kante des Fusses buendig mit der hinteren Gehwegkante, keine
+            // Ecke der Oberseite ueber die Kante (auch an Kurven) und keine zur Strasse hin vom Gehweg herunter
             var strasse = Nachtlicht.StrasseVon(sz.Strassen, l.Ziel).Strasse;
-            var quer = new Vector2(-l.Richtung.Y, l.Richtung.X);
-            var ecken = ((Vector2, Vector2)[])[(l.Richtung, quer), (l.Richtung, -quer), (-l.Richtung, quer), (-l.Richtung, -quer)];
-            var abstaende = ecken.Select(e => Kurve.Abstand(l.Ort + ((e.Item1 + e.Item2) * Platte), strasse)).ToList();
+            var quer = new Vector2(l.Richtung.Y, -l.Richtung.X);
+            var abstaende = Oberseite.Value.Select(e => Kurve.Abstand(l.Ort + (quer * e.X) + (l.Richtung * e.Y), strasse)).ToList();
             if (MathF.Abs(d + Platte - (halb + gw)) > Buendig || abstaende.Max() > halb + gw + Buendig || abstaende.Min() < halb)
             {
                 funde.Add(Text($"Laterne {l.Nr}: Abstand {d:F3}, Platte {abstaende.Min():F3}..{abstaende.Max():F3} statt buendig an {halb + gw:F3}"));
@@ -94,7 +113,10 @@ public sealed class LaternenLaufwegTests
             }
         }
         Assert.True(funde.Count == 0, string.Join("\n", funde));
-        Assert.Equal(0.636f, Nachtlicht.Abstand(0.35f), 3);
+        Assert.Equal(halb + 0.35f - Platte, Nachtlicht.Abstand(0.35f), 3);
+        Assert.Equal(Nachtlicht.FussHalb, Platte, 3);
+        // Gegenprobe Fund F1 (Stand LAT-05, Mast nach dem Bodenring 0,074): hinter jeder Laterne bliebe ein Streifen Pflaster
+        Assert.All(mitGehweg, m => Assert.True(halb + m.Gehweg - (m.Abstand - (0.074f - Nachtlicht.FussHalb) + Platte) > Buendig));
 
         // Gegenprobe (Abstand wie bis A 1.57.0): keine Laterne laesst die Figur vorbei, weder zur Strasse noch zum Haus, und
         // keine Fussplatte ist buendig an der hinteren Kante

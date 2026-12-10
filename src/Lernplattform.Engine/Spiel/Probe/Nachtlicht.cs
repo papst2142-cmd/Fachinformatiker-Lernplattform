@@ -156,12 +156,13 @@ public static class Nachtlicht
     public const float Rand = (StadtSzene.StrassenBreite / 2) + 0.14f;
 
     /// <summary>
-    /// A 1.57.1 (Sammelliste 530, Nico 10.12.2026 P12-734 Frage 1 = b, P12-751 "ganz an die Gehwegkante hinten"): an einer
-    /// Strasse mit Gehweg steht der Mast so weit hinten, dass die Fussplatte des Modells (quadratisch, halbe Breite 0,074,
-    /// gemessen am Paket-Modell in <see cref="Lage"/>) buendig mit der hinteren Gehwegkante abschliesst; der Gehweg zur
-    /// Strasse hin bleibt frei fuer die Figur.
+    /// A 1.57.1 (Sammelliste 530, Nico 10.12.2026 P12-734 Frage 1 = b, P12-751 "ganz an die Gehwegkante hinten", P12-755 Fund F1):
+    /// an einer Strasse mit Gehweg steht der Mast so weit hinten, dass die SICHTBARE Kante des Fusses buendig an der hinteren
+    /// Gehwegkante liegt. Sichtbar ist im Spiel die Oberseite des Fusses: der Ring des Paket-Modells in 0,0656 Hoehe (achteckig,
+    /// halbe Breite 0,0679 laengs und quer); das Godot-Spiel legt ihn auf Gehweghoehe, der breitere Bodenring (0,0738) liegt
+    /// darunter im Gehweg. Mit 0,074 blieb ein Streifen Pflaster von rund 0,006 hinter der Platte sichtbar.
     /// </summary>
-    public const float FussHalb = 0.074f;
+    public const float FussHalb = 0.068f;
 
     /// <summary>
     /// A 1.57.1 (P12-751): findet die Laterne buendig hinten hoechstens 0,2 laengs keinen freien Platz (Regeln des Spiels,
