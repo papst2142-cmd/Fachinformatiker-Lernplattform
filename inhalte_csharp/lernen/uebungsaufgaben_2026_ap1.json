@@ -1,1 +1,7329 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "ap1_u0",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 0,
+   "firma": "Elektro Brandt Gebäudetechnik",
+   "ausgangssituation": [
+    "Die Elektro Brandt Gebäudetechnik GmbH richtet für einen Kunden eine Gebäudesteuerung ein. Im Datenblatt des neuen Netzwerkgeräts (Anlage 1) sind die Werte teils dezimal, teils hexadezimal angegeben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Datenblatt",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Geräte-ID (dezimal)",
+       "172"
+      ],
+      [
+       "IPv4-Adresse",
+       "172.16.10.1"
+      ],
+      [
+       "MAC-Adresse",
+       "00:1A:2B:AC:10:FF"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Adressen eines Netzwerkgeräts umrechnen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie prüfen die Angaben im Datenblatt und rechnen sie in andere Zahlensysteme um."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für die Geräte-ID 172 (dezimal, Anlage 1) das 8-Bit-Binärwort und die Hexadezimalzahl."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Binär (8 Bit)",
+         "art": "text",
+         "loesung": [
+          "10101100",
+          "1010 1100"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Hexadezimal",
+         "art": "text",
+         "loesung": [
+          "AC",
+          "0xAC",
+          "ACh",
+          "AC h"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "172 = 128 + 32 + 8 + 4 = 10101100 (binär)",
+       "1010 = A, 1100 = C, also AC (hexadezimal)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den fehlenden Werten."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Dezimal",
+        "Binär (8 Bit)",
+        "Hexadezimal"
+       ],
+       "zeilen": [
+        [
+         "10",
+         {
+          "loesung": [
+           "00001010",
+           "0000 1010"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0A",
+           "A",
+           "0x0A",
+           "0Ah"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "255",
+         {
+          "loesung": [
+           "11111111",
+           "1111 1111"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "FF",
+           "0xFF",
+           "FFh"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         {
+          "loesung": [
+           "63"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "00111111",
+           "0011 1111"
+          ],
+          "punkte": 1
+         },
+         "3F"
+        ]
+       ]
+      },
+      "loesung": [
+       "10 = 00001010 = 0A",
+       "255 = 11111111 = FF",
+       "3F = 3 · 16 + 15 = 63 = 00111111"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der verschiedenen Werte, die ein 8-Bit-Binärwort darstellen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Werte",
+       "ergebnis": 256,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2⁸ = 256 Werte (0 bis 255)"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 2 hoch Anzahl der Bit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Dezimalwert des zweiten Bytes 1A der MAC-Adresse aus Anlage 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 26,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1A = 1 · 16 + 10 · 1 = 26"
+      ],
+      "hinweise": [
+       {
+        "text": "Stellenwerte 16 und 1 angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "A = 10 eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Binärdarstellung der IPv4-Adresse des Geräts aus Anlage 1, jeweils ein Oktett je Feld."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "1. Oktett",
+         "art": "text",
+         "loesung": [
+          "10101100"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "2. Oktett",
+         "art": "text",
+         "loesung": [
+          "00010000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "3. Oktett",
+         "art": "text",
+         "loesung": [
+          "00001010"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "4. Oktett",
+         "art": "text",
+         "loesung": [
+          "00000001"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "172.16.10.1 = 10101100.00010000.00001010.00000001"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei praktische Gründe, warum in der IT häufig hexadezimal statt binär notiert wird."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "kürzer: eine Hex-Ziffer ersetzt vier Bit",
+       "für Menschen leichter lesbar, weniger Ablesefehler",
+       "verlustfrei und ohne Rechnung in Binär umwandelbar"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Stellen in der IT, an denen Hexadezimalzahlen üblich sind."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "MAC-Adressen",
+       "IPv6-Adressen",
+       "Farbwerte (z. B. #FF8800)",
+       "Speicheradressen",
+       "Fehlercodes"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum sich jede Hexadezimalziffer genau vier Bit zuordnen lässt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Hexadezimalziffer kann 16 Werte annehmen (0 bis F). Vier Bit haben genau 2⁴ = 16 Kombinationen.",
+       "Deshalb entspricht jede Hex-Ziffer genau einem Nibble und man kann Gruppe für Gruppe umwandeln."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Hex-Ziffer hat 16 Werte, vier Bit haben ebenfalls 2⁴ = 16 Werte",
+        "punkte": 2
+       },
+       {
+        "text": "daher Umwandlung Nibble für Nibble ohne Rechnung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u1",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 1,
+   "firma": "PC-Werkstatt Kranich",
+   "ausgangssituation": [
+    "Die PC-Werkstatt Kranich repariert Rechner für Privat- und Geschäftskunden. Ein Kunde bringt einen Büro-PC, der seit gestern nicht mehr startet. Beim Einschalten laufen die Lüfter an, der Bildschirm bleibt schwarz und der Rechner gibt Signaltöne aus: einmal lang, dreimal kurz."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Signaltöne laut Handbuch des Mainboards",
+     "spalten": [
+      "Signalton",
+      "Bedeutung"
+     ],
+     "zeilen": [
+      [
+       "einmal kurz",
+       "POST ohne Fehler"
+      ],
+      [
+       "einmal lang, zweimal kurz",
+       "Fehler der Grafikkarte"
+      ],
+      [
+       "einmal lang, dreimal kurz",
+       "kein Arbeitsspeicher erkannt"
+      ],
+      [
+       "Dauerton",
+       "Spannungsfehler des Netzteils"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rechner startet nicht mehr",
+    "punkte": 24,
+    "einleitung": [
+     "Sie übernehmen die Fehlersuche. Anlage 1 zeigt die Signaltöne laut Handbuch des Mainboards."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie in der Tabelle die Komponente des Mainboards, die die genannte Aufgabe erfüllt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe",
+        "Komponente"
+       ],
+       "zeilen": [
+        [
+         "nimmt den Prozessor auf",
+         {
+          "loesung": [
+           "CPU-Sockel",
+           "Prozessorsockel",
+           "Sockel"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nimmt die Arbeitsspeichermodule auf",
+         {
+          "loesung": [
+           "RAM-Steckplatz",
+           "RAM-Steckplätze",
+           "DIMM-Steckplatz",
+           "Speichersteckplatz",
+           "RAM-Slot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "steuert den Datenfluss zwischen Prozessor und Peripherie",
+         {
+          "loesung": [
+           "Chipsatz",
+           "PCH",
+           "Platform Controller Hub"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nimmt eine Grafik- oder Netzwerkkarte auf",
+         {
+          "loesung": [
+           "PCIe-Steckplatz",
+           "PCIe",
+           "PCI-Express-Steckplatz",
+           "PCIe-Slot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nimmt eine NVMe-SSD direkt auf dem Mainboard auf",
+         {
+          "loesung": [
+           "M.2-Steckplatz",
+           "M.2",
+           "M.2-Slot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "versorgt das Mainboard mit Strom vom Netzteil",
+         {
+          "loesung": [
+           "ATX-Stromanschluss",
+           "24-poliger ATX-Stecker",
+           "ATX-Anschluss",
+           "Stromanschluss"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "CPU-Sockel, RAM-Steckplätze, Chipsatz, PCIe-Steckplatz, M.2-Steckplatz, 24-poliger ATX-Stromanschluss"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was das UEFI beim Einschalten im Power-On-Self-Test (POST) macht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der POST prüft beim Start die grundlegende Funktion von Prozessor, Arbeitsspeicher, Grafik und angeschlossener Hardware.",
+       "Erst wenn er ohne schweren Fehler durchläuft, sucht das UEFI ein Startmedium und lädt den Bootloader."
+      ],
+      "hinweise": [
+       {
+        "text": "prüft grundlegende Hardware wie Prozessor, Arbeitsspeicher und Grafik",
+        "punkte": 2
+       },
+       {
+        "text": "erst danach wird der Bootloader bzw. das Betriebssystem geladen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie anhand der Signaltöne und Anlage 1 die wahrscheinliche Fehlerursache."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Grafikkarte defekt",
+        "kein Arbeitsspeicher erkannt",
+        "Netzteil liefert falsche Spannung",
+        "POST ohne Fehler"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Einmal lang, dreimal kurz bedeutet laut Anlage 1: kein Arbeitsspeicher erkannt."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, mit denen Sie den Fehler aus c weiter eingrenzen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Arbeitsspeichermodule ausbauen, die Kontakte prüfen und die Module fest bis zum Einrasten neu einsetzen.",
+       "Die Module einzeln und in verschiedenen Steckplätzen testen oder gegen ein bekannt gutes Modul tauschen, um Modul und Steckplatz zu unterscheiden."
+      ],
+      "hinweise": [
+       {
+        "text": "Module ausbauen, Kontakte prüfen und fest neu einsetzen",
+        "punkte": 2
+       },
+       {
+        "text": "Module einzeln und in anderen Steckplätzen testen oder mit einem bekannt guten Modul tauschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie bei einer ersten Sichtprüfung des Rechners kontrollieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzkabel und Steckdose",
+       "Schalter am Netzteil",
+       "lose Stromstecker am Mainboard",
+       "aufgeblähte oder ausgelaufene Kondensatoren",
+       "Staub und blockierte Lüfter",
+       "Brand- oder Schmorspuren"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen zum Schutz vor elektrostatischer Entladung beim Arbeiten am geöffneten Rechner."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "geerdetes ESD-Armband tragen",
+       "ESD-Arbeitsunterlage verwenden",
+       "sich vorher an geerdetem Metall entladen",
+       "Bauteile in ESD-Beuteln lagern und am Rand anfassen"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Ein Modul DDR4-3200 führt 3 200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB/s",
+       "ergebnis": 25.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 Bit = 8 Byte",
+       "3 200 · 10⁶ /s · 8 Byte = 25,6 · 10⁹ Byte/s = 25,6 GB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "64 Bit in 8 Byte umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Übertragungen je Sekunde mit 8 Byte malgenommen",
+        "punkte": 1
+       },
+       {
+        "text": "Byte je Sekunde mit 10⁹ in GB/s umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u2",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 2,
+   "firma": "Steuerbüro Hallmann & Partner",
+   "ausgangssituation": [
+    "Das Steuerbüro Hallmann & Partner hat einen neuen Netzwerkdrucker aufgestellt. Der Drucker hat Strom, die Link-LED an der Netzwerkbuchse blinkt, aber vom PC im Büro ist er per Ping nicht erreichbar.",
+    "Das Büronetz ist 192.168.20.0/24, das Standardgateway ist 192.168.20.1. Feste Adressen für Drucker liegen im Bereich 192.168.20.40 bis 192.168.20.49, davon sind 192.168.20.40 bis 192.168.20.44 belegt. Der neue Drucker soll die nächste freie Adresse bekommen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Netzwerkeinstellungen",
+     "spalten": [
+      "Gerät",
+      "IP-Adresse",
+      "Subnetzmaske",
+      "Standardgateway"
+     ],
+     "zeilen": [
+      [
+       "PC Empfang",
+       "192.168.20.23",
+       "255.255.255.0",
+       "192.168.20.1"
+      ],
+      [
+       "Drucker (neu)",
+       "192.168.1.45",
+       "255.255.255.0",
+       "192.168.1.1"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkdrucker nicht erreichbar",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen einem Kollegen den Fehler mit dem OSI-Modell erklären und beheben. Anlage 1 zeigt die Netzwerkeinstellungen von PC und Drucker."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die deutschen Namen der OSI-Schichten 1 bis 4."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schicht",
+        "Deutscher Name"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "Bitübertragungsschicht",
+           "physikalische Schicht"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "Sicherungsschicht",
+           "Datensicherungsschicht"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "Vermittlungsschicht",
+           "Netzwerkschicht"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "Transportschicht"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Schicht 1 Bitübertragungsschicht, Schicht 2 Sicherungsschicht, Schicht 3 Vermittlungsschicht, Schicht 4 Transportschicht"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nummer der OSI-Schicht, auf der das Gerät oder Protokoll arbeitet."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gerät oder Protokoll",
+        "OSI-Schicht"
+       ],
+       "zeilen": [
+        [
+         "Switch",
+         {
+          "loesung": [
+           "2",
+           "Schicht 2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Router",
+         {
+          "loesung": [
+           "3",
+           "Schicht 3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hub",
+         {
+          "loesung": [
+           "1",
+           "Schicht 1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TCP",
+         {
+          "loesung": [
+           "4",
+           "Schicht 4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IP",
+         {
+          "loesung": [
+           "3",
+           "Schicht 3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "UDP",
+         {
+          "loesung": [
+           "4",
+           "Schicht 4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Switch 2, Router 3, Hub 1, TCP 4, IP 3, UDP 4"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, auf welcher OSI-Schicht Sie zuerst nach dem Fehler suchen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst wird Schicht 3 geprüft. Die blinkende Link-LED zeigt, dass die Verbindung auf Schicht 1 und 2 besteht.",
+       "Ping arbeitet mit ICMP über IP auf Schicht 3, daher liegt der Fehler wahrscheinlich in der IP-Konfiguration."
+      ],
+      "hinweise": [
+       {
+        "text": "Schicht 3 (Vermittlungsschicht) genannt",
+        "punkte": 1
+       },
+       {
+        "text": "Link-LED zeigt, dass Schicht 1 und 2 arbeiten",
+        "punkte": 1
+       },
+       {
+        "text": "Ping nutzt ICMP über IP auf Schicht 3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie anhand Anlage 1 den Fehler in der Konfiguration des Druckers."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Drucker hat noch die Werkseinstellung 192.168.1.45/24 und liegt damit im Netz 192.168.1.0/24. PC und Büro liegen im Netz 192.168.20.0/24."
+      ],
+      "hinweise": [
+       {
+        "text": "Drucker liegt mit 192.168.1.45/24 im Netz 192.168.1.0, das Büro im Netz 192.168.20.0",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die neue IP-Adresse, die Subnetzmaske und das Standardgateway für den Drucker."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "IP-Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.20.45"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Subnetzmaske",
+         "art": "maske",
+         "loesung": [
+          "255.255.255.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Standardgateway",
+         "art": "ip",
+         "loesung": [
+          "192.168.20.1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "IP-Adresse 192.168.20.45 (nächste freie Druckeradresse)",
+       "Subnetzmaske 255.255.255.0",
+       "Standardgateway 192.168.20.1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zwischen einem Switch und einem Router."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein Switch leitet Rahmen anhand der MAC-Adressen weiter (Schicht 2), ein Router Pakete anhand der IP-Adressen (Schicht 3).",
+       "Ein Switch verbindet Geräte innerhalb eines Netzes, ein Router verbindet verschiedene Netze und leitet zwischen ihnen weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "Switch arbeitet mit MAC-Adressen auf Schicht 2, Router mit IP-Adressen auf Schicht 3",
+        "punkte": 2
+       },
+       {
+        "text": "Switch verbindet Geräte im selben Netz, Router verbindet verschiedene Netze",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Befehle oder Möglichkeiten, mit denen Sie nach der Änderung die Erreichbarkeit des Druckers prüfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ping 192.168.20.45",
+       "Weboberfläche des Druckers im Browser aufrufen",
+       "arp -a nach der MAC-Adresse des Druckers",
+       "Testseite über den Druckertreiber drucken",
+       "tracert bzw. traceroute"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u3",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 3,
+   "firma": "Bäckerei Sonnenkorn",
+   "ausgangssituation": [
+    "Die Bäckerei Sonnenkorn hat in ihrer Filiale ein kleines Netz für Kassen, Bestellrechner und Drucker. Ein neuer Mitarbeiter soll die IP-Adressierung verstehen, damit er einfache Störungen selbst prüfen kann.",
+    "Im Netz der Filiale haben der Bestellrechner die Adresse 192.168.1.10 und der Bondrucker die Adresse 192.168.1.50, jeweils mit der Subnetzmaske 255.255.255.0."
+   ],
+   "aufgabe": {
+    "titel": "IP-Adressen in der Filiale",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären die Grundlagen und prüfen die Adressen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei Bestandteile einer IPv4-Adresse."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzanteil",
+       "Hostanteil"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufgabe der Subnetzmaske."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Subnetzmaske legt fest, welcher Teil der IP-Adresse zum Netz und welcher zum Gerät gehört.",
+       "Damit erkennt ein Gerät, ob ein Ziel im eigenen Netz liegt oder ob es das Paket an das Standardgateway schicken muss."
+      ],
+      "hinweise": [
+       {
+        "text": "legt fest, welche Bits zum Netzanteil und welche zum Hostanteil gehören",
+        "punkte": 2
+       },
+       {
+        "text": "so erkennt ein Gerät, ob ein Ziel im eigenen Netz liegt oder über das Gateway erreicht wird",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Bestellrechner und der Bondrucker im selben Netz liegen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Bei der Maske 255.255.255.0 bilden die ersten drei Oktette den Netzanteil. Beide Adressen haben den Netzanteil 192.168.1 und liegen im Netz 192.168.1.0/24."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, im selben Netz",
+        "punkte": 1
+       },
+       {
+        "text": "beide haben bei /24 denselben Netzanteil 192.168.1 (Netz 192.168.1.0/24)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für das Netz der Filiale die Netzadresse, die Broadcastadresse sowie die erste und die letzte nutzbare Hostadresse."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.1.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcastadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.1.255"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erste nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.1.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.1.254"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Netzadresse 192.168.1.0, Broadcast 192.168.1.255, nutzbar 192.168.1.1 bis 192.168.1.254"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der nutzbaren Hostadressen im Netz der Filiale."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 254,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Hostanteil 8 Bit: 2⁸ = 256 Adressen",
+       "256 − 2 (Netz- und Broadcastadresse) = 254"
+      ],
+      "hinweise": [
+       {
+        "text": "Hostanteil mit 8 Bit erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Netz- und Broadcastadresse abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Präfixlänge oder der Subnetzmaske."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Präfixlänge",
+        "Subnetzmaske"
+       ],
+       "zeilen": [
+        [
+         "/16",
+         {
+          "loesung": [
+           "255.255.0.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "/26",
+         {
+          "loesung": [
+           "255.255.255.192"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         {
+          "loesung": [
+           "/25",
+           "25"
+          ],
+          "punkte": 1
+         },
+         "255.255.255.128"
+        ],
+        [
+         "/30",
+         {
+          "loesung": [
+           "255.255.255.252"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "/16 = 255.255.0.0, /26 = 255.255.255.192, 255.255.255.128 = /25, /30 = 255.255.255.252"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der nutzbaren Hostadressen in einem Netz mit der Präfixlänge /26."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 62,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 − 26 = 6 Bit Hostanteil",
+       "2⁶ − 2 = 62"
+      ],
+      "hinweise": [
+       {
+        "text": "Hostanteil 6 Bit und Abzug von 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Eine neue Kasse wurde mit 192.168.2.20/24 eingerichtet. Begründen Sie, warum sie den Bondrucker ohne Router nicht erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kasse liegt im Netz 192.168.2.0/24, der Drucker im Netz 192.168.1.0/24. Geräte in verschiedenen Netzen erreichen sich nur über einen Router."
+      ],
+      "hinweise": [
+       {
+        "text": "anderer Netzanteil: 192.168.2.0/24 statt 192.168.1.0/24",
+        "punkte": 2
+       },
+       {
+        "text": "Pakete in ein anderes Netz gehen nur über einen Router (Gateway)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u4",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 4,
+   "firma": "Physiotherapie Am Mühlbach",
+   "ausgangssituation": [
+    "Die Praxis Physiotherapie Am Mühlbach speichert Termine, Patientenakten und Abrechnungen auf einem kleinen Server. Bisher wurde unregelmäßig auf eine USB-Festplatte gesichert, die neben dem Server liegt.",
+    "Ab sofort gilt der Sicherungsplan in Anlage 1. Der Datenbestand beträgt 200 GB. Eine inkrementelle Sicherung sichert alle Änderungen seit der letzten Sicherung jeder Art, eine differenzielle Sicherung alle Änderungen seit der letzten Vollsicherung. Alle Sicherungen laufen abends."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Sicherungsplan der Praxis",
+     "spalten": [
+      "Tag",
+      "Sicherungsart",
+      "geänderte Daten seit der Sicherung am Vortag"
+     ],
+     "zeilen": [
+      [
+       "Montag",
+       "Vollsicherung",
+       "(gesamter Bestand 200 GB)"
+      ],
+      [
+       "Dienstag",
+       "inkrementell",
+       "10 GB"
+      ],
+      [
+       "Mittwoch",
+       "inkrementell",
+       "12 GB"
+      ],
+      [
+       "Donnerstag",
+       "inkrementell",
+       "8 GB"
+      ],
+      [
+       "Freitag",
+       "inkrementell",
+       "15 GB"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datensicherung neu ordnen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie führen die neue Datensicherung ein und erklären sie der Praxisleitung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die 3-2-1-Regel der Datensicherung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Es gibt mindestens drei Kopien der Daten (Original und zwei Sicherungen), auf zwei unterschiedlichen Speichermedien, davon eine Kopie an einem räumlich getrennten Ort."
+      ],
+      "hinweise": [
+       {
+        "text": "mindestens drei Kopien der Daten",
+        "punkte": 1
+       },
+       {
+        "text": "auf zwei unterschiedlichen Speichermedien",
+        "punkte": 1
+       },
+       {
+        "text": "eine Kopie an einem räumlich getrennten Ort",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer Vollsicherung und einer inkrementellen Sicherung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Vollsicherung sichert jedes Mal alle Daten. Die inkrementelle Sicherung sichert nur die Änderungen seit der letzten Sicherung; das spart Zeit und Platz,",
+       "die Wiederherstellung braucht aber die Vollsicherung und alle folgenden inkrementellen Sicherungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung sichert jedes Mal den gesamten Datenbestand",
+        "punkte": 1
+       },
+       {
+        "text": "inkrementelle Sicherung sichert nur die Änderungen seit der letzten Sicherung",
+        "punkte": 1
+       },
+       {
+        "text": "Wiederherstellung braucht die Vollsicherung und alle folgenden Inkremente",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf aller Sicherungen einer Woche nach dem Plan in Anlage 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 245,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vollsicherung Montag 200 GB",
+       "Inkremente: 10 + 12 + 8 + 15 = 45 GB",
+       "Summe 245 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung mit 200 GB einbezogen",
+        "punkte": 1
+       },
+       {
+        "text": "Inkremente richtig addiert (45 GB)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf einer Woche, wenn dienstags bis freitags statt inkrementell differenziell gesichert würde."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 307,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Differenziell Di 10, Mi 10 + 12 = 22, Do 22 + 8 = 30, Fr 30 + 15 = 45 GB",
+       "Summe 200 + 10 + 22 + 30 + 45 = 307 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Stände der differenziellen Sicherungen richtig (10, 22, 30, 45 GB)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Am Freitagmorgen fällt der Server aus. Ermitteln Sie die Sicherungen, die Sie nach Anlage 1 für den Stand von Donnerstagabend zurückspielen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Vollsicherung Montag",
+        "inkrementelle Sicherung Dienstag",
+        "inkrementelle Sicherung Mittwoch",
+        "inkrementelle Sicherung Donnerstag",
+        "inkrementelle Sicherung Freitag"
+       ],
+       "richtig": [
+        0,
+        1,
+        2,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vollsicherung Montag und die inkrementellen Sicherungen von Dienstag, Mittwoch und Donnerstag, in dieser Reihenfolge. Die Sicherung vom Freitag gibt es noch nicht."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Die Vollsicherung läuft mit 100 MB/s. Berechnen Sie ihre Dauer in Minuten, auf zwei Nachkommastellen gerundet (1 GB = 1 000 MB)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 33.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200 000 MB / 100 MB/s = 2 000 s",
+       "2 000 s / 60 = 33,33 min"
+      ],
+      "hinweise": [
+       {
+        "text": "GB in MB und Sekunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die USB-Festplatte neben dem Server als einzige Sicherung nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein lokales Ereignis wie Brand, Wasserschaden oder Diebstahl vernichtet Original und Sicherung gleichzeitig. Mindestens eine Kopie muss deshalb räumlich getrennt liegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Brand, Wasserschaden oder Diebstahl am Standort zerstören Server und Sicherung gleichzeitig",
+        "punkte": 2
+       },
+       {
+        "text": "deshalb mindestens eine Kopie räumlich getrennt aufbewahren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie eine Offline-Kopie (Air Gap) vor Ransomware schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Offline-Kopie ist vom Netz und vom Server getrennt. Eine Ransomware auf dem Server erreicht sie nicht und kann sie weder verschlüsseln noch löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "Kopie hat keine Verbindung zum Netz und zum Server",
+        "punkte": 1
+       },
+       {
+        "text": "Schadsoftware kann sie deshalb nicht verschlüsseln oder löschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, mit denen Sie regelmäßig prüfen, ob die Sicherung im Notfall funktioniert."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Testwiederherstellung durchführen",
+       "Sicherungsprotokolle auswerten",
+       "Prüfsummen bzw. Verify nach der Sicherung",
+       "Benachrichtigung bei Fehlern einrichten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u5",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 5,
+   "firma": "Fahrschule Wegener",
+   "ausgangssituation": [
+    "Die Fahrschule Wegener verwaltet Fahrschüler, Fahrstunden und Prüfungstermine in einem Online-Portal. Im Büro arbeiten drei Fahrlehrer und eine Bürokraft. Bei einer Durchsicht wurden die Passwörter in Anlage 1 gefunden (Testkonten, schon gesperrt)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gefundene Passwörter (Testkonten)",
+     "spalten": [
+      "Nr.",
+      "Passwort"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Sommer2026!"
+      ],
+      [
+       "2",
+       "Fahrschule123"
+      ],
+      [
+       "3",
+       "k7#Tq!vR2m$Lw9"
+      ],
+      [
+       "4",
+       "Passwort"
+      ],
+      [
+       "5",
+       "Pferd-Lampe-Ufer-Kiesel-42"
+      ],
+      [
+       "6",
+       "Wegener1980"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Passwörter und Datenschutz in der Fahrschule",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen den Beschäftigten die Grundlagen sicherer Passwörter und des Datenschutzes erklären."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Merkmale eines sicheren Passworts."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ausreichende Länge (mindestens 12 Zeichen)",
+       "Mischung aus Groß- und Kleinbuchstaben, Ziffern und Sonderzeichen",
+       "nur für einen Dienst verwendet",
+       "kein Wort aus dem Wörterbuch und kein Bezug zur Person"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie in der Tabelle für jedes Passwort aus Anlage 1 die Bewertung sicher oder unsicher."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Passwort",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "Sommer2026!",
+         {
+          "loesung": [
+           "unsicher"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Fahrschule123",
+         {
+          "loesung": [
+           "unsicher"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "k7#Tq!vR2m$Lw9",
+         {
+          "loesung": [
+           "sicher"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Passwort",
+         {
+          "loesung": [
+           "unsicher"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Pferd-Lampe-Ufer-Kiesel-42",
+         {
+          "loesung": [
+           "sicher"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Wegener1980",
+         {
+          "loesung": [
+           "unsicher"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sommer2026!, Fahrschule123, Passwort und Wegener1980 sind unsicher (Wörter, Jahreszahlen, Firmen- oder Personenbezug).",
+       "k7#Tq!vR2m$Lw9 (lang, zufällig, gemischt) und die lange Passphrase Pferd-Lampe-Ufer-Kiesel-42 sind sicher."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Ein Angreifer probiert 10¹⁰ Passwörter je Sekunde. Berechnen Sie die Zeit, die er höchstens braucht, um alle Passwörter aus genau 8 Kleinbuchstaben (26 Zeichen) durchzuprobieren, in ganzen Sekunden gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 21,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "26⁸ = 208 827 064 576 Möglichkeiten",
+       "208 827 064 576 / 10¹⁰ /s ≈ 20,9 s, gerundet 21 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl der Möglichkeiten 26⁸ angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Rate von 10¹⁰ je Sekunde geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie mit einem Beispiel, was personenbezogene Daten im Sinne der DSGVO sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen, zum Beispiel Name, Anschrift oder Telefonnummer eines Fahrschülers."
+      ],
+      "hinweise": [
+       {
+        "text": "Informationen, die sich auf eine identifizierte oder identifizierbare natürliche Person beziehen",
+        "punkte": 2
+       },
+       {
+        "text": "passendes Beispiel wie Name, Anschrift, Telefonnummer oder E-Mail-Adresse",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Angaben, die personenbezogene Daten sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Telefonnummer eines Fahrschülers",
+        "Prüfungsergebnis eines namentlich bekannten Fahrschülers",
+        "Anzahl aller Fahrstunden im Jahr 2025 ohne Bezug zu Personen",
+        "Öffnungszeiten der Fahrschule",
+        "E-Mail-Adresse eines Fahrlehrers mit vollem Namen"
+       ],
+       "richtig": [
+        0,
+        1,
+        4
+       ]
+      },
+      "loesung": [
+       "Personenbezogen sind die Telefonnummer, das Prüfungsergebnis des namentlich bekannten Fahrschülers und die E-Mail-Adresse mit vollem Namen."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Datenschutz und Datensicherheit."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Datenschutz regelt, ob und wie personenbezogene Daten verarbeitet werden dürfen; er schützt die betroffene Person.",
+       "Datensicherheit umfasst die technischen und organisatorischen Maßnahmen, die alle Daten vor Verlust, Veränderung und unbefugtem Zugriff schützen."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenschutz regelt den rechtlich zulässigen Umgang mit personenbezogenen Daten und schützt die Person",
+        "punkte": 1
+       },
+       {
+        "text": "Datensicherheit schützt alle Daten technisch und organisatorisch vor Verlust, Veränderung und unbefugtem Zugriff",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, die ein Konto außer einem sicheren Passwort schützen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zwei-Faktor-Authentifizierung",
+       "Sperre nach mehreren Fehlversuchen",
+       "Benachrichtigung bei Anmeldung von neuen Geräten",
+       "regelmäßige Prüfung der aktiven Sitzungen"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Ein Fahrlehrer nutzt dasselbe Passwort für das Portal und für sein privates Postfach. Begründen Sie, warum das gefährlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wird das Passwort bei einem Dienst erbeutet, probieren Angreifer es automatisch bei anderen Diensten aus (Credential Stuffing). Dann sind alle Konten mit demselben Passwort offen, auch das Portal mit den Fahrschülerdaten."
+      ],
+      "hinweise": [
+       {
+        "text": "nach einem Datenleck bei einem Dienst probieren Angreifer die Zugangsdaten bei anderen Diensten aus",
+        "punkte": 2
+       },
+       {
+        "text": "dann sind alle Konten mit diesem Passwort offen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u6",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 6,
+   "firma": "Ingenieurbüro Falkner",
+   "ausgangssituation": [
+    "Das Ingenieurbüro Falkner bekommt ein kleines Büronetzwerk. Die Vorgänge, ihre Dauer und ihre Abhängigkeiten stehen in Anlage 1. Das Projekt beginnt am Tag 0, alle Zeiten werden in Tagen ab Projektbeginn angegeben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge der Installation",
+     "spalten": [
+      "Vorgang",
+      "Bezeichnung",
+      "Dauer (Tage)",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Kabel verlegen",
+       "2",
+       "-"
+      ],
+      [
+       "B",
+       "Switch konfigurieren",
+       "1",
+       "A"
+      ],
+      [
+       "C",
+       "Server aufsetzen",
+       "3",
+       "-"
+      ],
+      [
+       "D",
+       "Endgeräte anschließen",
+       "1",
+       "B, C"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzplan für die Netzwerkinstallation",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die Installation mit der Netzplantechnik."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff kritischer Pfad in der Netzplantechnik."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der kritische Pfad ist die längste Kette von Vorgängen vom Start bis zum Ende. Seine Vorgänge haben keinen Puffer, jede Verzögerung verschiebt das Projektende."
+      ],
+      "hinweise": [
+       {
+        "text": "längste Kette aufeinanderfolgender Vorgänge durch den Netzplan",
+        "punkte": 1
+       },
+       {
+        "text": "Vorgänge ohne Puffer",
+        "punkte": 1
+       },
+       {
+        "text": "jede Verzögerung auf ihm verschiebt das Projektende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Vorgänge B, C und D den frühesten Anfang und das früheste Ende."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorgang",
+        "frühester Anfang (Tag)",
+        "frühestes Ende (Tag)"
+       ],
+       "zeilen": [
+        [
+         "A",
+         "0",
+         "2"
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B: 2 bis 3, C: 0 bis 3, D: 3 bis 4 (D beginnt erst nach B und C, also am Tag 3)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Pfads A-B-D."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 + 1 + 1 = 4 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauern aus Anlage 1 addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Pfads C-D."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 + 1 = 4 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauern aus Anlage 1 addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher Pfad der kritische Pfad ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beide Pfade dauern 4 Tage und sind damit kritisch. D kann erst beginnen, wenn B und C fertig sind; kein Vorgang hat Puffer. Das Projekt dauert 4 Tage."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Pfade sind gleich lang (je 4 Tage) und damit beide kritisch",
+        "punkte": 2
+       },
+       {
+        "text": "D wartet auf B und C, keiner der Vorgänge hat Puffer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Vorgang C dauert wegen einer Lieferverzögerung 4 statt 3 Tage. Ermitteln Sie die neue Projektdauer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "C-D: 4 + 1 = 5 Tage, A-B-D bleibt bei 4 Tagen",
+       "Projektdauer 5 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "längeren Pfad C-D als maßgeblich erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie nach der Verzögerung aus f den Gesamtpuffer des Pfads A-B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "B muss spätestens am Tag 4 fertig sein, ist frühestens am Tag 3 fertig",
+       "Gesamtpuffer 4 − 3 = 1 Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "spätestes und frühestes Ende von B verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, mit denen ein Vorgang auf dem kritischen Pfad verkürzt werden kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mehr Personal einsetzen",
+       "Überstunden oder Zusatzschichten",
+       "Vorgang aufteilen und Teile parallel ausführen",
+       "Expresslieferung bestellen"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Zeitangaben, die ein Knoten im Vorgangsknotennetzplan außer der Dauer enthält."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "frühester Anfangszeitpunkt (FAZ)",
+       "frühester Endzeitpunkt (FEZ)",
+       "spätester Anfangszeitpunkt (SAZ)",
+       "spätester Endzeitpunkt (SEZ)",
+       "Gesamtpuffer (GP)",
+       "freier Puffer (FP)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u7",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 7,
+   "firma": "Kanzlei Rosenthal",
+   "ausgangssituation": [
+    "Die Kanzlei Rosenthal stellt auf eine neue IP-Telefonanlage um. Die Vorgänge stehen in Anlage 1. Jeder Vorgang beginnt in der Kalenderwoche (KW) nach dem Ende seiner Vorgänger, V1 beginnt in KW 1. Ein Vorgang mit einer Woche Dauer endet in der Woche, in der er beginnt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge der Umstellung",
+     "spalten": [
+      "Vorgang",
+      "Bezeichnung",
+      "Dauer (Wochen)",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "V1",
+       "Bedarf aufnehmen",
+       "1",
+       "-"
+      ],
+      [
+       "V2",
+       "Angebote einholen und vergleichen",
+       "2",
+       "V1"
+      ],
+      [
+       "V3",
+       "Bestellung und Lieferung",
+       "2",
+       "V2"
+      ],
+      [
+       "V4",
+       "Netzwerk vorbereiten",
+       "1",
+       "V1"
+      ],
+      [
+       "V5",
+       "Installation",
+       "1",
+       "V3, V4"
+      ],
+      [
+       "V6",
+       "Schulung",
+       "1",
+       "V5"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gantt-Diagramm für die neue Telefonanlage",
+    "punkte": 24,
+    "einleitung": [
+     "Sie stellen den Ablauf als Gantt-Diagramm dar und beantworten Fragen der Kanzleileitung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie ein Gantt-Diagramm den Ablauf eines Projekts darstellt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Gantt-Diagramm zeigt die Vorgänge als waagerechte Balken über einer Zeitachse. Jeder Balken beginnt am Anfang und endet am Ende des Vorgangs."
+      ],
+      "hinweise": [
+       {
+        "text": "zeitlicher Ablauf als Balken über einer Zeitachse",
+        "punkte": 2
+       },
+       {
+        "text": "jeder Balken ist ein Vorgang mit Anfang und Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Informationen, die man aus einem Gantt-Diagramm auf einen Blick ablesen kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dauer der Vorgänge",
+       "Anfang und Ende der Vorgänge",
+       "Abhängigkeiten",
+       "parallel laufende Vorgänge",
+       "Projektfortschritt",
+       "Meilensteine"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die End-KW der Vorgänge V2 bis V6."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorgang",
+        "End-KW"
+       ],
+       "zeilen": [
+        [
+         "V1",
+         "1"
+        ],
+        [
+         "V2",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V3",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V4",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V5",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V6",
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V2 KW 2 bis 3, V3 KW 4 bis 5, V4 KW 2, V5 KW 6 (nach V3 und V4), V6 KW 7"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Projektdauer in Wochen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1 1 + V2 2 + V3 2 + V5 1 + V6 1 = 7 Wochen (KW 1 bis KW 7)"
+      ],
+      "hinweise": [
+       {
+        "text": "längste Kette V1-V2-V3-V5-V6 gewählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Puffer von V4 in Wochen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wochen",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V4 endet in KW 2, V5 beginnt erst in KW 6",
+       "V4 dürfte bis KW 5 dauern: Puffer 3 Wochen"
+      ],
+      "hinweise": [
+       {
+        "text": "Ende von V4 mit Beginn von V5 verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Die Lieferung (V3) verzögert sich um eine Woche. Ermitteln Sie die KW, in der das Projekt dann endet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "KW",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V3 endet in KW 6, V5 in KW 7, V6 in KW 8"
+      ],
+      "hinweise": [
+       {
+        "text": "Verschiebung über V5 und V6 weitergegeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Vorteil eines Gantt-Diagramms gegenüber einer reinen Aufgabenliste ohne Zeitbezug."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Liste sagt nichts über Dauer, Reihenfolge und Parallelität. Das Gantt-Diagramm zeigt diese sofort und macht Engpässe und Abhängigkeiten sichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer, Reihenfolge und parallel laufende Vorgänge werden sichtbar",
+        "punkte": 2
+       },
+       {
+        "text": "Engpässe und Abhängigkeiten sind sofort erkennbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Meilenstein im Gantt-Diagramm ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Meilenstein ist ein Ereignis ohne Dauer, meist als Raute gezeichnet. Er markiert den Abschluss eines wichtigen Abschnitts, zum Beispiel „Anlage installiert“."
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignis ohne Dauer, meist als Raute dargestellt",
+        "punkte": 1
+       },
+       {
+        "text": "markiert den Abschluss eines wichtigen Abschnitts oder einen Prüfpunkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, warum das Gantt-Diagramm während des Projekts aktualisiert werden muss."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lieferverzögerungen",
+       "Ausfall von Personal",
+       "geänderte Anforderungen",
+       "Fortschritt dokumentieren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u8",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 8,
+   "firma": "Systemhaus Lindqvist",
+   "ausgangssituation": [
+    "Das Systemhaus Lindqvist stellt zum 1. August eine neue Auszubildende zur Fachinformatikerin ein. Sie hat Fragen zu ihrem Ausbildungsvertrag nach dem Berufsbildungsgesetz (BBiG)."
+   ],
+   "aufgabe": {
+    "titel": "Fragen zum Ausbildungsvertrag",
+    "punkte": 25,
+    "einleitung": [
+     "Sie beantworten die Fragen als Ausbildungsbeauftragte oder Ausbildungsbeauftragter des Betriebs."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die ein Ausbildungsvertrag enthalten muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Art, Gliederung und Ziel der Ausbildung (Ausbildungsberuf)",
+       "Beginn und Dauer der Ausbildung",
+       "Dauer der regelmäßigen täglichen Ausbildungszeit",
+       "Dauer der Probezeit",
+       "Zahlung und Höhe der Vergütung",
+       "Dauer des Urlaubs",
+       "Voraussetzungen der Kündigung",
+       "Ausbildungsmaßnahmen außerhalb der Ausbildungsstätte"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kürzeste und die längste Probezeit, die das BBiG für die Berufsausbildung erlaubt, in Monaten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "kürzeste Probezeit (Monate)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "längste Probezeit (Monate)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "mindestens ein Monat, höchstens vier Monate (§ 20 BBiG)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Betrieb die Auszubildende während der Probezeit ohne Kündigungsfrist kündigen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Während der Probezeit können beide Seiten jederzeit ohne Kündigungsfrist und ohne Angabe von Gründen kündigen; die Kündigung muss schriftlich erfolgen (§ 22 BBiG)."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, das ist erlaubt",
+        "punkte": 1
+       },
+       {
+        "text": "in der Probezeit kann jederzeit ohne Frist und ohne Angabe von Gründen gekündigt werden (schriftlich)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Auszubildende nach der Probezeit kündigen kann, wenn sie die Berufsausbildung aufgeben möchte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach der Probezeit kann die Auszubildende mit einer Frist von vier Wochen kündigen, wenn sie die Ausbildung aufgibt oder sich für einen anderen Beruf ausbilden lassen will. Die Kündigung ist schriftlich und mit Grund zu erklären."
+      ],
+      "hinweise": [
+       {
+        "text": "schriftlich mit einer Frist von vier Wochen",
+        "punkte": 2
+       },
+       {
+        "text": "mit Angabe des Grundes (Aufgabe der Ausbildung oder Wechsel in einen anderen Beruf)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Pflichten des Ausbildungsbetriebs."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Zum Beispiel: Ausbildungspflicht (alle Fertigkeiten und Kenntnisse des Berufs planmäßig vermitteln), kostenlose Ausbildungsmittel bereitstellen,",
+       "für Berufsschule und Prüfungen freistellen, angemessene Vergütung pünktlich zahlen, am Ende ein Zeugnis ausstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Pflicht passend erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Pflicht passend erläutert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Pflichten der Auszubildenden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lernpflicht",
+       "Weisungen befolgen",
+       "Berufsschule besuchen",
+       "Ausbildungsnachweis führen",
+       "Betriebsgeheimnisse wahren",
+       "Ordnung im Betrieb beachten",
+       "Arbeitsmittel pfleglich behandeln"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stelle, die den Ausbildungsvertrag in das Verzeichnis der Berufsausbildungsverhältnisse einträgt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "die Industrie- und Handelskammer",
+        "die Agentur für Arbeit",
+        "die Berufsschule",
+        "das Finanzamt"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Die zuständige Stelle, hier die Industrie- und Handelskammer, führt das Verzeichnis der Berufsausbildungsverhältnisse."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu der Ausbildungsnachweis dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ausbildungsnachweis dokumentiert, was in Betrieb und Berufsschule gelernt wurde. Er muss vorgelegt werden, um zur Abschlussprüfung zugelassen zu werden."
+      ],
+      "hinweise": [
+       {
+        "text": "dokumentiert Inhalte und Ablauf der Ausbildung",
+        "punkte": 1
+       },
+       {
+        "text": "ist Voraussetzung für die Zulassung zur Abschlussprüfung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Nach sieben Monaten kündigt der Betrieb mündlich, weil die Noten in der Berufsschule schwach sind. Begründen Sie, ob die Kündigung wirksam ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kündigung ist unwirksam. Nach der Probezeit kann der Betrieb nur aus wichtigem Grund kündigen, schriftlich und mit Angabe der Gründe. Eine mündliche Kündigung reicht nicht, schwache Noten allein sind kein wichtiger Grund."
+      ],
+      "hinweise": [
+       {
+        "text": "unwirksam",
+        "punkte": 1
+       },
+       {
+        "text": "nach der Probezeit nur aus wichtigem Grund und schriftlich mit Gründen; schwache Noten allein sind kein wichtiger Grund",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u9",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 9,
+   "firma": "Druckerei Albrecht",
+   "ausgangssituation": [
+    "Die Druckerei Albrecht vergleicht zwei Wartungsverträge für ihre Server. Vertrag A kostet einmalig 200 € Einrichtung und 40 € je Monat. Vertrag B kostet einmalig 500 € Einrichtung und 15 € je Monat.",
+    "Die Server sollen noch drei Jahre (36 Monate) genutzt werden. Alle Beträge sind netto."
+   ],
+   "aufgabe": {
+    "titel": "Wartungsverträge für die Server vergleichen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten die Entscheidung für die Geschäftsleitung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für jeden Vertrag eine Formel für die Gesamtkosten K nach n Monaten."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "K_A(n) = 200 + 40 · n",
+       "K_B(n) = 500 + 15 · n"
+      ],
+      "hinweise": [
+       {
+        "text": "K_A(n) = 200 € + 40 € · n",
+        "punkte": 1
+       },
+       {
+        "text": "K_B(n) = 500 € + 15 € · n",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkosten der Verträge in Euro."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monate",
+        "Vertrag A",
+        "Vertrag B"
+       ],
+       "zeilen": [
+        [
+         "6",
+         {
+          "loesung": [
+           "440",
+           "440,00",
+           "440 €"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "590",
+           "590,00",
+           "590 €"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "12",
+         {
+          "loesung": [
+           "680",
+           "680,00",
+           "680 €"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "680",
+           "680,00",
+           "680 €"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "24",
+         {
+          "loesung": [
+           "1160",
+           "1.160",
+           "1 160",
+           "1160,00",
+           "1.160,00"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "860",
+           "860,00",
+           "860 €"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "6 Monate: A 440 €, B 590 €",
+       "12 Monate: A 680 €, B 680 €",
+       "24 Monate: A 1 160 €, B 860 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Monate, nach der beide Verträge gleich teuer sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "200 + 40n = 500 + 15n",
+       "25n = 300",
+       "n = 12 Monate"
+      ],
+      "hinweise": [
+       {
+        "text": "Kostenformeln gleichgesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "nach n aufgelöst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ab welchem Monat sich Vertrag B gegenüber Vertrag A lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ab dem 13. Monat ist Vertrag B günstiger. B ist bei der Einrichtung 300 € teurer, spart aber jeden Monat 25 €; nach 12 Monaten ist der Unterschied ausgeglichen, danach spart B."
+      ],
+      "hinweise": [
+       {
+        "text": "ab dem 13. Monat",
+        "punkte": 1
+       },
+       {
+        "text": "ab dann gleichen die um 25 € niedrigeren Monatskosten die um 300 € höhere Einrichtung mehr als aus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis von Vertrag B gegenüber Vertrag A für die geplante Nutzungsdauer."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "A: 200 + 40 · 36 = 1 640 €",
+       "B: 500 + 15 · 36 = 1 040 €",
+       "Ersparnis 600 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten A für 36 Monate (1 640 €)",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten B für 36 Monate (1 040 €)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittlichen Kosten je Monat für Vertrag B bei 36 Monaten, auf ganze Cent gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 28.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 040 € / 36 = 28,89 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtkosten durch 36 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Rolle die geplante Nutzungsdauer der Server für die Entscheidung spielt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Entscheidung hängt an der Nutzungsdauer: bis 12 Monate ist A günstiger, danach B. Werden die Server früher ersetzt, lohnt sich die höhere Einrichtungsgebühr von B nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "unter 12 Monaten ist A günstiger, über 12 Monaten B",
+        "punkte": 2
+       },
+       {
+        "text": "bei kürzerer Nutzung wäre die höhere Einrichtung von B verloren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Kriterien außer den Kosten, die Sie beim Vergleich der Wartungsverträge beachten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Reaktionszeit im Störungsfall",
+       "Leistungsumfang (Ersatzteile, Vor-Ort-Service)",
+       "Vertragslaufzeit und Kündigungsfrist",
+       "Erreichbarkeit (Servicezeiten)",
+       "Ruf und Zuverlässigkeit des Anbieters"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u10",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 10,
+   "firma": "Computerladen Nordstern",
+   "ausgangssituation": [
+    "Eine Kundin des Computerladens Nordstern wundert sich über Größenangaben an ihrem Computer. Ihr Internetanschluss hat 100 Mbit/s im Download und 20 Mbit/s im Upload. Ihre neue Festplatte ist mit 1 TB beschriftet, Windows zeigt aber nur etwa 931 GB an.",
+    "Rechnen Sie, wenn nicht anders angegeben, mit 1 MB = 1 000 000 Byte und 1 Byte = 8 Bit."
+   ],
+   "aufgabe": {
+    "titel": "Speichergrößen und Übertragungsdauer",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Kundin und rechnen die Werte nach."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mindestdauer, um eine 750-MB-Datei mit 100 Mbit/s herunterzuladen, in Sekunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "750 MB · 8 = 6 000 Mbit",
+       "6 000 Mbit / 100 Mbit/s = 60 s"
+      ],
+      "hinweise": [
+       {
+        "text": "MB in Mbit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Datenrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Wegen des Protokoll-Overheads stehen nur 80 % der Datenrate für Nutzdaten zur Verfügung. Berechnen Sie die Dauer für dieselbe Datei in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "100 Mbit/s · 0,8 = 80 Mbit/s",
+       "6 000 Mbit / 80 Mbit/s = 75 s"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Datenrate 80 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Die Kundin lädt 30 Fotos mit je 25 MB hoch. Berechnen Sie die Mindestdauer in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 25 MB = 750 MB = 6 000 Mbit",
+       "6 000 Mbit / 20 Mbit/s = 300 s = 5 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtgröße 750 MB",
+        "punkte": 1
+       },
+       {
+        "text": "mit der Upload-Rate von 20 Mbit/s gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Windows die 1-TB-Festplatte nur mit etwa 931 GB anzeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Hersteller rechnet dezimal: 1 TB = 10¹² Byte. Windows teilt durch 2³⁰ = 1 073 741 824 und zeigt das Ergebnis als „GB“ an, gemeint sind GiB. Es fehlt kein Speicher."
+      ],
+      "hinweise": [
+       {
+        "text": "Hersteller rechnet dezimal: 1 TB = 10¹² Byte",
+        "punkte": 1
+       },
+       {
+        "text": "Windows rechnet binär und teilt durch 2³⁰",
+        "punkte": 1
+       },
+       {
+        "text": "angezeigt wird „GB“, gemeint ist GiB; es fehlt kein Speicher",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe der Festplatte in GiB, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GiB",
+       "ergebnis": 931.32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10¹² Byte / 2³⁰ Byte = 931,32 GiB"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 2³⁰ geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Byte in 4 GiB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 4294967296,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 2³⁰ Byte = 4 · 1 073 741 824 Byte = 4 294 967 296 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "1 GiB = 2³⁰ Byte angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Anzahl der Byte je Einheit."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Einheit",
+        "Byte"
+       ],
+       "zeilen": [
+        [
+         "1 KiB",
+         "1 024"
+        ],
+        [
+         "1 MiB",
+         {
+          "loesung": [
+           "1048576",
+           "1.048.576",
+           "1 048 576"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 GiB",
+         {
+          "loesung": [
+           "1073741824",
+           "1.073.741.824",
+           "1 073 741 824"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 kB",
+         {
+          "loesung": [
+           "1000",
+           "1.000",
+           "1 000"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 MB",
+         {
+          "loesung": [
+           "1000000",
+           "1.000.000",
+           "1 000 000"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 MiB = 2²⁰ = 1 048 576 Byte, 1 GiB = 2³⁰ = 1 073 741 824 Byte, 1 kB = 1 000 Byte, 1 MB = 1 000 000 Byte"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Leitung mit 100 Mbit/s höchstens 12,5 MB/s überträgt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Datenraten werden in Bit, Dateigrößen in Byte angegeben. Ein Byte hat 8 Bit, also 100 Mbit/s / 8 = 12,5 MB/s."
+      ],
+      "hinweise": [
+       {
+        "text": "1 Byte = 8 Bit",
+        "punkte": 1
+       },
+       {
+        "text": "100 Mbit/s / 8 = 12,5 MB/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gründe, warum eine Übertragung länger dauern kann als berechnet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Protokoll-Overhead",
+       "andere Nutzer oder Geräte belasten den Anschluss",
+       "schlechte WLAN-Verbindung",
+       "langsamer Server der Gegenstelle",
+       "Störungen oder Paketverluste"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u11",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 11,
+   "firma": "Versicherungsbüro Petersen",
+   "ausgangssituation": [
+    "Das Versicherungsbüro Petersen hat acht PC-Arbeitsplätze, einen Netzwerkdrucker und mehrere Laptops. Das Büro soll ein kabelgebundenes Netz mit WLAN für die Laptops bekommen und über einen Router ans Internet angebunden werden. Der Access Point soll über das Netzwerkkabel mit Strom versorgt werden (PoE)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebotene Switches",
+     "spalten": [
+      "Switch",
+      "Anschlüsse",
+      "Geschwindigkeit",
+      "PoE",
+      "Preis netto"
+     ],
+     "zeilen": [
+      [
+       "S1",
+       "8",
+       "1 Gbit/s",
+       "nein",
+       "60 €"
+      ],
+      [
+       "S2",
+       "16",
+       "1 Gbit/s",
+       "ja, 2 Anschlüsse",
+       "180 €"
+      ],
+      [
+       "S3",
+       "16",
+       "100 Mbit/s",
+       "ja",
+       "120 €"
+      ],
+      [
+       "S4",
+       "48",
+       "1 Gbit/s",
+       "ja, alle",
+       "900 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkkomponenten für das Büro",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die Komponenten. Anlage 1 zeigt die angebotenen Switches."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Gerät, das die genannte Aufgabe erfüllt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe",
+        "Gerät"
+       ],
+       "zeilen": [
+        [
+         "verbindet die Geräte im LAN und leitet Rahmen gezielt anhand der MAC-Adresse weiter",
+         {
+          "loesung": [
+           "Switch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "verbindet das Büronetz mit dem Internet",
+         {
+          "loesung": [
+           "Router",
+           "DSL-Router",
+           "Internet-Router"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "bindet Laptops per Funk in das kabelgebundene Netz ein",
+         {
+          "loesung": [
+           "Access Point",
+           "WLAN-Access-Point",
+           "AP"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "übersetzt die privaten Adressen auf eine öffentliche Adresse (NAT)",
+         {
+          "loesung": [
+           "Router",
+           "DSL-Router",
+           "Internet-Router"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "sendet jedes Signal an alle Anschlüsse",
+         {
+          "loesung": [
+           "Hub",
+           "Repeater"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Switch, Router, Access Point, Router (NAT), Hub"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum man heute einen Switch und keinen Hub einsetzt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein Hub sendet jedes Signal an alle Anschlüsse; das erzeugt Kollisionen und bremst das Netz. Ein Switch sendet nur an den Anschluss des Empfängers.",
+       "Beim Hub kann jedes angeschlossene Gerät den gesamten Verkehr mitlesen; der Switch trennt den Verkehr der Geräte."
+      ],
+      "hinweise": [
+       {
+        "text": "Hub sendet an alle Anschlüsse: Kollisionen und unnötige Last; Switch nur an den Anschluss des Empfängers",
+        "punkte": 2
+       },
+       {
+        "text": "beim Hub kann jedes Gerät alles mitlesen, der Switch trennt den Verkehr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie alle Geräte des Büros über nur eine öffentliche IP-Adresse ins Internet kommen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Router übersetzt mit NAT die privaten Adressen der Geräte auf seine öffentliche Adresse. In einer Tabelle merkt er sich die Verbindungen und Ports und leitet die Antworten an das richtige Gerät weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "der Router ersetzt die private Absenderadresse durch seine öffentliche Adresse (NAT)",
+        "punkte": 2
+       },
+       {
+        "text": "er merkt sich Verbindungen bzw. Ports und ordnet die Antworten dem richtigen Gerät zu",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Switch-Anschlüsse, die mindestens gebraucht werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anschlüsse",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 PCs + 1 Drucker + 1 Access Point + 1 Verbindung zum Router = 11 Anschlüsse"
+      ],
+      "hinweise": [
+       {
+        "text": "Access Point und Router-Verbindung mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den passenden Switch aus Anlage 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S2: 16 Anschlüsse mit Gigabit und PoE"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Wahl aus e."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S2 hat 16 Anschlüsse für die 11 Geräte und Reserve, arbeitet mit Gigabit und kann den Access Point per PoE versorgen. S1 hat zu wenige Anschlüsse und kein PoE, S3 nur Fast Ethernet, S4 ist überdimensioniert und teuer."
+      ],
+      "hinweise": [
+       {
+        "text": "16 Anschlüsse reichen für 11 Geräte mit Reserve",
+        "punkte": 1
+       },
+       {
+        "text": "Gigabit statt Fast Ethernet",
+        "punkte": 1
+       },
+       {
+        "text": "PoE für den Access Point vorhanden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile der Kabelverbindung gegenüber WLAN für die festen Arbeitsplätze."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "höhere und gleichmäßige Datenrate",
+       "stabiler, keine Funkstörungen",
+       "schwerer abzuhören",
+       "keine Anmeldung mit WLAN-Schlüssel nötig"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Einstellungen, die Sie am Access Point vornehmen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzname (SSID)",
+       "Verschlüsselung WPA3 bzw. WPA2",
+       "sicheres WLAN-Passwort",
+       "Admin-Passwort ändern",
+       "Gastnetz einrichten",
+       "Funkkanal wählen",
+       "Firmware aktualisieren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u12",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 12,
+   "firma": "Hausarztpraxis am Lindenplatz",
+   "ausgangssituation": [
+    "Die Hausarztpraxis am Lindenplatz richtet am Empfang einen neuen Arbeitsplatz ein. Dort werden Termine vergeben und Stammdaten bearbeitet. Diagnosen und Medikationen können am Empfang gelesen werden; ändern darf sie nur die Ärztin im Behandlungszimmer.",
+    "Fehlerhafte Termine oder Stammdaten machen Aufwand, gefährden aber keine Patienten. Fällt der Empfang länger als einen Tag aus, kann die Praxis keine Termine vergeben und keine Patienten aufnehmen. Die Praxis nutzt die Schutzbedarfskategorien in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schutzbedarfskategorien der Praxis",
+     "spalten": [
+      "Kategorie",
+      "Bedeutung"
+     ],
+     "zeilen": [
+      [
+       "normal",
+       "Schaden begrenzt und überschaubar"
+      ],
+      [
+       "hoch",
+       "Schaden beträchtlich, z. B. Ausfall über einen Tag stört den Praxisbetrieb erheblich oder falsche Daten sind nur mit Aufwand zu berichtigen"
+      ],
+      [
+       "sehr hoch",
+       "Schaden existenzbedrohend, Gefahr für die Gesundheit von Patienten oder Offenlegung besonderer Kategorien personenbezogener Daten"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schutzbedarf des Empfangs",
+    "punkte": 24,
+    "einleitung": [
+     "Sie stellen den Schutzbedarf des Arbeitsplatzes fest und schlagen Maßnahmen vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 den Schutzbedarf (normal, hoch oder sehr hoch) für die drei Schutzziele."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vertraulichkeit",
+         "art": "text",
+         "loesung": [
+          "sehr hoch"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Integrität",
+         "art": "text",
+         "loesung": [
+          "hoch"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verfügbarkeit",
+         "art": "text",
+         "loesung": [
+          "hoch"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vertraulichkeit sehr hoch, Integrität hoch, Verfügbarkeit hoch"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Schutzbedarf für die Vertraulichkeit."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Am Empfang sind Diagnosen lesbar. Gesundheitsdaten gehören zu den besonderen Kategorien personenbezogener Daten nach Art. 9 DSGVO; ihr Bekanntwerden schadet den Patienten erheblich. Nach Anlage 1 ist das sehr hoch."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesundheitsdaten sind besondere Kategorien personenbezogener Daten (Art. 9 DSGVO)",
+        "punkte": 2
+       },
+       {
+        "text": "ihr Bekanntwerden schadet den Patienten erheblich, daher sehr hoch nach Anlage 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie den Schutzbedarf für die Verfügbarkeit."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ohne Empfang kann die Praxis keine Termine vergeben und keine Patienten aufnehmen. Der Schaden ist beträchtlich, aber nicht existenzbedrohend: Schutzbedarf hoch."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall über einen Tag stört den Praxisbetrieb erheblich (keine Termine, keine Aufnahme)",
+        "punkte": 2
+       },
+       {
+        "text": "beträchtlicher, aber nicht existenzbedrohender Schaden, daher hoch",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Schutzziel Integrität."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Integrität bedeutet, dass Daten vollständig und unverändert richtig sind. Nur Berechtigte dürfen sie ändern, und Änderungen sind nachvollziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Daten sind vollständig und richtig",
+        "punkte": 1
+       },
+       {
+        "text": "nur Berechtigte dürfen sie ändern, Änderungen sind nachvollziehbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Maßnahmen für diesen Arbeitsplatz."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "automatische Bildschirmsperre",
+       "Festplattenverschlüsselung",
+       "persönliche Anmeldung mit starkem Passwort",
+       "Blickschutzfolie",
+       "regelmäßige Datensicherung",
+       "Zugriffsrechte nur lesend auf Befunde"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei organisatorische Maßnahmen für diesen Arbeitsplatz."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verpflichtung auf Vertraulichkeit",
+       "Regel „Bildschirm sperren beim Verlassen“",
+       "Monitor so aufstellen, dass Patienten nicht mitlesen",
+       "Rechte nur nach Bedarf vergeben",
+       "Schulung der Beschäftigten"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Maßnahme, die vor allem die Verfügbarkeit schützt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Festplattenverschlüsselung",
+        "Bildschirmsperre",
+        "unterbrechungsfreie Stromversorgung",
+        "Blickschutzfolie"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Die unterbrechungsfreie Stromversorgung hält den Betrieb bei Stromausfall aufrecht und schützt die Verfügbarkeit."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Ein Server speichert die Daten aller Arbeitsplätze. Beschreiben Sie, wie sich sein Schutzbedarf ergibt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach dem Maximumprinzip bekommt der Server den höchsten Schutzbedarf aller Anwendungen und Daten, die auf ihm liegen, hier also für die Vertraulichkeit sehr hoch."
+      ],
+      "hinweise": [
+       {
+        "text": "Maximumprinzip: der Server erhält den höchsten Schutzbedarf der Anwendungen und Daten, die er trägt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Monitor am Empfang so aufgestellt werden muss, dass Patienten am Tresen nicht mitlesen können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Am Bildschirm sind Termine und Diagnosen anderer Patienten zu sehen. Liest jemand am Tresen mit, ist die Vertraulichkeit verletzt; das verstößt gegen Schweigepflicht und DSGVO."
+      ],
+      "hinweise": [
+       {
+        "text": "am Bildschirm sind Termine und Diagnosen anderer Patienten zu sehen",
+        "punkte": 2
+       },
+       {
+        "text": "Mitlesen verletzt die Vertraulichkeit (Schweigepflicht, DSGVO)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u13",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 13,
+   "firma": "Möbelhaus Brückner",
+   "ausgangssituation": [
+    "Im Möbelhaus Brückner sollen 20 veraltete Arbeitsplatzrechner in Buchhaltung und Vertrieb durch neue Geräte ersetzt werden. Die Geschäftsleitung hat ein Budget von 25 000 € netto freigegeben.",
+    "Ein neuer Rechner kostet 980 € netto. Für Einrichtung und Datenübernahme rechnen Sie je Gerät 1,5 Stunden zu 65 € je Stunde."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bisheriges Projektziel",
+     "zeilen": [
+      "„Wir wollen bald neue, bessere Rechner haben.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Austausch von 20 Arbeitsplatzrechnern planen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen das Projekt. Anlage 1 zeigt das bisherige Projektziel."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bedeutung der Buchstaben der SMART-Regel."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Buchstabe",
+        "Bedeutung"
+       ],
+       "zeilen": [
+        [
+         "S",
+         {
+          "loesung": [
+           "spezifisch",
+           "specific",
+           "konkret"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M",
+         {
+          "loesung": [
+           "messbar",
+           "measurable"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A",
+         {
+          "loesung": [
+           "akzeptiert",
+           "attraktiv",
+           "erreichbar",
+           "achievable",
+           "angemessen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R",
+         {
+          "loesung": [
+           "realistisch",
+           "realistic"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T",
+         {
+          "loesung": [
+           "terminiert",
+           "zeitgebunden",
+           "time-bound"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "spezifisch, messbar, akzeptiert (attraktiv), realistisch, terminiert"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Mängel des Projektziels aus Anlage 1 nach der SMART-Regel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "„neue, bessere Rechner“ ist nicht spezifisch und nicht messbar: es fehlen Anzahl, Abteilungen und überprüfbare Kriterien.",
+       "„bald“ ist nicht terminiert: es fehlt ein Endtermin. Auch ein Kostenrahmen fehlt."
+      ],
+      "hinweise": [
+       {
+        "text": "erster Mangel, z. B. nicht spezifisch: unklar, welche und wie viele Rechner",
+        "punkte": 2
+       },
+       {
+        "text": "zweiter Mangel, z. B. nicht terminiert („bald“) oder nicht messbar („besser“)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein verbessertes Projektziel, das die SMART-Regel erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beispiel: „Bis zum 30.11. sind alle 20 Rechner in Buchhaltung und Vertrieb durch neue Geräte ersetzt, alle Benutzerdaten übernommen und die Kosten liegen unter 25 000 € netto.“"
+      ],
+      "hinweise": [
+       {
+        "text": "konkreter Inhalt: 20 Rechner in Buchhaltung und Vertrieb mit Datenübernahme",
+        "punkte": 1
+       },
+       {
+        "text": "messbar, z. B. Kosten unter 25 000 €",
+        "punkte": 1
+       },
+       {
+        "text": "fester Endtermin",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Projektphase, die mit dem Meilenstein endet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Meilenstein",
+        "Projektphase"
+       ],
+       "zeilen": [
+        [
+         "Ist-Analyse und Anforderungen abgenommen",
+         {
+          "loesung": [
+           "Initialisierung",
+           "Analyse",
+           "Definition",
+           "Initialisierung und Analyse"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hardware bestellt, Zeitplan steht",
+         {
+          "loesung": [
+           "Planung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "alle Geräte eingerichtet und ausgetauscht",
+         {
+          "loesung": [
+           "Durchführung",
+           "Realisierung",
+           "Umsetzung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abnahmeprotokoll unterschrieben, Dokumentation übergeben",
+         {
+          "loesung": [
+           "Abschluss",
+           "Projektabschluss"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Initialisierung bzw. Analyse, Planung, Durchführung, Abschluss"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken des Projekts mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Lieferverzögerung der Hardware: frühzeitig bestellen und Puffer einplanen.",
+       "Datenverlust bei der Übernahme: vorher sichern und die Übernahme an einem Gerät testen.",
+       "Störung des Betriebs: Austausch außerhalb der Öffnungszeiten oder abteilungsweise."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Risiko mit passender Gegenmaßnahme, z. B. Lieferverzögerung: früh bestellen, Puffer einplanen",
+        "punkte": 2
+       },
+       {
+        "text": "zweites Risiko mit passender Gegenmaßnahme, z. B. Datenverlust: vorher sichern und Übernahme testen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die voraussichtlichen Projektkosten aus Hardware und Einrichtung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 21550,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Hardware: 20 · 980 € = 19 600 €",
+       "Einrichtung: 20 · 1,5 h · 65 €/h = 1 950 €",
+       "Summe 21 550 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Hardware 19 600 €",
+        "punkte": 1
+       },
+       {
+        "text": "Einrichtung 1 950 €",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil des Budgets, der als Reserve übrig bleibt, in Prozent (auf eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 13.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 000 € − 21 550 € = 3 450 €",
+       "3 450 € / 25 000 € · 100 % = 13,8 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz zum Budget gebildet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u14",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 14,
+   "firma": "Reisebüro Seewind",
+   "ausgangssituation": [
+    "Das Reisebüro Seewind braucht 12 neue Monitore. Zwei Angebote liegen vor (Anlage 1, alle Preise netto). Versandkosten werden nicht rabattiert und nicht skontiert.",
+    "Es gilt: Listenpreis − Rabatt = Zieleinkaufspreis; Zieleinkaufspreis − Skonto = Bareinkaufspreis; Bareinkaufspreis + Bezugskosten = Bezugspreis. Das Reisebüro zahlt immer innerhalb der Skontofrist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote für 12 Monitore",
+     "spalten": [
+      "Angabe",
+      "Anbieter A",
+      "Anbieter B"
+     ],
+     "zeilen": [
+      [
+       "Preis je Monitor",
+       "250 €",
+       "240 €"
+      ],
+      [
+       "Rabatt",
+       "10 %",
+       "kein"
+      ],
+      [
+       "Skonto",
+       "2 % bei Zahlung in 10 Tagen",
+       "3 % bei Zahlung in 10 Tagen"
+      ],
+      [
+       "Zahlungsziel",
+       "30 Tage",
+       "30 Tage"
+      ],
+      [
+       "Versandkosten",
+       "30 €",
+       "versandkostenfrei"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Angebotsvergleich für neue Monitore",
+    "punkte": 25,
+    "einleitung": [
+     "Sie vergleichen die Angebote."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter A."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2676,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Listenpreis 12 · 250 € = 3 000 €",
+       "− 10 % Rabatt = 2 700 €",
+       "− 2 % Skonto = 2 646 €",
+       "+ 30 € Versand = 2 676,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt richtig abgezogen (2 700 €)",
+        "punkte": 1
+       },
+       {
+        "text": "Skonto vom Zieleinkaufspreis abgezogen (2 646 €)",
+        "punkte": 1
+       },
+       {
+        "text": "Versandkosten zuletzt addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter B."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2793.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Listenpreis 12 · 240 € = 2 880 €",
+       "− 3 % Skonto = 2 793,60 €",
+       "Versand 0 €: Bezugspreis 2 793,60 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Listenpreis 2 880 €",
+        "punkte": 1
+       },
+       {
+        "text": "Skonto richtig abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Unterschied der beiden Bezugspreise."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 117.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 793,60 € − 2 676,00 € = 117,60 €; Anbieter A ist günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz der Bezugspreise gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bezugspreis je Monitor beim Anbieter A."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 223,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 676,00 € / 12 = 223,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezugspreis durch 12 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wozu die Versandkosten in der Kalkulation gehören."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Bezugskosten",
+        "Rabatt",
+        "Skonto",
+        "Listenpreis"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Versandkosten sind Bezugskosten."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Rabatt und Skonto."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Rabatt ist ein Preisnachlass, der unabhängig von der Zahlung gewährt wird, zum Beispiel für eine große Menge. Skonto ist ein Nachlass für die Zahlung innerhalb einer kurzen Frist."
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt: Preisnachlass, der sofort gewährt wird (z. B. Menge oder Treue)",
+        "punkte": 1
+       },
+       {
+        "text": "Skonto: Nachlass für Zahlung innerhalb einer kurzen Frist",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für Anbieter A den Jahreszinssatz des Skontos mit der vereinfachten Formel Skontosatz · 360 / (Zahlungsziel − Skontofrist)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 36,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zahlungsziel 30 Tage − Skontofrist 10 Tage = 20 Tage",
+       "2 % · 360 / 20 = 36 %"
+      ],
+      "hinweise": [
+       {
+        "text": "20 Tage Differenz ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Formel richtig angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich ein Kontokorrentkredit zu 11 % Jahreszins lohnt, um das Skonto von Anbieter A zu nutzen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Der Skonto entspricht einem Jahreszins von 36 %; der Kredit kostet nur 11 %. Das Skonto zu nutzen ist deutlich günstiger."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, es lohnt sich",
+        "punkte": 1
+       },
+       {
+        "text": "der Skonto-Jahreszins von 36 % liegt deutlich über den 11 % Kreditzinsen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kriterien außer dem Preis, die in die Entscheidung einfließen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lieferzeit",
+       "Garantie und Service",
+       "Qualität und technische Eigenschaften",
+       "Zuverlässigkeit des Lieferanten",
+       "Energieverbrauch",
+       "Zahlungsbedingungen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u15",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 15,
+   "firma": "Messebau Kerstens",
+   "ausgangssituation": [
+    "Die Messebau Kerstens GmbH nutzt Videokonferenzen mit Kunden, VoIP-Telefone, einen Webshop über HTTPS und SSH für die Wartung ihrer Server. Ein neuer Kollege soll verstehen, wie diese Anwendungen Daten transportieren.",
+    "Ein VoIP-Telefon sendet während eines Gesprächs 50 Sprachpakete je Sekunde."
+   ],
+   "aufgabe": {
+    "titel": "TCP oder UDP für die Dienste im Netz",
+    "punkte": 25,
+    "einleitung": [
+     "Sie erklären die Transportprotokolle TCP und UDP."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zwischen TCP und UDP."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "TCP baut vor der Übertragung eine Verbindung auf (Drei-Wege-Handshake), UDP sendet ohne Verbindungsaufbau.",
+       "TCP bestätigt empfangene Segmente, sendet Verlorenes neu und hält die Reihenfolge ein. UDP tut das nicht, hat dafür weniger Overhead und geringere Verzögerung."
+      ],
+      "hinweise": [
+       {
+        "text": "TCP verbindungsorientiert mit Drei-Wege-Handshake, UDP verbindungslos",
+        "punkte": 2
+       },
+       {
+        "text": "TCP bestätigt, sendet Verlorenes neu und hält die Reihenfolge; UDP nicht, dafür weniger Overhead und Verzögerung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Transportprotokoll, das der Dienst typischerweise nutzt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Dienst",
+        "TCP oder UDP"
+       ],
+       "zeilen": [
+        [
+         "HTTPS (HTTP/2)",
+         {
+          "loesung": [
+           "TCP"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "DNS-Abfrage mit kurzer Antwort",
+         {
+          "loesung": [
+           "UDP"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "VoIP-Sprachdaten (RTP)",
+         {
+          "loesung": [
+           "UDP"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SSH",
+         {
+          "loesung": [
+           "TCP"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E-Mail-Versand (SMTP)",
+         {
+          "loesung": [
+           "TCP"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "HTTPS TCP (Port 443), DNS UDP (Port 53, bei großen Antworten TCP), VoIP-Sprache UDP (RTP), SSH TCP (Port 22), SMTP TCP"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Standard-Port des Dienstes."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Dienst",
+        "Port"
+       ],
+       "zeilen": [
+        [
+         "HTTP",
+         {
+          "loesung": [
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "HTTPS",
+         {
+          "loesung": [
+           "443"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SSH",
+         {
+          "loesung": [
+           "22"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "DNS",
+         {
+          "loesung": [
+           "53"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "HTTP 80, HTTPS 443, SSH 22, DNS 53"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Videokonferenz trotz gelegentlich verlorener Pakete mit UDP besser funktioniert als mit TCP."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei Echtzeit ist ein verspätet neu gesendetes Paket nutzlos, der Moment ist vorbei. TCP würde auf die Neuübertragung warten und Ruckler erzeugen. Mit UDP fehlen einzelne Pakete, das Bild bleibt aber flüssig."
+      ],
+      "hinweise": [
+       {
+        "text": "ein verspätet neu gesendetes Paket ist bei Echtzeit nutzlos",
+        "punkte": 1
+       },
+       {
+        "text": "TCP wartet auf die Neuübertragung, dadurch Ruckler und Verzögerung",
+        "punkte": 1
+       },
+       {
+        "text": "mit UDP fehlen nur einzelne Pakete, das Bild bleibt flüssig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Drei-Wege-Handshake von TCP."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "1. Der Client sendet ein Segment mit SYN. 2. Der Server antwortet mit SYN und ACK. 3. Der Client bestätigt mit ACK; danach ist die Verbindung aufgebaut."
+      ],
+      "hinweise": [
+       {
+        "text": "Client sendet SYN",
+        "punkte": 1
+       },
+       {
+        "text": "Server antwortet mit SYN-ACK",
+        "punkte": 1
+       },
+       {
+        "text": "Client bestätigt mit ACK, die Verbindung steht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Schicht des OSI-Modells, auf der TCP und UDP arbeiten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Schicht 2",
+        "Schicht 3",
+        "Schicht 4",
+        "Schicht 7"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "TCP und UDP arbeiten auf Schicht 4, der Transportschicht."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Im Netz gehen 2 % der Sprachpakete verloren. Berechnen Sie die Anzahl der verlorenen Pakete in einer Minute Gespräch."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pakete",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "50 Pakete/s · 60 s = 3 000 Pakete",
+       "3 000 · 0,02 = 60 Pakete"
+      ],
+      "hinweise": [
+       {
+        "text": "Pakete je Minute (3 000) berechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Dienste, die typischerweise UDP nutzen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "DHCP",
+       "NTP (Zeitsynchronisation)",
+       "SNMP",
+       "TFTP",
+       "Syslog",
+       "Online-Spiele oder Live-Streaming"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u16",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 16,
+   "firma": "Autohaus Merz",
+   "ausgangssituation": [
+    "Ein Verkäufer im Autohaus Merz meldet: „Ich komme nicht ins Internet.“ Die Ausgabe von ipconfig /all steht in Anlage 1. Der Router des Autohauses hat die Adresse 192.168.10.1 und ist zugleich DNS-Server."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausgabe von ipconfig /all (Auszug)",
+     "zeilen": [
+      "IPv4-Adresse . . . : 192.168.10.57",
+      "Subnetzmaske . . . : 255.255.255.0",
+      "Standardgateway . . : 192.168.1.1",
+      "DNS-Server . . . . : 192.168.10.1",
+      "DHCP aktiviert . . : Nein"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kein Internet am Verkaufsarbeitsplatz",
+    "punkte": 24,
+    "einleitung": [
+     "Sie suchen den Fehler und prüfen danach die Verbindung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Fehler in der Konfiguration aus Anlage 1."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Standardgateway 192.168.1.1 liegt außerhalb des eigenen Netzes 192.168.10.0/24."
+      ],
+      "hinweise": [
+       {
+        "text": "das Standardgateway 192.168.1.1 liegt nicht im eigenen Netz 192.168.10.0/24",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Rechner mit dieser Einstellung nicht ins Internet kommt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Rechner kann nur Geräte im eigenen Netz direkt erreichen. Ein Gateway in einem fremden Netz erreicht er nicht, also kann er keine Pakete ins Internet senden."
+      ],
+      "hinweise": [
+       {
+        "text": "das Gateway muss im eigenen Netz liegen, damit es direkt erreichbar ist",
+        "punkte": 2
+       },
+       {
+        "text": "ohne erreichbares Gateway gehen keine Pakete in fremde Netze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das richtige Standardgateway sowie die Netz- und die Broadcastadresse des Arbeitsplatzes."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Standardgateway",
+         "art": "ip",
+         "loesung": [
+          "192.168.10.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.10.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcastadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.10.255"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Standardgateway 192.168.10.1, Netz 192.168.10.0, Broadcast 192.168.10.255"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Befehle, mit denen Sie danach die Internetverbindung und die Namensauflösung prüfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ping 8.8.8.8 (oder eine andere Internet-IP-Adresse)",
+       "nslookup www.beispiel.de",
+       "ping www.beispiel.de",
+       "Resolve-DnsName www.beispiel.de"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Sie zuerst eine IP-Adresse im Internet und erst danach einen Namen anpingen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Ping auf eine IP-Adresse prüft nur die Verbindung, ohne DNS. Klappt er, der Ping auf den Namen aber nicht, liegt der Fehler bei der Namensauflösung."
+      ],
+      "hinweise": [
+       {
+        "text": "ping auf eine IP-Adresse prüft die Verbindung ohne Namensauflösung",
+        "punkte": 1
+       },
+       {
+        "text": "klappt die IP-Adresse, der Name aber nicht, liegt der Fehler beim DNS",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Nach der Korrektur klappt ping 8.8.8.8, aber ping www.beispiel.de meldet „Host nicht gefunden“. Ermitteln Sie die wahrscheinliche Ursache."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Standardgateway falsch",
+        "DNS-Server falsch oder nicht erreichbar",
+        "Netzwerkkabel defekt",
+        "Subnetzmaske falsch"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Die Internetverbindung steht, nur die Namensauflösung scheitert: Der DNS-Server ist falsch eingetragen oder nicht erreichbar."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Arbeitsplatz seine IP-Einstellungen künftig per DHCP beziehen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Per DHCP bekommt der Rechner Adresse, Maske, Gateway und DNS-Server automatisch und einheitlich. Tippfehler wie das falsche Gateway können so nicht entstehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Adresse, Maske, Gateway und DNS kommen automatisch und einheitlich vom DHCP-Server",
+        "punkte": 2
+       },
+       {
+        "text": "Tippfehler wie hier sind ausgeschlossen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Windows-Befehl, der die genannte Aufgabe erfüllt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe",
+        "Befehl"
+       ],
+       "zeilen": [
+        [
+         "zeigt die vollständige IP-Konfiguration",
+         {
+          "loesung": [
+           "ipconfig /all",
+           "ipconfig -all"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "erneuert die per DHCP bezogene Adresse",
+         {
+          "loesung": [
+           "ipconfig /renew",
+           "ipconfig -renew"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "leert den DNS-Zwischenspeicher",
+         {
+          "loesung": [
+           "ipconfig /flushdns",
+           "ipconfig -flushdns"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeigt den Weg der Pakete zum Ziel",
+         {
+          "loesung": [
+           "tracert",
+           "tracert <Ziel>",
+           "pathping"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeigt die ARP-Tabelle",
+         {
+          "loesung": [
+           "arp -a",
+           "arp /a"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zeigt die Routingtabelle",
+         {
+          "loesung": [
+           "route print",
+           "netstat -r"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "ipconfig /all, ipconfig /renew, ipconfig /flushdns, tracert, arp -a, route print"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u17",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 17,
+   "firma": "Steuerberatung Hagedorn & Kühn",
+   "ausgangssituation": [
+    "Die Steuerberatung Hagedorn & Kühn wird neu vernetzt: 9 PCs, ein Netzwerkdrucker, ein NAS und WLAN für Laptops über einen Access Point. Der Internetanschluss kommt über einen Glasfaser-Router. Die Kabel werden neu verlegt.",
+    "Adressplan: Netz 192.168.50.0/24, der Router bekommt die erste nutzbare Adresse. Feste Adressen ab 192.168.50.10 in dieser Reihenfolge: Drucker, NAS, Access Point. Der DHCP-Bereich reicht von 192.168.50.100 bis 192.168.50.199."
+   ],
+   "aufgabe": {
+    "titel": "Ein kleines Büronetz planen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen das Netz."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei aktiven Netzwerkkomponenten, die außer den Endgeräten gebraucht werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Router",
+       "Switch",
+       "Access Point"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Switch-Anschlüsse, die mindestens gebraucht werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anschlüsse",
+       "ergebnis": 13,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 PCs + Drucker + NAS + Access Point + Verbindung zum Router = 13",
+       "ein Switch mit 16 Anschlüssen lässt Reserve"
+      ],
+      "hinweise": [
+       {
+        "text": "Access Point und Router-Verbindung mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie einen Switch mit PoE wählen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit PoE bekommt der Access Point Strom über das Netzwerkkabel. An der Decke oder Wand ist dann keine Steckdose und kein Netzteil nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "PoE versorgt den Access Point über das Netzwerkkabel mit Strom",
+        "punkte": 2
+       },
+       {
+        "text": "kein eigenes Netzteil und keine Steckdose am Montageort nötig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie nach dem Adressplan die Adressen von Router, Drucker, NAS und Access Point."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Router",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Drucker",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "NAS",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.11"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Access Point",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Router 192.168.50.1, Drucker 192.168.50.10, NAS 192.168.50.11, Access Point 192.168.50.12"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Adressen im DHCP-Bereich."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 100,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "199 − 100 + 1 = 100 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "erste und letzte Adresse mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Drucker, NAS und Access Point feste Adressen außerhalb des DHCP-Bereichs bekommen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Drucker, NAS und Access Point werden von anderen Geräten über ihre Adresse angesprochen, die sich nicht ändern darf. Außerhalb des DHCP-Bereichs vergibt der DHCP-Server diese Adressen nicht ein zweites Mal."
+      ],
+      "hinweise": [
+       {
+        "text": "diese Geräte müssen immer unter derselben Adresse erreichbar sein",
+        "punkte": 2
+       },
+       {
+        "text": "außerhalb des DHCP-Bereichs kann die Adresse nicht doppelt vergeben werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Büronetz einen privaten Adressbereich nutzt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Private Adressen (z. B. 192.168.0.0/16) sind frei nutzbar und werden im Internet nicht weitergeleitet. Der Router übersetzt sie per NAT auf seine öffentliche Adresse."
+      ],
+      "hinweise": [
+       {
+        "text": "private Adressen werden im Internet nicht geroutet und sind frei nutzbar",
+        "punkte": 1
+       },
+       {
+        "text": "der Router setzt sie per NAT auf seine öffentliche Adresse um",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Kabelkategorie Sie für die neue Verkabelung empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Cat 6A (oder Cat-7-Verlegekabel mit Cat-6A-Komponenten): 10 Gbit/s auf bis zu 100 m. Die Verkabelung bleibt viele Jahre zukunftssicher, der Mehrpreis gegenüber Cat 6 ist bei einer Neuinstallation gering."
+      ],
+      "hinweise": [
+       {
+        "text": "Cat 6A: 10 Gbit/s auf bis zu 100 m",
+        "punkte": 2
+       },
+       {
+        "text": "zukunftssicher, Mehrpreis bei Neuinstallation gering",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile des NAS für die Steuerberatung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zentrale Ablage für alle Mandantenakten",
+       "Freigaben mit Zugriffsrechten",
+       "Ausfallschutz durch RAID",
+       "Ziel für die Datensicherung der PCs"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u18",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 18,
+   "firma": "Zahnarztpraxis Sonnenhof",
+   "ausgangssituation": [
+    "Die Zahnarztpraxis Sonnenhof verarbeitet Patientenakten, Röntgenbilder und Abrechnungen. Der Praxisinhaber bittet Sie um Vorschläge für technische und organisatorische Maßnahmen (TOM) nach Art. 32 DSGVO.",
+    "Vor kurzem wurde einer Mitarbeiterin ein Laptop mit unverschlüsselten Patientendaten aus dem Auto gestohlen."
+   ],
+   "aufgabe": {
+    "titel": "Maßnahmen zum Schutz der Patientendaten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Praxis."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Maßnahmen für die Praxis."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Festplattenverschlüsselung",
+       "automatische Bildschirmsperre",
+       "Zugriffsrechte nach Rollen",
+       "regelmäßige Datensicherung",
+       "Virenschutz und Updates",
+       "Firewall"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei organisatorische Maßnahmen für die Praxis."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenschutzschulung",
+       "Verpflichtung zur Verschwiegenheit",
+       "Passwortrichtlinie",
+       "Clean-Desk-Regel",
+       "Besucherregelung",
+       "Löschkonzept"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Gesundheitsdaten besonders schutzbedürftig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gesundheitsdaten gehören zu den besonderen Kategorien nach Art. 9 DSGVO und dürfen nur unter engen Voraussetzungen verarbeitet werden. Ein Missbrauch kann Betroffene stark schädigen, zum Beispiel durch Diskriminierung."
+      ],
+      "hinweise": [
+       {
+        "text": "besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO, Verarbeitung nur unter engen Voraussetzungen",
+        "punkte": 2
+       },
+       {
+        "text": "Missbrauch kann Betroffene stark schädigen, z. B. durch Diskriminierung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Frist in Stunden, in der die Praxis den Diebstahl der Aufsichtsbehörde melden muss, und den Artikel der DSGVO, der diese Meldung regelt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Frist (Stunden)",
+         "art": "zahl",
+         "loesung": [
+          "72"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Artikel der DSGVO",
+         "art": "zahl",
+         "loesung": [
+          "33"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Meldung innerhalb von 72 Stunden nach Bekanntwerden an die Aufsichtsbehörde, Art. 33 DSGVO"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Pflichten der Praxis nach dem Diebstahl."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Praxis dokumentiert den Vorfall und meldet ihn innerhalb von 72 Stunden der Datenschutz-Aufsichtsbehörde (Art. 33).",
+       "Weil die Daten unverschlüsselt waren, besteht voraussichtlich ein hohes Risiko; die betroffenen Patienten sind zu benachrichtigen (Art. 34)."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorfall dokumentieren und binnen 72 Stunden der Aufsichtsbehörde melden",
+        "punkte": 2
+       },
+       {
+        "text": "wegen des hohen Risikos die betroffenen Patienten benachrichtigen (Art. 34)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei technische Sofortmaßnahmen nach dem Diebstahl."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zugänge und Konten der Mitarbeiterin sperren",
+       "Passwörter ändern",
+       "Gerät aus der Ferne sperren oder löschen",
+       "Zertifikate bzw. VPN-Zugang des Geräts widerrufen"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Festplattenverschlüsselung den Schaden begrenzt hätte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit Verschlüsselung sind die Daten für den Dieb unlesbar. Es besteht dann voraussichtlich kein hohes Risiko für die Patienten, ihre Benachrichtigung kann entfallen."
+      ],
+      "hinweise": [
+       {
+        "text": "der Dieb kann die Daten ohne Schlüssel nicht lesen",
+        "punkte": 2
+       },
+       {
+        "text": "die Benachrichtigung der Patienten kann dann entfallen (kein hohes Risiko)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Maßnahmen, die organisatorisch sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Clean-Desk-Regel",
+        "Festplattenverschlüsselung",
+        "Verschwiegenheitsverpflichtung",
+        "Firewall"
+       ],
+       "richtig": [
+        0,
+        2
+       ]
+      },
+      "loesung": [
+       "Organisatorisch sind die Clean-Desk-Regel und die Verschwiegenheitsverpflichtung."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an einem Beispiel aus der Praxis, was Zugriffsrechte nach dem Need-to-know-Prinzip bedeuten."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jede Person bekommt nur die Rechte, die sie für ihre Aufgabe braucht. Zum Beispiel sieht der Empfang Termine und Stammdaten, aber keine Röntgenbilder und Befunde."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Person erhält nur die Rechte, die sie für ihre Aufgabe braucht",
+        "punkte": 1
+       },
+       {
+        "text": "passendes Beispiel, z. B. der Empfang sieht keine Röntgenbilder",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u19",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 19,
+   "firma": "Spedition Hollmann",
+   "ausgangssituation": [
+    "Ein Disponent der Spedition Hollmann erhält die E-Mail aus Anlage 1. Die Firma nutzt die Domain spedition-hollmann.de, die IT-Abteilung sitzt im eigenen Haus. Verdächtige Mails sollen über den Knopf „Phishing melden“ im Mailprogramm gemeldet werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Empfangene E-Mail",
+     "zeilen": [
+      "Von: IT-Support <support@firma-it-service.info>",
+      "Betreff: DRINGEND: Ihr Postfach wird heute gesperrt",
+      "Sehr geehrter Benutzer, Ihr Postfach hat das Speicherlimit erreicht und wird heute um 17 Uhr gesperrt.",
+      "Bestätigen Sie jetzt Ihr Passwort unter: https://spedition-hollmann.de.konto-check.info",
+      "Ihr IT-Support"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Phishing-Mail erkennen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen die Mail und erklären das richtige Verhalten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Merkmale, an denen man die Mail in Anlage 1 als Phishing erkennt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "fremde Absenderdomain statt spedition-hollmann.de",
+       "Zeitdruck und Drohung („DRINGEND“, „heute gesperrt“)",
+       "Aufforderung, das Passwort über einen Link einzugeben",
+       "unpersönliche Anrede",
+       "Link führt auf eine fremde Adresse"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie man das Ziel eines Links prüft, ohne ihn zu öffnen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Man hält den Mauszeiger über den Link (am Handy lange tippen) und liest die angezeigte Zieladresse, ohne zu klicken. Entscheidend ist die Domain direkt vor der ersten „/“."
+      ],
+      "hinweise": [
+       {
+        "text": "Mauszeiger über den Link halten bzw. lange tippen und die angezeigte Adresse lesen, ohne zu klicken",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressen, die nicht zur Spedition Hollmann gehören."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "https://login.spedition-hollmann.de",
+        "https://spedition-hollmann.de.konto-check.info",
+        "https://firma-it-service.info/postfach"
+       ],
+       "richtig": [
+        1,
+        2
+       ]
+      },
+      "loesung": [
+       "Fremd sind spedition-hollmann.de.konto-check.info (die Domain ist konto-check.info) und firma-it-service.info. login.spedition-hollmann.de ist eine Subdomain der Firma."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, wie sich der Disponent richtig verhält."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Nicht auf den Link klicken, nichts herunterladen und keine Daten eingeben.",
+       "Die Mail über den Knopf „Phishing melden“ an die IT melden und danach löschen; nicht an Kollegen weiterleiten."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht auf den Link klicken und keine Daten eingeben",
+        "punkte": 2
+       },
+       {
+        "text": "über „Phishing melden“ an die IT melden und danach löschen, nicht weiterleiten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Angreifer in solchen Mails Zeitdruck aufbauen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Unter Zeitdruck handeln Menschen schnell und prüfen weniger. Die Angst, dass das Postfach gesperrt wird, überdeckt die Vorsicht."
+      ],
+      "hinweise": [
+       {
+        "text": "der Empfänger soll schnell handeln, ohne nachzudenken oder nachzufragen",
+        "punkte": 2
+       },
+       {
+        "text": "Angst vor der Sperre des Postfachs überdeckt die Vorsicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie eine Mehrfaktor-Authentifizierung den Schaden begrenzt, falls der Disponent sein Passwort doch eingibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Für die Anmeldung braucht man zusätzlich einen zweiten Faktor, etwa einen Code aus einer App. Mit dem erbeuteten Passwort allein kommt der Angreifer nicht in das Postfach."
+      ],
+      "hinweise": [
+       {
+        "text": "zur Anmeldung ist ein zweiter Faktor nötig, z. B. Code am Handy",
+        "punkte": 2
+       },
+       {
+        "text": "mit dem Passwort allein kann sich der Angreifer nicht anmelden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was der Disponent sofort tun muss, wenn er sein Passwort bereits eingegeben hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Er ändert sofort sein Passwort, informiert die IT und lässt die letzten Anmeldungen und neue Weiterleitungsregeln im Postfach prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwort sofort ändern",
+        "punkte": 1
+       },
+       {
+        "text": "IT sofort informieren",
+        "punkte": 1
+       },
+       {
+        "text": "Anmeldungen und Weiterleitungsregeln im Postfach prüfen lassen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei technische Maßnahmen gegen Phishing-Mails."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Spamfilter",
+       "Prüfung von Links und Anhängen in einer Sandbox",
+       "Kennzeichnung externer Mails",
+       "SPF, DKIM und DMARC"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei organisatorische Maßnahmen gegen Phishing."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "regelmäßige Schulungen",
+       "Phishing-Simulationen",
+       "klarer Meldeweg",
+       "Regel: die IT fragt nie nach Passwörtern"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u20",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 20,
+   "firma": "Hotel Seeblick",
+   "ausgangssituation": [
+    "Das Hotel Seeblick möchte eine neue Passwortrichtlinie. Bisher gilt: genau 8 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 mögliche Zeichen), Wechsel alle 30 Tage.",
+    "Ein Angreifer kann bei gestohlenen Passwort-Hashes 10¹¹ Passwörter je Sekunde ausprobieren."
+   ],
+   "aufgabe": {
+    "titel": "Eine neue Passwortrichtlinie",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten die neue Richtlinie vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der möglichen Passwörter aus 8 Zeichen in Billionen (10¹²), auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Billionen",
+       "ergebnis": 218.34,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62⁸ = 218 340 105 584 896 ≈ 218,34 Billionen"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 62 hoch 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der möglichen Passwörter aus 12 Zeichen in Trilliarden (10²¹), auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Trilliarden",
+       "ergebnis": 3.23,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62¹² ≈ 3,23 · 10²¹ = 3,23 Trilliarden"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 62 hoch 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Faktor, um den es bei 12 Zeichen mehr Möglichkeiten gibt als bei 8 Zeichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 14776336,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62¹² / 62⁸ = 62⁴ = 14 776 336"
+      ],
+      "hinweise": [
+       {
+        "text": "Quotient als 62 hoch 4 erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit in Minuten, die der Angreifer höchstens braucht, um alle Passwörter aus 8 Zeichen auszuprobieren, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 36.39,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62⁸ / 10¹¹ /s ≈ 2 183,40 s",
+       "2 183,40 s / 60 = 36,39 min"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 10¹¹ je Sekunde geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Länge die Sicherheit stärker erhöht als eine weitere Zeichenart."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Zahl der Möglichkeiten ist Zeichenanzahl hoch Länge. Jedes weitere Zeichen multipliziert sie mit 62; vier Zeichen mehr ergeben das 14,8-Millionenfache. Eine weitere Zeichenart vergrößert nur die Basis, etwa von 62 auf 94."
+      ],
+      "hinweise": [
+       {
+        "text": "jedes weitere Zeichen multipliziert die Möglichkeiten mit der Zeichenanzahl (Wachstum mit der Potenz)",
+        "punkte": 2
+       },
+       {
+        "text": "eine weitere Zeichenart vergrößert nur die Basis, vier Zeichen mehr ergeben hier das 14,8-Millionenfache",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein erzwungener Passwortwechsel alle 30 Tage heute nicht mehr empfohlen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wer oft wechseln muss, wählt Muster wie Sommer2025! und Sommer2026! oder schreibt Passwörter auf. Das BSI empfiehlt den Wechsel nur bei Anlass, etwa wenn ein Passwort kompromittiert sein könnte."
+      ],
+      "hinweise": [
+       {
+        "text": "häufige Wechsel führen zu einfachen Mustern wie Sommer2025! und Sommer2026!",
+        "punkte": 1
+       },
+       {
+        "text": "Passwörter werden auf Zettel geschrieben",
+        "punkte": 1
+       },
+       {
+        "text": "das BSI empfiehlt einen Wechsel nur bei Anlass, z. B. Verdacht auf Kompromittierung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile eines Passwortmanagers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Passwortmanager erzeugt für jeden Dienst ein eigenes, langes Zufallspasswort; merken muss man sich nur das Masterpasswort.",
+       "Er füllt Zugangsdaten nur auf der gespeicherten Domain aus; auf einer nachgemachten Seite bleibt das Feld leer."
+      ],
+      "hinweise": [
+       {
+        "text": "für jeden Dienst ein eigenes, langes Zufallspasswort, ohne es sich merken zu müssen",
+        "punkte": 2
+       },
+       {
+        "text": "füllt nur auf der richtigen Domain aus und schützt damit vor Phishing-Seiten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Regeln einer zeitgemäßen Passwortrichtlinie."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mindestens 12 Zeichen oder eine lange Passphrase",
+       "für jeden Dienst ein eigenes Passwort, Passwortmanager",
+       "Mehrfaktor-Authentifizierung für wichtige Zugänge",
+       "Prüfung gegen Listen bekannter geleakter Passwörter",
+       "Wechsel nur bei Anlass"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Passwort, das der neuen Richtlinie am besten entspricht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Hotel2026!",
+        "Seeblick-Zimmer-12",
+        "Wolke+Anker+Tinte+Mond",
+        "P@ssw0rt12345"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Wolke+Anker+Tinte+Mond: lang, zufällig gewählte Wörter ohne Bezug zum Hotel. Die anderen enthalten den Hotelnamen, eine Jahreszahl oder ein bekanntes Muster."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u21",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 21,
+   "firma": "Metallbau Krüger",
+   "ausgangssituation": [
+    "Die Metallbau Krüger GmbH beschafft neue PCs für die Konstruktionsabteilung (CAD) und für die Buchhaltung. Drei Angebote stehen in Anlage 1.",
+    "Die Rechner laufen an 220 Tagen je 8 Stunden, 1 kWh kostet 0,30 €. Ein CAD-Projekt ist 6 GB groß (1 GB = 1 000 MB)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote",
+     "spalten": [
+      "Merkmal",
+      "PC 1",
+      "PC 2",
+      "PC 3"
+     ],
+     "zeilen": [
+      [
+       "Prozessor",
+       "6 Kerne, 3,8 GHz, integrierte Grafik",
+       "16 Kerne, 5,2 GHz",
+       "8 Kerne, 4,2 GHz"
+      ],
+      [
+       "Arbeitsspeicher",
+       "16 GB",
+       "64 GB",
+       "32 GB"
+      ],
+      [
+       "Grafik",
+       "integriert",
+       "Workstation-Grafikkarte, für CAD zertifiziert",
+       "Spiele-Grafikkarte"
+      ],
+      [
+       "Speicher",
+       "NVMe-SSD 512 GB",
+       "NVMe-SSD 2 TB, 3 000 MB/s",
+       "Festplatte 1 TB, 150 MB/s"
+      ],
+      [
+       "Leistungsaufnahme im Betrieb",
+       "45 W",
+       "250 W",
+       "320 W"
+      ],
+      [
+       "Preis netto",
+       "690 €",
+       "2 900 €",
+       "1 800 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rechner für Konstruktion und Buchhaltung",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten bei der Auswahl."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Komponenten, die für einen CAD-Arbeitsplatz besonders wichtig sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "für CAD zertifizierte Grafikkarte",
+       "schneller Prozessor mit hoher Taktrate",
+       "viel Arbeitsspeicher (32 GB oder mehr)",
+       "schnelle NVMe-SSD",
+       "großer, farbgenauer Monitor"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das passende Angebot für den CAD-Arbeitsplatz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "PC 1",
+        "PC 2",
+        "PC 3"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "PC 2: zertifizierte Workstation-Grafik, schneller Prozessor, 64 GB RAM, NVMe-SSD"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das passende Angebot für die Buchhaltung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "PC 1",
+        "PC 2",
+        "PC 3"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "PC 1: ausreichende Leistung, sparsam, leise und günstig"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beim Buchhaltungs-PC leiser Betrieb und geringer Stromverbrauch wichtiger sind als hohe Leistung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Buchhaltung und Office brauchen wenig Rechenleistung. Ein leiser Rechner stört im Büro nicht, und ein geringer Verbrauch spart über Jahre Stromkosten."
+      ],
+      "hinweise": [
+       {
+        "text": "Buchhaltungsprogramme und Office brauchen wenig Leistung",
+        "punkte": 1
+       },
+       {
+        "text": "leiser Betrieb im Büro und geringe Stromkosten über die gesamte Nutzungsdauer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Stromkosten von PC 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 23.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "45 W · 8 h · 220 = 79 200 Wh = 79,2 kWh",
+       "79,2 kWh · 0,30 €/kWh = 23,76 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Energie in kWh (79,2 kWh)",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Preis je kWh malgenommen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine NVMe-SSD den Arbeitsalltag spürbar beschleunigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "NVMe-SSDs hängen direkt am PCIe-Bus und erreichen sehr hohe Datenraten. Ohne Mechanik sind die Zugriffszeiten sehr kurz; System und Programme starten schneller, Dateien öffnen sich ohne Wartezeit."
+      ],
+      "hinweise": [
+       {
+        "text": "direkt über PCIe angebunden, sehr hohe Datenrate",
+        "punkte": 1
+       },
+       {
+        "text": "sehr kurze Zugriffszeiten ohne mechanische Teile",
+        "punkte": 1
+       },
+       {
+        "text": "System, Programme und Dateien öffnen sich ohne Wartezeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Sekunden das Laden des CAD-Projekts mit der NVMe-SSD von PC 2 schneller geht als mit der Festplatte von PC 3."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 38,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Festplatte: 6 000 MB / 150 MB/s = 40 s",
+       "NVMe-SSD: 6 000 MB / 3 000 MB/s = 2 s",
+       "Unterschied 38 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Ladezeit mit Festplatte (40 s)",
+        "punkte": 1
+       },
+       {
+        "text": "Ladezeit mit NVMe-SSD (2 s)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine ausreichende Ausstattung für einen Buchhaltungs-PC."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Aktueller Mittelklasse-Prozessor mit integrierter Grafik, 16 GB Arbeitsspeicher, SSD mit 512 GB und zwei Monitore für Belege und Buchungsmaske."
+      ],
+      "hinweise": [
+       {
+        "text": "aktueller Mittelklasse-Prozessor mit integrierter Grafik",
+        "punkte": 1
+       },
+       {
+        "text": "16 GB Arbeitsspeicher und SSD mit 512 GB",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Monitore",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Eingabe- oder Ausgabegeräte, die ein CAD-Arbeitsplatz zusätzlich braucht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "3D-Maus",
+       "Grafiktablett",
+       "zweiter großer Monitor",
+       "Plotter"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u22",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 22,
+   "firma": "Parkhaus Weststadt",
+   "ausgangssituation": [
+    "Das Parkhaus Weststadt überwacht die Einfahrt mit einer Kamera. Sie speichert Einzelbilder mit 1 920 × 1 080 Pixeln und 24 Bit Farbtiefe, unkomprimiert, ein Bild je Sekunde an 8 Stunden am Tag.",
+    "Es gilt 1 MiB = 2²⁰ Byte, 1 GiB = 2³⁰ Byte und 1 TB = 10¹² Byte. Rechnen Sie mit ungerundeten Zwischenergebnissen."
+   ],
+   "aufgabe": {
+    "titel": "Speicherbedarf der Überwachungskamera",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen den Speicher für die Aufnahmen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf eines Bildes in Byte."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 6220800,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 920 · 1 080 = 2 073 600 Pixel",
+       "24 Bit = 3 Byte",
+       "2 073 600 · 3 = 6 220 800 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "Pixelzahl 2 073 600",
+        "punkte": 1
+       },
+       {
+        "text": "24 Bit als 3 Byte gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf eines Bildes in MiB, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MiB",
+       "ergebnis": 5.93,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 220 800 / 1 048 576 = 5,93 MiB"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 2²⁰ geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Bilder je Tag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bilder",
+       "ergebnis": 28800,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 h · 3 600 s = 28 800 Bilder"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf je Tag in GiB, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GiB",
+       "ergebnis": 166.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "28 800 · 6 220 800 Byte = 179 159 040 000 Byte",
+       "179 159 040 000 / 2³⁰ = 166,85 GiB"
+      ],
+      "hinweise": [
+       {
+        "text": "Bilder je Tag mit der Bildgröße malgenommen",
+        "punkte": 1
+       },
+       {
+        "text": "durch 2³⁰ geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Mit JPEG-Kompression ist jedes Bild nur noch 10 % so groß. Berechnen Sie den Speicherbedarf je Tag in GiB, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GiB",
+       "ergebnis": 16.69,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "166,8549 GiB · 0,1 = 16,69 GiB"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % des Tagesbedarfs",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, für wie viele volle Tage eine Festplatte mit 2 TB die komprimierten Bilder speichern kann."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 111,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Tagesbedarf komprimiert: 179 159 040 000 Byte · 0,1 = 17 915 904 000 Byte",
+       "2 · 10¹² / 17 915 904 000 = 111,6",
+       "111 volle Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagesbedarf in Byte (oder TB) umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "auf volle Tage abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Farben, die mit 24 Bit Farbtiefe darstellbar sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Farben",
+       "ergebnis": 16777216,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2²⁴ = 16 777 216 Farben"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 2 hoch 24",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen verlustfreier und verlustbehafteter Kompression."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Verlustfreie Kompression (z. B. PNG, ZIP) stellt das Original exakt wieder her. Verlustbehaftete Kompression (z. B. JPEG) verwirft Details, die Datei wird viel kleiner, die Bildqualität sinkt aber."
+      ],
+      "hinweise": [
+       {
+        "text": "verlustfrei: Original exakt wiederherstellbar, z. B. PNG oder ZIP",
+        "punkte": 1
+       },
+       {
+        "text": "verlustbehaftet: Details werden verworfen, Datei wird viel kleiner, z. B. JPEG",
+        "punkte": 1
+       },
+       {
+        "text": "dabei sinkt die Bildqualität (Artefakte)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Möglichkeiten, den Speicherbedarf der Kamera zu senken."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Aufnahme nur bei Bewegung",
+       "geringere Auflösung",
+       "weniger Bilder je Sekunde",
+       "Video-Codec wie H.265",
+       "kürzere Speicherdauer"
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Pflichten des Parkhauses bei der Videoüberwachung nach der DSGVO."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hinweisschild vor dem Erfassungsbereich",
+       "Zweck festlegen",
+       "Aufnahmen nur so lange speichern wie nötig",
+       "Zugriff auf Berechtigte beschränken"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u23",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 23,
+   "firma": "Rechenzentrum Auental",
+   "ausgangssituation": [
+    "Im Rechenzentrum Auental soll sich die Serverraumtür nur öffnen (Y = 1), wenn eine gültige Karte vorgehalten wird (A = 1) und zusätzlich entweder die richtige PIN eingegeben wurde (B = 1) oder ein Administrator per Fernfreigabe öffnet (C = 1)."
+   ],
+   "aufgabe": {
+    "titel": "Türsteuerung für den Serverraum",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beschreiben die Steuerung mit logischen Verknüpfungen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die logische Funktion für das Öffnen der Tür."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Y = A ∧ (B ∨ C), in Worten: A UND (B ODER C)"
+      ],
+      "hinweise": [
+       {
+        "text": "Y = A UND (B ODER C), also Y = A ∧ (B ∨ C)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie in der Wahrheitstabelle die Werte für Y."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "A",
+        "B",
+        "C",
+        "Y"
+       ],
+       "zeilen": [
+        [
+         "0",
+         "0",
+         "0",
+         "0"
+        ],
+        [
+         "0",
+         "0",
+         "1",
+         "0"
+        ],
+        [
+         "0",
+         "1",
+         "0",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "0",
+         "1",
+         "1",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         "0",
+         "0",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         "0",
+         "1",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         "1",
+         "0",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1",
+         "1",
+         "1",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Y = 1 nur bei 101, 110 und 111; sonst 0"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Kombinationen, bei denen die Tür öffnet, in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 37.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 von 8 Kombinationen",
+       "3 / 8 · 100 % = 37,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "3 öffnende von 8 Kombinationen gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum in der Funktion die Klammer um B ODER C nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "UND bindet stärker als ODER. Ohne Klammer hieße es (A ∧ B) ∨ C: Die Fernfreigabe würde die Tür auch ohne gültige Karte öffnen."
+      ],
+      "hinweise": [
+       {
+        "text": "UND bindet stärker als ODER",
+        "punkte": 1
+       },
+       {
+        "text": "ohne Klammer (A ∧ B ∨ C) würde die Fernfreigabe C die Tür auch ohne Karte öffnen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Zusätzlich soll ein Notöffner N die Tür im Brandfall immer öffnen. Ermitteln Sie die erweiterte Funktion."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Y = N ∨ (A ∧ (B ∨ C)): Der Notöffner öffnet allein, sonst gilt die bisherige Bedingung."
+      ],
+      "hinweise": [
+       {
+        "text": "Y = N ∨ (A ∧ (B ∨ C))",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Zeilen der Wahrheitstabelle mit den vier Eingängen A, B, C und N."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2⁴ = 16 Zeilen"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 2 hoch Anzahl der Eingänge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Ergebnis der Verknüpfungen für die Eingänge A = 1 und B = 0."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Verknüpfung",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "UND",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ODER",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Exklusiv-ODER (XOR)",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "NAND",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "NOR",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "UND 0, ODER 1, XOR 1, NAND 1, NOR 0"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Verknüpfung, die genau dann 1 liefert, wenn genau einer von zwei Eingängen 1 ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "UND",
+        "ODER",
+        "Exklusiv-ODER (XOR)",
+        "NAND"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Exklusiv-ODER (XOR)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u24",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 24,
+   "firma": "Stadtverwaltung Erlenbrück",
+   "ausgangssituation": [
+    "In der Stadtverwaltung Erlenbrück sollen 40 Arbeitsplätze auf neue PCs mit Windows 11 umgestellt werden. Ein neuer PC kostet 1 050 € netto. Je Arbeitsplatz rechnen Sie 2 Stunden für Aufbau und Datenübernahme, ein Techniker kostet 60 € je Stunde.",
+    "Zwei Techniker arbeiten je 8 Stunden am Tag ausschließlich am Rollout. Das Budget beträgt 48 000 € netto."
+   ],
+   "aufgabe": {
+    "titel": "Projektstrukturplan für den PC-Rollout",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen das Projekt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu ein Projektstrukturplan dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Projektstrukturplan zerlegt das Projekt hierarchisch in Teilaufgaben und Arbeitspakete. Er ist die Grundlage für die Termin-, Kosten- und Personalplanung."
+      ],
+      "hinweise": [
+       {
+        "text": "gliedert das Projekt hierarchisch in Teilaufgaben und Arbeitspakete",
+        "punkte": 2
+       },
+       {
+        "text": "Grundlage für Termin-, Kosten- und Personalplanung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Teilaufgabe (Planung, Vorbereitung, Rollout oder Abschluss), zu der das Arbeitspaket gehört."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Arbeitspaket",
+        "Teilaufgabe"
+       ],
+       "zeilen": [
+        [
+         "Ist-Aufnahme der Arbeitsplätze",
+         {
+          "loesung": [
+           "Planung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Standard-Image erstellen",
+         {
+          "loesung": [
+           "Vorbereitung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Benutzerdaten übernehmen",
+         {
+          "loesung": [
+           "Rollout"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Altgeräte sicher entsorgen",
+         {
+          "loesung": [
+           "Abschluss"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Software und Treiber testen",
+         {
+          "loesung": [
+           "Vorbereitung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hardware auswählen",
+         {
+          "loesung": [
+           "Planung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Planung: Ist-Aufnahme, Hardware auswählen; Vorbereitung: Image, Tests; Rollout: Datenübernahme; Abschluss: Entsorgung"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Meilenstein."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Meilenstein ist ein Ereignis ohne Dauer, das einen wichtigen Zwischenstand markiert, zum Beispiel „Standard-Image freigegeben“."
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignis ohne Dauer",
+        "punkte": 1
+       },
+       {
+        "text": "markiert einen wichtigen Zwischenstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Meilensteine des Projekts."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Standard-Image freigegeben",
+       "Hardware geliefert",
+       "alle 40 Arbeitsplätze umgestellt",
+       "Abnahme durch die Verwaltung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Projektziel, das die SMART-Regel erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beispiel: „Bis zum 30.11. sind alle 40 Arbeitsplätze mit neuen PCs unter Windows 11 ausgestattet, die Benutzerdaten sind vollständig übernommen und die Kosten bleiben unter 48 000 €.“"
+      ],
+      "hinweise": [
+       {
+        "text": "konkreter Inhalt: 40 Arbeitsplätze mit neuen PCs unter Windows 11, Daten übernommen",
+        "punkte": 1
+       },
+       {
+        "text": "messbar, z. B. Kosten unter 48 000 €",
+        "punkte": 1
+       },
+       {
+        "text": "fester Endtermin",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Arbeitstage für den Rollout."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 2 h = 80 h",
+       "80 h / (2 Techniker · 8 h) = 5 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtaufwand 80 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Tagesleistung beider Techniker geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Projektkosten aus PCs und Arbeitszeit."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 46800,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "PCs: 40 · 1 050 € = 42 000 €",
+       "Arbeit: 80 h · 60 € = 4 800 €",
+       "Summe 46 800 €, unter dem Budget"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten der PCs (42 000 €)",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten der Arbeitszeit (4 800 €)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Anforderungen an die Entsorgung der Altgeräte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenträger sicher löschen oder vernichten",
+       "Löschung bzw. Vernichtung protokollieren",
+       "zertifizierten Entsorger beauftragen",
+       "Elektroaltgeräte nach dem ElektroG entsorgen"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
