@@ -1210,7 +1210,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme, Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme), Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8899,7 +8899,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden (Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden, Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11674,7 +11674,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Datensätze, die vollständig und gültig sind (Angabe in Prozent)."
+       "Berechnen Sie den Anteil der Datensätze, die vollständig und gültig sind, Angabe in Prozent."
       ],
       "punkte": 3,
       "antwort": {
@@ -12013,7 +12013,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dublettenquote (überzählige Datensätze durch alle Datensätze, Angabe in Prozent)."
+       "Berechnen Sie die Dublettenquote (überzählige Datensätze durch alle Datensätze), Angabe in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -12383,7 +12383,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Sendungen, deren Verweise vollständig und gültig sind (Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der Sendungen, deren Verweise vollständig und gültig sind, Angabe in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -13540,7 +13540,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Datensätze, die alle drei Regeln erfüllen (Angabe in Prozent)."
+       "Berechnen Sie den Anteil der Datensätze, die alle drei Regeln erfüllen, Angabe in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -14267,7 +14267,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen (Angabe in Euro). Falls Sie cb nicht gelöst haben, rechnen Sie mit 100 Heften je Versand. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen, Angabe in Euro. Falls Sie cb nicht gelöst haben, rechnen Sie mit 100 Heften je Versand. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15522,7 +15522,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1, Angabe in Jahren). Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Mittelwert von 40 Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1), Angabe in Jahren. Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Mittelwert von 40 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -21070,7 +21070,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil fehlerfreier Leerungen; eine Leerung mit nur einem Hinweis gilt als fehlerfrei (Angabe in Prozent)."
+       "Berechnen Sie den Anteil fehlerfreier Leerungen; eine Leerung mit nur einem Hinweis gilt als fehlerfrei, Angabe in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -21665,7 +21665,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Grenze für Schnellklicker. Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Median von 300 s. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Grenze für Schnellklicker in Sekunden in s. Falls Sie aa nicht gelöst haben, rechnen Sie mit einem Median von 300 s. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -22776,7 +22776,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen, Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen), Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29607,11 +29607,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein: Das Monatsreporting betrachtet abgeschlossene Monate, ein Stand vom Vortag reicht völlig aus. Der Zeitpunkt des letzten Aufbaus sollte im Bericht angezeigt werden."
+       "Ja: Das Monatsreporting betrachtet abgeschlossene Monate, ein Stand vom Vortag reicht völlig aus. Der Zeitpunkt des letzten Aufbaus sollte im Bericht angezeigt werden."
       ],
       "hinweise": [
        {
-        "text": "reicht aus, abgeschlossene Monate, Stand vom Vortag genügt",
+        "text": "ja, abgeschlossene Monate, Stand vom Vortag genügt",
         "punkte": 3
        }
       ]
@@ -30860,7 +30860,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit, wenn die Wartung mitzählt (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit, wenn die Wartung mitzählt, Angabe in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31121,7 +31121,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt (Angabe in Prozent). Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt, Angabe in Prozent. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer MTBF von 1 500 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -31453,11 +31453,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Das Webserver-Paar ist mit 99,99 % schon fast immer verfügbar. Ein dritter Server hebt nur diesen Faktor von 0,9999 auf nahezu 1; die Ausfälle entstehen fast vollständig in den Reihengliedern, vor allem beim Zahlungsdienst."
+       "Das Webserver-Paar ist mit 99,99 % schon fast immer verfügbar. Ein dritter Server hebt nur diesen Faktor von 0,9999 auf nahezu 1; die Ausfälle entstehen fast vollständig in den Gliedern der Reihe."
       ],
       "hinweise": [
        {
-        "text": "Paar schon nahezu immer verfügbar, Ausfälle entstehen in der Reihe, vor allem beim Zahlungsdienst",
+        "text": "Paar schon nahezu immer verfügbar, Ausfälle entstehen in den Gliedern der Reihe",
         "punkte": 3
        }
       ]
@@ -31810,7 +31810,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Der Anbieter berechnet 0,02 Euro je GB und Monat; alle täglichen Änderungen werden als Versionen aufbewahrt. Berechnen Sie die monatlichen Speicherkosten nach einem Jahr mit 365 Tagen. Runden Sie auf zwei Nachkommastellen."
+       "Der Anbieter berechnet 0,02 Euro je GB und Monat; alle täglichen Änderungen werden als Versionen aufbewahrt. Berechnen Sie die monatlichen Speicherkosten nach einem Jahr mit 365 Tagen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -33020,7 +33020,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Stunden, in denen die Verzögerung über 10 Sekunden lag (Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der Stunden, in denen die Verzögerung über 10 Sekunden lag, Angabe in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -33047,7 +33047,7 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Verzögerung, die in 7 von 8 Stunden nicht überschritten wurde (Angabe in Sekunden)."
+       "Ermitteln Sie die Verzögerung, die in 7 von 8 Stunden nicht überschritten wurde, Angabe in Sekunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -34346,7 +34346,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Rohspeicher, den die nutzbare Kapazität bei dreifacher Speicherung belegt (Angabe in TB)."
+       "Berechnen Sie den Rohspeicher, den die nutzbare Kapazität bei dreifacher Speicherung belegt, Angabe in TB."
       ],
       "punkte": 2,
       "antwort": {
@@ -39703,7 +39703,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Volkshochschul-Teilnehmenden, die auch die Bibliothek nutzen (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Anteil der Volkshochschul-Teilnehmenden, die auch die Bibliothek nutzen, Angabe in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -41224,7 +41224,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der 14 Spalten des bisherigen Exports, die entfallen (Angabe in Prozent). Falls Sie ab nicht gelöst haben, rechnen Sie mit 4 übernommenen Spalten des bisherigen Exports. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Anteil der 14 Spalten des bisherigen Exports, die entfallen, Angabe in Prozent. Falls Sie ab nicht gelöst haben, rechnen Sie mit 4 übernommenen Spalten des bisherigen Exports. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -41861,7 +41861,7 @@
       "nr": "bc",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob ein erster Brief am 20.10.2026 die Frist für die Mitteilung einhält."
+       "Begründen Sie, warum die Mitteilung nicht entfällt, nur weil das Maklerbüro die Daten für einen einzigen Werbebrief nutzt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41870,11 +41870,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein: Die Monatsfrist endet vorher. Das Maklerbüro muss die Eigentümer vorher gesondert informieren oder den ersten Brief vorziehen; der Brief selbst genügt nur, wenn er innerhalb der Frist ankommt."
+       "Die Eigentümer müssen wissen, woher das Maklerbüro ihre Daten hat, um ihre Rechte, z. B. den Widerspruch gegen Werbung, wahrnehmen zu können. Eine Ausnahme gibt es nur bei unverhältnismäßigem Aufwand; hier schreibt das Maklerbüro die Eigentümer ohnehin an."
       ],
       "hinweise": [
        {
-        "text": "nein, Frist endet vorher, gesondert informieren oder Brief vorziehen",
+        "text": "Herkunft nötig für Rechte wie Widerspruch, kein unverhältnismäßiger Aufwand, Brief ohnehin geplant",
         "punkte": 3
        }
       ]
@@ -42085,7 +42085,7 @@
       "nr": "aa",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Bedingungen, unter denen eine Einwilligung nach der DSGVO wirksam ist."
+       "Nennen Sie drei Angaben, die das Hotel dem Gast beim Einholen der Einwilligung mitteilen muss."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -42093,11 +42093,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "freiwillig, ohne Nachteil bei Ablehnung",
-       "für einen bestimmten Zweck",
-       "informiert, in verständlicher Sprache",
-       "unmissverständlich durch eine eindeutige Handlung, z. B. Ankreuzen",
-       "jederzeit widerrufbar, darauf wird hingewiesen",
+       "Zweck der Auswertung",
+       "welche Daten verwendet werden (Bewertung und Aufenthaltsdaten)",
+       "Name und Kontakt des Hotels als Verantwortlicher",
+       "Recht auf jederzeitigen Widerruf",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -42958,11 +42957,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Teams mit weniger als fünf Personen werden zusammengefasst, sonst lassen sich Zeiten auf Einzelne zurückführen. Die Rohdaten mit Kennung bleiben im Schadensystem und gelangen nicht in das Werkzeug."
+       "Kleine Teams, z. B. mit weniger als fünf Personen, werden zusammengefasst, sonst lassen sich Zeiten auf Einzelne zurückführen. Die Rohdaten mit Kennung bleiben im Schadensystem und gelangen nicht in das Werkzeug."
       ],
       "hinweise": [
        {
-        "text": "kleine Teams (unter fünf Personen) zusammenfassen, sonst Rückschluss auf Einzelne",
+        "text": "kleine Teams zusammenfassen, z. B. unter fünf Personen, sonst Rückschluss auf Einzelne",
         "punkte": 2
        },
        {
@@ -43052,7 +43051,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Strecke in Nord-Süd-Richtung, der eine Einheit der sechsten Nachkommastelle der Breitenangabe entspricht (Angabe in cm). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Strecke in Nord-Süd-Richtung, der eine Einheit der sechsten Nachkommastelle der Breitenangabe entspricht, Angabe in cm. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -43076,7 +43075,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Strecke, der eine Einheit der dritten Nachkommastelle entspricht (Angabe in km). Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die Strecke, der eine Einheit der dritten Nachkommastelle entspricht, Angabe in km. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -43337,7 +43336,7 @@
    ],
    "aufgabe": {
     "titel": "Kundenkartendaten einer Apotheke vor der Weitergabe an ein Marktforschungsinstitut prüfen",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Das Institut wünscht Postleitzahl, Geburtsdatum, Geschlecht und gekauftes Präparat. Anlage 1 zeigt eine Probe als Tabelle kunde."
     ],
@@ -43348,7 +43347,7 @@
       "text": [
        "Ergänzen Sie die Tabelle mit der Art jedes Merkmals (direkter Identifikator, Quasi-Identifikator oder sensibles Merkmal)."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -43357,8 +43356,8 @@
        ],
        "zeilen": [
         [
-         "Name (entfernt) (Beispiel)",
-         "direkter Identifikator (Beispiel)"
+         "Name (Beispiel)",
+         "direkter Identifikator"
         ],
         [
          "Postleitzahl",
@@ -43373,6 +43372,17 @@
         ],
         [
          "Geburtsdatum",
+         {
+          "loesung": [
+           "Quasi-Identifikator",
+           "Quasiidentifikator",
+           "quasi-identifizierend"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Geschlecht",
          {
           "loesung": [
            "Quasi-Identifikator",
@@ -43489,7 +43499,7 @@
        "SELECT COUNT(*) AS eindeutig FROM (",
        "  SELECT plz, substr(geburtsdatum, 1, 4) AS jahr, geschlecht FROM kunde",
        "  GROUP BY plz, substr(geburtsdatum, 1, 4), geschlecht HAVING COUNT(*) = 1);",
-       "Ergebnis: 6. Nur K1 und K2 (70173, 1984, w) fallen zusammen; alle übrigen bleiben eindeutig."
+       "Ergebnis: 4. K1 und K2 (70173, 1984, w) sowie K4 und K5 (70174, 1991, m) fallen zusammen; K3, K6, K7 und K8 bleiben eindeutig."
       ],
       "hinweise": [
        {
@@ -43511,11 +43521,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Nein: Die meisten Datensätze sind auch mit dem Geburtsjahr eindeutig, mit Zusatzwissen (Nachbar, Kollege) ist die Person und damit ihr Präparat erkennbar. Die Daten sind nicht anonym, und für Gesundheitsdaten fehlt eine Rechtsgrundlage für die Weitergabe zur Marktforschung."
+       "Nein: Die Hälfte der Datensätze (4 von 8) ist auch mit dem Geburtsjahr eindeutig, mit Zusatzwissen (Nachbar, Kollege) ist die Person und damit ihr Präparat erkennbar. Die Daten sind nicht anonym, und für Gesundheitsdaten fehlt eine Rechtsgrundlage für die Weitergabe zur Marktforschung."
       ],
       "hinweise": [
        {
-        "text": "nein, weiter überwiegend eindeutig, nicht anonym, keine Grundlage für Gesundheitsdaten",
+        "text": "nein, die Hälfte bleibt eindeutig, nicht anonym, keine Grundlage für Gesundheitsdaten",
         "punkte": 3
        }
       ]
@@ -43691,7 +43701,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Wert l der Tabelle."
+       "Ermitteln Sie den Wert l der Tabelle. Falls Sie aa nicht gelöst haben, rechnen Sie mit den Werten 2, 3 und 2 je Gruppe."
       ],
       "punkte": 2,
       "antwort": {
@@ -43699,20 +43709,26 @@
        "einheit": "",
        "ergebnis": 1,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Die kleinste Zahl verschiedener Diagnosen je Gruppe ist 1 (Gruppe 20-29), also l = 1."
+       "Die kleinste Zahl verschiedener Diagnosen je Gruppe ist 1 (Gruppe 20-29), also l = 1.",
+       "Mit dem Vorgabewert (den Werten 2, 3 und 2 je Gruppe): kleinster Wert der Gruppen: 2, also l = 2."
       ],
       "hinweise": [
        {
         "text": "kleinster Wert über alle Gruppen",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Folgefehler: Wer aa nicht gelöst hat, rechnet mit den Werten 2, 3 und 2 je Gruppe und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "ac",
@@ -43806,7 +43822,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum auch l = 2 bei der Gruppe 40-49 nur begrenzt schützt."
+       "Erläutern Sie am Beispiel der Gruppe 40-49, warum mehrere verschiedene Diagnosen in einer Gruppe nur begrenzt schützen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43866,7 +43882,7 @@
       "nr": "ab",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, welches Verfahren welches dieser Schutzziele sichert."
+       "Beschreiben Sie, was die Verschlüsselung und was die digitale Signatur beim Versand der Auswertung bewirken."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43875,15 +43891,15 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Verschlüsselung sichert die Vertraulichkeit. Die digitale Signatur sichert Integrität und Authentizität."
+       "Durch die Verschlüsselung kann nur der Mandant die Auswertung lesen. Durch die Signatur erkennt der Mandant, dass die Datei von der Kanzlei stammt und unterwegs nicht verändert wurde."
       ],
       "hinweise": [
        {
-        "text": "Verschlüsselung für Vertraulichkeit",
+        "text": "Verschlüsselung: nur der Mandant kann lesen",
         "punkte": 1
        },
        {
-        "text": "Signatur für Integrität und Authentizität",
+        "text": "Signatur: Absender erkennbar und Datei unverändert",
         "punkte": 2
        }
       ]
@@ -44319,7 +44335,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller dieser Passwörter braucht (Angabe in Sekunden). Falls Sie ba nicht gelöst haben, rechnen Sie mit 300 000 000 Passwörtern. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller dieser Passwörter braucht, Angabe in Sekunden. Falls Sie ba nicht gelöst haben, rechnen Sie mit 300 000 000 Passwörtern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -44349,7 +44365,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit zum Durchprobieren aller Passwörter aus 10 Zeichen, wenn Groß- und Kleinbuchstaben und Ziffern (62 Zeichen) erlaubt sind (Angabe in Jahren). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Zeit zum Durchprobieren aller Passwörter aus 10 Zeichen, wenn Groß- und Kleinbuchstaben und Ziffern (62 Zeichen) erlaubt sind, Angabe in Jahren. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -44551,7 +44567,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Spalte krankheitstage besonders schutzbedürftig ist."
+       "Begründen Sie, warum der Schlüssel für die Spaltenverschlüsselung nicht in der Datenbank gespeichert werden darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44560,11 +44576,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Krankheitstage lassen auf den Gesundheitszustand schließen und sind Gesundheitsdaten. Diese gehören zu den besonderen Kategorien nach Art. 9 DSGVO, deren Verarbeitung nur unter engen Voraussetzungen erlaubt ist."
+       "Wer Zugriff auf die Datenbank hat, z. B. ein Administrator oder ein Angreifer mit gestohlenem Konto, fände dort Geheimtext und Schlüssel zusammen und könnte alles entschlüsseln. Der Schlüssel liegt deshalb getrennt, z. B. in einer Schlüsselverwaltung, auf die nur die Anwendung zugreift."
       ],
       "hinweise": [
        {
-        "text": "Gesundheitsdaten, besondere Kategorie Art. 9 DSGVO, enge Voraussetzungen",
+        "text": "Schlüssel und Geheimtext zusammen machen den Schutz wirkungslos, Schlüssel getrennt verwalten",
         "punkte": 3
        }
       ]
@@ -44619,7 +44635,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Eine Beschäftigte des Einkaufs verdient 4 600,00 Euro. Berechnen Sie das Gehalt, das sie aus dem Durchschnitt für die zweite Person ermitteln kann. Runden Sie auf zwei Nachkommastellen."
+       "Eine Beschäftigte des Einkaufs verdient 4 600,00 Euro. Berechnen Sie das Gehalt, das sie aus dem Durchschnitt für die zweite Person ermitteln kann, Angabe in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -45012,7 +45028,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum in Birkhof ein zweites Feld verdeckt werden muss."
+       "Begründen Sie, warum es nicht genügt, nur die Felder mit weniger als 5 Fällen zu verdecken, wenn die Zeilensummen sichtbar bleiben."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45020,15 +45036,12 @@
        "form": "zeilen",
        "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Die Zeilensumme 16 bleibt sichtbar. Wäre nur das Feld mit 3 Fällen verdeckt, ergäbe es sich aus 16 - 7 - 6 = 3; erst mit einem zweiten verdeckten Feld ist der einzelne Wert nicht mehr berechenbar."
+       "Ist in einer Zeile nur ein Feld verdeckt, ergibt es sich aus der Zeilensumme minus der sichtbaren Felder. Der kleine Wert wäre damit trotzdem bekannt; erst ein zweites verdecktes Feld in derselben Zeile verhindert das Zurückrechnen."
       ],
       "hinweise": [
        {
-        "text": "Zeilensumme sichtbar, ein einzelner verdeckter Wert ist zurückrechenbar",
+        "text": "Zeilensumme minus sichtbare Felder ergibt den verdeckten Wert, zweites Feld nötig",
         "punkte": 3
        }
       ]
@@ -45037,7 +45050,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Fälle, die in den verdeckten Feldern liegen."
+       "Berechnen Sie die Zahl der Fälle, die in den verdeckten Feldern liegen. Falls Sie ba nicht gelöst haben, rechnen Sie mit den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen."
       ],
       "punkte": 2,
       "antwort": {
@@ -45045,20 +45058,26 @@
        "einheit": "Fälle",
        "ergebnis": 23,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "3 + 6 + 12 + 2 = 23 Fälle"
+       "3 + 6 + 12 + 2 = 23 Fälle",
+       "Mit dem Vorgabewert (den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen): 3 + 2 = 5 Fälle."
       ],
       "hinweise": [
        {
         "text": "Summe der vier verdeckten Felder",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit den verdeckten Feldern Birkhof 2 Personen und Cranz 3+ Personen und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "cb",
@@ -45405,11 +45424,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Rechnungen sind Buchungsbelege und unterliegen der handels- und steuerrechtlichen Aufbewahrungspflicht von bis zu zehn Jahren. Diese Pflicht geht der Löschung vor; die Rechnungen werden erst nach Ablauf ihrer eigenen Frist gelöscht."
+       "Rechnungen sind Buchungsbelege und unterliegen der handels- und steuerrechtlichen Aufbewahrungspflicht für Buchungsbelege von acht Jahren. Diese Pflicht geht der Löschung vor; die Rechnungen werden erst nach Ablauf ihrer eigenen Frist gelöscht."
       ],
       "hinweise": [
        {
-        "text": "gesetzliche Aufbewahrungspflicht für Rechnungen, eigene längere Frist",
+        "text": "gesetzliche Aufbewahrungspflicht für Rechnungen als Buchungsbelege (acht Jahre), eigene längere Frist",
         "punkte": 3
        }
       ]
@@ -46205,7 +46224,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Präzision des Modells beim Schwellenwert 0,8 (Anteil echter Betrugsfälle unter den Treffern, Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Präzision des Modells beim Schwellenwert 0,8 (Anteil echter Betrugsfälle unter den Treffern), Angabe in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -46229,7 +46248,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Sensitivität des Modells (Anteil der gefundenen Betrugsfälle an allen Betrugsfällen, Angabe in Prozent)."
+       "Berechnen Sie die Sensitivität des Modells (Anteil der gefundenen Betrugsfälle an allen Betrugsfällen), Angabe in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -46354,7 +46373,7 @@
    ],
    "aufgabe": {
     "titel": "Personenbezug der Daten für die Absatzprognose einer Bäckereikette prüfen",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Im letzten Jahr gab es 2 628 000 Kassenbons, 35 % davon mit gescannter Bonuskarte. Zur Verfügung stehen Kassenbons (Artikel, Menge, Filiale, Uhrzeit, Zahlart), bei Kartenzahlung die gekürzte Kartennummer mit Transaktionskennzeichen, die Bonuskarten-Nummer mit Name und E-Mail, Wetterdaten je Filialort und Aufnahmen einer Kamera über der Theke."
     ],
@@ -46365,7 +46384,7 @@
       "text": [
        "Ergänzen Sie die Tabelle, ob die Daten personenbezogen sind (ja oder nein)."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -46376,15 +46395,6 @@
         [
          "Wetterdaten je Filialort (Beispiel)",
          "nein"
-        ],
-        [
-         "gekürzte Kartennummer mit Transaktionskennzeichen",
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
         ],
         [
          "Bonuskarten-Nummer mit Name und E-Mail",
@@ -46416,7 +46426,7 @@
        ]
       },
       "loesung": [
-       "Kartendaten sind über den Zahlungsdienstleister zuordenbar, die Bonuskarte ist mit Name und E-Mail verbunden, Kamerabilder zeigen erkennbare Personen. Zusammengefasste Verkaufsmengen und Wetterdaten beziehen sich auf keine Person."
+       "Die Bonuskarte ist mit Name und E-Mail verbunden, Kamerabilder zeigen erkennbare Personen. Zusammengefasste Verkaufsmengen und Wetterdaten beziehen sich auf keine Person."
       ]
      },
      {
@@ -46874,9 +46884,9 @@
    ],
    "aufgabe": {
     "titel": "Englische Schnittstellenbeschreibung eines Paketdienstes für den Abruf von Zustelldaten auswerten",
-    "punkte": 22,
+    "punkte": 20,
     "einleitung": [
-     "Der Shop verschickt im Mittel 5 830 Pakete je Tag. Weil sich der Zustellstatus noch ändern kann, werden einmal täglich alle Sendungen der letzten 14 Tage neu abgerufen."
+     "Der Shop verschickt im Mittel 5 830 Pakete je Tag. Geplant ist, einmal täglich alle Sendungen der letzten 14 Tage neu abzurufen, nicht nur die Sendungen des Vortags."
     ],
     "teile": [
      {
@@ -46919,7 +46929,7 @@
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie das Programm reagieren muss, wenn eine Antwort den Statuscode 429 hat."
+       "Erläutern Sie, warum täglich die Sendungen der letzten 14 Tage neu abgerufen werden und nicht nur die des Vortags."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46927,15 +46937,12 @@
        "form": "zeilen",
        "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "429 bedeutet zu viele Anfragen. Das Programm bricht nicht ab und wiederholt nicht sofort; es liest den Header Retry-After, wartet die genannten Sekunden und fordert dann genau diese Seite erneut an."
+       "Der Zustellstatus einer Sendung ändert sich oft noch Tage nach dem Versand, z. B. bei Zustellversuchen, Abholung in der Filiale oder Rücksendung. Nur mit dem erneuten Abruf stehen die aktuellen Stände in der Auswertung; Verspätungen würden sonst falsch gezählt."
       ],
       "hinweise": [
        {
-        "text": "nicht abbrechen, Retry-After lesen, warten, dieselbe Seite wiederholen",
+        "text": "Status ändert sich nach dem Versand noch, erneuter Abruf hält Auswertung aktuell",
         "punkte": 3
        }
       ]
@@ -46968,67 +46975,28 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der nötigen Seitenaufrufe. Falls Sie ba nicht gelöst haben, rechnen Sie mit 80 000 Sendungen. Runden Sie auf ganze Aufrufe auf."
+       "Berechnen Sie mit Anlage 1, wie viele Sendungen bei ParcelNord im Mittel höchstens abrufbar sind."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Aufrufe",
-       "ergebnis": 327,
+       "einheit": "Sendungen",
+       "ergebnis": 524700,
        "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 320
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "81 620 / 250 = 326,48, aufgerundet 327 Aufrufe",
-       "Mit dem Vorgabewert (80 000 Sendungen): 80 000 / 250 = 320 Aufrufe."
+       "Sendungen bleiben 90 Tage abrufbar: 5 830 · 90 = 524 700 Sendungen"
       ],
       "hinweise": [
        {
-        "text": "Sendungen durch 250, aufgerundet",
+        "text": "Pakete je Tag mal 90 Tage",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 80 000 Sendungen und erhält die volle Punktzahl."
-      }
-     },
-     {
-      "nr": "bc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, wie viele Minuten der Abruf wegen der Begrenzung mindestens dauert. Falls Sie bb nicht gelöst haben, rechnen Sie mit 345 Seitenaufrufen. Runden Sie auf ganze Minuten auf."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Minuten",
-       "ergebnis": 11,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 12
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "327 / 30 = 10,9, aufgerundet 11 Minuten",
-       "Mit dem Vorgabewert (345 Seitenaufrufen): 345 / 30 = 11,5, aufgerundet 12 Minuten."
-      ],
-      "hinweise": [
-       {
-        "text": "Aufrufe durch 30 je Minute, aufgerundet",
-        "punkte": 1
-       }
-      ],
-      "ersatzwert": {
-       "bezug": "1bb",
-       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 345 Seitenaufrufen und erhält die volle Punktzahl."
-      }
+      ]
      },
      {
       "nr": "ca",
@@ -47664,26 +47632,13 @@
       "107;Lehmann;Anna;1985;TSV Lindenau;10 km;00:09:58",
       "108;Fischer;Ole;1996;SV Blau-Weiß;5km;00:21:47"
      ]
-    },
-    {
-     "nr": "2",
-     "art": "text",
-     "titel": "Geplante Schritte (ungeordnet)",
-     "zeilen": [
-      "A) Dubletten erkennen und entfernen",
-      "B) Originaldatei unverändert sichern",
-      "C) Schreibweisen vereinheitlichen (Verein, Strecke, Zeitformat)",
-      "D) Plausibilitätsregeln anwenden und auffällige Zeilen zur Klärung markieren",
-      "E) Ergebnisliste je Strecke berechnen und veröffentlichen",
-      "F) Zeichenkodierung und Trennzeichen prüfen und die Datei einlesen"
-     ]
     }
    ],
    "aufgabe": {
     "titel": "Ergebnisliste eines Volkslaufs im CSV-Export vor der Zeitwertung bereinigen",
-    "punkte": 25,
+    "punkte": 23,
     "einleitung": [
-     "Laut Anmeldeformular ist das Feld verein freiwillig. Anlage 2 zeigt die geplanten Schritte der Bereinigung in ungeordneter Form."
+     "Laut Anmeldeformular ist das Feld verein freiwillig."
     ],
     "teile": [
      {
@@ -47805,86 +47760,40 @@
      },
      {
       "nr": "ba",
-      "operator": "ergaenzen",
+      "operator": "beschreiben",
       "text": [
-       "Ergänzen Sie für jeden Schritt seinen Platz in einer sinnvollen Reihenfolge (1 bis 6)."
+       "Beschreiben Sie zwei Regeln, mit denen die Schreibweisen im Export vor der Auswertung vereinheitlicht werden."
       ],
-      "punkte": 6,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Schritt",
-        "Platz"
-       ],
-       "zeilen": [
-        [
-         "A",
-         {
-          "loesung": [
-           "4"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "B",
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "C",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "D",
-         {
-          "loesung": [
-           "5"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "E",
-         {
-          "loesung": [
-           "6"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "F",
-         {
-          "loesung": [
-           "2"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 4
       },
       "anlagen": [
-       "2"
+       "1"
       ],
       "loesung": [
-       "Reihenfolge B, F, C, A, D, E: erst sichern und einlesen, dann vereinheitlichen, danach Dubletten entfernen, Plausibilität prüfen und zuletzt werten."
+       "Vereinsnamen werden mit einer Liste der gemeldeten Vereine abgeglichen und in deren Schreibweise übernommen, z. B. 'lg erlenbrück' wird zu 'LG Erlenbrück'.",
+       "Zielzeiten werden immer im Format hh:mm:ss mit führender Null gespeichert, Strecken ohne Leerzeichen (10km).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Vereinsnamen über Liste in eine Schreibweise bringen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. einheitliches Format für Zeit oder Strecke",
+        "punkte": 2
+       }
       ]
      },
      {
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie am Auszug, warum C vor A ausgeführt wird."
+       "Begründen Sie, warum Dubletten erst nach dem Vereinheitlichen der Schreibweisen vollständig erkannt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47961,7 +47870,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Der Verein verlangt, dass mindestens 98 % der Teilnehmenden ohne Dubletten gewertet werden. Berechnen Sie, wie viele dieser Fälle mindestens durch Rückfrage geklärt werden müssen."
+       "Der Verein verlangt, dass mindestens 98 % der Teilnehmenden ohne Dubletten gewertet werden. Berechnen Sie, wie viele dieser Fälle mindestens durch Rückfrage geklärt werden müssen. Falls Sie cb nicht gelöst haben, rechnen Sie mit 1 160 sofort wertbaren Teilnehmenden."
       ],
       "punkte": 2,
       "antwort": {
@@ -47969,17 +47878,23 @@
        "einheit": "Fälle",
        "ergebnis": 15,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16
       },
       "loesung": [
-       "0,98 · 1 200 = 1 176; 1 176 - 1 161 = 15 Fälle"
+       "0,98 · 1 200 = 1 176; 1 176 - 1 161 = 15 Fälle",
+       "Mit dem Vorgabewert (1 160 sofort wertbaren Teilnehmenden): 0,98 · 1 200 = 1 176; 1 176 - 1 160 = 16 Fälle."
       ],
       "hinweise": [
        {
         "text": "98 % von 1 200 minus sofort wertbare",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Folgefehler: Wer cb nicht gelöst hat, rechnet mit 1 160 sofort wertbaren Teilnehmenden und erhält die volle Punktzahl."
+      }
      }
     ]
    }
@@ -48441,7 +48356,7 @@
    ],
    "aufgabe": {
     "titel": "Ladevorgänge im JSON-Export eines Parkhausbetreibers plausibilisieren und die Auslastung der Ladepunkte berechnen",
-    "punkte": 24,
+    "punkte": 23,
     "einleitung": [
      "Ein Ladepunkt kann in einer Stunde höchstens 22 kWh abgeben. Bei Mängeln gibt es drei Behandlungen: automatisch korrigieren, automatisch entfernen oder in Quarantäne stellen (Rückfrage)."
     ],
@@ -48553,7 +48468,7 @@
       "text": [
        "Ergänzen Sie für jeden Mangel die passende Behandlung."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -48563,20 +48478,9 @@
        ],
        "zeilen": [
         [
-         "L-5504 (Beispiel)",
-         "kwh über dem Höchstwert",
-         "in Quarantäne stellen"
-        ],
-        [
-         "L-5502",
+         "L-5502 (Beispiel)",
          "Vorgang doppelt",
-         {
-          "loesung": [
-           "automatisch entfernen",
-           "entfernen"
-          ],
-          "punkte": 1
-         }
+         "automatisch entfernen"
         ],
         [
          "L-5503",
@@ -48624,7 +48528,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Vorgang L-5503 nicht automatisch korrigiert wird."
+       "Begründen Sie, warum Sätze in Quarantäne nicht einfach gelöscht werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -48632,15 +48536,12 @@
        "form": "zeilen",
        "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Aus dem Satz lässt sich nicht erkennen, ob start oder ende falsch ist. Ein einfaches Vertauschen kann einen falschen Wert erzeugen; erst das Protokoll der Ladesäule zeigt die richtige Zeit."
+       "Die Ladevorgänge haben tatsächlich stattgefunden; nur einzelne Werte sind falsch oder fehlen. Gelöschte Sätze fehlen in der Auswertung und verfälschen die Auslastung nach unten; nach der Rückfrage lassen sich die Werte berichtigen und der Satz wird übernommen."
       ],
       "hinweise": [
        {
-        "text": "unklar, welcher Wert falsch ist, Vertauschen kann falsch sein, Protokoll nötig",
+        "text": "Vorgang fand statt, Löschen verfälscht die Auswertung, nach Rückfrage berichtigen und übernehmen",
         "punkte": 3
        }
       ]
@@ -48677,7 +48578,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Für Dezember (31 Tage) wird mit 20 % mehr Belegungsstunden als im November gerechnet. Berechnen Sie die erwartete Auslastung. Runden Sie auf eine Nachkommastelle."
+       "Für Dezember (31 Tage) wird mit 20 % mehr Belegungsstunden als im November gerechnet. Berechnen Sie die erwartete Auslastung in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -48767,7 +48668,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Spitze am Valentinstag. Runden Sie auf ganze Verbindungen auf."
+       "Berechnen Sie die erwartete Zahl gleichzeitiger Verbindungen in der Spitze am Valentinstag. Runden Sie auf ganze Verbindungen auf."
       ],
       "punkte": 2,
       "antwort": {
@@ -49134,7 +49035,7 @@
     "titel": "Projektkosten der Reisekostenauswertung eines Ingenieurbüros über eine Sicht ohne Personendaten bereitstellen",
     "punkte": 20,
     "einleitung": [
-     "Bisher vergibt die IT Leserechte je Person und Tabelle, im Mittel 5 Rechte je Konto. Bei der letzten Überprüfung der 140 Konten hatten 23 Konten mehr Rechte als nötig, 6 weitere gehörten bereits ausgeschiedenen Beschäftigten. Künftig werden diese 6 Konten gelöscht, und jedes der übrigen 134 Konten erhält genau eine Rolle; die vier Rollen haben zusammen 14 Rechte."
+     "Bisher vergibt die IT Leserechte je Person und Tabelle, im Mittel 5 Rechte je Konto. Bei der letzten Überprüfung der 140 Konten hatten 23 Konten mehr Rechte als nötig, 6 weitere gehörten bereits ausgeschiedenen Beschäftigten. Künftig werden diese 6 Konten gelöscht, und jedes der übrigen 134 Konten erhält genau eine Rolle; die vier Rollen haben zusammen 14 Rechte. Bei einer Überprüfung braucht die IT je Konto 4 Minuten und zusätzlich je Recht 1 Minute."
     ],
     "teile": [
      {
@@ -49224,9 +49125,9 @@
      },
      {
       "nr": "bb",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, warum Rechte künftig an Rollen statt an einzelne Personen vergeben werden."
+       "Erläutern Sie das Risiko, das von den 6 Konten bereits ausgeschiedener Beschäftigter ausgeht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49235,11 +49136,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Eine Rolle bündelt die Rechte einer Aufgabe. Neue oder wechselnde Beschäftigte erhalten nur eine Rollenzuweisung; Änderungen an einer Rolle wirken für alle, und die Überprüfung wird viel übersichtlicher."
+       "Die Konten haben noch Leserechte auf Reisedaten mit Namen und IBAN, werden aber von niemandem mehr betreut. Wer die alten Zugangsdaten kennt, z. B. die ausgeschiedene Person selbst, kann unbemerkt auf die Daten zugreifen; die Vertraulichkeit ist nicht mehr gesichert."
       ],
       "hinweise": [
        {
-        "text": "Rechte je Aufgabe gebündelt, nur Zuweisung je Person, Pflege und Prüfung einfacher",
+        "text": "noch Rechte auf Personendaten, niemand betreut sie, unbemerkter Zugriff möglich",
         "punkte": 3
        }
       ]
@@ -49272,26 +49173,26 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die Zahl der zu pflegenden Einträge (Rechte plus Rollenzuweisungen) gegenüber heute sinkt. Runden Sie auf eine ganze Zahl."
+       "Berechnen Sie die Dauer einer Überprüfung aller 140 Konten mit den heutigen Einzelrechten in Stunden."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 79,
+       "einheit": "Stunden",
+       "ergebnis": 21,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Heute: 140 · 5 = 700 Einträge. Künftig: 14 Rechte + 134 Zuweisungen = 148 Einträge. (700 - 148) / 700 = 0,7886, also 79 %"
+       "Rechte heute: 140 · 5 = 700. Dauer: 140 · 4 min + 700 · 1 min = 560 min + 700 min = 1 260 min = 21 Stunden"
       ],
       "hinweise": [
        {
-        "text": "heute 700 Einträge",
+        "text": "700 Rechte heute",
         "punkte": 1
        },
        {
-        "text": "künftig 148 Einträge",
+        "text": "Konten- und Rechteminuten addiert und in Stunden umgerechnet",
         "punkte": 1
        }
       ]
@@ -49309,9 +49210,8 @@
       },
       "loesung": [
        "geringste Rechte (nur was die Aufgabe braucht)",
-       "Rechte über Rollen statt je Person",
-       "regelmäßige Überprüfung der Konten",
-       "Datenminimierung",
+       "regelmäßige Überprüfung der Rechte",
+       "Nachvollziehbarkeit (Rechte je Rolle dokumentiert)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -49326,47 +49226,20 @@
    "herkunft": 1008,
    "firma": "Bäderbetriebe Wellengrund GmbH",
    "ausgangssituation": [
-    "Die Bäderbetriebe Wellengrund GmbH betreibt ein Hallenbad. Die Geschäftsführung möchte wissen, zu welchen Zeiten das Bad besonders voll ist, um Öffnungszeiten und Personaleinsatz besser zu planen. Im Unternehmen gibt es einen Betriebsrat."
+    "Die Bäderbetriebe Wellengrund GmbH betreibt ein Hallenbad mit eigenem Parkplatz. Badegäste parken bis zu 3 Stunden kostenlos; weil der Parkplatz oft von Fremdparkern belegt ist, liest eine Kamera an der Schranke bei Ein- und Ausfahrt die Kennzeichen. Wer länger parkt, zahlt an der Ausfahrt eine Gebühr."
    ],
    "aufgabe": {
-    "titel": "Datenquellen für die Besucheranalyse eines Hallenbads auf Personenbezug und Mitbestimmung prüfen",
+    "titel": "Kennzeichenerkennung am Parkplatz eines Hallenbads datenschutzgerecht gestalten",
     "punkte": 20,
     "einleitung": [
-     "Im Oktober (31 Tage) gab es 41 230 Eintritte, davon 14 843 mit Jahreskarte. Jahreskarten tragen Name, Geburtsdatum und Foto; bei jedem Eintritt wird die Kartennummer mit Uhrzeit gespeichert. Am Parkplatz liest eine Schranke die Kennzeichen."
+     "Im Mittel fahren 1 240 Fahrzeuge je Tag ein. Bisher werden Kennzeichen mit Ein- und Ausfahrtzeit 90 Tage gespeichert. In den letzten 90 Tagen parkten 4 588 Fahrzeuge länger als 3 Stunden. Künftig wird ein Datensatz bei der Ausfahrt sofort gelöscht, wenn die Parkzeit 3 Stunden nicht übersteigt; nur die übrigen Datensätze werden 90 Tage für Rückfragen zur Gebühr aufbewahrt."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Datenquellen, die personenbezogen sind."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Zählimpulse des Drehkreuzes, zusammengefasst je 15 Minuten",
-        "Eintritte mit Kartennummer und Uhrzeit",
-        "Kassenbons mit Tarif und Uhrzeit ohne Angaben zur Person",
-        "Kennzeichenerkennung an der Parkplatzschranke",
-        "Wassertemperatur und Chlorwerte",
-        "Dienstplan der Badeaufsicht mit Namen und Schichten"
-       ],
-       "richtig": [
-        1,
-        3,
-        5
-       ]
-      },
-      "loesung": [
-       "Personenbezogen sind die Eintritte mit Kartennummer (über die Jahreskarte bestimmbar), die Kennzeichen (Halterin oder Halter bestimmbar) und der Dienstplan (Daten der Beschäftigten). Zählwerte, Bons ohne Personenangaben und Messwerte der Becken beziehen sich auf keine Person."
-      ]
-     },
-     {
-      "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Kennzeichen personenbezogen sind, obwohl kein Name gespeichert wird."
+       "Begründen Sie, auf welche Rechtsgrundlage die Bäderbetriebe die Erfassung der Kennzeichen stützen können."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49375,35 +49248,56 @@
        "zeilen": 3
       },
       "loesung": [
-       "Über das Kennzeichen ist die Halterin oder der Halter bestimmbar. Mit der Uhrzeit zeigt es außerdem, wann eine bestimmte Person im Bad war."
+       "Berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO: Die Bäderbetriebe wollen den Parkplatz für Badegäste freihalten und die Gebühr berechnen. Eine Einwilligung jedes Fahrers an der Schranke ist nicht praktikabel; bei kurzer Speicherung und offenem Hinweis überwiegen die Interessen der Fahrer nicht."
       ],
       "hinweise": [
        {
-        "text": "Halter bestimmbar, mit Uhrzeit Anwesenheit einer Person erkennbar",
+        "text": "berechtigtes Interesse Art. 6 Abs. 1 lit. f, Zweck Parkplatz freihalten und Gebühr, Abwägung",
         "punkte": 3
        }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die auf dem Hinweisschild an der Einfahrt stehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name und Kontakt des Verantwortlichen",
+       "Zweck der Kennzeichenerfassung",
+       "Rechtsgrundlage bzw. berechtigtes Interesse",
+       "Speicherdauer",
+       "Kontakt der Datenschutzbeauftragten",
+       "Hinweis, wo die vollständigen Informationen und die Rechte der Betroffenen zu finden sind",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Eintritte mit Jahreskarte in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie viele Datensätze bei der bisherigen Regel im Mittel gespeichert sind."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 36.0,
-       "toleranz": 0.05,
+       "einheit": "Datensätze",
+       "ergebnis": 111600,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "14 843 / 41 230 = 0,3600, also 36,0 %"
+       "1 240 Datensätze je Tag · 90 Tage = 111 600 Datensätze"
       ],
       "hinweise": [
        {
-        "text": "Eintritte mit Jahreskarte durch alle Eintritte",
+        "text": "Einfahrten je Tag mal 90 Tage",
         "punkte": 1
        }
       ]
@@ -49412,31 +49306,41 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittlichen Eintritte je Tag. Runden Sie auf eine ganze Zahl."
+       "Berechnen Sie, um wie viel Prozent die Zahl der gespeicherten Datensätze mit der künftigen Regel sinkt. Falls Sie ba nicht gelöst haben, rechnen Sie mit 100 000 bisher gespeicherten Datensätzen. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Eintritte je Tag",
-       "ergebnis": 1330,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "einheit": "%",
+       "ergebnis": 95.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 95.41
       },
       "loesung": [
-       "41 230 / 31 = 1 330 Eintritte je Tag"
+       "Künftig gespeichert: 4 588 Datensätze. (111 600 - 4 588) / 111 600 = 107 012 / 111 600 = 0,958889, also 95,89 %",
+       "Mit dem Vorgabewert (100 000 bisher gespeicherten Datensätzen): (100 000 - 4 588) / 100 000 = 0,95412, also 95,41 %."
       ],
       "hinweise": [
        {
-        "text": "Eintritte durch 31 Tage",
+        "text": "künftig gespeicherte Datensätze 4 588",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz durch bisherige Zahl",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Folgefehler: Wer ba nicht gelöst hat, rechnet mit 100 000 bisher gespeicherten Datensätzen und erhält die volle Punktzahl."
+      }
      },
      {
       "nr": "bc",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, warum die Kartennummern für die Frage nach den Stoßzeiten nicht gebraucht werden."
+       "Erläutern Sie, welchen Grundsatz der DSGVO die künftige Regel umsetzt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49445,20 +49349,20 @@
        "zeilen": 3
       },
       "loesung": [
-       "Für Stoßzeiten zählt nur, wie viele Menschen wann im Bad sind, nicht wer. Die Zählwerte des Drehkreuzes genügen; nach dem Grundsatz der Datenminimierung werden die Kartennummern nicht übernommen."
+       "Speicherbegrenzung nach Art. 5 Abs. 1 lit. e DSGVO: Daten dürfen nur so lange gespeichert werden, wie es der Zweck erfordert. Für Fahrzeuge, die innerhalb der freien Parkzeit ausfahren, ist der Zweck mit der Ausfahrt erfüllt; ihre Kennzeichen werden nicht mehr gebraucht."
       ],
       "hinweise": [
        {
-        "text": "es zählt wie viele Menschen wann da sind, nicht wer, Datenminimierung",
+        "text": "Speicherbegrenzung, nur so lange wie der Zweck, Zweck mit Ausfahrt erfüllt",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "ca",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Die Geschäftsführung möchte auswerten, wie oft einzelne Inhaberinnen und Inhaber einer Jahreskarte kommen, um seltenen Gästen ein Angebot zu schicken. Erläutern Sie, was dafür datenschutzrechtlich zu klären ist."
+       "Das Marketing möchte wissen, aus welchen Landkreisen die Badegäste anreisen. Beschreiben Sie eine datensparsame Lösung mit der vorhandenen Kamera."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49467,11 +49371,12 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Eintrittsdaten wurden für den Einlass erhoben; die Auswertung je Person für Werbung ist ein neuer Zweck und ein Profil des Besuchsverhaltens. Dafür ist eine Rechtsgrundlage nötig, in der Regel eine Einwilligung der Karteninhaber, die über den Zweck informiert werden."
+       "Bei der Einfahrt wird nur das Unterscheidungszeichen des Kennzeichens (z. B. das Kürzel des Landkreises) gezählt und das übrige Kennzeichen für diesen Zweck sofort verworfen. Gespeichert wird nur die Zahl der Einfahrten je Kürzel und Tag, ohne Bezug zu einem Fahrzeug.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "neuer Zweck, Profil je Person, Einwilligung und Information nötig",
+        "text": "richtige Lösung mit Beschreibung, z. B. nur Kürzel zählen, Rest verwerfen, nur Anzahlen je Kürzel und Tag speichern",
         "punkte": 3
        }
       ]
@@ -49480,7 +49385,7 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Die Geschäftsführung möchte außerdem den Dienstplan mit den Besucherzahlen verknüpfen, um die Leistung einzelner Aufsichtskräfte zu vergleichen. Erläutern Sie, wer dafür einzubinden ist."
+       "Die Polizei fragt schriftlich nach den Ein- und Ausfahrtzeiten eines bestimmten Kennzeichens, um einen Diebstahl aufzuklären. Erläutern Sie, unter welchen Bedingungen die Bäderbetriebe die Daten herausgeben dürfen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49489,11 +49394,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Das ist eine technische Leistungs- und Verhaltenskontrolle von Beschäftigten. Der Betriebsrat hat dabei ein Mitbestimmungsrecht nach § 87 Abs. 1 Nr. 6 BetrVG und muss zustimmen; die Datenschutzbeauftragte prüft Zweck und Umfang."
+       "Die Weitergabe ist eine Zweckänderung; sie ist erlaubt, wenn sie zur Verfolgung einer Straftat erforderlich ist (§ 24 Abs. 1 BDSG). Die Anfrage muss schriftlich mit Aktenzeichen vorliegen; herausgegeben werden nur die Datensätze dieses Kennzeichens, und die Weitergabe wird dokumentiert."
       ],
       "hinweise": [
        {
-        "text": "Leistungskontrolle der Beschäftigten, Betriebsrat mitbestimmungspflichtig, Datenschutzbeauftragte",
+        "text": "Zweckänderung zur Verfolgung einer Straftat erlaubt, nur angefragte Datensätze, schriftlich und dokumentiert",
         "punkte": 3
        }
       ]
@@ -49522,7 +49427,7 @@
       "nr": "aa",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum für diese Daten besonders strenge Regeln gelten."
+       "Begründen Sie, warum der Name nicht an die Hochschule übermittelt wird, obwohl die Kundinnen und Kunden in die Weitergabe eingewilligt haben."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -49531,11 +49436,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Angaben zum Hörverlust und zur Versorgung mit Hörgeräten sind Gesundheitsdaten und damit eine besondere Kategorie nach Art. 9 DSGVO. Ihre Verarbeitung ist nur mit einer Ausnahme erlaubt, hier der ausdrücklichen Einwilligung."
+       "Auch mit Einwilligung dürfen nur die Daten übermittelt werden, die für den Zweck nötig sind (Datenminimierung). Für die Forschung zu Alter, Hörverlust und Tragedauer ist der Name ohne Bedeutung; ohne ihn sinkt zudem der Schaden, wenn die Daten bei der Hochschule in falsche Hände geraten."
       ],
       "hinweise": [
        {
-        "text": "Gesundheitsdaten, Art. 9, nur mit Ausnahme wie Einwilligung",
+        "text": "nur für den Zweck nötige Daten, Name für die Forschung ohne Bedeutung, geringeres Risiko",
         "punkte": 3
        }
       ]
@@ -49571,7 +49476,8 @@
          "plz",
          {
           "loesung": [
-           "vergröbern"
+           "vergröbern",
+           "weglassen"
           ],
           "punkte": 1
          }
@@ -49609,7 +49515,7 @@
        ]
       },
       "loesung": [
-       "Geburtsdatum zu Altersgruppen und PLZ auf die ersten zwei Ziffern vergröbern, weil sie zusammen Personen erkennbar machen. Die Kundennummer wird durch ein Pseudonym ersetzt, damit Rückfragen und Nachlieferungen möglich bleiben. Hörverlust und Tragedauer sind Gegenstand der Forschung und bleiben unverändert."
+       "Geburtsdatum zu Altersgruppen und PLZ auf die ersten zwei Ziffern vergröbern, weil sie zusammen Personen erkennbar machen; da die Forschung den Wohnort nicht braucht, ist auch Weglassen der PLZ richtig. Die Kundennummer wird durch ein Pseudonym ersetzt, damit Rückfragen und Nachlieferungen möglich bleiben. Hörverlust und Tragedauer sind Gegenstand der Forschung und bleiben unverändert."
       ]
      },
      {
