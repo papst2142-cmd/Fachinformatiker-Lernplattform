@@ -46,7 +46,8 @@
        "form": "angaben"
       },
       "loesung": [
-       "Zwei aus: Interview, Beobachtung am Arbeitsplatz, Dokumentenanalyse, Workshop."
+       "Zwei aus: Interview, Beobachtung am Arbeitsplatz, Dokumentenanalyse, Workshop.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -824,7 +825,8 @@
       },
       "loesung": [
        "Ursache: wöchentliche Übergabe per Datei, ein Zählerstand kann bis zu sieben Tage alt sein.",
-       "Weitere Schwäche: keine Rückmeldung, ob die Datei vollständig übernommen wurde."
+       "Weitere Schwäche: keine Rückmeldung, ob die Datei vollständig übernommen wurde.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -910,7 +912,8 @@
        "Beginnt und endet mit mindestens einem Ereignis.",
        "Ereignisse und Funktionen wechseln sich ab.",
        "Nach einem Ereignis steht kein XOR- oder OR-Split (ein Ereignis entscheidet nicht).",
-       "Split und zugehöriger Join haben denselben Konnektortyp."
+       "Split und zugehöriger Join haben denselben Konnektortyp.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1775,7 +1778,12 @@
        "einheit": "Vollzeitkräfte",
        "ergebnis": 18,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 16
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit 18 Minuten je Retoure."
       },
       "loesung": [
        "400 · 19,9 = 7 960 min = 132,67 h",
@@ -1920,7 +1928,8 @@
        "R (Responsible) führt den Schritt aus.",
        "A (Accountable) trägt die Gesamtverantwortung und entscheidet.",
        "C (Consulted) wird vorher fachlich befragt.",
-       "I (Informed) wird über das Ergebnis informiert."
+       "I (Informed) wird über das Ergebnis informiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1936,7 +1945,8 @@
       },
       "loesung": [
        "Jeder Schritt hat genau ein A.",
-       "Jeder Schritt hat mindestens ein R."
+       "Jeder Schritt hat mindestens ein R.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1982,7 +1992,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die fehlerhaften Schritte, wer R und wer A ist."
+       "Ergänzen Sie für die fehlerhaften Schritte, wer durchführend (R) und wer rechenschaftspflichtig (A) ist."
       ],
       "punkte": 8,
       "antwort": {
@@ -2142,7 +2152,8 @@
       "loesung": [
        "Papierformular wird in das Fachverfahren abgetippt.",
        "Kopie des Fahrzeugscheins liegt nur auf Papier vor.",
-       "Zahlungsbeleg kommt auf Papier per Hauspost und wird manuell zugeordnet."
+       "Zahlungsbeleg kommt auf Papier per Hauspost und wird manuell zugeordnet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2162,7 +2173,8 @@
       "loesung": [
        "Wartezeit auf den Kassenbeleg verlängert die Durchlaufzeit ohne Wert.",
        "Bürger muss persönlich zur Kasse.",
-       "Beim Abtippen entstehen Fehler."
+       "Beim Abtippen entstehen Fehler.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2248,7 +2260,8 @@
       "loesung": [
        "Formular barrierefrei bedienbar.",
        "Verschlüsselte Übertragung der personenbezogenen Daten, Nutzung nur für die Ausweiserteilung.",
-       "Antrag vor Ort bleibt für Bürger ohne Internet möglich."
+       "Antrag vor Ort bleibt für Bürger ohne Internet möglich.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3373,7 +3386,8 @@
       },
       "loesung": [
        "Leitung der Disposition (auch richtig: die Disponentin).",
-       "Sie steuert den Prozess und ist für sein Ergebnis verantwortlich."
+       "Sie steuert den Prozess und ist für sein Ergebnis verantwortlich.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3394,11 +3408,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Anforderung messbar und dem Abnehmer zugeordnet",
+        "text": "je richtige messbare Anforderung, dem Abnehmer zugeordnet, z. B. Tourenplan (Fahrer): spätestens 17 Uhr in der Fahrer-App",
         "punkte": 2
        },
        {
-        "text": "zweite Anforderung messbar und dem Abnehmer zugeordnet",
+        "text": "je richtige messbare Anforderung, dem Abnehmer zugeordnet, z. B. Lieferzeitfenster (Kunde): höchstens zwei Stunden breit, bei 95 % eingehalten",
         "punkte": 2
        }
       ]
@@ -3883,7 +3897,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Puffer bis zur Zeugnisausgabe (in Arbeitstage)."
+       "Ermitteln Sie den Puffer bis zur Zeugnisausgabe (in Arbeitstagen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3912,7 +3926,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer, wenn alle Arbeiten nacheinander erledigt werden (in Arbeitstage, eine Nachkommastelle)."
+       "Berechnen Sie die Dauer, wenn alle Arbeiten nacheinander erledigt werden (in Arbeitstagen, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3939,7 +3953,7 @@
       "nr": "ea",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstage)."
+       "Ermitteln Sie, um wie viele Tage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstagen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3966,7 +3980,7 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstage, eine Nachkommastelle)."
+       "Ermitteln Sie, um wie viele Tage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben (in Arbeitstagen, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4728,7 +4742,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die daraus erwartete Liegezeit (in Arbeitstage, eine Nachkommastelle)."
+       "Berechnen Sie die daraus erwartete Liegezeit (in Arbeitstagen, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4786,7 +4800,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Liegezeit für den Vorschlag (in Arbeitstage, eine Nachkommastelle)."
+       "Berechnen Sie die erwartete Liegezeit für den Vorschlag (in Arbeitstagen, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4953,8 +4967,24 @@
       ],
       "hinweise": [
        {
-        "text": "je offene, zum Thema passende Frage 1 Punkt (5 Fragen)",
-        "punkte": 5
+        "text": "je offene, zum Thema passende Frage, z. B. „Wie läuft ein typischer Hausbesuch ab?“",
+        "punkte": 1
+       },
+       {
+        "text": "je offene, zum Thema passende Frage, z. B. „Wann und wo füllen Sie den Leistungsnachweis aus?“",
+        "punkte": 1
+       },
+       {
+        "text": "je offene, zum Thema passende Frage, z. B. „Welche Angaben fehlen, wenn die Verwaltung nachfragt?“",
+        "punkte": 1
+       },
+       {
+        "text": "je offene, zum Thema passende Frage, z. B. „Was kostet Sie bei der Dokumentation am meisten Zeit?“",
+        "punkte": 1
+       },
+       {
+        "text": "je offene, zum Thema passende Frage, z. B. „Welche Funktionen würden Ihnen digital helfen?“",
+        "punkte": 1
        }
       ]
      },
@@ -5016,7 +5046,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten geplanten Zeitaufwand (eine Nachkommastelle)."
+       "Berechnen Sie den gesamten geplanten Zeitaufwand (in Stunden, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -5186,7 +5216,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Wartezeit je Fall bis zur Entscheidung (eine Nachkommastelle)."
+       "Berechnen Sie die erwartete Wartezeit je Fall bis zur Entscheidung (in Stunden, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -5291,7 +5321,7 @@
      "zeilen": [
       [
        "online beantragt, Video-Identifizierung, Konto eröffnet",
-       "90"
+       "100"
       ],
       [
        "online beantragt, Identifizierung in der Filiale, Konto eröffnet",
@@ -5303,7 +5333,7 @@
       ],
       [
        "in der Filiale beantragt und identifiziert, Konto eröffnet",
-       "60"
+       "50"
       ]
      ]
     }
@@ -5374,15 +5404,12 @@
          "online",
          {
           "loesung": [
-           "70",
-           "70,0",
-           "70 %",
-           "70.0",
-           "70%",
-           "70,0 %",
-           "70,0%",
-           "70.0 %",
-           "70.0%"
+           "75,0",
+           "75,0 %",
+           "75.0",
+           "75.0 %",
+           "75,0%",
+           "75.0%"
           ],
           "punkte": 1
          }
@@ -5392,15 +5419,12 @@
          "Filiale",
          {
           "loesung": [
-           "30",
-           "30,0",
-           "30 %",
-           "30.0",
-           "30%",
-           "30,0 %",
-           "30,0%",
-           "30.0 %",
-           "30.0%"
+           "25,0",
+           "25,0 %",
+           "25.0",
+           "25.0 %",
+           "25,0%",
+           "25.0%"
           ],
           "punkte": 1
          }
@@ -5410,12 +5434,12 @@
          "Video",
          {
           "loesung": [
-           "64,3",
-           "64,3 %",
-           "64.3",
-           "64.3 %",
-           "64,3%",
-           "64.3%"
+           "66,7",
+           "66,7 %",
+           "66.7",
+           "66.7 %",
+           "66,7%",
+           "66.7%"
           ],
           "punkte": 1
          }
@@ -5425,12 +5449,12 @@
          "Filiale",
          {
           "loesung": [
-           "21,4",
-           "21,4 %",
-           "21.4",
-           "21.4 %",
-           "21,4%",
-           "21.4%"
+           "20,0",
+           "20,0 %",
+           "20.0",
+           "20.0 %",
+           "20,0%",
+           "20.0%"
           ],
           "punkte": 1
          }
@@ -5440,12 +5464,12 @@
          "abgebrochen",
          {
           "loesung": [
-           "14,3",
-           "14,3 %",
-           "14.3",
-           "14.3 %",
-           "14,3%",
-           "14.3%"
+           "13,3",
+           "13,3 %",
+           "13.3",
+           "13.3 %",
+           "13,3%",
+           "13.3%"
           ],
           "punkte": 1
          }
@@ -5456,9 +5480,9 @@
        "1"
       ],
       "loesung": [
-       "Antragsweg: online 140 / 200 = 70 %, Filiale 60 / 200 = 30 %",
-       "Identifizierung (140 Online-Fälle): Video 90 / 140 = 64,3 %, Filiale 30 / 140 = 21,4 %, abgebrochen 20 / 140 = 14,3 %",
-       "Prüfung: 140 + 60 = 200 und 90 + 30 + 20 = 140, die Zahlen sind vollständig."
+       "Antragsweg: online 150 / 200 = 75,0 %, Filiale 50 / 200 = 25,0 %",
+       "Identifizierung (150 Online-Fälle): Video 100 / 150 = 66,7 %, Filiale 30 / 150 = 20,0 %, abgebrochen 20 / 150 = 13,3 %",
+       "Prüfung: 150 + 50 = 200 und 100 + 30 + 20 = 150, die Zahlen sind vollständig."
       ]
      },
      {
@@ -5471,7 +5495,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Fälle",
-       "ergebnis": 90,
+       "ergebnis": 80,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -5479,7 +5503,7 @@
        "1"
       ],
       "loesung": [
-       "30 + 60 = 90 Fälle (45 % aller begonnenen Eröffnungen)"
+       "30 + 50 = 80 Fälle (40 % aller begonnenen Eröffnungen)"
       ],
       "hinweise": [
        {
@@ -5498,7 +5522,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 37.5,
+       "ergebnis": 33.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 2,
        "ersatz_ergebnis": 41.67
@@ -5508,7 +5532,7 @@
        "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit 100 Fällen."
       },
       "loesung": [
-       "90 · 25 = 2 250 min = 37,5 h"
+       "80 · 25 = 2 000 min = 33,33 h"
       ],
       "hinweise": [
        {
@@ -5664,7 +5688,7 @@
       "loesung": [
        "Lane Monteur: [Auftrag annehmen] mit angeheftetem, unterbrechendem Zeit-Zwischenereignis (15 Minuten ohne Annahme)",
        "Normaler Ablauf: [Auftrag annehmen] → [Störung beheben] → [Abschluss melden]",
-       "Ausnahmefluss: (Zeit: 15 Minuten ohne Annahme) → Lane Leitstelle [Ersatzmonteur alarmieren] → Lane Monteur [Auftrag annehmen] (durch den Ersatzmonteur)",
+       "Ausnahmefluss: (Zeit: 15 Minuten ohne Annahme) → Lane Leitstelle [Ersatzmonteur alarmieren] → zurück zu Lane Monteur [Auftrag annehmen], jetzt für den Ersatzmonteur.",
        "Gleichwertig: Monteur als eigener Pool mit Nachrichtenfluss; dann wartet die Leitstelle nach dem Alarm an einem ereignisbasierten Gateway auf die Nachricht Annahme oder das Zeitereignis 15 Minuten."
       ],
       "hinweise": [
@@ -5746,7 +5770,8 @@
       },
       "loesung": [
        "Zeit vom Eingang der Meldung bis zur Annahme durch einen Monteur.",
-       "Anteil der Alarmierungen, bei denen der Ersatzmonteur nötig war."
+       "Anteil der Alarmierungen, bei denen der Ersatzmonteur nötig war.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5826,8 +5851,28 @@
       ],
       "hinweise": [
        {
-        "text": "je eindeutige, prüfbare Anforderung 1 Punkt (6)",
-        "punkte": 6
+        "text": "je eindeutige, prüfbare Anforderung, z. B. bis zu drei Wunsch-Kitas in einer Rangfolge",
+        "punkte": 1
+       },
+       {
+        "text": "je eindeutige, prüfbare Anforderung, z. B. gesetzlicher Vorrang vor allen anderen Kriterien",
+        "punkte": 1
+       },
+       {
+        "text": "je eindeutige, prüfbare Anforderung, z. B. Geschwisterkinder bei gleicher Rangstufe bevorzugt",
+        "punkte": 1
+       },
+       {
+        "text": "je eindeutige, prüfbare Anforderung, z. B. Kriterien vor der Anmeldung veröffentlicht",
+        "punkte": 1
+       },
+       {
+        "text": "je eindeutige, prüfbare Anforderung, z. B. nur für die Kriterien nötige Daten im Antrag",
+        "punkte": 1
+       },
+       {
+        "text": "je eindeutige, prüfbare Anforderung, z. B. Bescheid mit Begründung bis zu einem festen Stichtag",
+        "punkte": 1
        }
       ]
      },
@@ -5851,11 +5896,11 @@
       ],
       "hinweise": [
        {
-        "text": "erster Zielkonflikt mit beiden Seiten",
+        "text": "je richtiger Zielkonflikt mit beiden Seiten, z. B. Nachvollziehbarkeit für Eltern gegen Datenschutz",
         "punkte": 2
        },
        {
-        "text": "zweiter Zielkonflikt mit beiden Seiten",
+        "text": "je richtiger Zielkonflikt mit beiden Seiten, z. B. Elternwunsch gegen volle Auslastung",
         "punkte": 2
        }
       ]
@@ -5878,11 +5923,11 @@
       ],
       "hinweise": [
        {
-        "text": "Lösung zum ersten Konflikt, die beide Seiten berücksichtigt",
+        "text": "je richtige Lösung, die beide Seiten des Konflikts berücksichtigt, z. B. nur die eigene Platzziffer und veröffentlichte Kriterien",
         "punkte": 3
        },
        {
-        "text": "Lösung zum zweiten Konflikt, die beide Seiten berücksichtigt",
+        "text": "je richtige Lösung, die beide Seiten des Konflikts berücksichtigt, z. B. zweite Runde für freie Plätze",
         "punkte": 3
        }
       ]
@@ -6111,7 +6156,7 @@
    ],
    "aufgabe": {
     "titel": "Datenobjekte und Datenspeicher bei Lieferung und Montage",
-    "punkte": 22,
+    "punkte": 23,
     "einleitung": [
      "Sie sollen den Soll-Ablauf mit seinen Daten modellieren."
     ],
@@ -6219,7 +6264,7 @@
       "text": [
        "Erläutern Sie zwei Merkmale des Modells, die sicherstellen, dass keine Mängelmeldung mehr verloren geht."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
@@ -6231,12 +6276,12 @@
       ],
       "hinweise": [
        {
-        "text": "Reklamation dauerhaft gespeichert und überwachbar",
+        "text": "je richtiges Merkmal mit Erläuterung, z. B. Reklamation dauerhaft im Datenspeicher, offene Fälle überwachbar",
         "punkte": 3
        },
        {
-        "text": "zwingender Ablauf bis zum Nachbesserungstermin",
-        "punkte": 2
+        "text": "je richtiges Merkmal mit Erläuterung, z. B. zwingender Ablauf bis zum Nachbesserungstermin",
+        "punkte": 3
        }
       ]
      }
@@ -6504,7 +6549,12 @@
        "einheit": "%",
        "ergebnis": 60.4,
        "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Durchlaufzeit von 64 Minuten."
       },
       "loesung": [
        "Wartezeit 25 + 7 = 32 min; 32 / 53 = 60,4 %"
@@ -6868,8 +6918,40 @@
       ],
       "hinweise": [
        {
-        "text": "je passend ausgefülltes Feld 1 Punkt (9 Felder)",
-        "punkte": 9
+        "text": "je passend ausgefülltes Feld, z. B. Prozessname: Prüfungsanmeldung durchführen",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Ziel: jede Anmeldung rechtzeitig bestätigt oder begründet abgelehnt",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Auslöser: Beginn des Anmeldezeitraums",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Ergebnis: bestätigte Teilnehmerlisten und Bescheide",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Prozesseigner: Leitung des Prüfungsamts",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Beteiligte: Studierende, Lehrende, Prüfungsamt, IT",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Inputs: Anmeldungen, Vorleistungen, Prüfungsordnung",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Outputs: Teilnehmerlisten, Bestätigungen, Ablehnungen",
+        "punkte": 1
+       },
+       {
+        "text": "je passend ausgefülltes Feld, z. B. Schnittstellen: Lehrveranstaltungsverwaltung, Raumplanung, Notenverbuchung",
+        "punkte": 1
        }
       ]
      },
@@ -6917,11 +6999,11 @@
       ],
       "hinweise": [
        {
-        "text": "sofortige Prüfung bei der Anmeldung",
+        "text": "je richtige Anforderung, die das Problem behebt, z. B. Zulassung sofort bei der Anmeldung prüfen",
         "punkte": 2
        },
        {
-        "text": "Vorleistungen rechtzeitig direkt im Portal",
+        "text": "je richtige Anforderung, die das Problem behebt, z. B. Vorleistungen rechtzeitig direkt im Portal eintragen",
         "punkte": 2
        }
       ]
@@ -8078,7 +8160,8 @@
       },
       "loesung": [
        "Systembestand stimmt nicht mit dem Bestand im Gewächshaus überein (z. B. nicht gebuchte Ausfälle).",
-       "Die Meldung an den Verkauf ist nicht verbindlich geregelt und unterbleibt bei Zeitdruck."
+       "Die Meldung an den Verkauf ist nicht verbindlich geregelt und unterbleibt bei Zeitdruck.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8307,7 +8390,8 @@
        "Must have: unverzichtbar, ohne sie ist der Prozess nicht nutzbar.",
        "Should have: wichtig, zur Not mit Übergangslösung verschiebbar.",
        "Could have: wünschenswert, wenn Zeit und Budget reichen.",
-       "Won't have: in dieser Stufe bewusst nicht umgesetzt."
+       "Won't have: in dieser Stufe bewusst nicht umgesetzt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8407,7 +8491,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe (in PT)."
+       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe (in Personentagen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8582,8 +8666,28 @@
       ],
       "hinweise": [
        {
-        "text": "je Schritt mit richtigem System 1 Punkt (6 Schritte)",
-        "punkte": 6
+        "text": "je Schritt mit richtigem System, z. B. Tour planen (Tourenplanung)",
+        "punkte": 1
+       },
+       {
+        "text": "je Schritt mit richtigem System, z. B. Tour an Fahrzeug übertragen (Fahrzeugtelematik)",
+        "punkte": 1
+       },
+       {
+        "text": "je Schritt mit richtigem System, z. B. Behälter leeren und per RFID erfassen (Fahrzeugtelematik)",
+        "punkte": 1
+       },
+       {
+        "text": "je Schritt mit richtigem System, z. B. Leerungen übernehmen (Behälterverwaltung)",
+        "punkte": 1
+       },
+       {
+        "text": "je Schritt mit richtigem System, z. B. Gebühren berechnen (Gebührenveranlagung)",
+        "punkte": 1
+       },
+       {
+        "text": "je Schritt mit richtigem System, z. B. Forderung buchen (Finanzbuchhaltung)",
+        "punkte": 1
        }
       ]
      },
@@ -8591,7 +8695,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der verbundenen Systempaare (in Paare)."
+       "Ermitteln Sie die Zahl der verbundenen Systempaare."
       ],
       "punkte": 2,
       "antwort": {
@@ -8679,7 +8783,8 @@
       "loesung": [
        "Leerungen per USB-Stick",
        "Behälteränderungen per E-Mail, manuell eingetippt",
-       "SEPA-Mandate per E-Mail, manuell eingetippt"
+       "SEPA-Mandate per E-Mail, manuell eingetippt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8894,23 +8999,23 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Zahl der Arztkontakte pro Jahr mit ungerundeten Werten (in Kontakte, zwei Nachkommastellen)."
+       "Berechnen Sie die erwartete Zahl der Arztkontakte pro Jahr mit dem ungerundeten Wert aus ca (auf ganze Kontakte gerundet)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Kontakte",
-       "ergebnis": 9.38,
+       "ergebnis": 9,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 9.36
+       "ersatz_ergebnis": 12
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,56 %."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 2 %."
       },
       "loesung": [
-       "600 · 0,015625 = 9,375, gerundet 9,38 Kontakte (mit dem gerundeten Wert 1,56 % ergibt sich 9,36, das zählt als Ersatzwert)"
+       "600 · 0,015625 = 9,375, gerundet 9 Kontakte (mit dem gerundeten Wert 1,56 % ergibt sich 9,36, gerundet ebenfalls 9)"
       ],
       "hinweise": [
        {
@@ -8923,24 +9028,24 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Zeitaufwand für Anfragen pro Jahr in Stunden mit ungerundeten Werten (zwei Nachkommastellen)."
+       "Berechnen Sie den erwarteten Zeitaufwand für Anfragen pro Jahr mit dem ungerundeten Wert aus cb (auf ganze Stunden gerundet)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 78.75,
+       "ergebnis": 79,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 78.6
+       "ersatz_ergebnis": 90
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 1,31 Anfragen."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 1,5 Anfragen."
       },
       "loesung": [
        "Je Sonderbestellung 1,3125 · 6 = 7,875 min",
-       "600 · 7,875 = 4 725 min = 78,75 h (mit dem gerundeten Wert 1,31 ergibt sich 78,60 h, das zählt als Ersatzwert)"
+       "600 · 7,875 = 4 725 min = 78,75 h, gerundet 79 h (mit dem gerundeten Wert 1,31 ergibt sich 78,6 h, gerundet ebenfalls 79 h)"
       ],
       "hinweise": [
        {
@@ -9420,7 +9525,7 @@
          "annehmen, 5 % Abzug"
         ],
         [
-         "D",
+         "D (Beispiel, nicht bewertet)",
          "nein",
          "nein",
          "nein",
@@ -9583,7 +9688,8 @@
        "Kunsthalle Nordstadt",
        "leihgebendes Museum",
        "Versicherung",
-       "Kunstspedition"
+       "Kunstspedition",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9842,7 +9948,12 @@
        "einheit": "Fahrten",
        "ergebnis": 4900,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4850
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 150 abgebrochenen Ausleihen."
       },
       "loesung": [
        "5 000 − 100 = 4 900"
@@ -9990,7 +10101,8 @@
        "Datenkasten: Kennzahlen eines Schritts, z. B. Bearbeitungszeit",
        "Bestandsdreieck: Vorgänge, die zwischen zwei Schritten warten",
        "Zeitlinie: Treppenlinie mit Bearbeitungszeiten unten und Wartezeiten oben",
-       "Informationsfluss: Pfeil für Daten, z. B. Bestellung an den Lieferanten"
+       "Informationsfluss: Pfeil für Daten, z. B. Bestellung an den Lieferanten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10094,23 +10206,23 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Flussgrad in Prozent mit ungerundeten Werten (zwei Nachkommastellen)."
+       "Berechnen Sie den Flussgrad in Prozent mit den ungerundeten Werten aus ca und cb (auf ganze Prozent gerundet)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 6.16,
+       "ergebnis": 6,
        "toleranz": 0.005,
        "punkte_ergebnis": 2,
-       "ersatz_ergebnis": 6.15
+       "ersatz_ergebnis": 5
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit 1,31 und 21,31 Arbeitstagen."
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit einer Durchlaufzeit von 26 Arbeitstagen."
       },
       "loesung": [
-       "1,3125 / 21,3125 = 0,06158, also 6,16 % (mit den gerundeten Werten 1,31 / 21,31 ergibt sich 6,15 %, das zählt als Ersatzwert)"
+       "1,3125 / 21,3125 = 0,06158, also 6 % (mit den gerundeten Werten 1,31 / 21,31 ergibt sich 6,15 %, gerundet ebenfalls 6 %)"
       ],
       "hinweise": [
        {
@@ -10147,23 +10259,23 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den neuen Flussgrad in Prozent mit ungerundeten Werten (zwei Nachkommastellen)."
+       "Berechnen Sie den neuen Flussgrad in Prozent mit den ungerundeten Werten aus ca und da (eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 8.05,
+       "ergebnis": 8.0,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8.03
+       "ersatz_ergebnis": 8.2
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie ca) oder da) nicht lösen konnten, rechnen Sie mit 1,31 und 16,31 Arbeitstagen."
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit einer neuen Durchlaufzeit von 16 Arbeitstagen."
       },
       "loesung": [
-       "1,3125 / 16,3125 = 0,08046, also 8,05 % (mit den gerundeten Werten 1,31 / 16,31 ergibt sich 8,03 %, das zählt als Ersatzwert)"
+       "1,3125 / 16,3125 = 0,08046, also 8,0 % (mit den gerundeten Werten 1,31 / 16,31 ergibt sich 8,03 %, gerundet ebenfalls 8,0 %)"
       ],
       "hinweise": [
        {
@@ -10758,7 +10870,8 @@
       },
       "loesung": [
        "Im Portal sind alle nötigen Angaben Pflichtfelder, ein Foto zeigt den Schaden.",
-       "Bei E-Mails fehlen oft Wohnungsnummer oder genaue Beschreibung, weil es keine Vorgabe gibt."
+       "Bei E-Mails fehlen oft Wohnungsnummer oder genaue Beschreibung, weil es keine Vorgabe gibt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11039,7 +11152,8 @@
        "Fall: ein einzelner Durchlauf des Prozesses, hier ein Versandauftrag mit eindeutiger Nummer",
        "Aktivität: ein Arbeitsschritt, der im Protokoll als Ereignis erscheint",
        "Zeitstempel: Zeitpunkt des Ereignisses, bestimmt die Reihenfolge",
-       "Variante: eine Abfolge von Aktivitäten, die bei einem oder mehreren Fällen gleich auftritt"
+       "Variante: eine Abfolge von Aktivitäten, die bei einem oder mehreren Fällen gleich auftritt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11309,7 +11423,8 @@
       "loesung": [
        "Prozesslandkarte: alle Prozesse im Überblick, für Leitung und Träger",
        "Übersichtsmodell mit Unterprozessen: für Jahresbericht und Prozesseigner",
-       "Detailmodell mit Entscheidungen und Ausnahmen: für Einarbeitung und IT-Umsetzung"
+       "Detailmodell mit Entscheidungen und Ausnahmen: für Einarbeitung und IT-Umsetzung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11796,7 +11911,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der Abstimmungsphase bisher je Gastspiel."
+       "Berechnen Sie die Dauer der Abstimmungsphase bisher je Gastspiel (in Stunden)."
       ],
       "punkte": 2,
       "antwort": {
@@ -11823,7 +11938,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Dauer der Abstimmungsphase künftig je Gastspiel."
+       "Ermitteln Sie die Dauer der Abstimmungsphase künftig je Gastspiel (in Stunden)."
       ],
       "punkte": 2,
       "antwort": {
@@ -11858,7 +11973,7 @@
        "einheit": "h",
        "ergebnis": 66,
        "toleranz": 0,
-       "punkte_ergebnis": 1,
+       "punkte_ergebnis": 2,
        "ersatz_ergebnis": 72
       },
       "ersatzwert": {
@@ -11870,11 +11985,7 @@
       ],
       "hinweise": [
        {
-        "text": "Arbeitszeit je Gastspiel 11 h",
-        "punkte": 1
-       },
-       {
-        "text": "mal 6 Gastspiele",
+        "text": "Dauer je Gastspiel mal 6 Gastspiele",
         "punkte": 1
        }
       ]
@@ -11941,7 +12052,7 @@
        "880",
        "820",
        "840",
-       "1 600"
+       "1 610"
       ]
      ]
     }
@@ -11963,19 +12074,19 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 950,
-       "toleranz": 0,
+       "ergebnis": 951.67,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Summe 800 + 760 + 880 + 820 + 840 + 1 600 = 5 700 Euro; 5 700 / 6 = 950 Euro"
+       "Summe 800 + 760 + 880 + 820 + 840 + 1 610 = 5 710 Euro; 5 710 / 6 = 951,666…, gerundet 951,67 Euro"
       ],
       "hinweise": [
        {
-        "text": "Summe 5 700 Euro",
+        "text": "Summe 5 710 Euro",
         "punkte": 1
        }
       ]
@@ -11998,7 +12109,7 @@
        "1"
       ],
       "loesung": [
-       "sortiert 760, 800, 820, 840, 880, 1 600; Mittel der beiden mittleren Werte (820 + 840) / 2 = 830 Euro"
+       "sortiert 760, 800, 820, 840, 880, 1 610; Mittel der beiden mittleren Werte (820 + 840) / 2 = 830 Euro"
       ],
       "hinweise": [
        {
@@ -12017,7 +12128,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
-       "ergebnis": 840,
+       "ergebnis": 850,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -12025,7 +12136,7 @@
        "1"
       ],
       "loesung": [
-       "1 600 − 760 = 840 Euro"
+       "1 610 − 760 = 850 Euro"
       ],
       "hinweise": [
        {
@@ -12047,7 +12158,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Median: Der Samstag zieht als Ausreißer den Mittelwert stark nach oben, fünf von sechs Tagen liegen unter dem Mittelwert von 950 Euro."
+       "Der Median: Der Samstag zieht als Ausreißer den Mittelwert stark nach oben, fünf von sechs Tagen liegen unter dem Mittelwert von 951,67 Euro."
       ],
       "hinweise": [
        {
@@ -12160,7 +12271,7 @@
        "1"
       ],
       "loesung": [
-       "Mit 950 Euro plant sie an den Werktagen etwa 130 Euro zu viel und am Samstag etwa 650 Euro zu wenig; der Samstag ist ein Markttag und gehört zu einer anderen Gruppe."
+       "Mit 951,67 Euro plant sie an den Werktagen etwa 130 Euro zu viel und am Samstag etwa 660 Euro zu wenig; der Samstag ist ein Markttag und gehört zu einer anderen Gruppe."
       ],
       "hinweise": [
        {
@@ -12692,7 +12803,8 @@
       },
       "loesung": [
        "Fünf Wertepaare sind eine sehr kleine Stichprobe, ein einzelner Messfehler verändert r deutlich.",
-       "Die Wochen decken nur 0 bis 16 °C im Herbst ab; Frost, Feiertage oder Ferien kommen nicht vor."
+       "Die Wochen decken nur 0 bis 16 °C im Herbst ab; Frost, Feiertage oder Ferien kommen nicht vor.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12759,7 +12871,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Steigung b der Regressionsgeraden (in min je Stopp, eine Nachkommastelle)."
+       "Berechnen Sie die Steigung b der Regressionsgeraden (in Minuten je Stopp, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -12914,7 +13026,12 @@
        "einheit": "Stopps",
        "ergebnis": 28,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 30
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit y = 120 + 8 · x."
       },
       "loesung": [
        "116,8 + 8,4 · x ≤ 360, also x ≤ 243,2 / 8,4 = 28,95; höchstens 28 Stopps"
@@ -13266,9 +13383,9 @@
    "bereich": "b1",
    "thema": "Analysewerkzeuge",
    "herkunft": 376,
-   "firma": "Hanse Hausrat Versicherung",
+   "firma": "Federgras Hausrat Versicherung",
    "ausgangssituation": [
-    "Die Hanse Hausrat Versicherung testet ein Klassifikationsmodell, das eingehende Schadenmeldungen als „verdächtig“ oder „unauffällig“ einstuft. Verdächtige Meldungen prüft ein Sachbearbeiter genauer. Anlage 1 zeigt das Ergebnis auf 1 000 Testfällen mit bekanntem Ausgang.",
+    "Die Federgras Hausrat Versicherung testet ein Klassifikationsmodell, das eingehende Schadenmeldungen als „verdächtig“ oder „unauffällig“ einstuft. Verdächtige Meldungen prüft ein Sachbearbeiter genauer. Anlage 1 zeigt das Ergebnis auf 1 000 Testfällen mit bekanntem Ausgang.",
     "Eine genauere Prüfung kostet vereinfacht angenommen 50 Euro. Ein erkannter Betrugsfall erspart im Mittel 2 000 Euro Auszahlung."
    ],
    "anlagen": [
@@ -13320,12 +13437,9 @@
          "Genauigkeit (Accuracy)",
          {
           "loesung": [
-           "93",
            "93,0",
-           "93 %",
            "93,0 %",
            "93.0",
-           "93%",
            "93.0 %",
            "93,0%",
            "93.0%"
@@ -13337,12 +13451,9 @@
          "Präzision",
          {
           "loesung": [
-           "40",
            "40,0",
-           "40 %",
            "40,0 %",
            "40.0",
-           "40%",
            "40.0 %",
            "40,0%",
            "40.0%"
@@ -13354,12 +13465,9 @@
          "Sensitivität (Recall)",
          {
           "loesung": [
-           "80",
            "80,0",
-           "80 %",
            "80,0 %",
            "80.0",
-           "80%",
            "80.0 %",
            "80,0%",
            "80.0%"
@@ -13577,7 +13685,7 @@
    "firma": "Petri Angelbedarf",
    "ausgangssituation": [
     "Der Onlineshop Petri Angelbedarf möchte passende Produktempfehlungen anzeigen. Zur Probe wurden zehn Warenkörbe ausgewertet (Anlage 1).",
-    "Eine Regel gilt als brauchbar, wenn sie mindestens 30 % Support und 60 % Konfidenz erreicht."
+    "Eine Regel gilt als brauchbar, wenn sie mindestens 20 % Support und 50 % Konfidenz erreicht."
    ],
    "anlagen": [
     {
@@ -13643,7 +13751,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Support und Konfidenz in Prozent und den Lift (zwei Nachkommastellen) der drei Regeln (Anlage 1)."
+       "Ergänzen Sie Support und Konfidenz in ganzen Prozent und den Lift (zwei Nachkommastellen) der drei Regeln (Anlage 1)."
       ],
       "punkte": 9,
       "antwort": {
@@ -13701,9 +13809,7 @@
          },
          {
           "loesung": [
-           "1,2",
            "1,20",
-           "1.2",
            "1.20"
           ],
           "punkte": 1
@@ -13729,9 +13835,7 @@
          },
          {
           "loesung": [
-           "0,5",
            "0,50",
-           "0.5",
            "0.50"
           ],
           "punkte": 1
@@ -13745,8 +13849,8 @@
       "loesung": [
        "Support Rute 50 %, Schnur 70 %, Haken 50 %, Köder 40 %.",
        "Rute und Schnur in K01, K03, K05, K08: 40 %, Konfidenz 0,4 / 0,5 = 80 %, Lift 0,8 / 0,7 = 1,14.",
-       "Rute und Haken in K01, K07, K08: 30 %, Konfidenz 60 %, Lift 0,6 / 0,5 = 1,2.",
-       "Köder und Haken nur in K04: 10 %, Konfidenz 0,1 / 0,4 = 25 %, Lift 0,25 / 0,5 = 0,5."
+       "Rute und Haken in K01, K07, K08: 30 %, Konfidenz 60 %, Lift 0,6 / 0,5 = 1,20.",
+       "Köder und Haken nur in K04: 10 %, Konfidenz 0,1 / 0,4 = 25 %, Lift 0,25 / 0,5 = 0,50."
       ]
      },
      {
@@ -14692,9 +14796,7 @@
          {
           "loesung": [
            "3,80",
-           "3,8",
-           "3.80",
-           "3.8"
+           "3.80"
           ],
           "punkte": 1
          },
@@ -14832,7 +14934,7 @@
    "herkunft": 381,
    "firma": "Umweltlabor Nordblick",
    "ausgangssituation": [
-    "Das Umweltlabor Nordblick misst Nitrat in Wasserproben auf drei Geräten. Zur Kontrolle wird regelmäßig eine Referenzprobe REF50 mit genau 50,0 mg/l gemessen. Die Messwerte stehen in der Tabelle messung (Anlage 1, alle Zeilen)."
+    "Das Umweltlabor Nordblick misst Nitrat in Wasserproben auf vier Geräten. Zur Kontrolle wird regelmäßig eine Referenzprobe REF50 mit genau 50,0 mg/l gemessen. Die Messwerte stehen in der Tabelle messung (Anlage 1, alle Zeilen)."
    ],
    "anlagen": [
     {
@@ -14880,7 +14982,7 @@
          3,
          "G1",
          "REF50",
-         50.4
+         50.6
         ],
         [
          4,
@@ -14929,6 +15031,18 @@
          "G2",
          "P118",
          8.9
+        ],
+        [
+         12,
+         "G4",
+         "REF50",
+         49.0
+        ],
+        [
+         13,
+         "G4",
+         "REF50",
+         49.2
         ]
        ]
       }
@@ -14982,18 +15096,16 @@
          },
          {
           "loesung": [
-           "50,0",
-           "50",
-           "50,00",
-           "50.0",
-           "50.00"
+           "50,05",
+           "50.05"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "0,8",
-           "0.8"
+           "1,0",
+           "1",
+           "1.0"
           ],
           "punkte": 1
          }
@@ -15030,14 +15142,14 @@
        "2"
       ],
       "loesung": [
-       "G1: 200,0 / 4 = 50,0, Spanne 50,4 − 49,6 = 0,8; G2: 156,3 / 3 = 52,1, Spanne 52,4 − 51,8 = 0,6."
+       "G1: 200,2 / 4 = 50,05, Spanne 50,6 − 49,6 = 1,0; G2: 156,3 / 3 = 52,1, Spanne 52,4 − 51,8 = 0,6; G3 und G4 haben nur je zwei Referenzmessungen."
       ]
      },
      {
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum G3 im Ergebnis fehlt."
+       "Erläutern Sie, warum G3 und G4 im Ergebnis fehlen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15050,11 +15162,11 @@
        "2"
       ],
       "loesung": [
-       "G3 hat nur zwei Referenzmessungen und wird durch HAVING COUNT(*) >= 3 nach dem Gruppieren entfernt; die Proben P117 und P118 schließt schon WHERE aus."
+       "G3 und G4 haben nur je zwei Referenzmessungen und werden durch HAVING COUNT(*) >= 3 nach dem Gruppieren entfernt; die Proben P117 und P118 schließt schon WHERE aus."
       ],
       "hinweise": [
        {
-        "text": "nur zwei Messungen, HAVING nach dem Gruppieren",
+        "text": "nur je zwei Messungen, HAVING nach dem Gruppieren",
         "punkte": 3
        }
       ]
@@ -15075,7 +15187,8 @@
        "punkte_ergebnis": 4,
        "gegenproben": [
         "SELECT geraet, ROUND(AVG(wert), 2) AS mittel, ROUND(ABS(AVG(wert) - 50) / 50 * 100, 1) AS abw_prozent FROM messung GROUP BY geraet HAVING ABS(AVG(wert) - 50) > 0.75",
-        "SELECT geraet, ROUND(AVG(wert), 2) AS mittel, ROUND(ABS(AVG(wert) - 50) / 50 * 100, 1) AS abw_prozent FROM messung WHERE probe = 'REF50' GROUP BY geraet"
+        "SELECT geraet, ROUND(AVG(wert), 2) AS mittel, ROUND(ABS(AVG(wert) - 50) / 50 * 100, 1) AS abw_prozent FROM messung WHERE probe = 'REF50' GROUP BY geraet",
+        "SELECT geraet, ROUND(AVG(wert), 2) AS mittel, ROUND(ABS(AVG(wert) - 50) / 50 * 100, 1) AS abw_prozent FROM messung WHERE probe = 'REF50' GROUP BY geraet HAVING AVG(wert) - 50 > 0.75"
        ]
       },
       "anlagen": [
@@ -15086,7 +15199,7 @@
        "ROUND(ABS(AVG(wert) - 50) / 50 * 100, 1) AS abw_prozent",
        "FROM messung WHERE probe = 'REF50'",
        "GROUP BY geraet HAVING ABS(AVG(wert) - 50) > 0.75;",
-       "1,5 % von 50,0 sind 0,75 mg/l. Ergebnis: G2 | 52.1 | 4.2."
+       "1,5 % von 50,0 sind 0,75 mg/l. Ergebnis: G2 | 52.1 | 4.2 und G4 | 49.1 | 1.8 (G4 liegt zu niedrig, darum ist der Betrag nötig)."
       ],
       "hinweise": [
        {
@@ -15117,7 +15230,7 @@
        "1"
       ],
       "loesung": [
-       "|52,1 − 50| / 50 · 100 = 4,2 %; G1 weicht 0 %, G3 (49,95) nur 0,1 % ab"
+       "|52,1 − 50| / 50 · 100 = 4,2 %; G1 (50,05) und G3 (49,95) weichen nur 0,1 % ab"
       ],
       "hinweise": [
        {
@@ -15167,7 +15280,7 @@
       },
       "loesung": [
        "G2 misst systematisch etwa 2,1 mg/l zu hoch bei kleiner Streuung (Spanne 0,6): Kalibrierfehler, also neu kalibrieren und die seit der letzten unauffälligen Kontrolle gemessenen Proben prüfen.",
-       "Für G3 mehr Referenzmessungen durchführen, weil zwei Werte mit 1,7 mg/l Abstand keine sichere Aussage erlauben."
+       "Für G3 und G4 mehr Referenzmessungen durchführen, weil je zwei Werte keine sichere Aussage erlauben; G4 liegt mit 1,8 % Abweichung nach unten schon über der Grenze und muss danach gegebenenfalls kalibriert werden."
       ],
       "hinweise": [
        {
@@ -15175,7 +15288,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Begründung aus den Ergebnissen, z. B. G3 mehr Messungen",
+        "text": "je richtige Maßnahme mit Begründung aus den Ergebnissen, z. B. G3 und G4 mehr Messungen, G4 beobachten",
         "punkte": 2
        }
       ]
@@ -15237,7 +15350,7 @@
         ],
         [
          6,
-         600
+         650
         ]
        ]
       }
@@ -15324,19 +15437,19 @@
          "6",
          {
           "loesung": [
-           "7500",
-           "7 500",
-           "7.500"
+           "7550",
+           "7 550",
+           "7.550"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "1300",
-           "1 300",
-           "1.300",
-           "1300,0",
-           "1300.0"
+           "1317",
+           "1 317",
+           "1.317",
+           "1317,0",
+           "1317.0"
           ],
           "punkte": 1
          }
@@ -15348,14 +15461,14 @@
        "2"
       ],
       "loesung": [
-       "laufend 1 200, 2 700, 3 600, 5 400, 6 900, 7 500; gd3 1 200, 1 350, 1 200, 1 400, 1 400, 1 300 (SQLite zeigt nach ROUND 1350.0 usw.)."
+       "laufend 1 200, 2 700, 3 600, 5 400, 6 900, 7 550; gd3 1 200, 1 350, 1 200, 1 400, 1 400, 1 317 (3 950 / 3 = 1 316,67; SQLite zeigt nach ROUND 1350.0 usw.)."
       ]
      },
      {
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie gd3 für die Tage 1 und 2 zustande kommt."
+       "Erläutern Sie, wie gd3 für die Tage 1 und 2 zustande kommt und was das für den Vergleich mit den übrigen Tagen bedeutet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15396,7 +15509,8 @@
        "punkte_ergebnis": 5,
        "gegenproben": [
         "SELECT tag, menge, ROUND(100.0 * menge / SUM(menge) OVER (), 1) AS anteil, DENSE_RANK() OVER (ORDER BY menge DESC) AS rang FROM versand ORDER BY tag",
-        "SELECT tag, menge, ROUND(100.0 * menge / SUM(menge) OVER (), 1) AS anteil, RANK() OVER (ORDER BY menge) AS rang FROM versand ORDER BY tag"
+        "SELECT tag, menge, ROUND(100.0 * menge / SUM(menge) OVER (), 1) AS anteil, RANK() OVER (ORDER BY menge) AS rang FROM versand ORDER BY tag",
+        "SELECT tag, menge, ROUND(100 * menge / SUM(menge) OVER (), 1) AS anteil, RANK() OVER (ORDER BY menge DESC) AS rang FROM versand ORDER BY tag"
        ]
       },
       "anlagen": [
@@ -15407,7 +15521,8 @@
        "ROUND(100.0 * menge / SUM(menge) OVER (), 1) AS anteil,",
        "RANK() OVER (ORDER BY menge DESC) AS rang",
        "FROM versand ORDER BY tag;",
-       "Ergebnis: Tag 1 16,0 % Rang 4; Tag 2 20,0 % Rang 2; Tag 3 12,0 % Rang 5; Tag 4 24,0 % Rang 1; Tag 5 20,0 % Rang 2; Tag 6 8,0 % Rang 6."
+       "Ergebnis (Wochenmenge 7 550): Tag 1 15,9 % Rang 4; Tag 2 19,9 % Rang 2; Tag 3 11,9 % Rang 5; Tag 4 23,8 % Rang 1; Tag 5 19,9 % Rang 2; Tag 6 8,6 % Rang 6.",
+       "Mit 100 statt 100.0 rechnet SQLite ganzzahlig und schneidet die Nachkommastellen ab (15 statt 15,9)."
       ],
       "hinweise": [
        {
@@ -15737,7 +15852,8 @@
       "loesung": [
        "Achsen vollständig beschriften und Einheiten angeben, Balkenachsen bei 0 beginnen lassen.",
        "Wenige, gut unterscheidbare Farben, auch bei Farbsehschwäche lesbar, keine 3D-Effekte.",
-       "Quelle, Zeitraum und Stichprobengröße angeben."
+       "Quelle, Zeitraum und Stichprobengröße angeben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15752,7 +15868,8 @@
    "firma": "Dachdeckerei Hoffmann & Söhne",
    "ausgangssituation": [
     "Die Dachdeckerei Hoffmann & Söhne möchte wissen, ob sie im Herbst einen weiteren Gesellen einstellen soll. Anlage 1 zeigt den Auftragseingang der letzten sechs Monate.",
-    "Ein Geselle schafft vereinfacht angenommen 6 Aufträge im Monat. Derzeit arbeiten 4 Gesellen im Betrieb."
+    "Ein Geselle schafft vereinfacht angenommen 6 Aufträge im Monat. Derzeit arbeiten 4 Gesellen im Betrieb.",
+    "Methode der Halbjahresmittel: Für die Monate 1 bis 3 und für die Monate 4 bis 6 werden jeweils die Mittelwerte von t und y gebildet; die Trendgerade verläuft durch diese beiden Mittelpunkte."
    ],
    "anlagen": [
     {
@@ -15785,14 +15902,14 @@
     "titel": "Auftragseingang mit einer Trendgeraden fortschreiben",
     "punkte": 22,
     "einleitung": [
-     "Sie sollen eine lineare Trendgerade y = a + b · t nach der Methode der kleinsten Quadrate bestimmen und nutzen."
+     "Sie sollen eine lineare Trendgerade y = a + b · t mit der Methode der Halbjahresmittel bestimmen und nutzen."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Steigung b der Trendgeraden (in Aufträge je Monat)."
+       "Berechnen Sie die Steigung b der Trendgeraden mit der Methode der Halbjahresmittel (in Aufträgen je Monat)."
       ],
       "punkte": 5,
       "antwort": {
@@ -15800,32 +15917,27 @@
        "einheit": "Aufträge je Monat",
        "ergebnis": 2,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 2
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "t quer = 21 / 6 = 3,5; y quer = 132 / 6 = 22",
-       "Abweichungsprodukte 15; 3; 0,5; 1; 3; 12,5, Summe Sty = 35",
-       "Stt = 6,25 + 2,25 + 0,25 + 0,25 + 2,25 + 6,25 = 17,5",
-       "b = 35 / 17,5 = 2"
+       "Monate 1 bis 3: t = 2, y = (16 + 20 + 21) / 3 = 19",
+       "Monate 4 bis 6: t = 5, y = (24 + 24 + 27) / 3 = 25",
+       "b = (25 − 19) / (5 − 2) = 6 / 3 = 2"
       ],
       "hinweise": [
        {
-        "text": "Mittelwerte",
+        "text": "Mittelpunkt der Monate 1 bis 3 (2 | 19)",
         "punkte": 1
        },
        {
-        "text": "Sty 35",
+        "text": "Mittelpunkt der Monate 4 bis 6 (5 | 25)",
         "punkte": 1
        },
        {
-        "text": "Stt 17,5",
-        "punkte": 1
-       },
-       {
-        "text": "b = Sty / Stt",
+        "text": "Steigung als Differenz der y durch Differenz der t",
         "punkte": 1
        }
       ]
@@ -15834,7 +15946,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Achsenabschnitt a der Trendgeraden (in Aufträge, eine Nachkommastelle)."
+       "Berechnen Sie den Achsenabschnitt a der Trendgeraden (in Aufträgen, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15843,7 +15955,7 @@
        "ergebnis": 15,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 14.3
+       "ersatz_ergebnis": 14.6
       },
       "ersatzwert": {
        "bezug": "1aa",
@@ -15853,11 +15965,11 @@
        "1"
       ],
       "loesung": [
-       "a = 22 − 2 · 3,5 = 15; y = 15 + 2 · t"
+       "a = 19 − 2 · 2 = 15 (oder 25 − 2 · 5 = 15); y = 15 + 2 · t"
       ],
       "hinweise": [
        {
-        "text": "a = y quer − b · t quer",
+        "text": "Mittelpunkt in die Gerade eingesetzt",
         "punkte": 1
        }
       ]
@@ -15866,7 +15978,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den prognostizierten Auftragseingang für Monat 7 (in Aufträge)."
+       "Berechnen Sie den prognostizierten Auftragseingang für Monat 7 (in Aufträgen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15875,11 +15987,11 @@
        "ergebnis": 29,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 28
+       "ersatz_ergebnis": 34
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit y = 14 + 2 · t."
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit y = 13 + 3 · t."
       },
       "loesung": [
        "15 + 2 · 7 = 29 Aufträge"
@@ -15895,7 +16007,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den prognostizierten Auftragseingang für Monat 8 (in Aufträge)."
+       "Berechnen Sie den prognostizierten Auftragseingang für Monat 8 (in Aufträgen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -15904,11 +16016,11 @@
        "ergebnis": 31,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 30
+       "ersatz_ergebnis": 37
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit y = 14 + 2 · t."
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit y = 13 + 3 · t."
       },
       "loesung": [
        "15 + 2 · 8 = 31 Aufträge"
@@ -15932,7 +16044,12 @@
        "einheit": "Monat",
        "ergebnis": 5,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit y = 13 + 3 · t."
       },
       "anlagen": [
        "1"
@@ -16015,7 +16132,8 @@
       },
       "loesung": [
        "Saison: im Winter bei Frost und Schnee weniger Arbeit auf Dächern, Vergleich mit Vorjahresmonaten nötig.",
-       "Sondereffekte wie Förderprogramme für Dachdämmung oder Unwetterschäden."
+       "Sondereffekte wie Förderprogramme für Dachdämmung oder Unwetterschäden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -16047,37 +16165,37 @@
       [
        "D1",
        "40",
-       "44",
+       "43",
        "40"
       ],
       [
        "D2",
        "55",
-       "51",
+       "50",
        "55"
       ],
       [
        "D3",
        "30",
-       "34",
+       "33",
        "30"
       ],
       [
        "D4",
        "62",
-       "58",
+       "57",
        "62"
       ],
       [
        "D5",
        "48",
-       "52",
+       "51",
        "48"
       ],
       [
        "D6",
        "35",
-       "31",
+       "30",
        "59"
       ]
      ]
@@ -16094,7 +16212,7 @@
       "nr": "aa",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Fehlermaße in MWh (Anlage 1)."
+       "Ergänzen Sie die Fehlermaße in MWh (Anlage 1, den RMSE auf zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -16119,9 +16237,12 @@
          "RMSE Modell A",
          {
           "loesung": [
-           "4",
-           "4 MWh",
-           "4MWh"
+           "4,12",
+           "4.12",
+           "4,12 MWh",
+           "4,12MWh",
+           "4.12 MWh",
+           "4.12MWh"
           ],
           "punkte": 1
          }
@@ -16143,7 +16264,7 @@
        "1"
       ],
       "loesung": [
-       "Fehler A: 4, −4, 4, −4, 4, −4; MAE A = 24 / 6 = 4; RMSE A = Wurzel(96 / 6) = 4. Fehler B: 0, 0, 0, 0, 0, 24; MAE B = 24 / 6 = 4."
+       "Fehler A: 3, −5, 3, −5, 3, −5; MAE A = 24 / 6 = 4; RMSE A = Wurzel(102 / 6) = Wurzel(17) = 4,12. Fehler B: 0, 0, 0, 0, 0, 24; MAE B = 24 / 6 = 4."
       ]
      },
      {
@@ -16194,7 +16315,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der MAE gewichtet jeden Fehler linear: 24 MWh an einem Tag zählen genauso viel wie 4 MWh an sechs Tagen.",
+       "Der MAE gewichtet jeden Fehler linear: 24 MWh an einem Tag zählen genauso viel wie 3 bis 5 MWh an jedem der sechs Tage.",
        "Der RMSE quadriert die Fehler vor dem Mitteln, ein einzelner großer Fehler wiegt dadurch stark.",
        "Ist der RMSE deutlich größer als der MAE, deutet das auf einzelne große Fehler hin (Modell B: ein großer Ausreißer)."
       ],
@@ -16436,9 +16557,9 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Sensitivität, Spezifität und Präzision in Prozent für beide Schwellenwerte."
+       "Ergänzen Sie für beide Schwellenwerte die Richtig-Positiv-Rate (TP / alle tatsächlichen Verschlechterungen) und die Falsch-Positiv-Rate (FP / alle Fälle ohne Verschlechterung) in Prozent (eine Nachkommastelle)."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -16448,61 +16569,51 @@
        ],
        "zeilen": [
         [
-         "Sensitivität",
+         "Richtig-Positiv-Rate in %",
          {
           "loesung": [
-           "60",
-           "60 %",
-           "60%"
+           "60,0",
+           "60,0 %",
+           "60.0",
+           "60.0 %",
+           "60,0%",
+           "60.0%"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "100",
-           "100 %",
-           "100%"
+           "100,0",
+           "100,0 %",
+           "100.0",
+           "100.0 %",
+           "100,0%",
+           "100.0%"
           ],
           "punkte": 1
          }
         ],
         [
-         "Spezifität",
+         "Falsch-Positiv-Rate in %",
          {
           "loesung": [
-           "80",
-           "80 %",
-           "80%"
+           "20,0",
+           "20,0 %",
+           "20.0",
+           "20.0 %",
+           "20,0%",
+           "20.0%"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "40",
-           "40 %",
-           "40%"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Präzision",
-         {
-          "loesung": [
-           "75",
-           "75 %",
-           "75%"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "62,5",
-           "62,5 %",
-           "62.5",
-           "62.5 %",
-           "62,5%",
-           "62.5%"
+           "60,0",
+           "60,0 %",
+           "60.0",
+           "60.0 %",
+           "60,0%",
+           "60.0%"
           ],
           "punkte": 1
          }
@@ -16513,31 +16624,31 @@
        "1"
       ],
       "loesung": [
-       "0,5: 3 / 5 = 60 %, 4 / 5 = 80 %, 3 / 4 = 75 %; 0,3: 5 / 5 = 100 %, 2 / 5 = 40 %, 5 / 8 = 62,5 %."
+       "0,5: TPR 3 / 5 = 60,0 %, FPR 1 / 5 = 20,0 %; 0,3: TPR 5 / 5 = 100,0 %, FPR 3 / 5 = 60,0 %."
       ]
      },
      {
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie sich die Kennzahlen beim niedrigeren Schwellenwert verändern."
+       "Beschreiben Sie zwei Punkte: wo die beiden Wertepaare als Punkte einer ROC-Kurve liegen und was der Wechsel von 0,5 auf 0,3 bedeutet."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
       },
       "loesung": [
-       "Der niedrigere Schwellenwert findet alle Verschlechterungen, löst aber mehr Fehlalarme aus: Sensitivität steigt, Spezifität und Präzision sinken."
+       "In der ROC-Kurve steht die Falsch-Positiv-Rate auf der x-Achse und die Richtig-Positiv-Rate auf der y-Achse: 0,5 liegt bei (20 % | 60 %), 0,3 bei (60 % | 100 %), also weiter rechts oben. Der niedrigere Schwellenwert findet alle Verschlechterungen, erkauft das aber mit dreimal so vielen Fehlalarmen."
       ],
       "hinweise": [
        {
-        "text": "Sensitivität steigt",
-        "punkte": 1
+        "text": "Achsen der ROC-Kurve und Lage der Punkte",
+        "punkte": 2
        },
        {
-        "text": "Spezifität und Präzision sinken wegen Fehlalarmen",
+        "text": "mehr gefundene Verschlechterungen gegen mehr Fehlalarme",
         "punkte": 2
        }
       ]
@@ -16568,16 +16679,19 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Risiken, die die Klinik vor dem Einsatz bedenken muss."
+       "Nennen Sie drei Risiken, die die Klinik vor dem Einsatz bedenken muss."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
        "Zu viele Fehlalarme führen zur Alarmmüdigkeit; die Zahl der Alarme je Schicht muss beobachtet werden.",
-       "Zehn Fälle sind keine ausreichende Grundlage; Prüfung an vielen Fällen der eigenen Klinik, auch auf Verzerrungen für Patientengruppen (Medizinprodukte-Anforderungen)."
+       "Zehn Fälle sind keine ausreichende Grundlage; Prüfung an vielen Fällen der eigenen Klinik, auch auf Verzerrungen für Patientengruppen.",
+       "Das Modell ist ein Medizinprodukt; ohne Zulassung und Prüfung der Anforderungen darf es nicht eingesetzt werden.",
+       "Das Personal verlässt sich auf das Modell und achtet weniger auf eigene Beobachtungen (Automatisierungsgläubigkeit).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -17252,7 +17366,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert des Alters mit Hilfe der Klassenmitten (in Jahre, eine Nachkommastelle)."
+       "Berechnen Sie den Mittelwert des Alters mit Hilfe der Klassenmitten (in Jahren, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -17347,7 +17461,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Median durch lineare Interpolation innerhalb seiner Klasse (in Jahre, eine Nachkommastelle)."
+       "Berechnen Sie den Median durch lineare Interpolation innerhalb seiner Klasse (in Jahren, eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -17382,7 +17496,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was der Vergleich von Median und Mittelwert über die Verteilung aussagt."
+       "Erläutern Sie, warum der aus der klassierten Übersicht berechnete Mittelwert nur ein Näherungswert ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -17391,12 +17505,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Median (27,2) liegt unter dem Mittelwert (29,8): rechtsschiefe Verteilung, wenige ältere Mitglieder ziehen den Mittelwert nach oben."
+       "Für jedes Mitglied wird die Klassenmitte statt des wahren Alters eingesetzt. Das stimmt nur, wenn sich die Mitglieder innerhalb jeder Klasse gleichmäßig verteilen; besonders in der breiten Klasse 50 bis 70 kann der wahre Mittelwert deutlich von 60 abweichen."
       ],
       "hinweise": [
        {
-        "text": "Median unter Mittelwert, rechtsschief",
-        "punkte": 3
+        "text": "Klassenmitte statt wahrer Werte",
+        "punkte": 2
+       },
+       {
+        "text": "Annahme gleichmäßiger Verteilung in der Klasse",
+        "punkte": 1
        }
       ]
      },
@@ -17429,7 +17547,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 40 bis 50 (in Mitglieder je Jahr, eine Nachkommastelle)."
+       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 40 bis 50 (in Mitgliedern je Jahr, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17456,7 +17574,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 50 bis 70 (in Mitglieder je Jahr, eine Nachkommastelle)."
+       "Berechnen Sie die Häufigkeitsdichte je Lebensjahr für die Klasse 50 bis 70 (in Mitgliedern je Jahr, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -17555,25 +17673,25 @@
       "nr": "aa",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die zwischen 3 und 9 Minuten dauern (in Prozent)."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die kürzer als 9 Minuten dauern (in Prozent, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 95,
-       "toleranz": 0,
+       "ergebnis": 97.5,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "3 = 6 − 2 · 1,5 und 9 = 6 + 2 · 1,5: Mittelwert ± 2 Standardabweichungen, etwa 95 %"
+       "9 = 6 + 2 · 1,5: unterhalb des Mittelwerts liegen 50 %, zwischen 6 und 9 Minuten die Hälfte von 95 %, also 47,5 %; zusammen 97,5 %"
       ],
       "hinweise": [
        {
-        "text": "Grenzen als ± 2 Standardabweichungen erkannt",
+        "text": "50 % plus die Hälfte von 95 %",
         "punkte": 1
        }
       ]
@@ -17582,30 +17700,25 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Anteil der Gespräche, die länger als 9 Minuten dauern (in Prozent, eine Nachkommastelle)."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die zwischen 4,5 und 9 Minuten dauern (in Prozent, eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 2.5,
+       "ergebnis": 81.5,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 90 %."
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "die restlichen 5 % verteilen sich symmetrisch auf beide Seiten: 2,5 %"
+       "4,5 = 6 − 1 · 1,5 und 9 = 6 + 2 · 1,5: die Hälfte von 68 % plus die Hälfte von 95 %, 34 % + 47,5 % = 81,5 %"
       ],
       "hinweise": [
        {
-        "text": "Rest halbiert",
+        "text": "Hälfte von 68 % und Hälfte von 95 % addiert",
         "punkte": 1
        }
       ]
@@ -17875,7 +17988,7 @@
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Bedeutung des Saisonfaktors für Q3."
+       "Erläutern Sie die Bedeutung des Saisonfaktors für Q3 mit einer möglichen Ursache."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18054,7 +18167,7 @@
       "nr": "cc",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was der Vergleich der beiden saisonbereinigten Werte zeigt."
+       "Erläutern Sie, was der Vergleich der beiden saisonbereinigten Werte zeigt, mit einer möglichen Ursache."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18089,7 +18202,8 @@
       },
       "loesung": [
        "Die Faktoren stammen aus nur zwei Jahren; ein verregneter Sommer oder ein Sonderereignis verfälscht sie stark.",
-       "Das Verfahren setzt voraus, dass das Saisonmuster gleich bleibt und das Wachstum gleichmäßig auf alle Quartale wirkt."
+       "Das Verfahren setzt voraus, dass das Saisonmuster gleich bleibt und das Wachstum gleichmäßig auf alle Quartale wirkt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18277,7 +18391,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Support und Konfidenz in Prozent (eine Nachkommastelle) und den Lift (zwei Nachkommastellen) der beiden Regeln (Anlage 1)."
+       "Ergänzen Sie für beide Regeln Support, Konfidenz und die Konfidenz der Gegenrichtung (Taschentücher → Artikel) in Prozent (eine Nachkommastelle, Anlage 1)."
       ],
       "punkte": 6,
       "antwort": {
@@ -18286,7 +18400,7 @@
         "Regel",
         "Support in %",
         "Konfidenz in %",
-        "Lift"
+        "Konfidenz der Gegenrichtung in %"
        ],
        "zeilen": [
         [
@@ -18304,11 +18418,8 @@
          },
          {
           "loesung": [
-           "75",
-           "75 %",
            "75,0",
            "75,0 %",
-           "75%",
            "75.0",
            "75.0 %",
            "75,0%",
@@ -18318,10 +18429,12 @@
          },
          {
           "loesung": [
-           "1,2",
-           "1,20",
-           "1.2",
-           "1.20"
+           "60,0",
+           "60,0 %",
+           "60.0",
+           "60.0 %",
+           "60,0%",
+           "60.0%"
           ],
           "punkte": 1
          }
@@ -18330,11 +18443,8 @@
          "{Halstabletten} → {Taschentücher}",
          {
           "loesung": [
-           "25",
-           "25 %",
            "25,0",
            "25,0 %",
-           "25%",
            "25.0",
            "25.0 %",
            "25,0%",
@@ -18355,8 +18465,12 @@
          },
          {
           "loesung": [
-           "1,07",
-           "1.07"
+           "40,0",
+           "40,0 %",
+           "40.0",
+           "40.0 %",
+           "40,0%",
+           "40.0%"
           ],
           "punkte": 1
          }
@@ -18368,8 +18482,8 @@
       ],
       "loesung": [
        "Einzeln: Nasenspray 4, Taschentücher 5, Halstabletten 3 von 8 Bons.",
-       "Nasenspray → Taschentücher: 3 / 8 = 37,5 %, 3 / 4 = 75 %, 0,75 / 0,625 = 1,2.",
-       "Halstabletten → Taschentücher: 2 / 8 = 25 %, 2 / 3 = 66,7 %, 0,667 / 0,625 = 1,07."
+       "Nasenspray → Taschentücher: 3 / 8 = 37,5 %, 3 / 4 = 75,0 %; Gegenrichtung 3 / 5 = 60,0 %.",
+       "Halstabletten → Taschentücher: 2 / 8 = 25,0 %, 2 / 3 = 66,7 %; Gegenrichtung 2 / 5 = 40,0 %."
       ]
      },
      {
@@ -18385,11 +18499,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nasenspray und Taschentücher nebeneinander (Lift 1,2: deutlich häufiger zusammen als erwartet); Halstabletten nur schwacher Zusammenhang (1,07), bei acht Bons nicht belastbar, vor einem Umbau alle Bons der Erkältungszeit auswerten."
+       "Taschentücher liegen ohnehin auf 5 von 8 Bons (62,5 %). Nach Nasenspray steigt der Anteil auf 75,0 %, nach Halstabletten nur auf 66,7 %: Nasenspray und Taschentücher gehören nebeneinander. Bei acht Bons ist das nur ein Hinweis, vor einem Umbau alle Bons der Erkältungszeit auswerten."
       ],
       "hinweise": [
        {
-        "text": "Nasenspray und Taschentücher mit Lift begründet",
+        "text": "Nasenspray und Taschentücher, begründet mit Konfidenz über dem Grundanteil von Taschentüchern (62,5 %)",
         "punkte": 3
        }
       ]
@@ -18591,18 +18705,14 @@
          {
           "loesung": [
            "0,40",
-           "0,4",
-           "0.40",
-           "0.4"
+           "0.40"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,30",
-           "0,3",
-           "0.30",
-           "0.3"
+           "0.30"
           ],
           "punkte": 1
          }
@@ -18619,9 +18729,7 @@
          {
           "loesung": [
            "0,90",
-           "0,9",
-           "0.90",
-           "0.9"
+           "0.90"
           ],
           "punkte": 1
          }
@@ -18631,18 +18739,14 @@
          {
           "loesung": [
            "0,20",
-           "0,2",
-           "0.20",
-           "0.2"
+           "0.20"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,30",
-           "0,3",
-           "0.30",
-           "0.3"
+           "0.30"
           ],
           "punkte": 1
          }
@@ -18926,7 +19030,7 @@
       ],
       "hinweise": [
        {
-        "text": "Anteile 0,4 und 0,6",
+        "text": "Anteile 4/10 und 6/10",
         "punkte": 1
        }
       ]
@@ -19198,7 +19302,7 @@
    ],
    "aufgabe": {
     "titel": "Monatliche Ausleihen mit CASE als Kreuztabelle darstellen",
-    "punkte": 27,
+    "punkte": 25,
     "einleitung": [
      "Sie sollen eine Kreuztabelle erstellen und auswerten."
     ],
@@ -19250,7 +19354,7 @@
       "text": [
        "Ergänzen Sie Werte aus dem Ergebnis Ihrer Abfrage."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -19277,18 +19381,8 @@
         ],
         [
          "DVD",
-         {
-          "loesung": [
-           "60"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "45"
-          ],
-          "punkte": 1
-         },
+         "60",
+         "45",
          {
           "loesung": [
            "0"
@@ -19437,7 +19531,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, worauf bei der Deutung der DVD-Zahlen hingewiesen werden muss."
+       "Erläutern Sie, worauf bei der Deutung der DVD-Zahlen hingewiesen werden muss und wie der März im Diagramm dargestellt werden sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19471,7 +19565,7 @@
    "firma": "Pflegedienst Lebenszeit",
    "ausgangssituation": [
     "Der ambulante Pflegedienst Lebenszeit möchte die Dauer eines Hausbesuchs vorhersagen, um Touren besser zu planen. Es liegen 2 000 vergangene Einsätze vor. Ein Werkstudent hat drei Modelle trainiert und den mittleren absoluten Fehler (MAE in Minuten) gemessen (Anlage 1).",
-    "Für das beste Modell wurde zusätzlich eine 5-fache Kreuzvalidierung durchgeführt (Anlage 2). Unter den Merkmalen des Modells befindet sich auch die „tatsächliche Endzeit des Einsatzes“."
+    "Für das beste Modell wurde zusätzlich eine 5-fache Kreuzvalidierung durchgeführt (Anlage 2). Unter den Merkmalen des Modells befinden sich auch die Startzeit und die „tatsächliche Endzeit des Einsatzes“."
    ],
    "anlagen": [
     {
@@ -20316,19 +20410,19 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie die zwei Temperaturen mit den wenigsten Fehlern laut Anlage 1."
+       "Nennen Sie zwei weitere Einflussgrößen auf Lötfehler, die bei dieser Untersuchung konstant gehalten werden sollten."
       ],
       "punkte": 2,
       "angaben": 2,
       "antwort": {
        "form": "angaben"
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "250 °C",
-       "255 °C"
+       "Lötzeit bzw. Transportgeschwindigkeit",
+       "Flussmittel und Lotlegierung",
+       "Vorheiztemperatur",
+       "Leiterplattenlieferant bzw. Charge der Bauteile",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -20411,7 +20505,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kennzahlen der Tabelle (Anlage 1). Runden Sie Prozentwerte auf eine Nachkommastelle."
+       "Berechnen Sie die Kennzahlen der Tabelle (Anlage 1). Runden Sie Prozentwerte auf eine Nachkommastelle, Eurobeträge auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -20425,16 +20519,10 @@
          "Veränderung des Umsatzes in %",
          {
           "loesung": [
-           "+10",
-           "10",
            "+10,0",
            "10,0",
-           "+10 %",
-           "10 %",
            "+10,0 %",
            "10,0 %",
-           "+10%",
-           "10%",
            "+10,0%",
            "10,0%",
            "+10.0",
@@ -20469,13 +20557,20 @@
          "durchschnittlicher Buchungswert Vorjahr in Euro",
          {
           "loesung": [
-           "500",
-           "500 Euro",
-           "500 €",
-           "500€",
-           "500Euro",
-           "500 EUR",
-           "500EUR"
+           "500,00",
+           "500,00 Euro",
+           "500,00 €",
+           "500.00",
+           "500,00Euro",
+           "500,00€",
+           "500,00 EUR",
+           "500,00EUR",
+           "500.00 Euro",
+           "500.00Euro",
+           "500.00 €",
+           "500.00€",
+           "500.00 EUR",
+           "500.00EUR"
           ],
           "punkte": 1
          }
@@ -20484,13 +20579,20 @@
          "durchschnittlicher Buchungswert aktuelles Jahr in Euro",
          {
           "loesung": [
-           "600",
-           "600 Euro",
-           "600 €",
-           "600€",
-           "600Euro",
-           "600 EUR",
-           "600EUR"
+           "600,00",
+           "600,00 Euro",
+           "600,00 €",
+           "600.00",
+           "600,00Euro",
+           "600,00€",
+           "600,00 EUR",
+           "600,00EUR",
+           "600.00 Euro",
+           "600.00Euro",
+           "600.00 €",
+           "600.00€",
+           "600.00 EUR",
+           "600.00EUR"
           ],
           "punkte": 1
          }
@@ -20499,11 +20601,8 @@
          "Online-Anteil Vorjahr in %",
          {
           "loesung": [
-           "30",
            "30,0",
            "30.0",
-           "30 %",
-           "30%",
            "30,0 %",
            "30.0 %",
            "30,0%",
@@ -20516,11 +20615,8 @@
          "Online-Anteil aktuelles Jahr in %",
          {
           "loesung": [
-           "40",
            "40,0",
            "40.0",
-           "40 %",
-           "40%",
            "40,0 %",
            "40.0 %",
            "40,0%",
@@ -20536,14 +20632,14 @@
       ],
       "loesung": [
        "Umsatz: (1 320 000 − 1 200 000) / 1 200 000 = +10,0 % · Buchungen: (2 200 − 2 400) / 2 400 = −8,3 %",
-       "Buchungswert: 1 200 000 / 2 400 = 500 Euro; 1 320 000 / 2 200 = 600 Euro · Online-Anteil: 720 / 2 400 = 30 %; 880 / 2 200 = 40 %"
+       "Buchungswert: 1 200 000 / 2 400 = 500,00 Euro; 1 320 000 / 2 200 = 600,00 Euro · Online-Anteil: 720 / 2 400 = 30,0 %; 880 / 2 200 = 40,0 %"
       ]
      },
      {
       "nr": "ba",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Erkenntnisse aus den Kennzahlen für die Geschäftsführung."
+       "Erläutern Sie zwei Erkenntnisse für die Geschäftsführung: zum Zielwert des Buchungswerts und zur Entwicklung des Online-Anteils."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -20555,16 +20651,16 @@
        "1"
       ],
       "loesung": [
-       "Der Umsatz wächst um 10 %, obwohl 8,3 % weniger gebucht wird; Ursache ist der höhere Wert je Buchung (600 statt 500 Euro). Der Zielwert von 550 Euro wird jetzt erreicht, im Vorjahr wurde er verfehlt.",
-       "Der Online-Anteil steigt um 10 Prozentpunkte auf 40 %, der Kanal gewinnt an Bedeutung. Die sinkende Buchungszahl sollte beobachtet werden."
+       "Zielwert: Im Vorjahr lag der Buchungswert mit 500 Euro unter den geforderten 550 Euro, jetzt wird er mit 600 Euro erreicht.",
+       "Online-Anteil: Er steigt um 10 Prozentpunkte von 30 % auf 40 %, der Kanal gewinnt an Bedeutung und sollte im Dashboard eigens gezeigt werden."
       ],
       "hinweise": [
        {
-        "text": "je richtige Erkenntnis mit Erläuterung, z. B. Umsatz wächst trotz weniger Buchungen wegen höherem Buchungswert",
+        "text": "Zielwert im Vorjahr verfehlt, jetzt erreicht",
         "punkte": 2
        },
        {
-        "text": "je richtige Erkenntnis mit Erläuterung, z. B. Zielwert 550 Euro erreicht oder Online-Anteil +10 Prozentpunkte",
+        "text": "Online-Anteil +10 Prozentpunkte mit Folgerung",
         "punkte": 2
        }
       ]
@@ -20639,7 +20735,8 @@
       },
       "loesung": [
        "Gleiche Kennzahldefinitionen und Farben in allen Ansichten.",
-       "Keine personenbezogenen Kundendaten, wo verdichtete Zahlen genügen."
+       "Keine personenbezogenen Kundendaten, wo verdichtete Zahlen genügen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -20654,7 +20751,7 @@
    "firma": "Agrarbetrieb Feldmark",
    "ausgangssituation": [
     "Der Agrarbetrieb Feldmark bewirtschaftet sechs Felder. Ein Bodengutachter hat die Felder nach ihrer Bodenqualität in eine Rangfolge gebracht (Rang 1 = beste Qualität). Anlage 1 zeigt die Ränge und den Weizenertrag des letzten Jahres.",
-    "Auf Feld F6 gab es im Juni einen Hagelschaden. Der Betriebsleiter möchte wissen, ob gute Böden auch höhere Erträge bringen. Weitere erfasste Merkmale sind die Fruchtart, die mittlere Temperatur in °C und der Düngeraufwand in kg.",
+    "Auf Feld F6 gab es im Juni einen Hagelschaden; ohne den Hagel hätte F6 nach Schätzung etwa 68 dt/ha gebracht. Der Betriebsleiter möchte wissen, ob gute Böden auch höhere Erträge bringen. Weitere erfasste Merkmale sind die Fruchtart, die mittlere Temperatur in °C und der Düngeraufwand in kg.",
     "Für die Rangkorrelation nach Spearman gilt: rs = 1 − 6 · Summe d² / (n · (n² − 1)), dabei ist d = Rang Bodenqualität − Rang Ertrag."
    ],
    "anlagen": [
@@ -20984,7 +21081,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie sich der Hagelschaden auf F6 auf die Rangkorrelation im Vergleich zu Pearson auswirkt."
+       "Erläutern Sie, wie sich der Hagelschaden an F6 auf die Rangkorrelation auswirkt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20996,15 +21093,15 @@
        "1"
       ],
       "loesung": [
-       "F6 hat ohnehin den schlechtesten Boden und den niedrigsten Ertrag; der Hagelschaden ändert den Rang nicht, die Rangkorrelation bleibt gleich. Der starke Ertragseinbruch würde dagegen einen Pearson-Wert deutlich verzerren."
+       "Auch ohne Hagel (etwa 68 dt/ha) hätte F6 den niedrigsten Ertrag und damit Rang 6; die Ränge und damit rs bleiben gleich. Die Rangkorrelation hängt nur von der Reihenfolge ab, nicht davon, wie stark der Ertrag eingebrochen ist."
       ],
       "hinweise": [
        {
-        "text": "Rang von F6 ändert sich nicht, rs bleibt gleich",
+        "text": "Rang von F6 bleibt 6, auch mit etwa 68 dt/ha",
         "punkte": 2
        },
        {
-        "text": "Pearson würde durch den Ausreißer verzerrt",
+        "text": "rs bleibt gleich, nur die Reihenfolge zählt",
         "punkte": 1
        }
       ]
@@ -21068,7 +21165,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Werte der Tabelle (Anlage 1). Runden Sie Prozentwerte auf eine Nachkommastelle."
+       "Berechnen Sie die Werte der Tabelle (Anlage 1). Runden Sie alle Werte auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -21082,12 +21179,9 @@
          "Abschlussquote A in %",
          {
           "loesung": [
-           "12",
            "12,0",
-           "12.0",
-           "12 %",
-           "12%",
            "12,0 %",
+           "12.0",
            "12.0 %",
            "12,0%",
            "12.0%"
@@ -21100,10 +21194,10 @@
          {
           "loesung": [
            "14,5",
-           "14.5",
            "14,5 %",
-           "14,5%",
+           "14.5",
            "14.5 %",
+           "14,5%",
            "14.5%"
           ],
           "punkte": 1
@@ -21114,8 +21208,8 @@
          {
           "loesung": [
            "2,5",
-           "2.5",
-           "+2,5"
+           "+2,5",
+           "2.5"
           ],
           "punkte": 1
          }
@@ -21125,11 +21219,11 @@
          {
           "loesung": [
            "20,8",
-           "20.8",
            "20,8 %",
-           "20,8%",
            "+20,8",
+           "20.8",
            "20.8 %",
+           "20,8%",
            "20.8%"
           ],
           "punkte": 1
@@ -21158,7 +21252,8 @@
       },
       "loesung": [
        "H0: Beide Varianten haben dieselbe Abschlussquote.",
-       "H1: Die Abschlussquoten der beiden Varianten unterscheiden sich."
+       "H1: Die Abschlussquoten der beiden Varianten unterscheiden sich.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21218,7 +21313,7 @@
       ],
       "hinweise": [
        {
-        "text": "Standardfehler mit p = 0,1325 und 1/2 000 + 1/2 000",
+        "text": "Standardfehler mit dem gemeinsamen Anteil p und 1/2 000 + 1/2 000",
         "punkte": 1
        },
        {
@@ -21310,7 +21405,7 @@
    "firma": "Zahnarztpraxis Dr. Winter",
    "ausgangssituation": [
     "Die Zahnarztpraxis Dr. Winter verschickt seit Kurzem auf Wunsch eine SMS-Erinnerung am Vortag. Wer eine Handynummer angegeben hat, erhält die SMS. Anlage 1 zeigt die Auswertung von 400 Terminen eines Quartals.",
-    "Ein ausgefallener Termin kostet die Praxis vereinfacht angenommen 80 Euro, eine SMS kostet 0,09 Euro."
+    "Die Praxis überlegt, künftig allen Patientinnen und Patienten eine SMS zu schicken, und will dafür bei allen die Handynummer abfragen. Ein ausgefallener Termin kostet die Praxis vereinfacht angenommen 80 Euro, eine SMS kostet 0,09 Euro."
    ],
    "anlagen": [
     {
@@ -21356,7 +21451,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Werte der Tabelle (Anlage 1). Runden Sie das relative Risiko auf zwei Nachkommastellen und den Anteil auf eine Nachkommastelle."
+       "Berechnen Sie die Werte der Tabelle (Anlage 1). Runden Sie alle Werte auf eine Nachkommastelle, nur das relative Risiko auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -21370,11 +21465,12 @@
          "Ausfallquote mit SMS in %",
          {
           "loesung": [
-           "6",
            "6,0",
+           "6,0 %",
            "6.0",
-           "6 %",
-           "6%"
+           "6.0 %",
+           "6,0%",
+           "6.0%"
           ],
           "punkte": 1
          }
@@ -21383,11 +21479,12 @@
          "Ausfallquote ohne SMS in %",
          {
           "loesung": [
-           "14",
            "14,0",
+           "14,0 %",
            "14.0",
-           "14 %",
-           "14%"
+           "14.0 %",
+           "14,0%",
+           "14.0%"
           ],
           "punkte": 1
          }
@@ -21396,7 +21493,6 @@
          "Differenz in Prozentpunkten",
          {
           "loesung": [
-           "8",
            "8,0",
            "8.0"
           ],
@@ -21433,7 +21529,7 @@
        "1"
       ],
       "loesung": [
-       "Ausfallquote mit SMS 15 / 250 = 6 %, ohne SMS 21 / 150 = 14 %, Differenz 8 Prozentpunkte",
+       "Ausfallquote mit SMS 15 / 250 = 6,0 %, ohne SMS 21 / 150 = 14,0 %, Differenz 8,0 Prozentpunkte",
        "relatives Risiko 6 % / 14 % = 0,43 · Anteil der Ausfälle mit SMS 15 / 36 = 41,7 %"
       ]
      },
@@ -21641,7 +21737,7 @@
         ],
         [
          2,
-         22000
+         21500
         ],
         [
          3,
@@ -21649,15 +21745,15 @@
         ],
         [
          4,
-         23760
+         23500
         ],
         [
          5,
-         23760
+         23500
         ],
         [
          6,
-         26136
+         25900
         ]
        ]
       }
@@ -21687,7 +21783,8 @@
        "punkte_ergebnis": 4,
        "gegenproben": [
         "SELECT monat, umsatz, umsatz - LEAD(umsatz) OVER (ORDER BY monat) AS diff, ROUND(100.0 * (umsatz - LEAD(umsatz) OVER (ORDER BY monat)) / LEAD(umsatz) OVER (ORDER BY monat), 1) AS proz FROM umsatz_monat",
-        "SELECT monat, umsatz, umsatz - LAG(umsatz) OVER (ORDER BY monat DESC) AS diff, ROUND(100.0 * (umsatz - LAG(umsatz) OVER (ORDER BY monat DESC)) / LAG(umsatz) OVER (ORDER BY monat DESC), 1) AS proz FROM umsatz_monat"
+        "SELECT monat, umsatz, umsatz - LAG(umsatz) OVER (ORDER BY monat DESC) AS diff, ROUND(100.0 * (umsatz - LAG(umsatz) OVER (ORDER BY monat DESC)) / LAG(umsatz) OVER (ORDER BY monat DESC), 1) AS proz FROM umsatz_monat",
+        "SELECT monat, umsatz, umsatz - LAG(umsatz) OVER (ORDER BY monat) AS diff, ROUND(100 * (umsatz - LAG(umsatz) OVER (ORDER BY monat)) / LAG(umsatz) OVER (ORDER BY monat), 1) AS proz FROM umsatz_monat"
        ]
       },
       "anlagen": [
@@ -21698,7 +21795,8 @@
        "umsatz - LAG(umsatz) OVER (ORDER BY monat) AS diff,",
        "ROUND(100.0 * (umsatz - LAG(umsatz) OVER (ORDER BY monat)) / LAG(umsatz) OVER (ORDER BY monat), 1) AS proz",
        "FROM umsatz_monat;",
-       "Für Monat 1 gibt es keinen Vormonat, LAG liefert NULL und damit auch diff und proz."
+       "Für Monat 1 gibt es keinen Vormonat, LAG liefert NULL und damit auch diff und proz.",
+       "Mit 100 statt 100.0 rechnet SQLite ganzzahlig (Monat 2: 7 statt 7.5)."
       ],
       "hinweise": [
        {
@@ -21730,21 +21828,19 @@
          "3",
          {
           "loesung": [
-           "-2200",
-           "−2200",
-           "-2 200",
-           "−2 200"
+           "-1700",
+           "−1700",
+           "-1 700",
+           "−1 700"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "-10",
-           "−10",
-           "-10,0",
-           "−10,0",
-           "-10.0",
-           "−10.0"
+           "-7,9",
+           "−7,9",
+           "-7.9",
+           "−7.9"
           ],
           "punkte": 1
          }
@@ -21753,16 +21849,15 @@
          "4",
          {
           "loesung": [
-           "3960",
-           "3 960"
+           "3700",
+           "3 700"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "20",
-           "20,0",
-           "20.0"
+           "18,7",
+           "18.7"
           ],
           "punkte": 1
          }
@@ -21773,7 +21868,7 @@
        "1"
       ],
       "loesung": [
-       "Monat 3: diff −2 200, proz −10.0 · Monat 4: diff 3 960, proz 20.0"
+       "Monat 3: diff −1 700, proz −7.9 (−1 700 / 21 500 = −7,91 %) · Monat 4: diff 3 700, proz 18.7 (3 700 / 19 800 = 18,69 %)"
       ]
      },
      {
@@ -21802,7 +21897,7 @@
        "WITH v AS (",
        "SELECT monat, umsatz, umsatz - LAG(umsatz) OVER (ORDER BY monat) AS diff FROM umsatz_monat)",
        "SELECT monat, umsatz, diff FROM v WHERE diff < 0;",
-       "Ergebnis: 3 | 19800 | −2200"
+       "Ergebnis: 3 | 19800 | −1700 (Monat 5 mit diff 0 ist kein Rückgang)"
       ],
       "hinweise": [
        {
@@ -21843,7 +21938,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 30.68,
+       "ergebnis": 29.5,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -21851,7 +21946,7 @@
        "1"
       ],
       "loesung": [
-       "(26 136 − 20 000) / 20 000 = 30,68 %"
+       "(25 900 − 20 000) / 20 000 = 0,295, also 29,50 %"
       ],
       "hinweise": [
        {
@@ -21870,7 +21965,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 5.5,
+       "ergebnis": 5.3,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -21878,11 +21973,11 @@
        "1"
       ],
       "loesung": [
-       "(26 136 / 20 000) hoch 1/5 − 1 = 1,3068 hoch 0,2 − 1 = 0,0550, also 5,5 % je Monat"
+       "(25 900 / 20 000) hoch 1/5 − 1 = 1,295 hoch 0,2 − 1 = 0,0531, also 5,3 % je Monat"
       ],
       "hinweise": [
        {
-        "text": "Verhältnis 1,3068",
+        "text": "Verhältnis 1,295",
         "punkte": 1
        },
        {
@@ -22123,7 +22218,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem genaueren Verfahren die Prognose für Woche 7 (in Töpfe)."
+       "Berechnen Sie mit dem genaueren Verfahren die Prognose für Woche 7 (in Töpfen)."
       ],
       "punkte": 3,
       "antwort": {
