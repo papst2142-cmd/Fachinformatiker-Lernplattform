@@ -7324,6 +7324,6905 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ap1_u25",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 25,
+   "firma": "Versandhandel Grünholz",
+   "ausgangssituation": [
+    "Der Versandhandel Grünholz tauscht 40 Arbeitsplatz-PCs aus. Je PC werden 20 Minuten für den Aufbau, 30 Minuten für die Datenmigration und 10 Minuten für den Test mit dem Anwender gebraucht.",
+    "Zwei Techniker arbeiten parallel, je 7 Stunden produktiv am Tag. Eine Technikerstunde kostet intern 55 €."
+   ],
+   "aufgabe": {
+    "titel": "Aufwand für den Austausch von 40 PCs",
+    "punkte": 24,
+    "einleitung": [
+     "Sie schätzen den Aufwand und planen die Zeit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand je PC in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 + 30 + 10 = 60 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "alle drei Tätigkeiten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Arbeitsaufwand in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 60 min = 2 400 min = 40 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Arbeitstage, die der Austausch mindestens dauert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 7 h = 14 h je Tag",
+       "40 h / 14 h = 2,86",
+       "aufgerundet 3 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagesleistung beider Techniker (14 h)",
+        "punkte": 1
+       },
+       {
+        "text": "auf volle Tage aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Für Unvorhergesehenes planen Sie 20 % Puffer auf den Aufwand ein. Berechnen Sie die Anzahl der Arbeitstage mit Puffer."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 h · 1,2 = 48 h",
+       "48 h / 14 h = 3,43",
+       "aufgerundet 4 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand mit Puffer (48 h)",
+        "punkte": 1
+       },
+       {
+        "text": "auf volle Tage aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die internen Personalkosten für den Aufwand mit Puffer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2640,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48 h · 55 € = 2 640 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand mit Puffer angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Für die Datenmigration schätzt ein Kollege optimistisch 45, wahrscheinlich 60 und pessimistisch 105 Minuten je PC. Berechnen Sie den Erwartungswert nach der Drei-Punkt-Schätzung (o + 4 · w + p) / 6."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 65,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(45 + 4 · 60 + 105) / 6 = 390 / 6 = 65 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "wahrscheinlichen Wert vierfach gewichtet",
+        "punkte": 1
+       },
+       {
+        "text": "durch 6 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken, die den Zeitplan gefährden, mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Lieferverzögerung der Hardware: früh bestellen und den Liefertermin vertraglich festlegen.",
+       "Anwender nicht anwesend: Termine vorab abstimmen und Ersatztermine einplanen.",
+       "Probleme mit Fachanwendungen: vorher an Testgeräten prüfen und Puffer einplanen."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Risiko mit passender Gegenmaßnahme, z. B. Lieferverzögerung: früh bestellen, Liefertermin festlegen",
+        "punkte": 2
+       },
+       {
+        "text": "zweites Risiko mit passender Gegenmaßnahme, z. B. Anwender nicht da: Termine vorab abstimmen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Test mit dem Anwender zum Austausch dazugehört."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur der Anwender weiß, welche Programme, Dateien und Drucker er braucht. Der gemeinsame Test entdeckt Fehler sofort und nicht erst im Tagesgeschäft."
+      ],
+      "hinweise": [
+       {
+        "text": "nur der Anwender kann prüfen, ob seine Programme, Daten und Drucker wie vorher funktionieren",
+        "punkte": 2
+       },
+       {
+        "text": "Fehler werden sofort statt erst im Tagesgeschäft entdeckt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Verfahren zur Aufwandsschätzung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Expertenschätzung",
+       "Analogieverfahren (Vergleich mit früheren Projekten)",
+       "Drei-Punkt-Schätzung",
+       "Delphi-Methode",
+       "Function-Point-Verfahren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u26",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 26,
+   "firma": "Logistikzentrum Hafenkamp",
+   "ausgangssituation": [
+    "Das Projekt „Neues WLAN im Lager“ für das Logistikzentrum Hafenkamp ist technisch fertig. Laut Vertrag muss die Signalstärke in allen Bereichen mindestens −67 dBm betragen. Anlage 1 zeigt das Messprotokoll der Ausleuchtung.",
+    "Geplant waren 18 000 € und 15 Arbeitstage, tatsächlich wurden 19 620 € und 18 Arbeitstage gebraucht."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messprotokoll der Ausleuchtung",
+     "spalten": [
+      "Bereich",
+      "gemessene Signalstärke"
+     ],
+     "zeilen": [
+      [
+       "Halle A",
+       "−58 dBm"
+      ],
+      [
+       "Halle B",
+       "−71 dBm"
+      ],
+      [
+       "Büro",
+       "−55 dBm"
+      ],
+      [
+       "Rampe",
+       "−66 dBm"
+      ],
+      [
+       "Kühlbereich",
+       "−74 dBm"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abschluss des Projekts „Neues WLAN im Lager“",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten die Abnahme und die Übergabe vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte eines Abnahmeprotokolls."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Projekt und Beteiligte",
+       "Datum",
+       "abgenommener Leistungsumfang",
+       "Ergebnis der Funktionsprüfung",
+       "Mängel mit Frist zur Behebung",
+       "Erklärung der Abnahme",
+       "Unterschriften beider Seiten"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Bedeutung die Unterschrift des Auftraggebers unter das Abnahmeprotokoll hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit der Abnahme bestätigt der Auftraggeber, dass die Leistung im Wesentlichen vertragsgemäß erbracht ist. Danach beginnt die Gewährleistungsfrist, die Gefahr geht auf ihn über und die Vergütung wird fällig."
+      ],
+      "hinweise": [
+       {
+        "text": "er bestätigt, dass die Leistung im Wesentlichen vertragsgemäß ist",
+        "punkte": 1
+       },
+       {
+        "text": "die Gewährleistungsfrist beginnt und die Gefahr geht über",
+        "punkte": 1
+       },
+       {
+        "text": "die Vergütung wird fällig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Bereiche, in denen die vertragliche Signalstärke nicht erreicht wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Halle A",
+        "Halle B",
+        "Büro",
+        "Rampe",
+        "Kühlbereich"
+       ],
+       "richtig": [
+        1,
+        4
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Halle B (−71 dBm) und Kühlbereich (−74 dBm) liegen unter −67 dBm."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Bereiche aus c im Abnahmeprotokoll behandeln."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die beiden Bereiche werden als Mangel mit Messwert, Frist und Verantwortlichem eingetragen. Die Abnahme erfolgt unter Vorbehalt; nach der Behebung wird nachgemessen und das Ergebnis ergänzt."
+      ],
+      "hinweise": [
+       {
+        "text": "als Mangel mit Messwert, Frist und Verantwortlichem eintragen",
+        "punkte": 2
+       },
+       {
+        "text": "Abnahme unter Vorbehalt, Nachmessung nach der Behebung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Unterlagen, die Sie dem Betrieb übergeben."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Plan mit den Standorten der Access Points",
+       "Konfigurationsdokumentation (SSIDs, VLANs, Sicherheit)",
+       "Messprotokoll der Ausleuchtung",
+       "Anleitung für Anwender",
+       "Wartungs- und Garantiehinweise"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Zugangsdaten der Access Points sicher übergeben."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Zugangsdaten gehören nicht in die allgemeine Dokumentation. Sie werden getrennt über einen sicheren Weg übergeben, zum Beispiel im Passwortmanager des Betriebs oder im versiegelten Umschlag, und danach vom Betrieb geändert."
+      ],
+      "hinweise": [
+       {
+        "text": "getrennt von der Dokumentation über einen sicheren Weg, z. B. Passwortmanager oder versiegelter Umschlag; Empfänger ändert sie danach",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung der Kosten vom Plan in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "19 620 € − 18 000 € = 1 620 €",
+       "1 620 € / 18 000 € · 100 % = 9,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz 1 620 € gebildet",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Plankosten bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung der Dauer vom Plan in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 20,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(18 − 15) / 15 · 100 % = 20 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf die geplante Dauer bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu eine Lessons-learned-Runde am Projektende dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Team hält fest, was gut lief und was schiefging, etwa warum Kosten und Dauer überschritten wurden. Die Erkenntnisse verbessern künftige Schätzungen, Kommunikation und Risikoplanung."
+      ],
+      "hinweise": [
+       {
+        "text": "das Team hält fest, was gut lief und was schiefging, z. B. die Abweichungen bei Kosten und Dauer",
+        "punkte": 2
+       },
+       {
+        "text": "die Erkenntnisse verbessern künftige Projekte",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u27",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 27,
+   "firma": "IT-Service Brenneke",
+   "ausgangssituation": [
+    "Tim ist zu Beginn des Jahres 17 Jahre alt und Auszubildender zum Fachinformatiker bei IT-Service Brenneke. Sein Ausbilder verlangt, dass er die Zeit des Berufsschultags im Betrieb nachholt und abends nach 20 Uhr private Botengänge für ihn erledigt.",
+    "Tim hat montags Berufsschule mit 6 Unterrichtsstunden zu 45 Minuten und arbeitet dienstags bis freitags je 8 Stunden im Betrieb.",
+    "Auszug aus dem Jugendarbeitsschutzgesetz (JArbSchG): Jugendliche dürfen höchstens 8 Stunden täglich und 40 Stunden wöchentlich beschäftigt werden (§ 8) und nur in der Zeit von 6 bis 20 Uhr (§ 14). Ein Berufsschultag mit mehr als fünf Unterrichtsstunden von mindestens je 45 Minuten wird einmal in der Woche mit 8 Stunden auf die Arbeitszeit angerechnet (§ 9). Der Urlaub beträgt für Jugendliche, die zu Beginn des Kalenderjahres noch nicht 18 Jahre alt sind, mindestens 25 Werktage (§ 19)."
+   ],
+   "aufgabe": {
+    "titel": "Rechte und Pflichten in der Ausbildung",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten Tim als Mitglied der Jugend- und Auszubildendenvertretung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Tim die Zeit des Berufsschultags nachholen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Die Berufsschulzeit wird auf die Arbeitszeit angerechnet; der Berufsschultag mit 6 Unterrichtsstunden zählt einmal in der Woche als voller Arbeitstag mit 8 Stunden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, er muss sie nicht nachholen",
+        "punkte": 1
+       },
+       {
+        "text": "der Berufsschultag mit mehr als fünf Unterrichtsstunden wird mit 8 Stunden auf die Arbeitszeit angerechnet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Tim die privaten Botengänge erledigen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Auszubildenden dürfen nur Aufgaben übertragen werden, die dem Ausbildungszweck dienen (§ 14 BBiG). Private Botengänge gehören nicht dazu; zudem darf Tim nach 20 Uhr nicht beschäftigt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, unzulässig",
+        "punkte": 1
+       },
+       {
+        "text": "nur Aufgaben, die dem Ausbildungszweck dienen (§ 14 BBiG), außerdem nach 20 Uhr verboten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Arbeitszeit, die für Tims Woche anzurechnen ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Berufsschultag 8 h + 4 · 8 h = 40 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Berufsschultag mit 8 Stunden angerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie Tims Mindesturlaub in Werktagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Mindesturlaub (Werktage)",
+         "art": "zahl",
+         "loesung": [
+          "25"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "25 Werktage, weil Tim zu Beginn des Jahres noch nicht 18 ist"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Pflichten des Ausbildenden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausbildung planmäßig nach Ausbildungsrahmenplan durchführen",
+       "Ausbildungsmittel kostenlos stellen",
+       "zum Berufsschulbesuch freistellen",
+       "angemessene Vergütung zahlen",
+       "Zeugnis ausstellen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Pflichten, die Tim als Auszubildender hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Zum Beispiel: Lernpflicht (sich bemühen, die Fertigkeiten des Berufs zu erwerben), Berufsschule besuchen, Weisungen im Rahmen der Ausbildung befolgen,",
+       "Ausbildungsnachweis führen, Betriebsgeheimnisse wahren."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Pflicht passend erläutert, z. B. Lernpflicht",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Pflicht passend erläutert, z. B. Berufsschulpflicht oder Ausbildungsnachweis führen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Stellen, an die sich Tim bei Problemen wenden kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausbildungsleitung",
+       "Jugend- und Auszubildendenvertretung",
+       "Betriebsrat",
+       "Ausbildungsberater der IHK",
+       "Berufsschule"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Uhrzeit, bis zu der Tim nach dem JArbSchG grundsätzlich beschäftigt werden darf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "18 Uhr",
+        "20 Uhr",
+        "22 Uhr",
+        "23 Uhr"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Jugendliche dürfen nur zwischen 6 und 20 Uhr beschäftigt werden (§ 14 JArbSchG)."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste tägliche und die höchste wöchentliche Arbeitszeit, die für Tim zulässig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "täglich (Stunden)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "wöchentlich (Stunden)",
+         "art": "zahl",
+         "loesung": [
+          "40"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "höchstens 8 Stunden täglich und 40 Stunden wöchentlich (§ 8 JArbSchG)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u28",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 28,
+   "firma": "Webagentur Pixelhafen",
+   "ausgangssituation": [
+    "Eine Fachinformatikerin der Webagentur Pixelhafen erhält 3 200 € brutto im Monat. Vereinfacht gelten 20 % Sozialversicherungsanteil der Arbeitnehmerin und 12 % Lohnsteuer einschließlich Zuschläge, jeweils vom Brutto.",
+    "Der Arbeitgeber trägt ebenfalls rund 20 % des Bruttos als eigenen Anteil zur Sozialversicherung."
+   ],
+   "aufgabe": {
+    "titel": "Die Lohnabrechnung verstehen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären der Kollegin ihre Lohnabrechnung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Abzug für die Sozialversicherung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 640,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 200 € · 20 % = 640 €"
+      ],
+      "hinweise": [
+       {
+        "text": "20 % vom Brutto",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Abzug für die Lohnsteuer einschließlich Zuschläge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 384,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 200 € · 12 % = 384 €"
+      ],
+      "hinweise": [
+       {
+        "text": "12 % vom Brutto",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nettolohn."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2176,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 200 € − 640 € − 384 € = 2 176 €"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Abzüge vom Brutto abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zweig der Sozialversicherung, der die genannte Leistung erbringt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Leistung",
+        "Zweig der Sozialversicherung"
+       ],
+       "zeilen": [
+        [
+         "sichert das Einkommen im Alter",
+         {
+          "loesung": [
+           "Rentenversicherung",
+           "gesetzliche Rentenversicherung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "trägt die Kosten bei Krankheit",
+         {
+          "loesung": [
+           "Krankenversicherung",
+           "gesetzliche Krankenversicherung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zahlt bei Pflegebedürftigkeit",
+         {
+          "loesung": [
+           "Pflegeversicherung",
+           "soziale Pflegeversicherung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zahlt Arbeitslosengeld",
+         {
+          "loesung": [
+           "Arbeitslosenversicherung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zahlt bei Arbeits- und Wegeunfällen",
+         {
+          "loesung": [
+           "Unfallversicherung",
+           "gesetzliche Unfallversicherung",
+           "Berufsgenossenschaft"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Rentenversicherung, Krankenversicherung, Pflegeversicherung, Arbeitslosenversicherung, Unfallversicherung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Personalkosten des Arbeitgebers für die Kollegin."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 3840,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Arbeitgeberanteil 3 200 € · 20 % = 640 €",
+       "3 200 € + 640 € = 3 840 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitgeberanteil 640 €",
+        "punkte": 1
+       },
+       {
+        "text": "zum Brutto addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Unfallversicherung auf der Lohnabrechnung nicht als Abzug erscheint."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Beiträge zur gesetzlichen Unfallversicherung trägt allein der Arbeitgeber; er zahlt sie an die Berufsgenossenschaft. Deshalb wird vom Lohn nichts abgezogen."
+      ],
+      "hinweise": [
+       {
+        "text": "der Beitrag wird allein vom Arbeitgeber getragen",
+        "punkte": 2
+       },
+       {
+        "text": "er zahlt ihn an die Berufsgenossenschaft",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Die Kollegin erhält 4 % mehr Brutto. Berechnen Sie ihren neuen Nettolohn bei denselben Prozentsätzen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2263.04,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "neues Brutto 3 200 € · 1,04 = 3 328 €",
+       "Netto 3 328 € · (1 − 0,20 − 0,12) = 2 263,04 €"
+      ],
+      "hinweise": [
+       {
+        "text": "neues Brutto 3 328 €",
+        "punkte": 1
+       },
+       {
+        "text": "32 % Abzüge berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Bruttolohn und Nettolohn."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Bruttolohn ist der vereinbarte Lohn vor Abzügen. Der Nettolohn ist der Betrag, der nach Abzug von Lohnsteuer, Zuschlägen und Sozialversicherung ausgezahlt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Brutto: vereinbarter Lohn vor Abzügen",
+        "punkte": 1
+       },
+       {
+        "text": "Netto: ausgezahlter Betrag nach Abzug von Steuern und Sozialversicherung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die auf einer Lohnabrechnung stehen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abrechnungszeitraum",
+       "Steuerklasse",
+       "Steuer-Identifikationsnummer",
+       "Sozialversicherungsnummer",
+       "Krankenkasse",
+       "Kirchensteuermerkmal"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u29",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 29,
+   "firma": "Systemhaus Brückenwerk",
+   "ausgangssituation": [
+    "Zwei Freunde möchten das IT-Systemhaus Brückenwerk gründen. Sie haben zusammen 30 000 € Startkapital und möchten ihr Privatvermögen schützen. Geplant sind Geschäftsanteile von 18 000 € und 12 000 €; der Gewinn wird nach dem Verhältnis der Geschäftsanteile verteilt.",
+    "Für die GmbH gilt: Mindeststammkapital 25 000 €, bei der Anmeldung muss mindestens die Hälfte des Mindeststammkapitals eingezahlt sein."
+   ],
+   "aufgabe": {
+    "titel": "Rechtsform für die Gründung wählen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Gründer."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rechtsform, die Sie den Gründern empfehlen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "GmbH",
+        "GbR",
+        "eingetragener Kaufmann (e. K.)",
+        "OHG"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "GmbH"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung mit der Haftung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In der GmbH haften die Gesellschafter grundsätzlich nur mit dem Gesellschaftsvermögen, nicht mit ihrem Privatvermögen. Die 25 000 € Mindeststammkapital können sie aufbringen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Gesellschafter haften grundsätzlich nur mit dem Gesellschaftsvermögen, nicht privat",
+        "punkte": 2
+       },
+       {
+        "text": "das Mindeststammkapital von 25 000 € können sie aufbringen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Betrag, der bei der Anmeldung mindestens eingezahlt sein muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12500,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 000 € / 2 = 12 500 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Hälfte des Mindeststammkapitals",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, ob die Gesellschafter bzw. der Inhaber beschränkt oder unbeschränkt haften."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rechtsform",
+        "Haftung"
+       ],
+       "zeilen": [
+        [
+         "GbR",
+         {
+          "loesung": [
+           "unbeschränkt",
+           "unbeschränkt persönlich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OHG",
+         {
+          "loesung": [
+           "unbeschränkt",
+           "unbeschränkt persönlich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "GmbH",
+         {
+          "loesung": [
+           "beschränkt",
+           "beschränkt auf das Gesellschaftsvermögen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "eingetragener Kaufmann",
+         {
+          "loesung": [
+           "unbeschränkt",
+           "unbeschränkt persönlich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "UG (haftungsbeschränkt)",
+         {
+          "loesung": [
+           "beschränkt",
+           "beschränkt auf das Gesellschaftsvermögen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "GbR, OHG und e. K. haften unbeschränkt mit dem Privatvermögen; GmbH und UG nur mit dem Gesellschaftsvermögen."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nachteile der GmbH gegenüber einer GbR."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "höherer Gründungsaufwand (Notar, Handelsregister)",
+       "höhere Kosten",
+       "Pflicht zur Bilanzierung",
+       "Veröffentlichung des Jahresabschlusses",
+       "Banken verlangen oft trotzdem private Bürgschaften"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die UG (haftungsbeschränkt) als Alternative."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die UG ist eine GmbH mit geringerem Stammkapital, Gründung ab 1 €. Auch sie haftet nur mit dem Gesellschaftsvermögen. Ein Viertel des Jahresüberschusses muss in eine Rücklage, bis das Kapital einer GmbH erreicht ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Gründung schon ab 1 € Stammkapital",
+        "punkte": 1
+       },
+       {
+        "text": "Haftung auf das Gesellschaftsvermögen beschränkt",
+        "punkte": 1
+       },
+       {
+        "text": "ein Viertel des Jahresüberschusses muss in eine Rücklage, bis 25 000 € erreicht sind",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei Organe, die jede GmbH haben muss."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geschäftsführer",
+       "Gesellschafterversammlung"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Im ersten Jahr werden 60 000 € Gewinn ausgeschüttet. Berechnen Sie den Anteil des Gründers mit 18 000 € Geschäftsanteil."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 36000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 000 / 30 000 = 60 %",
+       "60 000 € · 60 % = 36 000 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis der Anteile (60 %)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Schritt, mit dem die GmbH als juristische Person entsteht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Unterschrift unter den Gesellschaftsvertrag",
+        "Eintragung in das Handelsregister",
+        "Gewerbeanmeldung",
+        "Eröffnung des Geschäftskontos"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Die GmbH entsteht als juristische Person mit der Eintragung in das Handelsregister."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u30",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 30,
+   "firma": "Kieferorthopädie am Markt",
+   "ausgangssituation": [
+    "In der Kieferorthopädie am Markt erhalten neue Laptops im Behandlungsraum keine Netzwerkverbindung. Ein Laptop zeigt die Adresse 169.254.83.12. Anlage 1 zeigt einen Auszug aus dem DHCP-Server."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem DHCP-Server",
+     "spalten": [
+      "Einstellung",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Bereich",
+       "192.168.30.100 bis 192.168.30.150"
+      ],
+      [
+       "Lease-Dauer",
+       "8 Tage"
+      ],
+      [
+       "vergebene Adressen",
+       "51"
+      ],
+      [
+       "Status des Dienstes",
+       "gestartet"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Laptops erhalten keine Adresse per DHCP",
+    "punkte": 25,
+    "einleitung": [
+     "Sie erklären den Ablauf von DHCP und suchen den Fehler."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nachricht, die im jeweiligen Schritt gesendet wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "DHCP-Nachricht"
+       ],
+       "zeilen": [
+        [
+         "1: Client sucht einen Server",
+         {
+          "loesung": [
+           "DHCPDISCOVER",
+           "DHCP Discover",
+           "Discover"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2: Server bietet eine Adresse an",
+         {
+          "loesung": [
+           "DHCPOFFER",
+           "DHCP Offer",
+           "Offer"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3: Client fordert die Adresse an",
+         {
+          "loesung": [
+           "DHCPREQUEST",
+           "DHCP Request",
+           "Request"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4: Server bestätigt",
+         {
+          "loesung": [
+           "DHCPACK",
+           "DHCP Ack",
+           "Ack",
+           "Acknowledge"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "DHCPDISCOVER (Broadcast), DHCPOFFER, DHCPREQUEST, DHCPACK; danach nutzt der Client die Adresse für die Lease-Dauer"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum der Client die erste Nachricht als Broadcast sendet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Client hat noch keine IP-Adresse und weiß nicht, wo ein DHCP-Server ist. Deshalb sendet er DHCPDISCOVER als Broadcast an alle Geräte im Netz."
+      ],
+      "hinweise": [
+       {
+        "text": "er hat noch keine IP-Adresse und kennt die Adresse des DHCP-Servers nicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Adresse 169.254.83.12 über das Problem aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "169.254.83.12 ist eine APIPA-Adresse aus 169.254.0.0/16. Windows vergibt sie sich selbst, wenn kein DHCP-Server geantwortet hat."
+      ],
+      "hinweise": [
+       {
+        "text": "APIPA-Adresse aus 169.254.0.0/16, die Windows selbst vergibt",
+        "punkte": 1
+       },
+       {
+        "text": "kein DHCP-Server hat geantwortet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Adressen im DHCP-Bereich aus Anlage 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 51,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "150 − 100 + 1 = 51 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "erste und letzte Adresse mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, warum die neuen Laptops keine Adresse erhalten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Alle 51 Adressen sind vergeben, der Bereich ist voll. Bei 8 Tagen Lease-Dauer bleiben auch Adressen von Geräten belegt, die nicht mehr im Netz sind."
+      ],
+      "hinweise": [
+       {
+        "text": "alle 51 Adressen des Bereichs sind vergeben",
+        "punkte": 2
+       },
+       {
+        "text": "wegen der Lease-Dauer von 8 Tagen bleiben Adressen alter oder abwesender Geräte belegt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei weitere mögliche Ursachen und wie Sie sie prüfen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "DHCP-Dienst gestoppt: Status des Dienstes am Server prüfen.",
+       "Falsches VLAN am Switchport oder Dose nicht gepatcht: Port-Konfiguration und Patchfeld prüfen.",
+       "WLAN-Anmeldung oder Kabel gestört: Link-LED, anderes Kabel, WLAN-Anmeldung prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Ursache mit Prüfung, z. B. DHCP-Dienst gestoppt: Dienst am Server prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Ursache mit Prüfung, z. B. falsches VLAN oder Dose nicht gepatcht: Port und Patchfeld prüfen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die der DHCP-Server außer der IP-Adresse mitliefert."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Subnetzmaske",
+       "Standardgateway",
+       "DNS-Server",
+       "Lease-Dauer",
+       "Domänenname",
+       "Zeitserver"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Befehl, mit dem der Laptop nach der Behebung erneut eine Adresse anfordert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "ipconfig /release",
+        "ipconfig /renew",
+        "ipconfig /flushdns",
+        "ping 192.168.30.1"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "ipconfig /renew"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Der Bereich wird bis 192.168.30.199 erweitert. Berechnen Sie die Anzahl der danach freien Adressen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 49,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "199 − 100 + 1 = 100 Adressen",
+       "100 − 51 belegte = 49 freie Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Größe des Bereichs (100)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u31",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 31,
+   "firma": "Gartenbau Immergrün",
+   "ausgangssituation": [
+    "Ein Auszubildender bei Gartenbau Immergrün fragt, was passiert, wenn er www.beispiel.de im Browser eingibt. Außerdem ist der eigene Webshop www.immergruen-shop.de vom Büro-PC eines Kollegen nicht mehr erreichbar, seit er zu einem neuen Anbieter umgezogen ist. Von allen anderen PCs aus funktioniert er."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "hosts-Datei des betroffenen PCs (Auszug)",
+     "zeilen": [
+      "127.0.0.1 localhost",
+      "192.168.7.20 www.immergruen-shop.de"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Namensauflösung Schritt für Schritt",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären die Namensauflösung und suchen den Fehler. Anlage 1 zeigt die hosts-Datei des betroffenen PCs."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Station der Namensauflösung, die die genannte Aufgabe übernimmt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe",
+        "Station"
+       ],
+       "zeilen": [
+        [
+         "nimmt die Anfrage des PCs an und fragt für ihn weiter",
+         {
+          "loesung": [
+           "Resolver",
+           "rekursiver DNS-Server",
+           "DNS-Server des Routers",
+           "lokaler DNS-Server"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "verweist auf die Nameserver der Zone .de",
+         {
+          "loesung": [
+           "Root-Server",
+           "Root-Nameserver"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "verweist auf die Nameserver von beispiel.de",
+         {
+          "loesung": [
+           "TLD-Server",
+           "Nameserver der Zone .de",
+           "de-Nameserver",
+           "TLD-Nameserver"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "liefert den A- bzw. AAAA-Eintrag für www.beispiel.de",
+         {
+          "loesung": [
+           "autoritativer Nameserver",
+           "Nameserver von beispiel.de",
+           "autoritativer Nameserver von beispiel.de"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Resolver (z. B. der Router) → Root-Server → Nameserver von .de → autoritativer Nameserver von beispiel.de; der Resolver gibt die Antwort an den PC zurück."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Rolle der DNS-Cache und die hosts-Datei des PCs spielen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vor jeder Anfrage schaut der PC in seinen DNS-Cache und in die hosts-Datei. Steht der Name dort, nimmt er diese Adresse sofort, ohne den DNS-Server zu fragen. Das ist schnell, kann aber veraltete Einträge liefern."
+      ],
+      "hinweise": [
+       {
+        "text": "vor der Anfrage prüft der PC Cache und hosts-Datei",
+        "punkte": 1
+       },
+       {
+        "text": "ein Eintrag dort wird sofort verwendet, ohne den DNS-Server zu fragen",
+        "punkte": 1
+       },
+       {
+        "text": "das beschleunigt, kann aber veraltete Einträge liefern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der TTL eines DNS-Eintrags."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die TTL legt fest, wie lange Resolver und PCs eine Antwort zwischenspeichern dürfen. Danach wird neu gefragt. Bis dahin kann nach einem Umzug noch die alte Adresse genutzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Lebensdauer, wie lange eine Antwort zwischengespeichert werden darf",
+        "punkte": 1
+       },
+       {
+        "text": "danach wird neu gefragt",
+        "punkte": 1
+       },
+       {
+        "text": "bis zum Ablauf können veraltete Adressen genutzt werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Typ des DNS-Eintrags."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe des Eintrags",
+        "Typ"
+       ],
+       "zeilen": [
+        [
+         "ordnet einem Namen eine IPv4-Adresse zu",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ordnet einem Namen eine IPv6-Adresse zu",
+         {
+          "loesung": [
+           "AAAA"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nennt den Mailserver einer Domain",
+         {
+          "loesung": [
+           "MX"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "verweist als Alias auf einen anderen Namen",
+         {
+          "loesung": [
+           "CNAME"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ordnet einer IP-Adresse einen Namen zu",
+         {
+          "loesung": [
+           "PTR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "A, AAAA, MX, CNAME, PTR"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, warum nur dieser PC den Webshop nicht erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In der hosts-Datei steht www.immergruen-shop.de noch mit der alten Adresse 192.168.7.20. Der PC nutzt diesen Eintrag vor jeder DNS-Anfrage und landet beim alten Server. Der Eintrag muss entfernt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "der hosts-Eintrag wird vor dem DNS-Server verwendet",
+        "punkte": 2
+       },
+       {
+        "text": "er zeigt noch auf die alte Adresse; Eintrag entfernen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Befehl, der danach den DNS-Cache unter Windows leert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "ipconfig /flushdns",
+        "ipconfig /renew",
+        "nslookup /clear",
+        "arp -d"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "ipconfig /flushdns"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Befehle, mit denen Sie prüfen, welche IP-Adresse ein Name liefert."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nslookup www.beispiel.de",
+       "dig www.beispiel.de",
+       "Resolve-DnsName www.beispiel.de",
+       "ping www.beispiel.de (zeigt die aufgelöste Adresse)"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Port, über den DNS-Anfragen üblicherweise gestellt werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "UDP 53",
+        "TCP 80",
+        "UDP 67",
+        "TCP 443"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "UDP-Port 53 (bei großen Antworten TCP 53)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u32",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 32,
+   "firma": "Tischlerei Rauch",
+   "ausgangssituation": [
+    "In der Tischlerei Rauch sendet PC1 (192.168.1.10/24) Daten an den Auftragsserver 192.168.2.80/24 im Nachbarnetz. Das Standardgateway von PC1 ist der Router 192.168.1.1. Zwischen den Netzen arbeitet der Router ohne NAT. Anlage 1 nennt die MAC-Adressen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "MAC-Adressen",
+     "spalten": [
+      "Gerät",
+      "MAC-Adresse"
+     ],
+     "zeilen": [
+      [
+       "PC1",
+       "00-1B-44-11-3A-B7"
+      ],
+      [
+       "Router, Schnittstelle 192.168.1.1",
+       "00-1B-44-22-10-01"
+      ],
+      [
+       "Router, Schnittstelle 192.168.2.1",
+       "00-1B-44-22-10-02"
+      ],
+      [
+       "Auftragsserver",
+       "00-1B-44-33-5C-0E"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "MAC- und IP-Adressen im Zusammenspiel",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären einem Kollegen, welche Adressen wo verwendet werden."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Adressen im Frame, den PC1 in sein Netz sendet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Quell-IP",
+         "art": "ip",
+         "loesung": [
+          "192.168.1.10"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ziel-IP",
+         "art": "ip",
+         "loesung": [
+          "192.168.2.80"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Quell-MAC",
+         "art": "text",
+         "loesung": [
+          "00-1B-44-11-3A-B7",
+          "00:1B:44:11:3A:B7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ziel-MAC",
+         "art": "text",
+         "loesung": [
+          "00-1B-44-22-10-01",
+          "00:1B:44:22:10:01"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Quell-IP 192.168.1.10, Ziel-IP 192.168.2.80 (Server), Quell-MAC von PC1, Ziel-MAC des Routers (Schnittstelle im Netz 192.168.1.0/24)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum als Ziel-MAC nicht die MAC-Adresse des Servers eingetragen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Server liegt in einem anderen Netz. MAC-Adressen gelten nur innerhalb eines Netzabschnitts; deshalb geht der Frame zuerst an den Router als Standardgateway."
+      ],
+      "hinweise": [
+       {
+        "text": "der Server liegt nicht im eigenen Netz, MAC-Adressen gelten nur im eigenen Netzabschnitt",
+        "punkte": 2
+       },
+       {
+        "text": "der Frame muss zuerst zum Router (Standardgateway)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie PC1 die MAC-Adresse des Routers ermittelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "PC1 sendet per ARP einen Broadcast „Wer hat 192.168.1.1?“. Der Router antwortet mit seiner MAC-Adresse, PC1 speichert sie im ARP-Cache."
+      ],
+      "hinweise": [
+       {
+        "text": "ARP-Anfrage als Broadcast: „Wer hat 192.168.1.1?“",
+        "punkte": 1
+       },
+       {
+        "text": "der Router antwortet mit seiner MAC-Adresse",
+        "punkte": 1
+       },
+       {
+        "text": "PC1 speichert sie im ARP-Cache",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Switch lernt, an welchem Anschluss PC1 hängt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Switch liest bei jedem eingehenden Frame die Quell-MAC und trägt sie mit dem Eingangsanschluss in seine MAC-Adresstabelle ein. Frames an diese MAC schickt er danach nur noch an diesen Anschluss."
+      ],
+      "hinweise": [
+       {
+        "text": "liest bei jedem eingehenden Frame die Quell-MAC-Adresse",
+        "punkte": 1
+       },
+       {
+        "text": "trägt sie mit dem Anschluss in die MAC-Adresstabelle ein",
+        "punkte": 1
+       },
+       {
+        "text": "Frames an diese MAC gehen künftig nur an diesen Anschluss",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Adressen der Router beim Weiterleiten in das Netz des Servers ändert und welche gleich bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Router setzt einen neuen Frame mit seiner MAC-Adresse als Quelle und der MAC des Servers als Ziel. Die IP-Adressen bleiben von Ende zu Ende gleich."
+      ],
+      "hinweise": [
+       {
+        "text": "MAC-Adressen werden neu gesetzt: Quelle Router, Ziel Server",
+        "punkte": 2
+       },
+       {
+        "text": "Quell- und Ziel-IP bleiben gleich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Befehl, der unter Windows den ARP-Cache anzeigt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "arp -a",
+        "ipconfig /all",
+        "netstat -r",
+        "tracert"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "arp -a"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die OSI-Schicht, auf der die MAC-Adresse und die IP-Adresse verwendet werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "MAC-Adresse (Schicht)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "IP-Adresse (Schicht)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "MAC-Adresse Schicht 2, IP-Adresse Schicht 3"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Länge einer MAC-Adresse."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "32 Bit",
+        "48 Bit",
+        "64 Bit",
+        "128 Bit"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "48 Bit (6 Byte)"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Unterschiede zwischen MAC-Adresse und IP-Adresse."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "MAC fest in der Netzwerkkarte, IP wird vergeben",
+       "MAC gilt nur im eigenen Netzabschnitt, IP Ende zu Ende",
+       "MAC 48 Bit, IPv4 32 Bit",
+       "MAC Schicht 2, IP Schicht 3"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u33",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 33,
+   "firma": "Architekturbüro Hellwig",
+   "ausgangssituation": [
+    "Im Architekturbüro Hellwig werden 12 neue Arbeitsplätze mit je zwei Netzwerkanschlüssen eingerichtet. Der Etagenverteiler ist 65 m entfernt, der Serverraum im Nachbargebäude 250 m. Die Verbindung zum Serverraum soll mit 10GBASE-SR (10 Gbit/s) laufen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Reichweiten bei 10GBASE-SR",
+     "spalten": [
+      "Faser",
+      "Reichweite"
+     ],
+     "zeilen": [
+      [
+       "OM1",
+       "33 m"
+      ],
+      [
+       "OM2",
+       "82 m"
+      ],
+      [
+       "OM3",
+       "300 m"
+      ],
+      [
+       "OM4",
+       "400 m"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kabel für neue Arbeitsplätze",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die Verkabelung. Anlage 1 zeigt Reichweiten von Glasfasern für 10GBASE-SR."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Kabelwahl zwischen Etagenverteiler und Arbeitsplatzdosen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Cat-6A-Installation (z. B. Cat-7-Verlegekabel): 65 m liegen unter der Höchstlänge von 100 m, 10 Gbit/s sind möglich, die Verkabelung bleibt lange nutzbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Cat 6A bzw. Cat-7-Verlegekabel, 65 m liegen unter 100 m",
+        "punkte": 1
+       },
+       {
+        "text": "10 Gbit/s möglich",
+        "punkte": 1
+       },
+       {
+        "text": "zukunftssicher für viele Jahre",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Verbindung sich zwischen Etagenverteiler und Serverraum eignet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kupfer reicht nur bis 100 m. Glasfaser überbrückt die 250 m, z. B. Multimode OM4 (bis 400 m bei 10GBASE-SR) oder Singlemode OS2. Sie trennt die Gebäude zudem galvanisch."
+      ],
+      "hinweise": [
+       {
+        "text": "Kupfer nur bis 100 m, also Glasfaser",
+        "punkte": 1
+       },
+       {
+        "text": "passende Faser für 250 m, z. B. Multimode OM4 oder Singlemode OS2",
+        "punkte": 1
+       },
+       {
+        "text": "galvanische Trennung der Gebäude",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Multimode-Fasern, die die 250 m mit 10GBASE-SR schaffen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "OM1",
+        "OM2",
+        "OM3",
+        "OM4"
+       ],
+       "richtig": [
+        2,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "OM3 (300 m) und OM4 (400 m) schaffen 250 m, OM1 und OM2 nicht."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zwischen Installationskabel und Patchkabel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Das Installationskabel hat starre Adern; das Patchkabel flexible Litzen.",
+       "Das Installationskabel wird fest in Kanälen verlegt und auf Dose und Patchfeld aufgelegt; das Patchkabel verbindet steckbar Patchfeld und Switch bzw. Dose und PC."
+      ],
+      "hinweise": [
+       {
+        "text": "Installationskabel mit starren Adern, Patchkabel mit flexiblen Litzen",
+        "punkte": 2
+       },
+       {
+        "text": "Installationskabel fest verlegt und aufgelegt, Patchkabel steckbar zwischen Patchfeld und Switch bzw. Dose und PC",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Ports am Patchfeld, wenn zu den Anschlüssen 25 % Reserve kommen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ports",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 2 = 24 Anschlüsse",
+       "24 · 1,25 = 30 Ports"
+      ],
+      "hinweise": [
+       {
+        "text": "24 Anschlüsse gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Jeder Anschluss bekommt ein eigenes Kabel von 65 m. Berechnen Sie die Kabelmenge in Metern mit 10 % Zuschlag für Verschnitt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 1716,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 65 m = 1 560 m",
+       "1 560 m · 1,1 = 1 716 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Grundmenge 1 560 m",
+        "punkte": 1
+       },
+       {
+        "text": "Zuschlag 10 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Steckverbinder für Twisted-Pair-Kupfer an der Netzwerkdose."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "RJ45 (8P8C)",
+        "LC",
+        "SC",
+        "BNC"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "RJ45 (8P8C)"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Bereiche der strukturierten Verkabelung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Primärbereich (Gelände- bzw. Gebäudeverbindung)",
+       "Sekundärbereich (Steigbereich zwischen Etagen)",
+       "Tertiärbereich (Etage bis zur Dose)"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Bereich, zu dem die Verbindung zum Nachbargebäude gehört."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Primärbereich",
+        "Sekundärbereich",
+        "Tertiärbereich"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Primärbereich: Verbindung zwischen Gebäuden"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u34",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 34,
+   "firma": "Steuerbüro Wendland",
+   "ausgangssituation": [
+    "Im Besprechungsraum des Steuerbüros Wendland sollen bis zu 20 Laptops und Smartphones per WLAN arbeiten. Im Haus funken bereits mehrere WLANs der Nachbarn im 2,4-GHz-Band. Der Access Point schafft im 5-GHz-Band netto etwa 600 Mbit/s, die sich alle Geräte teilen.",
+    "Bei Videokonferenzen braucht jedes Gerät etwa 4 Mbit/s, der Internetanschluss hat 100 Mbit/s. Im 2,4-GHz-Band liegen die Kanäle 5 MHz auseinander, ein Kanal ist etwa 20 MHz breit."
+   ],
+   "aufgabe": {
+    "titel": "WLAN im Besprechungsraum",
+    "punkte": 24,
+    "einleitung": [
+     "Sie richten das WLAN ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Frequenzband Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "5 GHz: mehr überlappungsfreie Kanäle, weniger Störungen durch die Nachbarn und höhere Datenraten. Die geringere Reichweite stört in einem Raum nicht. 2,4 GHz kann für ältere Geräte zusätzlich aktiv bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "5 GHz: mehr überlappungsfreie Kanäle, weniger Störungen durch die Nachbar-WLANs",
+        "punkte": 2
+       },
+       {
+        "text": "höhere Datenrate; geringere Reichweite ist in einem Raum kein Nachteil",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum sich die Kanäle im 2,4-GHz-Band überlappen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Kanäle liegen nur 5 MHz auseinander, ein Kanal ist aber etwa 20 MHz breit. Benachbarte Kanäle nutzen also dieselben Frequenzen und stören sich."
+      ],
+      "hinweise": [
+       {
+        "text": "Kanalabstand 5 MHz, Kanalbreite etwa 20 MHz, benachbarte Kanäle teilen sich Frequenzen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die drei überlappungsfreien Kanäle im 2,4-GHz-Band in aufsteigender Reihenfolge."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erster Kanal",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zweiter Kanal",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "dritter Kanal",
+         "art": "zahl",
+         "loesung": [
+          "11"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Kanäle 1, 6 und 11"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Verschlüsselung, die Sie einstellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "WEP",
+        "WPA mit TKIP",
+        "WPA3-Personal",
+        "offenes Netz mit Webseite zur Anmeldung"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "WPA3-Personal (SAE), ersatzweise WPA3/WPA2-Übergangsmodus für ältere Geräte, mit langem, zufälligem Passwort"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Mandanten ein eigenes Gäste-WLAN bekommen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Gäste-WLAN kommen Mandanten nur ins Internet, nicht ins interne Netz mit den Steuerdaten. Das Passwort des internen WLANs muss nicht weitergegeben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Gäste werden vom internen Netz mit den Mandantendaten getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "das interne WLAN-Passwort bleibt geheim",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie bei der Montage des Access Points beachten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zentral und erhöht montieren, z. B. an der Decke",
+       "nicht hinter Metallschränken",
+       "per PoE mit dem Switch verbinden",
+       "Kanal nicht mit Nachbarnetzen überlappen lassen"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate je Gerät, wenn alle 20 Geräte gleichzeitig senden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 Mbit/s / 20 = 30 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenrate durch die Anzahl der Geräte geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Internetanschlusses in Prozent, wenn alle 20 Geräte an einer Videokonferenz teilnehmen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 80,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 · 4 Mbit/s = 80 Mbit/s",
+       "80 / 100 · 100 % = 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf aller Geräte (80 Mbit/s)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile von Wi-Fi 6 (802.11ax) bei vielen gleichzeitigen Geräten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "OFDMA: mehrere Geräte in einer Übertragung",
+       "MU-MIMO in beide Richtungen",
+       "Target Wake Time spart Akku",
+       "höhere Datenrate"
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Vorteil, den Access Point über PoE anzuschließen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit PoE kommen Strom und Daten über ein Netzwerkkabel. An der Decke ist keine Steckdose und kein eigenes Netzteil nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "Strom und Daten über ein einziges Netzwerkkabel",
+        "punkte": 1
+       },
+       {
+        "text": "keine Steckdose und kein Netzteil am Montageort nötig",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u35",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 35,
+   "firma": "Sanitätshaus Wohlgemut",
+   "ausgangssituation": [
+    "Ein Mitarbeiter in der Filiale Süd des Sanitätshauses Wohlgemut meldet, dass der Warenwirtschaftsserver 10.2.0.20 in der Zentrale nicht erreichbar ist. Die Filiale ist über einen VPN-Tunnel mit der Zentrale verbunden.",
+    "Sie führen tracert 10.2.0.20 aus (Anlage 1). Ein ping auf das Gateway der Filiale mit 20 Paketen ergibt die Laufzeiten 1 ms und keine Verluste; ein ping auf 10.255.0.1 ergibt bei 20 gesendeten Paketen 3 Verluste."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausgabe von tracert 10.2.0.20",
+     "spalten": [
+      "Hop",
+      "Messung 1",
+      "Messung 2",
+      "Messung 3",
+      "Antwort"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "<1 ms",
+       "<1 ms",
+       "<1 ms",
+       "192.168.5.1"
+      ],
+      [
+       "2",
+       "8 ms",
+       "9 ms",
+       "10 ms",
+       "10.255.0.1"
+      ],
+      [
+       "3",
+       "*",
+       "*",
+       "*",
+       "Zeitüberschreitung"
+      ],
+      [
+       "4",
+       "*",
+       "*",
+       "*",
+       "Zeitüberschreitung"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Server in der Zentrale nicht erreichbar",
+    "punkte": 24,
+    "einleitung": [
+     "Sie werten die Ausgaben aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ping prüft und was tracert zusätzlich zeigt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "ping sendet ICMP Echo Requests und wartet auf Echo Replies; so sieht man, ob das Ziel antwortet und wie lange das dauert.",
+       "tracert zeigt zusätzlich jeden Router (Hop) auf dem Weg zum Ziel."
+      ],
+      "hinweise": [
+       {
+        "text": "ping prüft mit ICMP Echo Request und Echo Reply, ob ein Ziel antwortet, und misst die Laufzeit",
+        "punkte": 2
+       },
+       {
+        "text": "tracert zeigt zusätzlich jeden Router auf dem Weg zum Ziel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie tracert die Router auf dem Weg ermittelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "tracert sendet Pakete mit steigender TTL. Jeder Router verringert die TTL um 1; erreicht sie 0, verwirft er das Paket und schickt eine ICMP-Meldung „Time Exceeded“ zurück. So meldet sich jeder Router auf dem Weg."
+      ],
+      "hinweise": [
+       {
+        "text": "sendet Pakete mit TTL 1, 2, 3 und so weiter",
+        "punkte": 1
+       },
+       {
+        "text": "jeder Router verringert die TTL; bei 0 verwirft er das Paket und meldet „Time Exceeded“ zurück",
+        "punkte": 1
+       },
+       {
+        "text": "so antwortet jeder Router auf dem Weg einmal",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus Anlage 1 die Adresse und die Nummer des letzten Hops, der antwortet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.255.0.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Hop-Nummer",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Hop 2, 10.255.0.1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wo das Problem nach Anlage 1 wahrscheinlich liegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Gateway der Filiale und der VPN- bzw. WAN-Router 10.255.0.1 antworten. Ab Hop 3 kommt nichts mehr: Das Problem liegt hinter 10.255.0.1, z. B. ein gestörter VPN-Tunnel, eine gestörte Leitung zur Zentrale oder eine fehlende Route auf dem Rückweg."
+      ],
+      "hinweise": [
+       {
+        "text": "Gateway und nächster Router antworten",
+        "punkte": 1
+       },
+       {
+        "text": "ab Hop 3 keine Antwort, das Problem liegt hinter 10.255.0.1",
+        "punkte": 1
+       },
+       {
+        "text": "z. B. VPN-Tunnel oder Leitung zur Zentrale gestört oder Route auf dem Rückweg fehlt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum „Zeitüberschreitung“ in tracert nicht immer ein Fehler ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Manche Router und Firewalls beantworten ICMP absichtlich nicht; dann erscheinen Sterne, obwohl der Verkehr weiterläuft. Entscheidend ist, ob das Ziel selbst erreichbar ist und die Anwendung funktioniert."
+      ],
+      "hinweise": [
+       {
+        "text": "manche Router oder Firewalls beantworten ICMP bewusst nicht",
+        "punkte": 2
+       },
+       {
+        "text": "entscheidend ist, ob das Ziel und die Anwendung erreichbar sind",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Laufzeit der drei Messungen zu Hop 2 aus Anlage 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(8 + 9 + 10) / 3 = 9 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch 3 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Paketverlust beim ping auf 10.255.0.1 in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 / 20 · 100 % = 15 %"
+      ],
+      "hinweise": [
+       {
+        "text": "verlorene und gesendete Pakete richtig angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Protokoll, das ping verwendet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "ICMP",
+        "TCP",
+        "UDP",
+        "ARP"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "ICMP (Echo Request und Echo Reply)"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei nächste Schritte, um den Fehler weiter einzugrenzen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Status des VPN-Tunnels am Router prüfen",
+       "Kollegen in der Zentrale fragen, ob der Server dort erreichbar ist",
+       "Routing-Tabelle prüfen",
+       "beim Provider nach einer Störung fragen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u36",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 36,
+   "firma": "Planungsbüro Kranzberg",
+   "ausgangssituation": [
+    "Ein neuer Netzwerkdrucker soll für alle 15 Beschäftigten des Planungsbüros Kranzberg nutzbar sein. Die PCs erhalten ihre Adressen per DHCP. Anlage 1 zeigt einen Auszug aus der Statusseite des Druckers.",
+    "Eine Tonerkartusche kostet 120 € und reicht für 9 000 Seiten, ein Blatt Papier kostet 0,01 €. Jede beschäftigte Person druckt im Monat etwa 400 Seiten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Statusseite des Druckers (Auszug)",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Modell",
+       "Laserdrucker A4 Farbe"
+      ],
+      [
+       "MAC-Adresse",
+       "3C-2A-F4-91-0B-7E"
+      ],
+      [
+       "IP-Adresse",
+       "192.168.40.117 (DHCP)"
+      ],
+      [
+       "Firmware",
+       "2.4.1"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkdrucker für alle einbinden",
+    "punkte": 24,
+    "einleitung": [
+     "Sie binden den Drucker ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Wege, wie der Drucker immer dieselbe IP-Adresse erhält."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "DHCP-Reservierung: Der DHCP-Server gibt der MAC-Adresse des Druckers immer dieselbe Adresse.",
+       "Statische Adresse am Drucker, die außerhalb des DHCP-Bereichs liegt oder dort ausgeschlossen ist."
+      ],
+      "hinweise": [
+       {
+        "text": "DHCP-Reservierung: feste Zuordnung der IP-Adresse zur MAC-Adresse des Druckers",
+        "punkte": 2
+       },
+       {
+        "text": "statische Adresse am Drucker außerhalb des DHCP-Bereichs bzw. mit Ausschluss im DHCP-Server",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus Anlage 1 die Angabe, die Sie für die DHCP-Reservierung brauchen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "MAC-Adresse",
+         "art": "text",
+         "loesung": [
+          "3C-2A-F4-91-0B-7E",
+          "3C:2A:F4:91:0B:7E",
+          "3c2af4910b7e"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "MAC-Adresse 3C-2A-F4-91-0B-7E"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die PCs den Drucker über einen DNS-Namen ansprechen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die PCs nutzen einen Namen wie drucker-og1.buero.local. Ändert sich die IP-Adresse, wird nur der DNS-Eintrag geändert und nicht die Einstellung auf 15 PCs."
+      ],
+      "hinweise": [
+       {
+        "text": "die PCs verbinden sich mit einem Namen wie drucker-og1.buero.local",
+        "punkte": 1
+       },
+       {
+        "text": "ändert sich die IP-Adresse, wird nur der DNS-Eintrag angepasst, nicht jeder PC",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den üblichen TCP- bzw. UDP-Port."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Protokoll",
+        "Port"
+       ],
+       "zeilen": [
+        [
+         "RAW-Druck (JetDirect)",
+         {
+          "loesung": [
+           "9100"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IPP",
+         {
+          "loesung": [
+           "631"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "LPD",
+         {
+          "loesung": [
+           "515"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SNMP (Statusabfrage)",
+         {
+          "loesung": [
+           "161"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "RAW 9100, IPP 631 (IPPS ebenfalls 631 mit TLS), LPD 515, SNMP 161"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie den Drucker absichern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Das Standard-Passwort der Weboberfläche ändern und den Zugriff auf die Verwaltung beschränken.",
+       "Die Firmware aktualisieren und nicht benötigte Dienste wie Telnet oder FTP abschalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Standard-Passwort der Weboberfläche ändern bzw. Zugriff beschränken",
+        "punkte": 2
+       },
+       {
+        "text": "Firmware aktualisieren und nicht benötigte Dienste abschalten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile, den Drucker über einen Druckserver freizugeben."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Treiber werden zentral verteilt",
+       "Druckaufträge zentral überwachen",
+       "Berechtigungen zentral vergeben",
+       "Kontingente und Abrechnung je Person"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je Seite für Toner und Papier in Cent, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ct",
+       "ergebnis": 2.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Toner: 120 € / 9 000 = 0,01333 € = 1,33 ct",
+       "Papier: 1 ct",
+       "zusammen 2,33 ct"
+      ],
+      "hinweise": [
+       {
+        "text": "Tonerkosten je Seite",
+        "punkte": 1
+       },
+       {
+        "text": "Papier addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten für Toner und Papier mit dem ungerundeten Wert aus g."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 140,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 400 = 6 000 Seiten",
+       "6 000 · 0,023333 € = 140,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Seiten im Monat (6 000)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u37",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 37,
+   "firma": "Bioladen Kornblume",
+   "ausgangssituation": [
+    "Im Bioladen Kornblume zeigt ipconfig auf einem Kassen-PC mehrere IPv6-Adressen an. Ein Kollege ist verwirrt und bittet Sie um Hilfe. Der Laden erhält vom Provider das Präfix 2001:db8:10::/56."
+   ],
+   "aufgabe": {
+    "titel": "IPv6-Adressen lesen und kürzen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären die IPv6-Adressen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kürzeste Schreibweise der Adresse 2001:0db8:0000:0000:0a00:0000:0000:0042."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "gekürzte Adresse",
+         "art": "text",
+         "loesung": [
+          "2001:db8::a00:0:0:42"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "2001:db8::a00:0:0:42"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Regeln, nach denen Sie in a gekürzt haben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Führende Nullen in jedem Block dürfen entfallen (0db8 → db8, 0a00 → a00).",
+       "Eine Folge von Null-Blöcken darf genau einmal durch :: ersetzt werden; bei gleich langen Folgen wird die erste gekürzt."
+      ],
+      "hinweise": [
+       {
+        "text": "führende Nullen je Block weglassen",
+        "punkte": 2
+       },
+       {
+        "text": "die längste Folge von Null-Blöcken einmal durch :: ersetzen; bei gleich langen Folgen die erste",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Art der Adresse."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Adresse",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "fe80::1c2b:3aff:fe4d:12",
+         {
+          "loesung": [
+           "link-lokal",
+           "Link-Local",
+           "link-lokale Adresse",
+           "link-lokale Unicast-Adresse"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "::1",
+         {
+          "loesung": [
+           "Loopback",
+           "Loopback-Adresse"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ff02::1",
+         {
+          "loesung": [
+           "Multicast",
+           "Multicast alle Knoten",
+           "Multicast-Adresse"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2001:db8:10:1::25",
+         {
+          "loesung": [
+           "global",
+           "globale Unicast-Adresse",
+           "Global Unicast",
+           "global Unicast"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "fe80:: link-lokal (nur im eigenen Segment), ::1 Loopback, ff02::1 Multicast an alle Knoten im Segment, 2001:db8:10:1::25 globale Unicast-Adresse (hier aus dem Dokumentationsbereich)"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die vollständige Schreibweise der Adresse 2001:db8:0:1::25."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "vollständige Adresse",
+         "art": "text",
+         "loesung": [
+          "2001:0db8:0000:0001:0000:0000:0000:0025"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "2001:0db8:0000:0001:0000:0000:0000:0025"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Kassen-PC mehrere IPv6-Adressen gleichzeitig hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Schnittstelle hat immer eine link-lokale Adresse. Dazu kommen eine oder mehrere globale Adressen, z. B. per SLAAC, und oft temporäre Adressen der Privacy Extensions."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Schnittstelle hat immer eine link-lokale Adresse",
+        "punkte": 1
+       },
+       {
+        "text": "dazu globale Adressen, z. B. per SLAAC",
+        "punkte": 1
+       },
+       {
+        "text": "oft zusätzliche temporäre Adressen durch die Privacy Extensions",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der /64-Subnetze, die der Laden aus seinem /56-Präfix bilden kann."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Subnetze",
+       "ergebnis": 256,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 − 56 = 8 Bit für Subnetze",
+       "2⁸ = 256 Subnetze"
+      ],
+      "hinweise": [
+       {
+        "text": "8 Bit Unterschied erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "2 hoch 8 gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Schreibweise, die ungültig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "2001:db8::1",
+        "2001:db8::a::1",
+        "fe80::1",
+        "::1"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "2001:db8::a::1 ist ungültig, weil :: nur einmal vorkommen darf."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Adressbereich der globalen Unicast-Adressen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "2000::/3",
+        "fe80::/10",
+        "ff00::/8",
+        "fc00::/7"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "2000::/3 globale Unicast-Adressen; fe80::/10 link-lokal, ff00::/8 Multicast, fc00::/7 Unique Local"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile von IPv6 gegenüber IPv4."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "sehr großer Adressraum",
+       "kein NAT nötig",
+       "automatische Konfiguration per SLAAC",
+       "vereinfachter Header",
+       "Multicast statt Broadcast"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u38",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 38,
+   "firma": "Elektroinstallation Funke",
+   "ausgangssituation": [
+    "Die Elektroinstallation Funke betreibt einen eigenen Webshop und einen Mailserver. Beide sollen in einer DMZ stehen. Die Beschäftigten rufen ihre Mails von unterwegs ab und versenden sie verschlüsselt. Für Wartung aus der Ferne gibt es einen VPN-Zugang."
+   ],
+   "aufgabe": {
+    "titel": "Ports für die Firewall-Freigabe",
+    "punkte": 24,
+    "einleitung": [
+     "Sie legen die nötigen Freigaben in der Firewall fest."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die TCP-Ports, die für den Webshop aus dem Internet erreichbar sein müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "verschlüsselt (HTTPS)",
+         "art": "zahl",
+         "loesung": [
+          "443"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "unverschlüsselt (HTTP)",
+         "art": "zahl",
+         "loesung": [
+          "80"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "TCP 443 (HTTPS) und TCP 80 (HTTP, nur zur Weiterleitung auf HTTPS)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Port 80 nur zur Weiterleitung auf HTTPS offen bleibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wer die Adresse ohne https eingibt, landet auf Port 80 und wird sofort auf HTTPS weitergeleitet. Anmeldedaten und Zahlungsangaben werden so nie unverschlüsselt übertragen."
+      ],
+      "hinweise": [
+       {
+        "text": "Besucher, die ohne https tippen, sollen den Shop trotzdem erreichen",
+        "punkte": 1
+       },
+       {
+        "text": "Daten wie Passwörter und Zahlungsangaben dürfen nur verschlüsselt übertragen werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den TCP-Port für den Mailverkehr."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zweck",
+        "Port"
+       ],
+       "zeilen": [
+        [
+         "Empfang von anderen Mailservern (SMTP)",
+         {
+          "loesung": [
+           "25"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Versand durch die Beschäftigten mit STARTTLS (Submission)",
+         {
+          "loesung": [
+           "587"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Versand mit implizitem TLS (SMTPS)",
+         {
+          "loesung": [
+           "465"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abruf per IMAP mit TLS (IMAPS)",
+         {
+          "loesung": [
+           "993"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abruf per POP3 mit TLS (POP3S)",
+         {
+          "loesung": [
+           "995"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "25, 587, 465, 993, 995"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Ports bzw. Dienste, die nie direkt aus dem Internet erreichbar sein sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "TCP 3389 (RDP)",
+       "TCP 445 (SMB)",
+       "TCP 22 (SSH ohne Einschränkung)",
+       "TCP 3306 (MySQL)",
+       "TCP 1433 (SQL Server)"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Fernzugriff zur Wartung nur über das VPN erfolgen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Über das VPN bleiben Dienste wie RDP und SSH unsichtbar für das Internet und sind nicht direkt angreifbar. Das VPN verlangt eine eigene Anmeldung und verschlüsselt die Verbindung."
+      ],
+      "hinweise": [
+       {
+        "text": "Verwaltungsdienste sind dann nicht offen im Internet sichtbar und angreifbar",
+        "punkte": 2
+       },
+       {
+        "text": "das VPN verlangt eine Anmeldung und verschlüsselt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip „Default Deny“ einer Firewall."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die letzte Regel verbietet alles. Davor werden nur die Verbindungen erlaubt, die wirklich gebraucht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "alles, was nicht ausdrücklich erlaubt ist, wird verboten",
+        "punkte": 2
+       },
+       {
+        "text": "nur die benötigten Freigaben werden eingetragen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Webshop und Mailserver in einer DMZ stehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die DMZ ist ein eigenes Netzsegment zwischen Internet und internem Netz. Wird der Webshop übernommen, kommt der Angreifer nicht direkt an die internen PCs und Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "eigenes Netzsegment zwischen Internet und internem Netz",
+        "punkte": 2
+       },
+       {
+        "text": "wird ein Server übernommen, hat der Angreifer keinen direkten Zugriff auf das interne Netz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Regel, die eingehende Verbindungen zum Webshop richtig erlaubt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Quelle beliebig, Ziel Webshop, TCP 443, erlauben",
+        "Quelle beliebig, Ziel internes Netz, TCP 443, erlauben",
+        "Quelle beliebig, Ziel Webshop, alle Ports, erlauben",
+        "Quelle Webshop, Ziel internes Netz, alle Ports, erlauben"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Quelle beliebig, Ziel Webshop, TCP 443, erlauben"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u39",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 39,
+   "firma": "Großhandel Bergmann",
+   "ausgangssituation": [
+    "Der Großhandel Bergmann teilt sein Netz 192.168.20.0/24 in vier gleich große Subnetze auf: Verwaltung, Vertrieb, Lager und Reserve, in dieser Reihenfolge ab der ersten Adresse. Das Gateway bekommt jeweils die erste nutzbare Adresse."
+   ],
+   "aufgabe": {
+    "titel": "Ein Netz für drei Abteilungen aufteilen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie berechnen die Subnetze."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Präfixlänge und die Subnetzmaske der vier Subnetze."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfixlänge",
+         "art": "text",
+         "loesung": [
+          "/26",
+          "26"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Subnetzmaske",
+         "art": "maske",
+         "loesung": [
+          "255.255.255.192"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "/24 + 2 Bit = /26, Maske 255.255.255.192"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Netzadresse und Broadcastadresse der Subnetze."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Subnetz",
+        "Netzadresse",
+        "Broadcastadresse"
+       ],
+       "zeilen": [
+        [
+         "Verwaltung",
+         "192.168.20.0",
+         "192.168.20.63"
+        ],
+        [
+         "Vertrieb",
+         {
+          "loesung": [
+           "192.168.20.64"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "192.168.20.127"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Lager",
+         {
+          "loesung": [
+           "192.168.20.128"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "192.168.20.191"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Reserve",
+         {
+          "loesung": [
+           "192.168.20.192"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "192.168.20.255"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Vertrieb .64 bis .127, Lager .128 bis .191, Reserve .192 bis .255"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der nutzbaren Hostadressen je Subnetz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 62,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 − 26 = 6 Bit",
+       "2⁶ − 2 = 62"
+      ],
+      "hinweise": [
+       {
+        "text": "Hostanteil 6 Bit, minus 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Gateway und die letzte nutzbare Adresse im Vertrieb."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gateway",
+         "art": "ip",
+         "loesung": [
+          "192.168.20.65"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.20.126"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Gateway 192.168.20.65, letzte nutzbare 192.168.20.126"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Subnetz, in dem die Adresse 192.168.20.140 liegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Verwaltung",
+        "Vertrieb",
+        "Lager",
+        "Reserve"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Lager (192.168.20.128 bis .191)"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Das Lager braucht künftig 100 Adressen. Berechnen Sie die größte Präfixlänge, die dafür reicht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 25,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2⁶ − 2 = 62 reicht nicht, 2⁷ − 2 = 126 reicht",
+       "32 − 7 = 25, also /25"
+      ],
+      "hinweise": [
+       {
+        "text": "7 Bit Hostanteil ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "in die Präfixlänge umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Subnetze, wenn das /24-Netz stattdessen in /27-Netze geteilt wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Subnetze",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "27 − 24 = 3 Bit",
+       "2³ = 8 Subnetze"
+      ],
+      "hinweise": [
+       {
+        "text": "3 Bit für Subnetze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Abteilungen eigene Subnetze bekommen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Abteilung hat eine eigene, kleinere Broadcast-Domäne. Verkehr zwischen den Abteilungen läuft über den Router und lässt sich dort mit Regeln begrenzen, z. B. kein Zugriff des Lagers auf die Verwaltung."
+      ],
+      "hinweise": [
+       {
+        "text": "kleinere Broadcast-Domänen, weniger unnötiger Verkehr",
+        "punkte": 1
+       },
+       {
+        "text": "Verkehr zwischen Abteilungen lässt sich am Router bzw. an der Firewall regeln",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Netzadresse und Broadcastadresse keinem Gerät gegeben werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Netzadresse steht für das Netz als Ganzes, die Broadcastadresse richtet sich an alle Geräte des Netzes. Beide sind deshalb nicht für einzelne Geräte nutzbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Netzadresse bezeichnet das Netz selbst",
+        "punkte": 1
+       },
+       {
+        "text": "Broadcastadresse spricht alle Geräte im Netz an",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u40",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 40,
+   "firma": "Teehandel Wolkenblatt",
+   "ausgangssituation": [
+    "Eine Kundin schreibt von ihrer beim Kundenkonto hinterlegten E-Mail-Adresse an den Onlinehändler Teehandel Wolkenblatt: „Welche Daten haben Sie über mich gespeichert?“ Der Händler verschickt Pakete über einen Versanddienstleister und lässt Zahlungen über einen Zahlungsanbieter abwickeln."
+   ],
+   "aufgabe": {
+    "titel": "Auskunftsersuchen einer Kundin",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bearbeiten die Anfrage nach der DSGVO."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Artikel der DSGVO, auf den sich die Kundin beruft, und die Frist für die Antwort in Monaten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Artikel",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Frist (Monate)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Auskunftsrecht nach Art. 15 DSGVO; Antwort unverzüglich, spätestens innerhalb eines Monats"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Informationen, die in die Antwort gehören."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kopie der gespeicherten Daten",
+       "Zwecke der Verarbeitung",
+       "Empfänger der Daten",
+       "geplante Speicherdauer",
+       "Herkunft der Daten",
+       "Hinweis auf Berichtigung, Löschung, Widerspruch und Beschwerde"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Identität der Anfragenden geprüft werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Prüfung könnte jemand Fremdes die Daten der Kundin abfragen. Die Herausgabe an ihn wäre selbst eine Datenschutzverletzung."
+      ],
+      "hinweise": [
+       {
+        "text": "sonst könnte eine fremde Person die Daten der Kundin abfragen",
+        "punkte": 2
+       },
+       {
+        "text": "die Herausgabe an Unbefugte wäre selbst eine Datenschutzverletzung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Händler die Identität hier prüfen kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Anfrage kommt von der hinterlegten Adresse; die Auskunft kann über das Kundenkonto bereitgestellt werden. Bei Zweifeln fragt der Händler gezielt nach, ohne mehr Daten zu verlangen als nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "Abgleich mit der hinterlegten E-Mail-Adresse bzw. Antwort über das Kundenkonto, bei Zweifeln gezielte Rückfrage",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann und wie der Händler die Frist verlängern darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei komplexen oder vielen Anfragen kann die Frist um bis zu zwei weitere Monate verlängert werden. Die Kundin ist innerhalb des ersten Monats darüber und über die Gründe zu informieren."
+      ],
+      "hinweise": [
+       {
+        "text": "bei komplexen oder vielen Anfragen um bis zu zwei Monate",
+        "punkte": 2
+       },
+       {
+        "text": "die Kundin muss innerhalb eines Monats mit Gründen informiert werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Empfänger, die in der Auskunft dieses Händlers stehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Versanddienstleister erhält Name und Lieferadresse für die Zustellung.",
+       "Der Zahlungsanbieter erhält die Daten, die er für die Zahlung braucht."
+      ],
+      "hinweise": [
+       {
+        "text": "Versanddienstleister: erhält Name und Lieferadresse",
+        "punkte": 2
+       },
+       {
+        "text": "Zahlungsanbieter: erhält die Zahlungsdaten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, was die erste Kopie der Daten die Kundin kostet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "nichts",
+        "5 € Bearbeitungsgebühr",
+        "die Kosten nach Aufwand",
+        "die Portokosten"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Die erste Kopie ist unentgeltlich."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Rechte der Kundin nach der DSGVO."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Berichtigung",
+       "Löschung",
+       "Einschränkung der Verarbeitung",
+       "Widerspruch",
+       "Datenübertragbarkeit",
+       "Beschwerde bei der Aufsichtsbehörde"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stelle, bei der sich die Kundin beschweren kann, wenn der Händler nicht antwortet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Datenschutz-Aufsichtsbehörde",
+        "Verbraucherzentrale",
+        "Industrie- und Handelskammer",
+        "Bundesnetzagentur"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Bei der zuständigen Datenschutz-Aufsichtsbehörde"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u41",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 41,
+   "firma": "Logistik Hansen",
+   "ausgangssituation": [
+    "Eine Mitarbeiterin der Personalabteilung von Logistik Hansen hat auf dem Heimweg einen unverschlüsselten USB-Stick verloren. Darauf liegen die Gehaltslisten der 340 Beschäftigten für die letzten 12 Monate, je Person und Monat ein Datensatz."
+   ],
+   "aufgabe": {
+    "titel": "Verlorener USB-Stick mit Gehaltslisten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie unterstützen den Datenschutzbeauftragten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob eine meldepflichtige Datenschutzverletzung vorliegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Gehaltsdaten sind personenbezogen und sensibel, der Finder kann sie ohne Hürde lesen. Es besteht ein Risiko für die Betroffenen; die Meldung an die Aufsichtsbehörde ist nötig (Art. 33 DSGVO)."
+      ],
+      "hinweise": [
+       {
+        "text": "ja: personenbezogene, sensible Gehaltsdaten sind ungeschützt verloren",
+        "punkte": 2
+       },
+       {
+        "text": "der Finder kann sie ohne Hürde lesen, es besteht ein Risiko für die Betroffenen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob auch die Beschäftigten informiert werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Gehaltsdaten können für Betrug, Erpressung oder Bloßstellung missbraucht werden; das Risiko ist hoch. Deshalb sind die Beschäftigten zu benachrichtigen (Art. 34 DSGVO)."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, wegen des voraussichtlich hohen Risikos (Art. 34)",
+        "punkte": 1
+       },
+       {
+        "text": "Gehaltsdaten können zu Betrug, Erpressung oder Bloßstellung führen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Frist in Stunden und die Stelle, an die der Vorfall zu melden ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Frist (Stunden)",
+         "art": "zahl",
+         "loesung": [
+          "72"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Stelle",
+         "art": "text",
+         "loesung": [
+          "Aufsichtsbehörde",
+          "Datenschutz-Aufsichtsbehörde",
+          "Datenschutzaufsichtsbehörde",
+          "Landesdatenschutzbehörde"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "innerhalb von 72 Stunden nach Bekanntwerden an die Datenschutz-Aufsichtsbehörde"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schritte, die jetzt nötig sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenschutzbeauftragten und Vorgesetzte sofort informieren",
+       "Umfang ermitteln (welche Daten, wie viele Personen)",
+       "Vorfall dokumentieren",
+       "Meldung an die Aufsichtsbehörde",
+       "Beschäftigte informieren",
+       "Fundbüro bzw. Polizei einschalten"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die die Meldung an die Aufsichtsbehörde enthalten muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Art der Verletzung",
+       "Kategorien und ungefähre Zahl der Betroffenen und Datensätze",
+       "Name und Kontakt des Datenschutzbeauftragten",
+       "wahrscheinliche Folgen",
+       "ergriffene oder geplante Maßnahmen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der betroffenen Datensätze für die Meldung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Datensätze",
+       "ergebnis": 4080,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "340 · 12 = 4 080 Datensätze"
+      ],
+      "hinweise": [
+       {
+        "text": "Beschäftigte mal Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Maßnahmen, die so einen Fall künftig verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur verschlüsselte USB-Sticks zulassen",
+       "USB-Speicher per Richtlinie sperren",
+       "Daten über gesicherte Freigaben oder VPN statt USB transportieren",
+       "Fernlöschung bzw. Geräteverwaltung"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei organisatorische Maßnahmen, die so einen Fall künftig verhindern."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schulung der Beschäftigten",
+       "Regel zum Mitnehmen von Daten",
+       "Datenminimierung auf mobilen Datenträgern",
+       "Freigabe durch Vorgesetzte"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie eine sichere Verschlüsselung des Sticks die Lage verändert hätte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit sicherer Verschlüsselung und geheimem Schlüssel kann der Finder nichts lesen. Dann besteht voraussichtlich kein Risiko; Meldung und Benachrichtigung können entfallen. Dokumentiert wird der Vorfall trotzdem."
+      ],
+      "hinweise": [
+       {
+        "text": "der Finder hätte die Daten nicht lesen können",
+        "punkte": 1
+       },
+       {
+        "text": "voraussichtlich kein Risiko, Meldung und Benachrichtigung könnten entfallen (Vorfall trotzdem dokumentieren)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u42",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 42,
+   "firma": "Fahrradladen Speichenwerk",
+   "ausgangssituation": [
+    "Der Fahrradladen Speichenwerk führt einen E-Mail-Newsletter ein. Die Anmeldung läuft über die Webseite. Im ersten Monat meldeten sich 600 Personen an, 450 davon bestätigten ihre Anmeldung. Bis zum Monatsende meldeten sich 18 der bestätigten Empfänger wieder ab."
+   ],
+   "aufgabe": {
+    "titel": "Einwilligung für den Newsletter",
+    "punkte": 24,
+    "einleitung": [
+     "Sie richten die Anmeldung datenschutzgerecht ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an die Einwilligung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "freiwillig",
+       "für einen bestimmten Zweck",
+       "informiert",
+       "eindeutig durch aktive Handlung (kein vorangekreuztes Kästchen)",
+       "Hinweis auf jederzeitigen Widerruf",
+       "nachweisbar"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Double-Opt-in-Verfahren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach der Anmeldung erhält die Person eine E-Mail mit Bestätigungslink. Erst nach dem Klick wird sie eingetragen. Anmeldung und Bestätigung werden mit Zeitpunkt protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "nach der Anmeldung kommt eine E-Mail mit Bestätigungslink",
+        "punkte": 1
+       },
+       {
+        "text": "erst nach dem Klick wird die Adresse eingetragen",
+        "punkte": 1
+       },
+       {
+        "text": "Anmeldung und Bestätigung werden protokolliert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Laden das Double-Opt-in-Verfahren einsetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "So ist sichergestellt, dass wirklich der Inhaber der Adresse zugestimmt hat und nicht jemand Fremdes. Der Laden kann die Einwilligung nachweisen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur so ist sicher, dass wirklich der Inhaber der Adresse zugestimmt hat",
+        "punkte": 2
+       },
+       {
+        "text": "die Einwilligung ist nachweisbar dokumentiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zulässige Gestaltung des Anmeldeformulars."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Kästchen für den Newsletter ist schon angekreuzt",
+        "leeres Kästchen zum Ankreuzen mit Hinweis auf den Widerruf",
+        "Einwilligung steht nur in den AGB",
+        "Newsletter automatisch bei jeder Bestellung ohne Hinweis"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Zulässig ist nur das leere Kästchen mit Hinweis; die Einwilligung braucht eine aktive Handlung."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was passieren muss, wenn ein Kunde den Newsletter abbestellt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Abmeldung muss so einfach sein wie die Anmeldung, z. B. über einen Link in jeder Mail. Danach darf kein Newsletter mehr kommen; die Adresse wird gelöscht bzw. gesperrt."
+      ],
+      "hinweise": [
+       {
+        "text": "Widerruf so einfach wie die Anmeldung, z. B. Abmeldelink in jeder Mail",
+        "punkte": 1
+       },
+       {
+        "text": "danach kein Newsletter mehr",
+        "punkte": 1
+       },
+       {
+        "text": "Adresse aus dem Verteiler löschen bzw. sperren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Anmeldungen, die bestätigt wurden, in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "450 / 600 · 100 % = 75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "bestätigte durch alle Anmeldungen geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abmelderate bezogen auf die bestätigten Empfänger in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 / 450 · 100 % = 4 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 450 bestätigte Empfänger bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die in jedem Newsletter stehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abmeldelink",
+       "Impressum bzw. Anbieterkennzeichnung",
+       "erkennbarer Absender",
+       "Hinweis, dass es sich um Werbung handelt"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Angaben der Laden zum Nachweis der Einwilligung speichert."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Gespeichert werden der Zeitpunkt der Anmeldung und der Bestätigung sowie der Wortlaut der Einwilligung, die zu diesem Zeitpunkt galt."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt von Anmeldung und Bestätigung",
+        "punkte": 1
+       },
+       {
+        "text": "Wortlaut der Einwilligung bzw. Herkunft der Anmeldung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u43",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 43,
+   "firma": "Möbelversand Eichenhof",
+   "ausgangssituation": [
+    "Beim Möbelversand Eichenhof gab es in einem Monat mit 30 Tagen die Vorfälle in Anlage 1. Mit dem Hoster des Webshops ist eine Verfügbarkeit von 99,9 % je Monat vereinbart."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorfälle des Monats",
+     "spalten": [
+      "Nr.",
+      "Vorfall"
+     ],
+     "zeilen": [
+      [
+       "V1",
+       "Der Webshop war wegen eines DDoS-Angriffs 5 Stunden offline."
+      ],
+      [
+       "V2",
+       "Ein Praktikant konnte versehentlich die Gehaltsordner öffnen."
+      ],
+      [
+       "V3",
+       "In einer Überweisungsdatei wurde eine IBAN heimlich geändert."
+      ],
+      [
+       "V4",
+       "Eine Mail mit falschem Absender „Geschäftsführung“ forderte eine eilige Zahlung."
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schutzziele an Vorfällen erkennen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie ordnen die Vorfälle ein und schlagen Gegenmaßnahmen vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das hauptsächlich verletzte Schutzziel je Vorfall aus Anlage 1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorfall",
+        "Schutzziel"
+       ],
+       "zeilen": [
+        [
+         "V1",
+         {
+          "loesung": [
+           "Verfügbarkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V2",
+         {
+          "loesung": [
+           "Vertraulichkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V3",
+         {
+          "loesung": [
+           "Integrität"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V4",
+         {
+          "loesung": [
+           "Authentizität",
+           "Authentizität (Echtheit)"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1 Verfügbarkeit, V2 Vertraulichkeit, V3 Integrität, V4 Authentizität"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für die Vorfälle V1 und V2 je eine passende Gegenmaßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1: DDoS-Schutz beim Provider oder ein Content Delivery Network, das Angriffsverkehr filtert.",
+       "V2: Berechtigungen nach dem Need-to-know-Prinzip prüfen; Praktikanten erhalten keinen Zugriff auf Gehaltsordner."
+      ],
+      "hinweise": [
+       {
+        "text": "V1: DDoS-Schutz beim Provider bzw. über ein Content Delivery Network",
+        "punkte": 2
+       },
+       {
+        "text": "V2: Rechte nach dem Need-to-know-Prinzip prüfen und korrigieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für die Vorfälle V3 und V4 je eine passende Gegenmaßnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V3: Vier-Augen-Prinzip und Prüfsumme oder Signatur für Zahlungsdateien.",
+       "V4: Absenderprüfung mit SPF, DKIM und DMARC; Zahlungsaufforderungen immer über eine bekannte Nummer zurückrufen."
+      ],
+      "hinweise": [
+       {
+        "text": "V3: Vier-Augen-Prinzip und Prüfsummen bzw. Signaturen für Zahlungsdateien",
+        "punkte": 2
+       },
+       {
+        "text": "V4: SPF, DKIM, DMARC und Rückruf über eine bekannte Nummer vor jeder Zahlung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Schutzziel Authentizität."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Authentizität heißt Echtheit: Absender oder Daten sind wirklich die, für die sie sich ausgeben. Geprüft wird das z. B. durch digitale Signaturen oder eine sichere Anmeldung."
+      ],
+      "hinweise": [
+       {
+        "text": "Echtheit: eine Nachricht oder Person ist die, für die sie sich ausgibt",
+        "punkte": 1
+       },
+       {
+        "text": "prüfbar z. B. durch Signaturen oder Anmeldung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächliche Verfügbarkeit des Webshops im Monat in Prozent, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "30 · 24 h = 720 h",
+       "(720 − 5) / 720 · 100 % = 99,31 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden des Monats (720 h)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchste Ausfallzeit in Minuten, die bei 99,9 % Verfügbarkeit im Monat erlaubt ist."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 43.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "720 h · 0,1 % = 0,72 h",
+       "0,72 h · 60 = 43,2 min"
+      ],
+      "hinweise": [
+       {
+        "text": "0,1 % der Monatsstunden",
+        "punkte": 1
+       },
+       {
+        "text": "in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Hoster die vereinbarte Verfügbarkeit eingehalten hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. 99,31 % liegen unter den vereinbarten 99,9 %; 5 Stunden Ausfall sind weit mehr als die erlaubten 43,2 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht eingehalten",
+        "punkte": 1
+       },
+       {
+        "text": "99,31 % liegen unter 99,9 %, 5 Stunden sind mehr als 43,2 Minuten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die übliche Bezeichnung für den Vorfall V4."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "CEO-Fraud",
+        "DDoS-Angriff",
+        "Ransomware",
+        "Brute-Force-Angriff"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CEO-Fraud (Chef-Betrug): gefälschte Zahlungsaufforderung im Namen der Geschäftsführung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u44",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 44,
+   "firma": "Buchhaltungsservice Ostermann",
+   "ausgangssituation": [
+    "Eine Buchhalterin beim Buchhaltungsservice Ostermann erhält eine Mail „Offene Rechnung“ mit einer Word-Datei im Anhang. Beim Öffnen erscheint: „Inhalt aktivieren, um das Dokument anzuzeigen“.",
+    "Das Unternehmen plant für alle 25 Beschäftigten eine Awareness-Schulung von 1,5 Stunden; eine Arbeitsstunde kostet intern 40 €."
+   ],
+   "aufgabe": {
+    "titel": "Verdächtiger Anhang mit Makros",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären die Gefahr und schlagen Schutzmaßnahmen vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum diese Meldung gefährlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit „Inhalt aktivieren“ werden Makros ausgeführt. Sie können Schadsoftware wie Trojaner oder Ransomware nachladen. Die Aufforderung ist ein typischer Trick."
+      ],
+      "hinweise": [
+       {
+        "text": "mit der Aktivierung werden Makros ausgeführt, die Schadsoftware nachladen können",
+        "punkte": 2
+       },
+       {
+        "text": "die Aufforderung ist ein typischer Trick der Angreifer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, wie sich die Buchhalterin richtig verhält."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Inhalte nicht aktivieren und das Dokument schließen.",
+       "Die Mail nicht weiterleiten und sofort der IT über den vereinbarten Meldeweg melden."
+      ],
+      "hinweise": [
+       {
+        "text": "Inhalte nicht aktivieren und das Dokument schließen",
+        "punkte": 2
+       },
+       {
+        "text": "Mail nicht weiterleiten und sofort über den Meldeweg der IT melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Buchhalterin bei Unsicherheit prüft, ob die Rechnung echt ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie fragt beim angeblichen Absender über eine bekannte Telefonnummer oder Adresse nach, nicht über die Angaben in der verdächtigen Mail."
+      ],
+      "hinweise": [
+       {
+        "text": "beim Absender über einen bekannten Kontaktweg nachfragen, nicht über Angaben aus der Mail",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Merkmale, die die Mail verdächtig machen können."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unbekannter oder gefälschter Absender",
+       "unerwartete Rechnung ohne Bezug",
+       "Druck zur schnellen Zahlung",
+       "Anhang mit Makros",
+       "allgemeine Anrede"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was Ransomware im Unternehmen anrichtet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ransomware verschlüsselt Dateien und fordert Lösegeld für den Schlüssel. Über Netzlaufwerke und Freigaben erreicht sie weitere Rechner und Server."
+      ],
+      "hinweise": [
+       {
+        "text": "verschlüsselt Daten und fordert Lösegeld für die Entschlüsselung",
+        "punkte": 2
+       },
+       {
+        "text": "breitet sich über Netzlaufwerke auf weitere Systeme aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Dateiendungen, die Makros enthalten können."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        ".docm",
+        ".txt",
+        ".xlsm",
+        ".png"
+       ],
+       "richtig": [
+        0,
+        2
+       ]
+      },
+      "loesung": [
+       ".docm und .xlsm (Office-Dateien mit Makros)"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Maßnahmen, die das Unternehmen schützen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Makros aus dem Internet per Gruppenrichtlinie blockieren",
+       "E-Mail-Filter mit Anhangsprüfung und Sandbox",
+       "aktueller Virenschutz bzw. EDR",
+       "Benutzer ohne Administratorrechte",
+       "regelmäßige Datensicherung"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Beschäftigte ohne Administratorrechte arbeiten sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schadsoftware läuft mit den Rechten des angemeldeten Benutzers. Ohne Administratorrechte kann sie sich schwerer im System festsetzen und weniger Schaden anrichten."
+      ],
+      "hinweise": [
+       {
+        "text": "Schadsoftware läuft mit den Rechten des Benutzers",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Administratorrechte kann sie sich schwerer festsetzen und weniger Schaden anrichten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die internen Kosten der geplanten Awareness-Schulung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1500,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 · 1,5 h = 37,5 h",
+       "37,5 h · 40 € = 1 500 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtstunden (37,5 h)",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u45",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 45,
+   "firma": "Weingut Sonnenhang",
+   "ausgangssituation": [
+    "Das Weingut Sonnenhang verkauft Wein über einen eigenen Webshop. Der Inhaber möchte verstehen, wie HTTPS die Verbindung schützt. In der Verwaltung tauschen außerdem 10 Beschäftigte untereinander vertrauliche Dateien aus."
+   ],
+   "aufgabe": {
+    "titel": "Webshop mit HTTPS schützen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie erklären die Verschlüsselung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen symmetrischer und asymmetrischer Verschlüsselung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Symmetrisch: Beide Seiten nutzen denselben geheimen Schlüssel (z. B. AES). Das ist schnell, der Schlüssel muss aber sicher ausgetauscht werden.",
+       "Asymmetrisch: Es gibt ein Schlüsselpaar (z. B. RSA, ECC). Was mit dem öffentlichen Schlüssel verschlüsselt wird, kann nur der private entschlüsseln. Kein geheimer Austausch nötig, aber deutlich langsamer."
+      ],
+      "hinweise": [
+       {
+        "text": "symmetrisch: beide Seiten nutzen denselben geheimen Schlüssel; schnell, aber der Schlüssel muss sicher ausgetauscht werden",
+        "punkte": 2
+       },
+       {
+        "text": "asymmetrisch: Schlüsselpaar aus öffentlichem und privatem Schlüssel; kein geheimer Austausch nötig, aber deutlich langsamer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, ob das Verfahren symmetrisch oder asymmetrisch arbeitet."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Verfahren",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "AES",
+         {
+          "loesung": [
+           "symmetrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "RSA",
+         {
+          "loesung": [
+           "asymmetrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ECC (elliptische Kurven)",
+         {
+          "loesung": [
+           "asymmetrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ChaCha20",
+         {
+          "loesung": [
+           "symmetrisch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Diffie-Hellman",
+         {
+          "loesung": [
+           "asymmetrisch"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "AES symmetrisch, RSA asymmetrisch, ECC asymmetrisch, ChaCha20 symmetrisch, Diffie-Hellman asymmetrisch (Schlüsselvereinbarung)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum HTTPS beide Verfahren kombiniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim Verbindungsaufbau vereinbaren Browser und Server mit asymmetrischen Verfahren sicher einen gemeinsamen Sitzungsschlüssel. Die eigentlichen Daten werden dann schnell symmetrisch verschlüsselt (hybride Verschlüsselung)."
+      ],
+      "hinweise": [
+       {
+        "text": "asymmetrische Verfahren vereinbaren beim Verbindungsaufbau sicher einen gemeinsamen Sitzungsschlüssel",
+        "punkte": 2
+       },
+       {
+        "text": "die Daten werden danach schnell symmetrisch verschlüsselt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wozu der Webserver ein Zertifikat braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Zertifikat bestätigt, dass der öffentliche Schlüssel zur Domain des Webshops gehört; eine vertrauenswürdige Zertifizierungsstelle hat es signiert. So kann sich kein Angreifer als Webshop ausgeben."
+      ],
+      "hinweise": [
+       {
+        "text": "es bestätigt, dass der öffentliche Schlüssel wirklich zu dieser Domain gehört",
+        "punkte": 2
+       },
+       {
+        "text": "so kann sich kein Angreifer als der Webshop ausgeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Schlüssel, mit dem ein Kunde eine Nachricht verschlüsselt, die nur der Server lesen soll."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "öffentlicher Schlüssel des Servers",
+        "privater Schlüssel des Servers",
+        "privater Schlüssel des Kunden",
+        "öffentlicher Schlüssel des Kunden"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Mit dem öffentlichen Schlüssel des Servers; nur dessen privater Schlüssel kann entschlüsseln."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stelle, die das Zertifikat des Webshops signiert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Zertifizierungsstelle (CA)",
+        "Hersteller des Browsers",
+        "Webhoster",
+        "Inhaber des Weinguts"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Eine Zertifizierungsstelle (CA), der die Browser vertrauen"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der geheimen Schlüssel, wenn jedes Paar der 10 Beschäftigten einen eigenen symmetrischen Schlüssel nutzt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 45,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "n · (n − 1) / 2 = 10 · 9 / 2 = 45 Schlüssel"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel n · (n − 1) / 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Schlüssel, wenn stattdessen jede Person ein asymmetrisches Schlüsselpaar hat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüssel",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 Personen · 2 Schlüssel = 20 Schlüssel (10 öffentliche, 10 private)"
+      ],
+      "hinweise": [
+       {
+        "text": "je Person zwei Schlüssel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die der Browser beim Zertifikat prüft."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Gültigkeitszeitraum",
+       "Domainname passt zur aufgerufenen Adresse",
+       "Signatur einer vertrauenswürdigen Zertifizierungsstelle",
+       "Zertifikat nicht widerrufen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u46",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 46,
+   "firma": "Vermessungsbüro Lindner",
+   "ausgangssituation": [
+    "Auf dem Fileserver des Vermessungsbüros Lindner gibt es die Ordner Projekte, Buchhaltung, Personal und Vorlagen. Bisher dürfen alle Beschäftigten alles lesen und ändern. Die Geschäftsführung legt die Regeln in Anlage 1 fest."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Regeln der Geschäftsführung",
+     "spalten": [
+      "Ordner",
+      "Regel"
+     ],
+     "zeilen": [
+      [
+       "Projekte",
+       "Ingenieure bearbeiten, Geschäftsführung liest"
+      ],
+      [
+       "Buchhaltung",
+       "Buchhaltung bearbeitet, Geschäftsführung liest"
+      ],
+      [
+       "Personal",
+       "nur Personal und Geschäftsführung"
+      ],
+      [
+       "Vorlagen",
+       "alle lesen, nur die Gruppe Vorlagen-Pflege ändert"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zugriffsrechte für den Fileserver",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die neue Rechtevergabe."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip, nach dem die Rechte vergeben werden sollen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach dem Need-to-know- bzw. Least-Privilege-Prinzip erhält jede Person nur die Rechte, die sie für ihre Aufgabe braucht."
+      ],
+      "hinweise": [
+       {
+        "text": "Need-to-know bzw. Least Privilege: jeder erhält nur die Rechte, die er für seine Aufgabe braucht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie nach Anlage 1 die Rechte (ändern, lesen oder kein Zugriff)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ordner",
+        "Gruppe Ingenieure",
+        "Gruppe Buchhaltung"
+       ],
+       "zeilen": [
+        [
+         "Projekte",
+         {
+          "loesung": [
+           "ändern"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "kein Zugriff",
+           "keiner",
+           "kein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Buchhaltung",
+         {
+          "loesung": [
+           "kein Zugriff",
+           "keiner",
+           "kein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ändern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Vorlagen",
+         {
+          "loesung": [
+           "lesen"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "lesen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Projekte: Ingenieure ändern, Buchhaltung kein Zugriff; Buchhaltung: Ingenieure kein Zugriff, Buchhaltung ändern; Vorlagen: beide lesen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gruppen, die nach Anlage 1 auf den Ordner Personal zugreifen dürfen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Ingenieure",
+        "Buchhaltung",
+        "Personal",
+        "Geschäftsführung"
+       ],
+       "richtig": [
+        2,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Personal und Geschäftsführung"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum man Rechte über Gruppen statt direkt an Benutzer vergibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wechselt jemand die Abteilung oder kommt neu dazu, ändert man nur die Gruppenmitgliedschaft. Die Rechte bleiben übersichtlich und lassen sich leichter prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "bei Wechsel oder Neueinstellung ändert man nur die Gruppenmitgliedschaft",
+        "punkte": 2
+       },
+       {
+        "text": "Rechte bleiben übersichtlich und lassen sich leichter prüfen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was zu tun ist, wenn eine Ingenieurin in die Buchhaltung wechselt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie wird aus der Gruppe Ingenieure entfernt und der Gruppe Buchhaltung hinzugefügt; an den Ordnern selbst ändert sich nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "aus der Gruppe Ingenieure entfernen und der Gruppe Buchhaltung hinzufügen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Freigabe- und Dateisystemrechte unter Windows zusammenwirken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim Zugriff über das Netz werden Freigabe- und NTFS-Rechte beide geprüft. Wirksam ist das jeweils strengere Recht."
+      ],
+      "hinweise": [
+       {
+        "text": "beim Zugriff über das Netz gelten beide",
+        "punkte": 1
+       },
+       {
+        "text": "wirksam ist das jeweils strengere Recht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Die Freigabe Buchhaltung erlaubt „Jeder: Lesen“, die NTFS-Rechte erlauben der Gruppe Buchhaltung „Ändern“. Ermitteln Sie das wirksame Recht der Buchhaltung über das Netz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Lesen",
+        "Ändern",
+        "Vollzugriff",
+        "kein Zugriff"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Lesen, weil das strengere Recht der Freigabe gilt"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, die Rechte regelmäßig zu überprüfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Rechte sammeln sich bei Abteilungswechseln an",
+       "ausgeschiedene Beschäftigte haben noch Konten",
+       "Nachweis gegenüber Prüfern bzw. DSGVO",
+       "Fehler bei der Vergabe finden"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Arten von Rechten im Dateisystem."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lesen",
+       "Schreiben",
+       "Ändern",
+       "Ausführen",
+       "Vollzugriff"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u47",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 47,
+   "firma": "Getränkehandel Brunnenhof",
+   "ausgangssituation": [
+    "Im Getränkehandel Brunnenhof installiert jeder Beschäftigte Updates selbst, wenn er daran denkt. Von 18 PCs haben 7 seit über 30 Tagen keine Updates erhalten. Als Virenschutz läuft ein klassischer signaturbasierter Scanner."
+   ],
+   "aufgabe": {
+    "titel": "Updates und Virenschutz zentral organisieren",
+    "punkte": 24,
+    "einleitung": [
+     "Sie organisieren Updates und Virenschutz neu. Für die erste Prüfung und Aktualisierung rechnen Sie 15 Minuten je PC."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum fehlende Updates ein Sicherheitsrisiko sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Updates schließen bekannte Schwachstellen. Sobald ein Patch erscheint, analysieren Angreifer ihn und greifen ungepatchte Rechner gezielt an."
+      ],
+      "hinweise": [
+       {
+        "text": "Updates schließen bekannte Schwachstellen",
+        "punkte": 1
+       },
+       {
+        "text": "nach einem Patch greifen Angreifer ungepatchte Systeme gezielt an",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der PCs ohne aktuelle Updates in Prozent, auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 38.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 / 18 · 100 % = 38,89 %"
+      ],
+      "hinweise": [
+       {
+        "text": "7 durch 18 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, mit denen Sie Updates zentral einspielen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein zentrales Werkzeug wie WSUS, Windows Update for Business, Intune oder ein Patch-Management verteilt die Updates und zeigt den Patchstand aller Geräte.",
+       "Updates erst auf Testgeräten prüfen, dann gestaffelt in festen Wartungsfenstern verteilen."
+      ],
+      "hinweise": [
+       {
+        "text": "zentrales Werkzeug, z. B. WSUS, Intune oder Patch-Management, mit Übersicht über den Patchstand",
+        "punkte": 2
+       },
+       {
+        "text": "Updates zuerst auf Testgeräten, dann gestaffelt in festen Wartungsfenstern verteilen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum Updates zuerst auf Testgeräten eingespielt werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein fehlerhaftes Update oder ein Konflikt mit der Warenwirtschaft fällt auf den Testgeräten auf, bevor alle Kassen und PCs betroffen sind."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlerhafte Updates oder Unverträglichkeiten mit Fachanwendungen fallen auf, bevor alle Geräte betroffen sind",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Programme oder Geräte außer dem Betriebssystem, die ebenfalls Updates brauchen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Browser",
+       "PDF-Reader",
+       "Office-Paket",
+       "Firmware von Router und Firewall",
+       "Firmware von Druckern",
+       "Java bzw. Laufzeitumgebungen"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum auch Updates für Drittsoftware wichtig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Viele Angriffe nutzen Lücken in Browsern, PDF-Readern oder Office. Windows Update allein aktualisiert diese Programme nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Angreifer nutzen oft Lücken in Browsern, PDF-Readern oder Office",
+        "punkte": 2
+       },
+       {
+        "text": "Windows Update allein aktualisiert diese Programme nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein signaturbasierter Virenscanner heute allein nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Er erkennt nur Schädlinge, deren Signatur er kennt. Neue oder veränderte Schadsoftware rutscht durch. Moderne Lösungen (EDR) beobachten zusätzlich das Verhalten und stoppen verdächtige Aktionen."
+      ],
+      "hinweise": [
+       {
+        "text": "er erkennt nur bekannte Schädlinge mit vorhandener Signatur",
+        "punkte": 1
+       },
+       {
+        "text": "neue oder veränderte Schadsoftware erkennt er oft nicht",
+        "punkte": 1
+       },
+       {
+        "text": "moderne Lösungen (EDR) beobachten zusätzlich das Verhalten und stoppen verdächtige Aktionen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Bedeutung des Begriffs Zero-Day-Lücke."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Lücke, für die es noch keinen Patch gibt",
+        "Lücke, die am ersten Tag nach dem Patch geschlossen ist",
+        "Lücke ohne jedes Risiko",
+        "Lücke, die nur nachts ausgenutzt wird"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Eine Schwachstelle, die Angreifer ausnutzen, bevor der Hersteller einen Patch bereitstellt."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand für die erste Prüfung und Aktualisierung aller PCs in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 · 15 min = 270 min = 4,5 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u48",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 48,
+   "firma": "Maklerbüro Kahl",
+   "ausgangssituation": [
+    "Das Maklerbüro Kahl erlaubt seinen Beschäftigten zwei Tage Homeoffice je Woche mit Firmen-Laptops. Sie arbeiten mit Kundendaten auf den Servern im Büro.",
+    "Bis zu 12 Beschäftigte sind gleichzeitig per VPN verbunden, jede Verbindung braucht etwa 3 Mbit/s. Der Internetanschluss des Büros hat 40 Mbit/s im Upload."
+   ],
+   "aufgabe": {
+    "titel": "Homeoffice sicher gestalten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie richten den sicheren Zugang ein und erstellen Regeln."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Beschäftigten sicher auf die Server im Büro zugreifen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Über ein VPN (z. B. IPsec, WireGuard oder SSL-VPN), das die Verbindung verschlüsselt, mit Mehrfaktor-Authentifizierung. Dienste wie RDP sind nicht direkt aus dem Internet erreichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "über ein VPN, das die Verbindung verschlüsselt",
+        "punkte": 1
+       },
+       {
+        "text": "mit Mehrfaktor-Authentifizierung",
+        "punkte": 1
+       },
+       {
+        "text": "keine direkt offenen Dienste wie RDP im Internet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum RDP nicht direkt ins Internet freigegeben wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Offene RDP-Zugänge werden ständig automatisiert angegriffen, etwa durch Passwortraten oder bekannte Lücken. Ein erfolgreicher Angriff führt direkt ins Firmennetz."
+      ],
+      "hinweise": [
+       {
+        "text": "offene RDP-Zugänge werden ständig automatisiert angegriffen (Passwort raten, Lücken)",
+        "punkte": 2
+       },
+       {
+        "text": "ein Einbruch führt direkt ins Firmennetz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Maßnahmen für die Laptops."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Festplattenverschlüsselung",
+       "aktuelle Updates und Virenschutz bzw. EDR",
+       "Bildschirmsperre nach kurzer Zeit",
+       "Benutzer ohne Administratorrechte",
+       "lokale Firewall aktiv"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei organisatorische Regeln für das Homeoffice."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Laptop nicht von Familienmitgliedern nutzen lassen",
+       "Bildschirm sperren beim Verlassen",
+       "keine vertraulichen Gespräche in Hörweite Dritter",
+       "Ausdrucke vermeiden oder sicher vernichten",
+       "Verlust sofort melden"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Mehrfaktor-Authentifizierung den VPN-Zugang schützt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Neben dem Passwort ist ein zweiter Faktor nötig, etwa ein Code aus einer App. Ein gestohlenes Passwort allein öffnet den Zugang nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "zur Anmeldung ist zusätzlich ein zweiter Faktor nötig, z. B. Code am Handy",
+        "punkte": 1
+       },
+       {
+        "text": "ein gestohlenes Passwort allein reicht nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Uploads im Büro in Prozent, wenn 12 Beschäftigte gleichzeitig verbunden sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 3 Mbit/s = 36 Mbit/s",
+       "36 / 40 · 100 % = 90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf aller Verbindungen (36 Mbit/s)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Upload des Büros ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Rechnerisch reicht er knapp. Mit 4 Mbit/s Reserve bleibt aber kaum Luft für Spitzen oder Videokonferenzen; ein schnellerer Anschluss ist zu empfehlen."
+      ],
+      "hinweise": [
+       {
+        "text": "rechnerisch knapp ausreichend (36 von 40 Mbit/s)",
+        "punkte": 1
+       },
+       {
+        "text": "kaum Reserve für Spitzen und Videokonferenzen, ein schnellerer Anschluss ist zu empfehlen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Verfahren, die für ein VPN geeignet sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "WireGuard",
+        "IPsec",
+        "FTP",
+        "Telnet"
+       ],
+       "richtig": [
+        0,
+        1
+       ]
+      },
+      "loesung": [
+       "WireGuard und IPsec"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was eine Beschäftigte tun muss, wenn ihr Laptop gestohlen wurde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie meldet den Diebstahl sofort der IT und den Vorgesetzten. Die IT sperrt Konten und VPN-Zugang und löscht das Gerät wenn möglich aus der Ferne. Der Datenschutzbeauftragte prüft die Meldepflicht; bei der Polizei wird Anzeige erstattet."
+      ],
+      "hinweise": [
+       {
+        "text": "sofort IT und Vorgesetzte informieren",
+        "punkte": 1
+       },
+       {
+        "text": "Konten und VPN-Zugang sperren lassen, ggf. Fernlöschung",
+        "punkte": 1
+       },
+       {
+        "text": "Datenschutzbeauftragten einbinden und Anzeige erstatten",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u49",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 49,
+   "firma": "Anwaltskanzlei Dreher & Voss",
+   "ausgangssituation": [
+    "Die Anwaltskanzlei Dreher & Voss tauscht 20 PCs aus. Die alten Geräte enthalten Festplatten (HDD) und SSDs mit Mandantendaten, die unter das Berufsgeheimnis fallen. Anlage 1 zeigt einen Auszug aus der DIN 66399."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug DIN 66399",
+     "spalten": [
+      "Angabe",
+      "Bedeutung"
+     ],
+     "zeilen": [
+      [
+       "Schutzklasse 3",
+       "sehr hoher Schutzbedarf, z. B. Daten unter Berufsgeheimnis: mindestens Sicherheitsstufe 4"
+      ],
+      [
+       "Kennbuchstabe H",
+       "Festplatten mit magnetischem Datenträger"
+      ],
+      [
+       "Kennbuchstabe E",
+       "elektronische Datenträger wie SSDs"
+      ],
+      [
+       "Schreibweise",
+       "Kennbuchstabe und Sicherheitsstufe, z. B. H-3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Alte Festplatten sicher entsorgen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die sichere Datenvernichtung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Löschen und Formatieren nicht ausreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Löschen und Schnellformatieren entfernen nur die Verweise auf die Daten. Die Daten selbst bleiben erhalten und lassen sich mit Werkzeugen wiederherstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "beim Löschen und Schnellformatieren werden nur die Verweise entfernt",
+        "punkte": 2
+       },
+       {
+        "text": "die Daten bleiben und lassen sich mit Werkzeugen wiederherstellen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie je ein sicheres Verfahren für HDDs und für SSDs."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "HDD: vollständiges Überschreiben, Entmagnetisieren oder physische Zerstörung.",
+       "SSD: herstellereigenes Secure Erase bzw. kryptografisches Löschen oder physische Zerstörung."
+      ],
+      "hinweise": [
+       {
+        "text": "HDD: mehrfaches Überschreiben, Entmagnetisieren oder Schreddern",
+        "punkte": 2
+       },
+       {
+        "text": "SSD: Secure Erase des Herstellers bzw. kryptografisches Löschen oder Schreddern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum einfaches Überschreiben bei SSDs nicht sicher ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der SSD-Controller verteilt Schreibzugriffe auf andere Zellen (Wear Leveling) und hat Reservebereiche, die man von außen nicht erreicht. Alte Daten können dort erhalten bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "der Controller verteilt Schreibzugriffe (Wear Leveling), Reservebereiche sind nicht erreichbar",
+        "punkte": 2
+       },
+       {
+        "text": "alte Daten können in Speicherzellen erhalten bleiben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Sicherheitsstufe, die für die Festplatten und für die SSDs der Kanzlei mindestens nötig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Festplatten (HDD)",
+         "art": "text",
+         "loesung": [
+          "H-4",
+          "H4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "SSDs",
+         "art": "text",
+         "loesung": [
+          "E-4",
+          "E4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "HDD mindestens H-4, SSD mindestens E-4 (Schutzklasse 3, Sicherheitsstufe 4)"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, was beim kryptografischen Löschen geschieht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "der Schlüssel der verschlüsselten Daten wird vernichtet",
+        "die Daten werden mit Nullen überschrieben",
+        "die SSD wird geschreddert",
+        "die Partitionstabelle wird gelöscht"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Der Schlüssel wird vernichtet; die verschlüsselten Daten sind danach nicht mehr lesbar."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer, um eine 1-TB-Festplatte einmal mit 150 MB/s zu überschreiben, in Stunden auf zwei Nachkommastellen (1 TB = 10⁶ MB)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 1.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10⁶ MB / 150 MB/s = 6 666,7 s",
+       "6 666,7 s / 3 600 = 1,85 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an den beauftragten Entsorger."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Vertrag zur Auftragsverarbeitung",
+       "zertifizierter Dienstleister",
+       "Transport in verschlossenen Behältern",
+       "Vernichtungsprotokoll mit Seriennummern"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Kanzlei mit dem Entsorger einen Vertrag zur Auftragsverarbeitung schließt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Entsorger verarbeitet personenbezogene Daten im Auftrag der Kanzlei (Art. 28 DSGVO). Die Kanzlei bleibt verantwortlich; der Vertrag legt Pflichten, Sicherheit und Kontrollen fest."
+      ],
+      "hinweise": [
+       {
+        "text": "der Entsorger verarbeitet personenbezogene Daten im Auftrag der Kanzlei",
+        "punkte": 2
+       },
+       {
+        "text": "die Kanzlei bleibt verantwortlich, der Vertrag regelt die Pflichten des Entsorgers",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die das Vernichtungsprotokoll enthalten sollte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Seriennummern der Datenträger",
+       "Datum der Vernichtung",
+       "Verfahren und Sicherheitsstufe",
+       "Unterschrift des Dienstleisters"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
