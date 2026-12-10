@@ -25391,6 +25391,1086 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dv_b2_u925",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 925,
+   "firma": "Analyselabor Kiesgrund",
+   "ausgangssituation": [
+    "Das Analyselabor Kiesgrund betreibt sechs Pipettierautomaten mit eingebetteten Linux-Steuerungen. Der Hersteller stellt eine neue Firmware als Datei in seinem Kundenportal bereit, dazu eine Datei mit der SHA-256-Prüfsumme und eine Signaturdatei.",
+    "Ein Kollege hat die Firmware nicht aus dem Portal geladen, sondern von einem Austauschlaufwerk eines anderen Standorts kopiert, weil der Download langsam war."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausgabe auf dem Wartungsrechner (Prüfsummen gekürzt, nur die letzte Stelle unterscheidet sich)",
+     "zeilen": [
+      "$ sha256sum fw_pip_4.2.1.img",
+      "9f3c1a77...e02b  fw_pip_4.2.1.img",
+      "$ cat fw_pip_4.2.1.img.sha256",
+      "9f3c1a77...e02c  fw_pip_4.2.1.img"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Prüfsumme und Signatur einer Firmware für Laborautomaten kontrollieren",
+    "punkte": 21,
+    "einleitung": [
+     "Sie prüfen die Firmware vor dem Einspielen (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zur Ausgabe in Anlage 1: was sie zeigt und welche Folge das für die Datei hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die selbst berechnete Prüfsumme stimmt nicht mit der Prüfsumme des Herstellers überein; die Datei ist verändert oder beschädigt, z. B. durch einen Kopierfehler oder eine Manipulation.",
+       "Die Datei darf nicht eingespielt werden, sie wird gelöscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedeutung: richtige Aussage, z. B. Prüfsummen verschieden, Datei verändert oder beschädigt",
+        "punkte": 2
+       },
+       {
+        "text": "Folge: richtige Aussage, z. B. Datei nicht einspielen und löschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte, wie Sie danach weiter vorgehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Firmware wird direkt aus dem Kundenportal des Herstellers neu geladen und die Prüfsumme erneut verglichen.",
+       "Der Vorfall wird gemeldet, damit der andere Standort seine Kopie auf dem Austauschlaufwerk prüft und entfernt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. neu aus dem Portal laden und erneut prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Vorfall melden, anderer Standort prüft seine Kopie",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zum Unterschied zwischen einer Prüfsumme und einer digitalen Signatur: was die Prüfsumme belegt und was die Signatur zusätzlich belegt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Prüfsumme zeigt nur, ob die Datei unverändert ist.",
+       "Eine Signatur wird mit dem privaten Schlüssel des Herstellers erstellt und mit seinem öffentlichen Schlüssel geprüft; sie belegt zusätzlich, dass die Datei wirklich vom Hersteller stammt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfsumme: richtige Aussage, z. B. nur Unverändertheit der Datei",
+        "punkte": 2
+       },
+       {
+        "text": "Signatur: richtige Aussage, z. B. privater und öffentlicher Schlüssel, belegt die Herkunft",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Prüfsumme, die auf derselben Webseite wie die Firmware liegt, allein nicht genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Wer die Webseite oder die Datei manipulieren kann, kann auch die Prüfsumme daneben austauschen; die Prüfsumme passt dann zur manipulierten Datei.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Begründung, z. B. ein Angreifer tauscht Datei und Prüfsumme gemeinsam aus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte für das Update der sechs Automaten, nachdem Prüfsumme und Signatur stimmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Konfiguration und Methoden der Automaten sichern, die alte Firmware für einen Rückfall aufbewahren.",
+       "Update zuerst an einem Automaten außerhalb der Laborzeiten einspielen und mit einer Testmethode prüfen.",
+       "Danach die übrigen Automaten aktualisieren und je Gerät Version, Prüfsumme, Datum, Testergebnis und ausführende Person dokumentieren.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Konfiguration sichern, alte Firmware aufbewahren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. erst ein Automat mit Testmethode",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. übrige Automaten und Dokumentation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u926",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 926,
+   "firma": "Stadtwerke Wiesentau",
+   "ausgangssituation": [
+    "Die Stadtwerke Wiesentau betreiben ein Fernwärmenetz mit 12 Übergabestationen, jede mit einer SPS. Beim Firmware-Update der SPS an Station 7 entstand das Protokoll in Anlage 1.",
+    "Es stellte sich heraus: Die neue Firmware verlangt eine neuere Version des Engineering-Werkzeugs, mit der das Projekt vor dem Laden erneut übersetzt werden muss. Einen schriftlichen Rückfallplan gab es nicht."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Protokoll Station 7",
+     "spalten": [
+      "Uhrzeit",
+      "Ereignis"
+     ],
+     "zeilen": [
+      [
+       "02:10",
+       "Sicherung Projekt Station 7 gespeichert (Version 2.3)"
+      ],
+      [
+       "02:14",
+       "Firmware 3.1 übertragen"
+      ],
+      [
+       "02:19",
+       "Neustart der SPS"
+      ],
+      [
+       "02:21",
+       "SPS im Zustand STOP, Diagnose: Baustein FB_Mischer nicht ladbar"
+      ],
+      [
+       "02:35",
+       "Bereitschaft informiert, Station läuft im Notbetrieb mit fester Ventilstellung"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rückfallplan nach einem gescheiterten Steuerungsupdate im Fernwärmenetz erstellen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten das gescheiterte Update aus (Anlage 1) und planen die weiteren Updates."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie lange die Station ohne Regelung war, bevor die Bereitschaft informiert wurde (in Minuten)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 14,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "STOP um 02:21, Bereitschaft um 02:35: 14 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum von STOP bis Information",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Ursache für den Zustand STOP."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Kompatibilität wurde nicht geprüft: Das Projekt war mit der alten Werkzeugversion übersetzt und passt nicht zur neuen Firmware, deshalb ist der Baustein nicht ladbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Ursache mit Begründung, z. B. Projekt nicht mit der geforderten Werkzeugversion neu übersetzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Versäumnisse in der Vorbereitung des Updates."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Freigabehinweise des Herstellers nicht beachtet",
+       "kein Test an einer Test-SPS oder einer weniger wichtigen Station",
+       "kein Rückfallplan mit Zeitgrenze",
+       "Bereitschaft nicht vorab vor Ort",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen die Station auf den Zustand vor dem Update zurückgesetzt wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die bisherige Firmware wird mit dem Werkzeug des Herstellers wieder übertragen; lässt die SPS das nicht zu, wird eine Ersatz-SPS mit alter Firmware eingesetzt.",
+       "Das gesicherte Projekt Version 2.3 wird geladen und die SPS gestartet.",
+       "Ein- und Ausgänge und die Regelung werden geprüft, dann geht die Station wieder in Automatik; der Vorgang wird mit Uhrzeiten dokumentiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. alte Firmware zurückspielen oder Ersatz-SPS",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. gesichertes Projekt laden und starten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Funktion prüfen, Automatik, Dokumentation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Checkliste mit vier Punkten für die Updates der übrigen 11 Stationen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Freigabehinweise und Kompatibilität von Hardwarestand, Firmware und Werkzeug prüfen; Werkzeug aktualisieren und Projekt neu übersetzen.",
+       "Update zuerst an einer Test-SPS durchführen.",
+       "Projekt, alte Firmware und Parameter sichern und die Sicherung auf Lesbarkeit prüfen.",
+       "Abbruchkriterium und Zeitgrenze für den Rückfall festlegen, Bereitschaft vor Ort, danach Funktionstest und Dokumentation.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Kompatibilität prüfen und Projekt neu übersetzen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Test an einer Test-SPS",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Sicherung mit Lesbarkeitsprüfung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Zeitgrenze für den Rückfall",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u927",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 927,
+   "firma": "Feinkostmanufaktur Gutsküche",
+   "ausgangssituation": [
+    "Die Feinkostmanufaktur Gutsküche betreibt an drei Abfülllinien je sechs IO-Link-Master, die über Profinet an die Steuerungen angebunden sind. Der Hersteller empfiehlt die Firmware 2.4, weil sie eine Sicherheitslücke im Webserver der Master schließt. Das Engineering-Werkzeug ist überall in der verlangten Version installiert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Freigabe für Firmware 2.4",
+     "spalten": [
+      "Bedingung",
+      "Anforderung"
+     ],
+     "zeilen": [
+      [
+       "Hardwarestand Master",
+       "ab Stand C"
+      ],
+      [
+       "Gerätebeschreibung (GSDML) in der Steuerung",
+       "ab Version 2.4"
+      ],
+      [
+       "Engineering-Werkzeug",
+       "ab Version 17"
+      ],
+      [
+       "IO-Link-Geräte",
+       "Datenhaltung eingeschaltet"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Bestand",
+     "spalten": [
+      "Linie",
+      "Hardwarestand",
+      "GSDML",
+      "Datenhaltung"
+     ],
+     "zeilen": [
+      [
+       "Linie 1",
+       "Stand C",
+       "2.2",
+       "ein"
+      ],
+      [
+       "Linie 2",
+       "Stand D",
+       "2.4",
+       "aus"
+      ],
+      [
+       "Linie 3",
+       "Stand B",
+       "2.2",
+       "ein"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Freigabematrix vor dem Update der IO-Link-Master einer Feinkostproduktion auswerten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten die Freigabe für jede Linie aus (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Linie, ob Hardwarestand und GSDML die Freigabe erfüllen (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Linie",
+        "Hardwarestand erfüllt",
+        "GSDML erfüllt"
+       ],
+       "zeilen": [
+        [
+         "Linie 1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Linie 2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Linie 3",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Linie 1: Stand C erfüllt, GSDML 2.2 zu alt.",
+       "Linie 2: Stand D und GSDML 2.4 erfüllt (aber Datenhaltung aus).",
+       "Linie 3: Stand B nicht freigegeben, GSDML zu alt."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Master ohne weitere Vorarbeit aktualisiert werden können (Anzahl)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 0,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, nehmen Sie an, dass nur Linie 1 alle Bedingungen erfüllt."
+      },
+      "loesung": [
+       "Linie 1 braucht GSDML 2.4, Linie 2 die Datenhaltung, Linie 3 neue Hardware: 0 Master",
+       "Mit dem Ersatzwert: nur Linie 1, also 6 Master"
+      ],
+      "hinweise": [
+       {
+        "text": "alle vier Bedingungen je Linie geprüft",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zur Datenhaltung bei IO-Link: was sie leistet und warum sie für das Update wichtig ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Master speichert die Parameter jedes angeschlossenen Geräts und lädt sie nach einem Tausch oder Neustart automatisch zurück.",
+       "Beim Update initialisiert der Master seine Ports neu; ohne Datenhaltung gingen veränderte Parameter der Sensoren verloren und müssten von Hand eingestellt werden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung: richtige Aussage, z. B. Master speichert Geräteparameter und lädt sie zurück",
+        "punkte": 2
+       },
+       {
+        "text": "Bedeutung: richtige Aussage, z. B. ohne sie gehen Parameter beim Update verloren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jede der drei Linien die nötige Vorarbeit."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Linie 1: GSDML 2.4 in das Projekt einspielen, Projekt laden und testen, danach Firmware aktualisieren.",
+       "Linie 2: Parameter aller Geräte sichern, Datenhaltung einschalten und prüfen, dass die Daten im Master liegen.",
+       "Linie 3: Die sechs Master gegen Stand C oder neuer tauschen, dann GSDML 2.4 einspielen und das Projekt laden.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Linie 1: richtige Vorarbeit, z. B. GSDML 2.4 einspielen",
+        "punkte": 2
+       },
+       {
+        "text": "Linie 2: richtige Vorarbeit, z. B. Parameter sichern, Datenhaltung einschalten",
+        "punkte": 2
+       },
+       {
+        "text": "Linie 3: richtige Vorarbeit, z. B. Master tauschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Maßnahme, die Linie 3 bis zum Tausch der Master schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Webserver der Master wird abgeschaltet oder der Zugriff über die Firewall der Zelle gesperrt, weil die Lücke im Webserver liegt; das offene Risiko wird dokumentiert.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Begründung, z. B. Webserver abschalten, weil die Lücke dort liegt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u928",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 928,
+   "firma": "Gemeindewerke Lerchentau",
+   "ausgangssituation": [
+    "Die Gemeindewerke Lerchentau haben 400 Straßenleuchten mit Leuchtensteuerungen ausgestattet, die per NB-IoT mit einer zentralen Plattform verbunden sind. Eine neue Firmware mit 480 KB (480 000 Byte) behebt einen Fehler bei der Zeitschaltung. Die Steuerung startet nach einem misslungenen Start automatisch die vorherige Version."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennwerte der Plattform",
+     "spalten": [
+      "Kennwert",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "nutzbare Datenrate je Steuerung beim Herunterladen",
+       "16 kbit/s"
+      ],
+      [
+       "Installation und Neustart je Steuerung",
+       "60 s"
+      ],
+      [
+       "gleichzeitige Updates in der Funkzelle laut Netzbetreiber",
+       "höchstens 25"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gestaffeltes Funk-Update der Leuchtensteuerungen einer Straßenbeleuchtung planen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen das Update der Leuchtensteuerungen (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Herunterladens je Steuerung (in Sekunden)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 240,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "480 000 Byte · 8 = 3 840 000 bit",
+       "3 840 000 / 16 000 bit/s = 240 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Umrechnung in Bit und Teilung durch die Datenrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines vollständigen Updates je Steuerung (in Sekunden)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 300,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 260
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 200 s für das Herunterladen."
+      },
+      "loesung": [
+       "240 + 60 = 300 s",
+       "Mit dem Ersatzwert: 200 + 60 = 260 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Installation und Neustart addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das übertragene Datenvolumen für alle Steuerungen (in MB, 1 MB = 1 000 000 Byte)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 192,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "400 · 480 000 Byte = 192 000 000 Byte = 192 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Steuerungen mal Dateigröße",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Größe einer Pilotgruppe von 5 % der Steuerungen (Anzahl)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "400 · 0,05 = 20 Steuerungen"
+      ],
+      "hinweise": [
+       {
+        "text": "5 % von 400",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zum Vorgehen mit der Pilotgruppe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Pilotsteuerungen liegen an verschiedenen Straßen und haben unterschiedliche Funkqualität, damit typische Probleme sichtbar werden.",
+       "Die Pilotgruppe wird eine Nacht lang beobachtet; erst wenn alle erreichbar sind und richtig schalten, folgen die übrigen Steuerungen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. Auswahl verteilt über Straßen und Funkqualität",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. eine Nacht beobachten, dann der Rest",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte, die die Plattform während des Updates überwachen soll."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anteil erfolgreicher Downloads",
+       "gemeldete Firmwareversion nach dem Neustart",
+       "Zahl der Steuerungen, die sich nicht zurückmelden",
+       "Funkqualität der Steuerungen",
+       "Zahl der Starts der vorherigen Version",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Update tagsüber durchgeführt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Tagsüber sind die Leuchten aus; fällt eine Steuerung beim Update aus, bleibt keine Straße dunkel, und bis zum Abend bleibt Zeit, Fehler zu beheben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Begründung, z. B. Leuchten tagsüber aus, keine dunkle Straße, Zeit bis zum Abend",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe für die Grenze von höchstens 25 gleichzeitigen Updates in der Funkzelle."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Funkzelle hat eine begrenzte Kapazität; zu viele gleichzeitige Downloads führen zu Abbrüchen und Wiederholungen.",
+       "Andere Teilnehmer und die normalen Meldungen der Leuchten müssen die Zelle weiter nutzen können.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. begrenzte Kapazität der Funkzelle",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Grund mit Erläuterung, z. B. normale Meldungen und andere Teilnehmer",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u929",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "herkunft": 929,
+   "firma": "Hotel Schilfrand",
+   "ausgangssituation": [
+    "Im Hotel Schilfrand steuern vier Edge-Gateways mit Linux die Raumautomation von 160 Zimmern (Heizung, Licht, Türkontakte). Jedes Gateway hat zwei gleich große Systembereiche A und B zu je 4 GB und eine Datenpartition mit 8 GB. Läuft das System von A, wird das neue Abbild in B geschrieben und beim nächsten Start von B gestartet.",
+    "Ein Abbild hat 1,6 GB (1 GB = 1 000 000 000 Byte), der Internetanschluss liefert für die Gateways 50 Mbit/s. Ein Start dauert 90 s, danach prüft das Gateway 5 Minuten lang, ob die Raumautomation fehlerfrei läuft. Gelingt das nicht, startet es wieder vom alten Bereich."
+   ],
+   "aufgabe": {
+    "titel": "Betriebssystem der Raumsteuerungs-Gateways eines Hotels per A/B-Update aktualisieren",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen das Update der vier Gateways."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte zum A/B-Update: das Prinzip und einen Vorteil gegenüber einem Update an Ort und Stelle."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das System läuft aus Bereich A weiter, während das neue Abbild im Hintergrund in Bereich B geschrieben wird; nur der Neustart unterbricht kurz.",
+       "Schlägt der Start von B fehl, startet automatisch wieder A; bei einem Update an Ort und Stelle kann ein Fehler mitten im Schreiben das System unbrauchbar machen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "Prinzip: richtige Aussage, z. B. Schreiben in den freien Bereich im laufenden Betrieb",
+        "punkte": 2
+       },
+       {
+        "text": "Vorteil: richtige Aussage, z. B. automatischer Rückfall auf den alten Bereich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Herunterladens eines Abbilds (in Sekunden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 256,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 600 000 000 Byte · 8 = 12 800 000 000 bit",
+       "12 800 000 000 / 50 000 000 bit/s = 256 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Umrechnung in Bit",
+        "punkte": 1
+       },
+       {
+        "text": "Teilung durch die Datenrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie lange die Raumautomation bei einem Rückfall höchstens gestört ist (in Sekunden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 480,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Start von B 90 s, Prüfzeit 300 s, erneuter Start von A 90 s",
+       "90 + 300 + 90 = 480 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfzeit in Sekunden",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Starts berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Konfiguration und Zustandsdaten nicht in den Systembereichen A und B liegen dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie liegen auf der Datenpartition, damit beide Systembereiche dieselben Daten nutzen und bei einem Wechsel oder Rückfall nichts verloren geht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Begründung, z. B. beide Bereiche nutzen dieselben Daten, beim Wechsel geht nichts verloren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte zur Reihenfolge, in der die vier Gateways aktualisiert werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst das Gateway mit den wenigsten belegten Zimmern, z. B. Tagungsräume, und einen Tag beobachten.",
+       "Danach die übrigen nacheinander am Vormittag nach dem Auschecken, nie zwei Gateways gleichzeitig.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. zuerst wenig belegter Bereich, dann beobachten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt mit Beschreibung, z. B. nacheinander, nie zwei gleichzeitig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Prüfungen, mit denen das Gateway nach dem Start feststellt, ob die Raumautomation fehlerfrei läuft."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verbindung zu allen Raumcontrollern",
+       "alle Dienste laufen",
+       "Türkontakte und Temperaturen liefern Werte",
+       "Zugriff auf die Datenpartition",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
