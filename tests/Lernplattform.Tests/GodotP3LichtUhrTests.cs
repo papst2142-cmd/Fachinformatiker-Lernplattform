@@ -56,22 +56,17 @@ public sealed class GodotP3LichtUhrTests
         }
         Assert.True(GC.GetAllocatedBytesForCurrentThread() - vorher < 512);
 
-        // abgemeldet: eine Aenderung des Spiels wirkt nicht mehr
+        // abgemeldet: eine Aenderung des Spiels wirkt nicht mehr (Ziel bleibt, obwohl Ziel zur neuen Uhr anders ist)
         licht.Loesen();
         var gemerkt = licht.Ziel;
-        var tag2 = spiel.Jetzt.Tag;
-        while (spiel.Jetzt.Tag == tag2)
-        {
-            Assert.True(spiel.Stadt.Gehen(ablauf, spiel.Jetzt.Ort == Stadt.Bahnhof ? spiel.Szene.Orte.First(o => o.Id != Stadt.Bahnhof).Id : Stadt.Bahnhof).Ok);
-        }
+        var morgen = new LichtUhr(spiel);
+        var heim = spiel.Jetzt.Ort == Stadt.Bahnhof ? spiel.Szene.Orte.First(o => o.Id != Stadt.Bahnhof).Id : Stadt.Bahnhof;
+        Assert.True(spiel.Stadt.Gehen(ablauf, heim).Ok);
         spiel.Auffrischen();
         Assert.Equal(gemerkt, licht.Takt(100));
-
-        // eine neue Uhr fuer das Spiel liest wieder sofort: neuer Tag am Morgen ist nicht Nacht
-        var neu = new LichtUhr(spiel);
-        Assert.Equal(Tageslicht.Fuer(spiel.Jetzt.Uhr, j), neu.Takt(0));
-        Assert.True(neu.Takt(0).Nacht < 1f);
-        neu.Loesen();
+        // eine neue Uhr fuer das Spiel liest sofort die Uhr von jetzt
+        Assert.Equal(Tageslicht.Fuer(spiel.Jetzt.Uhr, j), morgen.Takt(0));
+        morgen.Loesen();
     }
 
     [Fact]

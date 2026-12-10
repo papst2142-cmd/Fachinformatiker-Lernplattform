@@ -27,7 +27,6 @@ public partial class Haupt
     private BewegtGruppe?[] _zugBaeume = [];
     private BewegtGruppe? _zugLichtAnTag;
     private BewegtGruppe? _zugLichtAnNacht;
-    private int _zugLichtMinute = -1;
     private bool _zugNacht;
     private BewegtGruppe? _zugLichtAus;
     private CanvasLayer? _zugEbene;
@@ -54,7 +53,6 @@ public partial class Haupt
         }
         _zugLichtAnTag = BewegtGruppeAnlegen("SchrankenLichtAnTag", a.LichterAnTag, a.LichterHoechstens);
         _zugLichtAnNacht = BewegtGruppeAnlegen("SchrankenLichtAnNacht", a.LichterAnNacht, a.LichterHoechstens);
-        _zugLichtMinute = -1;
         _zugLichtAus = BewegtGruppeAnlegen("SchrankenLichtAus", a.LichterAus, a.LichterHoechstens);
     }
 
@@ -70,11 +68,10 @@ public partial class Haupt
         {
             Zeigen(_zugBaeume[g], a.BaumLagen(g));
         }
-        // tags hellrot, nachts rot leuchtend (Entwurf v2): Nachtanteil des Lichts nur neu holen, wenn sich die Minute aendert
-        if (_minute != _zugLichtMinute && _d is not null)
+        // tags hellrot, nachts rot leuchtend (Entwurf v2): Nachtanteil des gesetzten Lichts (im Spiel nach der Spieluhr, P12-790 C2)
+        if (_d is not null)
         {
-            _zugLichtMinute = _minute;
-            _zugNacht = _d.LichtUm(_minute)[4] >= ZugAnsicht.NachtAb;
+            _zugNacht = (_lichtSpiel ?? _d.LichtUm(_minute))[4] >= ZugAnsicht.NachtAb;
         }
         Zeigen(_zugNacht ? _zugLichtAnNacht : _zugLichtAnTag, a.AnLagen);
         Zeigen(_zugNacht ? _zugLichtAnTag : _zugLichtAnNacht, []);
