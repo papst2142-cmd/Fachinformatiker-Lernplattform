@@ -69,7 +69,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Meldepflicht nach Art. 33 DSGVO für diesen Vorfall."
+       "Erläutern Sie, warum Angreifer neben der Verschlüsselung oft auch die Kundendaten abziehen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -78,11 +78,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Da Kundendaten betroffen sind, muss die Firma den Vorfall innerhalb von 72 Stunden nach Bekanntwerden der zuständigen Aufsichtsbehörde melden, außer es besteht voraussichtlich kein Risiko für die Betroffenen."
+       "Doppelte Erpressung: Die Angreifer drohen, die Kundendaten zu veröffentlichen. So bleibt der Druck zu zahlen auch dann bestehen, wenn die Firma ihre Daten aus einer Sicherung wiederherstellen kann."
       ],
       "hinweise": [
        {
-        "text": "72 Stunden nach Bekanntwerden an die Aufsichtsbehörde, weil personenbezogene Daten betroffen sind",
+        "text": "Drohung mit Veröffentlichung, Druck auch trotz Sicherung",
         "punkte": 3
        }
       ]
@@ -388,7 +388,7 @@
     "titel": "Phishing-Angriff auf Mitarbeiter",
     "punkte": 20,
     "einleitung": [
-     "Nach dem Vorfall führt die Firma eine Phishing-Simulation mit 120 Mitarbeitern durch: 30 klicken auf den Link, 12 geben Zugangsdaten ein, 18 melden die E-Mail an die IT."
+     "Die Mitarbeiter melden sich mit Benutzername und Passwort an Webmail und VPN an."
     ],
     "teile": [
      {
@@ -426,7 +426,7 @@
       },
       "loesung": [
        "Passwörter der beiden Mitarbeiter sofort zurücksetzen",
-       "betroffene Konten auf Missbrauch prüfen (Anmeldungen, Weiterleitungen)",
+       "aktive Sitzungen der beiden Konten beenden",
        "IT-Sicherheitsteam informieren",
        "alle Mitarbeiter warnen",
        "Absender und Link im Mailfilter sperren",
@@ -456,44 +456,24 @@
      },
      {
       "nr": "d",
-      "operator": "ergaenzen",
+      "operator": "beschreiben",
       "text": [
-       "Ergänzen Sie die Ergebnisse der Simulation in Prozent aller Mitarbeiter."
+       "Beschreiben Sie, wie Sie prüfen, ob die Angreifer die erbeuteten Zugangsdaten schon genutzt haben."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Klickrate in %",
-         "art": "zahl",
-         "loesung": [
-          "25"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Eingaberate in %",
-         "art": "zahl",
-         "loesung": [
-          "10"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Melderate in %",
-         "art": "zahl",
-         "loesung": [
-          "15"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "Klickrate 30 / 120 = 25 %",
-       "Eingaberate 12 / 120 = 10 %",
-       "Melderate 18 / 120 = 15 %"
+       "Die Anmeldeprotokolle von Webmail und VPN für beide Konten auswerten (Zeit, IP-Adresse, Herkunft) und im Postfach nach neuen Weiterleitungs- oder Löschregeln und unbekannten gesendeten Mails suchen."
+      ],
+      "hinweise": [
+       {
+        "text": "Anmeldeprotokolle auf fremde IP-Adressen und Zeiten prüfen, Postfachregeln kontrollieren",
+        "punkte": 3
+       }
       ]
      },
      {
@@ -950,7 +930,7 @@
     "titel": "Social Engineering am Telefon",
     "punkte": 20,
     "einleitung": [
-     "Die Firma schätzt, dass ein solcher Angriff mit 5 % Wahrscheinlichkeit im Jahr gelingt und dann 80.000 € Schaden verursacht. Schulungen für 3.000 € im Jahr senken die Wahrscheinlichkeit auf 1 %."
+     "Der Support besteht aus sechs Mitarbeitern, die auch Passwörter zurücksetzen dürfen."
     ],
     "teile": [
      {
@@ -1027,7 +1007,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum eine schriftliche Regel \"Passwörter werden nie telefonisch weitergegeben\" solche Angriffe verhindert."
+       "Begründen Sie, warum eine schriftliche Regel \"Passwörter werden nie telefonisch weitergegeben\" solche Angriffe erschwert."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -1047,44 +1027,22 @@
      },
      {
       "nr": "e",
-      "operator": "ergaenzen",
+      "operator": "nennen",
       "text": [
-       "Ergänzen Sie die Werte zur Schulung in Euro je Jahr. Runden Sie auf zwei Nachkommastellen."
+       "Nennen Sie drei Inhalte einer Schulung gegen Social Engineering am Telefon."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Risikowert ohne Schulung in €",
-         "art": "zahl",
-         "loesung": [
-          "4000,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Risikowert mit Schulung in €",
-         "art": "zahl",
-         "loesung": [
-          "800,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Nutzen der Schulung in €",
-         "art": "zahl",
-         "loesung": [
-          "200,00"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "angaben"
       },
       "loesung": [
-       "ohne: 0,05 · 80.000 € = 4.000 €",
-       "mit: 0,01 · 80.000 € = 800 €",
-       "Nutzen: 4.000 € − 800 € − 3.000 € = 200 €"
+       "typische Maschen und Gesprächsverläufe",
+       "Warnzeichen wie Zeitdruck und Berufung auf Autorität",
+       "fester Rückrufweg über bekannte Nummern",
+       "Meldeweg für verdächtige Anrufe",
+       "Übungen im Rollenspiel",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1103,7 +1061,6 @@
        "Vier-Augen-Prinzip für Administrator-Zugänge",
        "MFA für Administratoren",
        "persönliche Administratorkonten statt gemeinsamer Passwörter",
-       "regelmäßige Awareness-Schulungen",
        "Liste der Ansprechpartner beim Dienstleister mit Rückrufnummern",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -2829,13 +2786,14 @@
    "herkunft": 26,
    "firma": "Ingenieurbüro Stahlbogen GmbH",
    "ausgangssituation": [
-    "Nach einem Vorfall mit gestohlenen VPN-Zugangsdaten führt die Ingenieurbüro Stahlbogen GmbH für alle Fernzugriffe eine Mehrfaktor-Authentifizierung (MFA) ein. 60 Mitarbeiter arbeiten von außen, davon 4 Administratoren."
+    "Nach einem Vorfall mit gestohlenen VPN-Zugangsdaten führt die Ingenieurbüro Stahlbogen GmbH für alle Fernzugriffe eine Mehrfaktor-Authentifizierung (MFA) ein. 60 Mitarbeiter arbeiten von außen, davon 4 Administratoren.",
+    "Geplant: Die Administratoren melden sich mit FIDO2-Sicherheitsschlüsseln an (je zwei Schlüssel), alle übrigen Mitarbeiter mit einer Authenticator-App auf dem Diensthandy, die Anmeldungen per Push-Nachricht bestätigt."
    ],
    "aufgabe": {
     "titel": "Mehrfaktor-Authentifizierung für Fernzugriffe",
     "punkte": 20,
     "einleitung": [
-     "Ein FIDO2-Sicherheitsschlüssel kostet 45 €. Administratoren erhalten zwei Schlüssel, alle übrigen Mitarbeiter je einen."
+     "Ein FIDO2-Sicherheitsschlüssel kostet 45 €. Die Authenticator-App kostet 2,50 € je Nutzer und Monat."
     ],
     "teile": [
      {
@@ -2871,9 +2829,9 @@
      },
      {
       "nr": "b",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, welches Verfahren Sie für die Administratoren empfehlen."
+       "Erläutern Sie, warum die Push-Bestätigung ohne Zahlenabgleich eine Schwachstelle ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2882,11 +2840,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "FIDO2-Sicherheitsschlüssel: Administratorkonten sind besonders wertvoll; Phishing-Resistenz bietet den größten Schutz. Ein zweiter Schlüssel dient als Ersatz bei Verlust."
+       "Kennt ein Angreifer das Passwort, kann er so oft Anmeldungen auslösen, bis der genervte Nutzer eine Push-Nachricht bestätigt (MFA-Fatigue). Mit Zahlenabgleich muss der Nutzer eine Zahl vom Anmeldebildschirm eingeben, die nur der echte Anmelder sieht."
       ],
       "hinweise": [
        {
-        "text": "FIDO2 wegen Phishing-Resistenz für besonders wertvolle Konten",
+        "text": "wiederholte Push-Anfragen, bis der Nutzer bestätigt; Zahlenabgleich verhindert das",
         "punkte": 3
        }
       ]
@@ -2895,14 +2853,22 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten der FIDO2-Schlüssel in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Einführung (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Administratoren in €",
+         "name": "FIDO2-Schlüssel (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten der Schlüssel in €",
          "art": "zahl",
          "loesung": [
           "360,00"
@@ -2910,43 +2876,26 @@
          "punkte": 1
         },
         {
-         "name": "übrige Mitarbeiter in €",
+         "name": "App-Lizenzen je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "2520,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "gesamt in €",
-         "art": "zahl",
-         "loesung": [
-          "2880,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "im Mittel je Mitarbeiter in €",
-         "art": "zahl",
-         "loesung": [
-          "48,00"
+          "1680,00"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Administratoren: 4 · 2 · 45 € = 360 €",
-       "übrige: 56 · 45 € = 2.520 €",
-       "gesamt 2.880 €",
-       "2.880 € / 60 = 48 €"
+       "4 · 2 = 8 Schlüssel",
+       "8 · 45 € = 360,00 €",
+       "56 · 2,50 € · 12 = 1.680,00 €"
       ]
      },
      {
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Ein Mitarbeiter verliert sein Smartphone mit der Authenticator-App. Beschreiben Sie zwei Schritte Ihres Vorgehens."
+       "Ein Mitarbeiter verliert sein Diensthandy mit der Authenticator-App. Beschreiben Sie zwei Schritte Ihres Vorgehens."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2972,24 +2921,23 @@
      },
      {
       "nr": "e",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie, warum FIDO2 gegen Phishing resistent ist."
+       "Nennen Sie vier weitere Maßnahmen, die den Fernzugriff absichern."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "angaben"
       },
       "loesung": [
-       "Der Schlüssel erzeugt für jede Domain eigene Schlüsselpaare und signiert nur Anmeldungen der echten Domain. Auf einer gefälschten Seite antwortet er nicht passend; es gibt keinen Code, den der Nutzer abtippen und verraten könnte."
-      ],
-      "hinweise": [
-       {
-        "text": "Bindung an die echte Domain, kein übertragbarer Code",
-        "punkte": 3
-       }
+       "Zugriff nur von verwalteten Geräten",
+       "Prüfung des Gerätezustands (Updates, Virenschutz) vor der Verbindung",
+       "Sperre nach mehreren Fehlversuchen",
+       "Alarm bei Anmeldungen aus ungewöhnlichen Ländern",
+       "Protokollierung und Auswertung der Anmeldungen",
+       "zeitnahes Patchen des VPN-Gateways",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3351,7 +3299,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem ungerundeten Wert aus a) die Nutzkapazität in TB, die das System mindestens haben muss. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit dem Wert aus a) die Nutzkapazität in TB, die das System mindestens haben muss. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3578,7 +3526,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Hosts, die allein für die CPU-Leistung nötig ist (ohne Ausfallreserve)."
+       "Ermitteln Sie die Zahl der Hosts, die allein für die CPU-Leistung nötig ist (ohne Ausfallreserve). Falls Sie a) nicht lösen konnten, rechnen Sie mit 70 physischen Kernen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3586,7 +3534,12 @@
        "einheit": "Hosts",
        "ergebnis": 2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "40 Kerne / 32 Kerne = 1,25, also 2 Hosts"
@@ -3602,7 +3555,7 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Hosts mit der Vorgabe N+1."
+       "Ermitteln Sie die Zahl der Hosts mit der Vorgabe N+1. Falls Sie ba) oder bb) nicht lösen konnten, rechnen Sie mit einem größeren Bedarf von 4 Hosts."
       ],
       "punkte": 2,
       "antwort": {
@@ -3610,7 +3563,12 @@
        "einheit": "Hosts",
        "ergebnis": 3,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "größerer Bedarf 2 Hosts, dazu ein Host Reserve: 3 Hosts"
@@ -3670,7 +3628,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Arbeitsspeichers im Normalbetrieb mit drei Hosts in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Auslastung des Arbeitsspeichers im Normalbetrieb mit allen Hosts aus bc) in Prozent. Falls Sie bc) nicht lösen konnten, rechnen Sie mit 5 Hosts. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3678,14 +3636,19 @@
        "einheit": "%",
        "ergebnis": 46.88,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 28.13
+      },
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "360 GB / (3 · 256 GB) = 360 / 768 = 46,88 %"
       ],
       "hinweise": [
        {
-        "text": "Bedarf durch 768 GB geteilt",
+        "text": "Bedarf durch den Arbeitsspeicher aller Hosts geteilt",
         "punkte": 1
        }
       ]
@@ -3694,7 +3657,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Arbeitsspeichers nach dem Ausfall eines Hosts in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Auslastung des Arbeitsspeichers nach dem Ausfall eines Hosts in Prozent. Falls Sie bc) nicht lösen konnten, rechnen Sie mit 5 Hosts im Normalbetrieb. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3702,14 +3665,19 @@
        "einheit": "%",
        "ergebnis": 70.31,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 35.16
+      },
+      "ersatzwert": {
+       "bezug": "1bc",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "360 GB / (2 · 256 GB) = 360 / 512 = 70,31 %"
       ],
       "hinweise": [
        {
-        "text": "Bedarf durch 512 GB geteilt",
+        "text": "Bedarf durch den Arbeitsspeicher der verbleibenden Hosts geteilt",
         "punkte": 1
        }
       ]
@@ -4339,9 +4307,9 @@
      },
      {
       "nr": "b",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie beide Pflichten, die sich aus der DSGVO ergeben, mit ihren Fristen."
+       "Beschreiben Sie zwei Wege, auf denen die Angreifer die erbeuteten Daten gegen die Kunden einsetzen können."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4350,16 +4318,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Meldung an die Aufsichtsbehörde innerhalb von 72 Stunden nach Bekanntwerden (Art. 33).",
-       "Benachrichtigung der Kunden ohne unangemessene Verzögerung, weil ein hohes Risiko besteht (Phishing, Passwortknacken) (Art. 34)."
+       "Gezielte Phishing-Mails mit echtem Namen und echter Adresse, die dadurch glaubwürdig wirken.",
+       "Geknackte Passwörter bei anderen Diensten ausprobieren, weil viele Kunden ihr Passwort mehrfach nutzen."
       ],
       "hinweise": [
        {
-        "text": "Meldung an die Aufsichtsbehörde binnen 72 Stunden",
+        "text": "je richtiger Weg mit Beschreibung, z. B. glaubwürdige Phishing-Mails mit echten Daten",
         "punkte": 2
        },
        {
-        "text": "Benachrichtigung der Kunden unverzüglich wegen hohen Risikos",
+        "text": "je richtiger Weg mit Beschreibung, z. B. Passwörter bei anderen Diensten ausprobieren",
         "punkte": 2
        }
       ]
@@ -4701,7 +4669,7 @@
       ],
       "hinweise": [
        {
-        "text": "Feld Subject Alternative Name mit beiden Namen, Browser prüfen den SAN",
+        "text": "beide Namen im Feld Subject Alternative Name (SAN)",
         "punkte": 3
        }
       ]
@@ -4808,149 +4776,20 @@
    "herkunft": 53,
    "firma": "Softwarehaus Zeilensprung GmbH",
    "ausgangssituation": [
-    "Bei einem Angriff auf eine alte Anwendung der Softwarehaus Zeilensprung GmbH wurden Passwort-Hashes erbeutet. Betroffen sind 20.000 Konten; die Passwörter wurden ungesalzen mit MD5 gespeichert. Der Angreifer nutzt ein Wörterbuch mit 2 Milliarden möglichen Passwörtern."
+    "Das Kundenportal der Softwarehaus Zeilensprung GmbH hat 60.000 Konten. Am Wochenende zeigt das SIEM 1.200.000 Anmeldeversuche aus 3.000 verschiedenen IP-Adressen; 840 Anmeldungen waren erfolgreich. Die Angreifer nutzen eine Liste mit E-Mail-Adressen und Passwörtern aus dem Datenleck eines anderen Dienstes."
    ],
    "aufgabe": {
-    "titel": "Gestohlene Passwort-Hashes bewerten",
-    "punkte": 23,
+    "titel": "Credential Stuffing am Kundenportal abwehren",
+    "punkte": 20,
     "einleitung": [
-     "Ein Angreifer schafft mit Grafikkarten 50 Milliarden MD5-Berechnungen je Sekunde, bei bcrypt nur 50.000 je Sekunde. Ein Jahr hat 365 Tage."
+     "Jede Kombination aus der Liste wurde genau einmal versucht. Das Portal sperrt ein Konto nach fünf Fehlversuchen für 15 Minuten."
     ],
     "teile": [
      {
-      "nr": "aa",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Dauer, das ganze Wörterbuch mit MD5 ohne Salt gegen alle Konten zu prüfen, in Sekunden. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 0.04,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Ohne Salt genügt ein Durchlauf für alle Konten: 2.000.000.000 / 50.000.000.000 je s = 0,04 s"
-      ],
-      "hinweise": [
-       {
-        "text": "ein Durchlauf für alle Konten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Wären die Hashes gesalzen, bräuchte jedes Konto einen eigenen Durchlauf. Berechnen Sie dafür die Dauer mit MD5 in Minuten. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 13.33,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "2.000.000.000 · 20.000 = 40.000.000.000.000 Berechnungen",
-       "/ 50.000.000.000 je s = 800 s; 800 s / 60 = 13,33 min"
-      ],
-      "hinweise": [
-       {
-        "text": "je Konto ein eigener Durchlauf",
-        "punkte": 1
-       },
-       {
-        "text": "Umrechnung von Sekunden in Minuten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Dauer mit Salt und bcrypt für alle Konten in Jahren. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Jahre",
-       "ergebnis": 25.37,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "40.000.000.000.000 / 50.000 je s = 800.000.000 s",
-       "800.000.000 s / (365 · 86.400 s) = 25,37 Jahre"
-      ],
-      "hinweise": [
-       {
-        "text": "Berechnungen durch 50.000 je Sekunde geteilt",
-        "punkte": 1
-       },
-       {
-        "text": "Umrechnung über 31.536.000 Sekunden je Jahr",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "b",
+      "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Nachteile des fehlenden Salts."
-      ],
-      "punkte": 4,
-      "angaben": 2,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Gleiche Passwörter ergeben gleiche Hashes; alle Konten mit demselben Passwort werden auf einmal geknackt.",
-       "Der Angreifer kann vorberechnete Tabellen (Rainbow Tables) nutzen und muss nicht neu rechnen."
-      ],
-      "hinweise": [
-       {
-        "text": "gleiche Passwörter ergeben gleiche Hashes, viele Konten auf einmal geknackt",
-        "punkte": 2
-       },
-       {
-        "text": "vorberechnete Tabellen (Rainbow Tables) nutzbar",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie drei Sofortmaßnahmen nach dem Diebstahl der Hashes."
-      ],
-      "punkte": 3,
-      "angaben": 3,
-      "antwort": {
-       "form": "angaben"
-      },
-      "loesung": [
-       "alle Passwörter zurücksetzen",
-       "Nutzer informieren und vor Wiederverwendung des Passworts warnen",
-       "Lücke schließen",
-       "Sitzungen ungültig machen",
-       "Anmeldungen überwachen",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum Passwörter mit bcrypt oder Argon2 statt mit einem schnellen Hash wie SHA-256 gespeichert werden."
+       "Erläutern Sie die Angriffsart, um die es sich handelt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -4959,11 +4798,97 @@
        "zeilen": 4
       },
       "loesung": [
-       "bcrypt und Argon2 sind absichtlich langsam (und Argon2 speicherintensiv). Für die Anmeldung fällt das nicht auf, beim Durchprobieren vieler Kandidaten steigt die Dauer aber von Minuten auf Jahre (siehe a)."
+       "Credential Stuffing: Die Angreifer probieren Zugangsdaten aus einem fremden Datenleck automatisiert aus und nutzen, dass viele Kunden dasselbe Passwort bei mehreren Diensten verwenden."
       ],
       "hinweise": [
        {
-        "text": "absichtlich langsames Verfahren macht Durchprobieren unwirtschaftlich",
+        "text": "geleakte Zugangsdaten automatisiert ausprobiert, Passwort-Wiederverwendung ausgenutzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen des Angriffs (Angaben in Prozent und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erfolgreiche Anmeldungen je Versuch in %",
+         "art": "zahl",
+         "loesung": [
+          "0,07"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "übernommene Konten des Portals in %",
+         "art": "zahl",
+         "loesung": [
+          "1,40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Versuche je IP-Adresse (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "400"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "840 / 1.200.000 = 0,07 %",
+       "840 / 60.000 = 1,40 %",
+       "1.200.000 / 3.000 = 400 Versuche"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kontosperre nach fünf Fehlversuchen diesen Angriff kaum bremst."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jede Kombination wird nur einmal versucht; je Konto fallen also kaum Fehlversuche an. Die Sperre greift erst nach fünf Fehlversuchen am selben Konto und wird deshalb fast nie ausgelöst."
+      ],
+      "hinweise": [
+       {
+        "text": "je Konto nur ein Versuch, Sperrgrenze wird nicht erreicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum längere Mindestpasswörter gegen diesen Angriff nicht helfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Angreifer erraten keine Passwörter, sie kennen sie schon aus dem Datenleck. Auch ein langes Passwort hilft nicht, wenn es bei einem anderen Dienst gestohlen wurde und mehrfach genutzt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwörter sind bekannt, nicht erraten; Länge spielt keine Rolle",
         "punkte": 3
        }
       ]
@@ -4972,41 +4897,41 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Vorgaben einer Passwortrichtlinie, die das Durchprobieren erschweren."
+       "Nennen Sie vier technische Maßnahmen gegen Credential Stuffing."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "größere Mindestlänge (z. B. 12 Zeichen)",
-       "Passphrasen aus mehreren Wörtern",
-       "Abgleich mit Listen bekannter Passwörter",
-       "Sperre bzw. Verzögerung nach Fehlversuchen",
+       "Begrenzung der Anmeldeversuche je IP-Adresse und insgesamt",
+       "Bot-Erkennung bzw. CAPTCHA bei auffälligen Mustern",
+       "Abgleich neuer Passwörter mit bekannten Datenlecks",
+       "Mehrfaktor-Authentifizierung",
+       "Bestätigung bei Anmeldung von einem neuen Gerät",
+       "Sperre bekannter Angreifer-Netze",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "f",
-      "operator": "beschreiben",
+      "operator": "nennen",
       "text": [
-       "Beschreiben Sie, wie eine Mehrfaktor-Authentifizierung den Schaden durch geknackte Passwörter begrenzt."
+       "Nennen Sie vier Sofortmaßnahmen für die übernommenen Konten."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "angaben"
       },
       "loesung": [
-       "Für die Anmeldung ist zusätzlich ein zweiter Faktor (z. B. App oder Sicherheitsschlüssel) nötig. Ein geknacktes Passwort allein reicht dem Angreifer dann nicht."
-      ],
-      "hinweise": [
-       {
-        "text": "zweiter Faktor zusätzlich nötig, Passwort allein reicht nicht",
-        "punkte": 3
-       }
+       "Passwörter zurücksetzen bzw. Konten sperren",
+       "alle Sitzungen beenden",
+       "Änderungen an Adresse und Zahlungsdaten prüfen",
+       "betroffene Kunden informieren",
+       "beteiligte IP-Adressen sperren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5104,7 +5029,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei technische Anforderungen an die Speicherung der Logs."
+       "Nennen Sie drei technische Anforderungen an die Speicherung der Logs außer der Zeitsynchronisation."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -5112,7 +5037,6 @@
        "form": "angaben"
       },
       "loesung": [
-       "gleiche Uhrzeit auf allen Systemen (NTP)",
        "manipulationssichere Speicherung",
        "verschlüsselte Übertragung",
        "ausreichender Speicherplatz",
@@ -5257,7 +5181,7 @@
       "nr": "b",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Gestaltungsregeln, damit die Kampagne wirkt und niemanden bloßstellt."
+       "Nennen Sie drei Gestaltungsregeln, damit die Kampagne wirkt und niemanden bloßstellt, außer der Lernseite nach einem Klick."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -5267,7 +5191,6 @@
       "loesung": [
        "Mitarbeiter vorab allgemein informieren",
        "keine Auswertung einzelner Personen gegenüber Vorgesetzten",
-       "nach einem Klick sofort eine kurze Lernseite zeigen",
        "realistische Szenarien mit steigender Schwierigkeit",
        "einfache Meldefunktion im Mailprogramm",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -5372,7 +5295,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Merkmale, an denen Mitarbeiter eine Phishing-Mail erkennen."
+       "Nennen Sie zwei Gruppen von Mitarbeitern, die eine eigene, angepasste Simulation erhalten sollten."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -5380,11 +5303,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "falsche oder ähnliche Absenderadresse",
-       "Zeitdruck oder Drohung",
-       "Link führt auf eine fremde Adresse",
-       "unerwarteter Anhang",
-       "Aufforderung zur Eingabe von Zugangsdaten",
+       "Buchhaltung (gefälschte Zahlungsaufforderungen)",
+       "Geschäftsleitung und Führungskräfte",
+       "Administratoren",
+       "neue Mitarbeiter",
+       "Kundenservice mit vielen externen Mails",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -5551,7 +5474,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Strategien im Umgang mit einem Risiko außer der Risikominderung."
+       "Nennen Sie drei weitere Maßnahmen gegen Ransomware, die nicht im Maßnahmenpaket enthalten sind."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -5559,9 +5482,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Risiko vermeiden",
-       "Risiko übertragen (z. B. Versicherung)",
-       "Risiko bewusst akzeptieren",
+       "Netzsegmentierung",
+       "zeitnahes Einspielen von Sicherheitsupdates",
+       "Awareness-Schulungen",
+       "geringste Rechte, keine Administratorrechte im Alltag",
+       "Notfallplan mit geübter Wiederherstellung",
+       "Makros und gefährliche Anhänge im Mailfilter sperren",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -6189,7 +6115,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit ungerundeten Werten die Dauer der Übertragung über den vorhandenen Anschluss in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Dauer der Übertragung über den vorhandenen Anschluss in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6550,44 +6476,32 @@
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie die Summen des Angebots in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bruttobetrag des Angebots in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Nettobetrag in €",
-         "art": "zahl",
-         "loesung": [
-          "18860,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Umsatzsteuer in €",
-         "art": "zahl",
-         "loesung": [
-          "3583,40"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Bruttobetrag in €",
-         "art": "zahl",
-         "loesung": [
-          "22443,40"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 22443.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "netto: 10.500 + 6.600 + 1.760 = 18.860 €",
+       "netto: 10.500 € + 6.600 € + 1.760 € = 18.860,00 €",
        "Umsatzsteuer: 18.860 € · 0,19 = 3.583,40 €",
-       "brutto: 22.443,40 €"
+       "brutto: 18.860 € + 3.583,40 € = 22.443,40 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Nettosumme der Positionen",
+        "punkte": 1
+       },
+       {
+        "text": "19 % Umsatzsteuer aufgeschlagen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -7661,20 +7575,12 @@
          "punkte": 1
         },
         {
-         "name": "Einsparung in €",
-         "art": "zahl",
-         "loesung": [
-          "5064,00"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "Einsparung in %",
          "art": "zahl",
          "loesung": [
           "70,33"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -8849,7 +8755,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Verhältnis vCPU je physischem Kern bei drei laufenden Hosts. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern bei drei laufenden Hosts. Falls Sie a) nicht lösen konnten, rechnen Sie mit 216 vCPU und 80 Kernen. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8857,7 +8763,12 @@
        "einheit": "vCPU je Kern",
        "ergebnis": 2.375,
        "toleranz": 0.0005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.7
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "228 / 96 = 2,375 : 1, also unter 3 : 1"
@@ -8873,7 +8784,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Verhältnis vCPU je physischem Kern, wenn ein Host ausgefallen ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern, wenn ein Host ausgefallen ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 216 vCPU. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8881,7 +8792,12 @@
        "einheit": "vCPU je Kern",
        "ergebnis": 3.56,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.38
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "zwei Hosts: 64 Kerne; 228 / 64 = 3,56 : 1"
@@ -9411,27 +9327,19 @@
          "punkte": 1
         },
         {
-         "name": "Ersparnis in GB",
-         "art": "zahl",
-         "loesung": [
-          "36"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "Ersparnis in %",
          "art": "zahl",
          "loesung": [
           "72"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
        "VMs: 20 · (2 + 0,5) GB = 50 GB",
        "Container: 4 GB + 20 · 0,5 GB = 14 GB",
-       "Ersparnis: 36 GB = 72 %"
+       "Ersparnis: 50 GB − 14 GB = 36 GB; 36 / 50 = 72 %"
       ]
      },
      {
@@ -9651,7 +9559,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 200 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9659,13 +9567,18 @@
        "einheit": "€",
        "ergebnis": 16800,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 14000
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
-       "240 · 70 € = 16.800 €"
+       "240 · 70 € = 16.800,00 €"
       ],
       "hinweise": [
        {
@@ -9678,7 +9591,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster. Falls Sie b) nicht lösen konnten, rechnen Sie mit 40 Kernlizenzen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -9686,13 +9599,18 @@
        "einheit": "€",
        "ergebnis": 19200,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16000
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
-       "48 · 400 € = 19.200 €"
+       "48 · 400 € = 19.200,00 €"
       ],
       "hinweise": [
        {
@@ -9859,7 +9777,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Hosts mit N+1."
+       "Ermitteln Sie die Zahl der Hosts mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 4 Hosts ohne Ausfallreserve."
       ],
       "punkte": 2,
       "antwort": {
@@ -9867,7 +9785,12 @@
        "einheit": "Hosts",
        "ergebnis": 3,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "2 Hosts plus 1 Reserve = 3"
@@ -10570,15 +10493,7 @@
          "loesung": [
           "10,25"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Ersparnis in h",
-         "art": "zahl",
-         "loesung": [
-          "27,25"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -10971,7 +10886,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtverfügbarkeit mit doppeltem Internetanschluss und zwei Servern in Prozent mit ungerundeten Zwischenwerten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gesamtverfügbarkeit mit doppeltem Internetanschluss und zwei Servern in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11689,7 +11604,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit ungerundeten Werten die jährliche Gesamteinsparung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährliche Gesamteinsparung in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -12518,20 +12433,12 @@
          "punkte": 1
         },
         {
-         "name": "Herstellkosten in €",
-         "art": "zahl",
-         "loesung": [
-          "12760,00"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "Selbstkosten in €",
          "art": "zahl",
          "loesung": [
           "14674,00"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -12618,7 +12525,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Der Kunde verlangt 15 % statt 10 % Rabatt auf den Listenpreis. Berechnen Sie den verbleibenden Gewinn in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Der Kunde verlangt 15 % statt 10 % Rabatt auf den Listenpreis. Berechnen Sie mit dem Listenverkaufspreis aus c), der aus dem ungerundeten Zielverkaufspreis berechnet ist, den verbleibenden Gewinn in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -12626,7 +12533,12 @@
        "einheit": "€",
        "ergebnis": 847.83,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 847.84
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Rechnen Sie mit dem Listenverkaufspreis aus dem gerundeten Zielverkaufspreis (Lösung c), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "Zielverkaufspreis: 18.633,65 € · 0,85 = 15.838,60 €",
@@ -14105,7 +14017,8 @@
          "name": "Einsparung vor Wartung in €",
          "art": "zahl",
          "loesung": [
-          "14666,67"
+          "14666,67",
+          "14666,85"
          ],
          "punkte": 2
         },
@@ -14113,7 +14026,8 @@
          "name": "Nettoeinsparung nach Wartung in €",
          "art": "zahl",
          "loesung": [
-          "12666,67"
+          "12666,67",
+          "12666,85"
          ],
          "punkte": 2
         }
@@ -14138,7 +14052,12 @@
        "einheit": "Monate",
        "ergebnis": 13.26,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 13.32
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie statt mit ungerundeten Werten mit der auf zwei Nachkommastellen gerundeten Amortisationszeit in Jahren, wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "14.000 € / 12.666,67 € = 1,105 Jahre",
@@ -15483,7 +15402,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Risikowerte ohne Maßnahmen und die Risikoreserve in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Risikowerte ohne Maßnahmen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15519,15 +15438,7 @@
          "loesung": [
           "7500,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Risikoreserve in €",
-         "art": "zahl",
-         "loesung": [
-          "28500,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -15539,7 +15450,7 @@
        "R2: 0,2 · 25.000 € = 5.000 €",
        "R3: 0,4 · 10.000 € = 4.000 €",
        "R4: 0,5 · 15.000 € = 7.500 €",
-       "Reserve: 28.500 €"
+       "Risikoreserve ohne Maßnahmen: 28.500 €"
       ]
      },
      {
@@ -15693,81 +15604,67 @@
      "titel": "Gesammelte Arbeitspakete",
      "spalten": [
       "Arbeitspaket",
-      "Phase",
       "Aufwand in PT"
      ],
      "zeilen": [
       [
-       "Ist-Aufnahme der Supportprozesse",
-       "Analyse",
-       "3"
-      ],
-      [
-       "Anforderungen festlegen",
-       "Analyse",
-       "4"
-      ],
-      [
-       "Produktauswahl",
-       "Analyse",
-       "3"
+       "Anleitung für Anwender",
+       "1"
       ],
       [
        "Server bereitstellen",
-       "Realisierung",
        "2"
       ],
       [
-       "Installation und Konfiguration",
-       "Realisierung",
-       "5"
-      ],
-      [
-       "Anbindung an das Active Directory",
-       "Realisierung",
-       "2"
-      ],
-      [
-       "E-Mail-Anbindung",
-       "Realisierung",
-       "1"
+       "Produktauswahl",
+       "3"
       ],
       [
        "Test",
-       "Einführung",
        "3"
       ],
       [
-       "Schulung der Supportmitarbeiter",
-       "Einführung",
-       "2"
+       "Projektmanagement",
+       "3"
       ],
       [
-       "Anleitung für Anwender",
-       "Einführung",
+       "E-Mail-Anbindung",
        "1"
       ],
       [
-       "Inbetriebnahme und Abnahme",
-       "Einführung",
-       "1"
+       "Ist-Aufnahme der Supportprozesse",
+       "3"
+      ],
+      [
+       "Installation und Konfiguration",
+       "5"
       ],
       [
        "Dokumentation",
-       "Abschluss",
        "2"
       ],
       [
-       "Projektmanagement",
-       "Projektmanagement",
-       "3"
+       "Anforderungen festlegen",
+       "4"
+      ],
+      [
+       "Schulung der Supportmitarbeiter",
+       "2"
+      ],
+      [
+       "Inbetriebnahme und Abnahme",
+       "1"
+      ],
+      [
+       "Anbindung an das Active Directory",
+       "2"
       ]
      ]
     }
    ],
    "aufgabe": {
     "titel": "Projektstrukturplan für die Einführung eines Ticketsystems",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Ein Personentag hat 8 Stunden, eine Stunde kostet 75 €."
     ],
@@ -15810,54 +15707,34 @@
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie den Aufwand der Teilprojekte in Personentagen."
+       "Berechnen Sie den Gesamtaufwand des Projekts in Stunden."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Analyse in PT",
-         "art": "zahl",
-         "loesung": [
-          "10"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Realisierung in PT",
-         "art": "zahl",
-         "loesung": [
-          "10"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Einführung in PT",
-         "art": "zahl",
-         "loesung": [
-          "7"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "gesamtes Projekt in PT",
-         "art": "zahl",
-         "loesung": [
-          "32"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 256,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Projektmanagement 3 PT; Analyse 3 + 4 + 3 = 10 PT; Realisierung 2 + 5 + 2 + 1 = 10 PT",
-       "Einführung 3 + 2 + 1 + 1 = 7 PT; Abschluss 2 PT; gesamt 32 PT"
+       "Summe aller Arbeitspakete: 32 PT",
+       "32 PT · 8 h = 256 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Personentage",
+        "punkte": 1
+       },
+       {
+        "text": "mal 8 Stunden",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -15875,12 +15752,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "32 PT · 8 h · 75 € = 19.200 €",
-       "19.200 € · 1,15 = 22.080 €"
+       "256 h · 75 € = 19.200 €",
+       "19.200 € · 1,15 = 22.080,00 €"
       ],
       "hinweise": [
        {
-        "text": "Personentage in Stunden und Euro umgerechnet",
+        "text": "Stunden mal Stundensatz",
         "punkte": 1
        },
        {
@@ -15982,15 +15859,7 @@
          "loesung": [
           "49"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Überlast in KW 10 in h",
-         "art": "zahl",
-         "loesung": [
-          "21"
-         ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "freie Kapazität in KW 12 in h",
@@ -16577,7 +16446,7 @@
    ],
    "aufgabe": {
     "titel": "Soll-Ist-Vergleich im Projektabschlussbericht",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Sie erstellen den Soll-Ist-Vergleich für den Projektabschlussbericht."
     ],
@@ -16588,7 +16457,7 @@
       "text": [
        "Ergänzen Sie die Abweichungen der Kostenarten in Euro mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -16621,14 +16490,6 @@
          "art": "zahl",
          "loesung": [
           "-800,00"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Gesamtabweichung in €",
-         "art": "zahl",
-         "loesung": [
-          "7900,00"
          ],
          "punkte": 1
         }
@@ -17322,29 +17183,24 @@
      "titel": "Befunde des Penetrationstests",
      "spalten": [
       "Nr.",
-      "Befund",
-      "CVSS"
+      "Befund"
      ],
      "zeilen": [
       [
        "B1",
-       "SQL-Injection im Login",
-       "9,8"
+       "SQL-Injection im Login"
       ],
       [
        "B2",
-       "veraltete TLS-Version",
-       "5,3"
+       "veraltete TLS-Version"
       ],
       [
        "B3",
-       "Passwort-Richtlinie ohne Mindestlänge",
-       "6,5"
+       "Passwort-Richtlinie ohne Mindestlänge"
       ],
       [
        "B4",
-       "fehlende Sicherheits-Header",
-       "3,1"
+       "fehlende Sicherheits-Header"
       ]
      ]
     }
@@ -17521,11 +17377,11 @@
        "1"
       ],
       "loesung": [
-       "B1, die SQL-Injection im Login: kritisch (CVSS 9,8), direkt aus dem Internet ausnutzbar und Kundendaten gefährdet; möglichst vor dem Start der Kampagne beheben."
+       "B1, die SQL-Injection im Login: direkt aus dem Internet ausnutzbar und Kundendaten gefährdet; möglichst vor dem Start der Kampagne beheben."
       ],
       "hinweise": [
        {
-        "text": "SQL-Injection wegen kritischem Wert und direkter Ausnutzbarkeit",
+        "text": "SQL-Injection, direkt aus dem Internet ausnutzbar und Kundendaten gefährdet",
         "punkte": 3
        }
       ]
@@ -17549,7 +17405,7 @@
     "titel": "Anforderungen einer Cyberversicherung prüfen",
     "punkte": 22,
     "einleitung": [
-     "Nach einem Angriff entstehen: Forensik 25.000 €, Wiederherstellung 40.000 €, Betriebsunterbrechung 30 Stunden bei 3.000 € Ertragsausfall je Stunde."
+     "Die Lücken werden vor Vertragsbeginn behoben. Ein Jahr später entstehen nach einem Angriff: Forensik 25.000 €, Wiederherstellung 40.000 €, Betriebsunterbrechung 30 Stunden bei 3.000 € Ertragsausfall je Stunde."
     ],
     "teile": [
      {
@@ -17727,7 +17583,7 @@
    ],
    "aufgabe": {
     "titel": "Erasure Coding oder dreifache Replikation im Objektspeicher",
-    "punkte": 21,
+    "punkte": 22,
     "einleitung": [
      "Zur Wahl stehen dreifache Replikation (jedes Objekt liegt dreimal auf verschiedenen Knoten) und Erasure Coding 8+3 (8 Datenfragmente und 3 Paritätsfragmente auf verschiedenen Knoten)."
     ],
@@ -17787,7 +17643,7 @@
       "text": [
        "Ergänzen Sie die Speicherkosten in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -17797,7 +17653,7 @@
          "loesung": [
           "45000,00"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Erasure Coding in €",
@@ -17805,22 +17661,14 @@
          "loesung": [
           "20625,00"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Ersparnis durch Erasure Coding in €",
-         "art": "zahl",
-         "loesung": [
-          "24375,00"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Replikation: 1.800 TB · 25 € = 45.000 €",
-       "Erasure Coding: 825 TB · 25 € = 20.625 €",
-       "Ersparnis 24.375 €"
+       "Replikation: 1.800 TB · 25 € = 45.000,00 €",
+       "Erasure Coding: 825 TB · 25 € = 20.625,00 €",
+       "Ersparnis 24.375,00 €"
       ]
      },
      {
@@ -18061,7 +17909,12 @@
        "einheit": "DWPD",
        "ergebnis": 0.88,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.87
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie mit dem gerundeten Wert für RAID 6 aus b), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "1,125 TB · 3 / 3,84 TB = 0,88 DWPD"
@@ -18210,7 +18063,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Anzahl der physischen Kerne und das Verhältnis in vCPU je Kern. Runden Sie auf drei Nachkommastellen."
+       "Ergänzen Sie die Anzahl der physischen Kerne und das Verhältnis in vCPU je Kern. Falls Sie a) nicht lösen konnten, rechnen Sie mit 160 vCPU vorher und 80 vCPU nachher. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18228,7 +18081,8 @@
          "name": "Verhältnis vorher in vCPU je Kern",
          "art": "zahl",
          "loesung": [
-          "2,750"
+          "2,750",
+          "2,500"
          ],
          "punkte": 1
         },
@@ -18236,7 +18090,8 @@
          "name": "Verhältnis nachher in vCPU je Kern",
          "art": "zahl",
          "loesung": [
-          "1,375"
+          "1,375",
+          "1,250"
          ],
          "punkte": 1
         }
@@ -19390,15 +19245,7 @@
          "loesung": [
           "39"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "Ring 2 (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "349"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -19443,7 +19290,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie lange der Verteilserver für Ring 2 braucht, wenn alle Clients direkt von ihm laden, in Minuten. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, wie lange der Verteilserver für Ring 2 braucht, wenn alle Clients direkt von ihm laden, in Minuten. Falls Sie a) nicht lösen konnten, rechnen Sie mit 300 Clients in Ring 2. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -19451,7 +19298,12 @@
        "einheit": "min",
        "ergebnis": 69.8,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 60
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "349 · 1,2 GB = 418,8 GB = 418.800 MB",
@@ -19865,7 +19717,7 @@
       ],
       "hinweise": [
        {
-        "text": "Dauer aus a mit dem RTO verglichen, dazu Zeit für Hardware und Prüfung",
+        "text": "Dauer aus a liegt über dem RTO von 12 Stunden, nicht eingehalten",
         "punkte": 3
        }
       ]
@@ -20321,7 +20173,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten den Speicherbedarf für 72 Stunden (Angaben in Mbit/s und TB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf für 72 Stunden (Angaben in Mbit/s und TB). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -20537,21 +20389,13 @@
          "loesung": [
           "40"
          ],
-         "punkte": 1
+         "punkte": 2
         },
         {
          "name": "Sitzungen je VM nach RAM (Anzahl)",
          "art": "zahl",
          "loesung": [
           "80"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Sitzungen je VM (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "40"
          ],
          "punkte": 1
         }
@@ -20567,7 +20411,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1 (Angaben in GB)."
+       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Sitzungen je VM (Angaben in GB)."
       ],
       "punkte": 5,
       "antwort": {
@@ -20577,7 +20421,8 @@
          "name": "VMs ohne Reserve (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "3"
+          "3",
+          "5"
          ],
          "punkte": 1
         },
@@ -20585,7 +20430,8 @@
          "name": "VMs mit N+1 (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "4"
+          "4",
+          "6"
          ],
          "punkte": 1
         },
@@ -20593,7 +20439,8 @@
          "name": "vCPU gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "32"
+          "32",
+          "48"
          ],
          "punkte": 1
         },
@@ -20601,7 +20448,8 @@
          "name": "RAM gesamt in GB",
          "art": "zahl",
          "loesung": [
-          "144"
+          "144",
+          "216"
          ],
          "punkte": 2
         }
@@ -20616,7 +20464,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Im Normalbetrieb laufen alle VMs aus b) und teilen sich 120 Sitzungen gleichmäßig. Ergänzen Sie die Last je VM (Auslastung in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Im Normalbetrieb laufen alle VMs aus b) und teilen sich 120 Sitzungen gleichmäßig. Falls Sie b) nicht lösen konnten, rechnen Sie mit sechs VMs. Ergänzen Sie die Last je VM (Auslastung in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -20626,7 +20474,8 @@
          "name": "Sitzungen je VM im Normalbetrieb (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "30"
+          "30",
+          "20"
          ],
          "punkte": 1
         },
@@ -20634,7 +20483,8 @@
          "name": "CPU-Auslastung je VM in %",
          "art": "zahl",
          "loesung": [
-          "75,00"
+          "75,00",
+          "50,00"
          ],
          "punkte": 1
         },
@@ -20642,7 +20492,8 @@
          "name": "RAM-Auslastung je VM in %",
          "art": "zahl",
          "loesung": [
-          "44,44"
+          "44,44",
+          "33,33"
          ],
          "punkte": 1
         }
@@ -20658,7 +20509,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum nach dem Ausfall einer VM die CPU zum Engpass wird."
+       "Begründen Sie, welche Ressource nach dem Ausfall einer VM zum Engpass wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20734,7 +20585,7 @@
    ],
    "aufgabe": {
     "titel": "Altserver einer Bücherei per P2V übernehmen",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Rechnen Sie mit 1 GB = 1.000 MB. Die Windows-Lizenzen der Server sind OEM-Lizenzen."
     ],
@@ -20745,7 +20596,7 @@
       "text": [
        "Ergänzen Sie die Werte für das Wochenende (Angaben in GB und Stunden). Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -20780,14 +20631,6 @@
           "43,00"
          ],
          "punkte": 1
-        },
-        {
-         "name": "verbleibender Puffer in h",
-         "art": "zahl",
-         "loesung": [
-          "32,22"
-         ],
-         "punkte": 1
         }
        ]
       },
@@ -20795,8 +20638,7 @@
        "300 + 1.100 + 150 = 1.550 GB = 1.550.000 MB",
        "1.550.000 MB / 90 MB/s = 17.222 s = 4,78 h",
        "Tests 3 · 2 h = 6 h; zusammen 10,78 h",
-       "Samstag 14:00 bis Montag 9:00 = 43 h",
-       "43 h − 10,78 h = 32,22 h"
+       "Samstag 14:00 bis Montag 9:00 = 43 h; Puffer 43 h − 10,78 h = 32,22 h"
       ]
      },
      {
@@ -22057,20 +21899,12 @@
          "punkte": 1
         },
         {
-         "name": "Nettoersparnis je Jahr in €",
-         "art": "zahl",
-         "loesung": [
-          "3762,00"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "Amortisationszeit in Monaten",
          "art": "zahl",
          "loesung": [
           "4,47"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -22559,9 +22393,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 184,
-   "firma": "Landmaschinenhandel Pflugschar GmbH",
+   "firma": "Baustoffhandel Mörtelkelle GmbH",
    "ausgangssituation": [
-    "Ihr Systemhaus ersetzt die Firewall der Landmaschinenhandel Pflugschar GmbH durch einen Hochverfügbarkeitscluster. Für die Vorgänge liegen Schätzungen in Stunden vor (Anlage 1)."
+    "Ihr Systemhaus ersetzt die Firewall der Baustoffhandel Mörtelkelle GmbH durch einen Hochverfügbarkeitscluster. Für die Vorgänge liegen Schätzungen in Stunden vor (Anlage 1)."
    ],
    "anlagen": [
     {
@@ -22619,9 +22453,9 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die erwartete Dauer jedes Vorgangs nach der Drei-Punkt-Schätzung und den Gesamtaufwand (Angaben in Stunden)."
+       "Ergänzen Sie die erwartete Dauer jedes Vorgangs nach der Drei-Punkt-Schätzung (Angaben in Stunden)."
       ],
-      "punkte": 6,
+      "punkte": 5,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -22664,14 +22498,6 @@
           "5"
          ],
          "punkte": 1
-        },
-        {
-         "name": "Gesamtaufwand in Stunden",
-         "art": "zahl",
-         "loesung": [
-          "65"
-         ],
-         "punkte": 1
         }
        ]
       },
@@ -22683,8 +22509,7 @@
        "B: (6 + 32 + 16) / 6 = 9 h",
        "C: (16 + 80 + 36) / 6 = 22 h",
        "D: (8 + 44 + 20) / 6 = 12 h",
-       "E: (3 + 16 + 11) / 6 = 5 h",
-       "17 + 9 + 22 + 12 + 5 = 65 h"
+       "E: (3 + 16 + 11) / 6 = 5 h"
       ]
      },
      {
@@ -22693,7 +22518,7 @@
       "text": [
        "Berechnen Sie, um wie viel Euro die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
@@ -22705,10 +22530,15 @@
        "1"
       ],
       "loesung": [
+       "erwartete Dauer gesamt: 17 + 9 + 22 + 12 + 5 = 65 h",
        "wahrscheinliche Werte: 16 + 8 + 20 + 11 + 4 = 59 h",
        "(65 h − 59 h) · 95 € = 570,00 €"
       ],
       "hinweise": [
+       {
+        "text": "Summe der erwarteten Dauern",
+        "punkte": 1
+       },
        {
         "text": "Summe der wahrscheinlichen Werte",
         "punkte": 1
@@ -22852,7 +22682,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Mindestzahl der Wellen (Anzahl)."
+       "Ermitteln Sie die Mindestzahl der Wellen (Anzahl). Falls Sie a) nicht lösen konnten, rechnen Sie mit 80 Beschäftigten je Arbeitstag."
       ],
       "punkte": 3,
       "antwort": {
@@ -22860,7 +22690,12 @@
        "einheit": "Wellen",
        "ergebnis": 7,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "600 / 96 = 6,25",
@@ -23850,26 +23685,23 @@
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
+      "operator": "beschreiben",
       "text": [
-       "Ermitteln Sie das Fristende für die Meldung an die Datenschutzaufsicht mit Datum und Uhrzeit."
+       "Beschreiben Sie, wie Sie feststellen, ob Nutzerdaten tatsächlich abgeflossen sind."
       ],
       "punkte": 2,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
        "zeilen": 3
       },
       "loesung": [
-       "72 Stunden ab Kenntnis (Art. 33 DSGVO), auch über das Wochenende: Freitag, 13.02.2026, 16:40 Uhr plus 72 Stunden = Montag, 16.02.2026, 16:40 Uhr."
+       "Die Zugriffsprotokolle des Speichers auswerten: welche Objekte gelesen oder heruntergeladen wurden, welche Datenmenge, wann und an welche IP-Adressen."
       ],
       "hinweise": [
        {
-        "text": "72 Stunden ab Kenntnis, auch über das Wochenende",
-        "punkte": 1
-       },
-       {
-        "text": "Montag, 16.02.2026, 16:40 Uhr",
-        "punkte": 1
+        "text": "Zugriffsprotokolle des Speichers auf Lese- und Downloadvorgänge auswerten",
+        "punkte": 2
        }
       ]
      },
@@ -24467,6 +24299,553 @@
        "Aufbewahrung der Snapshots prüfen",
        "Deduplizierung und Kompression einschalten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u205",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 205,
+   "firma": "Landschaftsarchitektur Gartenplan GmbH",
+   "ausgangssituation": [
+    "Die Landschaftsarchitektur Gartenplan GmbH ersetzt ihren alten Fileserver durch ein NAS. Zu übertragen sind 2,4 TB in 1,8 Millionen Dateien (viele kleine Plan- und Bilddateien). Das Büro arbeitet von Montag bis Freitag. Ein Kollege will am Freitag um 18 Uhr einfach alles kopieren."
+   ],
+   "aufgabe": {
+    "titel": "Fileserver am Wochenende auf ein neues NAS umziehen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Verbindung liefert 110 MB/s; jede Datei kostet zusätzlich 4 ms Verwaltungsaufwand. Alternative: Eine Vorab-Kopie läuft unter der Woche, am Freitag werden nur die Änderungen abgeglichen. Je Woche ändern sich 1,5 % der Datenmenge; beim Abgleich wird jede Datei geprüft, das kostet 1 ms je Datei. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der vollständigen Kopie in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 8.06,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2.400.000 MB / 110 MB/s = 21.818 s = 6,06 h",
+       "1.800.000 · 0,004 s = 7.200 s = 2,00 h",
+       "6,06 h + 2,00 h = 8,06 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Übertragungszeit der Daten",
+        "punkte": 1
+       },
+       {
+        "text": "Verwaltungsaufwand aller Dateien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Abgleichs am Freitag in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 35.45,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2.400.000 MB · 0,015 = 36.000 MB; 36.000 MB / 110 MB/s = 327,27 s = 5,45 min",
+       "1.800.000 · 0,001 s = 1.800 s = 30,00 min",
+       "5,45 min + 30,00 min = 35,45 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Übertragung der geänderten Daten",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung aller Dateien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile der Vorab-Kopie mit Abgleich."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "kurze Umstellung am Freitag",
+       "Fehler der Kopie (zu lange Pfade, Zugriff verweigert) fallen schon unter der Woche auf",
+       "Umstellung kann bei Problemen verschoben werden",
+       "mehr Spielraum für Tests am Wochenende",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen beim Kopieren: je eine für die Berechtigungen und für den letzten Abgleich."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Berechtigungen, Besitzer und Zeitstempel mitkopieren (z. B. robocopy mit /COPYALL bzw. /SEC) und das Protokoll auf Fehler prüfen.",
+       "Vor dem letzten Abgleich den alten Server schreibgeschützt schalten, damit keine Änderungen verloren gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Berechtigungen mitkopieren, Protokoll prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "alten Server vor dem letzten Abgleich schreibgeschützt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Beschäftigten am Montag ohne eigenes Zutun auf das neue NAS zugreifen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Laufwerkszuordnungen werden per Gruppenrichtlinie umgestellt oder zeigen über einen DFS-Namespace auf das neue Ziel; die Pfade bleiben für die Nutzer gleich."
+      ],
+      "hinweise": [
+       {
+        "text": "Laufwerke per Gruppenrichtlinie oder DFS-Namespace umgestellt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Schritte nach der Umstellung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Stichproben der Dateien prüfen",
+       "Test mit einem Fachanwender",
+       "alten Server einige Wochen als Rückfall aufheben",
+       "Datensicherung auf das NAS umstellen und testen",
+       "Kopierprotokoll auswerten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u206",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 206,
+   "firma": "Gartenversand Rosenbogen GmbH",
+   "ausgangssituation": [
+    "Die Gartenversand Rosenbogen GmbH betreibt ihre Bestelldatenbank in einer VM mit 24 vCPU und 320 GB RAM. Der Host hat zwei CPUs mit je 16 Kernen und 512 GB RAM, je CPU 256 GB (zwei NUMA-Knoten). Der Hypervisor belegt je Knoten 16 GB."
+   ],
+   "aufgabe": {
+    "titel": "Datenbank-VM über NUMA-Grenzen verkleinern",
+    "punkte": 20,
+    "einleitung": [
+     "Messungen: 40 % der Speicherzugriffe gehen auf den entfernten NUMA-Knoten. Ein lokaler Zugriff dauert 90 ns, ein entfernter 150 ns. Die CPU-Auslastung der VM liegt in der Spitze bei 45 %, die Datenbank nutzt höchstens 210 GB RAM. Die Datenbank wird je 2 Kerne der VM lizenziert, ein Paket kostet 1.450 € je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die VM nicht in einen NUMA-Knoten passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Knoten hat 16 Kerne und 256 GB − 16 GB = 240 GB für VMs. Die VM braucht 24 vCPU und 320 GB, beides mehr als ein Knoten bietet; sie greift deshalb auch auf den entfernten Knoten zu."
+      ],
+      "hinweise": [
+       {
+        "text": "Knoten mit 16 Kernen und 240 GB kleiner als die VM",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Zugriffszeit auf den Speicher in ns."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ns",
+       "ergebnis": 114,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,6 · 90 ns + 0,4 · 150 ns = 54 ns + 60 ns = 114 ns"
+      ],
+      "hinweise": [
+       {
+        "text": "Anteile 60 % lokal und 40 % entfernt",
+        "punkte": 1
+       },
+       {
+        "text": "gewichtete Summe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent die mittlere Zugriffszeit über der eines rein lokalen Zugriffs liegt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 26.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "114 ns / 90 ns = 1,2667",
+       "1,2667 − 1 = 26,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis zum lokalen Zugriff",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine neue Größe der VM mit zwei Angaben, der Zahl der vCPU und dem RAM, jeweils passend für einen NUMA-Knoten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "vCPU: In der Spitze sind 24 · 0,45 = 10,8 vCPU genutzt; mit etwas Reserve z. B. 12 vCPU, höchstens 16 je Knoten.",
+       "RAM: Die Datenbank nutzt höchstens 210 GB; mit Reserve für das Betriebssystem z. B. 224 GB, höchstens 240 GB je Knoten. Dann sind alle Speicherzugriffe lokal."
+      ],
+      "hinweise": [
+       {
+        "text": "vCPU aus der Spitzenlast mit Reserve, höchstens 16",
+        "punkte": 3
+       },
+       {
+        "text": "RAM aus 210 GB mit Reserve, höchstens 240 GB",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU (Angaben in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Lizenzpakete vorher (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Lizenzkosten vorher in €",
+         "art": "zahl",
+         "loesung": [
+          "17400,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Lizenzkosten mit 14 vCPU in €",
+         "art": "zahl",
+         "loesung": [
+          "10150,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "24 / 2 = 12 Pakete",
+       "12 · 1.450 € = 17.400,00 €",
+       "14 / 2 = 7 Pakete · 1.450 € = 10.150,00 €"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie bei der Verkleinerung beachten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Änderung im Wartungsfenster mit Neustart",
+       "vorher Sicherung bzw. Snapshot",
+       "Einstellungen der Datenbank (Arbeitsspeicher, Parallelität) anpassen",
+       "Antwortzeiten und Auslastung danach mit den alten Messwerten vergleichen",
+       "Lizenzbedingungen zur Reduzierung prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u207",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 207,
+   "firma": "Zweckverband Rechenwerk",
+   "ausgangssituation": [
+    "Der Zweckverband Rechenwerk betreibt für mehrere Gemeinden drei Virtualisierungshosts mit je zwei CPUs zu 16 Kernen und 84 VMs. Der Hersteller des Hypervisors stellt auf Abonnements um; bisher zahlte der Verband 6.500 € Wartung je Jahr."
+   ],
+   "aufgabe": {
+    "titel": "Hypervisor nach einer Lizenzänderung wechseln",
+    "punkte": 22,
+    "einleitung": [
+     "Angenommene Preise: Abonnement 190 € je Kern und Jahr; Alternative ist eine Open-Source-Plattform mit Hersteller-Support zu 1.020 € je CPU-Sockel und Jahr. Migrationsaufwand: 1,5 Stunden je VM, dazu 80 Stunden für Aufbau, Tests und Schulung. Ein externer Dienstleister berechnet 85 € je Stunde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die jährlichen Kosten beider Varianten (Angaben in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kerne aller Hosts (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Abonnement je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "18240,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Open-Source-Plattform je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "6120,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "3 · 2 · 16 = 96 Kerne",
+       "96 · 190 € = 18.240,00 €",
+       "3 · 2 = 6 Sockel; 6 · 1.020 € = 6.120,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Migration in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 17510,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "84 · 1,5 h + 80 h = 126 h + 80 h = 206 h",
+       "206 h · 85 € = 17.510,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden für alle VMs plus Aufbau",
+        "punkte": 1
+       },
+       {
+        "text": "mal Stundensatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Jahren sich die Migration gegenüber dem Abonnement amortisiert hat. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 1.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18.240 € − 6.120 € = 12.120 € Ersparnis je Jahr",
+       "17.510 € / 12.120 € = 1,44 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "jährliche Ersparnis",
+        "punkte": 1
+       },
+       {
+        "text": "Migrationskosten durch Ersparnis",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die Sie vor der Entscheidung prüfen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Unterstützung durch die Datensicherung",
+       "Freigabe durch die Hersteller der Fachverfahren",
+       "Treiber für Gastsysteme (z. B. VirtIO für Windows)",
+       "Wissen der eigenen Administratoren",
+       "Support mit Reaktionszeiten",
+       "Restlaufzeit des alten Vertrags",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte des Vorgehens bei der Migration in der richtigen Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Testumgebung aufbauen und unkritische VMs als Pilot migrieren.",
+       "Hosts nacheinander frei räumen und mit der neuen Plattform installieren.",
+       "Jede VM mit Sicherung, im Wartungsfenster und mit Funktionstest durch den Fachbereich umziehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Testumgebung und Pilot mit unkritischen VMs",
+        "punkte": 2
+       },
+       {
+        "text": "Hosts nacheinander frei räumen und neu installieren",
+        "punkte": 2
+       },
+       {
+        "text": "VMs mit Sicherung, Wartungsfenster und Funktionstest umziehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Rückfallmöglichkeit bis zum Ende der Migration erhalten bleibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Solange nicht alle VMs auf der neuen Plattform laufen, können unerwartete Probleme auftreten; ohne Rückfall wäre der Betrieb der Gemeinden gefährdet."
+      ],
+      "hinweise": [
+       {
+        "text": "bis alle VMs laufen, Betrieb bei Problemen absichern",
+        "punkte": 3
+       }
       ]
      }
     ]
