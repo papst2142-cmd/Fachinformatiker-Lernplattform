@@ -5354,7 +5354,7 @@
       "KD_NR | ANREDE | NAME | KENNZ | EZ | OP_SUMME",
       "K0815 | 1 | Hoffmann, Peter | HB-PH 512 | 03/19 | 0,00",
       "K0816 | 3 | Fliesen Ortmann GmbH | HB-FO 77 | 11/23 | 1.240,10",
-      "Bedeutung: ANREDE 1 = Herr, 2 = Frau, 3 = Firma; EZ = Erstzulassung als Monat/Jahr zweistellig; OP_SUMME = offene Posten in Euro.",
+      "Bedeutung: ANREDE 1 = Herr, 2 = Frau, 3 = Firma; EZ = Erstzulassung als Monat/Jahr zweistellig (alle Fahrzeuge des Bestands sind nach 2000 zugelassen); OP_SUMME = offene Posten in Euro.",
       "Ziel: kunden_nr, kundenart (Privat oder Firma), anrede, vorname, nachname_oder_firma, kennzeichen, erstzulassung (JJJJ-MM), offene_posten (Dezimalpunkt)"
      ]
     }
