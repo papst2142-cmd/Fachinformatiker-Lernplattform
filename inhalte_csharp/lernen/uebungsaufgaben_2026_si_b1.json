@@ -3704,24 +3704,24 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung des Arbeitsspeichers im Normalbetrieb mit allen Hosts aus bc) in Prozent. Falls Sie bc) nicht lösen konnten, rechnen Sie mit 5 Hosts. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Auslastung des Arbeitsspeichers im Normalbetrieb mit allen Hosts aus bc) in Prozent. Falls Sie bc) nicht lösen konnten, rechnen Sie mit 5 Hosts. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 46.88,
-       "toleranz": 0.005,
+       "ergebnis": 46.9,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 28.13
+       "ersatz_ergebnis": 28.1
       },
       "ersatzwert": {
        "bezug": "1bc",
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "360 GB / (3 · 256 GB) = 360 / 768 = 46,88 %",
-       "mit dem Vorgabewert: 360 GB / (5 · 256 GB) = 360 / 1.280 = 28,13 %"
+       "360 GB / (3 · 256 GB) = 360 / 768 = 46,9 %",
+       "mit dem Vorgabewert: 360 GB / (5 · 256 GB) = 360 / 1.280 = 28,1 %"
       ],
       "hinweise": [
        {
@@ -8058,7 +8058,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 590 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
+       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 380 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
       ],
       "punkte": 4,
       "antwort": {
@@ -8069,7 +8069,7 @@
          "art": "zahl",
          "loesung": [
           "3",
-          "4"
+          "5"
          ],
          "punkte": 2
         },
@@ -8095,7 +8095,7 @@
        "10 GbE: ein Port reicht nicht (1.125 < 1.200), zwei für die Leistung, ein dritter als Reserve: 3",
        "25 GbE: einer reicht, einer Reserve: 2",
        "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2",
-       "mit den Vorgabewerten: 10 GbE: 1.200 / 590 = 2,03, also 3 Ports für die Leistung und einer Reserve: 4; 25 GbE: 2"
+       "mit den Vorgabewerten: 10 GbE: 1.200 / 380 = 3,16, also 4 Ports für die Leistung und einer Reserve: 5; 25 GbE: 2"
       ]
      },
      {
@@ -8960,7 +8960,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Verhältnis vCPU je physischem Kern bei drei laufenden Hosts. Falls Sie a) nicht lösen konnten, rechnen Sie mit 216 vCPU und 80 Kernen. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern bei drei laufenden Hosts. Falls Sie a) nicht lösen konnten, rechnen Sie mit 220 vCPU und 80 Kernen. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8969,7 +8969,7 @@
        "ergebnis": 2.375,
        "toleranz": 0.0005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.700
+       "ersatz_ergebnis": 2.750
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -8977,7 +8977,7 @@
       },
       "loesung": [
        "228 / 96 = 2,375 : 1, also unter 3 : 1",
-       "mit den Vorgabewerten: 216 / 80 = 2,700 : 1"
+       "mit den Vorgabewerten: 220 / 80 = 2,750 : 1"
       ],
       "hinweise": [
        {
@@ -8990,7 +8990,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Verhältnis vCPU je physischem Kern, wenn ein Host ausgefallen ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 216 vCPU. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern, wenn ein Host ausgefallen ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 220 vCPU. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8999,7 +8999,7 @@
        "ergebnis": 3.56,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3.38
+       "ersatz_ergebnis": 3.44
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -9007,7 +9007,7 @@
       },
       "loesung": [
        "zwei Hosts: 64 Kerne; 228 / 64 = 3,56 : 1",
-       "mit dem Vorgabewert: 216 / 64 = 3,38 : 1"
+       "mit dem Vorgabewert: 220 / 64 = 3,44 : 1"
       ],
       "hinweise": [
        {
@@ -18333,7 +18333,7 @@
    "herkunft": 147,
    "firma": "Ticketbörse Eventhafen GmbH",
    "ausgangssituation": [
-    "Der Datenbankserver der Ticketbörse Eventhafen GmbH schreibt am Tag 3 TB Daten in kleinen, zufällig verteilten Zugriffen. Geplant sind 8 SSDs zu je 3,84 TB mit 5 Jahren Garantie. Zur Wahl stehen SSDs mit 1 DWPD (leseintensiv) und mit 3 DWPD (gemischte Last). DWPD (Drive Writes Per Day) gibt an, wie oft die ganze Kapazität einer SSD täglich über die Garantiezeit beschrieben werden darf."
+    "Der Datenbankserver der Ticketbörse Eventhafen GmbH schreibt am Tag 3 TB Daten in kleinen, zufällig verteilten Zugriffen. Geplant sind 8 SSDs zu je 3,84 TB mit 4 Jahren Garantie. Zur Wahl stehen SSDs mit 1 DWPD (leseintensiv) und mit 3 DWPD (gemischte Last). DWPD (Drive Writes Per Day) gibt an, wie oft die ganze Kapazität einer SSD täglich über die Garantiezeit beschrieben werden darf."
    ],
    "aufgabe": {
     "titel": "Schreiblast von SSDs im RAID in DWPD umrechnen",
@@ -18395,7 +18395,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte in DWPD und die Schreibmengen in TB über fünf Jahre. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,8 TB (RAID 10) und 1,2 TB (RAID 6) je SSD und Tag. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte in DWPD und die Schreibmengen in TB über vier Jahre. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,8 TB (RAID 10) und 1,3 TB (RAID 6) je SSD und Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -18415,24 +18415,24 @@
          "art": "zahl",
          "loesung": [
           "0,29",
-          "0,31"
+          "0,34"
          ],
          "punkte": 1
         },
         {
-         "name": "RAID 6: Schreibmenge je SSD in fünf Jahren in TB",
+         "name": "RAID 6: Schreibmenge je SSD in vier Jahren in TB",
          "art": "zahl",
          "loesung": [
-          "2053,13",
-          "2190,00"
+          "1642,50",
+          "1898,00"
          ],
          "punkte": 2
         },
         {
-         "name": "zulässige Schreibmenge einer 1-DWPD-SSD in fünf Jahren in TB",
+         "name": "zulässige Schreibmenge einer 1-DWPD-SSD in vier Jahren in TB",
          "art": "zahl",
          "loesung": [
-          "7008,00"
+          "5606,40"
          ],
          "punkte": 2
         }
@@ -18441,9 +18441,9 @@
       "loesung": [
        "RAID 10: 0,75 / 3,84 = 0,20 DWPD",
        "RAID 6: 1,125 / 3,84 = 0,29 DWPD",
-       "RAID 6 in fünf Jahren: 1,125 TB · 365 · 5 = 2.053,13 TB",
-       "1-DWPD-SSD: 3,84 TB · 365 · 5 = 7.008 TB (TBW)",
-       "mit den Vorgabewerten: 0,8 / 3,84 = 0,21; 1,2 / 3,84 = 0,31; 1,2 TB · 365 · 5 = 2.190,00 TB"
+       "RAID 6 in vier Jahren: 1,125 TB · 365 · 4 = 1.642,50 TB",
+       "1-DWPD-SSD: 3,84 TB · 365 · 4 = 5.606,40 TB (TBW)",
+       "mit den Vorgabewerten: 0,8 / 3,84 = 0,21; 1,3 / 3,84 = 0,34; 1,3 TB · 365 · 4 = 1.898,00 TB"
       ]
      },
      {
@@ -30665,7 +30665,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Die Produktion wächst auf 40 VMs, im Test-Pool bleiben 4 VMs, das Limit entfällt. Alle VMs aller Pools erzeugen volle Last. Ergänzen Sie die Leistung je VM in GHz. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 GHz für alle VMs. Runden Sie auf zwei Nachkommastellen."
+       "Die Produktion wächst auf 40 VMs, im Test-Pool bleiben 5 VMs, das Limit entfällt. Alle VMs aller Pools erzeugen volle Last. Ergänzen Sie die Leistung je VM in GHz. Falls Sie a) nicht lösen konnten, rechnen Sie mit 40 GHz für alle VMs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -30684,8 +30684,8 @@
          "name": "Leistung je VM im Pool Test in GHz",
          "art": "zahl",
          "loesung": [
-          "1,29",
-          "1,43"
+          "1,03",
+          "1,14"
          ],
          "punkte": 2
         }
@@ -30693,8 +30693,8 @@
       },
       "loesung": [
        "Produktion: 36 · 8 / 14 = 20,57 GHz; je VM 20,57 / 40 = 0,51 GHz",
-       "Test: 36 · 2 / 14 = 5,14 GHz; je VM 5,14 / 4 = 1,29 GHz",
-       "mit dem Vorgabewert 40 GHz: 0,57 GHz und 1,43 GHz"
+       "Test: 36 · 2 / 14 = 5,14 GHz; je VM 5,14 / 5 = 1,03 GHz",
+       "mit dem Vorgabewert 40 GHz: 0,57 GHz und 1,14 GHz"
       ]
      },
      {
@@ -31780,7 +31780,7 @@
    "herkunft": 250,
    "firma": "Privatschule Eulenhorst gGmbH",
    "ausgangssituation": [
-    "Die Privatschule Eulenhorst gGmbH hat mit einem IT-Dienstleister einen Wartungsvertrag für Netzwerk und Server über 1.450,00 € netto im Monat. Der Vertrag enthält eine Preisklausel: Der Preis kann jährlich entsprechend der Veränderung eines vereinbarten Index der Arbeitskosten angepasst werden, höchstens um 5 % je Jahr. Die Anpassung wird zum Monatsersten nach Ablauf von sechs Wochen nach Zugang der schriftlichen Mitteilung wirksam. Bei einer Erhöhung über 3 % hat die Schule ein Sonderkündigungsrecht."
+    "Die Privatschule Eulenhorst gGmbH hat mit einem IT-Dienstleister einen Wartungsvertrag für Netzwerk und Server über 1.460,00 € netto im Monat. Der Vertrag enthält eine Preisklausel: Der Preis kann jährlich entsprechend der Veränderung eines vereinbarten Index der Arbeitskosten angepasst werden, höchstens um 5 % je Jahr. Die Anpassung wird zum Monatsersten nach Ablauf von sechs Wochen nach Zugang der schriftlichen Mitteilung wirksam. Bei einer Erhöhung über 3 % hat die Schule ein Sonderkündigungsrecht."
    ],
    "aufgabe": {
     "titel": "Preiserhöhung im Wartungsvertrag prüfen",
@@ -31827,8 +31827,8 @@
          "name": "geforderter Monatspreis in €",
          "art": "zahl",
          "loesung": [
-          "1554,40",
-          "1.554,40"
+          "1565,12",
+          "1.565,12"
          ],
          "punkte": 1
         },
@@ -31836,16 +31836,18 @@
          "name": "zulässiger Monatspreis in €",
          "art": "zahl",
          "loesung": [
-          "1522,50",
-          "1.522,50"
+          "1533,00",
+          "1.533,00",
+          "1.533",
+          "1533"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "gefordert: 1.450,00 € · 1,072 = 1.554,40 €",
-       "der Index steigt um mehr als 5 %, die Klausel begrenzt auf 5 %: 1.450,00 € · 1,05 = 1.522,50 €"
+       "gefordert: 1.460,00 € · 1,072 = 1.565,12 €",
+       "der Index steigt um mehr als 5 %, die Klausel begrenzt auf 5 %: 1.460,00 € · 1,05 = 1.533,00 €"
       ]
      },
      {
@@ -31880,20 +31882,20 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 18197.50,
+       "ergebnis": 18323.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 17950.00
+       "ersatz_ergebnis": 17960.00
       },
       "ersatzwert": {
        "bezug": "1b",
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Januar alter Preis: 1.450,00 €",
-       "Februar bis Dezember: 11 · 1.522,50 € = 16.747,50 €",
-       "zusammen 18.197,50 €",
-       "mit dem Vorgabewert 1.500,00 €: 1.450,00 € + 16.500,00 € = 17.950,00 €"
+       "Januar alter Preis: 1.460,00 €",
+       "Februar bis Dezember: 11 · 1.533,00 € = 16.863,00 €",
+       "zusammen 18.323,00 €",
+       "mit dem Vorgabewert 1.500,00 €: 1.460,00 € + 16.500,00 € = 17.960,00 €"
       ],
       "hinweise": [
        {
@@ -31920,8 +31922,8 @@
          "name": "bisheriger Dienstleister über 24 Monate höchstens in €",
          "art": "zahl",
          "loesung": [
-          "37453,56",
-          "37.453,56",
+          "37711,80",
+          "37.711,80",
           "36900,00",
           "36.900,00",
           "36.900",
@@ -31943,7 +31945,7 @@
        ]
       },
       "loesung": [
-       "bisher: 12 · 1.522,50 € = 18.270,00 €; zweites Jahr 1.522,50 € · 1,05 = 1.598,63 €, 12 · 1.598,63 € = 19.183,56 €; zusammen 37.453,56 €",
+       "bisher: 12 · 1.533,00 € = 18.396,00 €; zweites Jahr 1.533,00 € · 1,05 = 1.609,65 €, 12 · 1.609,65 € = 19.315,80 €; zusammen 37.711,80 €",
        "anderer Anbieter: 24 · 1.480,00 € + 2.400,00 € = 37.920,00 €",
        "mit dem Vorgabewert 1.500,00 €: 18.000,00 € + 18.900,00 € = 36.900,00 €"
       ]
@@ -35303,7 +35305,6 @@
     "titel": "Meilensteintrend vor der Rübenkampagne",
     "punkte": 25,
     "einleitung": [
-     "Jede Woche, die der Go-Live nach KW 37 liegt, kostet 3.400,00 € für Aushilfen, die Zeitfenster per Telefon vergeben.",
      "In der Kampagne entladen 3 Entladestationen je 10 Lkw je Stunde rund um die Uhr."
     ],
     "teile": [
@@ -35412,17 +35413,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ursache des gleichmäßigen Verzugs klären, z. B. fehlende Hardware an der Entladestation oder zu wenig Personal der Fabrik für Tests.",
-       "Die Kapazität der Schnittstelle, die früher fertig wird, für den Testbetrieb nutzen.",
-       "Testbetrieb in Stufen: erst eine Entladestation, dann alle; Umfang des Go-Live begrenzen, z. B. Buchung zunächst nur per Web."
+       "Testfälle nach Risiko ordnen und vor der Kampagne nur die Kernabläufe (Buchen, Ankunft an der Waage, Entladen) testen; Randfälle danach.",
+       "Mitarbeitende der Fachabteilung als zusätzliche Tester einplanen und den Testbetrieb mit simulierten Buchungen parallel zur Abnahme der Schnittstelle beginnen."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme, z. B. Ursache des Verzugs klären",
+        "text": "je richtige Maßnahme, z. B. Testfälle nach Risiko ordnen",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme, z. B. frei werdende Kapazität umsetzen",
+        "text": "je richtige Maßnahme, z. B. zusätzliche Tester aus der Fachabteilung",
         "punkte": 2
        }
       ]
@@ -39112,28 +39112,27 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Die Vorlage belegt 60 GB; jede VM wird als verknüpfter Klon (Linked Clone) angelegt und belegt zusätzlich 6 GB. Berechnen Sie, wie viele GB die verknüpften Klone eines Lehrgangs gegenüber vollständigen Kopien sparen."
+       "Bei der manuellen Einrichtung bleibt erfahrungsgemäß bei 4 % der VMs eine Einstellung falsch, die erst im Unterricht auffällt. Berechnen Sie, wie viele fehlerhafte VMs im Jahr bei manueller Einrichtung zu erwarten sind. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 642,
-       "toleranz": 0.0,
+       "einheit": "VMs",
+       "ergebnis": 9.36,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "vollständige Kopien: 13 · 60 GB = 780 GB",
-       "verknüpfte Klone: 60 GB + 13 · 6 GB = 138 GB",
-       "Ersparnis: 780 GB − 138 GB = 642 GB"
+       "VMs im Jahr: 18 Lehrgänge · (12 + 1) VMs = 234 VMs",
+       "234 · 0,04 = 9,36 fehlerhafte VMs; das Skript legt jede VM gleich an"
       ],
       "hinweise": [
        {
-        "text": "Bedarf vollständiger Kopien",
+        "text": "VMs aller Lehrgänge im Jahr",
         "punkte": 1
        },
        {
-        "text": "Bedarf mit Vorlage und Klonen",
+        "text": "Fehlerquote angewandt",
         "punkte": 1
        }
       ]
@@ -39832,7 +39831,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Platz: 90.000.000 · 4 KB = 360 GB + 88 GB = 448 GB, das sind 89,6 % von 500 GB; es bleibt kaum Reserve. Besser 1 TB anlegen oder XFS verwenden, das Inodes bei Bedarf anlegt."
+       "Platz: 90.000.000 · 4 KB = 360 GB + 88 GB = 448 GB; dazu die Inode-Tabellen: 125 Millionen Inodes · 256 Byte = 32 GB; zusammen 480 GB, das sind 96 % von 500 GB; es bleibt kaum Reserve. Besser 1 TB anlegen oder XFS verwenden, das Inodes bei Bedarf anlegt."
       ],
       "hinweise": [
        {
@@ -39879,7 +39878,7 @@
    "herkunft": 287,
    "firma": "Pfandhaus Silberwaage",
    "ausgangssituation": [
-    "Das Pfandhaus Silberwaage betreibt in drei Geschäftsstellen alle VMs auf einem gemeinsamen Flash-Speicher. Laut Datenblatt liefert er bis zu 20.000 IOPS bei 1 ms Latenz; darüber steigt die Latenz stark an. Seit zwei Wochen dauert jede Pfandannahme am Schalter zwischen 8:15 und 9:15 Uhr quälend lange."
+    "Das Pfandhaus Silberwaage betreibt in drei Geschäftsstellen alle VMs auf einem gemeinsamen Flash-Speicher. Laut Datenblatt liefert er bis zu 20.000 IOPS bei 1 ms Latenz; darüber steigt die Latenz stark an. Seit zwei Wochen dauert jede Pfandannahme am Schalter zwischen 8:15 und 8:55 Uhr quälend lange."
    ],
    "anlagen": [
     {
@@ -40015,7 +40014,8 @@
          "name": "Gesamtlast mit Limit in IOPS",
          "art": "zahl",
          "loesung": [
-          "6600,00"
+          "6600",
+          "6.600"
          ],
          "punkte": 2
         },
@@ -40185,7 +40185,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B über 5 Jahre einschließlich der Abrufe in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 400,00 € heute und 560,00 € nach 5 Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten von Variante B über 5 Jahre einschließlich der Abrufe in €. Rechnen Sie für den Speicher mit dem Mittelwert der Monatskosten heute und nach 5 Jahren. Falls Sie b) nicht lösen konnten, rechnen Sie mit 400,00 € heute und 560,00 € nach 5 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -40308,86 +40308,83 @@
    "herkunft": 289,
    "firma": "Deichverband Marschwinkel",
    "ausgangssituation": [
-    "Der Deichverband Marschwinkel hat seine Deiche per Flugzeug mit Laserscannern (LiDAR) vermessen lassen, um Setzungen und Schäden zu erkennen. Die Punktwolken umfassen 180 TB und liegen auf einem NAS in der Geschäftsstelle; ein Dienstleister wertet sie in einem Cloud-Rechenzentrum aus. Rechnen Sie mit 1 TB = 1.000 GB = 1.000.000 MB und 1 Byte = 8 Bit."
+    "Der Deichverband Marschwinkel hat seine Deiche per Flugzeug mit Laserscannern (LiDAR) vermessen lassen, um Setzungen und Schäden zu erkennen. Die Punktwolken umfassen 180 TB und liegen auf einem NAS in der Geschäftsstelle; ein Dienstleister wertet sie in einem Cloud-Rechenzentrum aus. Über die Leitung würde die Übertragung Wochen dauern, deshalb nutzt der Verband Transportboxen des Anbieters. Rechnen Sie mit 1 TB = 1.000 GB = 1.000.000 MB."
    ],
    "aufgabe": {
-    "titel": "Laserscandaten per Leitung oder Transportbox in die Cloud bringen",
-    "punkte": 22,
+    "titel": "Laserscandaten sicher per Transportbox in die Cloud bringen",
+    "punkte": 20,
     "einleitung": [
-     "Der Internetanschluss hat 1 Gbit/s symmetrisch, 70 % sind für den Upload nutzbar. Tagsüber braucht der Betrieb die Leitung; dann bleiben nur die 12 Nachtstunden.",
-     "Der Anbieter verleiht Transportboxen mit je 100 TB für 300,00 € je Box zuzüglich 90,00 € Versand je Box. Die leeren Boxen sind nach 3 Tagen da; das NAS schreibt über 10 GbE mit zusammen 1.200 MB/s auf die Boxen. Der Rücktransport dauert 2 Tage, das Einspielen beim Anbieter 1 Tag. Danach entstehen jeden Monat 6 TB neue Daten."
+     "Eine Transportbox fasst 100 TB und kostet 300,00 € Leihe zuzüglich 90,00 € Versand. Die leeren Boxen sind 3 Tage nach der Bestellung da.",
+     "Vor dem Kopieren berechnet das NAS für jede Datei eine SHA-256-Prüfsumme; es liest dabei mit 900 MB/s. Danach schreibt es die Daten verschlüsselt mit zusammen 1.200 MB/s auf die Boxen."
     ],
     "teile": [
      {
       "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Transportboxen in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 780.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 TB / 100 TB = 1,8, also 2 Boxen",
+       "2 · (300,00 € + 90,00 €) = 780,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Boxen aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "Leihe und Versand je Box",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Dauer des Uploads über die Leitung in Tagen, wenn rund um die Uhr und wenn nur nachts übertragen wird. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Dauer der Prüfsummenberechnung und die Dauer des Kopierens in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Dauer rund um die Uhr in Tagen",
+         "name": "Dauer der Prüfsummenberechnung in Stunden",
          "art": "zahl",
          "loesung": [
-          "23,81"
+          "55,56"
          ],
          "punkte": 2
         },
         {
-         "name": "Dauer nur nachts in Tagen",
+         "name": "Dauer des Kopierens in Stunden",
          "art": "zahl",
          "loesung": [
-          "47,62"
+          "41,67"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "nutzbar: 1.000 Mbit/s · 0,7 = 700 Mbit/s",
-       "180 TB · 8.000.000 Mbit je TB = 1.440.000.000 Mbit; 1.440.000.000 Mbit / 700 Mbit/s = 2.057.142,86 s",
-       "rund um die Uhr: 2.057.142,86 s / 86.400 s = 23,81 Tage",
-       "nur nachts: 2.057.142,86 s / 43.200 s = 47,62 Tage"
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Dauer der Übertragung mit Transportboxen von der Bestellung bis zum Einspielen in Tagen. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Tage",
-       "ergebnis": 7.74,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "180 TB / 100 TB = 1,8, also 2 Boxen",
-       "Kopieren: 180.000.000 MB / 1.200 MB/s = 150.000 s = 1,74 Tage",
-       "3 + 1,74 + 2 + 1 = 7,74 Tage"
-      ],
-      "hinweise": [
-       {
-        "text": "Kopierzeit auf die Boxen",
-        "punkte": 1
-       },
-       {
-        "text": "alle Schritte addiert",
-        "punkte": 1
-       }
+       "Prüfsummen: 180.000.000 MB / 900 MB/s = 200.000 s = 55,56 h",
+       "Kopieren: 180.000.000 MB / 1.200 MB/s = 150.000 s = 41,67 h"
       ]
      },
      {
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welchen Weg Sie für die Erstübertragung empfehlen. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 25 Tagen rund um die Uhr, 50 Tagen nur nachts und 8 Tagen mit Transportboxen."
+       "Begründen Sie, ob die Prüfsummenberechnung die Übertragung verzögert, wenn sie gleich nach der Bestellung der Boxen beginnt. Falls Sie b) nicht lösen konnten, rechnen Sie mit 60 Stunden für die Prüfsummen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -40396,70 +40393,66 @@
        "zeilen": 4
       },
       "loesung": [
-       "Transportboxen: gut eine Woche (7,74 Tage) statt 47,62 Tagen nur nachts; selbst rund um die Uhr (23,81 Tage) wäre der Betrieb wochenlang gestört. Die Kosten von 2 · (300,00 € + 90,00 €) = 780,00 € sind gering.",
-       "mit den Vorgabewerten: 8 Tage gegen 25 bis 50 Tage, Transportboxen"
+       "Die Prüfsummen sind nach 55,56 h fertig, die Boxen kommen nach 3 Tagen = 72 h; die Berechnung läuft während der Wartezeit und verzögert nichts.",
+       "mit dem Vorgabewert: 60 h < 72 h, ebenfalls keine Verzögerung"
       ],
       "hinweise": [
        {
-        "text": "Dauer verglichen, Transportboxen empfohlen (folgerichtig)",
+        "text": "Prüfsummen fertig vor Ankunft der Boxen, keine Verzögerung",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "d",
-      "operator": "berechnen",
+      "operator": "beschreiben",
       "text": [
-       "Berechnen Sie, wie viele Stunden die Übertragung der monatlichen 6 TB über die Leitung dauert. Runden Sie auf zwei Nachkommastellen."
+       "Beschreiben Sie zwei Punkte: wie die Daten auf den Boxen verschlüsselt werden und wie der Schlüssel zum Dienstleister gelangt."
       ],
-      "punkte": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 19.05,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "nutzbar: 1.000 Mbit/s · 0,7 = 700 Mbit/s",
-       "6.000.000 MB · 8 = 48.000.000 Mbit; 48.000.000 Mbit / 700 Mbit/s = 68.571,43 s = 19,05 h; das passt in zwei Nächte"
+       "Die Daten vor dem Schreiben mit einem starken Verfahren (z. B. AES-256) verschlüsseln; ohne Schlüssel ist eine verlorene Box wertlos.",
+       "Den Schlüssel getrennt von der Box auf einem anderen Weg übermitteln, z. B. per verschlüsselter Nachricht an eine benannte Person beim Dienstleister, und den Empfang bestätigen lassen."
       ],
       "hinweise": [
        {
-        "text": "Datenmenge in Mbit umgerechnet",
-        "punkte": 1
+        "text": "Verschlüsselung mit starkem Verfahren vor dem Schreiben",
+        "punkte": 2
        },
        {
-        "text": "durch die nutzbare Datenrate geteilt",
-        "punkte": 1
+        "text": "Schlüssel auf getrenntem Weg an benannte Person",
+        "punkte": 2
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Daten beim Transport der Boxen schützen."
+       "Erläutern Sie, wie Sie nach dem Einspielen nachweisen, dass alle Dateien vollständig und unverändert beim Dienstleister angekommen sind."
       ],
-      "punkte": 6,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 4
       },
       "loesung": [
-       "Die Daten vor dem Kopieren verschlüsseln (z. B. AES-256) und den Schlüssel getrennt von der Box übermitteln.",
-       "Für jede Datei eine Prüfsumme (z. B. SHA-256) erstellen und nach dem Einspielen vergleichen.",
-       "Übergaben dokumentieren und die Boxen verplomben."
+       "Der Dienstleister berechnet nach dem Einspielen für jede Datei erneut die SHA-256-Prüfsumme; die Liste wird mit der Liste vom NAS verglichen. Gleiche Zahl der Dateien und gleiche Prüfsummen belegen Vollständigkeit und Unverändertheit; Abweichungen werden nachgeliefert."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme, z. B. Verschlüsselung mit getrennt übermitteltem Schlüssel",
-        "punkte": 3
+        "text": "Prüfsummen erneut berechnen und mit der Liste vergleichen",
+        "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme, z. B. Prüfsummen vor und nach dem Transport",
-        "punkte": 3
+        "text": "Abweichungen nachliefern",
+        "punkte": 1
        }
       ]
      },
@@ -40477,8 +40470,8 @@
       "loesung": [
        "nachweisliches Löschen der Boxen nach einem anerkannten Verfahren",
        "schriftliche Bestätigung der Löschung",
-       "Auftragsverarbeitungsvertrag, falls Grundstücke Personen zuzuordnen sind",
-       "Speicherort der Daten in der EU",
+       "Auftragsverarbeitungsvertrag vor dem Einspielen, falls Grundstücke Personen zuzuordnen sind",
+       "Standort der Rechenzentren und Übermittlung in Drittländer klären",
        "Löschung der Daten beim Dienstleister nach der Auswertung",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -40522,7 +40515,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Zuwachs der Datenbank je Monat und ihre Größe nach 3 Jahren ohne Löschen und mit einer Aufbewahrung der Positionen von 6 Monaten in GB."
+       "Ergänzen Sie den Zuwachs der beiden Tabellen je Monat und ihre Größe 3 Jahre nach der letzten Messung ohne Löschen und mit einer Aufbewahrung der Positionen von 6 Monaten in GB."
       ],
       "punkte": 6,
       "antwort": {
@@ -40737,9 +40730,9 @@
    ],
    "aufgabe": {
     "titel": "Fachverfahren mit WAL-Archiv gegen Datenverlust absichern",
-    "punkte": 23,
+    "punkte": 21,
     "einleitung": [
-     "Ein Kollege hat das Archivieren des Transaktionslogs (WAL) bereits begonnen (Anlage 1). Die Datenbank erzeugt in den 10 Öffnungsstunden 2,4 GB WAL je Stunde, in den übrigen 14 Stunden 0,2 GB je Stunde. Ein WAL-Segment ist 16 MB groß. Rechnen Sie mit 1 GB = 1.000 MB.",
+     "Ein Kollege hat das Archivieren des Transaktionslogs (WAL) bereits begonnen (Anlage 1). Die Datenbank erzeugt in den 10 Öffnungsstunden 2,4 GB WAL je Stunde, in den übrigen 14 Stunden 0,04 GB je Stunde. Ein WAL-Segment ist 16 MB groß. Rechnen Sie mit 1 GB = 1.000 MB.",
      "Geplant ist sonntags eine Basissicherung mit pg_basebackup; WAL und Basissicherungen werden 14 Tage aufbewahrt, wegen der Überlappung liegen bis zu 3 Basissicherungen gleichzeitig auf dem Sicherungsziel."
     ],
     "teile": [
@@ -40747,26 +40740,26 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Punkte: warum der nächtliche Dump das RPO und warum er das RTO nicht erfüllt."
+       "Erläutern Sie zwei Punkte: wie sich die logische Sicherung mit pg_dump von der physischen Sicherung mit pg_basebackup und WAL-Archiv unterscheidet."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 5
       },
       "loesung": [
-       "RPO: Alle Änderungen seit 23:00 Uhr gehen verloren, im schlimmsten Fall fast 24 Stunden statt höchstens 5 Minuten.",
-       "RTO: Das Einspielen des Dumps dauert 3,5 Stunden, weil alle Indizes neu aufgebaut werden; erlaubt sind 2 Stunden."
+       "pg_dump schreibt den Inhalt als SQL-Befehle oder Archiv zu einem Zeitpunkt; beim Einspielen werden Tabellen und alle Indizes neu aufgebaut, deshalb dauert es lange.",
+       "pg_basebackup kopiert die Datendateien des Servers; mit dem WAL-Archiv lassen sich danach alle Änderungen bis zu einem gewählten Zeitpunkt nachspielen (Point-in-Time-Recovery), ohne Indizes neu aufzubauen."
       ],
       "hinweise": [
        {
-        "text": "Datenverlust bis fast 24 Stunden gegen 5 Minuten",
-        "punkte": 3
+        "text": "logischer Export, Neuaufbau beim Einspielen",
+        "punkte": 2
        },
        {
-        "text": "Einspielen 3,5 Stunden gegen 2 Stunden",
-        "punkte": 3
+        "text": "Kopie der Datendateien plus WAL, Wiederherstellung bis zu einem Zeitpunkt",
+        "punkte": 2
        }
       ]
      },
@@ -40787,7 +40780,7 @@
       ],
       "loesung": [
        "Das Archiv liegt auf derselben Platte wie die Datenbank: Fallen Platte oder Server aus, sind Datenbank und Archiv gemeinsam verloren; das Archiv gehört auf einen getrennten Sicherungsserver.",
-       "archive_timeout = 900 archiviert in ruhigen Zeiten ein Segment erst nach 15 Minuten; für das RPO von 5 Minuten höchstens 300 oder das WAL laufend streamen (z. B. pg_receivewal)."
+       "archive_timeout = 900: nachts entstehen nur 40 MB WAL je Stunde, ein Segment ist erst nach 24 Minuten voll; archiviert wird dann erst nach 15 Minuten, über dem RPO von 5 Minuten. Höchstens 300 Sekunden einstellen oder das WAL laufend streamen (z. B. pg_receivewal)."
       ],
       "hinweise": [
        {
@@ -40804,7 +40797,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die WAL-Menge je Tag in GB und die Zahl der WAL-Segmente je Tag. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die WAL-Menge je Tag in GB und die Zahl der WAL-Segmente je Tag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -40814,7 +40807,7 @@
          "name": "WAL je Tag in GB",
          "art": "zahl",
          "loesung": [
-          "26,8"
+          "24,56"
          ],
          "punkte": 2
         },
@@ -40822,15 +40815,15 @@
          "name": "WAL-Segmente je Tag (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "1675"
+          "1535"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "10 h · 2,4 GB + 14 h · 0,2 GB = 24 GB + 2,8 GB = 26,8 GB",
-       "26.800 MB / 16 MB = 1.675 Segmente"
+       "10 h · 2,4 GB + 14 h · 0,04 GB = 24 GB + 0,56 GB = 24,56 GB",
+       "24.560 MB / 16 MB = 1.535 Segmente"
       ]
      },
      {
@@ -40843,7 +40836,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 1098.24,
+       "ergebnis": 1060.61,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 1152.00
@@ -40853,9 +40846,9 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "WAL für 14 Tage: 14 · 26,8 GB = 375,2 GB",
+       "WAL für 14 Tage: 14 · 24,56 GB = 343,84 GB",
        "Basissicherungen: 3 · 180 GB = 540 GB",
-       "mit Reserve: (375,2 GB + 540 GB) · 1,2 = 1.098,24 GB",
+       "mit Reserve: (343,84 GB + 540 GB) · 1,2 = 1.060,61 GB",
        "mit dem Vorgabewert: (14 · 30 GB + 540 GB) · 1,2 = 1.152,00 GB"
       ],
       "hinweise": [
@@ -40877,7 +40870,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Maßnahmen, mit denen Sie prüfen, dass die Sicherung im Ernstfall funktioniert."
+       "Ein Sachbearbeiter hat um 10:40 Uhr versehentlich Zulassungsdaten gelöscht. Nennen Sie drei Schritte der Wiederherstellung auf den Stand kurz davor."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -40885,11 +40878,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "regelmäßige Wiederherstellungstests mit Zeitmessung",
-       "Überwachung fehlgeschlagener Archivierungen (pg_stat_archiver) mit Alarm",
-       "Prüfsummen der Sicherungen kontrollieren (z. B. pg_verifybackup)",
-       "Wiederherstellung auf einen Zeitpunkt (recovery_target_time) üben",
-       "Dokumentierter Wiederanlaufplan",
+       "Dienst stoppen und die letzte Basissicherung in ein leeres Datenverzeichnis zurückspielen",
+       "restore_command auf das WAL-Archiv setzen",
+       "recovery_target_time auf kurz vor 10:40 Uhr setzen",
+       "Datei recovery.signal anlegen und den Server starten",
+       "nach Prüfung des Stands die Wiederherstellung abschließen (pg_wal_replay_resume oder promote)",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
