@@ -570,7 +570,7 @@
    "firma": "Kältelogistik Nordring",
    "ausgangssituation": [
     "Im Tiefkühlhaus der Kältelogistik Nordring messen sechs PT100-Fühler die Lufttemperatur. Messbereich der Messumformer: −40 bis +40 °C. Die zulässige Abweichung beträgt ±0,5 K.",
-    "Bei der jährlichen Prüfung wurde jeder Fühler mit einem kalibrierten Referenzthermometer verglichen (Anlage 1). Fühler F2 ist als einziger in Zweileitertechnik angeschlossen, der Widerstand beider Adern zusammen wurde mit 0,24 Ω gemessen."
+    "Bei der jährlichen Prüfung wurde jeder Fühler mit einem kalibrierten Referenzthermometer verglichen (Anlage 1). Im Messumformer von F2 steht seit einem Fühlertausch vor zwei Jahren ein Korrekturwert von +0,6 K; der damals eingebaute Fühler wurde inzwischen erneut getauscht."
    ],
    "anlagen": [
     {
@@ -618,9 +618,9 @@
    ],
    "aufgabe": {
     "titel": "Jährliche Prüfung der Kühlhausfühler",
-    "punkte": 30,
+    "punkte": 28,
     "einleitung": [
-     "Vereinfacht angenommen ändert sich ein PT100 in diesem Bereich um 0,39 Ω je Kelvin. Abweichung = Anzeige − Referenz."
+     "Abweichung = Anzeige − Referenz."
     ],
     "teile": [
      {
@@ -878,33 +878,9 @@
      },
      {
       "nr": "da",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Fehler, den der Leitungswiderstand bei F2 erwarten lässt. Das Ergebnis wird in Kelvin angegeben. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "K",
-       "ergebnis": 0.62,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "0,24 Ω / 0,39 Ω je K = 0,62 K"
-      ],
-      "hinweise": [
-       {
-        "text": "Leitungswiderstand durch 0,39 Ω je K geteilt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "db",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, ob der Leitungswiderstand die Abweichung von F2 erklärt."
+       "Erläutern Sie, ob der Korrekturwert die Abweichung von F2 erklärt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -916,24 +892,20 @@
        "1"
       ],
       "loesung": [
-       "Bei Zweileitertechnik misst der Umformer den Leitungswiderstand mit, der Fühler scheint wärmer. Der erwartete Fehler von 0,62 K passt zur gemessenen Abweichung von +0,6 K, die Ursache ist also sehr wahrscheinlich der Leitungswiderstand."
+       "Der Korrekturwert wurde für den damaligen Fühler eingetragen. Nach dem erneuten Tausch verschiebt er die Anzeige des neuen Fühlers um +0,6 K. Die gemessene Abweichung entspricht genau diesem Wert, der Korrekturwert ist also sehr wahrscheinlich die Ursache."
       ],
       "hinweise": [
        {
-        "text": "bei Zweileitertechnik wird der Leitungswiderstand mitgemessen, der Fühler scheint wärmer (positiver Fehler)",
-        "punkte": 1
-       },
-       {
-        "text": "der berechnete Wert passt zur beobachteten Abweichung von +0,6 K, Ursache sehr wahrscheinlich",
-        "punkte": 2
+        "text": "der Korrekturwert gehörte zum alten Fühler; der neue Fühler wird um denselben Betrag verschoben angezeigt, die Abweichung von +0,6 K entspricht genau dem Korrekturwert, Ursache sehr wahrscheinlich",
+        "punkte": 3
        }
       ]
      },
      {
-      "nr": "dc",
+      "nr": "db",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Abhilfen für F2."
+       "Nennen Sie zwei Maßnahmen für F2."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -941,8 +913,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "Fühler in Dreileiter- oder Vierleitertechnik anschließen",
-       "Leitungswiderstand im Messumformer als Abgleichwert eintragen und erneut prüfen",
+       "Korrekturwert im Messumformer entfernen und F2 erneut prüfen",
+       "beim Fühlertausch die Parameter des Messumformers prüfen und Korrekturwerte dokumentieren",
+       "Parameter aller Messumformer mit einer gesicherten Liste vergleichen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -1282,7 +1255,7 @@
         "punkte": 2
        },
        {
-        "text": "je Anlage Firmwarestand, Testergebnisse, Datum und Prüfer dokumentieren",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. für jede Anlage Firmwarestand, Testergebnisse, Datum und Prüfer dokumentieren",
         "punkte": 2
        }
       ]
@@ -1341,86 +1314,42 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzliche Last der 16 Shuttles je Richtung in Mbit/s. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Last je Richtung nach dem Ausbau mit den 16 Shuttles in Prozent der Bandbreite. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Mbit/s",
-       "ergebnis": 25.6,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "16 · 100 Byte · 8 bit / 0,5 ms = 25,6 Mbit/s"
-      ],
-      "hinweise": [
-       {
-        "text": "Zykluszeit 0,5 ms richtig eingesetzt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Last je Richtung nach dem Ausbau in Prozent der Bandbreite. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 44.8,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 45.0,
+       "ersatz_ergebnis": 45.6,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 20,0 Mbit/s heute und 25,0 Mbit/s zusätzlich."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20,0 Mbit/s heute."
       },
       "loesung": [
+       "Shuttles: 16 · 100 Byte · 8 bit / 0,5 ms = 25,6 Mbit/s",
        "19,2 + 25,6 = 44,8 Mbit/s, das sind 44,8 % von 100 Mbit/s; die Vorgabe von 50 % ist eingehalten"
       ],
       "hinweise": [
        {
-        "text": "beide Lasten addiert und auf 100 Mbit/s bezogen",
+        "text": "Last der Shuttles aus Zykluszeit 0,5 ms berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "heutige und zusätzliche Last addiert",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Bandbreite von 100 Mbit/s bezogen",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Last je Richtung in Prozent, wenn zusätzlich die Kamera über den Port läuft. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 64.8,
-       "toleranz": 0.05,
-       "ersatz_ergebnis": 60.0,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 40 % Last nach dem Ausbau."
-      },
-      "loesung": [
-       "44,8 + 20 = 64,8 Mbit/s, also 64,8 % je Richtung"
-      ],
-      "hinweise": [
-       {
-        "text": "Kameraverkehr zur Last nach dem Ausbau addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob die Kamera zusätzlich über diesen Port laufen darf."
@@ -1436,19 +1365,19 @@
       ],
       "hinweise": [
        {
-        "text": "nein, die Auslastung nach dem Ausbau überschreitet die Vorgabe von 50 %; Echtzeitverkehr braucht Reserve",
+        "text": "nein: mit den 20 Mbit/s der Kamera steigt die Last auf etwa 64,8 % je Richtung und überschreitet die Vorgabe von 50 %; Echtzeitverkehr braucht Reserve",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "d",
+      "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Lösungen für die Anbindung der Kamera."
+       "Nennen Sie vier Lösungen für die Anbindung der Kamera."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 4,
+      "angaben": 4,
       "antwort": {
        "form": "angaben"
       },
@@ -1456,11 +1385,12 @@
        "Kamera in ein eigenes Netz oder VLAN mit eigenem Uplink legen",
        "Controller mit einem zweiten Port anbinden",
        "Controller mit 1 Gbit/s anbinden",
+       "Kamera über einen eigenen Switch an das Büronetz anbinden",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
-      "nr": "e",
+      "nr": "d",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie in drei Punkten, wie Sie einen Lasttest im laufenden Lager planen und durchführen. Gehen Sie auf Messaufbau, Messgrößen sowie Abbruch- und Bestehenskriterien ein."
@@ -13748,7 +13678,7 @@
    ],
    "aufgabe": {
     "titel": "Schwankende Positionswerte einer Säge",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Anlage 1 zeigt Messungen bei stehendem Anschlag."
     ],
@@ -13785,75 +13715,31 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Position für die kleinste Spannung bei Säge an im Leerlauf in Millimetern."
+       "Berechnen Sie die Schwankungsbreite der angezeigten Position bei Säge an im Leerlauf in Millimetern."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "mm",
-       "ergebnis": 920,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "4,60 · 200 mm = 920 mm"
-      ],
-      "hinweise": [
-       {
-        "text": "Wert eingesetzt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Position für die größte Spannung bei Säge an im Leerlauf in Millimetern."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "mm",
-       "ergebnis": 1100,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "5,50 · 200 mm = 1.100 mm"
-      ],
-      "hinweise": [
-       {
-        "text": "Wert eingesetzt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ad",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Schwankungsbreite im Leerlauf in mm."
-      ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "mm",
        "ergebnis": 180,
        "toleranz": 0,
-       "ersatz_ergebnis": 220,
        "punkte_ergebnis": 1
       },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) oder ac) nicht lösen konnten, rechnen Sie mit 900 mm und 1.120 mm."
-      },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
+       "kleinste Position: 4,60 · 200 mm = 920 mm",
+       "größte Position: 5,50 · 200 mm = 1.100 mm",
        "1.100 mm − 920 mm = 180 mm; für den Anschlag einer Säge völlig unbrauchbar"
       ],
       "hinweise": [
        {
-        "text": "Differenz gebildet",
+        "text": "kleinste und größte Spannung aus Anlage 1 verwendet",
+        "punkte": 1
+       },
+       {
+        "text": "Spannungsspanne mit 200 mm/V umgerechnet",
         "punkte": 1
        }
       ]
@@ -13889,17 +13775,19 @@
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Die Fehlersuche ergibt bei laufender Säge 3,8 V Wechselspannung zwischen Sensormasse und Modulmasse. Nennen Sie zwei Maßnahmen, die diese Ursache beseitigen."
+       "Nennen Sie drei Angaben, die das Protokoll der Fehlersuche enthalten muss."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "Potenzialausgleich zwischen Maschine, Sensor und Schaltschrank herstellen",
-       "Trennverstärker mit galvanischer Trennung zwischen Sensor und Eingangsmodul",
-       "Eingangsmodul mit Differenzeingang statt gemeinsamer Masse",
+       "Messpunkte und verwendetes Messgerät",
+       "Betriebszustand der Säge bei jeder Messung",
+       "Messwerte mit Datum und Uhrzeit",
+       "Ergebnis und daraus gezogene Folgerung",
+       "Name der prüfenden Person",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -13931,19 +13819,19 @@
       "text": [
        "Beschreiben Sie den Nachweis nach der Behebung."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Nach der Behebung wird die Messung mit allen drei Zuständen wiederholt und im Prüfprotokoll festgehalten."
+       "Nach der Behebung wird die Messung in allen drei Zuständen wiederholt. Die angezeigte Position darf nur noch im Rahmen der Sensorgenauigkeit schwanken. Das Ergebnis wird im Prüfprotokoll festgehalten."
       ],
       "hinweise": [
        {
-        "text": "Messung in allen drei Zuständen wiederholen und im Prüfprotokoll festhalten",
-        "punkte": 2
+        "text": "Nachweis mit Beschreibung, z. B. Messung in allen drei Zuständen wiederholen, die Anzeige darf nur noch im Rahmen der Sensorgenauigkeit schwanken, Ergebnis im Prüfprotokoll festhalten",
+        "punkte": 3
        }
       ]
      }
@@ -14723,37 +14611,13 @@
    ],
    "aufgabe": {
     "titel": "Tiefkühllager zeigt plötzlich Plusgrade",
-    "punkte": 23,
+    "punkte": 22,
     "einleitung": [
      "Der Messumformer zeigt +28,0 °C an, Ihre Messung mit dem Multimeter am Eingang des Messumformers bestätigt den dazu passenden Gesamtwiderstand. Die Klemmstelle im Feuchtraum vor der Kühlzelle ist stark korrodiert."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Widerstand, den der PT100 bei −22 °C haben müsste. Das Ergebnis wird in Ohm angegeben. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Ohm",
-       "ergebnis": 91.53,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "100 Ohm · (1 + 0,00385 · (−22)) = 100 Ohm · (1 − 0,0847) = 91,53 Ohm"
-      ],
-      "hinweise": [
-       {
-        "text": "Temperatur mit Vorzeichen eingesetzt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Gesamtwiderstand, aus dem der Messumformer +28,0 °C errechnet. Das Ergebnis wird in Ohm angegeben. Runden Sie auf zwei Nachkommastellen."
@@ -14777,36 +14641,41 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den zusätzlichen Widerstand in der Messleitung in Ohm. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den zusätzlichen Widerstand in der Messleitung in Ohm. Gehen Sie dabei vom Sollwiderstand des PT100 bei −22 °C aus. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Ohm",
        "ergebnis": 19.25,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 20.78,
+       "ersatz_ergebnis": 20.47,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 90,00 Ohm."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 112,00 Ohm."
       },
       "loesung": [
+       "Soll: 100 Ohm · (1 + 0,00385 · (−22)) = 100 Ohm · (1 − 0,0847) = 91,53 Ohm",
        "110,78 Ohm − 91,53 Ohm = 19,25 Ohm, vermutlich am korrodierten Übergang der Klemmstelle"
       ],
       "hinweise": [
        {
-        "text": "Differenz zum Sollwiderstand",
+        "text": "Sollwiderstand mit Temperatur samt Vorzeichen berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Unterschied zum gemessenen Gesamtwiderstand",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "bb",
+      "nr": "ba",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum der zusätzliche Widerstand bei Zweileiterschaltung voll in die Messung eingeht."
@@ -14828,7 +14697,7 @@
       ]
      },
      {
-      "nr": "bc",
+      "nr": "bb",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie, welcher Temperaturänderung 1 Ohm beim PT100 entspricht. Das Ergebnis wird in Kelvin angegeben. Runden Sie auf zwei Nachkommastellen."
@@ -16437,13 +16306,13 @@
    ],
    "aufgabe": {
     "titel": "Lüftungsklappen öffnen nur teilweise",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Seit der Erweiterung bekommen die Zimmer im Dachgeschoss zu wenig Frischluft. Die Steuerung gibt 6,0 V aus, die Klappen stehen laut Anzeige am Antrieb nur bei etwa 50 %."
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Widerstand der gemeinsamen Ader in Ohm. Runden Sie auf zwei Nachkommastellen."
@@ -16467,39 +16336,10 @@
       ]
      },
      {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Spannungsabfall durch den Versorgungsstrom auf dieser Ader in Volt. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "V",
-       "ergebnis": 0.95,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 1.00,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 2,00 Ohm."
-      },
-      "loesung": [
-       "U = I · R = 0,5 A · 1,8987 Ohm = 0,95 V"
-      ],
-      "hinweise": [
-       {
-        "text": "Strom mal Widerstand",
-        "punkte": 1
-       }
-      ]
-     },
-     {
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie dieser Spannungsabfall das Stellsignal verfälscht."
+       "Erläutern Sie, wie ein Spannungsabfall durch den Versorgungsstrom auf der gemeinsamen Ader das Stellsignal verfälscht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -16522,9 +16362,9 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Spannung, die der Antrieb bei 6,0 V aus der Steuerung tatsächlich auswertet. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Spannung, die der Antrieb bei 6,0 V aus der Steuerung tatsächlich auswertet, wenn der Versorgungsstrom über die gemeinsame Ader fließt. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "V",
@@ -16534,15 +16374,20 @@
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1,00 V."
+       "bezug": "1a",
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit 2,00 Ohm."
       },
       "loesung": [
+       "Spannungsabfall: U = I · R = 0,5 A · 1,8987 Ohm = 0,95 V",
        "6,0 V − 0,95 V = 5,05 V"
       ],
       "hinweise": [
        {
-        "text": "Spannungsabfall abgezogen",
+        "text": "Spannungsabfall aus Versorgungsstrom und Aderwiderstand berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "vom Stellsignal abgezogen",
         "punkte": 1
        }
       ]
@@ -17585,7 +17430,7 @@
    ],
    "aufgabe": {
     "titel": "PoE-Budget eines Switches überschritten",
-    "punkte": 23,
+    "punkte": 22,
     "einleitung": [
      "Gemessene tatsächliche Leistung im Mittel: Access Point 13 W, Kamera 6,5 W, CO2-Ampel 2 W, Türsprechstelle 5 W."
     ],
@@ -17594,13 +17439,13 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte reservierte Leistung in Watt. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, um wie viel die gesamte reservierte Leistung das Budget überschreitet. Das Ergebnis wird in Watt angegeben. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "W",
-       "ergebnis": 400.4,
+       "ergebnis": 30.4,
        "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
@@ -17608,7 +17453,8 @@
        "1"
       ],
       "loesung": [
-       "8 · 30,0 W + 6 · 15,4 W + 10 · 4,0 W + 4 · 7,0 W = 240,0 + 92,4 + 40,0 + 28,0 = 400,4 W"
+       "8 · 30,0 W + 6 · 15,4 W + 10 · 4,0 W + 4 · 7,0 W = 240,0 + 92,4 + 40,0 + 28,0 = 400,4 W",
+       "400,4 W − 370 W = 30,4 W"
       ],
       "hinweise": [
        {
@@ -17618,40 +17464,15 @@
        {
         "text": "Summe gebildet",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, um wie viel das Budget überschritten ist. Das Ergebnis wird in Watt angegeben. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "W",
-       "ergebnis": 30.4,
-       "toleranz": 0.05,
-       "ersatz_ergebnis": 25.0,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 395,0 W."
-      },
-      "loesung": [
-       "400,4 W − 370 W = 30,4 W"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz zum Budget",
+        "text": "Budget abgezogen",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "ac",
+      "nr": "ab",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, welche Ports bei der Vergabe nach Portreihenfolge keine Leistung mehr erhalten."
@@ -18853,7 +18674,7 @@
    ],
    "aufgabe": {
     "titel": "Elektrolysebad erreicht die Solltemperatur nie",
-    "punkte": 29,
+    "punkte": 28,
     "einleitung": [
      "Ein Kollege meint, man müsse nur den Sollwert auf 75 °C erhöhen, dann stimme es wieder."
     ],
@@ -18903,60 +18724,33 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die bleibende Regelabweichung im Gleichgewicht mit der neuen Einstellung in Kelvin."
+       "Berechnen Sie den Istwert im Gleichgewicht mit der neuen Einstellung in Grad Celsius."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "K",
-       "ergebnis": 20,
+       "einheit": "°C",
+       "ergebnis": 35,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Im Gleichgewicht 40 % = Kp · e, also e = 40 % / 2 %/K = 20 K"
+       "Im Gleichgewicht 40 % = Kp · e, also e = 40 % / 2 %/K = 20 K",
+       "55 °C − 20 K = 35 °C, passt zur Beobachtung"
       ],
       "hinweise": [
        {
-        "text": "Gleichgewicht 40 % = Kp · e",
+        "text": "bleibende Regelabweichung aus Stellgröße und neuem Kp",
+        "punkte": 1
+       },
+       {
+        "text": "Regelabweichung vom Sollwert abgezogen",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Istwert im Gleichgewicht mit der neuen Einstellung in Grad Celsius."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "°C",
-       "ergebnis": 35,
-       "toleranz": 0,
-       "ersatz_ergebnis": 40,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 15 K."
-      },
-      "loesung": [
-       "55 °C − 20 K = 35 °C, passt zur Beobachtung"
-      ],
-      "hinweise": [
-       {
-        "text": "Abweichung vom Sollwert abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Istwert im Gleichgewicht mit der alten Einstellung in Grad Celsius."
@@ -18978,7 +18772,7 @@
       ],
       "hinweise": [
        {
-        "text": "Abweichung mit dem Kp aus ba)",
+        "text": "Regelabweichung mit dem alten Kp von 20 %/K",
         "punkte": 1
        },
        {
@@ -29185,7 +28979,7 @@
    ],
    "aufgabe": {
     "titel": "Zykluszeitschwankungen einer Spritzgießzelle durch den Roboter-Handshake erklären",
-    "punkte": 22,
+    "punkte": 20,
     "einleitung": [
      "Eine Schicht dauert 8 Stunden. Der Schichtleiter bewertet die Zelle bisher nach dem Median der Zykluszeit."
     ],
@@ -29222,15 +29016,15 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Stückzahl je Schicht beim gemessenen Mittelwert. Runden Sie auf ganze Teile ab."
+       "Berechnen Sie, wie viele Teile je Schicht beim gemessenen Mittelwert gegenüber der Sollzykluszeit fehlen. Runden Sie beide Stückzahlen auf ganze Teile ab."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "Teile",
-       "ergebnis": 1177,
+       "ergebnis": 18,
        "toleranz": 0.5,
-       "ersatz_ergebnis": 1152,
+       "ersatz_ergebnis": 43,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -29239,64 +29033,21 @@
       },
       "loesung": [
        "8 · 3.600 s = 28.800 s",
-       "28.800 / 24,46 = 1.177,4, also 1.177 Teile"
+       "Ist: 28.800 / 24,46 = 1.177,4, also 1.177 Teile",
+       "Soll: 28.800 / 24,1 = 1.195,0, also 1.195 Teile",
+       "1.195 − 1.177 = 18 Teile"
       ],
       "hinweise": [
        {
         "text": "Schichtzeit in Sekunden",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Stückzahl je Schicht bei der Sollzykluszeit. Runden Sie auf ganze Teile ab."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Teile",
-       "ergebnis": 1195,
-       "toleranz": 0.5,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "28.800 / 24,1 = 1.195,0, also 1.195 Teile"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Schichtzeit durch Sollzykluszeit",
+        "text": "beide Stückzahlen auf ganze Teile abgerundet",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ad",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, wie viele Teile je Schicht fehlen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Teile",
-       "ergebnis": 18,
-       "toleranz": 0,
-       "ersatz_ergebnis": 15,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1.180 Teilen."
-      },
-      "loesung": [
-       "1.195 − 1.177 = 18 Teile"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Differenz der beiden Stückzahlen",
+        "text": "fehlende Teile als Unterschied ermittelt",
         "punkte": 1
        }
       ]
@@ -29478,7 +29229,7 @@
    ],
    "aufgabe": {
     "titel": "Leckage im Fernwärmenetz aus Nachspeisemengen und Druckdaten eingrenzen",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Vereinfacht gilt: spezifische Wärmekapazität von Wasser 4,19 kJ/(kg · K), 1 m³ Wasser = 1.000 kg, 1 kWh = 3.600 kJ, Aufbereitung 8,00 € je m³."
     ],
@@ -29539,35 +29290,6 @@
      },
      {
       "nr": "ac",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Mehrverlust je Tag in m³. Runden Sie auf eine Nachkommastelle."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "m³",
-       "ergebnis": 7.1,
-       "toleranz": 0.05,
-       "ersatz_ergebnis": 6.5,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 8,50 m³."
-      },
-      "loesung": [
-       "9,1 m³ − 2,0 m³ = 7,1 m³"
-      ],
-      "hinweise": [
-       {
-        "text": "Differenz der beiden Mittelwerte",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ad",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, warum Mittelwerte mehrerer Tage verglichen werden."
@@ -29592,9 +29314,9 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wärmemenge in kWh je Tag, um den Mehrverlust von 10 °C auf 90 °C zu erwärmen. Runden Sie auf zwei Nachkommastellen."
+       "Der Mehrverlust ist der Unterschied der Mittelwerte aus aa) und ab). Berechnen Sie die Wärmemenge in kWh je Tag, um den Mehrverlust von 10 °C auf 90 °C zu erwärmen. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "kWh",
@@ -29604,15 +29326,19 @@
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6,50 m³."
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 8,50 m³."
       },
       "loesung": [
-       "7,1 m³ = 7.100 kg",
+       "Mehrverlust: 9,1 m³ − 2,0 m³ = 7,1 m³ = 7.100 kg",
        "7.100 kg · 4,19 kJ/(kg · K) · 80 K = 2.379.920 kJ",
        "2.379.920 kJ / 3.600 = 661,09 kWh"
       ],
       "hinweise": [
+       {
+        "text": "Mehrverlust als Unterschied der Mittelwerte",
+        "punkte": 1
+       },
        {
         "text": "Masse aus Volumen und Temperaturdifferenz 80 K",
         "punkte": 1
@@ -29639,8 +29365,8 @@
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6,50 m³."
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 8,50 m³."
       },
       "loesung": [
        "7,1 m³ · 8,00 € = 56,80 €"
@@ -31178,49 +30904,25 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit vom Scan bis zur Weiche in Sekunden."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 3,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "6 m / 2 m/s = 3 s"
-      ],
-      "hinweise": [
-       {
-        "text": "Abstand durch Bandgeschwindigkeit",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "berechnen",
-      "text": [
        "Berechnen Sie die späteste zulässige Antwortzeit in Sekunden. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 2.5,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 3.5,
        "punkte_ergebnis": 1
       },
-      "ersatzwert": {
-       "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4 s."
-      },
       "loesung": [
+       "6 m / 2 m/s = 3,0 s vom Scan bis zur Weiche",
        "3,0 s − 0,5 s = 2,5 s"
       ],
       "hinweise": [
+       {
+        "text": "Laufzeit aus Abstand und Bandgeschwindigkeit",
+        "punkte": 1
+       },
        {
         "text": "Stellzeit der Weiche abgezogen",
         "punkte": 1
@@ -31228,7 +30930,7 @@
       ]
      },
      {
-      "nr": "ac",
+      "nr": "ab",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, wie viele Koffer der Stichprobe zu spät kommen."
@@ -31243,8 +30945,8 @@
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 2,8 s."
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 2,8 s."
       },
       "anlagen": [
        "1"
@@ -31260,12 +30962,12 @@
       ]
      },
      {
-      "nr": "ad",
+      "nr": "ac",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Mittelwert der Antwortzeit in Sekunden. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
@@ -31283,6 +30985,10 @@
       "hinweise": [
        {
         "text": "Summe aller zehn Antwortzeiten",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Zahl der Messungen geteilt",
         "punkte": 1
        }
       ]
@@ -34137,7 +33843,7 @@
       "text": [
        "Berechnen Sie den Füllstand aus dem Mittelwert der fünf Abstände in Metern. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "m",
@@ -34155,6 +33861,10 @@
       "hinweise": [
        {
         "text": "Mittelwert der Abstände",
+        "punkte": 1
+       },
+       {
+        "text": "Abstand von der Silohöhe abgezogen",
         "punkte": 1
        }
       ]
@@ -34188,18 +33898,18 @@
       ]
      },
      {
-      "nr": "ac",
+      "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Unterschied der beiden Füllstände in Metern. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie, welcher Getreidemenge der Unterschied zwischen den Füllständen aus aa) und ab) entspricht, in Tonnen. Rechnen Sie mit der ungerundeten Grundfläche. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "m",
-       "ergebnis": 1.8,
-       "toleranz": 0.05,
-       "ersatz_ergebnis": 1.4,
+       "einheit": "t",
+       "ergebnis": 67.86,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 52.78,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -34207,40 +33917,16 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 18,0 m."
       },
       "loesung": [
-       "19,4 m − 17,6 m = 1,8 m"
-      ],
-      "hinweise": [
-       {
-        "text": "Differenz der Füllstände",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, welcher Getreidemenge der Unterschied entspricht, in Tonnen. Rechnen Sie mit der ungerundeten Grundfläche. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "t",
-       "ergebnis": 67.86,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 56.55,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 1,50 m."
-      },
-      "loesung": [
+       "Unterschied: 19,4 m − 17,6 m = 1,8 m",
        "Grundfläche: π · (4 m)² = 50,265 m² (gerundet 50,27 m²)",
        "Volumen: 1,8 m · 50,265 m² = 90,478 m³",
        "Masse: 90,478 m³ · 0,75 t/m³ = 67,86 t (mit 50,27 m² ebenso 67,86 t)"
       ],
       "hinweise": [
+       {
+        "text": "Unterschied der Füllstände gebildet",
+        "punkte": 1
+       },
        {
         "text": "Grundfläche aus dem Radius 4 m",
         "punkte": 1
@@ -42050,7 +41736,7 @@
       ],
       "hinweise": [
        {
-        "text": "Telegramme je Sekunde als Kehrwert der Belegungszeit gebildet",
+        "text": "Bitrate durch Bit je Telegramm",
         "punkte": 1
        }
       ]
@@ -43783,7 +43469,7 @@
    "herkunft": 821,
    "firma": "Gewässerlabor Uferweide",
    "ausgangssituation": [
-    "Das Gewässerlabor Uferweide überwacht Messstationen an Gewässern. Die Stationen liefern ihre Werte per OPC UA an einen zentralen Server. Bei einem Hochwasser wurde am 12.10.2026 das Funkmodem der Station Nord beschädigt, die Messtechnik der Station arbeitet seitdem weiter. Bemerkt wurde der Ausfall erst gestern bei einer Durchsicht der Messreihen. Heute, am 30.10.2026, wird das Modem getauscht.",
+    "Das Gewässerlabor Uferweide überwacht Messstationen an Gewässern. Die Stationen liefern ihre Werte per OPC UA an einen zentralen Server. Bei einem Hochwasser wurde am 12.10.2026 das Funkmodem der Station Nord beschädigt, die Messtechnik der Station arbeitet seitdem weiter. Bemerkt wurde der Ausfall erst heute, am 30.10.2026, bei einer Durchsicht der Messreihen; noch heute wird das Modem getauscht.",
     "Jede Station speichert ihre Messwerte zusätzlich in einem eigenen Speicher, der die Werte der letzten 14 Tage behält. Der Server kann gespeicherte Werte über den OPC-UA-Dienst für historische Daten nachträglich abrufen. Die Messwerte dienen Behörden als Grundlage für Entscheidungen zum Gewässerschutz."
    ],
    "aufgabe": {
@@ -44718,15 +44404,15 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Die Rufbereitschaft quittiert einen Alarm wegen Ausfall des Routers nicht. Berechnen Sie, nach wie vielen Minuten ab dem Ausfall die Vertretung spätestens am Pumpwerk ist."
+       "Die Rufbereitschaft quittiert einen Alarm wegen eines Stromausfalls im Pumpwerk nicht. Berechnen Sie, wie viele Minuten der Vertretung nach ihrer Ankunft bis zum Überlaufen des Pumpensumpfs bleiben."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 57,
+       "ergebnis": 18,
        "toleranz": 0,
-       "ersatz_ergebnis": 58,
+       "ersatz_ergebnis": 17,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -44735,11 +44421,16 @@
       },
       "loesung": [
        "120 s = 2 min",
-       "2 min + 15 min + 40 min = 57 min"
+       "Ankunft der Vertretung: 2 min + 15 min + 40 min = 57 min nach dem Ausfall",
+       "75 min − 57 min = 18 min"
       ],
       "hinweise": [
        {
         "text": "Alarmverzug, Quittierfrist und Anfahrt addiert",
+        "punkte": 1
+       },
+       {
+        "text": "mit der Zeit bis zum Überlaufen verglichen",
         "punkte": 1
        }
       ]
@@ -44767,36 +44458,7 @@
       ]
      },
      {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie für einen Stromausfall im Pumpwerk, wie viele Minuten der Vertretung vor dem Überlaufen des Pumpensumpfs bleiben."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 18,
-       "toleranz": 0,
-       "ersatz_ergebnis": 15,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 60 Minuten bis zur Ankunft."
-      },
-      "loesung": [
-       "75 min − 57 min = 18 min"
-      ],
-      "hinweise": [
-       {
-        "text": "Zeit bis zum Überlaufen minus Zeit bis zur Ankunft",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
+      "nr": "b",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, warum die Prüfung des Routers per Ping allein nicht ausreicht."
@@ -44865,10 +44527,10 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Werte des LTE-Routers, die das Monitoring erfassen sollte."
+       "Nennen Sie drei weitere Werte des LTE-Routers, die das Monitoring erfassen sollte."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -46201,7 +45863,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bedarf an Ersatzsensoren während der Lieferzeit. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bedarf an Ersatzsensoren während der Lieferzeit mit der Ausfallzahl aus ac). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -46282,7 +45944,7 @@
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, mit welchem Wert Sie den jährlichen Ersatzteilvorrat planen."
+       "Begründen Sie, ob die geplante Zahl der Ausfälle auch für das erste Betriebsjahr neu eingebauter Sensoren gilt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46291,11 +45953,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Vorrat wird mit dem Wert bei der tatsächlichen Temperatur im Gewächshaus geplant, aufgerundet und mit etwas Reserve. Der Datenblattwert bei 25 °C würde den Bedarf deutlich unterschätzen."
+       "Nein. Zu Beginn der Lebensdauer treten Frühausfälle durch Fertigungs- oder Einbaufehler auf, die Ausfallrate ist dann höher als im Normalbetrieb, den die MTTF beschreibt. Für das erste Jahr wird deshalb mehr Reserve eingeplant."
       ],
       "hinweise": [
        {
-        "text": "mit dem Wert bei der tatsächlichen Temperatur, aufgerundet und mit Reserve; der Wert bei 25 °C würde den Bedarf deutlich unterschätzen",
+        "text": "nein, zu Beginn treten Frühausfälle durch Fertigungs- und Einbaufehler auf, die Ausfallrate ist höher als im Normalbetrieb, den die MTTF beschreibt; im ersten Jahr mehr Reserve einplanen",
         "punkte": 3
        }
       ]
@@ -46304,7 +45966,7 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum aus einer MTTF von 75.000 h nicht folgt, dass jeder Sensor etwa achteinhalb Jahre hält."
+       "Erläutern Sie, warum elektronische Bauteile bei höherer Temperatur früher ausfallen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46313,11 +45975,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die MTTF ist ein statistischer Mittelwert über viele gleiche Teile. Die Ausfälle verteilen sich zufällig über die Zeit: Einzelne Sensoren fallen schon nach kurzer Zeit aus, andere halten viel länger. Für den einzelnen Sensor ist sie keine Lebensdauerzusage."
+       "Alterungsvorgänge in den Bauteilen laufen bei Wärme schneller ab. Elektrolytkondensatoren trocknen aus, Lötstellen und Kunststoffe werden stärker belastet. Deshalb sinkt die MTTF mit steigender Temperatur, wie es das Datenblatt angibt."
       ],
       "hinweise": [
        {
-        "text": "MTTF ist ein statistischer Mittelwert über viele gleiche Teile; Ausfälle verteilen sich zufällig, einzelne Sensoren fallen schon nach kurzer Zeit aus, andere viel später",
+        "text": "chemische und physikalische Alterungsvorgänge laufen bei Wärme schneller ab, z. B. trocknen Elektrolytkondensatoren aus, Lötstellen und Gehäuse werden durch Wärme belastet; deshalb sinkt die MTTF mit steigender Temperatur",
         "punkte": 3
        }
       ]
@@ -46385,7 +46047,7 @@
    ],
    "aufgabe": {
     "titel": "Zugesicherte Verfügbarkeit der Mobilfunkanbindung von Regenüberlaufbecken aus dem Störprotokoll prüfen",
-    "punkte": 24,
+    "punkte": 21,
     "einleitung": [
      "Je angefangene 30 Minuten über der zulässigen Ausfallzeit schreibt der Netzbetreiber dem Verband je Standort 50,00 € gut."
     ],
@@ -46480,34 +46142,7 @@
       ]
      },
      {
-      "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Verfügbarkeit von RÜB 7 im November in Prozent. Runden Sie auf drei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 99.398,
-       "toleranz": 0.0005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "(43.200 − 260) / 43.200 · 100 % = 99,398 %"
-      ],
-      "hinweise": [
-       {
-        "text": "Ausfallzeit von der Gesamtzeit abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
+      "nr": "b",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Gutschrift für RÜB 7 im November in €. Runden Sie auf zwei Nachkommastellen."
@@ -46544,7 +46179,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Folgen, wenn die Anbindung eines RÜB während eines Starkregens ausfällt."
+       "Erläutern Sie, warum eine Zusage je Kalendermonat für den Verband günstiger ist als dieselbe Zusage je Jahr."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46553,11 +46188,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Füllstand und Überlauf des Beckens werden der Leitstelle nicht mehr gemeldet. Ein Überlauf ins Gewässer bleibt unbemerkt und fehlt in der vorgeschriebenen Dokumentation. Schieber und Pumpen lassen sich nicht mehr aus der Ferne steuern, jemand muss bei Unwetter vor Ort fahren."
+       "Bei einer Zusage je Jahr dürfte die Anbindung insgesamt rund 44 Stunden ausfallen, auch an einem Stück. Je Kalendermonat ist dagegen nur etwa ein Zwölftel davon erlaubt. Ein langer Ausfall verletzt die Zusage dann sofort und führt zu einer Gutschrift."
       ],
       "hinweise": [
        {
-        "text": "Füllstand und Überlauf werden der Leitstelle nicht gemeldet, ein Überlauf ins Gewässer bleibt unbemerkt und fehlt in der Dokumentation; Schieber und Pumpen lassen sich nicht aus der Ferne steuern, jemand muss vor Ort fahren",
+        "text": "je Jahr dürfte die Anbindung rund 44 Stunden im Jahr ausfallen, auch an einem Stück; je Monat ist nur ein Zwölftel davon erlaubt, lange Ausfälle verletzen die Zusage sofort und werden gutgeschrieben",
         "punkte": 3
        }
       ]
@@ -46635,24 +46270,21 @@
      },
      {
       "nr": "e",
-      "operator": "beschreiben",
+      "operator": "nennen",
       "text": [
-       "Beschreiben Sie, wie Sie nach dem Einbau prüfen, dass die Umschaltung in das zweite Netz funktioniert."
+       "Nennen Sie zwei Angaben, die der Verband vom Netzbetreiber zu jeder bestätigten Störung verlangen sollte."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 2,
+      "angaben": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Das erste Netz wird gezielt abgeschaltet, etwa durch Sperren der ersten SIM. Gemessen wird die Umschaltzeit und mit den 45 s verglichen. Geprüft wird, dass die Leitstelle weiter Werte erhält und der Router später zurückschaltet. Das Ergebnis wird protokolliert."
-      ],
-      "hinweise": [
-       {
-        "text": "Prüfung mit Beschreibung, z. B. erstes Netz gezielt abschalten oder die SIM sperren lassen, Umschaltzeit messen und mit 45 s vergleichen, prüfen, dass die Leitstelle weiter Werte erhält, Rückschaltung prüfen und protokollieren",
-        "punkte": 3
-       }
+       "Beginn und Ende der Störung mit Uhrzeit",
+       "betroffene Funkzelle oder betroffener Standort",
+       "Ursache der Störung",
+       "ergriffene Maßnahmen gegen eine Wiederholung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -46812,9 +46444,6 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
        "Eine Versicherung ersetzt nur den Geldschaden. Ausfallzeit, verlorene Daten, Lieferverzug und der Vertrauensverlust bei Kunden bleiben. Deshalb wird ergänzend vermindert, zum Beispiel durch Sicherungen an einem anderen Ort."
       ],
