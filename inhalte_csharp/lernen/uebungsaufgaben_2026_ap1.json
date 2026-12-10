@@ -8055,7 +8055,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Schutzvorschriften des JArbSchG, die nicht die Länge der Arbeitszeit, den Urlaub oder die Pausen betreffen."
+       "Nennen Sie drei Schutzvorschriften des JArbSchG, die weder die Arbeitszeit und ihre Lage noch die Freizeit, den Urlaub oder die Pausen betreffen."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -8063,12 +8063,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "mindestens 12 Stunden Freizeit zwischen zwei Arbeitstagen",
-       "Fünf-Tage-Woche",
-       "grundsätzlich keine Beschäftigung an Samstagen und Sonntagen",
-       "Freistellung am Arbeitstag vor der schriftlichen Abschlussprüfung",
-       "keine Akkordarbeit und keine gefährlichen Arbeiten",
        "ärztliche Erstuntersuchung vor Beginn der Beschäftigung",
+       "ärztliche Nachuntersuchung nach dem ersten Beschäftigungsjahr",
+       "keine gefährlichen Arbeiten",
+       "Freistellung am Arbeitstag vor der schriftlichen Abschlussprüfung",
+       "Aushang des JArbSchG und der Arbeitszeiten im Betrieb",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -14655,7 +14654,7 @@
    "herkunft": 51,
    "firma": "Notariat Steinbach",
    "ausgangssituation": [
-    "Im Serverschrank des Notariats Steinbach laufen ein Server mit 350 W, ein NAS mit 60 W, ein Switch mit 40 W und ein Router mit 20 W. Eine USV soll bei einem Stromausfall mindestens 20 Minuten überbrücken. Der Leistungsfaktor beträgt 0,9, als Reserve werden 25 % eingeplant. Die Akkus der USV liefern nutzbar 250 Wh. Der Händler bietet USV-Geräte mit 500 VA, 650 VA, 750 VA und 1000 VA an."
+    "Im Serverschrank des Notariats Steinbach laufen ein Server mit 350 W, ein NAS mit 60 W, ein Switch mit 40 W und ein Router mit 20 W. Eine USV soll bei einem Stromausfall mindestens 20 Minuten überbrücken. Der Leistungsfaktor beträgt 0,9, als Reserve werden 25 % eingeplant. Die Akkus der USV liefern nutzbar 250 Wh. Der Händler bietet USV-Geräte mit 500 VA, 650 VA, 750 VA und 1.000 VA an."
    ],
    "aufgabe": {
     "titel": "USV für den Serverschrank auswählen",
@@ -14749,7 +14748,7 @@
         "500 VA",
         "650 VA",
         "750 VA",
-        "1000 VA"
+        "1.000 VA"
        ],
        "richtig": [
         2
@@ -20406,7 +20405,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 202,907 / 24 Zoll = 91,79 ppi"
+       "2.202,907 / 24 Zoll = 91,79 ppi"
       ],
       "hinweise": [
        {
@@ -25536,7 +25535,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie einen Vorteil, den der Aufhebungsvertrag statt einer Kündigung für Lena hat."
+       "Lena kann ihren Urlaub bis zum 15.04.2026 nicht mehr nehmen. Begründen Sie, was mit dem offenen Urlaub geschieht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -25545,16 +25544,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Aufhebungsvertrag braucht keine Frist. Lena und der Betrieb können das Ende frei vereinbaren, z. B. passend zum Studienbeginn."
+       "Der offene Urlaub wird abgegolten, also ausbezahlt. Das ist nur erlaubt, weil er wegen der Beendigung der Ausbildung nicht mehr gewährt werden kann (§ 7 Abs. 4 BUrlG); solange die Ausbildung besteht, darf Urlaub nicht durch Geld ersetzt werden."
       ],
       "hinweise": [
        {
-        "text": "ein Aufhebungsvertrag braucht keine Kündigungsfrist",
+        "text": "der Urlaub wird abgegolten, also ausbezahlt",
         "punkte": 1
        },
        {
-        "text": "das Ende kann frei vereinbart werden, z. B. passend zum Studienbeginn",
-        "punkte": 2
+        "text": "das ist erlaubt, weil er wegen der Beendigung nicht mehr gewährt werden kann (§ 7 Abs. 4 BUrlG)",
+        "punkte": 1
+       },
+       {
+        "text": "solange die Ausbildung besteht, darf Urlaub nicht durch Geld ersetzt werden",
+        "punkte": 1
        }
       ]
      },
@@ -25771,10 +25774,10 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Möglichkeiten, nächtliche Einsätze so zu planen, dass der Betrieb am nächsten Vormittag besetzt ist."
+       "Nennen Sie drei Möglichkeiten, nächtliche Einsätze so zu planen, dass der Betrieb am nächsten Vormittag besetzt ist."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -25820,29 +25823,6 @@
       "nr": "g",
       "operator": "ermitteln",
       "text": [
-       "Am Montag hat er insgesamt mehr als 8 Stunden gearbeitet. Ermitteln Sie, wie lange der Arbeitgeber die Nachweise über solche Arbeitszeiten mindestens aufbewahren muss."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "mindestens zwei Jahre",
-        "mindestens sechs Monate",
-        "mindestens ein Jahr",
-        "mindestens zehn Jahre"
-       ],
-       "richtig": [
-        0
-       ]
-      },
-      "loesung": [
-       "Der Arbeitgeber muss die über 8 Stunden werktäglich hinausgehende Arbeitszeit aufzeichnen und die Nachweise mindestens zwei Jahre aufbewahren (§ 16 Abs. 2 ArbZG)."
-      ]
-     },
-     {
-      "nr": "h",
-      "operator": "ermitteln",
-      "text": [
        "Ermitteln Sie den Zeitraum, in dem er für die Sonntagsarbeit einen Ersatzruhetag erhalten muss."
       ],
       "punkte": 2,
@@ -25863,7 +25843,7 @@
       ]
      },
      {
-      "nr": "i",
+      "nr": "h",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie die Anzahl der Sonntage im Jahr, die mindestens beschäftigungsfrei bleiben müssen."
@@ -25881,13 +25861,13 @@
       ]
      },
      {
-      "nr": "j",
+      "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Pflichten des Administrators während der Rufbereitschaft."
+       "Nennen Sie drei Pflichten des Administrators während der Rufbereitschaft."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -25895,6 +25875,7 @@
        "ständig telefonisch erreichbar sein",
        "innerhalb der vereinbarten Zeit mit der Arbeit beginnen können",
        "arbeitsfähig bleiben, z. B. kein Alkohol",
+       "Notebook und Zugang für den Fernzugriff einsatzbereit halten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -26376,9 +26357,9 @@
      },
      {
       "nr": "g",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie, welche Leistung Paul nach dem Ende der Zahlung durch den Betrieb erhalten hätte, wenn er ohne Unfall erkrankt wäre."
+       "Beschreiben Sie, was Paul nach dem Unfall gegenüber dem Betrieb tun muss, damit die Vergütung weitergezahlt wird."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -26387,12 +26368,16 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bei einer gewöhnlichen Krankheit zahlt nach den 6 Wochen die Krankenkasse Krankengeld."
+       "Paul meldet dem Betrieb die Arbeitsunfähigkeit und ihre voraussichtliche Dauer unverzüglich (§ 5 EFZG). Dauert sie länger als drei Kalendertage, lässt er sie spätestens am folgenden Arbeitstag ärztlich feststellen; der Betrieb ruft die Arbeitsunfähigkeitsbescheinigung elektronisch bei der Krankenkasse ab."
       ],
       "hinweise": [
        {
-        "text": "dann zahlt die Krankenkasse Krankengeld",
-        "punkte": 2
+        "text": "er meldet dem Betrieb die Arbeitsunfähigkeit und ihre voraussichtliche Dauer unverzüglich (§ 5 EFZG)",
+        "punkte": 1
+       },
+       {
+        "text": "dauert sie länger als drei Kalendertage, lässt er sie spätestens am folgenden Arbeitstag ärztlich feststellen",
+        "punkte": 1
        }
       ]
      },
@@ -27958,7 +27943,10 @@
          "art": "zahl",
          "loesung": [
           "120000,00",
-          "120000.00"
+          "120000.00",
+          "120.000,00",
+          "120000",
+          "120.000"
          ],
          "punkte": 2
         },
@@ -27977,7 +27965,10 @@
          "art": "zahl",
          "loesung": [
           "20000,00",
-          "20000.00"
+          "20000.00",
+          "20.000,00",
+          "20000",
+          "20.000"
          ],
          "punkte": 1
         }
@@ -27994,7 +27985,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, wie sich die Einzahlung der Einlage auf die Haftung eines Kommanditisten auswirkt."
+       "Ben Kraus lässt sich im nächsten Jahr 15.000,00 € seiner Einlage aus der KG zurückzahlen. Begründen Sie, wie sich das auf seine Haftung gegenüber den Gläubigern auswirkt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28003,19 +27994,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Soweit der Kommanditist die Einlage geleistet hat, ist seine Haftung ausgeschlossen (§ 171 HGB); verlangt werden kann nur der noch nicht eingezahlte Teil. Wird ihm die Einlage später zurückgezahlt, lebt die Haftung insoweit wieder auf (§ 172 Abs. 4 HGB)."
+       "Ben haftet wieder bis 15.000,00 €: Soweit die Einlage zurückgezahlt wird, gilt sie den Gläubigern gegenüber als nicht geleistet (§ 172 Abs. 4 HGB). Der Betrag fehlt im Gesellschaftsvermögen, auf das sich die Gläubiger verlassen; deshalb lebt die Haftung in dieser Höhe wieder auf."
       ],
       "hinweise": [
        {
-        "text": "soweit die Einlage eingezahlt ist, ist die Haftung ausgeschlossen",
+        "text": "die Haftung lebt in Höhe der Rückzahlung wieder auf (§ 172 Abs. 4 HGB)",
         "punkte": 1
        },
        {
-        "text": "nur der noch nicht eingezahlte Teil kann verlangt werden",
+        "text": "die Einlage gilt den Gläubigern gegenüber insoweit als nicht geleistet",
         "punkte": 1
        },
        {
-        "text": "wird die Einlage zurückgezahlt, lebt die Haftung wieder auf (§ 172 Abs. 4 HGB)",
+        "text": "der zurückgezahlte Betrag fehlt im Gesellschaftsvermögen, auf das die Gläubiger vertrauen",
         "punkte": 1
        }
       ]
@@ -28048,7 +28039,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Anna möchte künftig nicht mehr mit ihrem Privatvermögen haften, die KG aber weiter leiten. Erläutern Sie eine geeignete Gestaltung, wer dabei haftet und wie Anna die KG weiter leitet."
+       "Anna möchte künftig nicht mehr mit ihrem Privatvermögen haften, die KG aber weiter leiten. Dazu gründet sie eine GmbH, die an ihrer Stelle Komplementärin wird. Erläutern Sie, wie Anna danach mit ihrem Privatvermögen für Schulden der KG haftet und wie sie die KG weiter leitet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28057,15 +28048,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine GmbH & Co. KG: Komplementärin wird eine GmbH. Sie haftet zwar unbeschränkt, aber nur mit ihrem Gesellschaftsvermögen. Anna wird Geschäftsführerin der GmbH und leitet so die KG weiter."
+       "Für neue Schulden der KG haftet Annas Privatvermögen nicht mehr. Für die Schulden, die bis zu ihrem Ausscheiden als Komplementärin entstanden sind, haftet sie noch fünf Jahre weiter (Nachhaftung, § 160 HGB). Anna wird Geschäftsführerin der GmbH und leitet so die KG weiter."
       ],
       "hinweise": [
        {
-        "text": "eine GmbH wird Komplementärin (GmbH & Co. KG)",
+        "text": "für neue Schulden der KG haftet Annas Privatvermögen nicht mehr",
         "punkte": 1
        },
        {
-        "text": "die GmbH haftet nur mit ihrem Gesellschaftsvermögen",
+        "text": "für die Schulden, die bis zu ihrem Ausscheiden entstanden sind, haftet sie noch fünf Jahre weiter (Nachhaftung, § 160 HGB)",
         "punkte": 1
        },
        {
@@ -28621,22 +28612,28 @@
      },
      {
       "nr": "d",
-      "operator": "nennen",
+      "operator": "erlaeutern",
       "text": [
-       "Nennen Sie zwei Angaben, die das Systemhaus bei der Annahme der Reklamation von Kunde D aufnehmen sollte."
+       "Kunde D verweist zusätzlich auf eine Herstellergarantie. Erläutern Sie den Unterschied zwischen der gesetzlichen Gewährleistung und dieser Garantie."
       ],
       "punkte": 2,
-      "angaben": 2,
+      "angaben": 1,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "Kaufdatum und Rechnungsnummer",
-       "Seriennummer des Notebooks",
-       "genaue Fehlerbeschreibung",
-       "Zustand des Geräts und mitgegebenes Zubehör",
-       "Kontaktdaten des Kunden",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Die Gewährleistung ist gesetzlich vorgeschrieben: Der Verkäufer, hier das Systemhaus, haftet für Mängel, die bei der Übergabe vorlagen (beim Kauf neuer Ware 2 Jahre). Die Garantie ist eine freiwillige Zusage des Herstellers zusätzlich zur Gewährleistung; Dauer und Umfang richten sich allein nach seinen Garantiebedingungen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Gewährleistung ist gesetzlich vorgeschrieben, richtet sich gegen den Verkäufer (das Systemhaus) und gilt für Mängel, die bei der Übergabe vorlagen",
+        "punkte": 1
+       },
+       {
+        "text": "die Garantie ist eine freiwillige Zusage des Herstellers nach dessen Garantiebedingungen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -28853,7 +28850,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. Erst die Mahnung vom 01.09.2026 setzt die Kundin in Verzug (§ 286 Abs. 1 BGB). Ihre Kosten entstehen vor dem Verzug und sind deshalb kein Verzugsschaden; ersetzt werden nur Kosten, die nach Verzugsbeginn entstehen, z. B. für weitere Mahnungen."
+       "Nein. Als Verzugsschaden (§ 280 Abs. 2, § 286 BGB) gelten nur Kosten, die nach Verzugsbeginn entstehen; die Kosten der Mahnung vom 01.09.2026 entstehen nicht danach. Ersetzt werden z. B. die Kosten weiterer Mahnungen nach dieser Mahnung."
       ],
       "hinweise": [
        {
@@ -28861,11 +28858,11 @@
         "punkte": 1
        },
        {
-        "text": "erst diese Mahnung setzt die Kundin in Verzug",
+        "text": "als Verzugsschaden (§ 280 Abs. 2 BGB) gelten nur Kosten, die nach Verzugsbeginn entstehen",
         "punkte": 1
        },
        {
-        "text": "Kosten, die vor dem Verzug entstehen, sind kein Verzugsschaden",
+        "text": "ersetzt werden z. B. die Kosten weiterer Mahnungen nach dieser Mahnung",
         "punkte": 1
        }
       ]
@@ -29674,7 +29671,7 @@
    "firma": "Maschinenbau Hollerbach",
    "ausgangssituation": [
     "Die IT-Abteilung der Maschinenbau Hollerbach GmbH sucht eine Helpdesk-Software. Muss-Kriterien sind: Die Daten werden in der EU gespeichert, und die Anmeldung läuft über das vorhandene Active Directory (AD).",
-    "Anlage 1 zeigt die Prüfung der Muss-Kriterien und die Bewertung der drei Produkte mit Punkten von 1 (schlecht) bis 10 (sehr gut). Anlage 2 zeigt die Kosten der drei Produkte. Im Helpdesk arbeiten 15 Beschäftigte (Agents); die Software soll 3 Jahre genutzt werden."
+    "Anlage 1 zeigt die Prüfung der Muss-Kriterien und die Bewertung der drei Produkte mit Punkten von 1 (schlecht) bis 10 (sehr gut). Anlage 2 zeigt die Auswertung des bisherigen Helpdesks im vergangenen Quartal, Anlage 3 die geplante Einstufung der Tickets nach Priorität. Meldungen nimmt zuerst der First-Level-Support an; was er nicht lösen kann, gibt er an den Second-Level-Support weiter."
    ],
    "anlagen": [
     {
@@ -29729,31 +29726,54 @@
     {
      "nr": "2",
      "art": "tabelle",
-     "titel": "Kosten der Produkte",
+     "titel": "Auswertung des bisherigen Helpdesks im vergangenen Quartal",
      "spalten": [
-      "Produkt",
-      "Lizenz",
-      "einmalige Kosten",
-      "laufende Kosten"
+      "Kennzahl",
+      "Wert"
      ],
      "zeilen": [
       [
-       "X",
-       "Mietlizenz",
-       "Einrichtung 900,00 €",
-       "10,00 € je Agent und Monat"
+       "eingegangene Tickets",
+       "1.250"
       ],
       [
-       "Y",
-       "Mietlizenz",
-       "Einrichtung 1.800,00 €",
-       "12,00 € je Agent und Monat"
+       "vom First-Level-Support selbst gelöst",
+       "830"
       ],
       [
-       "Z",
-       "Kauflizenz",
-       "Kaufpreis 4.800,00 €",
-       "Wartung 20 % des Kaufpreises je Jahr"
+       "an den Second-Level-Support weitergegeben",
+       "420"
+      ],
+      [
+       "durchschnittliche Wartezeit am Telefon",
+       "4 Minuten"
+      ]
+     ]
+    },
+    {
+     "nr": "3",
+     "art": "tabelle",
+     "titel": "Einstufung der Tickets nach Priorität",
+     "spalten": [
+      "Auswirkung",
+      "Dringlichkeit hoch",
+      "Dringlichkeit niedrig"
+     ],
+     "zeilen": [
+      [
+       "hoch (ganze Abteilung oder mehr betroffen)",
+       "Priorität 1",
+       "Priorität 2"
+      ],
+      [
+       "mittel (mehrere Beschäftigte betroffen)",
+       "Priorität 2",
+       "Priorität 3"
+      ],
+      [
+       "niedrig (eine Person betroffen)",
+       "Priorität 3",
+       "Priorität 4"
       ]
      ]
     }
@@ -29888,73 +29908,64 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit Anlage 2 die Kosten von Produkt Y für 3 Jahre in € (zwei Nachkommastellen)."
+       "Berechnen Sie mit Anlage 2 den Anteil der Tickets, die der First-Level-Support im vergangenen Quartal selbst gelöst hat, in Prozent (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 8280.00,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 66.4,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "2"
       ],
       "loesung": [
-       "Miete je Monat: 15 · 12,00 € = 180,00 €",
-       "36 Monate: 180,00 € · 36 = 6.480,00 €",
-       "6.480,00 € + Einrichtung 1.800,00 € = 8.280,00 €"
+       "830 / 1.250 · 100 % = 66,4 %"
       ],
       "hinweise": [
        {
-        "text": "Monatsmiete für 15 Agents",
+        "text": "vom First Level gelöste Tickets (830) zugrunde gelegt",
         "punkte": 1
        },
        {
-        "text": "36 Monate und einmalige Einrichtung berücksichtigt",
+        "text": "durch alle eingegangenen Tickets geteilt und in Prozent umgerechnet",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie mit Anlage 2 die Kosten von Produkt Z für 3 Jahre in € (zwei Nachkommastellen)."
+       "Ein Ticket meldet: Der Dateiserver der Konstruktion ist ausgefallen, 20 Konstrukteure können nicht arbeiten, und morgen ist ein Liefertermin. Ermitteln Sie mit Anlage 3 die Priorität des Tickets."
       ],
       "punkte": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 7680.00,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "form": "auswahl",
+       "optionen": [
+        "Priorität 1",
+        "Priorität 2",
+        "Priorität 3",
+        "Priorität 4"
+       ],
+       "richtig": [
+        0
+       ]
       },
       "anlagen": [
-       "2"
+       "3"
       ],
       "loesung": [
-       "Wartung je Jahr: 4.800,00 € · 20 % = 960,00 €",
-       "3 Jahre Wartung: 2.880,00 €",
-       "4.800,00 € + 2.880,00 € = 7.680,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Wartung je Jahr 960,00 €",
-        "punkte": 1
-       },
-       {
-        "text": "Kaufpreis und drei Jahre Wartung addiert",
-        "punkte": 1
-       }
+       "Die Auswirkung ist hoch (eine ganze Abteilung kann nicht arbeiten), die Dringlichkeit ist hoch (Liefertermin morgen): Priorität 1."
       ]
      },
      {
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Produkte Y und Z über die gesamte Nutzungsdauer und nicht nur nach dem Preis im ersten Jahr verglichen werden."
+       "Begründen Sie, warum der Helpdesk Tickets nach Priorität und nicht in der Reihenfolge des Eingangs bearbeitet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29963,19 +29974,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Y wird gemietet: Am Anfang fallen nur die Einrichtung und eine Monatsmiete an, danach jeden Monat weitere Gebühren. Z wird gekauft: Am Anfang ist der Kaufpreis hoch, danach fällt nur die Wartung an. Erst der Vergleich über die gesamte Nutzungsdauer zeigt, welches Produkt wirtschaftlich günstiger ist."
+       "Störungen mit großer Auswirkung, z. B. eine ganze Abteilung ohne Arbeit, werden zuerst behoben; so bleibt der wirtschaftliche Schaden durch Ausfallzeiten gering. Außerdem lassen sich je Priorität feste Reaktionszeiten vereinbaren und überwachen."
       ],
       "hinweise": [
        {
-        "text": "die Mietlizenz von Y kostet am Anfang wenig, dafür jeden Monat laufende Gebühren",
+        "text": "Störungen mit großer Auswirkung, z. B. eine ganze Abteilung ohne Arbeit, werden zuerst behoben",
         "punkte": 1
        },
        {
-        "text": "die Kauflizenz von Z kostet am Anfang viel, danach nur die Wartung",
+        "text": "der wirtschaftliche Schaden durch Ausfallzeiten bleibt gering",
         "punkte": 1
        },
        {
-        "text": "erst der Vergleich über die ganze Nutzungsdauer zeigt, welches Produkt wirtschaftlich günstiger ist",
+        "text": "je Priorität lassen sich feste Reaktionszeiten vereinbaren und überwachen",
         "punkte": 1
        }
       ]
@@ -30102,7 +30113,7 @@
     }
    ],
    "aufgabe": {
-    "titel": "Netzplan einer Servermigration mit Verzögerungen",
+    "titel": "Netzplan und Puffer einer Servermigration",
     "punkte": 24,
     "einleitung": [
      "Sie planen die Migration mit einem Netzplan."
@@ -30150,7 +30161,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Anlage 1 den spätesten Anfang (SAZ) von Vorgang H, bei dem sich das Projekt nicht verlängert in Arbeitstagen."
+       "Ermitteln Sie mit Anlage 1 den spätesten Anfang (SAZ) von Vorgang H in Arbeitstagen nach Projektbeginn, ohne dass sich das Projekt verlängert."
       ],
       "punkte": 3,
       "antwort": {
@@ -30230,7 +30241,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Die Kanzlei möchte die Schulung (H) erst nach der Testmigration (F) durchführen, damit die Mitarbeiter am neuen System üben. Begründen Sie mit Anlage 1, wie sich dadurch das Projektende ändert."
+       "Begründen Sie, warum die Kanzlei dieses Projekt mit einem Netzplan und nicht nur mit einem Gantt-Diagramm plant."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -30238,23 +30249,20 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "F endet bei Tag 13; H läuft dann von 13 bis 15. Die Abnahme (I) braucht G (Ende 14) und H (Ende 15) und läuft von 15 bis 16. Das Projekt dauert 16 statt 15 Arbeitstage, das Ende verschiebt sich um einen Arbeitstag auf Montag, 22.03.2027."
+       "Der Netzplan zeigt die Abhängigkeiten zwischen den Vorgängen ausdrücklich; Puffer und kritischer Pfad lassen sich in ihm direkt berechnen. Verzögert sich ein Vorgang, ist sofort zu sehen, welche Nachfolger betroffen sind."
       ],
       "hinweise": [
        {
-        "text": "H beginnt erst nach F bei Tag 13 und endet bei Tag 15",
+        "text": "der Netzplan zeigt die Abhängigkeiten zwischen den Vorgängen ausdrücklich",
         "punkte": 1
        },
        {
-        "text": "die Abnahme (I) kann erst nach H beginnen",
+        "text": "Puffer und kritischer Pfad lassen sich im Netzplan direkt berechnen",
         "punkte": 1
        },
        {
-        "text": "das Projektende verschiebt sich um einen Arbeitstag",
+        "text": "bei einer Verzögerung ist sofort zu sehen, welche Nachfolger betroffen sind",
         "punkte": 1
        }
       ]
@@ -31348,7 +31356,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettostundensatz mit Gewinnzuschlag mit dem auf zwei Nachkommastellen gerundeten Wert aus e in €.",
+       "Berechnen Sie mit Anlage 1 und dem auf zwei Nachkommastellen gerundeten Wert aus e den Nettostundensatz einschließlich Gewinnzuschlag in € (Ergebnis mit zwei Nachkommastellen).",
        "Falls Sie e nicht gelöst haben, rechnen Sie mit Selbstkosten je Stunde von 70,00 €."
       ],
       "punkte": 3,
@@ -31386,7 +31394,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttostundensatz für Privatkunden mit 19 % Umsatzsteuer mit dem auf zwei Nachkommastellen gerundeten Wert aus f in €.",
+       "Berechnen Sie mit dem auf zwei Nachkommastellen gerundeten Wert aus f den Bruttostundensatz für Privatkunden einschließlich 19 % Umsatzsteuer in € (Ergebnis mit zwei Nachkommastellen).",
        "Falls Sie f nicht gelöst haben, rechnen Sie mit einem Nettostundensatz von 80,00 €."
       ],
       "punkte": 2,
