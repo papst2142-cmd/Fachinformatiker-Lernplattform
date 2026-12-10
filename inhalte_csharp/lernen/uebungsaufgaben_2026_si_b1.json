@@ -801,7 +801,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Cloud-Kopie (Angaben in GB, TB und Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie. Alle Werte werden in GB, TB und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -1804,7 +1804,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 551,
+       "ergebnis": 551.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -1829,7 +1829,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 19836,
+       "ergebnis": 19836.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -1853,7 +1853,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 17100,
+       "ergebnis": 17100.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -2865,7 +2865,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Einführung (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Einführung. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3472,7 +3472,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf aller 30 VMs (Angaben in GB)."
+       "Ergänzen Sie den Bedarf aller 30 VMs. Alle Werte werden in GB angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -3808,7 +3808,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1800,
+       "ergebnis": 1800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4085,7 +4085,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 9424.8,
+       "ergebnis": 9424.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4353,7 +4353,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für das Durchprobieren aller Passwörter aus acht Kleinbuchstaben (Angaben in Sekunden und Tagen). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für das Durchprobieren aller Passwörter aus acht Kleinbuchstaben. Alle Werte werden in Sekunden und Tagen angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -4829,7 +4829,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen des Angriffs (Angaben in Prozent und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kennzahlen des Angriffs. Alle Werte werden in Prozent und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5359,7 +5359,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 40000,
+       "ergebnis": 40000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5383,7 +5383,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 10000,
+       "ergebnis": 10000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5407,7 +5407,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 12000,
+       "ergebnis": 12000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5669,7 +5669,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1400,
+       "ergebnis": 1400.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5693,7 +5693,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 73200,
+       "ergebnis": 73200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6316,7 +6316,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 320,
+       "ergebnis": 320.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6502,7 +6502,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 22443.4,
+       "ergebnis": 22443.40,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -6532,7 +6532,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2100,
+       "ergebnis": 2100.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7561,7 +7561,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich (Angaben in Euro und Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich. Alle Werte werden in Euro und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -8713,7 +8713,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts (Angaben in GB)."
+       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts. Alle Werte werden in GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -8773,7 +8773,7 @@
        "ergebnis": 2.375,
        "toleranz": 0.0005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2.7
+       "ersatz_ergebnis": 2.700
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -8939,7 +8939,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1 (Angaben in Prozent und GB)."
+       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1. Alle Werte werden in Prozent und GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -8989,7 +8989,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1 (Angaben in Prozent und GB)."
+       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1. Alle Werte werden in Prozent und GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -9313,7 +9313,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten (Angaben in GB und Prozent)."
+       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten. Alle Werte werden in GB und Prozent angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -9577,10 +9577,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 16800,
+       "ergebnis": 16800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 14000
+       "ersatz_ergebnis": 14000.00
       },
       "anlagen": [
        "1"
@@ -9609,10 +9609,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 19200,
+       "ergebnis": 19200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 16000
+       "ersatz_ergebnis": 16000.00
       },
       "anlagen": [
        "1"
@@ -9641,10 +9641,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 23520,
+       "ergebnis": 23520.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 19600
+       "ersatz_ergebnis": 19600.00
       },
       "anlagen": [
        "1"
@@ -9729,7 +9729,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve (Angaben in GB)."
+       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve. Alle Werte werden in GB angegeben."
       ],
       "punkte": 6,
       "antwort": {
@@ -10148,7 +10148,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 87.6,
+       "ergebnis": 87.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -10196,7 +10196,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 700.8,
+       "ergebnis": 700.80,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -10243,7 +10243,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 102,
+       "ergebnis": 102.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -11830,7 +11830,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1160,
+       "ergebnis": 1160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -12013,7 +12013,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes) (Angaben in Euro und Wochen)."
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Alle Werte werden in Euro und Wochen angegeben."
       ],
       "punkte": 5,
       "antwort": {
@@ -12244,7 +12244,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre (Angaben in GB)."
+       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre. Alle Werte werden in GB angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -12959,7 +12959,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 4140,
+       "ergebnis": 4140.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13033,7 +13033,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 38550,
+       "ergebnis": 38550.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13274,7 +13274,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 720,
+       "ergebnis": 720.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13640,7 +13640,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 240,
+       "ergebnis": 240.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -14013,7 +14013,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen (Angaben in Stunden und Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Alle Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15229,7 +15229,7 @@
        "ergebnis": 50113.64,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 50000
+       "ersatz_ergebnis": 50000.00
       },
       "ersatzwert": {
        "bezug": "1b",
@@ -15278,7 +15278,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 14000,
+       "ergebnis": 14000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15735,7 +15735,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 22080,
+       "ergebnis": 22080.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -16101,7 +16101,7 @@
        "form": "rechnen",
        "einheit": "Story Points",
        "ergebnis": 26,
-       "toleranz": 0.5,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 25
       },
@@ -16690,7 +16690,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 10760,
+       "ergebnis": 10760.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17262,7 +17262,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 13300,
+       "ergebnis": 13300.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17291,7 +17291,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 15827,
+       "ergebnis": 15827.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17416,7 +17416,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 54000,
+       "ergebnis": 54000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17440,7 +17440,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 114000,
+       "ergebnis": 114000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17469,7 +17469,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 41000,
+       "ergebnis": 41000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -17980,7 +17980,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung (Angaben in GB)."
+       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung. Alle Werte werden in GB angegeben."
       ],
       "punkte": 6,
       "antwort": {
@@ -18095,7 +18095,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für den Fall, dass ein Host ausfällt (Angaben in GB und Prozent, Prozent mit zwei Nachkommastellen). Falls Sie a) nicht lösen konnten, rechnen Sie mit 400 GB RAM nach der Anpassung."
+       "Ergänzen Sie die Werte für den Fall, dass ein Host ausfällt. Alle Werte werden in GB und Prozent angegeben, Prozent mit zwei Nachkommastellen. Falls Sie a) nicht lösen konnten, rechnen Sie mit 400 GB RAM nach der Anpassung."
       ],
       "punkte": 3,
       "antwort": {
@@ -18602,7 +18602,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für die Erneuerung von Hand (Angaben in Stunden und Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für die Erneuerung von Hand. Alle Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -18659,7 +18659,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 4160,
+       "ergebnis": 4160.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -18689,10 +18689,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 12090,
+       "ergebnis": 12090.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10440
+       "ersatz_ergebnis": 10440.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -18718,7 +18718,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 9000,
+       "ergebnis": 9000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -18825,7 +18825,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Übertragung (Angaben in Mbit/s, Stunden und GB)."
+       "Ergänzen Sie die Werte der Übertragung. Alle Werte werden in Mbit/s, Stunden und GB angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -19271,7 +19271,7 @@
        "ergebnis": 69.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 60
+       "ersatz_ergebnis": 60.0
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -19865,7 +19865,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf des Archivs (Angaben in GB und TB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf des Archivs. Alle Werte werden in GB und TB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -20145,7 +20145,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf für 72 Stunden (Angaben in Mbit/s und TB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf für 72 Stunden. Alle Werte werden in Mbit/s und TB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -20187,7 +20187,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6 (Angaben in TB)."
+       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6. Alle Werte werden in TB angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -20238,7 +20238,7 @@
        "ergebnis": 93.31,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 93.3
+       "ersatz_ergebnis": 93.30
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -20383,7 +20383,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Sitzungen je VM (Angaben in GB)."
+       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24 Sitzungen je VM. Alle Werte werden in GB angegeben."
       ],
       "punkte": 5,
       "antwort": {
@@ -20566,7 +20566,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für das Wochenende (Angaben in GB und Stunden). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für das Wochenende. Alle Werte werden in GB und Stunden angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -21028,7 +21028,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte einschließlich der Snapshot-Spitze (Angaben in GB und Monaten). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte einschließlich der Snapshot-Spitze. Alle Werte werden in GB und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -21147,7 +21147,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für den Normalbetrieb mit Test-VMs (Angaben in GB und vCPU je Kern). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für den Normalbetrieb mit Test-VMs. Alle Werte werden in GB und vCPU je Kern angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -21207,7 +21207,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts (Angaben in GB, Prozent und vCPU je Kern)."
+       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts. Alle Werte werden in GB, Prozent und vCPU je Kern angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -21493,7 +21493,7 @@
        "ergebnis": 87.66,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 90
+       "ersatz_ergebnis": 90.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -21856,7 +21856,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Umstellung (Angaben in Euro und Monaten). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Umstellung. Alle Werte werden in Euro und Monaten angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -22178,7 +22178,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit (Angaben in kWh, Euro und Jahren). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Alle Werte werden in kWh, Euro und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22300,7 +22300,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den CO2-Ausstoß der Klimatisierung (Angaben in kg und t). Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie den CO2-Ausstoß der Klimatisierung. Alle Werte werden in kg und t angegeben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -22428,7 +22428,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die erwartete Dauer jedes Vorgangs nach der Drei-Punkt-Schätzung (Angaben in Stunden)."
+       "Ergänzen Sie die erwartete Dauer jedes Vorgangs nach der Drei-Punkt-Schätzung. Alle Werte werden in Stunden angegeben."
       ],
       "punkte": 5,
       "antwort": {
@@ -22497,7 +22497,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 570,
+       "ergebnis": 570.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -22615,7 +22615,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kapazität des Helpdesks je Arbeitstag (Angaben in Minuten und als Anzahl)."
+       "Ergänzen Sie die Kapazität des Helpdesks je Arbeitstag. Alle Werte werden in Minuten und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -22816,7 +22816,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22973,7 +22973,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen des Teams (Angaben in Arbeitstagen und als Anzahl)."
+       "Ergänzen Sie die Kennzahlen des Teams. Alle Werte werden in Arbeitstagen und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -23533,7 +23533,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1736,
+       "ergebnis": 1736.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -23586,10 +23586,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 9672,
+       "ergebnis": 9672.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 8680
+       "ersatz_ergebnis": 8680.00
       },
       "ersatzwert": {
        "bezug": "1ab",
@@ -23726,7 +23726,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Datenmengen (Angaben in MB und TB). Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Datenmengen. Alle Werte werden in MB und TB angegeben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -23917,7 +23917,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die erwarteten Ausfälle (Angaben in Platten). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die erwarteten Ausfälle. Alle Werte werden als Anzahl Platten angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -24108,7 +24108,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte des Speichersystems heute (Angaben in TB). Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Werte des Speichersystems heute. Alle Werte werden in TB angegeben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -24159,7 +24159,7 @@
        "ergebnis": 5.56,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5
+       "ersatz_ergebnis": 5.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -24179,7 +24179,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Belegung des Speichersystems in Prozent, wenn das Kontingent der Studierenden erhöht wird. Falls Sie a) nicht lösen konnten, rechnen Sie für die Beschäftigten mit 12 TB."
+       "Berechnen Sie die Belegung des Speichersystems in Prozent, wenn das Kontingent der Studierenden erhöht wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12 TB für die Beschäftigten."
       ],
       "punkte": 3,
       "antwort": {
@@ -24577,7 +24577,7 @@
       "nr": "e",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU (Angaben in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Lizenzkosten vorher und bei einer VM mit 14 vCPU. Alle Werte werden in Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24659,7 +24659,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährlichen Kosten beider Varianten (Angaben in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährlichen Kosten beider Varianten. Alle Werte werden in Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -24707,7 +24707,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 17510,
+       "ergebnis": 17510.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -24889,7 +24889,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby (Angaben in W, kWh und Euro). Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Alle Werte werden in W, kWh und Euro angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25021,7 +25021,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts (Angaben in ms, Prozent und vCPU). Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts. Alle Werte werden in ms, Prozent und vCPU angegeben. Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
@@ -25409,7 +25409,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 28735.2,
+       "ergebnis": 28735.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25443,7 +25443,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 28179.6,
+       "ergebnis": 28179.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -25592,7 +25592,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25625,7 +25625,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte Ihres Vorschlags (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte Ihres Vorschlags. Alle Werte werden in Euro und als Anzahl angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25734,10 +25734,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2914,
+       "ergebnis": 2914.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2790
+       "ersatz_ergebnis": 2790.00
       },
       "ersatzwert": {
        "bezug": "1b",
@@ -25830,7 +25830,7 @@
        "ergebnis": 879.06,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 800
+       "ersatz_ergebnis": 800.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -25889,7 +25889,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1080.0,
+       "ergebnis": 1080.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -26107,7 +26107,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 6900,
+       "ergebnis": 6900.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -26239,10 +26239,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 135,
+       "ergebnis": 135.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 120
+       "ersatz_ergebnis": 120.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -26446,10 +26446,10 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 56047.5,
+       "ergebnis": 56047.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 63450
+       "ersatz_ergebnis": 63450.00
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -26831,7 +26831,7 @@
        "form": "rechnen",
        "einheit": "km/h",
        "ergebnis": 3408,
-       "toleranz": 0.5,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -26993,7 +26993,7 @@
        "ergebnis": 2.6,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 3
+       "ersatz_ergebnis": 3.0
       },
       "ersatzwert": {
        "bezug": "1ea",
@@ -27302,7 +27302,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Schreibzeit des Abgleichs je Strang in Minuten (Angaben in min). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Schreibzeit des Abgleichs je Strang in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -27781,7 +27781,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für beide MTU-Größen den Anteil der TCP-Nutzdaten auf der Leitung und die Rahmen je Sekunde bei voller Auslastung von 10 Gbit/s (Angaben in Prozent mit zwei Nachkommastellen und in Rahmen je Sekunde, auf ganze Rahmen gerundet)."
+       "Ergänzen Sie für beide MTU-Größen den Anteil der TCP-Nutzdaten auf der Leitung und die Rahmen je Sekunde bei voller Auslastung von 10 Gbit/s. Alle Werte werden in Prozent mit zwei Nachkommastellen und in Rahmen je Sekunde, auf ganze Rahmen gerundet angegeben."
       ],
       "punkte": 4,
       "antwort": {
@@ -28095,7 +28095,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für September (Angaben in Prozent mit zwei Nachkommastellen und als Anzahl)."
+       "Ergänzen Sie die Werte für September. Alle Werte werden in Prozent mit zwei Nachkommastellen und als Anzahl angegeben."
       ],
       "punkte": 3,
       "antwort": {
@@ -28242,7 +28242,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Nutzkapazität des RAID (Angaben in TB und TiB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Nutzkapazität des RAID. Alle Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -28275,7 +28275,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Zuwachs je Woche (Angaben in TB und TiB). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Zuwachs je Woche. Alle Werte werden in TB und TiB angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -28308,7 +28308,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Abgeschlossene Projekte mit zusammen 9 TiB werden ins Archiv verschoben. Ergänzen Sie die Werte danach (Angaben in TiB und in Prozent mit zwei Nachkommastellen). Rechnen Sie mit den gerundeten Werten aus Anlage 1."
+       "Abgeschlossene Projekte mit zusammen 9 TiB werden ins Archiv verschoben. Ergänzen Sie die Werte danach. Alle Werte werden in TiB und in Prozent mit zwei Nachkommastellen angegeben. Rechnen Sie mit den gerundeten Werten aus Anlage 1."
       ],
       "punkte": 4,
       "antwort": {
