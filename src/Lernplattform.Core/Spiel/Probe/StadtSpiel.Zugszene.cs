@@ -80,7 +80,27 @@ public sealed partial class StadtSpiel
         Keine,
         Einfahrt,
         Halt,
+        Durchzug,
     }
+
+    /// <summary>
+    /// Welle A 1.59.0 (Nico P12-736 "jede volle Spielstunde ein Zug"): statt der Durchfahrt nach echter Zeit faehrt ein Zug ohne Halt
+    /// (<see cref="Zugbahn.Durchzug"/>), sobald die Spieluhr eine volle Stunde ueberschreitet (am Kopfbahnhof die Durchfahrt mit Halt).
+    /// Auch ohne Fahrplan. Vorgabe aus (das Spiel der App bleibt unveraendert); das Godot-Spiel schaltet ihn an. Nur Darstellung:
+    /// kein Ereignis, keine Spielzeit.
+    /// </summary>
+    public bool Stundenzug { get; set; }
+
+    /// <summary>So oft (Sekunden echter Zeit) schaut der Stundenzug auf die Spieluhr.</summary>
+    public const double StundenzugPruefen = 0.5;
+
+    private double _stundePruefen;
+    private long? _stunde;
+    private long _stundeTag;
+    private bool _stundeErzwingen;
+
+    /// <summary>Nur Tests und Start-Test: der Stundenzug faehrt mit dem naechsten Bild los.</summary>
+    public void StundenzugJetzt() => _stundeErzwingen = true;
 
     /// <summary>Faehrt gerade ein Zug ohne Fahrgast durch (Einfahrt, Halt oder Weiterfahrt, Weisung P12-466)?</summary>
     public bool DurchfahrtAktiv => !ZugszeneAktiv && (_durch != Durch.Keine || _zugNachlauf is not null);
@@ -96,7 +116,7 @@ public sealed partial class StadtSpiel
     /// waehrend der Szene und solange er danach ausfaehrt (Nico 1c: der Bahnsteig ist sonst leer, die Durchfahrt kommt mit ihrer
     /// eigenen Weisung); im Werkzeug und in Tests (ohne Fahrplan) steht er wie bisher am Bahnsteig.
     /// </summary>
-    public float? ZugVorne => Szene.Zug is not { } bahn || ImInnenraum ? null : _zugVorne ?? (Fahrplan is null ? bahn.HaltVorne : null);
+    public float? ZugVorne => Szene.Zug is not { } bahn || ImInnenraum ? null : _zugVorne ?? (Fahrplan is null && !Stundenzug ? bahn.HaltVorne : null);
 
     /// <summary>Bewegt sich gerade etwas am Zug (dann braucht die Darstellung jedes Bild)?</summary>
     public bool ZugBewegt => ZugszeneAktiv || _zugNachlauf is not null || _durch != Durch.Keine;
@@ -326,12 +346,20 @@ public sealed partial class StadtSpiel
     /// </summary>
     private bool Durchfahrt(double echt, double dt)
     {
-        if (Fahrplan is null || Szene.Zug is not { } bahn)
+        if ((Fahrplan is null && !Stundenzug) || Szene.Zug is not { } bahn)
         {
             return false;
         }
         switch (_durch)
         {
+            case Durch.Durchzug:
+                _durchZeit += dt;
+                _zugVorne = bahn.Durchzug(_durchZeit);
+                if (_zugVorne is null)
+                {
+                    _durch = Durch.Keine;
+                }
+                return true;
             case Durch.Einfahrt:
                 _durchZeit += dt;
                 _zugVorne = bahn.Einfahrt(_durchZeit);
@@ -355,6 +383,10 @@ public sealed partial class StadtSpiel
                 {
                     return false;
                 }
+                if (Stundenzug)
+                {
+                    return StundenzugStart(echt, bahn);
+                }
                 _durchUhr += echt;
                 if (_durchUhr < Zugbahn.DurchfahrtAbstand)
                 {
@@ -366,6 +398,42 @@ public sealed partial class StadtSpiel
                 _zugVorne = bahn.Einfahrt(0);
                 return true;
         }
+    }
+
+    /// <summary>
+    /// Welle A 1.59.0: alle <see cref="StundenzugPruefen"/> Sekunden die Spieluhr ansehen; hat sie seit dem letzten Blick eine volle
+    /// Stunde ueberschritten (am selben Spieltag), faehrt der Stundenzug los. Der erste Blick und ein neuer Tag merken sich nur die Stunde.
+    /// </summary>
+    private bool StundenzugStart(double echt, Zugbahn bahn)
+    {
+        _stundePruefen += echt;
+        if (_stundePruefen < StundenzugPruefen && !_stundeErzwingen)
+        {
+            return false;
+        }
+        _stundePruefen = 0;
+        var jetzt = Jetzt;
+        var stunde = jetzt.Uhr / 60;
+        var los = _stundeErzwingen || (_stunde is { } vorher && _stundeTag == jetzt.Tag && stunde > vorher);
+        _stundeErzwingen = false;
+        _stunde = stunde;
+        _stundeTag = jetzt.Tag;
+        if (!los)
+        {
+            return false;
+        }
+        _durchZeit = 0;
+        if (bahn.Durchzug(0) is { } vorne)
+        {
+            _durch = Durch.Durchzug;
+            _zugVorne = vorne;
+        }
+        else
+        {
+            _durch = Durch.Einfahrt;
+            _zugVorne = bahn.Einfahrt(0);
+        }
+        return true;
     }
 
     /// <summary>Die Figur geht ein Stueck auf ihrem Weg der Szene; true = angekommen.</summary>

@@ -8,6 +8,27 @@ namespace Lernplattform.GodotTeil;
 public sealed record WegWert(double Mitte, double P95, double BilderJeS, string Treiber, bool NichtVerfuegbar = false)
 {
     public static WegWert Fehlt(string grund) => new(0, 0, 0, grund, true);
+
+    /// <summary>Welle A 1.59.0 (P12-776 Frage 2 = a): hoechste Dreiecke der 3D-Szene in einem Bild der Messung (0 = nicht gemessen).</summary>
+    public long Dreiecke { get; init; }
+
+    /// <summary>Welle A 1.59.0: hoechste Aufrufe der 3D-Szene in einem Bild der Messung (0 = nicht gemessen).</summary>
+    public long Aufrufe { get; init; }
+
+    /// <summary>Welle A 1.59.0: GPU-Zeit je Bild, Mitte (ms; 0 = nicht messbar).</summary>
+    public double GpuMitte { get; init; }
+
+    /// <summary>Welle A 1.59.0: Teil fuer den Bericht, z. B. " (hoechstens 150 000 Dreiecke, 38 Aufrufe, GPU Mitte 6,2 ms)"; leer ohne Werte.</summary>
+    public string Messwerte()
+    {
+        if (NichtVerfuegbar || (Dreiecke == 0 && Aufrufe == 0 && GpuMitte == 0))
+        {
+            return "";
+        }
+        var de = CultureInfo.GetCultureInfo("de-DE");
+        var gpu = GpuMitte > 0 ? "GPU Mitte " + GpuMitte.ToString("0.0", de) + " ms" : "GPU nicht messbar";
+        return " (hoechstens " + Dreiecke.ToString("N0", de) + " Dreiecke, " + Aufrufe.ToString(de) + " Aufrufe, " + gpu + ")";
+    }
 }
 
 /// <summary>
@@ -89,6 +110,9 @@ public sealed record GrafikwegStand
         ["bilder_je_s"] = Math.Round(w.BilderJeS, 1),
         ["treiber"] = w.Treiber,
         ["nicht_verfuegbar"] = w.NichtVerfuegbar,
+        ["dreiecke"] = w.Dreiecke,
+        ["aufrufe"] = w.Aufrufe,
+        ["gpu_mitte_ms"] = Math.Round(w.GpuMitte, 3),
     };
 
     /// <summary>Liest den Stand; null bei fehlender oder unlesbarer Datei oder anderem Format (dann wird neu gemessen).</summary>
@@ -115,7 +139,13 @@ public sealed record GrafikwegStand
 
     private static WegWert? WertLesen(JsonObject? o) => o is null ? null
         : new WegWert(Austausch.Kommazahl(o, "mitte_ms"), Austausch.Kommazahl(o, "p95_ms"), Austausch.Kommazahl(o, "bilder_je_s"),
-            Austausch.Txt(o, "treiber"), o["nicht_verfuegbar"] is JsonValue v && v.TryGetValue<bool>(out var n) && n);
+            Austausch.Txt(o, "treiber"), o["nicht_verfuegbar"] is JsonValue v && v.TryGetValue<bool>(out var n) && n)
+        {
+            // Welle A 1.59.0: fehlen in Staenden bis A 1.58.0 (dann 0 = nicht gemessen)
+            Dreiecke = (long)Austausch.Kommazahl(o, "dreiecke"),
+            Aufrufe = (long)Austausch.Kommazahl(o, "aufrufe"),
+            GpuMitte = Austausch.Kommazahl(o, "gpu_mitte_ms"),
+        };
 
     /// <summary>Zeile fuer Optionen und Bericht, z. B. "OpenGL, gemessen am 08.12.2026 (OpenGL 55,0, Vulkan 31,2 Bilder je Sekunde)".</summary>
     public string Zeile()
@@ -144,6 +174,11 @@ public sealed record GrafikwegStand
             if (w is { NichtVerfuegbar: true })
             {
                 z += $"; {name} nicht verfügbar, Grund: {w.Treiber}";
+            }
+            // Welle A 1.59.0 (P12-776 Frage 2 = a): je Weg hoechste Dreiecke/Aufrufe und GPU-Zeit (Mitte)
+            else if (w?.Messwerte() is { Length: > 0 } werte)
+            {
+                z += $"; {name}{werte}";
             }
         }
         return z;

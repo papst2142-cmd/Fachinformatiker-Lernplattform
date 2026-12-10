@@ -22,6 +22,16 @@ public sealed class GodotBildLog
     private double _gemesseneS;
     private int _gc0, _gc1, _gc2;
 
+    /// <summary>
+    /// Welle A 1.59.0 (P12-776 Frage 2 = a): Zeile "Bewegtes ms" dieser Runde (Rechenzeit fuer Zug, Schranken, Verkehr je Bild, Mitte
+    /// und 95 %), null = nichts bewegt.
+    /// </summary>
+    public string? Bewegtes { get; set; }
+
+    /// <summary>Welle A 1.59.0: Text der Zeile "Bewegtes ms" (Werte in ms).</summary>
+    public static string BewegtesZeile(double mitte, double p95, long bilder) => string.Create(CultureInfo.InvariantCulture,
+        $"Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte {mitte:0.000}, 95 % {p95:0.000} ({bilder} Bilder)");
+
     /// <summary>Kopfzeilen (Godot-Version, Grafikweg, Fensterart, Stufe), stehen ueber den Bildzeiten.</summary>
     public List<string> Kopf { get; } = [];
 
@@ -94,6 +104,10 @@ public sealed class GodotBildLog
         _zeiten.Probe.Add(string.Create(CultureInfo.InvariantCulture,
             $"Ruckler je Minute: {BildZeiten.Ms(jeMinute)} ({ruckler} Ruckler in {sekunden:0} s; Ruckler = Bild mindestens einen Bildtakt länger als die Mitte seines 10-s-Abschnitts)"));
         _zeiten.Probe.Add(string.Create(CultureInfo.InvariantCulture, $"Speicherbereinigungen im ganzen Lauf (Stufe 0/1/2): {_gc0}/{_gc1}/{_gc2}"));
+        if (Bewegtes is { Length: > 0 } b)
+        {
+            _zeiten.Probe.Add(b);
+        }
         return _zeiten.Text();
     }
 }

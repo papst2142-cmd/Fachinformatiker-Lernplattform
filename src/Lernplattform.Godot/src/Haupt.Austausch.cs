@@ -334,7 +334,7 @@ public partial class Haupt
     }
 
     /// <summary>Je Bild: Messung des Grafikwegs (nach dem Vorwaermen 1 s einschwingen, 5 s messen, Kaufhaus-Ecke, Tag).</summary>
-    private void GrafikwegSchritt(double jetzt, double abstand)
+    private void GrafikwegSchritt(double jetzt, double abstand, double gpu, double cpu, long dreiecke, long aufrufe)
     {
         EndeNachPruefen(jetzt);
         if (_messPhase < 0 || _d is null || _vorwaermen >= 0 || _messlaufWartet is not null)
@@ -369,7 +369,8 @@ public partial class Haupt
         {
             if (abstand > 0)
             {
-                _wegMessung.Bild(abstand, 0, 0, 0, 0, 0, 0);
+                // Welle A 1.59.0 (P12-776 Frage 2 = a): auch GPU-Zeit, Dreiecke und Aufrufe (hoechste) in den Bericht
+                _wegMessung.Bild(abstand, gpu, cpu, dreiecke, aufrufe, 0, 0);
             }
             if (jetzt - _messAb < MessDauerMs)
             {
@@ -379,7 +380,8 @@ public partial class Haupt
             StartAbschnitt("gemessen");
             GD.Print("GRAFIKWEG messung " + Messung.Zeile(e));
             _messPhase = -1;
-            var plan = GrafikwegPlan.NachMessung(_grafikweg!, AktuellerWeg(), new WegWert(e.Mitte, e.P95, e.BilderJeS, Treiber()), Heute());
+            var plan = GrafikwegPlan.NachMessung(_grafikweg!, AktuellerWeg(), new WegWert(e.Mitte, e.P95, e.BilderJeS, Treiber())
+                { Dreiecke = e.Dreiecke, Aufrufe = e.Aufrufe, GpuMitte = e.GpuMitte }, Heute());
             GD.Print($"GRAFIKWEG nach_messung={plan.Tun} weg={plan.Weg} grund={plan.Grund}");
             if (!PlanAusfuehren(AustauschOrdner()!, plan))
             {

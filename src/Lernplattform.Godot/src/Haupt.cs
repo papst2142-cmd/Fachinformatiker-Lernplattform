@@ -372,6 +372,8 @@ public partial class Haupt : Node3D
         var fernMaterial = Material(stadtShader);
         _bodenMaterialien.Add(fernMaterial);
         FernVorbereiten(fernMaterial);
+        // Phase 3 T0: Material fuer alles Bewegte (Haupt.Bewegt.cs)
+        BewegtMaterialMerken((s, t) => Material(s, t));
         GrafikAnwenden();
         VorwaermenStarten();
     }
@@ -507,7 +509,7 @@ public partial class Haupt : Node3D
         }
         BildLogSchritt(jetzt, abstand, cpu, gpu);
         FotoSchritt();
-        GrafikwegSchritt(jetzt, abstand);
+        GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);

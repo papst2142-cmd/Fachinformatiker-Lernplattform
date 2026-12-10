@@ -72,14 +72,30 @@ public static class Bahnuebergang
     /// Eine Ausstattung: Fuss des Masts, Blickrichtung des Kreuzes (vom Gleis weg, zum kommenden Verkehr), Richtung zur
     /// Strassenmitte, Drehpunkt der Schranke (fuer die Bewegung) und Laenge des Baums (Welle A 1.59.0: Drehpunkt bis
     /// Strassenmitte; bisher <see cref="SchrankeLaenge"/>).
+    /// <para>Welle A 1.59.0 (Plan P3 T3): <paramref name="Achse"/> = Abstand des Masts von der Strassenmitte, <paramref name="Beweglich"/> =
+    /// Baum und Lichter stehen nicht im festen Netz, sondern werden mit <see cref="BaumLage"/> und <see cref="LichterNetz"/> einzeln gezeichnet
+    /// (die Schranke senkt sich, <see cref="Schranken"/>; nur mit <see cref="Neu"/>).</para>
     /// </summary>
-    public sealed record Kreuz(Vector2 Fuss, Vector2 Blick, Vector2 ZurStrasse, float Baum = SchrankeLaenge)
+    public sealed record Kreuz(Vector2 Fuss, Vector2 Blick, Vector2 ZurStrasse, float Baum = SchrankeLaenge, float Achse = Seitlich, bool Beweglich = false)
     {
         /// <summary>Lage im Raum: x = von der Strasse weg, y = oben, z = Blick (rechtshaendig, nicht gespiegelt).</summary>
         public Matrix4x4 Lage => new(-ZurStrasse.X, 0, -ZurStrasse.Y, 0, 0, 1, 0, 0, Blick.X, 0, Blick.Y, 0, Fuss.X, 0, Fuss.Y, 1);
 
         /// <summary>Drehpunkt der Schranke in der Welt (oben am Antrieb).</summary>
         public Vector2 Drehpunkt => Fuss + (ZurStrasse * -SchrankeX);
+
+        /// <summary>Welle A 1.59.0: wo die Linie der Schranke die Strassenmitte schneidet (Haltelinie der Autos bezieht sich darauf).</summary>
+        public Vector2 Strassenpunkt => Fuss + (ZurStrasse * Achse);
+
+        /// <summary>Welle A 1.59.0: Fahrtrichtung der Autos, die diese Schranke sperrt (sie kommen aus der Blickrichtung des Kreuzes).</summary>
+        public Vector2 Gesperrt => -Blick;
+
+        /// <summary>
+        /// Welle A 1.59.0: Lage des Baums (<see cref="BaumNetz"/>) in der Welt; <paramref name="zu"/> 0 = offen (senkrecht), 1 = geschlossen
+        /// (waagrecht ueber der Fahrbahn bis zur Strassenmitte). Der Baum dreht in der Ebene des Kreuzes (quer zur Strasse).
+        /// </summary>
+        public Matrix4x4 BaumLage(float zu) =>
+            Matrix4x4.CreateRotationZ(Math.Clamp(zu, 0f, 1f) * MathF.PI / 2) * Matrix4x4.CreateTranslation(SchrankeX, SchrankeVon, 0) * Lage;
     }
 
     // zur Strasse hin = negatives x im eigenen Raum
@@ -110,7 +126,7 @@ public static class Bahnuebergang
             Kreuz k;
             do
             {
-                k = new Kreuz(mitte + (richtung * vor * laengs) + (rechts * seitlich), richtung * vor, -rechts, baum);
+                k = new Kreuz(mitte + (richtung * vor * laengs) + (rechts * seitlich), richtung * vor, -rechts, baum, seitlich, Neu);
                 laengs += 0.02f;
             }
             while (Grundpunkte(k).Any(p => Kurve.Abstand(p, gleis) < LichtraumHalb + Luft) && laengs < 5f);
@@ -160,7 +176,13 @@ public static class Bahnuebergang
     public static (Netz Netz, int LichtVon, int LichtBis) Bauen() => Bauen(SchrankeLaenge);
 
     /// <summary>Wie <see cref="Bauen()"/> mit einem Baum der Laenge <paramref name="baum"/> (Welle A 1.59.0).</summary>
-    public static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum)
+    public static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum) => Bauen(baum, true);
+
+    /// <summary>
+    /// Welle A 1.59.0: Netz einer Ausstattung; ohne <paramref name="mitBaumUndLicht"/> fehlen der Baum und die zwei Lichter (sie werden bei
+    /// einer beweglichen Schranke einzeln gezeichnet, <see cref="BaumNetz"/>, <see cref="LichterNetz"/>); alles andere gleich.
+    /// </summary>
+    private static (Netz Netz, int LichtVon, int LichtBis) Bauen(float baum, bool mitBaumUndLicht)
     {
         var s = new Netz();
         s.Hinzu(Q(-0.06f, 0f, -0.06f, 0.06f, 0.05f, 0.06f, Dunkel));
@@ -178,21 +200,60 @@ public static class Bahnuebergang
             s.Hinzu(Q(x - 0.035f, 0.505f, 0.075f, x + 0.035f, 0.515f, 0.11f, Dunkel));
         }
         var lichtVon = s.AnzahlEcken;
-        foreach (var x in (float[])[-0.065f, 0.065f])
+        if (mitBaumUndLicht)
         {
-            s.Hinzu(Q(x - 0.028f, 0.442f, 0.075f, x + 0.028f, 0.498f, 0.088f, Licht));
+            LichterHinzu(s);
         }
         var lichtBis = s.AnzahlEcken;
         // Antrieb zur Strasse hin und offene Halbschranke (senkrecht, dreht spaeter in der Ebene x/y ueber die Fahrbahn)
         s.Hinzu(Q(AntriebX - 0.05f, 0f, -0.05f, AntriebX + 0.05f, SchrankeVon, 0.05f, Grau));
         s.Hinzu(Q(AntriebX - 0.055f, SchrankeVon, -0.055f, AntriebX + 0.055f, SchrankeVon + 0.015f, 0.055f, Dunkel));
+        if (mitBaumUndLicht)
+        {
+            // Baum wie bisher (bytegleich, nicht ueber BaumNetz mit Verschiebung: andere Rundung)
+            const int teile = 6;
+            for (var i = 0; i < teile; i++)
+            {
+                var y1 = SchrankeVon + (baum * i / teile);
+                s.Hinzu(Q(SchrankeX - 0.014f, y1, -0.014f, SchrankeX + 0.014f, y1 + (baum / teile), 0.014f, i % 2 == 0 ? Weiss : Rot));
+            }
+        }
+        return (s, lichtVon, lichtBis);
+    }
+
+    private static void LichterHinzu(Netz s)
+    {
+        foreach (var x in (float[])[-0.065f, 0.065f])
+        {
+            s.Hinzu(Q(x - 0.028f, 0.442f, 0.075f, x + 0.028f, 0.498f, 0.088f, Licht));
+        }
+    }
+
+    /// <summary>
+    /// Welle A 1.59.0: der Baum allein im Raum seines Drehpunkts (x quer, y = laengs nach oben ab 0 bis <paramref name="baum"/>), rot-weiss
+    /// in sechs Teilen wie bisher. In die Welt mit <see cref="Kreuz.BaumLage"/>.
+    /// </summary>
+    public static Netz BaumNetz(float baum)
+    {
+        var s = new Netz();
         const int teile = 6;
         for (var i = 0; i < teile; i++)
         {
-            var y1 = SchrankeVon + (baum * i / teile);
-            s.Hinzu(Q(SchrankeX - 0.014f, y1, -0.014f, SchrankeX + 0.014f, y1 + (baum / teile), 0.014f, i % 2 == 0 ? Weiss : Rot));
+            var y1 = baum * i / teile;
+            s.Hinzu(Q(-0.014f, y1, -0.014f, 0.014f, y1 + (baum / teile), 0.014f, i % 2 == 0 ? Weiss : Rot));
         }
-        return (s, lichtVon, lichtBis);
+        return s;
+    }
+
+    /// <summary>
+    /// Welle A 1.59.0: die zwei Lichter allein im Raum des Kreuzes (<see cref="Kreuz.Lage"/>), Farbe <see cref="Licht"/>. Sie leuchten
+    /// nur, solange <see cref="Schranken.Stelle.LichtAn"/> ja sagt (tags dunkelrot, nachts rot); bei offener Schranke dunkel.
+    /// </summary>
+    public static Netz LichterNetz()
+    {
+        var s = new Netz();
+        LichterHinzu(s);
+        return s;
     }
 
     /// <summary>Alle Ausstattungen in ein Netz der Stadt; die Lichter bekommen die Nachtmarke.</summary>
@@ -217,12 +278,28 @@ public static class Bahnuebergang
         }
     }
 
+    private static readonly Dictionary<float, (Netz Netz, int LichtVon, int LichtBis)> MusterFestJeBaum = [];
+
+    /// <summary>Welle A 1.59.0: Muster ohne Baum und Lichter (bewegliche Schranke), je Laenge des Baums einmal gebaut.</summary>
+    private static (Netz Netz, int LichtVon, int LichtBis) MusterFest(float baum)
+    {
+        lock (MusterFestJeBaum)
+        {
+            if (!MusterFestJeBaum.TryGetValue(baum, out var m))
+            {
+                m = Bauen(baum, false);
+                MusterFestJeBaum[baum] = m;
+            }
+            return m;
+        }
+    }
+
     /// <summary>Wie <see cref="Hinzu(Netz, IEnumerable{Kreuz})"/>, nur Kreuze, fuer die <paramref name="nimmt"/> (Muster, Lage) ja sagt.</summary>
     public static void Hinzu(Netz ziel, IEnumerable<Kreuz> kreuze, Func<Netz, Matrix4x4, bool>? nimmt)
     {
         foreach (var k in kreuze)
         {
-            var (s, lichtVon, lichtBis) = k.Baum == SchrankeLaenge ? MusterMitLicht.Value : MusterLang(k.Baum);
+            var (s, lichtVon, lichtBis) = k.Beweglich ? MusterFest(k.Baum) : k.Baum == SchrankeLaenge ? MusterMitLicht.Value : MusterLang(k.Baum);
             if (nimmt is not null && !nimmt(s, k.Lage))
             {
                 continue;

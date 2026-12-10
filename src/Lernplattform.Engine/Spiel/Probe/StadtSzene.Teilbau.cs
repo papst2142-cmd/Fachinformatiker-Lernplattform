@@ -281,6 +281,11 @@ public sealed partial class StadtSzene
             {
                 kreuze.Append(";B").Append(Bits(k.Baum));
             }
+            // Welle A 1.59.0: Baum und Lichter beweglich (nicht im Paket-Netz)
+            if (k.Beweglich)
+            {
+                kreuze.Append(";M");
+            }
             kreuze.Append('|');
         }
         // Welle A 0.60.0: die Masten der Ampeln stehen im Paket-Netz
