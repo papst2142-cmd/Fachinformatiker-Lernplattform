@@ -1,1 +1,5729 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "dv_b2_u825",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 825,
+   "firma": "Brauerei Hopfengrund",
+   "ausgangssituation": [
+    "Die Brauerei Hopfengrund betreibt ein Sudhaus aus dem Jahr 2009. Sechs Temperatur- und Füllstandsregler hängen an einer RS-485-Leitung und werden von einem älteren Bedienrechner über Modbus RTU abgefragt. Die neue Abfüllhalle arbeitet bereits mit Profinet; die Werte des Sudhauses sollen künftig zusätzlich über ein Edge-Gerät per OPC UA bereitgestellt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus der Begehung",
+     "spalten": [
+      "Teilnehmer",
+      "Adresse",
+      "Funktion",
+      "Register je Abfrage"
+     ],
+     "zeilen": [
+      [
+       "Bedienrechner",
+       "Master",
+       "Abfrage",
+       "-"
+      ],
+      [
+       "Regler R1 bis R6",
+       "11 bis 16",
+       "Read Holding Registers (03)",
+       "10"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Schnittstelle und Zeitverhalten",
+     "zeilen": [
+      "Schnittstellenparameter am Bedienrechner: 19200 Baud, 8 Datenbits, gerade Parität, 1 Stoppbit.",
+      "Die Regler antworten laut Datenblatt spätestens 10 ms nach dem Ende der Anfrage.",
+      "Vereinfacht gilt: Anfrage 8 Byte, Antwort 5 Byte plus 2 Byte je Register, je Telegramm zusätzlich eine Pause von 3,5 Zeichenzeiten.",
+      "Anforderung: Jeder Regler wird mindestens alle 250 ms gelesen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bestandsaufnahme der Modbus-RTU-Linie im Sudhaus",
+    "punkte": 24,
+    "einleitung": [
+     "Sie nehmen den Bestand der Modbus-RTU-Linie auf und prüfen, ob sie die gewünschte Abfragerate schafft (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Informationen, die Sie bei der Bestandsaufnahme der Modbus-RTU-Linie und der Schnittstelle zum Bedienrechner erfassen und dokumentieren."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Leitungsführung und Länge der RS-485-Leitung",
+       "Kabeltyp und Schirmung",
+       "Lage der Abschlusswiderstände an beiden Enden",
+       "Anzahl und Adressen der Teilnehmer",
+       "Schnittstellenparameter (Baudrate, Datenbits, Parität, Stoppbits)",
+       "Funktionscodes und Registerlisten je Regler",
+       "Firmwarestände und Datenblätter der Regler",
+       "Antwortzeiten der Regler",
+       "Rolle des Bedienrechners als einziger Master",
+       "Abhängigkeiten anderer Programme von diesen Werten"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeichenzeit in Millisekunden (auf zwei Nachkommastellen gerundet)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 0.57,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Ein Zeichen hat 11 Bit (1 Start, 8 Daten, 1 Parität, 1 Stopp).",
+       "Zeichenzeit = 11 / 19200 s = 0,5729 ms ≈ 0,57 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "11 Bit je Zeichen erkannt (Paritätsbit mitgezählt)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer vollständigen Abfrage eines Reglers (Anfrage, Antwort, Pausen und Antwortzeit) in Millisekunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 32.92,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Antwort mit 10 Registern = 5 + 2 · 10 = 25 Byte; Anfrage und Antwort zusammen 33 Byte",
+       "Übertragung: 33 · 11 Bit / 19200 Bit/s = 18,91 ms",
+       "Pausen: 2 Telegramme · 3,5 Zeichenzeiten = 7 · 0,5729 ms = 4,01 ms",
+       "Je Regler: 18,91 + 4,01 + 10 = 32,92 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "33 Byte je Abfrage ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Übertragungszeit 18,91 ms",
+        "punkte": 1
+       },
+       {
+        "text": "Pausen 4,01 ms und Antwortzeit 10 ms addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines vollständigen Abfragezyklus über alle sechs Regler in Millisekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 197.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 210
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 35 ms je Regler."
+      },
+      "loesung": [
+       "6 · 32,9167 ms = 197,50 ms",
+       "Mit dem Ersatzwert: 6 · 35 ms = 210 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Ergebnis aus bb) mit sechs Reglern multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Anforderung von 250 ms erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Mit 197,50 ms wird jeder Regler häufiger als alle 250 ms gelesen, die Anforderung ist erfüllt. Die Reserve beträgt nur etwa 52 ms, zusätzliche Abfragen sind kaum möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 250 ms: erfüllt",
+        "punkte": 2
+       },
+       {
+        "text": "geringe Reserve von etwa 52 ms erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das neue Edge-Gerät nicht einfach als zweiter Master an dieselbe Leitung angeschlossen werden darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Modbus RTU erlaubt auf einer Linie nur einen Master. Zwei Master würden gleichzeitig senden, die Telegramme würden sich überlagern und durch CRC-Fehler und Zeitüberschreitungen verloren gehen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur ein Master je Linie",
+        "punkte": 1
+       },
+       {
+        "text": "Folge: Überlagerung, CRC-Fehler, Zeitüberschreitungen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Möglichkeiten, die Werte trotzdem zum Edge-Gerät zu bringen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Modbus-Gateway fragt die Regler als einziger Master ab und stellt die Werte per Modbus TCP dem Bedienrechner und dem Edge-Gerät bereit.",
+       "Das Edge-Gerät liest die Werte über eine Netzwerkschnittstelle des Bedienrechners (z. B. OPC-UA- oder Modbus-TCP-Server der Bediensoftware), am Bus ändert sich nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "Gateway als einziger Master mit Modbus TCP für beide",
+        "punkte": 2
+       },
+       {
+        "text": "Abgriff über eine Schnittstelle des Bedienrechners",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u826",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 826,
+   "firma": "Abwasserzweckverband Talaue",
+   "ausgangssituation": [
+    "Der Abwasserzweckverband Talaue modernisiert das Leitsystem seiner Kläranlage. Die Pumpensteuerung im Zulaufhebewerk spricht nur Modbus RTU über RS-485 (Slave-Adresse 5, 9600 Baud, 8N1). Das neue Leitsystem liest Werte ausschließlich über Modbus TCP.",
+    "Das Gateway kommt in einen Schaltschrank im Hebewerk. Dort herrschen im Sommer bis zu 50 °C, die Versorgung ist 24 V DC, es gibt Feuchtigkeit und Schwefelwasserstoff in der Luft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenpunkte laut Handbuch (Zählweise des Herstellers ab 1)",
+     "spalten": [
+      "Datenpunkt",
+      "Bereich",
+      "Herstellernummer",
+      "Datentyp"
+     ],
+     "zeilen": [
+      [
+       "Füllstand Pumpensumpf",
+       "Holding Register",
+       "40108",
+       "Float32 (2 Register)"
+      ],
+      [
+       "Durchfluss Zulauf",
+       "Holding Register",
+       "40215",
+       "Float32 (2 Register)"
+      ],
+      [
+       "Pumpe 1 läuft",
+       "Coil",
+       "00017",
+       "Bit"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gateway für die Pumpensteuerung im Zulaufhebewerk",
+    "punkte": 26,
+    "einleitung": [
+     "Zwischen Pumpensteuerung und Leitsystem soll ein Gateway Modbus RTU/Modbus TCP eingesetzt werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Auswahlkriterien für das Gateway an diesem Einsatzort."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "erweiterter Temperaturbereich mindestens bis 60 °C",
+       "Versorgung 24 V DC und Hutschienenmontage",
+       "galvanische Trennung der RS-485-Schnittstelle",
+       "Eignung für korrosive Umgebung (Schutzlack)",
+       "Modbus RTU Master und Modbus TCP Server mit Zuordnung Unit-ID zu Slave-Adresse",
+       "Diagnoseanzeigen",
+       "Passwortschutz der Weboberfläche"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei der genannten Kriterien mit den Bedingungen im Hebewerk."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Temperaturbereich bis mindestens 60 °C, weil im Schrank im Sommer 50 °C erreicht werden.",
+       "Schutzlackierte Leiterplatten, weil Feuchtigkeit und Schwefelwasserstoff die Elektronik angreifen.",
+       "Galvanische Trennung, damit Potenzialunterschiede und Störungen das Gateway nicht beschädigen."
+      ],
+      "hinweise": [
+       {
+        "text": "erstes Kriterium mit Einsatzort begründet",
+        "punkte": 3
+       },
+       {
+        "text": "zweites Kriterium mit Einsatzort begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die drei Datenpunkte den Funktionscode und die Protokolladresse (ab 0 gezählt, dezimal)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Datenpunkt",
+        "Funktionscode",
+        "Protokolladresse dezimal"
+       ],
+       "zeilen": [
+        [
+         "Füllstand Pumpensumpf",
+         {
+          "loesung": [
+           "03",
+           "3",
+           "0x03"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "107"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Durchfluss Zulauf",
+         {
+          "loesung": [
+           "03",
+           "3",
+           "0x03"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "214"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Pumpe 1 läuft",
+         {
+          "loesung": [
+           "01",
+           "1",
+           "0x01"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "16"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Protokolladresse = Herstellernummer ohne Bereichskennziffer minus 1",
+       "Füllstand: 03, 40108 − 40001 = 107 (0x006B)",
+       "Durchfluss: 03, 40215 − 40001 = 214 (0x00D6)",
+       "Pumpe 1 läuft: 01 (Read Coils), 00017 − 00001 = 16 (0x0010)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anfrage des Gateways an die Pumpensteuerung für den Füllstand ohne CRC als Bytefolge in Hex."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "05 03 00 6B 00 02 (Slave 5, Funktion 03, Startadresse 0x006B, Anzahl 2 Register)"
+      ],
+      "hinweise": [
+       {
+        "text": "Slave-Adresse 05 und Funktionscode 03",
+        "punkte": 1
+       },
+       {
+        "text": "Startadresse 00 6B",
+        "punkte": 1
+       },
+       {
+        "text": "Anzahl 00 02 (Float32 = 2 Register)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Parameter Sie im Gateway konfigurieren, damit das Leitsystem die Pumpensteuerung erreicht."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Seriell: 9600 Baud, 8 Datenbits, keine Parität, 1 Stoppbit, RS-485 zweidrahtig, Abschlusswiderstand am Leitungsende, Antwortzeitüberschreitung (z. B. 500 ms) und Wiederholungen.",
+       "Netzwerk: feste IP-Adresse, Subnetzmaske und Gateway im OT-Netz, TCP-Port 502, Zuordnung Unit-ID 5 auf Slave-Adresse 5.",
+       "Sicherheit: Standardpasswort ändern, Zugriff nur von der IP-Adresse des Leitsystems, Konfiguration sichern und dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "serielle Parameter passend zu 9600 8N1",
+        "punkte": 2
+       },
+       {
+        "text": "Netzwerkparameter mit Port 502 und Unit-ID 5",
+        "punkte": 2
+       },
+       {
+        "text": "Schutz des Zugangs",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u827",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 827,
+   "firma": "Sägewerk Fichtenhain",
+   "ausgangssituation": [
+    "Das Sägewerk Fichtenhain möchte an einer 22 Jahre alten Formatkreissäge Lagerschäden früher erkennen. Die Maschine hat keine Netzwerkschnittstelle, nur eine Relaissteuerung. Der Kunde schlägt vor, einen dreiachsigen Schwingungssensor am Spindellager zu montieren und alle Rohdaten in die Cloud zu senden.",
+    "Der Internetanschluss des Werks läuft über Mobilfunk mit einem Datenvolumen von 50 GB je Monat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Daten des geplanten Aufbaus",
+     "spalten": [
+      "Komponente",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Schwingungssensor",
+       "3 Achsen, 10 000 Messwerte je Sekunde und Achse, 2 Byte je Wert"
+      ],
+      [
+       "Betriebszeit der Säge",
+       "16 Stunden je Tag"
+      ],
+      [
+       "Edge-Gerät",
+       "64 GB Speicherkarte, Gigabit-Ethernet, Mobilfunkmodem"
+      ],
+      [
+       "Kennwerte statt Rohdaten",
+       "je Achse 4 Kennwerte (Effektivwert, Spitzenwert, Scheitelfaktor, Hauptfrequenz) je Sekunde, 4 Byte je Kennwert"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schwingungsüberwachung einer Formatkreissäge nachrüsten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen die Nachrüstung (Retrofit) und bereiten das Abstimmungsgespräch mit dem Kunden vor. Es gilt 1 GB = 10^9 Byte und 1 MB = 10^6 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau der Nachrüstung vom Sensor bis zur Auswertung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Schwingungssensor am Spindellager, Messverstärker bzw. Sensorschnittstelle zum Edge-Gerät.",
+       "Edge-Gerät: Erfassung, Kennwertbildung, Zwischenspeicher.",
+       "Mobilfunkmodem, MQTT-Broker in der Cloud, Dashboard und Alarmierung."
+      ],
+      "hinweise": [
+       {
+        "text": "Sensor und Anbindung an das Edge-Gerät",
+        "punkte": 2
+       },
+       {
+        "text": "Aufgaben des Edge-Geräts",
+        "punkte": 2
+       },
+       {
+        "text": "Übertragung bis zu Auswertung und Alarm",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die Sie wegen der fehlenden Netzwerkschnittstelle der Säge beachten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Laufsignal über einen potenzialfreien Hilfskontakt des Motorschützes erfassen, damit Stillstand nicht ausgewertet wird",
+       "Relaissteuerung bleibt unverändert, kein Eingriff in die Sicherheitsfunktionen",
+       "Sensor mechanisch fest und schwingungsgerecht montieren (z. B. Stehbolzen)"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge der Rohdaten je Betriebstag in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 3.46,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "16 h · 3600 s = 57 600 s",
+       "3 · 10 000 · 2 Byte = 60 000 Byte/s",
+       "60 000 · 57 600 = 3 456 000 000 Byte = 3,46 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebszeit 57 600 s",
+        "punkte": 1
+       },
+       {
+        "text": "60 000 Byte je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge der Kennwerte je Betriebstag in MB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 2.76,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 · 4 · 4 Byte = 48 Byte/s",
+       "48 · 57 600 = 2 764 800 Byte = 2,76 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "48 Byte je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, an wie vielen vollen Betriebstagen Rohdaten auf die Speicherkarte passen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 4 GB je Tag."
+      },
+      "loesung": [
+       "64 GB / 3,456 GB = 18,52, also 18 volle Betriebstage",
+       "Mit dem Ersatzwert: 64 / 4 = 16 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "auf volle Tage abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vorschlag des Kunden mit dem vorhandenen Internetanschluss nicht umsetzbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei Rohdaten fallen schon nach 15 Betriebstagen mehr als 50 GB an (50 / 3,456 = 14,5); das Monatsvolumen reicht nicht. Die Kennwerte benötigen weniger als ein Tausendstel davon."
+      ],
+      "hinweise": [
+       {
+        "text": "Monatsvolumen nach etwa 15 Betriebstagen überschritten",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleich mit den Kennwerten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Empfehlung für das Abstimmungsgespräch."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Edge-Gerät bildet die Kennwerte vor Ort und sendet nur diese laufend.",
+       "Rohdaten werden als Ringpuffer der letzten Tage lokal gespeichert und nur bei Auffälligkeiten gezielt übertragen.",
+       "Die Alarmgrenzen werden nach einer Lernphase gemeinsam mit dem Kunden festgelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Kennwerte laufend senden",
+        "punkte": 2
+       },
+       {
+        "text": "Rohdaten lokal als Ringpuffer, Übertragung bei Bedarf",
+        "punkte": 1
+       },
+       {
+        "text": "Grenzwerte nach Lernphase abstimmen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u828",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 828,
+   "firma": "Kühlhaus Nordfrost",
+   "ausgangssituation": [
+    "Das Kühlhaus Nordfrost lagert Tiefkühlware in acht Kühlzellen. Ein Linux-Edge-Gateway liest die Zellentemperaturen über ein Modbus-Modul und übergibt sie an einen lokalen MQTT-Broker. Ein Dashboard im Leitstand liest die Werte vom Broker. Der Broker läuft als Container."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Erste Fassung eines Kollegen",
+     "zeilen": [
+      "# docker-compose.yml",
+      "services:",
+      "  broker:",
+      "    image: eclipse-mosquitto:latest",
+      "    ports:",
+      "      - \"1883:1883\"",
+      "# mosquitto.conf",
+      "listener 1883",
+      "allow_anonymous true"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Vorgaben",
+     "zeilen": [
+      "Verbindungen sind verschlüsselt.",
+      "Nur angemeldete Benutzer haben Zugriff.",
+      "Nachrichten mit QoS 1 gehen nach einem Neustart nicht verloren.",
+      "Der Container startet nach einem Stromausfall selbstständig."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "MQTT-Broker als Container auf dem Edge-Gateway",
+    "punkte": 23,
+    "einleitung": [
+     "Sie prüfen die erste Fassung (Anlage 1) und richten den Broker nach den Vorgaben (Anlage 2) ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Vorteile des Betriebs als Container gegenüber einer direkten Installation auf dem Gateway."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Broker läuft mit allen Abhängigkeiten in einer festgelegten Umgebung und beeinflusst andere Dienste des Gateways nicht.",
+       "Updates und ein Rückfall auf die vorherige Version sind durch Austausch des Images schnell möglich.",
+       "Die Konfiguration ist in Dateien beschrieben und lässt sich auf ein Ersatzgerät übertragen."
+      ],
+      "hinweise": [
+       {
+        "text": "abgeschlossene Umgebung ohne Einfluss auf andere Dienste",
+        "punkte": 2
+       },
+       {
+        "text": "schnelles Update und Rückfall",
+        "punkte": 2
+       },
+       {
+        "text": "übertragbare Konfiguration",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schwächen der ersten Fassung von docker-compose.yml."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Image-Kennzeichen latest ist keine feste Version",
+       "keine Volumes für Konfiguration und Daten",
+       "keine Neustartregel"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie docker-compose.yml und mosquitto.conf so, dass alle Vorgaben erfüllt sind."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "docker-compose.yml: image: eclipse-mosquitto:2.0.18 · restart: unless-stopped · ports: \"8883:8883\" · volumes: ./config:/mosquitto/config und ./data:/mosquitto/data",
+       "mosquitto.conf: listener 8883 · cafile, certfile, keyfile unter /mosquitto/config/ · allow_anonymous false · password_file /mosquitto/config/passwd · acl_file /mosquitto/config/acl · persistence true · persistence_location /mosquitto/data/",
+       "Benutzer mit mosquitto_passwd anlegen; Port 1883 wird nicht mehr veröffentlicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Listener 8883 mit Zertifikaten statt 1883",
+        "punkte": 2
+       },
+       {
+        "text": "allow_anonymous false mit Passwortdatei",
+        "punkte": 2
+       },
+       {
+        "text": "persistence mit Volume für Daten",
+        "punkte": 2
+       },
+       {
+        "text": "Neustartregel unless-stopped oder always",
+        "punkte": 1
+       },
+       {
+        "text": "feste Image-Version",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Zugriffsliste (ACL): gateway darf nur unter kuehlhaus/zelle/+/temperatur veröffentlichen, dashboard darf alle Topics unter kuehlhaus/ nur lesen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "user gateway",
+       "topic write kuehlhaus/zelle/+/temperatur",
+       "user dashboard",
+       "topic read kuehlhaus/#"
+      ],
+      "hinweise": [
+       {
+        "text": "gateway mit write auf kuehlhaus/zelle/+/temperatur",
+        "punkte": 2
+       },
+       {
+        "text": "dashboard mit read auf kuehlhaus/#",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Rechtevergabe in Ihrer Zugriffsliste."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jeder Benutzer erhält nur die Rechte, die er für seine Aufgabe braucht (Least Privilege). Ein kompromittiertes Dashboard kann keine falschen Temperaturen einspeisen, das Gateway keine fremden Topics überschreiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Prinzip der geringsten Rechte",
+        "punkte": 1
+       },
+       {
+        "text": "Folge bei Kompromittierung eines Benutzers",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u829",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 829,
+   "firma": "Gärtnerei Blattgrün",
+   "ausgangssituation": [
+    "Die Gärtnerei Blattgrün betreibt drei Gewächshäuser mit je mehreren Zonen. Bisher sendet jeder Sensor unter einem selbst gewählten Topic, zum Beispiel temp_haus2_vorne oder Feuchte-H1-Z3.",
+    "Künftig gilt das Schema gaertnerei/<haus>/<zone>/<messgröße> (Kleinbuchstaben, keine Umlaute, keine Leerzeichen). Statusmeldungen der Bewässerungsventile kommen unter gaertnerei/<haus>/<zone>/ventil/status."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Beispiel-Topics nach dem neuen Schema",
+     "spalten": [
+      "Nr.",
+      "Topic"
+     ],
+     "zeilen": [
+      [
+       "T1",
+       "gaertnerei/haus1/zone1/temperatur"
+      ],
+      [
+       "T2",
+       "gaertnerei/haus1/zone2/feuchte"
+      ],
+      [
+       "T3",
+       "gaertnerei/haus2/zone1/temperatur"
+      ],
+      [
+       "T4",
+       "gaertnerei/haus2/zone1/ventil/status"
+      ],
+      [
+       "T5",
+       "gaertnerei/haus3/zone4/co2"
+      ],
+      [
+       "T6",
+       "gaertnerei/haus3/zone4/ventil/status"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Abonnements der Programme",
+     "spalten": [
+      "Nr.",
+      "Filter"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "gaertnerei/+/+/temperatur"
+      ],
+      [
+       "F2",
+       "gaertnerei/haus2/#"
+      ],
+      [
+       "F3",
+       "gaertnerei/+/+/ventil/+"
+      ],
+      [
+       "F4",
+       "gaertnerei/haus3/+"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Topic-Struktur für die Klimadaten der Gewächshäuser",
+    "punkte": 24,
+    "einleitung": [
+     "Sie legen die Topic-Struktur fest und prüfen die Filter der Programme."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Regeln, die bei der Festlegung einer Topic-Struktur beachtet werden sollten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Hierarchie vom Allgemeinen zum Besonderen (Betrieb, Haus, Zone, Messgröße)",
+       "einheitliche Schreibweise: Kleinbuchstaben, Ziffern, Bindestrich, keine Leerzeichen und Umlaute",
+       "kein führender Schrägstrich",
+       "keine Platzhalterzeichen + oder # in Namen",
+       "Struktur dokumentieren, neue Geräte nur danach benennen"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die bisherigen Topics für die Auswertung ungeeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die bisherigen Topics mischen Reihenfolge, Groß- und Kleinschreibung und Trennzeichen. Ein Programm kann sie nicht mit Platzhaltern zusammenfassen, jede Auswertung müsste jedes Topic einzeln kennen."
+      ],
+      "hinweise": [
+       {
+        "text": "uneinheitlicher Aufbau",
+        "punkte": 1
+       },
+       {
+        "text": "Folge: keine Zusammenfassung mit Platzhaltern möglich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Filter, welche der Topics T1 bis T6 er empfängt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Filter",
+        "empfangene Topics"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "T1, T3",
+           "T1 und T3",
+           "T1,T3",
+           "T3, T1",
+           "T1 T3"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "T3, T4",
+           "T3 und T4",
+           "T3,T4",
+           "T4, T3",
+           "T3 T4"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "T4, T6",
+           "T4 und T6",
+           "T4,T6",
+           "T6, T4",
+           "T4 T6"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "F4",
+         {
+          "loesung": [
+           "keines",
+           "keine",
+           "kein Topic",
+           "-"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "F1 empfängt T1 und T3 (jedes + ersetzt genau eine Ebene).",
+       "F2 empfängt T3 und T4 (# umfasst alle tieferen Ebenen).",
+       "F3 empfängt T4 und T6.",
+       "F4 empfängt keines, weil nach haus3 noch mindestens zwei Ebenen folgen und + nur genau eine Ebene ersetzt."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Der Kunde möchte zusätzlich die Messwerte aller Häuser in einer großen JSON-Nachricht je Minute unter einem Topic. Begründen Sie zwei Nachteile gegenüber dem Schema mit einem Wert je Topic."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jeder Empfänger muss die ganze Nachricht lesen und zerlegen, auch wenn er nur einen Wert braucht; Filter mit Platzhaltern und Zugriffsrechte je Haus wirken nicht mehr.",
+       "Ein Fehler in einem Sensor kann die ganze Nachricht ungültig machen, und die Aktualität sinkt auf einen Wert je Minute."
+      ],
+      "hinweise": [
+       {
+        "text": "erster Nachteil begründet",
+        "punkte": 3
+       },
+       {
+        "text": "zweiter Nachteil begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Ihre Empfehlung an den Kunden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Messwerte bleiben einzeln im Schema. Wird eine Gesamtübersicht gebraucht, erzeugt ein eigener Dienst sie zusätzlich unter einem getrennten Topic, z. B. gaertnerei/uebersicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Einzelwerte bleiben im Schema",
+        "punkte": 1
+       },
+       {
+        "text": "Übersicht zusätzlich durch eigenen Dienst unter eigenem Topic",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u830",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 830,
+   "firma": "Logistik Kranich",
+   "ausgangssituation": [
+    "Das Logistikunternehmen Kranich erweitert sein Hochregallager um drei Gassen. Alle Geräte einer Gasse sind über Profinet angebunden. Das Profinet-Netz der neuen Gassen erhält ein eigenes IPv4-Teilnetz.",
+    "Für spätere Erweiterungen sind 30 Prozent Reserve auf die Geräteanzahl vorzusehen (aufrunden). Zusätzlich brauchen der Router des Teilnetzes und ein Engineering-Laptop je eine Adresse."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geräte je Gasse",
+     "spalten": [
+      "Gerät",
+      "Anzahl"
+     ],
+     "zeilen": [
+      [
+       "Regalbediengerät mit eigener Steuerung",
+       "1"
+      ],
+      [
+       "dezentrale Peripheriestation",
+       "4"
+      ],
+      [
+       "Frequenzumrichter",
+       "6"
+      ],
+      [
+       "Barcode-Leser",
+       "2"
+      ],
+      [
+       "Lichtgitter-Interface",
+       "1"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Namensvorschläge der Monteure",
+     "zeilen": [
+      "RBG_Gasse1",
+      "et200-gasse-01",
+      "port-002",
+      "förderer.3",
+      "fu-g02-04"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Profinet-Gerätenamen und Adressbereich im Hochregallager",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen die Gerätenamen und den Adressbereich der drei neuen Gassen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu Profinet-Geräte einen Gerätenamen brauchen und wie die IP-Adresse dem Gerät zugewiesen wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Steuerung kennt jedes Gerät in der Projektierung über seinen Gerätenamen; beim Gerätetausch reicht es, dem Ersatzgerät denselben Namen zu geben.",
+       "Beim Hochlauf sucht die Steuerung mit DCP nach dem Namen und weist dem Gerät die projektierte IP-Adresse zu."
+      ],
+      "hinweise": [
+       {
+        "text": "Name als Kennung in der Projektierung, Gerätetausch",
+        "punkte": 2
+       },
+       {
+        "text": "Zuweisung der IP-Adresse per DCP über den Namen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Namensvorschlag, ob er nach den Profinet-Namensregeln gültig ist."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Name",
+        "gültig oder ungültig"
+       ],
+       "zeilen": [
+        [
+         "RBG_Gasse1",
+         {
+          "loesung": [
+           "ungültig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "et200-gasse-01",
+         {
+          "loesung": [
+           "gültig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "port-002",
+         {
+          "loesung": [
+           "ungültig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "förderer.3",
+         {
+          "loesung": [
+           "ungültig"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "fu-g02-04",
+         {
+          "loesung": [
+           "gültig"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Regeln: nur Kleinbuchstaben, Ziffern, Bindestrich und Punkt, keine Unterstriche und Umlaute, nicht die Form port-xyz.",
+       "RBG_Gasse1 ungültig (Großbuchstaben, Unterstrich); et200-gasse-01 gültig, enthält aber einen Produktbegriff; port-002 ungültig (Form port-xyz); förderer.3 ungültig (Umlaut); fu-g02-04 gültig."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein einheitliches Namensschema und geben Sie die Namen für alle Geräte der Gasse 2 an."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schema: <gerätetyp>-g<gasse zweistellig>-<laufende Nummer zweistellig>; rbg, et, fu, bc, lg.",
+       "Gasse 2: rbg-g02-01; et-g02-01 bis et-g02-04; fu-g02-01 bis fu-g02-06; bc-g02-01, bc-g02-02; lg-g02-01."
+      ],
+      "hinweise": [
+       {
+        "text": "Schema mit Gerätetyp, Gasse und laufender Nummer",
+        "punkte": 2
+       },
+       {
+        "text": "Schema hält die Namensregeln ein",
+        "punkte": 1
+       },
+       {
+        "text": "alle 14 Geräte der Gasse 2 benannt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der benötigten Adressen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 57,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Geräte je Gasse: 1 + 4 + 6 + 2 + 1 = 14; drei Gassen: 42",
+       "Reserve: 42 · 1,3 = 54,6, aufgerundet 55",
+       "Dazu Router und Laptop: 57 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "42 Geräte ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Reserve aufgerundet auf 55",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kleinste passende Präfixlänge und die Zahl der nutzbaren Adressen dieses Netzes."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfixlänge",
+         "art": "zahl",
+         "loesung": [
+          "26"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nutzbare Adressen",
+         "art": "zahl",
+         "loesung": [
+          "62"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ein /26 bietet 2^6 − 2 = 62 nutzbare Adressen, ein /27 nur 30; kleinste passende Präfixlänge /26."
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Vorschlag für die Adressvergabe."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Netz 10.20.30.0/26, Router 10.20.30.1.",
+       "Je Gasse ein Block von 19 Adressen (14 · 1,3 = 18,2, aufgerundet 19): Gasse 1 .2 bis .20, Gasse 2 .21 bis .39, Gasse 3 .40 bis .58.",
+       "Engineering-Laptop .62; Adressen fest in der Projektierung, kein DHCP."
+      ],
+      "hinweise": [
+       {
+        "text": "Netz und Router passend zum /26",
+        "punkte": 1
+       },
+       {
+        "text": "Blöcke je Gasse mit Reserve",
+        "punkte": 1
+       },
+       {
+        "text": "feste Vergabe ohne DHCP",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u831",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 831,
+   "firma": "Gemeindewerke Lindenau",
+   "ausgangssituation": [
+    "Die Gemeindewerke Lindenau lassen die Steuerung ihres Wasserwerks erneuern. Das Pflichtenheft ist freigegeben: Brunnenpumpen, Filter und Hochbehälter werden über eine neue SPS geregelt, Bedienung und Alarme laufen über ein Leitsystem im Betriebsgebäude. Das Wasserwerk gilt als kritische Anlage.",
+    "Im Pflichtenheft ist bisher nur ein Alarmversand per SMS vorgesehen, ein Fernzugriff ist nicht beschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wunsch des Betriebsleiters in der Bauphase",
+     "zeilen": [
+      "„Unsere Bereitschaft soll nachts vom eigenen Smartphone aus die Pumpen ein- und ausschalten können. Am einfachsten wäre es, die SPS direkt ins Internet zu stellen. Das kostet ja nichts extra.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Änderungswunsch zur Smartphone-Anbindung im Wasserwerk",
+    "punkte": 23,
+    "einleitung": [
+     "Der Betriebsleiter meldet in der Bauphase einen Änderungswunsch (Anlage 1). Sie stimmen ihn mit dem Kunden ab."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Lastenheft und Pflichtenheft."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Lastenheft beschreibt aus Sicht des Auftraggebers, was die Lösung leisten soll.",
+       "Das Pflichtenheft beschreibt aus Sicht des Auftragnehmers, wie und womit die Anforderungen umgesetzt werden; nach Freigabe ist es die verbindliche Grundlage."
+      ],
+      "hinweise": [
+       {
+        "text": "Lastenheft: Was, Sicht des Auftraggebers",
+        "punkte": 2
+       },
+       {
+        "text": "Pflichtenheft: Wie und womit, Sicht des Auftragnehmers, verbindlich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie eine Änderung nach Freigabe des Pflichtenhefts formal behandelt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Änderung wird als Änderungsantrag aufgenommen, auf Aufwand, Kosten, Risiken und Zeitplan geprüft, vom Kunden schriftlich beauftragt und als neue Fassung des Pflichtenhefts dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungsantrag mit Prüfung von Aufwand, Kosten, Risiken, Zeitplan",
+        "punkte": 2
+       },
+       {
+        "text": "schriftliche Beauftragung und neue Fassung des Pflichtenhefts",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine direkt aus dem Internet erreichbare SPS nicht vertretbar ist. Gehen Sie auf IT-Sicherheit und Verfügbarkeit sowie auf die Pflichten des Betreibers ein."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Industrielle Protokolle haben oft keine oder nur schwache Authentifizierung; die SPS würde von automatischen Scans gefunden und könnte von Unbefugten bedient werden. Ein Angriff kann die Trinkwasserversorgung unterbrechen oder die Qualität gefährden.",
+       "Als Betreiber einer kritischen Anlage muss das Werk Maßnahmen nach dem Stand der Technik nachweisen (z. B. BSI-Gesetz, Vorgaben der Wasserversorgung). Zugänge verwalten, Protokolle auswerten und Updates einspielen verursachen Aufwand, „kostet nichts“ ist falsch."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherheit und Verfügbarkeit: schwache Authentifizierung, Angriff auf die Versorgung",
+        "punkte": 3
+       },
+       {
+        "text": "Pflichten des Betreibers und laufender Aufwand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine sichere Lösung für den Fernzugriff der Bereitschaft."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die SPS bleibt in einem abgeschotteten Steuerungsnetz.",
+       "Die Bereitschaft verbindet sich per VPN mit Mehrfaktor-Anmeldung auf einen Fernzugriffsserver in einer DMZ und bedient von dort die Bedienoberfläche des Leitsystems, nie die SPS direkt.",
+       "Schaltbefehle nur für die Rolle Bereitschaft, jede Aktion wird protokolliert, kritische Befehle verlangen eine Bestätigung."
+      ],
+      "hinweise": [
+       {
+        "text": "SPS bleibt abgeschottet",
+        "punkte": 2
+       },
+       {
+        "text": "VPN mit Mehrfaktor auf Fernzugriffsserver in der DMZ",
+        "punkte": 2
+       },
+       {
+        "text": "Rollen, Protokollierung, Bestätigung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die Sie mit dem Kunden schriftlich festhalten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Umfang der Fernbedienung (welche Pumpen, welche Befehle)",
+       "Berechtigte und Rollen",
+       "Sicherheitsmaßnahmen",
+       "Verantwortung für Updates und Benutzerverwaltung",
+       "Mehrkosten und Auswirkung auf den Zeitplan",
+       "Freigabe durch den Kunden"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u832",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 832,
+   "firma": "Druckerei Blattwerk",
+   "ausgangssituation": [
+    "Die Druckerei Blattwerk betreibt eine Rollendruckmaschine, deren Antriebe und E/A-Stationen über Profibus DP mit 1,5 Mbit/s an einer SPS hängen. Die Maschine wird um drei Farbwerk-Antriebe erweitert. Der Buszyklus darf höchstens 5 ms dauern."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestand und Erweiterung",
+     "spalten": [
+      "Teilnehmer",
+      "Anzahl",
+      "Ausgangsdaten",
+      "Eingangsdaten"
+     ],
+     "zeilen": [
+      [
+       "Antrieb Bestand",
+       "8",
+       "4 Byte",
+       "4 Byte"
+      ],
+      [
+       "E/A-Station Bestand",
+       "4",
+       "2 Byte",
+       "8 Byte"
+      ],
+      [
+       "Farbwerk-Antrieb neu",
+       "3",
+       "10 Byte",
+       "10 Byte"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Vereinfachte Annahmen und Leitung",
+     "zeilen": [
+      "Anfrage des Masters 9 Byte plus Ausgangsdaten, Antwort 9 Byte plus Eingangsdaten, jedes Byte 11 Bit.",
+      "Zusätzlich 100 Bit Pausen je Teilnehmer und Zyklus.",
+      "Größte Segmentlänge bei 1,5 Mbit/s: 200 m.",
+      "Bestehender Strang 140 m, durch die Erweiterung kommen 45 m hinzu."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Profibus-DP-Strang einer Rollendruckmaschine erweitern",
+    "punkte": 24,
+    "einleitung": [
+     "Vor der Erweiterung analysieren Sie den Profibus-Strang (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Unterlagen und Messungen Sie vor der Erweiterung auswerten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Unterlagen: Netzplan mit Reihenfolge der Teilnehmer, Busadressen, GSD-Dateien und Projektierung der SPS, Übertragungsrate, Kabeltyp, Lage der Abschlusswiderstände.",
+       "Messungen: mit einem Busanalysator tatsächliche Zykluszeit, Wiederholungen und Fehlertelegramme; mit einem Bustester Signalqualität und Leitungsfehler.",
+       "Diagnosepuffer der SPS mit früheren Ausfällen von Teilnehmern."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterlagen",
+        "punkte": 2
+       },
+       {
+        "text": "Messungen mit Busanalysator und Bustester",
+        "punkte": 2
+       },
+       {
+        "text": "Diagnosepuffer der SPS",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buszykluszeit vor der Erweiterung in Millisekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 3.15,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Antrieb: (9 + 4) + (9 + 4) = 26 Byte, 26 · 11 + 100 = 386 Bit",
+       "E/A-Station: (9 + 2) + (9 + 8) = 28 Byte, 28 · 11 + 100 = 408 Bit",
+       "8 · 386 + 4 · 408 = 4720 Bit; 4720 / 1 500 000 s = 3,15 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "386 Bit je Antrieb",
+        "punkte": 1
+       },
+       {
+        "text": "408 Bit je E/A-Station",
+        "punkte": 1
+       },
+       {
+        "text": "Summe 4720 Bit durch Übertragungsrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buszykluszeit nach der Erweiterung in Millisekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 4.18,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4.37
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie für den Bestand mit 5000 Bit."
+      },
+      "loesung": [
+       "Farbwerk-Antrieb: (9 + 10) + (9 + 10) = 38 Byte, 38 · 11 + 100 = 518 Bit; drei Stück 1554 Bit",
+       "4720 + 1554 = 6274 Bit; 6274 / 1 500 000 s = 4,18 ms",
+       "Mit dem Ersatzwert: 5000 + 1554 = 6554 Bit = 4,37 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "518 Bit je Farbwerk-Antrieb",
+        "punkte": 1
+       },
+       {
+        "text": "Summe mit Bestand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Steuerung nach der Erweiterung die Vorgabe für den Buszyklus einhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Zykluszeit steigt von 3,15 ms auf 4,18 ms und bleibt unter 5 ms. Die Reserve von 0,82 ms ist gering; bei weiteren Teilnehmern muss neu gerechnet oder ein zweiter Strang vorgesehen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 5 ms: eingehalten",
+        "punkte": 2
+       },
+       {
+        "text": "geringe Reserve erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Länge des Strangs nach der Erweiterung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 185,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "140 m + 45 m = 185 m, das liegt unter den zulässigen 200 m."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit den zulässigen 200 m",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die neuen Antriebe mechanisch und elektrisch richtig in den Strang eingebunden werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "In Linie einschleifen, keine Stichleitungen; Abschlusswiderstand vom bisher letzten an den neuen letzten Teilnehmer verlegen und dort dauerhaft versorgen.",
+       "Busadressen ohne Doppelung, GSD-Dateien der neuen Antriebe in die Projektierung übernehmen.",
+       "Schirm beidseitig auflegen, Busleitung getrennt von Motorleitungen verlegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Linie und Abschluss am neuen Ende",
+        "punkte": 2
+       },
+       {
+        "text": "Adressen und GSD-Dateien",
+        "punkte": 2
+       },
+       {
+        "text": "Schirm und getrennte Verlegung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u833",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 833,
+   "firma": "Instandhaltungswerkstatt Schienenstern",
+   "ausgangssituation": [
+    "Die Instandhaltungswerkstatt Schienenstern prüft Radsätze von Straßenbahnen auf einem Prüfstand. Ein Edge-Rechner mit Linux sammelt die Messwerte und stellt sie über einen OPC-UA-Server bereit. Das Werkstatt-Informationssystem und ein Qualitätsrechner greifen als Clients zu.",
+    "Der Qualitätsrechner soll nur lesen. Das Werkstatt-Informationssystem schreibt zusätzlich die Auftragsnummer des geprüften Radsatzes in den Server."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Vorgefundene Serverkonfiguration",
+     "zeilen": [
+      "endpoint: opc.tcp://0.0.0.0:4840",
+      "security_policies: [None]",
+      "anonymous_access: true",
+      "auto_accept_client_certificates: true",
+      "namespace_uri: urn:test",
+      "write_access: all"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "OPC-UA-Server für die Radsatzdiagnose absichern",
+    "punkte": 25,
+    "einleitung": [
+     "Sie prüfen die Konfiguration des OPC-UA-Servers (Anlage 1) und richten den Zugriff des Qualitätsrechners ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Sicherheitsmodi von OPC UA."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "None: keine Signatur und keine Verschlüsselung, Nachrichten können mitgelesen und verändert werden.",
+       "Sign: Nachrichten werden signiert, Veränderungen fallen auf, der Inhalt bleibt lesbar.",
+       "SignAndEncrypt: Nachrichten werden signiert und verschlüsselt."
+      ],
+      "hinweise": [
+       {
+        "text": "None",
+        "punkte": 2
+       },
+       {
+        "text": "Sign",
+        "punkte": 2
+       },
+       {
+        "text": "SignAndEncrypt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle der Anwendungszertifikate beim Verbindungsaufbau."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Server und Client besitzen je ein Anwendungszertifikat. Jede Seite prüft das Zertifikat der Gegenseite gegen ihre Vertrauensliste; erst danach wird ein sicherer Kanal aufgebaut, über den sich zusätzlich ein Benutzer anmeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "gegenseitige Prüfung gegen die Vertrauensliste",
+        "punkte": 2
+       },
+       {
+        "text": "danach sicherer Kanal und Benutzeranmeldung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Schwachstellen der vorgefundenen Konfiguration."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sicherheitsmodus None",
+       "anonymer Zugriff",
+       "automatische Annahme jedes Client-Zertifikats",
+       "Schreibzugriff für alle",
+       "nichtssagender Namensraum",
+       "Server lauscht auf allen Schnittstellen (0.0.0.0)"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine verbesserte Konfiguration in derselben Form."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "endpoint: opc.tcp://10.40.2.15:4840 (nur Schnittstelle zum OT-Netz)",
+       "security_policies: [Basic256Sha256_SignAndEncrypt]",
+       "anonymous_access: false",
+       "user_authentication: username_password",
+       "auto_accept_client_certificates: false",
+       "namespace_uri: urn:schienenstern:pruefstand1",
+       "roles: qualitaet=read, wis=read+write:Auftragsnummer"
+      ],
+      "hinweise": [
+       {
+        "text": "SignAndEncrypt statt None",
+        "punkte": 1
+       },
+       {
+        "text": "kein anonymer Zugriff, Benutzeranmeldung",
+        "punkte": 1
+       },
+       {
+        "text": "Zertifikate nicht automatisch annehmen",
+        "punkte": 1
+       },
+       {
+        "text": "Rollen: Qualität nur lesen, WIS schreibt nur Auftragsnummer",
+        "punkte": 2
+       },
+       {
+        "text": "Endpunkt nur auf OT-Schnittstelle, eigener Namensraum",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Schritte, mit denen Sie die Verbindung des Qualitätsrechners zum Server einrichten und testen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Client-Zertifikat erzeugen bzw. exportieren, in die Vertrauensliste des Servers übernehmen und das Serverzertifikat beim Client als vertrauenswürdig eintragen.",
+       "Benutzer mit Leserechten anlegen; in der Firewall TCP-Port 4840 nur von der Adresse des Qualitätsrechners zum Edge-Rechner freigeben.",
+       "Mit einem OPC-UA-Testclient Werte lesen, prüfen, dass ein Schreibversuch abgewiesen wird; Ergebnis und Zertifikatslaufzeiten dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Zertifikate gegenseitig vertrauen",
+        "punkte": 2
+       },
+       {
+        "text": "Benutzer und Firewall-Freigabe",
+        "punkte": 2
+       },
+       {
+        "text": "Test mit Lesen und abgewiesenem Schreiben",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u834",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 834,
+   "firma": "Freizeitbad Wellenreich",
+   "ausgangssituation": [
+    "Das Freizeitbad Wellenreich überwacht seine Wasseraufbereitung über eine Steuerung, die als Modbus-RTU-Master an einer RS-485-Leitung arbeitet. Nun sollen 12 neue Dosieranlagen für Chlor und pH-Korrektur angeschlossen werden.",
+    "Ein RS-485-Segment verträgt höchstens 32 Unit Loads. Die Leitung ist 450 m lang, die Übertragungsrate 9600 Baud. Eine Abfrage eines Geräts dauert im Mittel 60 ms. Jedes Gerät soll mindestens alle 2,5 s gelesen werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Geräte und Buslast",
+     "spalten": [
+      "Gerät",
+      "Anzahl",
+      "Buslast je Gerät"
+     ],
+     "zeilen": [
+      [
+       "Steuerung (Master)",
+       "1",
+       "1 Unit Load"
+      ],
+      [
+       "Messumformer Bestand",
+       "18",
+       "1 Unit Load"
+      ],
+      [
+       "Dosieranlage neu, Variante A",
+       "12",
+       "1/4 Unit Load"
+      ],
+      [
+       "Dosieranlage neu, Variante B",
+       "12",
+       "1 Unit Load"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Dosieranlagen eines Hallenbads an die RS-485-Leitung anschließen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie prüfen, ob die bestehende RS-485-Leitung die neuen Dosieranlagen aufnehmen kann (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was eine Unit Load angibt und welche Folgen eine Überschreitung der zulässigen Buslast hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Unit Load ist die genormte Eingangslast eines RS-485-Empfängers; der Sender kann nur eine begrenzte Last treiben, deshalb sind 32 Unit Loads je Segment zulässig.",
+       "Bei Überschreitung werden die Signalpegel zu klein: Übertragungsfehler, Zeitüberschreitungen, sporadische Ausfälle einzelner Geräte."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedeutung der Unit Load",
+        "punkte": 2
+       },
+       {
+        "text": "Folgen der Überschreitung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast nach der Erweiterung mit Variante A."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Unit Loads",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bestand: 1 + 18 · 1 = 19 Unit Loads",
+       "Variante A: 19 + 12 · 0,25 = 22 Unit Loads"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand 19 Unit Loads",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast nach der Erweiterung mit Variante B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Unit Loads",
+       "ergebnis": 31,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Variante B: 19 + 12 · 1 = 31 Unit Loads"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand plus 12 volle Lasten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit eines vollständigen Abfragezyklus nach der Erweiterung in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 1.8,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(18 + 12) Geräte · 60 ms = 1800 ms = 1,8 s"
+      ],
+      "hinweise": [
+       {
+        "text": "30 abzufragende Geräte (ohne Master)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie empfehlen und ob die Vorgabe für den Abfragezyklus eingehalten wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Zyklus von 1,8 s erfüllt die Vorgabe von 2,5 s.",
+       "Variante A lässt 10 Unit Loads Reserve und erlaubt spätere Erweiterungen ohne Repeater; Variante B ist mit 31 von 32 praktisch ohne Reserve, jedes weitere Gerät bräuchte einen Repeater mit neuem Segment."
+      ],
+      "hinweise": [
+       {
+        "text": "Zyklus 1,8 s erfüllt die Vorgabe",
+        "punkte": 3
+       },
+       {
+        "text": "Empfehlung Variante A wegen Reserve",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, worauf Sie bei Verdrahtung, Abschluss und Adressierung der neuen Geräte achten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Verdrahtung in Linie ohne lange Stichleitungen, verdrillte und geschirmte Zweidrahtleitung, Polarität A und B einheitlich, gemeinsame Bezugsleitung.",
+       "Abschlusswiderstände 120 Ohm nur an den beiden physischen Enden; liegt ein neues Gerät am Ende, wird der Abschluss dorthin verlegt.",
+       "Jede Dosieranlage erhält eine eindeutige Slave-Adresse aus einem freien Bereich (z. B. 31 bis 42) laut Adressplan; alle Geräte auf 9600 Baud und dieselben Zeichenparameter."
+      ],
+      "hinweise": [
+       {
+        "text": "Verdrahtung",
+        "punkte": 2
+       },
+       {
+        "text": "Abschluss",
+        "punkte": 2
+       },
+       {
+        "text": "Adressierung und gleiche Parameter",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u835",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 835,
+   "firma": "Versicherungsagentur Rheinblick",
+   "ausgangssituation": [
+    "Die Versicherungsagentur Rheinblick lässt auf ihrem Mitarbeiterparkplatz zwölf Wallboxen mit je 11 kW (dreiphasig, 230 V je Phase, höchstens 16 A) installieren. Der Netzbetreiber stellt für die Ladeinfrastruktur höchstens 80 kW bereit. Ein Energiemanager im Technikraum verteilt die Ladeleistung; er spricht Modbus TCP, jede Wallbox ebenfalls.",
+    "Fahrzeuge laden nur bei mindestens 6 A je Phase. Vereinfacht gilt P = 3 · 230 V · I."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus der Registerliste der Wallboxen (Protokolladressen)",
+     "spalten": [
+      "Adresse",
+      "Inhalt",
+      "Zugriff",
+      "Einheit"
+     ],
+     "zeilen": [
+      [
+       "100",
+       "Ladezustand (0 frei, 1 Fahrzeug verbunden, 2 lädt)",
+       "lesen",
+       "-"
+      ],
+      [
+       "102",
+       "aktuelle Ladeleistung",
+       "lesen",
+       "W"
+      ],
+      [
+       "1000",
+       "Vorgabe höchster Ladestrom",
+       "schreiben (FC 06)",
+       "0,1 A"
+      ],
+      [
+       "1002",
+       "Ersatzstrom bei Ausfall der Kommunikation",
+       "schreiben (FC 06)",
+       "0,1 A"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lastmanagement für zwölf Wallboxen einbinden",
+    "punkte": 20,
+    "einleitung": [
+     "Der Energiemanager soll die Ladeleistung so verteilen, dass die Grenze des Netzbetreibers eingehalten wird."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung in kW, wenn alle Wallboxen voll laden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 132,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 11 kW = 132 kW, das liegt 52 kW über der Grenze."
+      ],
+      "hinweise": [
+       {
+        "text": "mit 11 kW je Wallbox gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den höchsten ganzzahligen Ladestrom je Phase, wenn alle zwölf gleichzeitig laden und 80 kW nicht überschritten werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "A",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "80 kW / 12 = 6,667 kW je Wallbox",
+       "6667 W / (3 · 230 V) = 9,66 A, ganzzahlig abgerundet 9 A"
+      ],
+      "hinweise": [
+       {
+        "text": "6,667 kW je Wallbox",
+        "punkte": 1
+       },
+       {
+        "text": "abgerundet statt gerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtleistung mit diesem Strom in kW (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 74.52,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 66.24
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 8 A."
+      },
+      "loesung": [
+       "12 · 3 · 230 V · 9 A = 74 520 W = 74,52 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit zwölf Wallboxen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, mit welchem Funktionscode der Energiemanager welchen Wert in welches Register schreibt, um den Ladestrom aus ab) vorzugeben."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Funktionscode",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Register",
+         "art": "zahl",
+         "loesung": [
+          "1000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Wert",
+         "art": "zahl",
+         "loesung": [
+          "90"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Funktionscode 06 (Write Single Register), Wert 90 in Register 1000, weil das Register in 0,1 A zählt (9 A = 90)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher Ersatzstrom für den Ausfall des Energiemanagers sicher ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fällt der Energiemanager aus, dürfen auch dann 80 kW nicht überschritten werden. Mit 9 A sind es 74,52 kW, also ist 9 A (Wert 90 in Register 1002) sicher. Der Ersatzstrom wird bei der Inbetriebnahme geschrieben und nach jedem Neustart der Wallbox geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "80 kW gelten auch bei Ausfall",
+        "punkte": 1
+       },
+       {
+        "text": "9 A bzw. Wert 90 in Register 1002",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die Sie mit dem Kunden vor der Inbetriebnahme abstimmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verteilregel (gleichmäßig oder Vorrang für Dienstfahrzeuge)",
+       "Umgang mit verbundenen, aber vollen Fahrzeugen",
+       "Erfassung und Abrechnung je Mitarbeiter mit Blick auf den Datenschutz",
+       "Netzanbindung des Energiemanagers, Fernzugriff und Zuständigkeit für Updates"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Folgen der Lösung für den Betrieb."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei voller Belegung lädt jedes Fahrzeug langsamer. Der Energiemanager wird zu einer wichtigen Komponente, die überwacht und gewartet werden muss; eine neue Wallbox muss in der Konfiguration ergänzt werden, sonst wird die Grenze verletzt."
+      ],
+      "hinweise": [
+       {
+        "text": "langsameres Laden bei Vollbelegung",
+        "punkte": 1
+       },
+       {
+        "text": "Energiemanager überwachen, neue Wallboxen eintragen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u836",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 836,
+   "firma": "Molkerei Weidenhof",
+   "ausgangssituation": [
+    "Die Molkerei Weidenhof füllt Joghurt auf zwei Linien in Becher ab. Jede Linie besteht aus einer Füllmaschine, einer Siegelstation und einer Kontrollwaage. Die Steuerungen sind unterschiedlich alt und liefern Werte mit verschiedenen Namen, zum Beispiel FM1_IstStk, Linie2.Fueller.Zaehler oder DB12.DBW4.",
+    "Ein Edge-Rechner soll alle Werte über einen OPC-UA-Server einheitlich bereitstellen, damit das Produktionsleitsystem und eine Kennzahlenauswertung (Ausbringung, Ausschuss, Stillstände) darauf zugreifen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Gewünschte Daten laut Kunde",
+     "zeilen": [
+      "Je Maschine: Betriebszustand, gezählte Stück seit Schichtbeginn, Ausschussstück, aktuelle Störmeldung als Text.",
+      "Füllmaschine zusätzlich: Produkttemperatur in °C.",
+      "Siegelstation zusätzlich: Siegeltemperatur in °C.",
+      "Kontrollwaage zusätzlich: letztes Becher-Gewicht in g."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "OPC-UA-Informationsmodell für die Becherabfüllung",
+    "punkte": 25,
+    "einleitung": [
+     "Sie entwerfen das Informationsmodell des OPC-UA-Servers für beide Linien (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Begriffe Knoten, Objekt und Variable im Informationsmodell von OPC UA."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Knoten ist jedes Element im Adressraum des Servers mit eindeutiger Knotenkennung.",
+       "Ein Objekt fasst zusammengehörige Knoten zusammen, zum Beispiel eine Maschine.",
+       "Eine Variable enthält einen Wert mit Datentyp, Zeitstempel und Qualität."
+      ],
+      "hinweise": [
+       {
+        "text": "Knoten",
+        "punkte": 2
+       },
+       {
+        "text": "Objekt",
+        "punkte": 2
+       },
+       {
+        "text": "Variable",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Begriffe Objekttyp und Namensraum."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Objekttyp beschreibt den Aufbau gleichartiger Objekte, aus ihm werden Instanzen erzeugt.",
+       "Ein Namensraum trennt die Knoten verschiedener Herkunft über eine eigene URI."
+      ],
+      "hinweise": [
+       {
+        "text": "Objekttyp als Vorlage für Instanzen",
+        "punkte": 2
+       },
+       {
+        "text": "Namensraum mit eigener URI",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein eigener Objekttyp je Maschinenart sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Füllmaschinen haben dieselbe Struktur, die Clients lesen Werte beider Linien mit derselben Logik, und eine dritte Linie wird einfach als weitere Instanz ergänzt."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Struktur, gleiche Logik der Clients",
+        "punkte": 2
+       },
+       {
+        "text": "einfache Erweiterung um Instanzen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Informationsmodell für die beiden Linien in Textform als Baumstruktur mit Objekttypen, Instanzen, Variablen, Datentypen und Einheiten."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Namensraum urn:weidenhof:abfuellung",
+       "MaschineTyp (abstrakt): Zustand (Enumeration), StueckSchicht (UInt32), AusschussSchicht (UInt32), Stoermeldung (String)",
+       "FuellmaschineTyp von MaschineTyp: Produkttemperatur (Double, °C); SiegelstationTyp: Siegeltemperatur (Double, °C); KontrollwaageTyp: LetztesGewicht (Double, g)",
+       "Objects: Linie1 und Linie2 mit je Fueller (FuellmaschineTyp), Siegler (SiegelstationTyp), Waage (KontrollwaageTyp)",
+       "Einheiten als Eigenschaft EngineeringUnits; die alten Steuerungsnamen nur in der Zuordnungstabelle des Edge-Rechners."
+      ],
+      "hinweise": [
+       {
+        "text": "gemeinsamer Grundtyp mit den vier Werten je Maschine",
+        "punkte": 2
+       },
+       {
+        "text": "abgeleitete Typen mit Zusatzwert",
+        "punkte": 2
+       },
+       {
+        "text": "Instanzen beider Linien",
+        "punkte": 2
+       },
+       {
+        "text": "passende Datentypen und Einheiten",
+        "punkte": 1
+       },
+       {
+        "text": "eigener Namensraum",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Fragen, die Sie vor der Umsetzung mit dem Kunden klären."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Welche Zustände gibt es genau (Produktion, Rüsten, Störung, Reinigung)? Davon hängt die Enumeration ab.",
+       "Wann beginnt eine Schicht und wer setzt die Zähler zurück?",
+       "Wie oft müssen sich die Werte aktualisieren und welche werden historisiert?",
+       "Wer darf welche Werte lesen oder schreiben?"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u837",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 837,
+   "firma": "Paketzentrum Ostkreuz",
+   "ausgangssituation": [
+    "Das Paketzentrum Ostkreuz betreibt eine Sortieranlage, deren Förderer von einer älteren SPS über Profibus DP gesteuert werden. Die Geschäftsleitung möchte Durchsatz und Stillstände in einem neuen Auswertesystem sehen, das OPC UA erwartet.",
+    "Betrachtungszeitraum sind drei Jahre. Stundensatz Techniker 85 Euro, Stundensatz SPS-Programmierer 95 Euro."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Anbindungsvarianten",
+     "spalten": [
+      "Variante",
+      "Einmalig Hardware",
+      "Arbeitszeit",
+      "Laufende Kosten"
+     ],
+     "zeilen": [
+      [
+       "A: Hardware-Gateway Profibus zu OPC UA",
+       "1450 Euro",
+       "6 h Techniker",
+       "120 Euro je Jahr Wartungsvertrag"
+      ],
+      [
+       "B: OPC-UA-Kommunikationsmodul in der SPS",
+       "2300 Euro",
+       "4 h Techniker, 8 h SPS-Programmierer",
+       "keine"
+      ],
+      [
+       "C: Software-Gateway auf Industrie-PC",
+       "900 Euro",
+       "10 h Techniker",
+       "480 Euro je Jahr Lizenz"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Weitere Angaben",
+     "zeilen": [
+      "Bei Variante B muss die SPS für die Umprojektierung etwa zwei Stunden angehalten werden.",
+      "Variante A liest die Daten passiv als zusätzlicher Teilnehmer, das Programm der SPS bleibt unverändert.",
+      "Variante C kann später auch andere Anlagen mit anderen Protokollen anbinden."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anbindungsvarianten für eine Paketsortieranlage vergleichen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie bereiten den Vergleich der drei Varianten für ein Kundengespräch vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkosten jeder Variante über drei Jahre in Euro."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Variante",
+        "Gesamtkosten in Euro"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "2320",
+           "2.320",
+           "2 320"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "3400",
+           "3.400",
+           "3 400"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "3190",
+           "3.190",
+           "3 190"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 1450 + 6 · 85 + 3 · 120 = 1450 + 510 + 360 = 2320 Euro",
+       "B: 2300 + 4 · 85 + 8 · 95 = 2300 + 340 + 760 = 3400 Euro",
+       "C: 900 + 10 · 85 + 3 · 480 = 900 + 850 + 1440 = 3190 Euro"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die Varianten nach drei weiteren Kriterien neben den Kosten."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Eingriff in die Anlage: A ändert das SPS-Programm nicht, B erfordert Stillstand und Programmänderung, C braucht eine Lesemöglichkeit am Bus ähnlich wie A.",
+       "Erweiterbarkeit: C kann weitere Anlagen und Protokolle anbinden, A und B sind auf diese SPS beschränkt.",
+       "Betrieb und Wartung: A ist ein abgeschlossenes Gerät mit wenig Pflege, C ist ein PC mit Betriebssystem (Updates, Härtung), B hängt am Lebenszyklus der alten SPS."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingriff in die laufende Anlage",
+        "punkte": 2
+       },
+       {
+        "text": "Erweiterbarkeit",
+        "punkte": 2
+       },
+       {
+        "text": "Betrieb und Wartung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für eine Variante."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Variante A: am günstigsten, ohne Stillstand und ohne Änderung des SPS-Programms, also das geringste Risiko für den Sortierbetrieb.",
+       "Plant der Kunde bald weitere Anlagen anzubinden, ist C zu prüfen, weil die Mehrkosten von 870 Euro dann auf mehrere Anlagen verteilt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Empfehlung A mit Kosten und Risiko begründet",
+        "punkte": 3
+       },
+       {
+        "text": "Bedingung für Variante C mit Mehrkosten 870 Euro",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Folgen der empfohlenen Variante für den laufenden Betrieb der Sortieranlage."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Gateway wird als neuer Busteilnehmer in Netzplan und Adressliste aufgenommen und braucht eine feste IP-Adresse im OT-Netz.",
+       "Es wird in die Überwachung aufgenommen und seine Konfiguration wird gesichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Dokumentation als Busteilnehmer, feste IP-Adresse",
+        "punkte": 2
+       },
+       {
+        "text": "Überwachung und Sicherung der Konfiguration",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u838",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 838,
+   "firma": "Windpark Hohe Heide",
+   "ausgangssituation": [
+    "Im Windpark Hohe Heide stehen acht Windenergieanlagen, die über einen Lichtwellenleiter-Ring mit dem Übergabegebäude verbunden sind. Ein Edge-Gerät mit Node-RED soll als Parkregler die Wirkleistung begrenzen, wenn der Netzbetreiber dies vorgibt. Jede Anlage stellt einen Modbus-TCP-Server bereit.",
+    "Je Anlage sind in jedem Zyklus drei Anfragen nötig: Wirkleistung lesen, Status lesen, Leistungsvorgabe schreiben. Die Steuerungen erlauben je Anlage bis zu zwei gleichzeitige Modbus-TCP-Verbindungen, eine davon nutzt bereits der Hersteller für die Fernüberwachung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messwerte aus einem Probelauf",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Antwortzeit einer Anfrage im Mittel",
+       "15 ms"
+      ],
+      [
+       "Antwortzeit einer Anfrage höchstens",
+       "40 ms"
+      ],
+      [
+       "gewünschter Regelzyklus",
+       "200 ms"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abfrageintervall des Parkreglers im Windpark festlegen",
+    "punkte": 23,
+    "einleitung": [
+     "Ein Kollege hat im Node-RED-Flow alle 24 Anfragen in einer Kette über eine einzige Verbindung hintereinander geschaltet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Anfragen je Sekunde bei einem Zyklus von 200 ms."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen/s",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 · 3 = 24 Anfragen je Zyklus",
+       "1000 ms / 200 ms = 5 Zyklen je Sekunde",
+       "24 · 5 = 120 Anfragen je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "24 Anfragen je Zyklus",
+        "punkte": 1
+       },
+       {
+        "text": "5 Zyklen je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Zyklus bei hintereinander geschalteten Anfragen für die mittlere Antwortzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "24 · 15 ms = 360 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "24 Anfragen mal 15 ms",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Zyklus bei hintereinander geschalteten Anfragen für die höchste Antwortzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 960,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "24 · 40 ms = 960 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "24 Anfragen mal 40 ms",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Aufbau des Kollegen für die Regelung geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schon im Mittel dauert ein Durchlauf fast doppelt so lange wie der gewünschte Zyklus von 200 ms. Der Aufbau ist ungeeignet, Vorgaben des Netzbetreibers würden verspätet umgesetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "360 ms bzw. 960 ms gegen 200 ms verglichen",
+        "punkte": 2
+       },
+       {
+        "text": "Folge: verspätete Umsetzung der Vorgaben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen besseren Aufbau der Abfrage."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Je Anlage eine eigene Modbus-TCP-Verbindung, die acht Anlagen werden gleichzeitig abgefragt; je Anlage laufen die drei Anfragen nacheinander über die eine freie Verbindung. Die Herstellerverbindung bleibt unberührt."
+      ],
+      "hinweise": [
+       {
+        "text": "je Anlage eigene Verbindung, Anlagen gleichzeitig",
+        "punkte": 2
+       },
+       {
+        "text": "Herstellerverbindung bleibt frei",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für Ihren Aufbau die Zyklusdauer bei höchster Antwortzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 · 40 ms = 120 ms; der Zyklus bleibt auch im ungünstigen Fall unter 200 ms."
+      ],
+      "hinweise": [
+       {
+        "text": "nur drei Anfragen je Anlage nacheinander",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Parameter, die Sie in den Modbus-Knoten des Flows je Anlage einstellen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "IP-Adresse der Anlage",
+       "TCP-Port 502",
+       "Unit-ID",
+       "Funktionscode und Registeradresse je Anfrage",
+       "Datentyp und Byte-Reihenfolge",
+       "Abfrageintervall 200 ms",
+       "Zeitüberschreitung (z. B. 100 ms)",
+       "Anzahl Wiederholungen",
+       "Wiederverbindung nach Verbindungsabbruch"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Parkregler reagieren soll, wenn eine Anlage nicht antwortet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Er setzt ein Qualitätskennzeichen für diese Anlage und meldet einen Alarm.",
+       "Er rechnet die Leistungsbegrenzung mit dem zuletzt gültigen Wert oder der Nennleistung der Anlage, sodass die Vorgabe sicher eingehalten wird; die Anlage fällt ohne Vorgaben auf ihren Ersatzwert zurück."
+      ],
+      "hinweise": [
+       {
+        "text": "Qualitätskennzeichen und Alarm",
+        "punkte": 2
+       },
+       {
+        "text": "sichere Rechnung mit letztem Wert oder Nennleistung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u839",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 839,
+   "firma": "Hotel Seeblick",
+   "ausgangssituation": [
+    "Das Hotel Seeblick hat 120 Zimmer. In jedem Zimmer regelt ein Raumcontroller Heizung und Lüftung. Die Controller hängen an vier Modbus-RTU-Linien, die eine Gebäudeleittechnik im Keller abfragt; diese hat eine REST-Schnittstelle.",
+    "Das neue Buchungssystem soll bei Check-in und Check-out melden, ob ein Zimmer belegt ist. Ein freies Zimmer geht auf Sparbetrieb (17 °C), ein belegtes auf Komfortbetrieb (21 °C), 2 Stunden vor einer erwarteten Anreise wird vorgeheizt. Das Buchungssystem kann Ereignisse als HTTP-Aufruf mit JSON an eine frei wählbare Adresse senden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorgefundene Situation",
+     "zeilen": [
+      "Buchungssystem (Cloud) -> Internet -> Hotelnetz",
+      "Gebäudeleittechnik (Keller, Netz Gebäudetechnik) -> 4 Linien RS-485 -> 120 Raumcontroller",
+      "Fensterkontakte in 80 Zimmern, in 40 Zimmern nicht vorhanden"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Buchungssystem mit den Raumcontrollern der Heizung koppeln",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen die Kopplung des Buchungssystems mit der Gebäudeleittechnik (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Informationen, die Sie bei der Analyse der vorhandenen Systeme und Schnittstellen erheben."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zimmernummern und Adressen der Raumcontroller je Linie",
+       "Registerliste für Betriebsart und Sollwerte",
+       "Abfragezyklus und Auslastung der vier Linien",
+       "Funktionen und Authentifizierung der REST-Schnittstelle",
+       "Ereignisse und Datenformate des Buchungssystems",
+       "Netzsegmente und Firewall-Regeln",
+       "vorhandene Fensterkontakte",
+       "Zuständigkeiten und Wartungsverträge"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den geplanten Datenfluss vom Check-in bis zum Raumcontroller."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Check-in im Buchungssystem, HTTPS-Aufruf an einen Integrationsdienst in der DMZ des Hotels.",
+       "Prüfung und Umsetzung auf Zimmernummer und Betriebsart, REST-Aufruf an die Gebäudeleittechnik.",
+       "Modbus-Schreibbefehl auf der zuständigen Linie, der Raumcontroller schaltet auf Komfortbetrieb."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufruf an Integrationsdienst in der DMZ",
+        "punkte": 2
+       },
+       {
+        "text": "Umsetzung und REST-Aufruf",
+        "punkte": 2
+       },
+       {
+        "text": "Modbus-Befehl an den Raumcontroller",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Beispiel für die JSON-Nachricht des Buchungssystems bei einem Check-in."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "{\"ereignis\": \"checkin\", \"zimmer\": \"214\", \"zeit\": \"2026-11-03T15:42:00+01:00\"}"
+      ],
+      "hinweise": [
+       {
+        "text": "Ereignisart und Zimmer",
+        "punkte": 2
+       },
+       {
+        "text": "Zeitstempel mit Zeitzone, gültiges JSON",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wo die Umsetzung in Modbus-Werte stattfindet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "In der Gebäudeleittechnik, weil nur sie die Zuordnung von Zimmer zu Linie, Adresse und Register kennt. Das Buchungssystem bleibt dadurch unabhängig von der Gebäudetechnik."
+      ],
+      "hinweise": [
+       {
+        "text": "in der Gebäudeleittechnik",
+        "punkte": 1
+       },
+       {
+        "text": "Begründung: Zuordnung bekannt, Entkopplung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier offene Punkte, die Sie mit der Hotelleitung abstimmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wer darf Sollwerte und Vorheizzeit ändern?",
+       "Darf der Gast die Temperatur im Komfortbetrieb verändern, in welchen Grenzen?",
+       "Werden die 40 Zimmer ohne Fensterkontakt nachgerüstet?",
+       "Wer ist für Integrationsdienst, Zertifikate und Updates zuständig?"
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie sich die Lösung bei einem Ausfall des Buchungssystems oder der Internetverbindung verhalten soll."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jedes Zimmer bleibt in seiner letzten Betriebsart; die Rezeption kann die Betriebsart in der Gebäudeleittechnik von Hand setzen.",
+       "Nach der Wiederherstellung gleicht der Integrationsdienst den Belegungsstand einmal vollständig ab."
+      ],
+      "hinweise": [
+       {
+        "text": "letzte Betriebsart bleibt, Handbedienung möglich",
+        "punkte": 2
+       },
+       {
+        "text": "vollständiger Abgleich nach Wiederherstellung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u840",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 840,
+   "firma": "Kreisklinik Am Rosengarten",
+   "ausgangssituation": [
+    "Die Kreisklinik Am Rosengarten lagert auf 28 Stationen Medikamente und Impfstoffe in insgesamt 40 Kühlschränken (Sollbereich 2 bis 8 °C). Bisher lesen Pflegekräfte zweimal am Tag ein Thermometer ab und tragen den Wert in eine Liste ein.",
+    "Die IT der Klinik betreibt ein eigenes Netz für Medizintechnik. In Kellerräumen gibt es kein WLAN. Die Klinik hat einen eigenen Datenschutzbeauftragten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "E-Mail der Krankenhausapotheke",
+     "zeilen": [
+      "„Wir brauchen etwas, das immer misst und Bescheid gibt, wenn es zu warm wird. Es soll einfach sein und nicht viel kosten. Und die Nachweise müssen für Prüfungen da sein.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anforderungen an die Überwachung der Medikamentenkühlschränke",
+    "punkte": 24,
+    "einleitung": [
+     "Die Krankenhausapotheke wünscht eine automatische Temperaturüberwachung (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Wünsche in dieser Form nicht als Anforderungen für ein Lastenheft taugen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Begriffe wie immer, zu warm, einfach und nicht viel kosten sind nicht messbar; ein Anbieter könnte sie beliebig auslegen, und die Abnahme wäre nicht prüfbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Begriffe nicht messbar",
+        "punkte": 1
+       },
+       {
+        "text": "Folge: beliebige Auslegung, Abnahme nicht prüfbar",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie aus der E-Mail und den Angaben fünf messbare Anforderungen, davon mindestens zwei nicht funktionale."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jeder Kühlschrank wird mindestens alle 5 Minuten gemessen, Messgenauigkeit höchstens 0,5 K.",
+       "Liegt ein Wert länger als 15 Minuten außerhalb 2 bis 8 °C, wird die Station innerhalb von 2 Minuten benachrichtigt, nach weiteren 15 Minuten ohne Quittierung die Apotheke.",
+       "Alle Messwerte und Alarme werden mindestens 5 Jahre unveränderbar gespeichert und je Kühlschrank als Bericht exportierbar.",
+       "Nicht funktional: Sensoren laufen mindestens 3 Jahre ohne Batteriewechsel und erreichen auch Kellerräume.",
+       "Nicht funktional: Fällt die Funkverbindung aus, puffert der Sensor mindestens 48 Stunden und überträgt nachträglich."
+      ],
+      "hinweise": [
+       {
+        "text": "Messintervall und Genauigkeit",
+        "punkte": 2
+       },
+       {
+        "text": "Alarmierung mit Zeiten und Eskalation",
+        "punkte": 2
+       },
+       {
+        "text": "Nachweis: Speicherdauer und Export",
+        "punkte": 2
+       },
+       {
+        "text": "zwei nicht funktionale Anforderungen mit Zahlen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie zwei technische Varianten zur Anbindung der Sensoren an das Kliniknetz mit je einem Vorteil und einem Nachteil."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Funksensoren mit LoRaWAN oder ähnlichem Weitbereichsfunk und ein bis zwei Gateways: Vorteil große Reichweite durch Wände und in den Keller, lange Batterielaufzeit; Nachteil geringe Datenrate und eigenes Funknetz.",
+       "Sensoren mit Netzwerkanschluss und PoE im Medizintechnik-Netz: Vorteil keine Batterien, sofortige Übertragung; Nachteil Netzwerkdose an jedem Kühlschrank, hoher Verkabelungsaufwand."
+      ],
+      "hinweise": [
+       {
+        "text": "Funkvariante mit Vor- und Nachteil",
+        "punkte": 3
+       },
+       {
+        "text": "kabelgebundene Variante mit Vor- und Nachteil",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Folgen der Einführung des Systems für den Betrieb in der Klinik."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Alarme kommen rund um die Uhr; es muss festgelegt sein, wer sie nachts annimmt und was zu tun ist.",
+       "Die Papierlisten entfallen, dafür werden Sensoren kalibriert und Batterien getauscht; das System braucht Benutzerverwaltung, Updates und Datensicherung."
+      ],
+      "hinweise": [
+       {
+        "text": "Alarmannahme rund um die Uhr",
+        "punkte": 2
+       },
+       {
+        "text": "Pflege der Sensoren und IT-Betrieb",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Zuständigkeiten, die vor der Inbetriebnahme schriftlich geregelt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alarmkette mit Vertretungen",
+       "Betrieb, Kalibrierung und Batteriewechsel",
+       "Aufbewahrungsdauer der Daten",
+       "Zugriffsrechte",
+       "Vorgehen bei Ausfall des Systems",
+       "Beteiligung des Datenschutzbeauftragten bei gespeicherten Benutzernamen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u841",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 841,
+   "firma": "Milchviehbetrieb Kleeberg",
+   "ausgangssituation": [
+    "Der Milchviehbetrieb Kleeberg möchte das Klima im Stall und den Wasserstand der Tränken auf einer 2 km entfernten Weide überwachen. Der Hof hat Glasfaser-Internet, auf der Weide gibt es weder Strom noch stabilen Mobilfunk.",
+    "Geplant sind batteriebetriebene LoRaWAN-Sensoren, ein LoRaWAN-Gateway am Scheunendach und ein Hofserver, der die Werte über MQTT vom Netzwerkserver erhält."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angaben aus den Datenblättern",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Sendezeit einer Nachricht (gewählte Einstellung)",
+       "0,37 s"
+      ],
+      [
+       "zulässiger Sendeanteil im genutzten Frequenzband",
+       "1 % der Zeit"
+      ],
+      [
+       "gewünschtes Sendeintervall",
+       "alle 5 Minuten"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Nutzlast eines Sensors (5 Byte)",
+     "zeilen": [
+      "Byte 0 und 1: Temperatur als Ganzzahl mit Vorzeichen in 0,1 °C (Big Endian)",
+      "Byte 2: relative Feuchte in Prozent",
+      "Byte 3 und 4: Wasserstand als Ganzzahl ohne Vorzeichen in mm (Big Endian)",
+      "Empfangen: 00 D7 41 01 2C"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Funksensoren für Stallklima und Weidetränke anbinden",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen die Funkanbindung und prüfen die ersten Daten (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Komponenten der Lösung und den Weg einer Messung vom Sensor bis zum Hofserver."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sensoren mit LoRa-Funk und Batterie senden per Funk; das Gateway am Scheunendach empfängt und leitet über IP weiter.",
+       "Der Netzwerkserver verwaltet Geräte und Schlüssel, prüft und entschlüsselt, entfernt doppelte Nachrichten.",
+       "Eine MQTT-Integration gibt die Nachrichten an den Hofserver mit Speicherung und Anzeige weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "Sensor und Gateway",
+        "punkte": 2
+       },
+       {
+        "text": "Netzwerkserver",
+        "punkte": 2
+       },
+       {
+        "text": "MQTT-Integration und Hofserver",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Angaben, die jeder Sensor für die Aufnahme ins Netz über OTAA benötigt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "DevEUI",
+       "JoinEUI (AppEUI)",
+       "AppKey (geheimer Schlüssel, auch im Netzwerkserver eingetragen)"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Nachrichten ein Sensor je Stunde höchstens senden darf."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten",
+       "ergebnis": 97,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Erlaubte Sendezeit je Stunde: 3600 s · 1 % = 36 s",
+       "36 s / 0,37 s = 97,3, also höchstens 97 Nachrichten"
+      ],
+      "hinweise": [
+       {
+        "text": "36 s Sendezeit je Stunde",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Nachrichten abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das gewünschte Sendeintervall zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gewünscht: 60 min / 5 min = 12 Nachrichten je Stunde, weit unter 97. Das Intervall ist zulässig; die Sendezeit beträgt 12 · 0,37 s = 4,44 s je Stunde."
+      ],
+      "hinweise": [
+       {
+        "text": "12 Nachrichten je Stunde ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich mit dem Höchstwert: zulässig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus der empfangenen Nutzlast die drei Messwerte."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Temperatur in °C",
+         "art": "zahl",
+         "loesung": [
+          "21,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Feuchte in %",
+         "art": "zahl",
+         "loesung": [
+          "65"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Wasserstand in mm",
+         "art": "zahl",
+         "loesung": [
+          "300"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Temperatur: 0x00D7 = 215, 215 · 0,1 °C = 21,5 °C",
+       "Feuchte: 0x41 = 65 %",
+       "Wasserstand: 0x012C = 300 mm"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die MQTT-Topics, unter denen Sie die drei Werte der Tränke 1 auf der Weide 1 auf dem Hofserver ablegen, und begründen Sie den Aufbau kurz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "kleeberg/weide1/traenke1/temperatur, kleeberg/weide1/traenke1/feuchte, kleeberg/weide1/traenke1/wasserstand (Wert 300, Einheit mm)",
+       "Das Topic richtet sich nach Ort und Messgröße und nicht nach der DevEUI, damit ein Sensortausch die Auswertung nicht verändert."
+      ],
+      "hinweise": [
+       {
+        "text": "Topics nach Ort und Messgröße aufgebaut",
+        "punkte": 2
+       },
+       {
+        "text": "Begründung: unabhängig vom Sensor",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u842",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 842,
+   "firma": "Parkhaus Marktplatz",
+   "ausgangssituation": [
+    "Das Parkhaus Marktplatz hat 400 Stellplätze auf fünf Ebenen. Ultraschallsensoren über jedem Stellplatz melden an eine Parkhauszentrale, ob der Platz belegt ist. Die Zentrale zeigt die freien Plätze je Ebene an und hat eine lokale Netzwerkschnittstelle.",
+    "Die Stadt möchte die Belegung in ihr Parkleitsystem übernehmen. Ein Edge-Gerät mit Mobilfunk soll die Daten aus der Zentrale lesen und per MQTT über TLS an den Broker der Stadt senden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Geplante Übertragung",
+     "zeilen": [
+      "Je Ebene und zusätzlich für das ganze Haus eine Nachricht alle 30 Sekunden.",
+      "Nutzdaten etwa 180 Byte, Zusatzdaten für MQTT, TLS, TCP und IP vereinfacht 60 Byte je Nachricht.",
+      "Mobilfunktarif: 500 MB je Monat (1 MB = 10^6 Byte, Monat mit 30 Tagen)."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Belegungsdaten eines Parkhauses per Mobilfunk melden",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen die geplante Übertragung (Anlage 1) und bereiten die Konfiguration des Edge-Geräts vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Nachrichten je Tag."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten",
+       "ergebnis": 17280,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "5 Ebenen + 1 Gesamt = 6 Nachrichtenarten",
+       "6 · (86 400 s / 30 s) = 6 · 2880 = 17 280"
+      ],
+      "hinweise": [
+       {
+        "text": "6 Nachrichtenarten",
+        "punkte": 1
+       },
+       {
+        "text": "2880 Nachrichten je Art und Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge je Monat in MB (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 124.42,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 144
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 20 000 Nachrichten je Tag."
+      },
+      "loesung": [
+       "Größe je Nachricht: 180 + 60 = 240 Byte",
+       "Je Tag: 17 280 · 240 Byte = 4 147 200 Byte = 4,15 MB",
+       "Je Monat: 4 147 200 · 30 = 124 416 000 Byte = 124,42 MB",
+       "Mit dem Ersatzwert: 20 000 · 240 · 30 = 144 000 000 Byte = 144 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "240 Byte je Nachricht",
+        "punkte": 1
+       },
+       {
+        "text": "Datenmenge je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Tarif ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Tarif mit 500 MB reicht mit großer Reserve; Verbindungsaufbauten nach Abbrüchen kosten zusätzliches Volumen, das durch die Reserve gedeckt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 500 MB: reicht",
+        "punkte": 2
+       },
+       {
+        "text": "Reserve für Verbindungsaufbauten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Informationen Sie über die Schnittstelle der Parkhauszentrale ermitteln müssen, bevor das Edge-Gerät konfiguriert werden kann."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Art der Schnittstelle (REST, Modbus TCP oder Datenbankabfrage), Netzadresse und Port, Dokumentation des Herstellers.",
+       "Welche Werte bereitstehen (frei und belegt je Ebene, Sensorstörungen) und wie oft sie sich aktualisieren.",
+       "Zugangsdaten und Rechte (nur lesen); Zustimmung des Herstellers, Folgen für Gewährleistung und Wartungsvertrag."
+      ],
+      "hinweise": [
+       {
+        "text": "Art, Adresse und Dokumentation der Schnittstelle",
+        "punkte": 2
+       },
+       {
+        "text": "verfügbare Werte und Aktualisierung",
+        "punkte": 2
+       },
+       {
+        "text": "Rechte und Zustimmung des Herstellers",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Die Stadt fragt, ob sie den Belegungszustand jedes einzelnen Stellplatzes bekommen kann. Begründen Sie zwei Nachteile zyklischer Daten je Stellplatz."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Datenmenge steigt deutlich, während der Parkleitung die Anzahl freier Plätze je Ebene genügt; Einzeldaten bringen kaum Nutzen.",
+       "Mehr Topics und mehr Pflege bei Umbauten sowie ein höheres Fehlerrisiko durch einzelne defekte Sensoren."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge ohne Nutzen für die Parkleitung",
+        "punkte": 3
+       },
+       {
+        "text": "Folgen für den Betrieb",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Lösung für den Wunsch der Stadt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zyklisch nur Ebenenwerte senden; Sonderplätze (z. B. für Menschen mit Behinderung oder mit Ladesäule) einzeln und nur bei Änderung des Zustands als Retained-Nachricht, sodass ein neuer Abonnent sofort den aktuellen Stand erhält."
+      ],
+      "hinweise": [
+       {
+        "text": "Ebenenwerte zyklisch, Sonderplätze einzeln",
+        "punkte": 2
+       },
+       {
+        "text": "nur bei Änderung, Retained",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u843",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 843,
+   "firma": "Umweltlabor Quellblick",
+   "ausgangssituation": [
+    "Das Umweltlabor Quellblick betreibt vier Analysenwaagen und zwei Titratoren mit RS-232-Schnittstelle. Bisher hängt jedes Gerät an einem eigenen PC. Künftig soll das Laborinformationssystem (LIMS) auf einem Server die Werte direkt empfangen. Dazu wird ein Geräteserver mit sechs seriellen Anschlüssen und einem Ethernet-Port im Laborschrank montiert.",
+    "Das LIMS kann je Gerät einen virtuellen COM-Port oder eine TCP-Verbindung zu IP-Adresse und Port nutzen. Der LIMS-Server steht im Rechenzentrum, das Labor hat ein eigenes VLAN."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angaben aus den Gerätehandbüchern",
+     "spalten": [
+      "Gerät",
+      "Parameter",
+      "Handshake",
+      "Kabel"
+     ],
+     "zeilen": [
+      [
+       "Waage W1 bis W4",
+       "9600 Baud, 8N1",
+       "kein",
+       "3 m, 9-polig"
+      ],
+      [
+       "Titrator T1, T2",
+       "19200 Baud, 7E1",
+       "RTS/CTS",
+       "5 m, 9-polig"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Serielle Laborgeräte über einen Geräteserver anbinden",
+    "punkte": 24,
+    "einleitung": [
+     "Sie binden die sechs Geräte über den Geräteserver an das LIMS an (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe eines Geräteservers und die Betriebsarten virtueller COM-Port und TCP-Server (Raw) mit je einem Vorteil."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Geräteserver setzt serielle Schnittstellen auf Ethernet um und überträgt die Zeichen über TCP/IP in beide Richtungen.",
+       "Virtueller COM-Port: Ein Treiber auf dem LIMS-Server stellt eine scheinbar lokale serielle Schnittstelle bereit; vorhandene Software läuft unverändert.",
+       "TCP-Server (Raw): Der Geräteserver lauscht auf einem TCP-Port; kein Treiber nötig, betriebssystemunabhängig und leicht mit Netzwerkwerkzeugen zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufgabe des Geräteservers",
+        "punkte": 2
+       },
+       {
+        "text": "virtueller COM-Port mit Vorteil",
+        "punkte": 2
+       },
+       {
+        "text": "TCP-Server mit Vorteil",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Konfiguration der seriellen Anschlüsse."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anschluss",
+        "Gerät",
+        "Baud",
+        "Datenbits/Parität/Stoppbits",
+        "Flusskontrolle",
+        "TCP-Port"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "W1",
+         {
+          "loesung": [
+           "9600"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8N1",
+           "8 N 1",
+           "8, keine, 1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "keine",
+           "kein",
+           "ohne"
+          ],
+          "punkte": 1
+         },
+         "4001"
+        ],
+        [
+         "5",
+         "T1",
+         {
+          "loesung": [
+           "19200"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7E1",
+           "7 E 1",
+           "7, gerade, 1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "RTS/CTS",
+           "rts/cts",
+           "Hardware"
+          ],
+          "punkte": 1
+         },
+         "4005"
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Anschlüsse 1 bis 4 (W1 bis W4): 9600 Baud, 8 Datenbits, keine Parität, 1 Stoppbit, keine Flusskontrolle, TCP-Server Port 4001 bis 4004.",
+       "Anschlüsse 5 und 6 (T1, T2): 19200 Baud, 7 Datenbits, gerade Parität, 1 Stoppbit, RTS/CTS, Port 4005 und 4006."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Einstellungen zur Absicherung des Geräteservers."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "feste IP-Adresse im Labor-VLAN",
+       "Zugriff auf die Ports 4001 bis 4006 nur vom LIMS-Server",
+       "Weboberfläche mit eigenem Passwort",
+       "nicht benötigte Dienste abschalten",
+       "Konfiguration exportieren und ablegen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Anbindung einer Waage nach der Installation testen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auf einem Rechner im Labor-VLAN mit einem Terminalprogramm eine TCP-Verbindung zu Port 4001 öffnen, an der Waage die Sendetaste drücken und prüfen, dass der Wert lesbar ankommt.",
+       "Denselben Test im LIMS durchführen und das Ergebnis protokollieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Test mit Terminalprogramm auf den TCP-Port",
+        "punkte": 2
+       },
+       {
+        "text": "Test im LIMS und Protokoll",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier typische Fehler bei der seriellen Verbindung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "falsche Baudrate oder Parität (unlesbare Zeichen)",
+       "vertauschte Sende- und Empfangsleitung (Nullmodemkabel nötig oder nicht)",
+       "fehlende Handshake-Leitungen beim Titrator",
+       "Kabel zu lang oder ungeschirmt",
+       "Firewall sperrt den Port"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u844",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 844,
+   "firma": "Berufskolleg Am Hafen",
+   "ausgangssituation": [
+    "Das Berufskolleg Am Hafen hat eine Lernfabrik mit Förderband, Bohrstation und Lager. Die Steuerung stellt Werte per OPC UA bereit. Ein Raspberry Pi mit Linux liest die Werte mit einem Python-Programm, gibt sie an einen MQTT-Broker auf demselben Gerät weiter und stellt ein Dashboard bereit. Das Gerät hängt im Netz der Lernfabrik, auf das auch die Schülerrechner zugreifen.",
+    "Das Programm liegt unter /opt/sammler/sammler.py. Es soll beim Systemstart automatisch starten, nach einem Absturz neu gestartet werden und nicht mit Administratorrechten laufen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Benötigte Zugänge",
+     "spalten": [
+      "Dienst",
+      "Port",
+      "erlaubt für"
+     ],
+     "zeilen": [
+      [
+       "SSH",
+       "22/TCP",
+       "Lehrkräfte aus dem Lehrernetz 10.8.1.0/24"
+      ],
+      [
+       "Dashboard",
+       "3000/TCP",
+       "alle im Netz der Lernfabrik 10.8.20.0/24"
+      ],
+      [
+       "MQTT über TLS",
+       "8883/TCP",
+       "nur der Raspberry Pi selbst und das Lehrernetz"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Raspberry Pi als Datensammler der Lernfabrik absichern",
+    "punkte": 20,
+    "einleitung": [
+     "Sie installieren den Raspberry Pi, richten das Programm als Dienst ein und legen die Firewall fest (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Schritte der Grundinstallation und Härtung des Raspberry Pi."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "aktuelles Abbild ohne Desktop auf die Speicherkarte schreiben",
+       "eigenen Benutzer mit starkem Passwort anlegen, kein Standardbenutzer",
+       "SSH nur mit Schlüssel, Passwortanmeldung und root-Anmeldung abschalten",
+       "Updates einspielen und automatische Sicherheitsupdates einrichten",
+       "feste IP-Adresse, Rechnername nach Schema, Zeitzone und NTP",
+       "nicht benötigte Dienste wie Bluetooth abschalten",
+       "Firewall einrichten",
+       "Konfiguration sichern"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine systemd-Unit-Datei für das Programm, die alle Vorgaben erfüllt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "[Unit] Description=Datensammler Lernfabrik · After=network-online.target · Wants=network-online.target",
+       "[Service] User=sammler · ExecStart=/usr/bin/python3 /opt/sammler/sammler.py · Restart=on-failure · RestartSec=5",
+       "[Install] WantedBy=multi-user.target",
+       "Der Benutzer sammler wird ohne Anmelderecht angelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Start nach dem Netzwerk",
+        "punkte": 1
+       },
+       {
+        "text": "eigener Benutzer statt root",
+        "punkte": 2
+       },
+       {
+        "text": "ExecStart mit Programmpfad",
+        "punkte": 1
+       },
+       {
+        "text": "Neustart nach Absturz",
+        "punkte": 1
+       },
+       {
+        "text": "WantedBy für den Systemstart",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Befehle zum Aktivieren und Prüfen des Dienstes."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "sudo systemctl daemon-reload",
+       "sudo systemctl enable --now sammler",
+       "systemctl status sammler",
+       "journalctl -u sammler"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die eingehenden Firewall-Regeln."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Quelle",
+        "Ziel-Port",
+        "Aktion"
+       ],
+       "zeilen": [
+        [
+         "10.8.1.0/24",
+         {
+          "loesung": [
+           "22/TCP",
+           "22",
+           "22/tcp"
+          ],
+          "punkte": 1
+         },
+         "erlauben"
+        ],
+        [
+         "10.8.20.0/24",
+         {
+          "loesung": [
+           "3000/TCP",
+           "3000",
+           "3000/tcp"
+          ],
+          "punkte": 1
+         },
+         "erlauben"
+        ],
+        [
+         {
+          "loesung": [
+           "10.8.1.0/24"
+          ],
+          "punkte": 1
+         },
+         "8883/TCP",
+         "erlauben"
+        ],
+        [
+         {
+          "loesung": [
+           "127.0.0.1",
+           "localhost",
+           "das Gerät selbst"
+          ],
+          "punkte": 1
+         },
+         "8883/TCP",
+         "erlauben"
+        ],
+        [
+         "alle anderen (Grundregel)",
+         "alle",
+         {
+          "loesung": [
+           "verwerfen",
+           "ablehnen",
+           "sperren",
+           "drop",
+           "deny"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Eingehend: 10.8.1.0/24 auf 22/TCP und 8883/TCP, 10.8.20.0/24 auf 3000/TCP, 127.0.0.1 auf 8883/TCP erlauben; aufgebaute Verbindungen erlauben, alles andere verwerfen.",
+       "Ausgehend: OPC UA zur Steuerung (TCP 4840), DNS, NTP und Paketquellen erlauben."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u845",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 845,
+   "firma": "Stadtwerke Birkenau",
+   "ausgangssituation": [
+    "Die Stadtwerke Birkenau rüsten 30 Ortsnetzstationen mit Netzanalysatoren aus. Jeder Analysator stellt seine Messwerte über Modbus TCP bereit. Ein Edge-Gerät in jeder Station liest die Werte und sendet sie an die Netzleitstelle.",
+    "Bei der ersten Inbetriebnahme zeigt das Dashboard unsinnige Werte: für die Spannung −2,42E−41 V und für die Energie 2 258 632 705 Wh. Im Handbuch steht: Höherwertiges Register zuerst (Big Endian, keine Wortvertauschung). Im Edge-Gerät ist für alle Werte die Option „Wortreihenfolge vertauscht“ aktiviert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mitschnitt einer Station",
+     "spalten": [
+      "Protokolladresse",
+      "Inhalt laut Handbuch",
+      "Datentyp",
+      "gelesene Register (Hex)"
+     ],
+     "zeilen": [
+      [
+       "3000 bis 3001",
+       "Spannung L1 in V",
+       "Float32",
+       "4366, 8000"
+      ],
+      [
+       "3204 bis 3205",
+       "Wirkenergie Bezug in Wh",
+       "UInt32",
+       "0001, 86A0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzanalysatoren mit richtiger Wortreihenfolge auslesen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie suchen die Ursache der unsinnigen Werte (Anlage 1) und korrigieren die Edge-Geräte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei 32-Bit-Werten in Modbus die Reihenfolge der beiden 16-Bit-Register festgelegt werden muss und welche Varianten es gibt."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Register hat nur 16 Bit, ein Float32 oder UInt32 belegt zwei Register. Die Norm legt die Byte-Reihenfolge im Register fest, aber nicht die Reihenfolge der Register.",
+       "Varianten: höherwertiges Register zuerst (ABCD), niederwertiges zuerst (CDAB), seltener mit vertauschten Bytes (BADC, DCBA); der Empfänger muss dieselbe Variante einstellen, sonst entstehen falsche Werte ohne Fehlermeldung."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Register, Reihenfolge nicht genormt",
+        "punkte": 2
+       },
+       {
+        "text": "Varianten und Folge bei falscher Einstellung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus den gelesenen Registern die richtigen Werte."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Spannung in V",
+         "art": "zahl",
+         "loesung": [
+          "230,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Wirkenergie in Wh",
+         "art": "zahl",
+         "loesung": [
+          "100000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Wirkenergie in kWh",
+         "art": "zahl",
+         "loesung": [
+          "100"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Spannung: Bytes 43 66 80 00 als Float32 = 230,5 V",
+       "Energie: 0x000186A0 = 100 000 Wh = 100 kWh"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die falschen Anzeigen durch die vertauschte Wortreihenfolge entstehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Edge-Gerät setzt die Register in der Folge 8000, 4366 zusammen: Float32 aus 80 00 43 66 hat das Vorzeichenbit gesetzt und Exponent 0, das ergibt etwa −2,42E−41 V.",
+       "UInt32 aus 0x86A00001 = 2 258 632 705 Wh."
+      ],
+      "hinweise": [
+       {
+        "text": "Spannung: Register vertauscht, Vorzeichen und Exponent 0",
+        "punkte": 2
+       },
+       {
+        "text": "Energie: 0x86A00001",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Konfiguration der 30 Edge-Geräte korrigieren und prüfen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Option wird in einer gemeinsamen Vorlage abgeschaltet und die Vorlage über eine zentrale Geräteverwaltung oder ein Konfigurationsskript auf alle 30 Geräte verteilt.",
+       "In jeder Station wird ein Wert mit einer Vergleichsmessung geprüft, etwa die Spannung mit dem Display des Analysators."
+      ],
+      "hinweise": [
+       {
+        "text": "zentrale Vorlage für alle Geräte",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleichsmessung je Station",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen solche Fehler künftig vor dem Ausrollen erkannt werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Musterstation wird vor dem Ausrollen vollständig getestet, ein Testprotokoll hält Sollwert und angezeigten Wert je Datenpunkt fest.",
+       "Das Dashboard erhält Plausibilitätsgrenzen, etwa Spannung zwischen 180 V und 260 V, außerhalb derer ein Hinweis erscheint."
+      ],
+      "hinweise": [
+       {
+        "text": "Test an einer Musterstation mit Protokoll",
+        "punkte": 2
+       },
+       {
+        "text": "Plausibilitätsgrenzen im Dashboard",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u846",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 846,
+   "firma": "Kunststofftechnik Mühlbach",
+   "ausgangssituation": [
+    "Die Kunststofftechnik Mühlbach fertigt Verschlusskappen auf sechs Spritzgießmaschinen aus den Jahren 1998 bis 2004. Die Maschinen haben keine Datenschnittstelle. Die Fertigungsleitung möchte je Schicht Stückzahl, Laufzeit und Taktverhalten sehen.",
+    "Geplant ist je Maschine ein Edge-Gerät mit digitalem Eingang für das Signal „Werkzeug offen“ (24 V, aus dem Schaltschrank über einen Koppelrelais-Kontakt) und ein Stromwandler an der Zuleitung, der erkennt, ob die Maschine läuft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auswertung einer Schicht an Maschine M4",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Schichtdauer",
+       "8 h"
+      ],
+      [
+       "Laufzeit laut Stromwandler",
+       "7 h"
+      ],
+      [
+       "gezählte Zyklen (Signal Werkzeug offen)",
+       "2880"
+      ],
+      [
+       "Kavitäten des Werkzeugs (Teile je Zyklus)",
+       "4"
+      ],
+      [
+       "Soll-Zykluszeit laut Einrichteblatt",
+       "8,5 s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Spritzgießmaschinen mit Taktsignal und Stromwandler erfassen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie planen die Nachrüstung der sechs Maschinen und werten die erste Schicht an M4 aus (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Informationen, die Sie vor der Nachrüstung an den Maschinen und im Schaltschrank aufnehmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schaltpläne der Maschinen",
+       "verfügbares Signal für Werkzeug offen oder Zyklusende",
+       "Steuerspannung",
+       "freier Platz und Hutschienen im Schaltschrank",
+       "Absicherung und Querschnitt der Zuleitung für den Stromwandler",
+       "Werkzeuge mit Kavitäten",
+       "Netzwerkanschluss in der Nähe",
+       "vorhandene Prüfungen nach Elektrovorschriften"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Taktsignal über einen Koppelrelais-Kontakt abgegriffen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Koppelrelais trennt den Steuerstromkreis der Maschine galvanisch vom Edge-Gerät. Ein Fehler im Edge-Gerät kann die Maschinensteuerung nicht beeinflussen, die Maschine bleibt in ihrem ursprünglichen Zustand."
+      ],
+      "hinweise": [
+       {
+        "text": "galvanische Trennung",
+        "punkte": 1
+       },
+       {
+        "text": "kein Einfluss eines Fehlers auf die Maschine",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stückzahl der Schicht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Teile",
+       "ergebnis": 11520,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2880 Zyklen · 4 Kavitäten = 11 520 Teile"
+      ],
+      "hinweise": [
+       {
+        "text": "Zyklen mal Kavitäten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Laufzeit an der Schichtdauer in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 87.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "7 h / 8 h = 87,50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit durch Schichtdauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Ist-Zykluszeit während der Laufzeit in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 8.75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "7 · 3600 s / 2880 = 25 200 s / 2880 = 8,75 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit in Sekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Leistungsgrad (Soll-Zykluszeit mal Zyklen geteilt durch Laufzeit) in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 97.14,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8,5 s · 2880 / 25 200 s = 24 480 s / 25 200 s = 97,14 %",
+       "Die Maschine lief eine Stunde nicht und war während der Laufzeit etwas langsamer als vorgesehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Soll-Laufzeit 24 480 s",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Ist-Laufzeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen dieser Erfassung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gezählt werden Zyklen, aber keine Ausschussteile; ob alle Kavitäten gefüllt waren, ist nicht erkennbar.",
+       "Der Stromwandler zeigt nur, dass Strom fließt, nicht ob produziert wird (z. B. Aufheizen); Gründe für Stillstände werden nicht erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Ausschuss, keine Kavitätenprüfung",
+        "punkte": 2
+       },
+       {
+        "text": "Strom heißt nicht Produktion, keine Stillstandsgründe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Daten der sechs Edge-Geräte einheitlich bereitgestellt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Edge-Geräte senden mit gleichem Topic-Schema per MQTT, z. B. muehlbach/spritzerei/m4/zyklen und muehlbach/spritzerei/m4/laeuft, mit Zeitstempel am Edge-Gerät.",
+       "Ein zentraler Dienst berechnet daraus die Kennzahlen je Schicht."
+      ],
+      "hinweise": [
+       {
+        "text": "einheitliches Topic-Schema mit Zeitstempel am Gerät",
+        "punkte": 2
+       },
+       {
+        "text": "zentrale Berechnung der Kennzahlen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u847",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 847,
+   "firma": "Großbäckerei Kornfeld",
+   "ausgangssituation": [
+    "Die Großbäckerei Kornfeld erneuert die Steuerung ihrer Brötchenlinie. Die neue Linien-SPS arbeitet ausschließlich mit Profinet. Der Tunnelofen bleibt bestehen; seine Steuerung ist Profibus-DP-Master für Brennersteuerungen und Temperaturfühler.",
+    "Ein DP/PN-Koppler soll beide Netze verbinden. Er ist auf der Profibus-Seite DP-Slave und auf der Profinet-Seite Profinet-Device."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszutauschende Daten",
+     "spalten": [
+      "Daten",
+      "Richtung",
+      "Umfang"
+     ],
+     "zeilen": [
+      [
+       "Ist-Temperatur Zone 1 bis 6",
+       "Ofen -> Linie",
+       "6 Werte zu je 2 Byte"
+      ],
+      [
+       "Betriebszustand und Störbits",
+       "Ofen -> Linie",
+       "4 Byte"
+      ],
+      [
+       "Sollwert Bandgeschwindigkeit",
+       "Linie -> Ofen",
+       "2 Byte"
+      ],
+      [
+       "Lebenszeichen (Zähler)",
+       "beide Richtungen",
+       "je 2 Byte"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ofensteuerung über einen DP/PN-Koppler an die neue Linie anbinden",
+    "punkte": 26,
+    "einleitung": [
+     "Die Linien-SPS soll vom Ofen Temperaturen, Zustand und Störmeldungen erhalten und die Bandgeschwindigkeit vorgeben (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Prinzip des DP/PN-Kopplers."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Koppler hat zwei Schnittstellen und kopiert zyklisch die Daten zwischen ihnen. Was der Ofen als DP-Master in die Ausgänge des Kopplers schreibt, erscheint auf der Profinet-Seite als Eingänge der Linien-SPS und umgekehrt; beide Steuerungen behalten ihr Netz und ihren Master."
+      ],
+      "hinweise": [
+       {
+        "text": "zyklisches Kopieren zwischen zwei Netzen",
+        "punkte": 2
+       },
+       {
+        "text": "Ausgänge der einen sind Eingänge der anderen Seite",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Koppler hier besser geeignet ist als ein Umbau der Ofensteuerung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Ofensteuerung muss nur einen weiteren Slave projektieren; ihr bewährtes Programm und die Brennersicherheit bleiben unverändert.",
+       "Ein Umbau des Ofens wäre teurer, bräuchte einen längeren Stillstand und eine neue Abnahme."
+      ],
+      "hinweise": [
+       {
+        "text": "Programm und Brennersicherheit bleiben unverändert",
+        "punkte": 3
+       },
+       {
+        "text": "Umbau teurer, Stillstand, neue Abnahme",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Größe der Datenbereiche des Kopplers in Byte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Richtung",
+        "Größe in Byte"
+       ],
+       "zeilen": [
+        [
+         "Ofen -> Linie",
+         {
+          "loesung": [
+           "18"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Linie -> Ofen",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ofen -> Linie: 6 · 2 Byte + 4 Byte + 2 Byte Lebenszeichen = 18 Byte",
+       "Linie -> Ofen: 2 Byte Sollwert + 2 Byte Lebenszeichen = 4 Byte"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Konfiguration des Kopplers in den beiden Projektierungen mit den benötigten Dateien und Einstellungen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Profibus-Seite: GSD-Datei in die Projektierung der Ofensteuerung importieren, freie DP-Adresse, Übertragungsrate des Ofen-Strangs, 18 Byte Ausgänge und 4 Byte Eingänge.",
+       "Profinet-Seite: GSDML-Datei in die Projektierung der Linien-SPS importieren, Gerätename (z. B. koppler-ofen1) und IP-Adresse, 18 Byte Eingänge und 4 Byte Ausgänge.",
+       "Byte-Reihenfolge und Bedeutung jedes Bytes in einer gemeinsamen Schnittstellentabelle."
+      ],
+      "hinweise": [
+       {
+        "text": "Profibus-Seite mit GSD und Adresse",
+        "punkte": 2
+       },
+       {
+        "text": "Profinet-Seite mit GSDML, Name und IP",
+        "punkte": 2
+       },
+       {
+        "text": "gemeinsame Schnittstellentabelle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck des Lebenszeichens."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jede Seite erhöht ihren Zähler in jedem Zyklus, die Gegenseite prüft, ob er sich in einer festgelegten Zeit ändert. So wird auch erkannt, wenn der Koppler läuft, die Gegenseite aber steht und alte Werte stehen bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Zähler je Zyklus, Prüfung auf Änderung",
+        "punkte": 2
+       },
+       {
+        "text": "erkennt stehende Gegenseite trotz laufendem Koppler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Linie und Ofen reagieren sollen, wenn die Verbindung ausfällt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Linie meldet eine Störung, verwendet die Ofentemperaturen nicht weiter und fährt kontrolliert in einen sicheren Zustand, etwa Beschickung stoppen.",
+       "Der Ofen behält die zuletzt gültige Bandgeschwindigkeit bzw. einen Ersatzwert, damit keine Ware verbrennt, und meldet den Ausfall an seiner Bedienung."
+      ],
+      "hinweise": [
+       {
+        "text": "Reaktion der Linie",
+        "punkte": 2
+       },
+       {
+        "text": "Reaktion des Ofens",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u848",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 848,
+   "firma": "Fleischwarenfabrik Talmühle",
+   "ausgangssituation": [
+    "Die Fleischwarenfabrik Talmühle erfasst in Räuchereien und Kühlräumen Temperaturen, Feuchte und Türzustände. Ein Edge-Gateway sammelt die Werte und sendet sie per MQTT an eine zentrale Plattform der Unternehmensgruppe.",
+    "Für den Nachweis der Kühlkette darf kein Wert verloren gehen. Die Internetanbindung fiel im letzten Jahr einmal für fast drei Tage aus."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kennzahlen",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Messwerte je Sekunde (alle Sensoren zusammen)",
+       "200"
+      ],
+      [
+       "Speicherbedarf je Messwert mit Zeitstempel",
+       "16 Byte"
+      ],
+      [
+       "geforderte Überbrückungszeit",
+       "72 h"
+      ],
+      [
+       "freier Speicher auf dem Gateway",
+       "1 GB (10^9 Byte)"
+      ],
+      [
+       "Upload-Bandbreite",
+       "10 Mbit/s, davon höchstens 50 % für das Nachsenden"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zwischenspeicher eines Edge-Gateways für Verbindungsausfälle bemessen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bemessen den Zwischenspeicher des Gateways (Anlage 1). Es gilt 1 MB = 10^6 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf für 72 Stunden in MB (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 829.44,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Datenrate: 200 · 16 Byte = 3200 Byte/s",
+       "72 · 3600 s = 259 200 s",
+       "3200 · 259 200 = 829 440 000 Byte = 829,44 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "3200 Byte je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "259 200 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Nachsendens nach Ende eines solchen Ausfalls in Minuten (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 22.12,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 24
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 900 MB."
+      },
+      "loesung": [
+       "829 440 000 · 8 Bit / 5 000 000 Bit/s = 1327,10 s = 22,12 min",
+       "Mit dem Ersatzwert: 900 000 000 · 8 / 5 000 000 = 1440 s = 24 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in Bit umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "nur 5 Mbit/s angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der freie Speicher genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "1 GB reicht mit etwa 170 MB Reserve. Die laufenden Werte (25,6 kbit/s) werden während des Nachsendens zusätzlich übertragen und passen in die übrigen 5 Mbit/s."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 1 GB: reicht mit Reserve",
+        "punkte": 2
+       },
+       {
+        "text": "laufende Werte passen zusätzlich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Einstellungen im Gateway und am MQTT-Client, damit bei einem Ausfall keine Werte verloren gehen und die Reihenfolge erhalten bleibt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Store and Forward auf nichtflüchtigem Speicher, mindestens 830 MB, Verhalten bei vollem Speicher festlegen und alarmieren.",
+       "MQTT mit QoS 1 und persistenter Sitzung (Clean Session aus) mit fester Client-ID.",
+       "Nachsenden in der Reihenfolge der Zeitstempel mit begrenzter Rate; doppelte Nachrichten beim Empfänger über Zeitstempel und Sensor erkennen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zwischenspeicher auf nichtflüchtigem Speicher",
+        "punkte": 2
+       },
+       {
+        "text": "QoS 1 und persistente Sitzung",
+        "punkte": 2
+       },
+       {
+        "text": "Reihenfolge, Rate, Doppelte erkennen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Zeitstempel im Gateway und nicht in der zentralen Plattform gesetzt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Würde die Plattform den Zeitstempel setzen, bekämen nachgesendete Werte die Uhrzeit des Empfangs und der Verlauf der Kühlkette wäre falsch. Das Gateway setzt ihn bei der Erfassung, seine Uhr wird per NTP synchronisiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Empfangszeit würde den Verlauf verfälschen",
+        "punkte": 2
+       },
+       {
+        "text": "Zeitstempel bei Erfassung mit NTP-Uhr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Maßnahmen, die das Gateway selbst ausfallsicherer machen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unterbrechungsfreie Stromversorgung für Gateway und Netzwerktechnik",
+       "industrietauglicher Speicher mit hoher Schreibfestigkeit",
+       "Alarm bei längerem Verbindungsausfall"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u849",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 849,
+   "firma": "Solarpark Sonnenacker",
+   "ausgangssituation": [
+    "Der Solarpark Sonnenacker hat 14 Wechselrichter. Sie hängen an einer RS-485-Leitung und werden über ein Modbus-Gateway erreicht, das Modbus TCP in Modbus RTU umsetzt. Ein neuer Datenlogger soll die Leistung aller Wechselrichter erfassen. Die Bestandsdokumentation ist lückenhaft.",
+    "Die Unit-ID im Modbus-TCP-Telegramm verwendet das Gateway als Slave-Adresse auf der RS-485-Seite. Laut Aufkleber sind die Wechselrichter auf die Adressen 1 bis 14 eingestellt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Handbuch der Wechselrichter",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Beginn des Messwertblocks",
+       "Protokolladresse 40069"
+      ],
+      [
+       "Wirkleistung AC",
+       "Offset 14 im Block, Int16"
+      ],
+      [
+       "Skalierungsfaktor der Wirkleistung",
+       "Offset 15 im Block, Int16, Zehnerpotenz"
+      ],
+      [
+       "Einheit der Wirkleistung",
+       "W"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Erster Testlesezugriff",
+     "zeilen": [
+      "Unit-ID 7: Wirkleistung 4875, Skalierungsfaktor 1",
+      "Ein Lesezugriff auf beide Register dauert über das Gateway 55 ms."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wechselrichter eines Solarparks über ein Modbus-Gateway abfragen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie richten den Datenlogger für die 14 Wechselrichter ein (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die tatsächliche Topologie und die Adressen der Wechselrichter überprüfen, bevor der Datenlogger konfiguriert wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Gateway-Konfiguration und vorhandenen Netzplan sichten; jede Adresse 1 bis 14 mit einem Modbus-Testwerkzeug abfragen und die Seriennummer lesen.",
+       "Doppelte Adressen zeigen sich durch gestörte Antworten oder CRC-Fehler, fehlende durch Zeitüberschreitungen; vor Ort Leitungsführung und Abschlusswiderstände prüfen.",
+       "Ergebnis als Tabelle mit Adresse, Seriennummer und Standort dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Abfrage jeder Adresse mit Seriennummer",
+        "punkte": 2
+       },
+       {
+        "text": "Erkennen doppelter und fehlender Adressen, Leitung prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Dokumentation als Tabelle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Protokolladressen der beiden Register."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Register",
+        "dezimal",
+        "hexadezimal"
+       ],
+       "zeilen": [
+        [
+         "Wirkleistung",
+         {
+          "loesung": [
+           "40083"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0x9C93",
+           "9C93",
+           "9c93",
+           "0x9c93"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Skalierungsfaktor",
+         {
+          "loesung": [
+           "40084"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0x9C94",
+           "9C94",
+           "9c94",
+           "0x9c94"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wirkleistung: 40069 + 14 = 40083 = 0x9C93",
+       "Skalierungsfaktor: 40069 + 15 = 40084 = 0x9C94",
+       "Beide werden mit einer Anfrage gelesen (Funktionscode 03, Start 40083, Anzahl 2)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie aus dem Testlesezugriff die Wirkleistung von Wechselrichter 7 in kW."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 48.75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "4875 · 10^1 W = 48 750 W = 48,75 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "Skalierungsfaktor als Zehnerpotenz angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Abfragezyklus über alle 14 Wechselrichter."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 770,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "14 · 55 ms = 770 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "14 Zugriffe mal 55 ms",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Vorgabe, alle Wechselrichter jede Sekunde abzufragen, erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "770 ms ist kürzer als 1 s, die Vorgabe ist erfüllt, die Reserve beträgt 230 ms. Kommen Wiederholungen nach Zeitüberschreitungen hinzu, kann der Zyklus 1 s überschreiten."
+      ],
+      "hinweise": [
+       {
+        "text": "erfüllt mit 230 ms Reserve",
+        "punkte": 2
+       },
+       {
+        "text": "Risiko durch Wiederholungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Lösungen, falls der Zyklus im Betrieb doch zu lang wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wechselrichter auf zwei RS-485-Leitungen mit eigenen Gateways aufteilen oder die Baudrate erhöhen, wenn alle Geräte sie unterstützen.",
+       "Den Skalierungsfaktor nur einmal beim Start lesen, weil er sich im Betrieb nicht ändert."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufteilen oder höhere Baudrate",
+        "punkte": 2
+       },
+       {
+        "text": "Skalierungsfaktor nur einmal lesen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
