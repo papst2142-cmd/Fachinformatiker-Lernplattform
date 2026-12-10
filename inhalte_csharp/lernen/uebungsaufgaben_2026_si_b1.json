@@ -151,11 +151,11 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Risiko beschrieben (z. B. zweiter Plattenausfall durch hohe Last)",
+        "text": "je richtiges Risiko mit Beschreibung, z. B. zweiter Plattenausfall durch hohe Last",
         "punkte": 2
        },
        {
-        "text": "zweites Risiko beschrieben (z. B. Lesefehler oder Leistungseinbruch)",
+        "text": "je richtiges Risiko mit Beschreibung, z. B. Lesefehler oder Leistungseinbruch",
         "punkte": 2
        }
       ]
@@ -803,7 +803,7 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die tatsächlich genutzte Rechenleistung aller fünf Server in voll ausgelasteten Kernen."
+       "Ermitteln Sie die tatsächlich genutzte Rechenleistung aller fünf Server in voll ausgelasteten Kernen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -831,7 +831,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Arbeitsspeicher in GB, den der neue Host mindestens für die VMs braucht, wenn auf den genutzten Speicher 25 % Reserve kommen."
+       "Ermitteln Sie den Arbeitsspeicher in GB, den der neue Host mindestens für die VMs braucht, wenn auf den genutzten Speicher 25 % Reserve kommen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -971,7 +971,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Stunden an Daten bei diesem Ausfall verloren gehen."
+       "Ermitteln Sie, wie viele Stunden an Daten bei diesem Ausfall verloren gehen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1062,15 +1062,15 @@
       ],
       "hinweise": [
        {
-        "text": "Ersatzserver vorbereiten und Netzwerk übernehmen",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Ersatzserver vorbereiten und Netzwerk übernehmen",
         "punkte": 2
        },
        {
-        "text": "Sicherung zurückspielen und prüfen",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Sicherung zurückspielen und prüfen",
         "punkte": 2
        },
        {
-        "text": "Funktionstest und Freigabe",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Funktionstest und Freigabe",
         "punkte": 2
        }
       ]
@@ -1246,7 +1246,7 @@
         "punkte": 3
        },
        {
-        "text": "zweites Argument (z. B. Liquidität, Planbarkeit, Nutzungsdauer) begründet",
+        "text": "je weiteres richtiges Argument mit Begründung, z. B. Liquidität, Planbarkeit oder Nutzungsdauer",
         "punkte": 3
        }
       ]
@@ -1446,11 +1446,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Folge erläutert (z. B. Missverständnis, Nachbesserung)",
+        "text": "je richtige Folge mit Erläuterung, z. B. Missverständnis und Nachbesserung",
         "punkte": 2
        },
        {
-        "text": "zweite Folge erläutert (z. B. Nachträge, Kosten, Termin)",
+        "text": "je richtige Folge mit Erläuterung, z. B. Nachträge, Kosten oder Termin",
         "punkte": 2
        }
       ]
@@ -1929,7 +1929,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf der Sicherungen einer Woche in TB."
+       "Berechnen Sie den Speicherbedarf der Sicherungen einer Woche in TB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1954,7 +1954,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf für die gesamte Aufbewahrung von vier Wochen in TB."
+       "Berechnen Sie den Speicherbedarf für die gesamte Aufbewahrung von vier Wochen in TB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2244,7 +2244,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Größe der Datenbank nach zwei Jahren in TB."
+       "Berechnen Sie die Größe der Datenbank nach zwei Jahren in TB. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2886,11 +2886,11 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Argument mit Bezug auf die Ergebnisse aus a) bis c)",
+        "text": "je richtiges Argument mit Begründung, z. B. Kosten aus a) bis c)",
         "punkte": 3
        },
        {
-        "text": "zweites Argument (z. B. Aufwand, Sicherheit, Wachstum)",
+        "text": "je richtiges Argument mit Begründung, z. B. Aufwand, Sicherheit oder Wachstum",
         "punkte": 3
        }
       ]
@@ -3061,11 +3061,11 @@
       ],
       "hinweise": [
        {
-        "text": "erste Reaktion beschrieben (z. B. Nutzen erklären)",
+        "text": "je richtige Reaktion mit Beschreibung, z. B. Nutzen erklären",
         "punkte": 2
        },
        {
-        "text": "zweite Reaktion beschrieben (z. B. Alternative anbieten)",
+        "text": "je richtige Reaktion mit Beschreibung, z. B. Alternative anbieten",
         "punkte": 2
        }
       ]
@@ -3074,7 +3074,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer."
+       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -3809,7 +3809,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Minuten Ausfall das SLA im Monat erlaubt."
+       "Berechnen Sie, wie viele Minuten Ausfall das SLA im Monat erlaubt. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -4121,7 +4121,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in Euro."
+       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5067,6 +5067,4924 @@
        {
         "text": "Spiegelpaare aus der Kapazität ermittelt",
         "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u78",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 78,
+   "firma": "Heller Brückenbau Ingenieurgesellschaft mbH",
+   "ausgangssituation": [
+    "Die Heller Brückenbau Ingenieurgesellschaft mbH beschafft ein Speichersystem für 40 TB Daten. Auswertungen zeigen: 12 % der Daten werden häufig genutzt (heiße Daten), der Rest selten. Ein TB Nutzkapazität kostet als SSD 180 €, als HDD 30 €. Die SSD-Stufe soll 25 % Reserve über den heißen Daten haben."
+   ],
+   "aufgabe": {
+    "titel": "Speicher-Tiering für einen Dateiserver planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie vergleichen ein System mit zwei Stufen (Tiering) mit einem reinen SSD-System (All-Flash) für 40 TB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Größen in TB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "heiße Daten",
+         "art": "zahl",
+         "loesung": [
+          "4,8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "SSD-Stufe mit Reserve",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "HDD-Stufe für die übrigen Daten",
+         "art": "zahl",
+         "loesung": [
+          "35,2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "heiß: 40 TB · 0,12 = 4,8 TB",
+       "SSD-Stufe: 4,8 TB · 1,25 = 6 TB",
+       "HDD-Stufe: 40 TB − 4,8 TB = 35,2 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Kostenvergleich."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten Tiering in €",
+         "art": "zahl",
+         "loesung": [
+          "2136"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kosten All-Flash in €",
+         "art": "zahl",
+         "loesung": [
+          "7200"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einsparung in €",
+         "art": "zahl",
+         "loesung": [
+          "5064"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einsparung in Prozent (zwei Nachkommastellen)",
+         "art": "zahl",
+         "loesung": [
+          "70,33"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Tiering: 6 · 180 € + 35,2 · 30 € = 1.080 € + 1.056 € = 2.136 €",
+       "All-Flash: 40 · 180 € = 7.200 €",
+       "Einsparung 5.064 €; 5.064 / 7.200 = 70,33 %"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Schritte des automatischen Tierings, Erfassen und Verschieben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Erfassen: Das System zählt laufend die Zugriffe je Datenblock.",
+       "Verschieben: In festen Abständen (z. B. nachts) verschiebt es häufig genutzte Blöcke auf die SSD-Stufe und selten genutzte auf die HDD-Stufe."
+      ],
+      "hinweise": [
+       {
+        "text": "Zugriffe je Block werden gezählt",
+        "punkte": 2
+       },
+       {
+        "text": "regelmäßiges Verschieben zwischen den Stufen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Risiko bei plötzlich geänderten Zugriffsmustern entsteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Werden plötzlich andere Daten wichtig (z. B. ein wieder aufgenommenes Projekt), liegen sie zunächst auf den langsamen HDDs und bleiben bis zur nächsten Verschiebung langsam."
+      ],
+      "hinweise": [
+       {
+        "text": "neu genutzte Daten liegen bis zur nächsten Verschiebung auf HDD",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen gegen dieses Risiko."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zusätzlicher SSD-Cache",
+       "wichtige Volumes fest auf der SSD-Stufe halten (Pinning)",
+       "Verschiebung häufiger ausführen",
+       "vor bekannten Spitzen Daten vorab verschieben"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Größe der SSD-Stufe in TB, wenn die heißen Daten um 50 % wachsen und die Reserve bleibt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4,8 TB · 1,5 = 7,2 TB",
+       "7,2 TB · 1,25 = 9 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Wachstum und Reserve nacheinander angewendet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u79",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 79,
+   "firma": "Werbeagentur Funkenflug",
+   "ausgangssituation": [
+    "Die Werbeagentur Funkenflug mit 35 Mitarbeitern speichert ihre Projektdaten bisher auf den lokalen Platten eines Servers. Geplant sind zwei Virtualisierungshosts und ein zentraler Speicher. Die Mitarbeiter arbeiten mit Windows und macOS, die Rechte werden im Active Directory vergeben."
+   ],
+   "aufgabe": {
+    "titel": "NAS oder SAN für eine Werbeagentur",
+    "punkte": 20,
+    "einleitung": [
+     "Sie beraten die Agentur bei der Wahl des Speichers."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Speicherarten, NAS und SAN, mit Zugriffsart und Protokollen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "NAS arbeitet dateibasiert: Das Gerät verwaltet das Dateisystem selbst, Clients greifen per SMB oder NFS über das LAN auf Freigaben zu.",
+       "SAN arbeitet blockbasiert: Server sehen LUNs wie lokale Platten und formatieren sie selbst; Protokolle sind iSCSI oder Fibre Channel, meist in einem eigenen Speichernetz."
+      ],
+      "hinweise": [
+       {
+        "text": "NAS: dateibasiert, SMB/NFS über das LAN",
+        "punkte": 3
+       },
+       {
+        "text": "SAN: blockbasiert, iSCSI/Fibre Channel, LUNs",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Protokolle, die blockbasiert auf Speicher zugreifen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "SMB",
+        "NFS",
+        "iSCSI",
+        "Fibre Channel",
+        "FTP"
+       ],
+       "richtig": [
+        2,
+        3
+       ]
+      },
+      "loesung": [
+       "iSCSI und Fibre Channel sind blockbasiert; SMB, NFS und FTP arbeiten mit Dateien."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Einsätze, Dateifreigaben und Datenspeicher der VMs, welche Speicherart passt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Dateifreigaben: NAS mit SMB, weil Windows und macOS SMB beherrschen, Rechte über das Active Directory vergeben werden und Snapshots als Vorgängerversionen dienen.",
+       "VM-Datenspeicher: Blockspeicher per iSCSI oder Fibre Channel, auf den beide Hosts gleichzeitig zugreifen; das ist Voraussetzung für Live-Migration und Hochverfügbarkeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Dateifreigaben: NAS/SMB mit Begründung",
+        "punkte": 3
+       },
+       {
+        "text": "VM-Speicher: Blockspeicher für beide Hosts mit Begründung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was „Unified Storage“ bedeutet und welchen Vorteil die Agentur davon hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Unified-Storage-System bietet Dateizugriff (SMB, NFS) und Blockzugriff (iSCSI, FC) in einem Gerät. Die Agentur muss nur ein System kaufen und verwalten und nutzt gemeinsame Snapshot- und Replikationsfunktionen."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei- und Blockzugriff in einem Gerät, ein System zu verwalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Ausstattungsmerkmale, die ein Unified-Storage-System haben sollte, weil alles an einem Gerät hängt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zwei Controller",
+       "redundante Netzteile",
+       "redundante Netzwerkanschlüsse",
+       "Replikation auf ein zweites System",
+       "Wartungsvertrag mit kurzer Reaktionszeit"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u80",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 80,
+   "firma": "Sanitärgroßhandel Bergmann KG",
+   "ausgangssituation": [
+    "Der Datenbankserver der Sanitärgroßhandel Bergmann KG braucht in der Spitze 1.200 MB/s Durchsatz zum Speichersystem. Die volle Leistung soll auch beim Ausfall eines Pfades erhalten bleiben. Zur Auswahl stehen iSCSI über 10-GbE- oder 25-GbE-Ports und Fibre Channel mit 16 Gbit/s (16GFC, etwa 1.600 MB/s je Port). Für iSCSI rechnen Sie mit 10 % Protokoll-Overhead."
+   ],
+   "aufgabe": {
+    "titel": "Fibre Channel oder iSCSI für ein neues SAN",
+    "punkte": 20,
+    "einleitung": [
+     "Die IT der Firma betreut bisher nur Ethernet-Netze."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den nutzbaren Durchsatz je Port für iSCSI in MB/s."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "10 GbE",
+         "art": "zahl",
+         "loesung": [
+          "1125"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "25 GbE",
+         "art": "zahl",
+         "loesung": [
+          "2812,5"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "10 GbE: 10.000 Mbit/s / 8 = 1.250 MB/s, abzüglich 10 %: 1.125 MB/s",
+       "25 GbE: 25.000 Mbit/s / 8 = 3.125 MB/s, abzüglich 10 %: 2.812,5 MB/s"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "iSCSI 10 GbE",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "iSCSI 25 GbE",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "16GFC",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "10 GbE: ein Port reicht nicht (1.125 < 1.200), zwei für die Leistung, ein dritter als Reserve: 3",
+       "25 GbE: einer reicht, einer Reserve: 2",
+       "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile von Fibre Channel gegenüber iSCSI."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "verlustfreies, eigenes Speichernetz",
+       "sehr niedrige Latenz",
+       "vollständig vom LAN getrennt, keine Störung durch anderen Verkehr",
+       "kleinere Angriffsfläche"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nachteile von Fibre Channel gegenüber iSCSI."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "teure HBAs",
+       "teure FC-Switches",
+       "eigenes Fachwissen nötig (Zoning, WWN)",
+       "eigene Verkabelung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Technik Sie der Firma empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "iSCSI über 25 GbE: Zwei Ports reichen für Leistung und Reserve, die vorhandene Ethernet-Technik und das Wissen der IT werden genutzt, und es fallen keine teuren FC-Switches an. (Fibre Channel ist richtig, wenn mit Latenz und Trennung begründet.)"
+      ],
+      "hinweise": [
+       {
+        "text": "schlüssige Empfehlung mit Bezug auf Ports, Kosten oder Wissen der IT",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für die Vorgabe „volle Leistung beim Ausfall eines Pfades“ ein Port mehr nötig ist als für die Leistung allein."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fällt ein Pfad aus, müssen die übrigen Ports den ganzen Durchsatz allein tragen. Deshalb wird zur Zahl der Ports für 1.200 MB/s ein weiterer als Reserve geplant (N+1)."
+      ],
+      "hinweise": [
+       {
+        "text": "übrige Ports tragen die Last allein, daher N+1",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u81",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 81,
+   "firma": "Verlagshaus Morgenstern GmbH",
+   "ausgangssituation": [
+    "Das Verlagshaus Morgenstern GmbH sichert 20 TB Daten. Aufbewahrt werden vier wöchentliche Vollsicherungen und 24 inkrementelle Sicherungen mit je 0,5 TB. Der Hersteller einer Backup-Appliance verspricht einen Reduktionsfaktor von 8:1 durch Deduplizierung und Kompression."
+   ],
+   "aufgabe": {
+    "titel": "Deduplizierung im Backupspeicher bewerten",
+    "punkte": 20,
+    "einleitung": [
+     "Ein großer Teil der Daten sind Bilder und PDF-Dateien des Verlags."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Datenmengen in TB."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "logische Datenmenge aller Sicherungen",
+         "art": "zahl",
+         "loesung": [
+          "92"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "physischer Speicher bei 8:1",
+         "art": "zahl",
+         "loesung": [
+          "11,5"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "logisch: 4 · 20 TB + 24 · 0,5 TB = 80 + 12 = 92 TB",
+       "physisch: 92 TB / 8 = 11,5 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Einsparung an Speicher in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 87.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "1 − 1/8 = 0,875 = 87,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel 1 − 1/8 angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum gerade Vollsicherungen gut dedupliziert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Vollsicherung enthält größtenteils dieselben Datenblöcke wie die der Vorwoche. Die Deduplizierung speichert jeden Block nur einmal und ersetzt Wiederholungen durch Verweise."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Blöcke der Vorwoche werden nur einmal gespeichert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Arten von Daten, bei denen die Deduplizierung kaum wirkt."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Videos",
+       "Bilder (JPEG)",
+       "ZIP-Archive bzw. komprimierte Dateien",
+       "verschlüsselte Datenbanken",
+       "von Ransomware verschlüsselte Dateien",
+       "PDF-Dateien mit eingebetteten Bildern"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen, die das für die Planung des Backupspeichers hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Den versprochenen Faktor nicht ungeprüft übernehmen, sondern mit eigenen Daten testen und Reserve einplanen.",
+       "Verschlüsselung erst im Backupziel nach der Deduplizierung einsetzen; außerdem dauert die Rücksicherung länger, weil die Daten wieder zusammengesetzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. Faktor testen und Reserve",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Folge mit Erläuterung, z. B. Reihenfolge der Verschlüsselung oder Dauer der Rücksicherung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Ein Test mit den eigenen Daten ergibt nur den Faktor 3:1. Berechnen Sie den physischen Speicherbedarf in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 30.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "92 TB / 3 = 30,67 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "logische Menge durch 3 geteilt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u82",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 82,
+   "firma": "Notariat Dr. Engel & Kollegen",
+   "ausgangssituation": [
+    "Das Notariat Dr. Engel & Kollegen schützt ein Volume mit 10 TB Daten mit Snapshots: stündlich (24 Stück aufbewahrt) und täglich (14 Stück aufbewahrt). Pro Tag ändern sich etwa 2 % der Daten. Auf die berechnete Snapshot-Größe kommen 20 % Reserve."
+   ],
+   "aufgabe": {
+    "titel": "Snapshot-Reserve im Speichersystem planen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie schätzen den Platzbedarf und erklären die Technik."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Änderungen pro Tag in TB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 0.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 TB · 0,02 = 0,2 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "2 % von 10 TB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Platzbedarf der täglichen Snapshots in TB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 2.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 · 0,2 TB = 2,8 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "14 Tage mit den täglichen Änderungen multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Platzbedarf mit Reserve in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 3.36,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,8 TB · 1,2 = 3,36 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "20 % Reserve aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die stündlichen Snapshots kaum zusätzlichen Platz brauchen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie liegen alle innerhalb des letzten Tages; ihre geänderten Blöcke sind schon in den Änderungen dieses Tages enthalten, die der tägliche Snapshot ohnehin festhält."
+      ],
+      "hinweise": [
+       {
+        "text": "stündliche Änderungen sind Teil der Tagesänderung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Punkte: wie ein Snapshot technisch funktioniert und warum er in Sekunden erstellt ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Snapshot friert den aktuellen Stand der Blockverweise ein; Änderungen landen danach an einer neuen Stelle (Redirect-on-Write) oder der alte Block wird vorher gesichert (Copy-on-Write).",
+       "Er kopiert beim Erstellen keine Daten, nur die Verweise; deshalb dauert er Sekunden, und nur geänderte Blöcke belegen später Platz."
+      ],
+      "hinweise": [
+       {
+        "text": "Copy-on-Write bzw. Redirect-on-Write erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "keine Datenkopie beim Erstellen, nur Verweise",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum Snapshots auf demselben Speichersystem kein Backup ersetzen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sie liegen auf denselben Platten: Fällt das RAID oder der Controller aus oder brennt der Serverraum, sind auch die Snapshots verloren.",
+       "Ein Angreifer mit Administratorzugang zum Speichersystem kann die Snapshots löschen; ein Backup gehört auf ein getrenntes, möglichst unveränderbares System an einem anderen Ort."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Hardware bzw. gleicher Ort als Argument",
+        "punkte": 3
+       },
+       {
+        "text": "Löschen durch Angreifer bzw. fehlende Trennung als Argument",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Einsatzzwecke, für die Snapshots das Backup sinnvoll ergänzen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gelöschte Dateien schnell wiederherstellen",
+       "Vorgängerversionen für die Mitarbeiter",
+       "Stand vor Updates sichern",
+       "konsistenter Stand für die Datensicherung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u83",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 83,
+   "firma": "Steuerbüro Haverkamp",
+   "ausgangssituation": [
+    "Das Steuerbüro Haverkamp mit 25 Arbeitsplätzen speichert alle Daten auf einem Server. Jede Nacht sichert eine Software die Daten auf ein NAS im selben Serverschrank. Freitags nimmt der Inhaber eine USB-Festplatte mit einer Kopie der Sicherung mit nach Hause; dort bleibt sie bis zum nächsten Freitag an seinem Notebook angeschlossen. Eine Rücksicherung wurde noch nie getestet."
+   ],
+   "aufgabe": {
+    "titel": "Datensicherung nach der 3-2-1-1-0-Regel prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen das Konzept gegen die 3-2-1-1-0-Regel."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Bedeutung der fünf Ziffern der 3-2-1-1-0-Regel."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "3: drei Kopien der Daten",
+       "2: auf zwei verschiedenen Medien bzw. Systemen",
+       "1: eine Kopie außer Haus",
+       "1: eine Kopie offline oder unveränderbar",
+       "0: null Fehler bei der geprüften Wiederherstellung"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ziffern der Regel, die das heutige Konzept nicht erfüllt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "3 Kopien",
+        "2 Medien",
+        "1 Kopie außer Haus",
+        "1 Kopie offline oder unveränderbar",
+        "0 Fehler bei der Wiederherstellung"
+       ],
+       "richtig": [
+        3,
+        4
+       ]
+      },
+      "loesung": [
+       "Erfüllt: drei Kopien (Server, NAS, USB-Platte), zwei Medien (formal), eine außer Haus (wöchentlich).",
+       "Nicht erfüllt: offline (USB-Platte hängt dauernd am Notebook) und 0 Fehler (nie getestet)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide nicht erfüllten Ziffern, warum das Konzept sie verfehlt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Offline: Die USB-Platte ist dauernd am Notebook angeschlossen; Ransomware auf dem Notebook kann sie mit verschlüsseln.",
+       "0 Fehler: Ohne Test der Rücksicherung weiß niemand, ob die Sicherungen vollständig und lesbar sind."
+      ],
+      "hinweise": [
+       {
+        "text": "offline verfehlt, weil die Platte dauernd angeschlossen ist",
+        "punkte": 3
+       },
+       {
+        "text": "0 Fehler verfehlt, weil nie getestet wurde",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Verbesserungen für das Steuerbüro."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "USB-Platte nach der Kopie sofort trennen, zwei Platten im Wechsel nutzen und verschlüsseln (Mandantendaten unterliegen der Schweigepflicht).",
+       "Zusätzlich ein Cloud-Backup mit Unveränderbarkeit (Object Lock) einrichten oder das NAS in einen anderen Brandabschnitt stellen und mit eigenen Zugangsdaten schützen.",
+       "Regelmäßige, dokumentierte Rücksicherungstests und automatische Prüfung der Sicherungen durch die Software."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Platte trennen, Wechsel, Verschlüsselung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. unveränderbare Kopie, NAS getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Rücksicherungstests",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u84",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 84,
+   "firma": "Filmproduktion Weitwinkel GmbH",
+   "ausgangssituation": [
+    "Die Filmproduktion Weitwinkel GmbH schreibt jeden Samstag 45 TB als Vollsicherung auf LTO-9-Bänder. Ein Band fasst 18 TB (nativ), ein Laufwerk schreibt 400 MB/s (nativ). Das Backupfenster reicht von Samstag 18 Uhr bis Sonntag 6 Uhr. Rechnen Sie ohne Kompression mit 1 TB = 1.000.000 MB und 1 MB = 8 Mbit."
+   ],
+   "aufgabe": {
+    "titel": "LTO-Bandsicherung im Backupfenster planen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Daten kommen über das Netzwerk von einem Backupserver."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Bänder je Vollsicherung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bänder",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "45 TB / 18 TB = 2,5, also 3 Bänder"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Bänder aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Sicherung mit einem Laufwerk in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 31.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "45.000.000 MB / 400 MB/s = 112.500 s",
+       "112.500 s / 3.600 = 31,25 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in MB durch 400 MB/s geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Laufwerke, die für das Backupfenster nötig ist."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Laufwerke",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Backupfenster 12 h; 31,25 h / 12 h = 2,6, also 3 Laufwerke"
+      ],
+      "hinweise": [
+       {
+        "text": "Backupfenster mit 12 Stunden angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Laufwerke aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate in Gbit/s, die der Backupserver für drei Laufwerke liefern muss. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 9.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 400 MB/s = 1.200 MB/s",
+       "1.200 MB/s · 8 = 9.600 Mbit/s = 9,6 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Laufwerke in Mbit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit dem Ergebnis aus c), ob ein 10-GbE-Anschluss des Backupservers ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: 9,6 Gbit/s würden den Anschluss schon ohne Protokoll-Overhead fast vollständig auslasten; besser 25 GbE oder mehrere Anschlüsse."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich 9,6 Gbit/s mit 10 Gbit/s und Overhead",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Bänder üblicherweise erst nach einer Zwischensicherung auf Festplatten beschrieben werden (Disk-to-Disk-to-Tape)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bandlaufwerke brauchen einen gleichmäßigen Datenstrom; reißt er ab, stoppt und spult das Band ständig (Shoe-Shining), das bremst und verschleißt. Eine Festplatten-Zwischensicherung liefert die Daten schnell und gleichmäßig."
+      ],
+      "hinweise": [
+       {
+        "text": "gleichmäßiger Datenstrom nötig, sonst Shoe-Shining",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Vorteile von Band als Sicherungsmedium."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "offline gelagert und vor Ransomware geschützt",
+       "lange haltbar",
+       "günstig je TB",
+       "als WORM-Band unveränderbar",
+       "leicht außer Haus zu bringen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u85",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 85,
+   "firma": "Molkereigenossenschaft Wiesengrund eG",
+   "ausgangssituation": [
+    "Der Virtualisierungscluster der Molkereigenossenschaft Wiesengrund eG besteht aus drei Hosts mit je zwei CPUs zu 16 Kernen und 384 GB Arbeitsspeicher. Der Hypervisor belegt je Host 16 GB. Heute laufen 40 VMs mit zusammen 180 vCPU und 720 GB Arbeitsspeicher. Neu hinzukommen sollen zwölf VMs mit je 4 vCPU und 16 GB."
+   ],
+   "aufgabe": {
+    "titel": "Cluster-Erweiterung um zwölf VMs prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Vorgaben: höchstens 3 vCPU je physischem Kern, Arbeitsspeicher wird nicht überbucht, der Cluster muss den Ausfall eines Hosts verkraften (N+1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "228"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Arbeitsspeicher der VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "912"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "physische Kerne der drei Hosts",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nutzbarer Arbeitsspeicher der drei Hosts in GB",
+         "art": "zahl",
+         "loesung": [
+          "1104"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "vCPU: 180 + 12 · 4 = 228",
+       "RAM: 720 GB + 12 · 16 GB = 912 GB",
+       "Kerne: 3 · 2 · 16 = 96",
+       "nutzbarer RAM: 3 · (384 − 16) GB = 1.104 GB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern bei drei laufenden Hosts. Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "vCPU je Kern",
+       "ergebnis": 2.375,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "228 / 96 = 2,375 : 1, also unter 3 : 1"
+      ],
+      "hinweise": [
+       {
+        "text": "vCPU durch Kerne geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Verhältnis vCPU je physischem Kern, wenn ein Host ausgefallen ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "vCPU je Kern",
+       "ergebnis": 3.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "zwei Hosts: 64 Kerne; 228 / 64 = 3,56 : 1"
+      ],
+      "hinweise": [
+       {
+        "text": "Kerne von zwei Hosts angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den nutzbaren Arbeitsspeicher in GB, wenn ein Host ausgefallen ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 736,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · (384 − 16) GB = 736 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Hypervisor-Anteil je Host abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Vorgaben, CPU-Verhältnis und Arbeitsspeicher, ob sie beim Ausfall eines Hosts eingehalten werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "CPU: 3,56 : 1 liegt über der Grenze 3 : 1, die Vorgabe ist verletzt.",
+       "Arbeitsspeicher: 736 GB reichen nicht für 912 GB; nach einem Ausfall könnten nicht alle VMs neu starten. N+1 ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "CPU-Verhältnis mit 3,56 gegen 3 als verletzt begründet",
+        "punkte": 3
+       },
+       {
+        "text": "Arbeitsspeicher mit 736 GB gegen 912 GB als verletzt begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl gleicher Hosts, die der Cluster nach der Erweiterung braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Mit vier Hosts laufen nach einem Ausfall noch drei: 96 Kerne (2,375 : 1) und 1.104 GB, beides reicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung mit drei verbleibenden Hosts",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Überbuchung des Arbeitsspeichers (Ballooning, Auslagern) keine Lösung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Überbuchung holt Speicher per Ballooning aus den Gästen oder lagert ihn auf Datenträger aus; das bremst alle VMs stark, und zwar gerade im Störfall, wenn ohnehin alle VMs auf weniger Hosts laufen. Außerdem bliebe das CPU-Verhältnis überschritten."
+      ],
+      "hinweise": [
+       {
+        "text": "starker Leistungseinbruch genau im Störfall",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u86",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 86,
+   "firma": "Versicherungsmakler Lindqvist GmbH",
+   "ausgangssituation": [
+    "Der Cluster des Versicherungsmaklers Lindqvist GmbH besteht aus vier gleichen Hosts mit je 512 GB Arbeitsspeicher. Fällt ein Host aus, sollen alle VMs automatisch neu starten. Die Admission Control wird prozentual eingestellt. Die VMs belegen zusammen 1.400 GB Arbeitsspeicher."
+   ],
+   "aufgabe": {
+    "titel": "HA-Cluster mit Admission Control einrichten",
+    "punkte": 20,
+    "einleitung": [
+     "Später soll ein fünfter gleicher Host hinzukommen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Reserve in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Arbeitsspeicher gesamt in GB",
+         "art": "zahl",
+         "loesung": [
+          "2048"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "für VMs nutzbar in GB",
+         "art": "zahl",
+         "loesung": [
+          "1536"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frei nach den heutigen VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "136"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "ein Host von vier: 1/4 = 25 %",
+       "4 · 512 GB = 2.048 GB, Reserve 512 GB, nutzbar 1.536 GB",
+       "1.536 − 1.400 = 136 GB frei"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Reserve in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Arbeitsspeicher gesamt in GB",
+         "art": "zahl",
+         "loesung": [
+          "2560"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "für VMs nutzbar in GB",
+         "art": "zahl",
+         "loesung": [
+          "2048"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "frei nach den heutigen VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "648"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "ein Host von fünf: 1/5 = 20 %",
+       "5 · 512 GB = 2.560 GB, Reserve weiter 512 GB, nutzbar 2.048 GB",
+       "2.048 − 1.400 = 648 GB frei"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der HA-Cluster bei einem Hostausfall arbeitet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Hosts überwachen sich gegenseitig über Heartbeats (Netzwerk und gemeinsamer Speicher). Fällt ein Host aus, starten seine VMs automatisch auf den übrigen Hosts neu."
+      ],
+      "hinweise": [
+       {
+        "text": "Überwachung per Heartbeat und Neustart der VMs auf anderen Hosts",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der HA-Cluster keinen unterbrechungsfreien Betrieb bietet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die VMs werden neu gestartet: Sie sind für die Dauer des Neustarts nicht erreichbar, und Daten, die nur im Arbeitsspeicher standen, gehen verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "Neustart mit Ausfallzeit und Verlust ungespeicherter Daten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe der Admission Control."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie verhindert, dass mehr VMs gestartet werden, als nach dem Ausfall eines Hosts auf den übrigen Platz hätten; dafür hält sie den eingestellten Anteil (hier 25 %) frei."
+      ],
+      "hinweise": [
+       {
+        "text": "hält Reserve frei, damit nach einem Ausfall alle VMs Platz haben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie für den Neustart Startprioritäten festlegen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dienste hängen voneinander ab: zuerst Domänencontroller und DNS, dann Datenbanken, zuletzt Anwendungsserver; sonst starten Anwendungen ohne ihre Grundlagen und laufen fehlerhaft."
+      ],
+      "hinweise": [
+       {
+        "text": "Abhängigkeiten der Dienste bestimmen die Reihenfolge",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u87",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 87,
+   "firma": "Brauerei Zum Hopfengarten",
+   "ausgangssituation": [
+    "Ein Host der Brauerei Zum Hopfengarten soll während der Arbeitszeit ein Firmware-Update erhalten. Vorher werden seine VMs per Live-Migration auf andere Hosts verschoben. Die größte VM hat 64 GB Arbeitsspeicher; außerdem laufen auf dem Host sechs VMs mit je 16 GB. Das Migrationsnetz hat heute 10 Gbit/s, geplant sind 25 Gbit/s. Rechnen Sie mit 1 GB = 8 Gbit und ohne Overhead."
+   ],
+   "aufgabe": {
+    "titel": "Live-Migration für ein Firmware-Update planen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die Wartung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Mindestdauer der ersten Übertragung des Arbeitsspeichers der größten VM in Sekunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "bei 10 Gbit/s",
+         "art": "zahl",
+         "loesung": [
+          "51,2"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "bei 25 Gbit/s",
+         "art": "zahl",
+         "loesung": [
+          "20,48"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "64 GB · 8 = 512 Gbit",
+       "512 / 10 = 51,2 s",
+       "512 / 25 = 20,48 s"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mindestdauer in Sekunden, um den Arbeitsspeicher aller VMs des Hosts bei 25 Gbit/s zu übertragen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 51.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 GB + 6 · 16 GB = 160 GB = 1.280 Gbit",
+       "1.280 / 25 = 51,2 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitsspeicher aller VMs addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Migration in der Praxis länger dauert als berechnet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Während der Übertragung läuft die VM weiter und ändert Speicherseiten; diese werden in weiteren Runden nachkopiert, bis nur noch wenig übrig ist."
+      ],
+      "hinweise": [
+       {
+        "text": "geänderte Seiten werden in weiteren Runden nachkopiert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Benutzer von der Migration kaum etwas merken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zum Schluss wird die VM nur Millisekunden bis wenige Sekunden angehalten, der Rest und der CPU-Zustand werden übertragen; Netzwerkverbindungen bleiben bestehen, weil der Zielhost per ARP den Switches den neuen Port mitteilt."
+      ],
+      "hinweise": [
+       {
+        "text": "nur kurze Pause am Ende, Verbindungen bleiben bestehen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Voraussetzungen für eine Live-Migration zwischen zwei Hosts."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gemeinsamer Speicher (oder zusätzlich Speichermigration)",
+       "kompatible CPUs (gleicher Hersteller bzw. Kompatibilitätsmodus)",
+       "gleiche Netzwerke und VLANs auf beiden Hosts",
+       "genug freie Ressourcen auf dem Zielhost",
+       "eigenes, schnelles Migrationsnetz",
+       "keine lokal eingebundenen Geräte wie USB-Dongles oder lokale ISO-Dateien"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu Sie den Host vor dem Update in den Wartungsmodus versetzen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Wartungsmodus verschiebt der Cluster alle VMs vom Host weg und startet dort keine neuen; erst wenn der Host leer ist, wird das Update eingespielt und neu gestartet."
+      ],
+      "hinweise": [
+       {
+        "text": "VMs werden verschoben, keine neuen auf dem Host",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u88",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 88,
+   "firma": "Pfotenglück Tierfutter-Versand GmbH",
+   "ausgangssituation": [
+    "Die Pfotenglück Tierfutter-Versand GmbH betreibt 20 kleine interne Webdienste, bisher jeden in einer eigenen Linux-VM. Jede VM braucht 2 GB Arbeitsspeicher für das Betriebssystem und 0,5 GB für den Dienst."
+   ],
+   "aufgabe": {
+    "titel": "Interne Webdienste in Container verlagern",
+    "punkte": 22,
+    "einleitung": [
+     "Geplant ist, alle Dienste als Container in einer Linux-VM mit Container-Laufzeit zu betreiben (Grundbedarf 4 GB, je Container 0,5 GB)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "20 VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "50"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Container-Variante in GB",
+         "art": "zahl",
+         "loesung": [
+          "14"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis in GB",
+         "art": "zahl",
+         "loesung": [
+          "36"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "72"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "VMs: 20 · (2 + 0,5) GB = 50 GB",
+       "Container: 4 GB + 20 · 0,5 GB = 14 GB",
+       "Ersparnis: 36 GB = 72 %"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Techniken, VM und Container, mit ihrem technischen Aufbau."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "VM: vollständiges Betriebssystem mit eigenem Kernel auf virtueller Hardware, die der Hypervisor bereitstellt.",
+       "Container: teilt sich den Kernel des Hosts und ist nur über Namespaces und cgroups getrennt; das Image enthält nur Anwendung und Bibliotheken."
+      ],
+      "hinweise": [
+       {
+        "text": "VM mit eigenem Betriebssystem und Kernel auf virtueller Hardware",
+        "punkte": 3
+       },
+       {
+        "text": "Container mit geteiltem Kernel, getrennt durch Namespaces/cgroups",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Container und VMs hinsichtlich Ressourcenbedarf und Trennung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ressourcen: Container starten in Sekunden und brauchen wenig Arbeitsspeicher; VMs brauchen je ein ganzes Betriebssystem.",
+       "Trennung: VMs sind durch den Hypervisor stärker voneinander getrennt; Container teilen den Kernel, eine Lücke im Kernel betrifft alle."
+      ],
+      "hinweise": [
+       {
+        "text": "Ressourcenbedarf gegenübergestellt",
+        "punkte": 2
+       },
+       {
+        "text": "Stärke der Trennung gegenübergestellt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, für welche Dienste Sie weiterhin VMs einsetzen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Dienste, die ein anderes Betriebssystem brauchen (z. B. Windows-Anwendungen), passen nicht in Linux-Container.",
+       "Dienste mit hohen Anforderungen an die Trennung (z. B. in der DMZ oder für verschiedene Mandanten) oder Software, die der Hersteller nur als VM unterstützt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. anderes Betriebssystem",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Trennung oder Herstellervorgabe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei Funktionen des Linux-Kernels, auf denen die Trennung von Containern beruht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Namespaces",
+       "cgroups (Control Groups)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u89",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 89,
+   "firma": "Spielwarenhandel Kunterbunt GmbH",
+   "ausgangssituation": [
+    "Bei der Spielwarenhandel Kunterbunt GmbH bilden zwei Hosts mit je zwei CPUs zu 12 Kernen einen Cluster. Es laufen zehn Windows-Server-VMs, die per Live-Migration zwischen den Hosts wandern; jeder Host muss alle VMs ausführen dürfen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Lizenzregeln und Preise (angenommen)",
+     "spalten": [
+      "Regel",
+      "Angabe"
+     ],
+     "zeilen": [
+      [
+       "Zählung",
+       "je physischem Kern, mindestens 8 Kerne je CPU und 16 Kerne je Server"
+      ],
+      [
+       "Standard Edition",
+       "je vollständiger Lizenzierung aller Kerne 2 VMs; 70 € je Kernlizenz"
+      ],
+      [
+       "Datacenter Edition",
+       "unbegrenzt viele VMs; 400 € je Kernlizenz"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Windows Server im Virtualisierungscluster lizenzieren",
+    "punkte": 20,
+    "einleitung": [
+     "Lizenzregeln und angenommene Preise stehen in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Kernlizenzen, die ein Host für eine vollständige Lizenzierung braucht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kernlizenzen",
+       "ergebnis": 24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 · 12 = 24 Kerne; das liegt über den Mindestwerten (8 je CPU, 16 je Server)"
+      ],
+      "hinweise": [
+       {
+        "text": "Mindestwerte geprüft",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zahl der Kernlizenzen für zehn VMs je Host."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Standard je Host",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Standard für den Cluster",
+         "art": "zahl",
+         "loesung": [
+          "240"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Datacenter für den Cluster",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Standard: 10 VMs / 2 = 5 vollständige Lizenzierungen, 5 · 24 = 120 je Host, 240 für beide",
+       "Datacenter: 24 je Host, 48 für beide"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Lizenzkosten in Euro mit der Standard Edition für den Cluster."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 16800,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "240 · 70 € = 16.800 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kernlizenzen aus b) mit dem Preis multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Lizenzkosten in Euro mit der Datacenter Edition für den Cluster."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 19200,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "48 · 400 € = 19.200 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kernlizenzen aus b) mit dem Preis multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Standard Edition in Euro, wenn später 14 VMs laufen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 23520,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "14 / 2 = 7 Lizenzierungen je Host, 7 · 24 = 168 je Host, 336 für beide",
+       "336 · 70 € = 23.520 €"
+      ],
+      "hinweise": [
+       {
+        "text": "sieben vollständige Lizenzierungen je Host",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Edition Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Datacenter: Heute ist Standard 2.400 € günstiger, aber schon bei 14 VMs kostet Standard 4.320 € mehr. Datacenter erlaubt beliebig viele VMs und passt zu wandernden VMs im Cluster. (Standard ist richtig, wenn begründet keine weiteren VMs geplant sind.)"
+      ],
+      "hinweise": [
+       {
+        "text": "schlüssige Empfehlung mit den Kosten aus c) und d)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die Sie bei der Lizenzierung beachten müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zugriffslizenzen (CALs) für Benutzer oder Geräte",
+       "RDS-CALs für Remotedesktop",
+       "Übertragung auf andere Hardware nur alle 90 Tage ohne Zusatzrechte",
+       "Software Assurance für flexible Übertragung",
+       "Lizenzen eines anderen Hypervisors kommen dazu"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u90",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 90,
+   "firma": "Bildungszentrum Weserland",
+   "ausgangssituation": [
+    "Das Bildungszentrum Weserland will 120 virtuelle Desktops (VDI) mit je 2 vCPU und 6 GB Arbeitsspeicher bereitstellen. Ein Host hat 32 Kerne und 512 GB Arbeitsspeicher, davon belegt der Hypervisor 32 GB. Für VDI sind bis zu 5 vCPU je Kern vertretbar, Arbeitsspeicher wird nicht überbucht. Der Betrieb soll den Ausfall eines Hosts verkraften."
+   ],
+   "aufgabe": {
+    "titel": "Virtuelle Desktops für ein Schulungszentrum",
+    "punkte": 20,
+    "einleitung": [
+     "Alle Kurse beginnen morgens um 8 Uhr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Arbeitsspeicher gesamt in GB",
+         "art": "zahl",
+         "loesung": [
+          "720"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nutzbarer Arbeitsspeicher je Host in GB",
+         "art": "zahl",
+         "loesung": [
+          "480"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Hosts für den Arbeitsspeicher",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vCPU gesamt",
+         "art": "zahl",
+         "loesung": [
+          "240"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nötige Kerne bei 5 : 1",
+         "art": "zahl",
+         "loesung": [
+          "48"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Hosts für die CPU",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "RAM: 120 · 6 GB = 720 GB; je Host 512 − 32 = 480 GB; 720 / 480 = 1,5, also 2 Hosts",
+       "CPU: 120 · 2 = 240 vCPU; 240 / 5 = 48 Kerne; 48 / 32 = 1,5, also 2 Hosts"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Hosts mit N+1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 Hosts plus 1 Reserve = 3"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Reserve-Host addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Besonderheit VDI morgens um 8 Uhr für den Speicher hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Starten alle Teilnehmer gleichzeitig ihre Desktops (Boot Storm), lesen 120 Betriebssysteme zugleich vom Speicher; die Last auf dem Speicher ist dann um ein Vielfaches höher als im Betrieb."
+      ],
+      "hinweise": [
+       {
+        "text": "gleichzeitiger Start erzeugt sehr hohe Speicherlast (Boot Storm)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen gegen diese Last."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "schnelle SSDs",
+       "Desktops vor Kursbeginn automatisch gestaffelt starten",
+       "Lese-Cache im Speichersystem bzw. Host"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich für Schulungen nicht persistente Desktops eignen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nicht persistente Desktops werden nach jedem Kurs in den Ausgangszustand zurückgesetzt; jeder Kurs beginnt mit sauberem System, Änderungen und Schadsoftware der Vorgänger verschwinden, und alle Desktops kommen aus einer Vorlage."
+      ],
+      "hinweise": [
+       {
+        "text": "Zurücksetzen nach jedem Kurs, gleicher sauberer Ausgangszustand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie VDI mit einem Terminalserver (Remotedesktopdienste) hinsichtlich Ressourcen und Unabhängigkeit der Benutzer."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ressourcen: VDI braucht je Benutzer ein eigenes Betriebssystem, also deutlich mehr Arbeitsspeicher und Speicher (und eigene Desktop-Lizenzen); beim Terminalserver teilen sich viele Benutzer ein Server-Betriebssystem.",
+       "Unabhängigkeit: Bei VDI hat jeder eigene Software und Rechte, Fehler betreffen nur einen Desktop; beim Terminalserver kann ein Benutzer die anderen ausbremsen, Anwendungen müssen mehrbenutzerfähig sein."
+      ],
+      "hinweise": [
+       {
+        "text": "Ressourcenbedarf gegenübergestellt",
+        "punkte": 2
+       },
+       {
+        "text": "Unabhängigkeit der Benutzer gegenübergestellt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u91",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 91,
+   "firma": "Handelshaus Aurich & Co. KG",
+   "ausgangssituation": [
+    "Das Handelshaus Aurich & Co. KG will drei Systeme in die Cloud verlagern: den eigenen Exchange-Mailserver, eine selbst entwickelte Webanwendung mit MySQL-Datenbank und ein älteres Warenwirtschaftssystem, das nur unter Windows Server 2019 mit speziell angepassten Einstellungen läuft."
+   ],
+   "aufgabe": {
+    "titel": "Drei Systeme in die Cloud verlagern",
+    "punkte": 20,
+    "einleitung": [
+     "Sie ordnen die Systeme den Servicemodellen IaaS, PaaS und SaaS zu."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jedes System das passende Servicemodell (IaaS, PaaS oder SaaS)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Mailserver",
+         "art": "text",
+         "loesung": [
+          "SaaS",
+          "Software as a Service"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Webanwendung mit Datenbank",
+         "art": "text",
+         "loesung": [
+          "PaaS",
+          "Platform as a Service"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Warenwirtschaft",
+         "art": "text",
+         "loesung": [
+          "IaaS",
+          "Infrastructure as a Service"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Mailserver: SaaS",
+       "Webanwendung: PaaS",
+       "Warenwirtschaft: IaaS"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für alle drei Systeme, warum das Servicemodell passt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mailserver: Ein gehosteter Maildienst ersetzt den eigenen Server, Betrieb und Updates übernimmt der Anbieter.",
+       "Webanwendung: Sie läuft auf einer verwalteten Laufzeitumgebung mit verwalteter Datenbank; das Team kümmert sich nur um Code und Daten.",
+       "Warenwirtschaft: Sie braucht ein bestimmtes Betriebssystem mit eigener Konfiguration, daher eine Cloud-VM (Lift and Shift)."
+      ],
+      "hinweise": [
+       {
+        "text": "Mailserver als SaaS erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "Webanwendung als PaaS erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "Warenwirtschaft als IaaS erläutert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zutreffenden Aussagen zur Verantwortung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Bei IaaS spielt der Kunde die Updates des Betriebssystems der VM ein.",
+        "Bei PaaS spielt der Kunde die Updates des Betriebssystems ein.",
+        "Bei SaaS bleibt der Kunde für Benutzer, Rechte und seine Daten verantwortlich.",
+        "Bei SaaS sichert der Anbieter alle Postfächer automatisch beliebig lange.",
+        "Bei PaaS verantwortet der Kunde Code, Konfiguration und Daten."
+       ],
+       "richtig": [
+        0,
+        2,
+        4
+       ]
+      },
+      "loesung": [
+       "IaaS: Kunde patcht Betriebssystem und Anwendung. PaaS: Anbieter patcht Betriebssystem und Laufzeit, Kunde verantwortet Code, Konfiguration und Daten. SaaS: Kunde bleibt für Benutzer, Rechte und Daten verantwortlich; lange Aufbewahrung von Postfächern oft nur mit Zusatzlösung."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Modell der geteilten Verantwortung am Beispiel der Datensicherung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Anbieter verantwortet je nach Modell Hardware, Virtualisierung, Betriebssystem oder Anwendung; für seine Daten bleibt der Kunde verantwortlich. Bei IaaS sichert er seine VMs selbst, bei PaaS stellt er die Datenbanksicherung passend ein, bei SaaS braucht er für lange Aufbewahrung oft eine Zusatzlösung."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufteilung der Verantwortung mit Daten beim Kunden erläutert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf rechtliche oder organisatorische Punkte, die Sie vor der Migration prüfen."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Auftragsverarbeitungsvertrag nach Art. 28 DSGVO",
+       "Standort der Rechenzentren und Übermittlung in Drittländer",
+       "technische und organisatorische Maßnahmen des Anbieters",
+       "SLA und Verfügbarkeit",
+       "ausreichende, redundante Internetanbindung",
+       "Kosten",
+       "Ausstiegsstrategie gegen Abhängigkeit",
+       "Anmeldung mit MFA"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u92",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 92,
+   "firma": "Bitwerk Software GmbH",
+   "ausgangssituation": [
+    "Die Bitwerk Software GmbH betreibt drei VMs in der Cloud. Eine VM kostet nutzungsabhängig 0,20 € je Stunde. Eine Reservierung für ein Jahr bringt 40 % Rabatt, wird aber für alle Stunden bezahlt, auch wenn die VM aus ist. Ein Monat wird mit 730 Stunden gerechnet."
+   ],
+   "aufgabe": {
+    "titel": "Cloud-VMs nach Nutzungsdauer abrechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Laufzeiten: Webserver rund um die Uhr; Testserver an 22 Arbeitstagen je 10 Stunden; Build-Server etwa 60 Stunden im Monat."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die monatlichen Kosten ohne Reservierung in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Webserver",
+         "art": "zahl",
+         "loesung": [
+          "146"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Testserver",
+         "art": "zahl",
+         "loesung": [
+          "44"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Build-Server",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Webserver: 730 · 0,20 € = 146 €",
+       "Testserver: 22 · 10 h = 220 h; 220 · 0,20 € = 44 €",
+       "Build-Server: 60 · 0,20 € = 12 €"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten einer reservierten VM in Euro. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 87.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "146 € · 0,6 = 87,60 €"
+      ],
+      "hinweise": [
+       {
+        "text": "40 % Rabatt auf die volle Monatsnutzung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ab wie vielen Nutzungsstunden im Monat sich die Reservierung lohnt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 438,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,6 · 730 h = 438 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten gleichgesetzt bzw. 60 % von 730 h",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis im Jahr in Euro, wenn der Webserver reserviert wird. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 700.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "146 € − 87,60 € = 58,40 € je Monat",
+       "12 · 58,40 € = 700,80 €"
+      ],
+      "hinweise": [
+       {
+        "text": "monatliche Ersparnis mit 12 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Test- und Build-Server nicht reserviert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie laufen nur 220 bzw. 60 Stunden im Monat, weniger als die 438 Stunden, ab denen sich die Reservierung lohnt; reserviert würden sie 87,60 € statt 44 € bzw. 12 € kosten."
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit unter 438 h mit den Kosten verglichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in Euro, die eine automatische Abschaltung außerhalb der 220 Stunden bringt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 102,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "146 € − 44 € = 102 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten Dauerbetrieb und geplanter Betrieb verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Herunterfahren im Gastbetriebssystem die Abrechnung oft nicht stoppt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei vielen Anbietern bleibt die VM nach dem Herunterfahren im Gast zugewiesen (Rechenleistung reserviert) und wird weiter berechnet; erst die Freigabe bzw. das Beenden im Portal stoppt die Abrechnung."
+      ],
+      "hinweise": [
+       {
+        "text": "VM bleibt zugewiesen, erst Freigabe im Portal stoppt die Kosten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Kostenfaktoren bei Cloud-VMs."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenträger (kosten auch bei gestoppter VM)",
+       "ausgehender Datenverkehr",
+       "öffentliche IP-Adressen",
+       "Backup und Snapshots",
+       "Betriebssystemlizenzen",
+       "Supportverträge"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u93",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 93,
+   "firma": "Getränkegroßhandel Quellenhof",
+   "ausgangssituation": [
+    "Beim Getränkegroßhandel Quellenhof ist die VM der Warenwirtschaft plötzlich angehalten; der Datenspeicher (4 TB) ist voll. Vor 270 Tagen wurde vor einem Update ein Snapshot erstellt und nie gelöscht. Die Delta-Datei des Snapshots ist inzwischen 600 GB groß."
+   ],
+   "aufgabe": {
+    "titel": "Vergessener Snapshot legt die Warenwirtschaft lahm",
+    "punkte": 20,
+    "einleitung": [
+     "Das Speichersystem schreibt bei der Konsolidierung mit 150 MB/s. Rechnen Sie mit 1 GB = 1.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der alte Snapshot und der volle Datenspeicher zusammenhängen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ab dem Snapshot ist die Basisdisk schreibgeschützt, alle Änderungen landen in der Delta-Datei, die ständig wächst. Ist der Datenspeicher voll, kann die VM nicht mehr schreiben und der Hypervisor hält sie an."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungen landen in der wachsenden Delta-Datei, voller Speicher hält die VM an",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel GB die Delta-Datei im Durchschnitt pro Tag gewachsen ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 2.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 GB / 270 Tage = 2,22 GB je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Größe durch Tage geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Konsolidierung der Delta-Datei in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 66.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600.000 MB / 150 MB/s = 4.000 s",
+       "4.000 s / 60 = 66,67 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Delta-Datei in MB durch 150 MB/s geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie das Problem beheben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Zuerst Platz schaffen, z. B. eine andere VM verschieben, nicht benötigte Dateien löschen oder den Datenspeicher vergrößern.",
+       "Dann den Snapshot über den Hypervisor löschen; dabei wird die Delta-Datei in die Basisdisk zurückgeschrieben (Konsolidierung).",
+       "Danach die VM starten und die Warenwirtschaft prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Platz schaffen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Snapshot über den Hypervisor konsolidieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. VM starten und prüfen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Delta-Datei niemals von Hand gelöscht werden darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Delta-Datei enthält alle Änderungen seit dem Snapshot; wird sie gelöscht, sind die Daten von 270 Tagen verloren und die VM startet nur noch mit dem alten Stand oder gar nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Änderungen seit dem Snapshot gingen verloren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Regeln für den Umgang mit Snapshots."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur kurzfristig nutzen (höchstens 24 bis 72 Stunden)",
+       "höchstens zwei bis drei in einer Kette",
+       "mit Name, Datum und Zweck beschriften",
+       "Alarm für alte Snapshots",
+       "Füllstand der Datenspeicher überwachen (Warnung ab 80 %)",
+       "Snapshots sind kein Backup"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u94",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 94,
+   "firma": "Filialbäckerei Kornblume GmbH",
+   "ausgangssituation": [
+    "Für die Filialen der Filialbäckerei Kornblume GmbH werden 25 gleich aufgebaute Windows-Server-VMs gebraucht. Eine Installation von Hand dauert je VM 90 Minuten. Alternativ wird einmalig in 4 Stunden eine Vorlage erstellt; danach dauert jede VM nur noch 15 Minuten."
+   ],
+   "aufgabe": {
+    "titel": "Server-VMs mit Vorlagen und Sysprep bereitstellen",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Kollege möchte einfach eine fertige VM 25-mal kopieren. Für einige Dienste gibt es außerdem Linux-VMs."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zeitaufwand in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Installation von Hand",
+         "art": "zahl",
+         "loesung": [
+          "37,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "mit Vorlage",
+         "art": "zahl",
+         "loesung": [
+          "10,25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis",
+         "art": "zahl",
+         "loesung": [
+          "27,25"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "von Hand: 25 · 90 min = 2.250 min = 37,5 h",
+       "Vorlage: 4 h + 25 · 15 min = 4 h + 6,25 h = 10,25 h",
+       "Ersparnis: 27,25 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kleinste Zahl an VMs, ab der sich die Vorlage lohnt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "VMs",
+       "ergebnis": 4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "90 · n > 240 + 15 · n",
+       "75 · n > 240, also n > 3,2: ab 4 VMs"
+      ],
+      "hinweise": [
+       {
+        "text": "Ungleichung mit beiden Zeiten angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine fertige Windows-VM nicht einfach kopiert werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Alle Kopien hätten denselben Computernamen und dieselbe Maschinen-SID; das führt zu Konflikten im Netz und im Active Directory und wird vom Hersteller nicht unterstützt."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Name bzw. gleiche SID führen zu Konflikten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Punkte: was Sysprep mit /generalize bewirkt und wozu eine Antwortdatei (unattend.xml) dient."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sysprep /generalize entfernt die rechnerspezifischen Daten (SID, Aktivierung, Gerätetreiber); beim nächsten Start läuft die Ersteinrichtung.",
+       "Die Antwortdatei beantwortet die Fragen der Ersteinrichtung automatisch, z. B. Computername und Domänenbeitritt."
+      ],
+      "hinweise": [
+       {
+        "text": "Sysprep entfernt rechnerspezifische Daten",
+        "punkte": 2
+       },
+       {
+        "text": "Antwortdatei automatisiert die Ersteinrichtung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Schritte, mit denen Sie eine Linux-Vorlage vorbereiten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "/etc/machine-id leeren",
+       "SSH-Hostschlüssel löschen",
+       "feste Netzwerk- und MAC-Zuordnungen entfernen",
+       "Logs und Befehlshistorie bereinigen",
+       "cloud-init für Hostname, IP-Adresse, Benutzer und SSH-Schlüssel einrichten"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Vorlagen aktuell halten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Regelmäßig (z. B. monatlich) die Vorlage starten, Updates einspielen, erneut generalisieren und mit Versionsnummer und Datum dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "regelmäßig patchen, neu generalisieren und versioniert dokumentieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u110",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 110,
+   "firma": "Kühlhaus Nordmark GmbH",
+   "ausgangssituation": [
+    "Die Kühlhaus Nordmark GmbH betreibt zwölf physische Server mit zusammen 6 kW Leistungsaufnahme im Dauerbetrieb (8.760 Stunden im Jahr). Nach einer Konsolidierung laufen drei Virtualisierungshosts mit zusammen 2,4 kW. Der Serverraum hat eine PUE von 1,8. Strompreis: 0,28 € je kWh."
+   ],
+   "aufgabe": {
+    "titel": "Amortisation einer Serverkonsolidierung berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Die Wartungsverträge sinken von 9.600 € auf 3.000 € im Jahr. Die Investition beträgt 42.000 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte vor und nach der Konsolidierung (Kosten in Euro auf zwei Nachkommastellen)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "vorher: Leistung mit Kühlung in kW",
+         "art": "zahl",
+         "loesung": [
+          "10,8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vorher: Energie im Jahr in kWh",
+         "art": "zahl",
+         "loesung": [
+          "94608"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vorher: Energiekosten im Jahr",
+         "art": "zahl",
+         "loesung": [
+          "26490,24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nachher: Leistung mit Kühlung in kW",
+         "art": "zahl",
+         "loesung": [
+          "4,32"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nachher: Energie im Jahr in kWh",
+         "art": "zahl",
+         "loesung": [
+          "37843,2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "nachher: Energiekosten im Jahr",
+         "art": "zahl",
+         "loesung": [
+          "10596,10"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "vorher: 6 kW · 1,8 = 10,8 kW; · 8.760 h = 94.608 kWh; · 0,28 € = 26.490,24 €",
+       "nachher: 2,4 kW · 1,8 = 4,32 kW; · 8.760 h = 37.843,2 kWh; · 0,28 € = 10.596,10 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit ungerundeten Werten die jährliche Gesamteinsparung in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 22494.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Energie: 26.490,24 € − 10.596,10 € = 15.894,14 €",
+       "Wartung: 9.600 € − 3.000 € = 6.600 €",
+       "gesamt 22.494,14 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Energieeinsparung berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Wartungseinsparung addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Amortisationszeit in Jahren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 1.87,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "42.000 € / 22.494,14 € = 1,87 Jahre (etwa 22 bis 23 Monate)"
+      ],
+      "hinweise": [
+       {
+        "text": "Investition durch jährliche Einsparung geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Kennzahl PUE am Beispiel des Serverraums."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "PUE (Power Usage Effectiveness) = gesamter Energiebedarf des Rechenzentrums / Energiebedarf der IT. 1,8 bedeutet: Für jedes kW IT-Leistung werden insgesamt 1,8 kW verbraucht, 0,8 kW für Kühlung und Verluste."
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis Gesamtenergie zu IT-Energie mit Bedeutung von 1,8",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Punkte, die Sie im Beratungsgespräch ansprechen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zusätzliche Lizenzkosten (z. B. Windows Server Datacenter, Hypervisor)",
+       "Schulung der Administratoren",
+       "Restwert oder Entsorgung der Altgeräte",
+       "weniger Platzbedarf im Serverraum",
+       "Cluster und Backup für die wenigen Hosts"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum nach der Konsolidierung Cluster und Datensicherung besonders wichtig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Statt zwölf Servern tragen nur drei Hosts alle Dienste (Klumpenrisiko); fällt ein Host aus, sind viele Dienste zugleich betroffen. Ein Cluster mit Reserve und eine gute Sicherung fangen das ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Klumpenrisiko durch wenige Hosts",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u111",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 111,
+   "firma": "Gartenbau Immergrün GmbH",
+   "ausgangssituation": [
+    "Die Gartenbau Immergrün GmbH mit 60 Mitarbeitern fragt, ob sie ihre Datensicherung selbst betreiben oder als Managed Service einkaufen soll (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote",
+     "spalten": [
+      "Variante",
+      "Kosten"
+     ],
+     "zeilen": [
+      [
+       "Eigenbetrieb",
+       "Backup-Appliance 18.000 € (Nutzungsdauer 5 Jahre, lineare Abschreibung), Softwarewartung 2.400 € je Jahr, eigener Aufwand 4 Stunden je Woche zu 65 €"
+      ],
+      [
+       "Managed Service",
+       "1.350 € je Monat, einmalige Einrichtung 3.000 € (auf 5 Jahre verteilt)"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datensicherung selbst betreiben oder als Managed Service",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Jahr hat 46 Arbeitswochen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die jährlichen Kosten beider Varianten in Euro."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Eigenbetrieb: Abschreibung",
+         "art": "zahl",
+         "loesung": [
+          "3600"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Eigenbetrieb: eigener Aufwand",
+         "art": "zahl",
+         "loesung": [
+          "11960"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Eigenbetrieb: gesamt",
+         "art": "zahl",
+         "loesung": [
+          "17960"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Managed Service: gesamt",
+         "art": "zahl",
+         "loesung": [
+          "16800"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Abschreibung: 18.000 € / 5 = 3.600 €",
+       "Aufwand: 4 h · 46 · 65 € = 11.960 €",
+       "Eigenbetrieb: 3.600 + 2.400 + 11.960 = 17.960 €",
+       "Managed Service: 1.350 € · 12 = 16.200 €, plus 3.000 € / 5 = 600 €, gesamt 16.800 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1160,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "17.960 € − 16.800 € = 1.160 €; der Managed Service ist günstiger"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, bei wie vielen Stunden eigenem Aufwand je Woche beide Varianten gleich teuer wären. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 3.61,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "für den Aufwand bleiben 16.800 − 3.600 − 2.400 = 10.800 €",
+       "eine Stunde je Woche kostet 46 · 65 € = 2.990 € im Jahr",
+       "10.800 / 2.990 = 3,61 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Restbetrag 10.800 € ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten einer Wochenstunde 2.990 €",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Kriterien ohne Geldwert, die die Firma berücksichtigen sollte."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fachwissen und Vertretung bei Urlaub oder Krankheit",
+       "garantierte Wiederherstellungszeiten im SLA",
+       "Datenschutz (AV-Vertrag, Speicherort)",
+       "Abhängigkeit vom Dienstleister und Ausstieg",
+       "Kontrolle über die Daten",
+       "Geschwindigkeit der Rücksicherung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Appliance im Vergleich mit 3.600 € je Jahr angesetzt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei linearer Abschreibung verteilt sich der Kaufpreis gleichmäßig auf die Nutzungsdauer: 18.000 € / 5 Jahre = 3.600 € je Jahr; so werden einmalige und laufende Kosten je Jahr vergleichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "lineare Verteilung auf fünf Jahre macht die Kosten je Jahr vergleichbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für die Gartenbau Immergrün GmbH."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Managed Service: Er ist 1.160 € im Jahr günstiger, sobald der eigene Aufwand über 3,61 Stunden je Woche liegt, und bringt Fachwissen, Vertretung und vertraglich zugesicherte Wiederherstellung. (Eigenbetrieb ist richtig, wenn mit Kontrolle und weniger Aufwand begründet.)"
+      ],
+      "hinweise": [
+       {
+        "text": "schlüssige Empfehlung mit Ergebnissen aus a) bis c)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u112",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 112,
+   "firma": "Reederei Hansekogge GmbH",
+   "ausgangssituation": [
+    "Ein Virtualisierungsprojekt der Reederei Hansekogge GmbH hat ein Budget von 60.000 € und ist auf zehn Wochen mit gleichmäßigem Fortschritt geplant. Nach fünf Wochen liegen vor: geplante Kosten bis heute 30.000 €, tatsächliche Kosten 34.000 €, Fertigstellungsgrad 45 %."
+   ],
+   "aufgabe": {
+    "titel": "Projektstatus mit dem Fertigstellungswert bewerten",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten den Stand mit der Fertigstellungswertanalyse (Earned Value)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte in Euro (Abweichungen mit Vorzeichen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Fertigstellungswert",
+         "art": "zahl",
+         "loesung": [
+          "27000"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Kostenabweichung",
+         "art": "zahl",
+         "loesung": [
+          "-7000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Terminabweichung",
+         "art": "zahl",
+         "loesung": [
+          "-3000"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Fertigstellungswert: 60.000 € · 0,45 = 27.000 €",
+       "Kostenabweichung: 27.000 € − 34.000 € = −7.000 € (teurer als geplant)",
+       "Terminabweichung: 27.000 € − 30.000 € = −3.000 € (hinter dem Plan)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kostenindex",
+         "art": "zahl",
+         "loesung": [
+          "0,79"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Terminindex",
+         "art": "zahl",
+         "loesung": [
+          "0,90"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "voraussichtliche Gesamtkosten in Euro",
+         "art": "zahl",
+         "loesung": [
+          "75555,56"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "voraussichtliche Dauer in Wochen",
+         "art": "zahl",
+         "loesung": [
+          "11,11"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Kostenindex: 27.000 / 34.000 = 0,79",
+       "Terminindex: 27.000 / 30.000 = 0,90",
+       "Gesamtkosten: 60.000 € / (27.000 / 34.000) = 75.555,56 €",
+       "Dauer: 10 / 0,9 = 11,11 Wochen"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der beiden Indizes für dieses Projekt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kostenindex unter 1: Für jeden ausgegebenen Euro wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
+       "Terminindex unter 1: Es wurde nur 90 % der geplanten Leistung erbracht; das Projekt liegt hinter dem Zeitplan."
+      ],
+      "hinweise": [
+       {
+        "text": "Kostenindex unter 1 als Kostenüberschreitung erläutert",
+        "punkte": 2
+       },
+       {
+        "text": "Terminindex unter 1 als Verzug erläutert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Steuerungsmaßnahmen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ursachen klären (Aufwand unterschätzt, Nachforderungen, Lieferverzug)",
+       "Umfang priorisieren und Nebensächliches verschieben",
+       "zusätzliche oder erfahrenere Ressourcen einsetzen",
+       "Änderungen nur noch über ein formales Änderungsverfahren",
+       "zusätzliches Budget beantragen"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Auftraggeber über den Stand informieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Frühzeitig mit einem Statusbericht an Auftraggeber bzw. Lenkungsausschuss: Ampel, Kennzahlen (Kostenindex, Terminindex, Prognose), Ursachen, geplante Maßnahmen und nötige Entscheidungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Statusbericht mit Kennzahlen, Maßnahmen und Entscheidungsbedarf",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u113",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 113,
+   "firma": "Physiotherapie Bewegungsraum Krüger",
+   "ausgangssituation": [
+    "Die Physiotherapie Bewegungsraum Krüger mit 14 Therapeuten eröffnet einen zweiten Standort. Im Erstgespräch notieren Sie Aussagen der Inhaberin (Anlage 1). Pro Monat entstehen etwa 900 neue Dokumente mit durchschnittlich 2,5 MB; die Behandlungsdokumentation muss zehn Jahre aufbewahrt werden. Rechnen Sie mit 1 GB = 1.000 MB."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Aussagen der Inhaberin",
+     "zeilen": [
+      "a) „Die Therapeuten sollen an beiden Standorten auf alle Patientenakten zugreifen.“",
+      "b) „Das System darf während der Öffnungszeiten höchstens eine Stunde am Stück ausfallen.“",
+      "c) „Schön wäre, wenn Patienten Termine online buchen könnten.“",
+      "d) „Die Anmeldung soll schnell gehen, die Therapeuten haben zwischen zwei Terminen nur fünf Minuten.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anforderungen einer Physiotherapiepraxis aufnehmen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie ordnen die Anforderungen ein und planen den Speicher."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die nicht funktionalen Anforderungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Aussage a",
+        "Aussage b",
+        "Aussage c",
+        "Aussage d"
+       ],
+       "richtig": [
+        1,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "b (Verfügbarkeit) und d (Antwortzeit, Bedienbarkeit) sind nicht funktional; a und c beschreiben Funktionen."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kann-Anforderungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Aussage a",
+        "Aussage b",
+        "Aussage c",
+        "Aussage d"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "c („Schön wäre ...“) ist ein Wunsch, also Kann; a, b und d sind Muss."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie Aussage d so, dass sie messbar ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "z. B. „Die Anmeldung am Arbeitsplatz dauert höchstens 10 Sekunden.“"
+      ],
+      "hinweise": [
+       {
+        "text": "messbare Zeitangabe für die Anmeldung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dokumente in zehn Jahren",
+         "art": "zahl",
+         "loesung": [
+          "108000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Speicher in GB",
+         "art": "zahl",
+         "loesung": [
+          "270"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Speicher mit 30 % Reserve in GB",
+         "art": "zahl",
+         "loesung": [
+          "351"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "900 · 12 · 10 = 108.000 Dokumente",
+       "108.000 · 2,5 MB = 270.000 MB = 270 GB",
+       "270 GB · 1,3 = 351 GB"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie die Ergebnisse des Gesprächs absichern, bevor Sie ein Angebot erstellen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Gesprächsprotokoll mit allen Anforderungen, Zahlen und offenen Punkten schreiben und von der Inhaberin bestätigen lassen.",
+       "Unklare Aussagen nachfragen und messbar formulieren; daraus gemeinsam ein Lastenheft ableiten.",
+       "Rahmenbedingungen wie Budget, Termin, Datenschutz und vorhandene Praxissoftware festhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Protokoll bestätigen lassen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. messbar formulieren, Lastenheft",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Rahmenbedingungen festhalten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche besonderen Anforderungen sich aus der Art der Daten ergeben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Behandlungsdaten sind Gesundheitsdaten, also besondere Kategorien personenbezogener Daten (Art. 9 DSGVO) und unterliegen der Schweigepflicht; nötig sind strenge Zugriffsrechte, Verschlüsselung bei Speicherung und Übertragung zwischen den Standorten und Protokollierung."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesundheitsdaten als besondere Kategorie mit passenden Schutzmaßnahmen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei technische Lösungen, damit beide Standorte auf alle Patientenakten zugreifen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Standortvernetzung per VPN mit zentralem Server",
+       "Terminalserver am Hauptstandort",
+       "Praxissoftware aus der Cloud mit AV-Vertrag"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u114",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 114,
+   "firma": "Netzwerkhaus Sternberg GmbH",
+   "ausgangssituation": [
+    "Die Netzwerkhaus Sternberg GmbH kalkuliert ein Netzwerkpaket (Switches, Access Points, Montage) mit der Zuschlagskalkulation (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kalkulationsdaten",
+     "spalten": [
+      "Position",
+      "Angabe"
+     ],
+     "zeilen": [
+      [
+       "Materialeinzelkosten",
+       "8.000 €"
+      ],
+      [
+       "Materialgemeinkosten",
+       "10 %"
+      ],
+      [
+       "Montagelöhne",
+       "36 Stunden zu 50 €"
+      ],
+      [
+       "Fertigungsgemeinkosten",
+       "120 %"
+      ],
+      [
+       "Verwaltungs- und Vertriebsgemeinkosten",
+       "15 %"
+      ],
+      [
+       "Gewinnzuschlag",
+       "12 %"
+      ],
+      [
+       "Kundenskonto",
+       "2 %"
+      ],
+      [
+       "Kundenrabatt",
+       "10 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Listenpreis für ein Netzwerkpaket kalkulieren",
+    "punkte": 20,
+    "einleitung": [
+     "Runden Sie Geldbeträge auf zwei Nachkommastellen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten in Euro."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Materialkosten",
+         "art": "zahl",
+         "loesung": [
+          "8800"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fertigungskosten",
+         "art": "zahl",
+         "loesung": [
+          "3960"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Herstellkosten",
+         "art": "zahl",
+         "loesung": [
+          "12760"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Selbstkosten",
+         "art": "zahl",
+         "loesung": [
+          "14674"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Material: 8.000 € + 10 % = 8.800 €",
+       "Fertigung: 36 h · 50 € = 1.800 €, plus 120 % = 2.160 €, zusammen 3.960 €",
+       "Herstellkosten: 8.800 + 3.960 = 12.760 €",
+       "Selbstkosten: 12.760 € + 15 % (1.914 €) = 14.674 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Verkaufspreise in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Barverkaufspreis",
+         "art": "zahl",
+         "loesung": [
+          "16434,88"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zielverkaufspreis",
+         "art": "zahl",
+         "loesung": [
+          "16770,29"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gewinn 12 %: 1.760,88 €, Barverkaufspreis 16.434,88 €",
+       "Skonto im Hundert: 16.434,88 € / 0,98 = 16.770,29 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit dem ungerundeten Zielverkaufspreis den Listenverkaufspreis netto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 18633.65,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Rabatt im Hundert: 16.770,2857 € / 0,90 = 18.633,65 €"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 0,90 geteilt (im Hundert)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Der Kunde verlangt 15 % statt 10 % Rabatt auf den Listenpreis. Berechnen Sie den verbleibenden Gewinn in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 847.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Zielverkaufspreis: 18.633,65 € · 0,85 = 15.838,60 €",
+       "Barverkaufspreis: 15.838,60 € · 0,98 = 15.521,83 €",
+       "Gewinn: 15.521,83 € − 14.674 € = 847,83 €"
+      ],
+      "hinweise": [
+       {
+        "text": "15 % Rabatt vom Listenpreis abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "2 % Skonto abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie diesen Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 5.78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "847,83 € / 14.674 € = 5,78 % statt 12 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewinn durch Selbstkosten geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was Sie dem Kunden statt des höheren Rabatts anbieten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der zusätzliche Rabatt halbiert den Gewinn mehr als; besser Mehrwert statt Preisnachlass anbieten, z. B. verlängerte Gewährleistung, Schulung oder einen kleineren Umfang zum niedrigeren Preis."
+      ],
+      "hinweise": [
+       {
+        "text": "Gewinnverlust erkannt und Alternative mit Mehrwert begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Skonto und Rabatt in der Kalkulation im Hundert (durch 0,98 bzw. 0,90) aufgeschlagen werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Skonto und Rabatt werden später vom höheren Preis abgezogen. Damit nach dem Abzug genau der Barverkaufspreis bleibt, entspricht dieser 98 % bzw. 90 % des höheren Preises; man teilt deshalb durch 0,98 bzw. 0,90."
+      ],
+      "hinweise": [
+       {
+        "text": "Abzug vom höheren Preis, daher Rechnung im Hundert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u115",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 115,
+   "firma": "Elektrogroßhandel Funke & Draht KG",
+   "ausgangssituation": [
+    "Die Elektrogroßhandel Funke & Draht KG mit 40 Benutzern braucht eine neue Warenwirtschaft. Betrachtet werden fünf Jahre (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Varianten",
+     "spalten": [
+      "Variante",
+      "Kosten"
+     ],
+     "zeilen": [
+      [
+       "eigener Betrieb",
+       "Server 16.000 € und Lizenzen 24.000 € sofort, Softwarepflege 20 % der Lizenzsumme je Jahr, Betrieb (Strom, Betreuung) 3.000 € je Jahr"
+      ],
+      [
+       "SaaS",
+       "30 € je Benutzer und Monat im ersten Jahr, jährliche Preiserhöhung um 4 %, einmalige Einrichtung 5.000 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Warenwirtschaft als SaaS oder im eigenen Serverraum",
+    "punkte": 20,
+    "einleitung": [
+     "Runden Sie Geldbeträge auf zwei Nachkommastellen und rechnen Sie mit ungerundeten Vorjahreswerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in Euro."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "eigener Betrieb",
+         "art": "zahl",
+         "loesung": [
+          "79000"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "SaaS",
+         "art": "zahl",
+         "loesung": [
+          "82995,04"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "eigen: 16.000 + 24.000 = 40.000 € sofort; je Jahr 24.000 · 0,2 = 4.800 € Pflege + 3.000 € Betrieb = 7.800 €; 40.000 + 5 · 7.800 = 79.000 €",
+       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe b), plus 5.000 € Einrichtung = 82.995,04 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Jahr 2",
+         "art": "zahl",
+         "loesung": [
+          "14976"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Jahr 3",
+         "art": "zahl",
+         "loesung": [
+          "15575,04"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Jahr 4",
+         "art": "zahl",
+         "loesung": [
+          "16198,04"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Jahr 5",
+         "art": "zahl",
+         "loesung": [
+          "16845,96"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jahr 1: 40 · 30 € · 12 = 14.400 €",
+       "jedes Jahr · 1,04: 14.976 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Jahr, in dem SaaS in der Summe erstmals teurer ist als der eigene Betrieb."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahr",
+       "ergebnis": 5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "kumuliert eigen / SaaS: Jahr 4: 71.200 € / 66.149,08 €; Jahr 5: 79.000 € / 82.995,04 €",
+       "erst im fünften Jahr ist SaaS teurer"
+      ],
+      "hinweise": [
+       {
+        "text": "kumulierte Kosten Jahr für Jahr verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vergleich über fünf Jahre den eigenen Betrieb günstiger erscheinen lässt, als er ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach fünf Jahren ist der Server abgeschrieben und muss ersetzt werden; diese neue Investition fehlt im Vergleich, bei SaaS fällt sie nicht an. Außerdem sind beim eigenen Betrieb 40.000 € sofort gebunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Ersatz des Servers nach fünf Jahren bzw. Kapitalbindung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die die Firma vor der Entscheidung berücksichtigen muss."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verfügbarkeit und SLA des Anbieters",
+       "Internetanbindung als kritischer Faktor",
+       "Datenschutz und AV-Vertrag",
+       "Datenexport und Ausstieg",
+       "Anpassbarkeit der Software",
+       "Aufwand für Updates und Sicherung im Eigenbetrieb"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Risiko eines Lock-in bei SaaS."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Daten und Abläufe hängen an der Plattform des Anbieters; ohne geregelten Datenexport ist ein Wechsel teuer oder kaum möglich, und der Anbieter kann Preise erhöhen, ohne dass die Firma ausweichen kann."
+      ],
+      "hinweise": [
+       {
+        "text": "Abhängigkeit vom Anbieter mit erschwertem Wechsel",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u116",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 116,
+   "firma": "Vermessungsbüro Gradmann",
+   "ausgangssituation": [
+    "Das Vermessungsbüro Gradmann braucht 30 Notebooks für 36 Monate. Ein Notebook kostet 1.100 € netto. Drei Angebote liegen vor (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote",
+     "spalten": [
+      "Variante",
+      "Bedingungen"
+     ],
+     "zeilen": [
+      [
+       "Kauf",
+       "Restwert nach 36 Monaten 10 % des Kaufpreises, eigener Aufwand für Service und Austausch 2.400 € je Jahr"
+      ],
+      [
+       "Leasing",
+       "monatliche Rate 2,9 % des Kaufpreises, 36 Monate, Rückgabe am Ende, eigener Service wie beim Kauf"
+      ],
+      [
+       "Miete (Device as a Service)",
+       "38 € je Gerät und Monat inklusive Service, Austausch und Rücknahme"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "30 Notebooks kaufen, leasen oder mieten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie vergleichen die Kosten über 36 Monate."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten der drei Varianten über 36 Monate in Euro."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kauf",
+         "art": "zahl",
+         "loesung": [
+          "36900"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Leasing",
+         "art": "zahl",
+         "loesung": [
+          "41652"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Miete",
+         "art": "zahl",
+         "loesung": [
+          "41040"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kauf: 30 · 1.100 € = 33.000 €, minus Restwert 3.300 €, plus Service 3 · 2.400 € = 7.200 €: 36.900 €",
+       "Leasing: 33.000 € · 0,029 = 957 € je Monat, · 36 = 34.452 €, plus Service 7.200 €: 41.652 €",
+       "Miete: 30 · 38 € · 36 = 41.040 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4140,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kauf 36.900 €, Miete 41.040 €: 4.140 €"
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Varianten verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum sich das Büro trotzdem gegen die günstigste Variante entscheiden könnte."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Beim Kauf sind 33.000 € sofort gebunden; Leasing und Miete schonen die Liquidität und sind gleichmäßig planbar.",
+       "Bei der Miete übernimmt der Anbieter Service, Austausch und Rücknahme mit Datenlöschung; das entlastet eine kleine IT, und der Restwert ist beim Kauf nur geschätzt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Liquidität",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Service und Entlastung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Modell „Device as a Service“."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Geräte werden gegen eine monatliche Gebühr je Gerät gemietet; Service, Austausch defekter Geräte, Rücknahme und Datenlöschung sind enthalten, nach Vertragsende gibt es neue Geräte."
+      ],
+      "hinweise": [
+       {
+        "text": "Miete je Gerät mit enthaltenen Leistungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Kaufs in Euro, wenn der Restwert nur 5 % beträgt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 38550,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "33.000 € − 1.650 € + 7.200 € = 38.550 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Restwert 1.650 € angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die bei Rückgabe oder Entsorgung der Notebooks geregelt sein müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "sichere Datenlöschung nach anerkanntem Verfahren",
+       "Nachweis bzw. Protokoll der Löschung",
+       "Vollständigkeit und Zustand der Geräte bei Rückgabe",
+       "fachgerechte Entsorgung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u117",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 117,
+   "firma": "Teehaus Morgentau GmbH",
+   "ausgangssituation": [
+    "Ein Dienstleister betreut die Server der Teehaus Morgentau GmbH für 4.800 € im Monat. Die Regeln des SLA stehen in Anlage 1, die Störungen des Monats in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Regeln des SLA",
+     "spalten": [
+      "Regel",
+      "Angabe"
+     ],
+     "zeilen": [
+      [
+       "Servicezeit",
+       "Montag bis Freitag 8 bis 18 Uhr; nur diese Zeit zählt für die Fristen"
+      ],
+      [
+       "Priorität 1",
+       "Wiederherstellung innerhalb von 4 Stunden, Pönale 150 € je angefangene Stunde Überschreitung"
+      ],
+      [
+       "Priorität 2",
+       "Wiederherstellung innerhalb von 20 Stunden, Pönale 50 € je angefangene Stunde Überschreitung"
+      ],
+      [
+       "Obergrenze",
+       "Pönale höchstens 15 % der Monatspauschale"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Störungen im Monat",
+     "spalten": [
+      "Störung",
+      "Priorität",
+      "gemeldet",
+      "behoben"
+     ],
+     "zeilen": [
+      [
+       "S1",
+       "1",
+       "Dienstag 15:00",
+       "Mittwoch 10:30"
+      ],
+      [
+       "S2",
+       "1",
+       "Freitag 16:30",
+       "Montag 9:00"
+      ],
+      [
+       "S3",
+       "2",
+       "Montag 11:00",
+       "Mittwoch 17:00"
+      ],
+      [
+       "S4",
+       "1",
+       "Donnerstag 9:00",
+       "Donnerstag 16:15"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Pönale nach Servicezeiten berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Das Teehaus verkauft über einen Webshop, der rund um die Uhr läuft."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Störung die angerechnete Zeit innerhalb der Servicezeit in Stunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "S1",
+         "art": "zahl",
+         "loesung": [
+          "5,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S2",
+         "art": "zahl",
+         "loesung": [
+          "2,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S3",
+         "art": "zahl",
+         "loesung": [
+          "26"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S4",
+         "art": "zahl",
+         "loesung": [
+          "7,25"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "S1: Dienstag 15-18 Uhr 3 h, Mittwoch 8-10:30 Uhr 2,5 h: 5,5 h",
+       "S2: Freitag 16:30-18 Uhr 1,5 h, Montag 8-9 Uhr 1 h: 2,5 h (Wochenende zählt nicht)",
+       "S3: Montag 11-18 Uhr 7 h, Dienstag 10 h, Mittwoch 8-17 Uhr 9 h: 26 h",
+       "S4: Donnerstag 9:00-16:15 Uhr: 7,25 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Pönale je Störung in Euro vor der Begrenzung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "S1",
+         "art": "zahl",
+         "loesung": [
+          "300"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S2",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S3",
+         "art": "zahl",
+         "loesung": [
+          "300"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "S4",
+         "art": "zahl",
+         "loesung": [
+          "600"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S1: 1,5 h über 4 h, 2 angefangene Stunden · 150 € = 300 €",
+       "S2: innerhalb von 4 h, keine Pönale",
+       "S3: 6 h über 20 h, 6 · 50 € = 300 €",
+       "S4: 3,25 h über 4 h, 4 angefangene Stunden · 150 € = 600 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Betrag in Euro, den der Dienstleister tatsächlich gutschreibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 720,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Summe 1.200 €",
+       "Obergrenze 15 % von 4.800 € = 720 €",
+       "gutgeschrieben 720 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 1.200 € gebildet",
+        "punkte": 1
+       },
+       {
+        "text": "Obergrenze 720 € angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Beispiel von S4, was „je angefangene Stunde“ bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Überschreitung von 3,25 h wird auf volle Stunden aufgerundet: Die vierte Stunde ist angefangen, also werden 4 Stunden · 150 € = 600 € berechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufrunden auf 4 angefangene Stunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum das SLA für den Webshop nicht passt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Nur Montag bis Freitag 8-18 Uhr zählt: S2 legte den Shop fast drei Tage lahm, ohne dass eine Pönale fällig wurde; für Priorität 1 wäre eine Servicezeit rund um die Uhr nötig.",
+       "Die Obergrenze von 15 % ist so niedrig, dass sie den Dienstleister kaum zu schneller Behebung antreibt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. Servicezeit ohne Wochenende",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Argument mit Begründung, z. B. niedrige Obergrenze",
+        "punkte": 3
        }
       ]
      }
