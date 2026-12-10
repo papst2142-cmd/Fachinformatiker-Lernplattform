@@ -32843,7 +32843,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Es zeigt je Person und Tag die geplante Belastung und die Abwesenheiten. Überlast und Urlaub während eines Vorgangs fallen schon bei der Planung auf, und Vorgänge mit Puffer lassen sich gezielt verschieben."
+       "Es zeigt je Person und Tag die geplante Belastung und die Abwesenheiten. Überlast und Urlaub während eines Vorgangs fallen schon bei der Planung auf, und Vorgänge mit Puffer lassen sich gezielt neu einplanen."
       ],
       "hinweise": [
        {
@@ -33176,6 +33176,776 @@
        },
        {
         "text": "je richtiger Weg mit Begründung, z. B. Budget anheben, Reserve nicht streichen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u260",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 260,
+   "firma": "Schornsteinfegerbetrieb Rußblick GmbH",
+   "ausgangssituation": [
+    "Die Schornsteinfegerbetrieb Rußblick GmbH betreut 4 Kehrbezirke und lässt von Ihrem Systemhaus ein Kundenportal entwickeln. Hauseigentümer sollen Termine sehen, Messprotokolle abrufen und Wünsche melden. Sie schätzen den Aufwand mit der Function-Point-Methode; Gewichte und gezählte Funktionen stehen in Anlage 1 und 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gewichte je Funktionsart",
+     "spalten": [
+      "Funktionsart",
+      "einfach",
+      "mittel",
+      "komplex"
+     ],
+     "zeilen": [
+      [
+       "Eingabe (EI)",
+       "3",
+       "4",
+       "6"
+      ],
+      [
+       "Ausgabe (EO)",
+       "4",
+       "5",
+       "7"
+      ],
+      [
+       "Abfrage (EQ)",
+       "3",
+       "4",
+       "6"
+      ],
+      [
+       "interner Datenbestand (ILF)",
+       "7",
+       "10",
+       "15"
+      ],
+      [
+       "externer Datenbestand (EIF)",
+       "5",
+       "7",
+       "10"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Gezählte Funktionen",
+     "spalten": [
+      "Funktionsart",
+      "Funktionen"
+     ],
+     "zeilen": [
+      [
+       "EI",
+       "Registrierung, Kontaktdaten ändern, Terminwunsch melden, Mangelbeseitigung melden (je einfach); neue Feuerstätte anmelden, Zusatzauftrag erteilen (je mittel)"
+      ],
+      [
+       "EO",
+       "Messprotokoll als PDF, Rechnung als PDF (je mittel); Jahresübersicht mit berechneten Fristen (komplex)"
+      ],
+      [
+       "EQ",
+       "Terminliste, Liste der Feuerstätten, Dokumentenliste (je einfach)"
+      ],
+      [
+       "ILF",
+       "Kundenkonten mit Objekten, Terminwünsche (je mittel)"
+      ],
+      [
+       "EIF",
+       "Kehrbuch aus der Betriebssoftware, wird nur gelesen (komplex)"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kundenportal mit Function Points schätzen",
+    "punkte": 22,
+    "einleitung": [
+     "Die 14 Einflussfaktoren wurden mit zusammen 40 Punkten bewertet; der Faktor der Einflussgrößen beträgt 0,65 + 0,01 · Summe der Einflussfaktoren. Aus früheren Projekten kennen Sie 6 Stunden je bewerteten Function Point. Eine Entwicklerstunde kostet 80 €. 2 Entwickler haben je 120 produktive Stunden im Monat."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die ungewichteten Function Points und den Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "ungewichtete Function Points (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "76"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Faktor der Einflussgrößen (Kennzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1,05"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "EI: 4 · 3 + 2 · 4 = 20; EO: 2 · 5 + 1 · 7 = 17; EQ: 3 · 3 = 9; ILF: 2 · 10 = 20; EIF: 1 · 10 = 10",
+       "ungewichtet: 20 + 17 + 9 + 20 + 10 = 76",
+       "Faktor: 0,65 + 0,01 · 40 = 1,05"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand in Stunden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 80 bewerteten Function Points. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 478.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 480.0
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "bewertet: 76 · 1,05 = 79,8 Function Points",
+       "79,8 · 6 h = 478,8 h",
+       "mit dem Vorgabewert: 80 · 6 h = 480,0 h"
+      ],
+      "hinweise": [
+       {
+        "text": "bewertete Function Points",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Erfahrungswert multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten in Euro und die Dauer in angefangenen Monaten. Falls Sie b) nicht lösen konnten, rechnen Sie mit 500 Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kosten in €",
+         "art": "zahl",
+         "loesung": [
+          "38304,00",
+          "40000,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer in angefangenen Monaten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2",
+          "3"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "478,8 h · 80 € = 38.304,00 €",
+       "Teamkapazität 2 · 120 h = 240 h je Monat; 478,8 / 240 = 1,995, also 2 Monate",
+       "mit dem Vorgabewert: 40.000,00 €; 500 / 240 = 2,08, also 3 Monate"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Betrieb möchte zusätzlich Online-Zahlung: eine Eingabe \"Zahlung auslösen\" (mittel), eine Ausgabe \"Zahlungsbestätigung\" (einfach) und die Anbindung des Zahlungsdienstes als externen Datenbestand (einfach). Ergänzen Sie die zusätzlichen ungewichteten Function Points und die Mehrkosten in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1,1 als Faktor der Einflussgrößen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "zusätzliche ungewichtete Function Points (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "13"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Mehrkosten in €",
+         "art": "zahl",
+         "loesung": [
+          "6552,00",
+          "6864,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 + 4 + 5 = 13 ungewichtete Function Points",
+       "13 · 1,05 = 13,65 bewertete Function Points; 13,65 · 6 h = 81,9 h",
+       "81,9 h · 80 € = 6.552,00 €",
+       "mit dem Vorgabewert: 13 · 1,1 · 6 h · 80 € = 6.864,00 €"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: einen Vorteil und einen Nachteil der Function-Point-Methode."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorteil: Die Schätzung beruht auf fachlichen Funktionen, ist früh möglich und nachvollziehbar; Änderungen lassen sich schnell bewerten.",
+       "Nachteil: Zählen braucht Übung, die Einstufung einfach/mittel/komplex und die Einflussfaktoren sind teils subjektiv; Oberfläche, Sicherheit und Tests werden nur grob erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Vorteil: früh und nachvollziehbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Nachteil: Einstufung teils subjektiv",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Erfahrungswert von 6 Stunden je Function Point für die Schätzung entscheidend ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Function Points messen nur den Umfang; erst der Erfahrungswert rechnet ihn in Stunden um. Er hängt von Team, Technik und Projektart ab und muss nach jedem Projekt nachkalkuliert werden; ein fremder Branchenwert kann weit danebenliegen."
+      ],
+      "hinweise": [
+       {
+        "text": "rechnet Umfang in Aufwand um, hängt vom eigenen Team ab, nachkalkulieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u261",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 261,
+   "firma": "Textilpflege Bügelfalte GmbH",
+   "ausgangssituation": [
+    "Die Textilpflege Bügelfalte GmbH mit 7 Annahmestellen stellt auf eine neue Branchensoftware um: Aufträge, Kundenkarten, Barcode-Etiketten für jedes Kleidungsstück und die Abholung bei Hotels und Arztpraxen. Ihr Systemhaus soll den Aufwand schätzen.",
+    "Vergleichsprojekt: Bei einer Kette von Änderungsschneidereien mit 5 Standorten hat Ihr Team eine ähnliche Software eingeführt. Aufwand 120 Personentage (PT): 30 PT standortunabhängig (Konzept, Schnittstellen, Projektmanagement) und 18 PT je Standort."
+   ],
+   "aufgabe": {
+    "titel": "Softwareumstellung per Analogie und Delphi schätzen",
+    "punkte": 23,
+    "einleitung": [
+     "Anpassungen: Der standortunabhängige Teil wird wegen einer zusätzlichen Schnittstelle zu den Buchungssystemen der Hotelkunden um 20 % größer. Je Standort sinkt der Aufwand um 10 %, weil das Team die Software kennt.",
+     "Vier erfahrene Kollegen schätzen den Gesamtaufwand zusätzlich unabhängig und anonym (Delphi-Methode). Runde 1: 130, 145, 160 und 210 PT. Nach Austausch der Begründungen folgt Runde 2: 145, 155, 160 und 172 PT. Ein PT wird mit 680 € berechnet."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Analogieschätzung für den standortunabhängigen Teil und für alle Standorte zusammen in PT. Alle Werte werden in Personentagen angegeben. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "standortunabhängiger Teil in PT",
+         "art": "zahl",
+         "loesung": [
+          "36,0"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "alle Standorte zusammen in PT",
+         "art": "zahl",
+         "loesung": [
+          "113,4"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "standortunabhängig: 30 PT · 1,2 = 36,0 PT",
+       "Standorte: 7 · 18 PT · 0,9 = 113,4 PT",
+       "gesamt 149,4 PT"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Fälle: wann eine Analogieschätzung gut geeignet ist und wann nicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Geeignet, wenn ein wirklich vergleichbares, gut dokumentiertes Projekt vorliegt (ähnliche Software, Größe, Team) und Unterschiede über Zu- und Abschläge erfasst werden.",
+       "Ungeeignet bei neuer Technik, ganz anderen Rahmenbedingungen oder wenn der Ist-Aufwand des alten Projekts nicht sauber erfasst wurde."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Fall, z. B. geeignet bei vergleichbarem, dokumentiertem Projekt",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Fall, z. B. ungeeignet bei neuer Technik",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide Delphi-Runden Mittelwert und Spannweite in PT. Alle Werte werden in Personentagen angegeben. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Mittelwert Runde 1 in PT",
+         "art": "zahl",
+         "loesung": [
+          "161,25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Spannweite Runde 1 in PT",
+         "art": "zahl",
+         "loesung": [
+          "80,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Mittelwert Runde 2 in PT",
+         "art": "zahl",
+         "loesung": [
+          "158,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Spannweite Runde 2 in PT",
+         "art": "zahl",
+         "loesung": [
+          "27,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Runde 1: 645 / 4 = 161,25 PT; 210 − 130 = 80 PT",
+       "Runde 2: 632 / 4 = 158,00 PT; 172 − 145 = 27 PT"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Veränderung zwischen den beiden Runden zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schätzungen nähern sich deutlich an (Spannweite 80 auf 27 PT). Der Ausreißer von 210 PT hat den Mittelwert in Runde 1 nach oben gezogen; nach dem Austausch der Begründungen sind die Kollegen sich einiger. Die Anonymität verhindert, dass sich alle nach der ranghöchsten Person richten."
+      ],
+      "hinweise": [
+       {
+        "text": "Annäherung durch Austausch der Begründungen, Ausreißer verschwindet, Anonymität",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Die Projektleitung nimmt den Mittelwert aus Analogieschätzung und Median der Runde 2, schlägt 10 % Reserve auf und rundet die PT auf eine ganze Zahl auf. Berechnen Sie den Preis in Euro. Falls Sie a) nicht lösen konnten, rechnen Sie mit 160 PT aus der Analogieschätzung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 114920.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 119000.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Median Runde 2: (155 + 160) / 2 = 157,5 PT",
+       "(149,4 + 157,5) / 2 = 153,45 PT; 153,45 · 1,1 = 168,795 PT, aufgerundet 169 PT",
+       "169 · 680 € = 114.920,00 €",
+       "mit dem Vorgabewert: (160 + 157,5) / 2 = 158,75; 174,625, also 175 PT; 119.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Median der Runde 2 und Mittelwert der beiden Schätzungen",
+        "punkte": 1
+       },
+       {
+        "text": "Reserve aufgeschlagen und aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Tagessatz bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, die Sie bei der Planung der Umstellung in dieser Branche beachten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Annahmestellen sind oft nur mit einer Person besetzt: Stelle für Stelle außerhalb der Öffnungszeiten umstellen, Rückfallebene mit nummerierten Papierbelegen.",
+       "Alle offenen Aufträge vollständig übernehmen, sonst findet niemand die Kleidungsstücke im Umlauf wieder.",
+       "Kurze, praktische Schulungen auch für Aushilfen einplanen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Umstellung außerhalb der Öffnungszeiten mit Rückfallebene",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. offene Aufträge vollständig übernehmen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u262",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 262,
+   "firma": "Bioenergie Sonnenacker eG",
+   "ausgangssituation": [
+    "Die Bioenergie Sonnenacker eG betreibt zwei Biogasanlagen. Ihr Systemhaus erneuert die Netzwerktechnik für die Fernwirkanlagen und die Leitwarte. Es stehen genau 2 Netzwerktechniker zur Verfügung. An den Gärbehältern und in den Schächten der Anlage Nord darf wegen Gasgefahr niemand allein arbeiten. Die Vorgänge stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge des Netzumbaus",
+     "spalten": [
+      "Vorgang",
+      "Dauer in Arbeitstagen",
+      "Techniker",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "A Detailplanung und Material",
+       "3",
+       "1",
+       "–"
+      ],
+      [
+       "B Umbau Anlage Nord (Gärbehälter und Schächte)",
+       "4",
+       "2",
+       "A"
+      ],
+      [
+       "C Umbau der Leitwarte in Anlage Süd",
+       "3",
+       "1",
+       "A"
+      ],
+      [
+       "D Test aller Fernwirkverbindungen",
+       "2",
+       "1",
+       "B, C"
+      ],
+      [
+       "E Dokumentation Anlage Süd",
+       "2",
+       "1",
+       "C"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zwei Techniker für den Netzumbau an zwei Biogasanlagen",
+    "punkte": 20,
+    "einleitung": [
+     "Zeitpunkte geben das Ende eines Arbeitstages an; das Projekt beginnt zum Zeitpunkt 0. Für die Übergangszeit sind Mobilfunkmodems gemietet; die Miete ist bis zum Ende von Tag 10 bezahlt, jeder weitere Tag kostet 400 €. Ein externer Techniker kostet 780 € je Tag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie ohne Rücksicht auf die Zahl der Techniker die Projektdauer und den Gesamtpuffer von Vorgang C. Alle Werte werden in Arbeitstagen angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Projektdauer in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Gesamtpuffer von Vorgang C in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A 0–3, B 3–7, C 3–6, D 7–9, E 6–8; Projektdauer 9 Arbeitstage",
+       "C spätestes Ende 7, spätester Anfang 4, Gesamtpuffer 1 Arbeitstag; kritischer Weg A – B – D"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für diesen Plan den Bedarf an Technikern an Tag 5 und die gesamte Überlast in Techniker-Tagen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "benötigte Techniker an Tag 5 (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Überlast in Techniker-Tagen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Tag 4 bis 6: B mit 2 und C mit 1, also 3 Techniker",
+       "Tag 7: B mit 2 und E mit 1, also 3",
+       "an den Tagen 4 bis 7 fehlt je 1 Techniker: 4 Techniker-Tage"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich die Überlast nicht allein durch Ausnutzen der Puffer (termintreuer Kapazitätsausgleich) beseitigen lässt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "C hat nur 1 Tag Puffer, liegt aber ganz neben B; auch einen Tag später begonnen überschneidet es sich noch mit B. B braucht wegen der Gasgefahr immer beide Techniker."
+      ],
+      "hinweise": [
+       {
+        "text": "zu wenig Puffer bei C, B bindet wegen Gasgefahr beide Techniker",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Projektdauer in Arbeitstagen für einen Plan, der nie mehr als 2 Techniker braucht (kapazitätstreu)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 12,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B zuerst, weil kritisch: 3–7",
+       "C danach: 7–10",
+       "D und E parallel: 10–12; Projektdauer 12 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "B vor C eingeplant",
+        "punkte": 1
+       },
+       {
+        "text": "D und E parallel am Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Statt den Plan zu verlängern, könnte ein externer Techniker Vorgang C an den Tagen 4 bis 6 übernehmen; das Projektende bleibt dann bei Tag 9. Berechnen Sie, um wie viel Euro der kapazitätstreue Plan günstiger ist. Falls Sie d) nicht lösen konnten, rechnen Sie mit 13 Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1540.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1140.00
+      },
+      "ersatzwert": {
+       "bezug": "1d",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "kapazitätstreu: 2 Tage über Tag 10, 2 · 400 € = 800 €",
+       "extern: 3 · 780 € = 2.340 €",
+       "E rückt dann in seinem Puffer parallel zu D auf Tag 8 und 9",
+       "2.340 € − 800 € = 1.540,00 €",
+       "mit dem Vorgabewert: 3 · 400 € = 1.200 €; 1.140,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Modemmiete für die Tage über Tag 10",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten des externen Technikers",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung, auch mit Gründen außerhalb der Kosten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kapazitätstreuer Plan, denn er ist günstiger. Ein Externer bräuchte Einweisung und Zugang zur Leitwarte, einem sensiblen Bereich der Energieversorgung. Im neuen Plan gibt es keinen Puffer mehr; jede Verzögerung kostet 400 € je Tag, das mit der Genossenschaft schriftlich vereinbaren."
+      ],
+      "hinweise": [
+       {
+        "text": "günstigerer Plan, Externer braucht Einweisung und Zugang zur Leitwarte, Restrisiko absprechen",
         "punkte": 3
        }
       ]
