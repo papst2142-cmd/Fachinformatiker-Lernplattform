@@ -894,12 +894,15 @@ public sealed record DashboardWerte(
     }
 
     /// <summary>DBManager.theme_progress (AP2: scenario_events, AP1: ap1_events).</summary>
-    /// <summary>U525: Uebungen 2026 mit Ergebnis (Kennung -> letztes Ergebnis), gelesen wie <see cref="Uebung2026.Letzte"/>.</summary>
+    /// <summary>
+    /// U525: Uebungen 2026 mit Ergebnis (Kennung -> letztes Ergebnis), gelesen wie <see cref="Uebung2026.Letzte"/>; P12-802: auch die
+    /// Aufgaben der Probeklausuren 2026 (Abnahmesatz 3: jede Aufgabe zaehlt als bearbeitete Übung).
+    /// </summary>
     private static Dictionary<string, UebungErgebnis> UebungenMitErgebnis(Leser db)
     {
         var eintraege = new List<KlausurEintrag>();
-        foreach (var zeile in db.Abfrage("SELECT timestamp, art, daten FROM pruefungen WHERE art IS ?1 ORDER BY timestamp DESC, id DESC",
-            Uebung2026.Art) ?? [])
+        foreach (var zeile in db.Abfrage("SELECT timestamp, art, daten FROM pruefungen WHERE art IS ?1 OR art IS ?2 ORDER BY timestamp DESC, id DESC",
+            Uebung2026.Art, Probe2026.Art) ?? [])
         {
             JsonNode? daten = null;
             try

@@ -35,16 +35,21 @@ public static class Gesamtstand
     /// (Art <see cref="Echt.Uebung2026.Art"/>); sie sind keine Pruefung und stehen nur in <see cref="Uebungen"/>.
     /// </summary>
     public static List<KlausurEintrag> Verlauf(Lernstand lernstand) => Lesen(lernstand,
-        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS NOT $art ORDER BY timestamp DESC, id DESC");
+        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS NOT $art ORDER BY timestamp DESC, id DESC",
+        ("$art", Echt.Uebung2026.Art));
 
-    /// <summary>U525 U0: nur die Ergebnisse der Übungsaufgaben im Format 2026, neueste zuerst.</summary>
+    /// <summary>
+    /// U525 U0: nur die Ergebnisse der Übungsaufgaben im Format 2026, neueste zuerst. P12-802: dazu die Probeklausuren 2026 (ihre
+    /// Aufgaben zaehlen als bearbeitete Übungen, <see cref="Echt.Uebung2026.Letzte"/>); sie stehen auch im <see cref="Verlauf"/>.
+    /// </summary>
     public static List<KlausurEintrag> Uebungen(Lernstand lernstand) => Lesen(lernstand,
-        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS $art ORDER BY timestamp DESC, id DESC");
+        "SELECT timestamp, art, punkte, note, dauer, daten, uid FROM pruefungen WHERE art IS $art OR art IS $probe ORDER BY timestamp DESC, id DESC",
+        ("$art", Echt.Uebung2026.Art), ("$probe", Echt.Probe2026.Art));
 
-    private static List<KlausurEintrag> Lesen(Lernstand lernstand, string sql)
+    private static List<KlausurEintrag> Lesen(Lernstand lernstand, string sql, params (string Name, object? Wert)[] parameter)
     {
         var liste = new List<KlausurEintrag>();
-        foreach (var z in lernstand.Abfragen(sql, ("$art", Echt.Uebung2026.Art)))
+        foreach (var z in lernstand.Abfragen(sql, parameter))
         {
             JsonNode? daten;
             try

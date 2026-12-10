@@ -36,7 +36,8 @@ public static class EchtArten
     /// ist die Pruefung, darum ohne Zusatz; WiSo 2026 (<see cref="WisoArt"/>) wie der Bereich WiSo.
     /// </summary>
     public static (string Name, string Kurz)? Namen(string? art) => Bereich(art) is { } b ? (b.Name, b.Kurz)
-        : art == WisoArt && Fachrichtung.Alle[0].Bereich("wiso") is var w ? (w.Name, w.Kurz) : null;
+        : art == WisoArt && Fachrichtung.Alle[0].Bereich("wiso") is var w ? (w.Name, w.Kurz)
+        : Probe2026.IstProbe(art) ? (Texte.Pruefungsteile.ProbeklausurZeile, Texte.Pruefungsteile.ProbeklausurZeile) : null;   // P12-802
 
     /// <summary>WiSo im Format 2026 (gleich <c>WisoLader.Art</c>).</summary>
     public const string WisoArt = Praefix + "wiso";
@@ -49,8 +50,8 @@ public static class EchtArten
     public static List<KlausurEintrag> Gesamt(IEnumerable<KlausurEintrag> verlauf) =>
         [.. verlauf.Where(e => IstEcht(e.Art)).Select(e => e with { Art = e.Art![Praefix.Length..] })];
 
-    /// <summary>Alte Form (Probeklausur vor dem Format 2026)? Fehlende Art zaehlt nicht dazu.</summary>
-    public static bool AlteForm(KlausurEintrag eintrag) => eintrag.Art is not null && !IstEcht(eintrag.Art);
+    /// <summary>Alte Form (Probeklausur vor dem Format 2026)? Fehlende Art und die Probeklausur 2026 (P12-802) zaehlen nicht dazu.</summary>
+    public static bool AlteForm(KlausurEintrag eintrag) => eintrag.Art is not null && !IstEcht(eintrag.Art) && !Probe2026.IstProbe(eintrag.Art);
 
     /// <summary>Alte Form, beim Update offen und als „abgebrochen“ gebucht (Daten mit „abgebrochen“).</summary>
     public static bool Abgebrochen(KlausurEintrag eintrag) => eintrag.Daten is JsonObject d && d["abgebrochen"] is not null;
@@ -81,7 +82,8 @@ public sealed class EchtAblage(Func<JsonObject> laden, Func<Action<JsonObject>, 
     public const string KennungSchluessel = "kennung";
 
     public JsonObject? Laden() => laden()[ablage] is JsonObject gespeichert
-        && (ablage == Uebung2026.Ablage ? Uebung2026.IstUebung(Json.Text(gespeichert["art"])) : EchtArten.IstEcht(Json.Text(gespeichert["art"])))
+        && (ablage == Uebung2026.Ablage ? Uebung2026.IstUebung(Json.Text(gespeichert["art"]))
+            : EchtArten.IstEcht(Json.Text(gespeichert["art"])) || Probe2026.IstProbe(Json.Text(gespeichert["art"])))
         ? gespeichert.DeepClone().AsObject() : null;
 
     public bool Speichern(JsonObject zustand)
@@ -252,9 +254,10 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
         var stand = Json.Zahl(Zustand[FassungSchluessel]) is { } gespeichert ? (int)gespeichert : 1;
         if (Bestand.IstGeloescht(Json.Text(Zustand["satz"]), stand))
         {
+            var hinweisEntfernt = Probe2026.IstProbe(Art) ? EchtTexte.ProbeEntfernt : EchtTexte.SatzEntfernt;
             ablage.Loeschen();
             Zustand = null;
-            return new(EchtAnsicht.Auswahl, KartenTexte.HinweisTitel, EchtTexte.SatzEntfernt);
+            return new(EchtAnsicht.Auswahl, KartenTexte.HinweisTitel, hinweisEntfernt);
         }
         if (Satz is null)
         {
@@ -393,6 +396,10 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
         {
             ergebnis = ergebnis with { Note = "" };      // U525 U0: Übungsaufgabe ohne Note (Nico 4a: nur Punkte)
         }
+        else if (Probe2026.IstProbe(art))
+        {
+            ergebnis = Probe2026.Ergebnis(satz, ergebnis);      // P12-802: ohne Note, jede Aufgabe mit Kennung und Punkten
+        }
         if (Json.Text(Zustand![EchtAblage.KennungSchluessel]) is not { Length: > 0 } kennung)
         {
             kennung = LernstandSchreiber.NeueKennung();
@@ -433,7 +440,7 @@ public sealed class EchtAblauf(Func<EchtBestand> bestand, EchtAblage ablage, Fun
             return "";
         }
         var punkte = satz.Aufgaben.Select((a, n) => a.Teile.Sum(t => EchtBewertung.Teil(z, n + 1, t).Erreicht)).Sum();
-        return Uebung2026.IstUebung(Art) ? Beschriftungen.Einsetzen(EchtTexte.ZwischenstandUebung, punkte, satz.Aufgaben.Sum(a => a.Punkte))
+        return Uebung2026.IstUebung(Art) || Probe2026.IstProbe(Art) ? Beschriftungen.Einsetzen(EchtTexte.ZwischenstandUebung, punkte, satz.Aufgaben.Sum(a => a.Punkte))
             : Beschriftungen.Einsetzen(EchtTexte.Zwischenstand, punkte);
     }
 }

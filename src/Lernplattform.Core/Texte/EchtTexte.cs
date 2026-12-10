@@ -384,6 +384,20 @@ public static class EchtTexte
     public const string UebungOffenTitel = "Offene Übungsaufgabe";
     public const string UebungVerwerfen = "Die Übungsaufgabe „%s“ ist noch nicht ausgewertet. Diese Aufgabe neu beginnen und die andere verwerfen?";
 
+    // -- U525 Probeklausur aus den Übungsaufgaben 2026 (Weisung P12-802, Entwurf U525-15) --------------------------------------
+    /// <summary>Rueckfrage vor dem Start: Bereich, Zahl der Aufgaben, Minuten.</summary>
+    public const string ProbeStartFrage = "Probeklausur %s\n\n%d Aufgaben, je Thema eine Übungsaufgabe. Bewertung wie in der Prüfung, ohne Note."
+        + "\n\nDie Zeit (%d Minuten) läuft sofort und lässt sich nicht anhalten. Starten?";
+    /// <summary>Kopf im Lauf, in der Bewertung und im Ergebnis: „Probeklausur · &lt;Bereich&gt;“.</summary>
+    public const string ProbeKopf = "Probeklausur · %s";
+    /// <summary>Ausgangssituation: je Aufgabe eine Kopfzeile mit ihrer Firma.</summary>
+    public const string ProbeAusgangKopf = "Aufgabe %d · %s";
+    /// <summary>Verlauf „Letzte Prüfungen“: Name, Punkte von Hoechstpunkten.</summary>
+    public const string ProbeVerlauf = "Probeklausur · %s";
+    public const string ProbePunkte = "%d von %d";
+    public const string ProbeEntfernt = "Eine Übungsaufgabe dieser Probeklausur gibt es nicht mehr im Programm. Die offene Probeklausur ist "
+        + "beendet und wird nicht gewertet. Deine fertigen Prüfungen bleiben im Verlauf.";
+
     /// <summary>"1 Punkt", sonst "%d Punkte".</summary>
     public static string PunkteText(int punkte) => punkte == 1 ? EinPunkt : Beschriftungen.Einsetzen(Punkte, punkte);
 }

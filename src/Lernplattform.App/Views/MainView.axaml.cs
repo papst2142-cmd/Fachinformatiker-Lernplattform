@@ -1349,7 +1349,9 @@ public partial class MainView : UserControl
         (ziel, reiter) => _ = ZeigeTeilAsync(ziel, reiter),
         () => _ = TeilPruefenAsync(Core.Texte.Pruefungsteile.B1, Core.Texte.EchtTexte.AmStueckKnopf, k =>
             k.Echt.AmStueckStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht))),
-        (seite, aufgabe) => _ = TeilUebungAsync(seite, aufgabe));
+        (seite, aufgabe) => _ = TeilUebungAsync(seite, aufgabe),
+        (seite, pool) => _ = TeilPruefenAsync(seite, Core.Texte.Pruefungsteile.ProbeklausurZeile, k =>
+            k.Echt.ProbeStartenAsync(Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht), Core.Texte.Pruefungsteile.Rolle(seite), pool)));
 
     /// <summary>
     /// U525 U0 (Entwurf v2 Bild 4 bis 8): eine Übungsaufgabe im Format 2026 im Pruefungstrainer, eingebettet unter „Üben“ mit der

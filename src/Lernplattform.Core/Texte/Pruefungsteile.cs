@@ -268,6 +268,8 @@ public static class Pruefungsteile
 
     // -- A 1.19.0 (Weisung P12-440, Entwurf P12-278): AP2-Zeilen, Zurück-Zeile, eingebettete Seiten -----------------
     public const string ProbeklausurZeile = "Probeklausur";
+    /// <summary>U525 (P12-802, Entwurf U525-15): Zeile „Probeklausur“ (AP2 je Bereich) und Karte PROBEKLAUSUR (AP1): Minuten, Aufgaben.</summary>
+    public const string ProbeAngabe2026 = "%d min · %d Aufgaben (je Thema eine Übungsaufgabe) · Bewertung wie in der Prüfung, ohne Note";
     public const string EchtesFormatZeile = "Echtes Format";
 
     // -- Pruefung 2026 (Weisungen L-03, L-06, L-08 Nico 4a; Entwurf Meldung L-02): unter „Prüfen“ nur noch das echte Format ------

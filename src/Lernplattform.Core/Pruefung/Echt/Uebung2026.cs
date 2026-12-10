@@ -31,6 +31,53 @@ public sealed record UebungBestand(IReadOnlyList<Uebungsaufgabe> Aufgaben, IRead
 
     public Uebungsaufgabe? Aufgabe(string? kennung) => Aufgaben.FirstOrDefault(a => a.Kennung == kennung);
 
+    /// <summary>
+    /// U525 Probeklausur (P12-802): liest eine Teil-Datei noch einmal (Rohdaten einer Aufgabe fuer <see cref="Probe2026.Bauen"/>);
+    /// so bleibt nur der geladene Bestand im Speicher.
+    /// </summary>
+    public Func<string, byte[]?>? Quelle { get; init; }
+
+    // zuletzt gelesene Teil-Datei (Name, Eintraege nach Kennung): eine Probeklausur liest so jede Datei nur einmal
+    private (string Name, Dictionary<string, JsonObject> Eintraege)? _zuletzt;
+    private readonly Lock _sperre = new();
+
+    /// <summary>Rohdaten einer Aufgabe (eigene Kopie); null, wenn es sie, ihre Datei oder ihren Eintrag darin nicht gibt.</summary>
+    public JsonObject? Roh(string kennung)
+    {
+        if (Quelle is null || Aufgabe(kennung) is not { } a)
+        {
+            return null;
+        }
+        var name = Uebung2026.DateiName(Uebung2026.TeilVon(a));
+        lock (_sperre)
+        {
+            if (_zuletzt is not { } z || z.Name != name)
+            {
+                if (Quelle(name) is not { } datei)
+                {
+                    return null;
+                }
+                var eintraege = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+                try
+                {
+                    foreach (var u in (JsonNode.Parse(datei)?["aufgaben"] as JsonArray ?? []).OfType<JsonObject>())
+                    {
+                        if (EchtSaetze.Text(u["kennung"]) is { } k)
+                        {
+                            eintraege.TryAdd(k, u);     // wie der Lader: die erste zaehlt (doppelte meldet die Ladepruefung)
+                        }
+                    }
+                }
+                catch (JsonException)
+                {
+                    return null;
+                }
+                _zuletzt = z = (name, eintraege);
+            }
+            return z.Eintraege.TryGetValue(kennung, out var roh) ? roh.DeepClone().AsObject() : null;
+        }
+    }
+
     /// <summary>Saetze fuer den Ablauf im echten Format (je Aufgabe ein Satz mit einer Aufgabe).</summary>
     public EchtBestand AlsSaetze() => new([.. Aufgaben.Select(a => a.Satz)], Fehler);
 }
@@ -85,7 +132,7 @@ public static class Uebung2026
                 aufgaben.Add(a);
             }
         }
-        return new(aufgaben, fehler);
+        return new(aufgaben, fehler) { Quelle = lesen };
     }
 
     /// <summary>Schluessel der laufenden Übung in einstellungen.json (getrennt von der laufenden Pruefung).</summary>
@@ -184,7 +231,7 @@ public static class Uebung2026
                 fehler.Add(new(kennung, "unerwarteter Fehler: " + f.Message));
             }
         }
-        return new(aufgaben, fehler);
+        return new(aufgaben, fehler) { Quelle = _ => datei };
     }
 
     private static Uebungsaufgabe Eintrag(string kennung, JsonObject u, int format, List<Uebungsaufgabe> bisher, HashSet<int> herkunftBisher)
@@ -221,7 +268,10 @@ public static class Uebung2026
     /// </summary>
     public static bool Sichtbar(int neu, int alteVerbleibend, bool probe = false) => neu > 0 && (alteVerbleibend == 0 || probe);
 
-    /// <summary>Letztes Ergebnis je Übungsaufgabe aus dem Verlauf (neueste zuerst).</summary>
+    /// <summary>
+    /// Letztes Ergebnis je Übungsaufgabe aus dem Verlauf (neueste zuerst). P12-802: eine gebuchte Probeklausur
+    /// (<see cref="Probe2026.Art"/>) zaehlt fuer jede ihrer Aufgaben wie eine bearbeitete Übung.
+    /// </summary>
     public static Dictionary<string, UebungErgebnis> Letzte(IEnumerable<KlausurEintrag> uebungen)
     {
         var letzte = new Dictionary<string, UebungErgebnis>(StringComparer.Ordinal);
@@ -232,6 +282,10 @@ public static class Uebung2026
                 && Json.Zahl(paar[0]) is { } erreicht && Json.Zahl(paar[1]) is { } hoechst && hoechst > 0)
             {
                 letzte[kennung] = new((int)erreicht, (int)hoechst, e.Zeit);
+            }
+            foreach (var (k, ergebnis) in Probe2026.Aufgaben(e))
+            {
+                letzte.TryAdd(k, ergebnis);
             }
         }
         return letzte;

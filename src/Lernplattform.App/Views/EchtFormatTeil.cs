@@ -88,7 +88,7 @@ public sealed partial class EchtFormatTeil
         _leeren = leeren;
         _zurAuswahl = zurAuswahl;
         _andereLaeuft = andereLaeuft;
-        _pruefung = new EchtAblauf(() => _probeBestand ?? Zustand.EchtBestand,
+        _pruefung = new EchtAblauf(PruefungBestand,
             new EchtAblage(() => Zustand.Einstellungen.Laden(), Zustand.Aendere), () => Zustand.Schreiber,
             () => DateTimeOffset.Now, TimeZoneInfo.Local);
         _uebung = new EchtAblauf(() => Zustand.UebungBestand.AlsSaetze(),
@@ -107,6 +107,75 @@ public sealed partial class EchtFormatTeil
             }
         };
         Zustand.EchtVorab();
+    }
+
+    // P12-802: zusammengesetzter Satz der offenen Probeklausur (Kennung, Grundbestand, Übungen) -> Bestand mit diesem Satz
+    private (string Kennung, EchtBestand Basis, UebungBestand Uebungen, EchtBestand Mit)? _probeSatz;
+
+    /// <summary>
+    /// U525 Probeklausur (P12-802, Abnahmesatz 2): die Probeklausur laeuft im Ablauf der Pruefung (Uhr, Abgabe, Selbstbewertung wie
+    /// im echten Format). Ihr Satz wird aus der Kennung der offenen Probeklausur zusammengesetzt und dem Bestand angehaengt; fehlt eine
+    /// ihrer Aufgaben, gilt er als geloescht (die offene Probeklausur endet mit Hinweis, nichts wird still verkuerzt).
+    /// </summary>
+    private EchtBestand PruefungBestand()
+    {
+        var basis = _probeBestand ?? Zustand.EchtBestand;
+        var kennung = Json.Text(_pruefung?.Zustand?["satz"]);
+        if (!Probe2026.IstKennung(kennung))
+        {
+            return basis;
+        }
+        var uebungen = Zustand.UebungBestand;
+        if (_probeSatz is { } c && c.Kennung == kennung && ReferenceEquals(c.Basis, basis) && ReferenceEquals(c.Uebungen, uebungen))
+        {
+            return c.Mit;
+        }
+        var satz = Probe2026.Bauen(kennung, uebungen, ProbeZeitfrage(basis));
+        var mit = satz is null
+            ? basis with { Geloescht = new HashSet<(string, int)>(basis.Geloescht) { (kennung!, 1) } }
+            : basis with { Saetze = [.. basis.Saetze, satz] };
+        _probeSatz = (kennung!, basis, uebungen, mit);
+        return mit;
+    }
+
+    /// <summary>Zeitfrage der Probeklausur: dieselbe wie in den Saetzen im echten Format (ohne Satz keine).</summary>
+    private static EchtZeitfrage ProbeZeitfrage(EchtBestand basis) =>
+        basis.Saetze.FirstOrDefault(s => s.Zeitfrage.Text.Length > 0)?.Zeitfrage ?? new EchtZeitfrage("", []);
+
+    /// <summary>Zeigt der Ablauf der Pruefung gerade eine Probeklausur 2026 (Lauf oder Bewertung)?</summary>
+    private bool ProbeLauf => _a == _pruefung && Probe2026.IstProbe(_a.Art);
+
+    /// <summary>
+    /// U525 Probeklausur (P12-802): je Thema eine Übungsaufgabe aus <paramref name="pool"/> ziehen (ohne die der letzten Probeklausur
+    /// dieses Bereichs, solange das Thema andere hat), zusammensetzen und nach der Rueckfrage wie eine Pruefung starten.
+    /// </summary>
+    internal async Task ProbeStartenAsync(Fachrichtung fachrichtung, string rolle, IReadOnlyList<Uebungsaufgabe> pool)
+    {
+        _a = _pruefung;
+        _zurListe = null;
+        if (_andereLaeuft())
+        {
+            await Dialog.Zeigen(KartenTexte.HinweisTitel, EchtTexte.AndereLaeuft, Dialog.Ok);
+            return;
+        }
+        if (Laeuft || _amStueck.Laden() is not null)
+        {
+            Zeigen();
+            return;
+        }
+        var gezogen = Probe2026.Ziehen(pool, Probe2026.Zuletzt(Gesamtstand.Verlauf(Zustand.Lernstand), fachrichtung.Id, rolle), Random.Shared);
+        var kennung = Probe2026.Kennung(fachrichtung.Id, rolle, gezogen);
+        if (gezogen.Count == 0 || Probe2026.Bauen(kennung, Zustand.UebungBestand, ProbeZeitfrage(_probeBestand ?? Zustand.EchtBestand)) is not { } satz)
+        {
+            return;
+        }
+        var frage = Beschriftungen.Einsetzen(EchtTexte.ProbeStartFrage, fachrichtung.Bereich(rolle).Name, gezogen.Count, satz.Minuten);
+        if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
+        {
+            return;
+        }
+        _amStueckFertig = null;
+        await SchrittAsync(_pruefung.Starten(satz, Probe2026.Art));
     }
 
     /// <summary>Gespeicherte Pruefung im echten Format (auch in der Bewertung)?</summary>
@@ -216,7 +285,7 @@ public sealed partial class EchtFormatTeil
                 {
                     AbgleichDienst.NachDemLernen();
                 }
-                if (!_a.Probe && !Uebung && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
+                if (!_a.Probe && !Uebung && !Probe2026.IstProbe(_a.ErgebnisArt) && _amStueck.Laden() is { } stand && EchtAmStueck.Rolle(stand) is null)
                 {
                     // K3: Bereich bewertet und gebucht, weiter mit dem naechsten Bereich (oder fertig); K4: Ergebnis merken
                     AmStueckBereichMerken(stand, _a.ErgebnisArt!, _a.Ergebnis!);
@@ -232,7 +301,8 @@ public sealed partial class EchtFormatTeil
         }
     }
 
-    private Pruefungsbereich Bereich => Uebung && _a.Satz is { } u ? UebungBereich(u.Fachrichtung, u.Bereich) : EchtArten.Bereich(_a.Art)!;
+    private Pruefungsbereich Bereich => Uebung && _a.Satz is { } u ? UebungBereich(u.Fachrichtung, u.Bereich)
+        : Probe2026.Lesen(_a.Satz?.Kennung) is { } probe ? Probe2026.Bereich(probe) : EchtArten.Bereich(_a.Art)!;
 
     /// <summary>Bereich einer Übungsaufgabe; AP1 gilt fuer alle Fachrichtungen und zeigt den Bereich der Sicht (P12-764).</summary>
     private static Pruefungsbereich UebungBereich(string fachrichtung, string bereich) =>
@@ -242,7 +312,7 @@ public sealed partial class EchtFormatTeil
     private bool ZweiSpalten => Schrift.Faktor < Schrift.UntereinanderAb && _koerper.Bounds.Width >= ZweiSpaltenAb * Schrift.Faktor;
 
     /// <summary>Weisung L-06 (Entwurf L-02): unter „Prüfen“ gibt es nur noch das echte Format, darum ohne Zusatz „(echtes Format)“.</summary>
-    private string BereichName => Bereich.Name;
+    private string BereichName => ProbeLauf ? Beschriftungen.Einsetzen(EchtTexte.ProbeKopf, Bereich.Name) : Bereich.Name;
 
     // -- Auswahl (Karte in der Pruefungsauswahl) -------------------------------------------------
 
@@ -502,7 +572,8 @@ public sealed partial class EchtFormatTeil
             _uhr = null;
         }
         _koerper.Children.Add(Schrift.KopfKarte(Uebung ? EchtTexte.UebungKopf : BereichName, satz.Firma, kopf));
-        _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: !Uebung, ausgang: true), _reiter, w =>
+        // P12-802: die Probeklausur hat die Zeitfrage der Saetze, ohne Satz im echten Format keine
+        _reiterPillen = new Pillen(Reiter(satz, mitZeitfrage: !Uebung && (!ProbeLauf || satz.Zeitfrage.Text.Length > 0), ausgang: true), _reiter, w =>
         {
             Festhalten();
             _reiter = w;
@@ -1592,9 +1663,11 @@ public sealed partial class EchtFormatTeil
     {
         _leeren();
         Aktiv = true;
-        var uebung = Uebung2026.IstUebung(art);
+        // P12-802: die Probeklausur zeigt ihr Ergebnis wie die Übung („x von y Punkten“, Prozent, ohne Note)
+        var probe = Probe2026.IstProbe(art) ? Probe2026.Angaben(ergebnis.Daten) : null;
+        var uebung = Uebung2026.IstUebung(art) || probe is not null;
         // nach dem Abschluss ist der Lauf weg: den Bereich der Übungsaufgabe aus ihrer Kennung im Ergebnis
-        var bereich = uebung && Zustand.UebungBestand.Aufgabe(Json.Text(ergebnis.Daten["satz"])) is { } u
+        var bereich = probe is { } p ? p.Bereich : uebung && Zustand.UebungBestand.Aufgabe(Json.Text(ergebnis.Daten["satz"])) is { } u
             ? UebungBereich(u.Fachrichtung, u.Bereich) : EchtArten.Bereich(art)!;
         // U525 U0 (Entwurf v2 Bild 8, Fund U3): Übungsaufgabe „x von y Punkten“, Prozent, ohne Note, ohne Dauer
         var gesamt = ergebnis.Aufgaben.Sum(a => a.Hoechst);
@@ -1621,7 +1694,8 @@ public sealed partial class EchtFormatTeil
                 "Normal", FontWeight.Bold);
         note.VerticalAlignment = VerticalAlignment.Bottom;
         note.Margin = new Thickness(0, 0, 0, 6);
-        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel, bereich.Name,
+        _koerper.Children.Add(Schrift.KopfKarte(PruefungTexte.ErgebnisTitel,
+            probe is not null ? Beschriftungen.Einsetzen(EchtTexte.ProbeKopf, bereich.Name) : bereich.Name,
             new WrapPanel { Children = { punkte, note } }));
         var balken = new StackPanel { Spacing = 8 };
         for (var i = 0; i < ergebnis.Aufgaben.Count; i++)
@@ -1643,7 +1717,7 @@ public sealed partial class EchtFormatTeil
             });
         }
         _koerper.Children.Add(Schrift.KopfKarte(EchtTexte.ErgebnisAufgaben, EchtTexte.ErgebnisAufgabenUntertitel, balken));
-        var zurueck = LernTeile.Knopf(uebung ? EchtTexte.UebungZurListe : PruefungTexte.ZurAuswahl);
+        var zurueck = LernTeile.Knopf(uebung && probe is null ? EchtTexte.UebungZurListe : PruefungTexte.ZurAuswahl);
         zurueck.HorizontalAlignment = HorizontalAlignment.Left;
         zurueck.Click += (_, _) =>
         {

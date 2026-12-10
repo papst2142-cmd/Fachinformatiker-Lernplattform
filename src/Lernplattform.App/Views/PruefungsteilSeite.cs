@@ -19,7 +19,8 @@ public sealed record PruefungsteilWege(
     Action<string, EchtSatz?> EchtStarten,
     Action<string, string?> Oeffnen,
     Action AmStueckStarten,
-    Action<string, Uebungsaufgabe> UebungStarten);
+    Action<string, Uebungsaufgabe> UebungStarten,
+    Action<string, IReadOnlyList<Uebungsaufgabe>> ProbeStarten);
 
 /// <summary>
 /// Seiten AP1 und AP2 der Pruefung.
@@ -398,8 +399,24 @@ public sealed class PruefungsteilSeite : UserControl
                 saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))));
             zeilen.Add(Breit ? Zeile(text, [naechster, waehlen]) : Untereinander(text, [naechster, waehlen]));
         }
+        if (t != Pruefungsteile.Wiso)
+        {
+            // U525 (P12-802, Entwurf U525-15 Bild 1): Zeile „Probeklausur“ je Bereich, WiSo ohne
+            var pool = ProbePool(d, t);
+            var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(t, pool), Pruefungsteile.ProbeklausurZeile + " " + name);
+            var themen = Probe2026.Themen(pool).Count;
+            starten.IsEnabled = Probe2026.Startbar(pool);
+            zeilen.Add(UebenZeile(Pruefungsteile.ProbeklausurZeile, Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, bereich.Minuten, themen), starten));
+        }
         return zeilen;
     }
+
+    /// <summary>
+    /// P12-802 (Abnahmesatz 1 und 4): die Übungsaufgaben, aus denen die Probeklausur eines Teils zieht: die neuen Übungsaufgaben der
+    /// Sicht, sobald der Teil sie zeigt (sonst keine, dann ist „Starten“ ausgegraut); AP1 ohne WiSo.
+    /// </summary>
+    internal static IReadOnlyList<Uebungsaufgabe> ProbePool(PruefungsteilDaten.Daten d, string t) =>
+        Probe2026.Pool(d.Uebungen.GetValueOrDefault(t) ?? [], d.Teile[t].Szenarien.Count, Zustand.UebungProbe is not null);
 
     // -- Bausteine ----------------------------------------------------------------------------------------
 
@@ -491,6 +508,13 @@ public sealed class PruefungsteilSeite : UserControl
             _inhalt.Children.Add(PruefKarte(Pruefungsteile.PruefungKarte, "Pinsel.pink", Beschriftungen.Einsetzen(Pruefungsteile.PruefungAngabeAp1,
                 bereich.Minuten, saetze.Count, saetze.Count(s => bearbeitet.Contains(s.Kennung))), naechster, waehlen));
         }
+        // U525 (P12-802, Entwurf U525-15 Bild 2): Karte PROBEKLAUSUR mit gruenem Akzent, AP1-Themen ohne WiSo
+        var pool = ProbePool(d, _seite);
+        var themen = Probe2026.Themen(pool).Count;
+        var starten = Knopf(Pruefungsteile.Starten, true, () => _wege.ProbeStarten(_seite, pool), Pruefungsteile.ProbeklausurZeile);
+        starten.IsEnabled = Probe2026.Startbar(pool);
+        _inhalt.Children.Add(PruefKarte(Pruefungsteile.Probeklausur, "Pinsel.green",
+            Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, bereich.Minuten, themen), starten));
     }
 
     /// <summary>Karte ohne Namen (Prüfen-Reiter AP1): Kopf, Angabe, Knoepfe; breit in einer Zeile, schmal untereinander.</summary>
