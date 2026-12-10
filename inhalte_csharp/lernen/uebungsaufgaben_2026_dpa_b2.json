@@ -15850,9 +15850,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 550,
-   "firma": "Stadtbücherei Buchenhain",
+   "firma": "Stadtbücherei Leseau",
    "ausgangssituation": [
-    "Die Stadtbücherei Buchenhain übernimmt Neuerwerbungen aus einer Liste des Buchhandels in ihren Katalog. Mehrere Titel ließen sich nicht finden."
+    "Die Stadtbücherei Leseau übernimmt Neuerwerbungen aus einer Liste des Buchhandels in ihren Katalog. Mehrere Titel ließen sich nicht finden."
    ],
    "anlagen": [
     {
@@ -27204,9 +27204,9 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 584,
-   "firma": "Kreisverwaltung Fichtenwald",
+   "firma": "Kreisverwaltung Zapfenwald",
    "ausgangssituation": [
-    "Die Kreisverwaltung Fichtenwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
+    "Die Kreisverwaltung Zapfenwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
    ],
    "aufgabe": {
     "titel": "Zahl redundanter Datenbankserver für ein kommunales Fachverfahren bestimmen",
@@ -29276,9 +29276,9 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 592,
-   "firma": "Betriebskrankenkasse Lindenbrunn",
+   "firma": "Betriebskrankenkasse Wiesentau",
    "ausgangssituation": [
-    "Die Betriebskrankenkasse Lindenbrunn wertet Leistungsfälle aus. Die Tabelle leistung(fall_id, monat, bereich, betrag) enthält 80 Millionen Zeilen. Die Fachabteilung nutzt eine View v_monat_bereich, die Summen je Monat und Leistungsbereich bildet. Eine Abfrage der View dauert 14 Minuten; die View wird an einem Arbeitstag etwa 40 Mal abgefragt."
+    "Die Betriebskrankenkasse Wiesentau wertet Leistungsfälle aus. Die Tabelle leistung(fall_id, monat, bereich, betrag) enthält 80 Millionen Zeilen. Die Fachabteilung nutzt eine View v_monat_bereich, die Summen je Monat und Leistungsbereich bildet. Eine Abfrage der View dauert 14 Minuten; die View wird an einem Arbeitstag etwa 40 Mal abgefragt."
    ],
    "anlagen": [
     {
@@ -30141,6 +30141,1363 @@
        },
        {
         "text": "richtige Maßnahme mit Beschreibung, z. B. Titel und Beschreibungen zu schiffsanlauf verbessern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u595",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 595,
+   "firma": "Möbelhaus Wendt",
+   "ausgangssituation": [
+    "Das Möbelhaus Wendt prüft halbjährlich alle Benutzerkonten seines Warenwirtschaftssystems. Stichtag ist der 2026-09-30."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabellen mitarbeiter und konto",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mitarbeiter",
+       "spalten": [
+        {
+         "name": "pers_nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "austritt",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         "Arnold",
+         null
+        ],
+        [
+         102,
+         "Bauer",
+         "2026-06-30"
+        ],
+        [
+         103,
+         "Demir",
+         null
+        ],
+        [
+         104,
+         "Engel",
+         "2026-08-31"
+        ],
+        [
+         105,
+         "Fuchs",
+         null
+        ]
+       ]
+      },
+      {
+       "name": "konto",
+       "spalten": [
+        {
+         "name": "login",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "pers_nr",
+         "typ": "INTEGER",
+         "fk": "mitarbeiter.pers_nr"
+        },
+        {
+         "name": "aktiv",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "letzte_anmeldung",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "arnold",
+         101,
+         1,
+         "2026-09-29"
+        ],
+        [
+         "bauer",
+         102,
+         1,
+         "2026-06-28"
+        ],
+        [
+         "demir",
+         103,
+         1,
+         "2026-05-10"
+        ],
+        [
+         "engel",
+         104,
+         0,
+         "2026-08-30"
+        ],
+        [
+         "lager1",
+         null,
+         1,
+         "2026-09-30"
+        ],
+        [
+         "fuchs",
+         105,
+         1,
+         "2026-09-25"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Benutzerkonten eines Möbelhauses mit den Personaldaten abgleichen und rezertifizieren",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabellen mitarbeiter und konto. Ein Konto ohne Personalnummer gehört keiner verantwortlichen Person. Die Funktion julianday liefert Tage als Zahl."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck einer regelmäßigen Rezertifizierung von Berechtigungen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Verantwortlichen bestätigen in festen Abständen, dass jedes Konto und jedes Recht noch benötigt wird. So sammeln sich Rechte nicht über die Zeit an, und Konten bleiben nach einem Austritt nicht nutzbar."
+      ],
+      "hinweise": [
+       {
+        "text": "regelmäßige Bestätigung, dass Konto und Recht noch nötig sind; keine angesammelten Rechte oder Konten nach Austritt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei typische Funde einer Rezertifizierung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Konten ausgeschiedener Personen",
+       "Sammelkonten ohne verantwortliche Person",
+       "lange ungenutzte Konten",
+       "Rechte aus früheren Abteilungen"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die login der aktiven Konten von Mitarbeitern ausgibt, die zum Stichtag ausgetreten sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE k.aktiv = 1 AND m.austritt IS NOT NULL AND m.austritt <= '2026-09-30'",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE m.austritt IS NOT NULL AND m.austritt <= '2026-09-30'",
+        "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE k.aktiv = 1"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT k.login FROM konto k",
+       "JOIN mitarbeiter m ON m.pers_nr = k.pers_nr",
+       "WHERE k.aktiv = 1 AND m.austritt IS NOT NULL AND m.austritt <= '2026-09-30';",
+       "Ergebnis: bauer. Das Konto engel ist bereits deaktiviert."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindung über pers_nr und Bedingung aktiv = 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die login der aktiven Konten ohne Personalnummer ausgibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT login FROM konto WHERE aktiv = 1 AND pers_nr IS NULL",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT login FROM konto WHERE aktiv = 1",
+        "SELECT login FROM konto WHERE aktiv = 1 AND pers_nr = NULL"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT login FROM konto WHERE aktiv = 1 AND pers_nr IS NULL;",
+       "Ergebnis: lager1."
+      ],
+      "hinweise": [
+       {
+        "text": "IS NULL statt = NULL",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die login der aktiven Konten ausgibt, deren letzte Anmeldung zum Stichtag mehr als 90 Tage zurückliegt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT login FROM konto WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) > 90",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT login FROM konto WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) > 120",
+        "SELECT login FROM konto WHERE aktiv = 1 AND julianday(letzte_anmeldung) - julianday('2026-09-30') > 90"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT login FROM konto",
+       "WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) > 90;",
+       "Ergebnis: bauer (94 Tage) und demir (143 Tage)."
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz Stichtag minus letzte Anmeldung über julianday",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Konto lager1 auch dann ein Fund ist, wenn es täglich genutzt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Sammelkonto ist keiner Person zugeordnet. Buchungen lassen sich nicht nachvollziehen, und bei einem Austritt bleibt das Passwort bei der ausgeschiedenen Person bekannt."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Person zugeordnet, Buchungen nicht nachvollziehbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, je eine für die drei Fundarten aus den Abfragen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Austritte meldet die Personalabteilung automatisch an die IT, das Konto wird am Austrittstag gesperrt.",
+       "Das Sammelkonto lager1 wird durch persönliche Konten der Lagermitarbeiter ersetzt.",
+       "Konten ohne Anmeldung seit 90 Tagen werden automatisch gesperrt und nach Rückfrage bei der Führungskraft wieder freigeschaltet oder gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. automatische Sperre bei Austritt",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. persönliche Konten statt Sammelkonto",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. automatische Sperre nach 90 Tagen ohne Anmeldung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u596",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 596,
+   "firma": "Fahrschulkette Lenk",
+   "ausgangssituation": [
+    "Die Fahrschulkette Lenk betreibt ihre Lernplattform für Theorieprüfungen bei einem Cloud-Anbieter. Die meisten Lernenden lernen abends zwischen 18 und 22 Uhr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gutschriften",
+     "spalten": [
+      "Monatsverfügbarkeit",
+      "Gutschrift"
+     ],
+     "zeilen": [
+      [
+       "ab 99,95 %",
+       "0 %"
+      ],
+      [
+       "99,0 % bis unter 99,95 %",
+       "10 %"
+      ],
+      [
+       "unter 99,0 %",
+       "25 %"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Unterbrechungen im September",
+     "spalten": [
+      "Nr",
+      "Ursache",
+      "Dauer in Minuten"
+     ],
+     "zeilen": [
+      [
+       "U1",
+       "Störung des Netzwerks",
+       "12"
+      ],
+      [
+       "U2",
+       "Störung der Datenbank",
+       "25"
+      ],
+      [
+       "U3",
+       "Wartung, vier Tage vorher angekündigt, Dienstag 19 Uhr",
+       "40"
+      ],
+      [
+       "U4",
+       "fehlerhaftes Zertifikat",
+       "8"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeitszusage eines Cloud-Anbieters für die Lernplattform einer Fahrschulkette nachrechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Der Vertrag (SLA) sichert 99,95 % Verfügbarkeit je Kalendermonat zu; Anlage 1 zeigt die Gutschriften auf die Monatsgebühr von 1 800 Euro. Angekündigte Wartungen zählen laut Vertrag nicht als Ausfall. Anlage 2 zeigt die Unterbrechungen im September (30 Tage)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Angaben, die ein SLA zur Verfügbarkeit enthalten muss, damit sie überprüfbar ist."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Bezugszeitraum der Prozentangabe, z. B. Kalendermonat.",
+       "Definition eines Ausfalls und Ort der Messung, z. B. Antwort der Startseite innerhalb von 5 Sekunden, von außen geprüft.",
+       "Ausnahmen wie Wartungsfenster mit Ankündigungsfrist sowie die Folgen einer Unterschreitung."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Angabe mit Beschreibung, z. B. Bezugszeitraum",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Angabe mit Beschreibung, z. B. Definition des Ausfalls und Messpunkt",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Angabe mit Beschreibung, z. B. Ausnahmen oder Folgen der Unterschreitung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zulässige Ausfallzeit im September in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 21.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · 24 · 60 = 43 200 Minuten; 0,05 % davon = 21,6 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "43 200 Minuten im September",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächliche Verfügbarkeit laut Vertrag in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Ausfall laut Vertrag 12 + 25 + 8 = 45 Minuten; 1 - 45 / 43 200 = 0,998958, also rund 99,90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Wartung nicht mitgezählt, 45 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gutschrift in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 180,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "99,90 % liegt im Bereich 99,0 % bis unter 99,95 %: 10 % von 1 800 Euro = 180 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Stufe 10 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit, wenn die Wartung mitzählt (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "45 + 40 = 85 Minuten; 1 - 85 / 43 200 = 0,998032, also rund 99,80 %; die Gutschrift bliebe bei 10 %"
+      ],
+      "hinweise": [
+       {
+        "text": "85 Minuten Ausfall",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vertrag die Fahrschule trotz Gutschrift schlecht schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Die Wartung lag mitten in der Hauptnutzungszeit und hat die Lernenden voll getroffen, zählt aber nicht als Ausfall. Die Prozentzahl über den ganzen Monat bildet die Nutzung schlecht ab: Ein Ausfall nachts stört kaum, abends viele Personen. 180 Euro gleichen den Schaden für Kunden und Ruf nicht aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Wartung in der Hauptzeit zählt nicht; Monatsprozent bildet Abendnutzung nicht ab",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Vertragsänderungen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wartungen nur in einem festen Fenster außerhalb der Hauptzeit, z. B. zwischen 2 und 5 Uhr.",
+       "Eine eigene, höhere Zusage für die Hauptzeit von 18 bis 22 Uhr; dazu eigene Messung der Verfügbarkeit durch die Fahrschule."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Vertragsänderung mit Beschreibung, z. B. Wartungsfenster außerhalb der Hauptzeit",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vertragsänderung mit Beschreibung, z. B. eigene Zusage für die Hauptzeit",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u597",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 597,
+   "firma": "Molkerei Kleewiese",
+   "ausgangssituation": [
+    "Die Molkerei Kleewiese erfasst Temperaturen und Füllmengen ihrer Anlagen in einem zentralen Erfassungssystem. Die Daten werden für Qualitätsnachweise gegenüber dem Handel benötigt. Fällt das System aus, puffern die Anlagensteuerungen die Messwerte lokal für 4 Stunden; danach gehen Messwerte verloren."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausfälle des letzten Jahres",
+     "spalten": [
+      "Ausfall",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+     ],
+     "zeilen": [
+      [
+       "Dauer in h",
+       "2",
+       "9",
+       "3",
+       "4",
+       "7",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenverlust bei Ausfällen der Maschinendatenerfassung einer Molkerei aus MTBF und MTTR ableiten",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die sechs Ausfälle des letzten Jahres (8 760 Stunden)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Kennzahlen MTBF und MTTR."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "MTBF (Mean Time Between Failures): mittlere Betriebszeit zwischen zwei Ausfällen.",
+       "MTTR (Mean Time To Repair): mittlere Dauer bis zur Wiederherstellung nach einem Ausfall."
+      ],
+      "hinweise": [
+       {
+        "text": "MTBF: mittlere Betriebszeit zwischen Ausfällen",
+        "punkte": 2
+       },
+       {
+        "text": "MTTR: mittlere Dauer bis zur Wiederherstellung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie sich aus beiden Kennzahlen die Verfügbarkeit berechnet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Die Verfügbarkeit ist der Anteil der Betriebszeit an der Gesamtzeit: A = MTBF / (MTBF + MTTR)."
+      ],
+      "hinweise": [
+       {
+        "text": "A = MTBF / (MTBF + MTTR)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die MTTR in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 + 9 + 3 + 4 + 7 + 5 = 30 Stunden; 30 / 6 = 5 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Ausfallzeiten geteilt durch 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die MTBF in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 1455,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(8 760 - 30) / 6 = 8 730 / 6 = 1 455 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebszeit ohne Ausfälle geteilt durch 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit des Erfassungssystems in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.66,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 455 / (1 455 + 5) = 0,996575, also rund 99,66 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit MTBF und MTTR angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit, wenn die MTTR durch eine Rufbereitschaft auf 2 Stunden sinkt und die MTBF gleich bleibt (Angabe in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.86,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 455 / 1 457 = 0,998627, also rund 99,86 %"
+      ],
+      "hinweise": [
+       {
+        "text": "MTTR 2 Stunden eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Stunden Messdaten im letzten Jahr verloren gingen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Verloren gehen nur Stunden über dem Puffer: B 9 - 4 = 5, E 7 - 4 = 3, F 5 - 4 = 1, zusammen 9 Stunden.",
+       "D mit genau 4 Stunden wird noch vollständig gepuffert."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Stunden über 4 Stunden je Ausfall gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Ausfälle mit Datenverlust."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ausfälle",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B, E und F dauerten länger als 4 Stunden"
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Rufbereitschaft oder ein größerer Puffer für die Qualitätsnachweise wirksamer ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein größerer Puffer, z. B. 24 Stunden, sichert die Daten direkt, unabhängig von der Reparaturdauer. Die Rufbereitschaft verkürzt Ausfälle nur im Mittel und garantiert nicht, dass jeder Ausfall unter 4 Stunden bleibt. Sinnvoll ist eine Kombination."
+      ],
+      "hinweise": [
+       {
+        "text": "größerer Puffer, weil unabhängig von der Reparaturdauer; Rufbereitschaft wirkt nur im Mittel",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u598",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 598,
+   "firma": "Verkehrsbetriebe Ankerstadt",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Ankerstadt verkaufen Fahrkarten über eine App. Ein Kauf funktioniert, wenn die Firewall, mindestens ein Webserver, die Datenbank und der Zahlungsdienst verfügbar sind."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Komponenten des Ticketkaufs",
+     "spalten": [
+      "Komponente",
+      "Anordnung",
+      "Verfügbarkeit"
+     ],
+     "zeilen": [
+      [
+       "Firewall",
+       "Reihe",
+       "99,95 %"
+      ],
+      [
+       "Webserver 1 und 2",
+       "parallel",
+       "je 99,0 %"
+      ],
+      [
+       "Datenbank",
+       "Reihe",
+       "99,9 %"
+      ],
+      [
+       "externer Zahlungsdienst",
+       "Reihe",
+       "99,8 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gesamtverfügbarkeit des Ticketverkaufs eines Verkehrsbetriebs aus Reihe und Parallelzweig berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Komponenten. Rechnen Sie mit einem Monat von 30 Tagen. Die Geschäftsführung möchte höchstens 2 Stunden Ausfall je Monat."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Schritte bei der Berechnung einer gemischten Schaltung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst wird jeder Parallelzweig zu einem Ersatzblock zusammengefasst: A = 1 - (1 - a1) · (1 - a2).",
+       "Danach werden die Verfügbarkeiten aller Blöcke der Reihe multipliziert."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. Parallelzweig zum Ersatzblock mit 1 - Produkt der Ausfallwahrscheinlichkeiten",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. Blöcke der Reihe multiplizieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit des Webserver-Paars in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.99,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 - 0,01 · 0,01 = 0,9999, also 99,99 %"
+      ],
+      "hinweise": [
+       {
+        "text": "1 minus Produkt der Ausfallwahrscheinlichkeiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtverfügbarkeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,9995 · 0,9999 · 0,999 · 0,998 = 0,996404, also rund 99,64 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Produkt der vier Blöcke",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie mit der ungerundeten Gesamtverfügbarkeit die erwartete Ausfallzeit je Monat in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 155.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 155.5
+      },
+      "loesung": [
+       "30 · 24 · 60 = 43 200 Minuten; (1 - 0,996404) · 43 200 = rund 155,4 Minuten; die Vorgabe von 120 Minuten wird um etwa 35 Minuten überschritten.",
+       "Mit der gerundeten Gesamtverfügbarkeit 99,64 %: 0,0036 · 43 200 = 155,5 Minuten (ebenfalls richtig)."
+      ],
+      "hinweise": [
+       {
+        "text": "43 200 Minuten im Monat",
+        "punkte": 1
+       },
+       {
+        "text": "(1 - Verfügbarkeit) mal Minuten",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit der gerundeten Gesamtverfügbarkeit 99,64 % ergeben sich 155,5 Minuten."
+      }
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Komponente mit dem größten Einfluss auf die Gesamtverfügbarkeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Firewall",
+        "Webserver-Paar",
+        "Datenbank",
+        "Zahlungsdienst"
+       ],
+       "richtig": [
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Zahlungsdienst hat mit 99,8 % die niedrigste Verfügbarkeit in der Reihe und verursacht den größten Anteil der Ausfälle; das Webserver-Paar ist mit 99,99 % bereits sehr gut."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtverfügbarkeit, wenn ein Zahlungsdienst mit 99,95 % gewählt wird. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.79,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,9995 · 0,9999 · 0,999 · 0,9995 = 0,997901, also rund 99,79 %; Ausfall rund 90,7 Minuten, die Vorgabe ist erfüllt"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahlungsdienst 99,95 % eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein drittes Webserver-System die Gesamtverfügbarkeit kaum verbessert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Webserver-Paar ist mit 99,99 % schon fast immer verfügbar. Ein dritter Server hebt nur diesen Faktor von 0,9999 auf nahezu 1; die Ausfälle entstehen fast vollständig in den Reihengliedern, vor allem beim Zahlungsdienst."
+      ],
+      "hinweise": [
+       {
+        "text": "Paar schon nahezu immer verfügbar, Ausfälle entstehen in der Reihe, vor allem beim Zahlungsdienst",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine weitere Möglichkeit, den Einfluss des Zahlungsdienstes zu verringern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Einen zweiten Zahlungsdienst parallel anbinden, auf den die App bei einer Störung umschaltet. Alternativ den Fahrschein sofort ausstellen und die Zahlung bei einer Störung später nachholen, wenn das Risiko von Zahlungsausfällen vertretbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Möglichkeit mit Beschreibung, z. B. zweiter Zahlungsdienst parallel oder Zahlung später nachholen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u599",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 599,
+   "firma": "Tischlerei Hobelwerk",
+   "ausgangssituation": [
+    "Die Tischlerei Hobelwerk speichert Aufträge, Zeichnungen und Kalkulationen auf einem Server im Büro. Der Datenbestand beträgt 80 GB. Bisher wird jeden Freitag auf dieselbe externe Festplatte gesichert, die neben dem Server steht. Ein Kunde reklamiert eine Zeichnung, die vor fünf Monaten versehentlich überschrieben wurde; sie lässt sich nicht wiederherstellen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Geplantes Generationenprinzip",
+     "zeilen": [
+      "Sohn: täglich Montag bis Donnerstag, 4 Medien, wöchentlich wiederverwendet",
+      "Vater: jeden Freitag, 4 Medien, monatlich wiederverwendet",
+      "Großvater: am Monatsende, 12 Medien, jährlich wiederverwendet"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Großvater-Vater-Sohn-Sicherung für die Auftragsdaten einer Tischlerei auslegen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt das geplante Generationenprinzip mit Vollsicherungen. Jedes Medium enthält eine Vollsicherung von 80 GB."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Generationenprinzip."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es gibt drei Generationen von Sicherungen mit unterschiedlichen Abständen: tägliche (Sohn), wöchentliche (Vater) und monatliche (Großvater). Ältere Stände bleiben mit abnehmender Dichte erhalten; man kann weit zurückgehen, ohne jeden Tag aufzubewahren."
+      ],
+      "hinweise": [
+       {
+        "text": "drei Generationen täglich, wöchentlich, monatlich; ältere Stände mit abnehmender Dichte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Schwächen der bisherigen Sicherung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es gibt nur einen Stand, jede Sicherung überschreibt die vorherige; ein spät bemerkter Fehler ist nicht mehr zu beheben.",
+       "Die Festplatte steht neben dem Server und wäre bei Brand, Diebstahl oder Verschlüsselung durch Schadsoftware ebenfalls verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Schwäche mit Beschreibung, z. B. nur ein Stand, spät bemerkte Fehler nicht behebbar",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Schwäche mit Beschreibung, z. B. Festplatte am selben Ort, Brand, Diebstahl oder Schadsoftware",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Medien."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Medien",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 + 4 + 12 = 20 Medien"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der drei Generationen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Speicherbedarf in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1600,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 · 80 GB = 1 600 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Medien mal 80 GB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, mit welcher Genauigkeit eine Version von vor 5 Monaten verfügbar ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sie liegt nur als Monatsendsicherung vor, die Genauigkeit beträgt einen Monat. Wurde die Zeichnung in der Monatsmitte geändert, enthält die Sicherung vom vorherigen Monatsende den alten Stand."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Monatsendsicherung, Genauigkeit ein Monat",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das neue Konzept die 3-2-1-Regel erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Regel fordert drei Kopien auf zwei verschiedenen Medientypen, davon eine außer Haus. Kopien gibt es genug, aber alles liegt im selben Büro und auf demselben Medientyp; die Regel ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erfüllt: alles im selben Büro und auf einem Medientyp",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, mit der die Tischlerei die 3-2-1-Regel erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Großvatermedien und jeweils das aktuelle Vatermedium werden außer Haus gelagert, z. B. in einem Bankschließfach; alternativ zusätzlich verschlüsselt in einen Cloud-Speicher sichern. Ein Medium ist nach der Sicherung vom Netz getrennt."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Medien außer Haus lagern oder zusätzlich verschlüsselt in die Cloud",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum regelmäßige Wiederherstellungstests nötig sind."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Erst ein Test zeigt, ob die Sicherungen lesbar, vollständig und in der geplanten Zeit einspielbar sind; z. B. vierteljährlich mit einer zufällig gewählten Datei."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Test zeigt Lesbarkeit, Vollständigkeit und Dauer",
         "punkte": 2
        }
       ]
