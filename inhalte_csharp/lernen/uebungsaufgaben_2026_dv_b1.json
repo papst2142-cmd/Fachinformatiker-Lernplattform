@@ -522,11 +522,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit erwartetem Ergebnis, z. B. Testfall über 21 mA (z. B. 21,50 mA) mit erwarteter Störung „Sensor“ und keinem gültigen Füllstand",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis, z. B. Testfall über 21 mA (etwa 21,50 mA) mit erwarteter Störung „Sensor“ und keinem gültigen Füllstand",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit erwartetem Ergebnis, z. B. Testfall Drahtbruch (z. B. 0,00 mA, Leitung abgeklemmt) mit erwarteter Störung und Meldung an die Leitwarte",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis, z. B. Testfall Drahtbruch (etwa 0,00 mA, Leitung abgeklemmt) mit erwarteter Störung und Meldung an die Leitwarte",
         "punkte": 2
        }
       ]
@@ -5153,11 +5153,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße, z. B. 20 von 20 Melkungen gesperrter Testtiere in den getrennten Behälter",
+        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße, z. B. messbares Kriterium mit Zahl, etwa 20 von 20 Melkungen gesperrter Testtiere in den getrennten Behälter",
         "punkte": 2
        },
        {
-        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße, z. B. Milchmenge spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm",
+        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße, z. B. zweites messbares Kriterium, etwa Milchmenge spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm",
         "punkte": 2
        }
       ]
@@ -11025,18 +11025,18 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit mit einer Steuerung in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit mit einer Steuerung in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.3,
-       "toleranz": 0.005,
+       "ergebnis": 99.301,
+       "toleranz": 0.0005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "0,995 · 0,998 = 0,99301, also 99,30 %"
+       "0,995 · 0,998 = 0,99301, also 99,301 %"
       ],
       "hinweise": [
        {
@@ -11049,19 +11049,19 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit mit zwei redundanten Steuerungen in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie die Verfügbarkeit mit zwei redundanten Steuerungen in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.798,
-       "toleranz": 0.0005,
+       "ergebnis": 99.7975,
+       "toleranz": 5e-05,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "redundant: 1 − (1 − 0,995) · (1 − 0,995) = 0,999975",
-       "in Reihe: 0,999975 · 0,998 = 0,99797505, also 99,798 %"
+       "in Reihe: 0,999975 · 0,998 = 0,99797505, also 99,7975 %"
       ],
       "hinweise": [
        {
@@ -11086,12 +11086,12 @@
        "einheit": "h",
        "ergebnis": 61.23,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 61.32,
+       "ersatz_ergebnis": 70.08,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,30 %."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,20 %."
       },
       "loesung": [
        "8 760 h · (1 − 0,99301) = 61,23 h"
@@ -11115,12 +11115,12 @@
        "einheit": "h",
        "ergebnis": 17.74,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 17.52,
+       "ersatz_ergebnis": 8.76,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,80 %."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,90 %."
       },
       "loesung": [
        "8 760 h · (1 − 0,99797505) = 17,74 h"
@@ -11386,21 +11386,21 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gemessenen Weg von F2 in Metern. Runden Sie auf drei Nachkommastellen."
+       "Berechnen Sie den gemessenen Weg von F2 in Millimetern. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "m",
-       "ergebnis": 9.961,
-       "toleranz": 0.0005,
+       "einheit": "mm",
+       "ergebnis": 9960.94,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "51 000 · 1,6 m / 8 192 = 9,961 m"
+       "51 000 · 1 600 mm / 8 192 = 9 960,94 mm"
       ],
       "hinweise": [
        {
@@ -11421,15 +11421,15 @@
        "einheit": "mm",
        "ergebnis": -39.06,
        "toleranz": 0.005,
-       "ersatz_ergebnis": -39,
+       "ersatz_ergebnis": -50,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 9,961 m."
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 9 950,00 mm."
       },
       "loesung": [
-       "9,9609375 m − 10,000 m = −39,06 mm ; mit dem gerundeten Weg 9,961 m ergibt sich −39,00 mm"
+       "9 960,9375 mm − 10 000 mm = −39,06 mm (mit dem gerundeten Weg 9 960,94 mm ebenso −39,06 mm)"
       ],
       "hinweise": [
        {
@@ -12885,18 +12885,18 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die größte mögliche Zeitabweichung der Uhr pro Tag in Sekunden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die größte mögliche Zeitabweichung der Uhr pro Tag in Sekunden. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "s",
-       "ergebnis": 3.46,
-       "toleranz": 0.005,
+       "ergebnis": 3.456,
+       "toleranz": 0.0005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "86 400 s · 40 / 1 000 000 = 3,456 s, gerundet 3,46 s"
+       "86 400 s · 40 / 1 000 000 = 3,456 s"
       ],
       "hinweise": [
        {
@@ -12917,12 +12917,12 @@
        "einheit": "s",
        "ergebnis": 107.14,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 107.26,
+       "ersatz_ergebnis": 124,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 3,46 s je Tag."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4,000 s je Tag."
       },
       "loesung": [
        "3,456 s · 31 = 107,136 s, gerundet 107,14 s"
@@ -14730,11 +14730,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "T = (110,78 / 100 − 1) / 0,00385 = 0,1078 / 0,00385 = 28,00 °C"
+       "R = 100 Ohm · (1 + 0,00385 · 28) = 100 Ohm · 1,1078 = 110,78 Ohm"
       ],
       "hinweise": [
        {
-        "text": "Kennlinie nach T umgestellt",
+        "text": "Kennlinie eingesetzt",
         "punkte": 1
        }
       ]
@@ -14751,12 +14751,12 @@
        "einheit": "Ohm",
        "ergebnis": 19.25,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 18.78,
+       "ersatz_ergebnis": 20.78,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 92,00 Ohm."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 90,00 Ohm."
       },
       "loesung": [
        "110,78 Ohm − 91,53 Ohm = 19,25 Ohm, vermutlich am korrodierten Übergang der Klemmstelle"
@@ -16636,12 +16636,12 @@
        "einheit": "%",
        "ergebnis": 50.5,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 50,
+       "ersatz_ergebnis": 48,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 5,00 V."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 4,80 V."
       },
       "loesung": [
        "5,05 V / 10 V · 100 % = 50,5 %, passt zur Anzeige von etwa 50 % statt 60 %"
@@ -17449,7 +17449,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Pings",
+       "einheit": "Pings je Tag",
        "ergebnis": 1440,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -19304,7 +19304,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Schaltspiele",
+       "einheit": "Schaltspiele je h",
        "ergebnis": 100,
        "toleranz": 0.005,
        "ersatz_ergebnis": 120,
@@ -19397,7 +19397,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Schaltspiele",
+       "einheit": "Schaltspiele je h",
        "ergebnis": 10,
        "toleranz": 0.005,
        "ersatz_ergebnis": 12,
@@ -19639,7 +19639,7 @@
        "1"
       ],
       "loesung": [
-       "11,72 Pa / 0,390625 Pa = 30,0, also Stufe 30"
+       "11,72 Pa / 0,390625 Pa = 30,0, also Stufe 30 (mit 0,39 Pa ebenso Stufe 30)"
       ],
       "hinweise": [
        {
@@ -19666,7 +19666,7 @@
        "1"
       ],
       "loesung": [
-       "12,11 Pa / 0,390625 Pa = 31,0, also Stufe 31"
+       "12,11 Pa / 0,390625 Pa = 31,0, also Stufe 31 (mit 0,39 Pa ebenso Stufe 31)"
       ],
       "hinweise": [
        {
@@ -20785,7 +20785,7 @@
         "punkte": 3
        },
        {
-        "text": "je richtige Ursache mit Erläuterung, z. B. gleicher Kanal wie AP2: Gleichkanalstörung im Überlappungsbereich, viele Wiederholungen (15 %), der Wechsel verzögert sich zusätzlich",
+        "text": "je richtige Ursache mit Erläuterung, z. B. gleicher Kanal wie AP2: Gleichkanalstörung im Überlappungsbereich mit vielen Wiederholungen, der Wechsel verzögert sich zusätzlich",
         "punkte": 3
        }
       ]
@@ -20888,7 +20888,7 @@
      ],
      "zeilen": [
       [
-       "freier Speicher bei Inbetriebnahme vor 15 Tagen",
+       "freier Speicher bei Inbetriebnahme vor 16 Tagen",
        "10 GB"
       ],
       [
@@ -20930,7 +20930,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Werte",
+       "einheit": "Werte je Tag",
        "ergebnis": 10368000,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -20952,14 +20952,14 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den täglichen Speicherbedarf der Messwerte in MB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den täglichen Speicherbedarf der Messwerte in MB. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB",
-       "ergebnis": 165.89,
-       "toleranz": 0.005,
+       "ergebnis": 165.888,
+       "toleranz": 0.0005,
        "ersatz_ergebnis": 160,
        "punkte_ergebnis": 1
       },
@@ -20971,7 +20971,7 @@
        "1"
       ],
       "loesung": [
-       "10 368 000 · 16 Byte = 165 888 000 Byte = 165,89 MB"
+       "10 368 000 · 16 Byte = 165 888 000 Byte = 165,888 MB"
       ],
       "hinweise": [
        {
@@ -20984,14 +20984,14 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten Speicherzuwachs pro Tag in MB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den gesamten Speicherzuwachs pro Tag in MB. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB",
-       "ergebnis": 665.89,
-       "toleranz": 0.005,
+       "ergebnis": 665.888,
+       "toleranz": 0.0005,
        "ersatz_ergebnis": 660,
        "punkte_ergebnis": 1
       },
@@ -21003,7 +21003,7 @@
        "1"
       ],
       "loesung": [
-       "165,89 MB + 500 MB = 665,89 MB"
+       "165,888 MB + 500 MB = 665,888 MB"
       ],
       "hinweise": [
        {
@@ -21035,7 +21035,7 @@
        "1"
       ],
       "loesung": [
-       "10 000 MB / 665,89 MB pro Tag = 15,02 Tage"
+       "10 000 MB / 665,888 MB pro Tag = 15,02 Tage"
       ],
       "hinweise": [
        {
@@ -21057,11 +21057,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Speicher ist nach rund 15 Tagen voll, das passt zur Inbetriebnahme vor 15 Tagen. Seit gestern kann das Gateway keine Werte mehr schreiben und weitergeben."
+       "Der Speicher ist nach 15,02 Tagen voll. Die Inbetriebnahme war vor 16 Tagen, der Speicher lief also gestern voll. Seitdem kann das Gateway keine Werte mehr schreiben und weitergeben."
       ],
       "hinweise": [
        {
-        "text": "15,02 Tage passen zur Inbetriebnahme vor 15 Tagen: Speicher seit gestern voll, das Gateway kann keine Werte mehr schreiben und weitergeben",
+        "text": "15,02 Tage nach der Inbetriebnahme vor 16 Tagen war der Speicher gestern voll: seitdem kann das Gateway keine Werte mehr schreiben und weitergeben",
         "punkte": 3
        }
       ]
@@ -21184,11 +21184,11 @@
       ],
       "hinweise": [
        {
-        "text": "Monitoring fragt den freien Speicher ab, Warnung bei 80 %, Alarm bei 90 % Belegung",
+        "text": "Monitoring fragt den freien Speicher ab und warnt vor dem Vollaufen, z. B. bei 80 % Belegung",
         "punkte": 2
        },
        {
-        "text": "Dashboard meldet, wenn länger als 5 Minuten kein neuer Wert eintrifft",
+        "text": "Dashboard meldet, wenn längere Zeit kein neuer Wert eintrifft, z. B. 5 Minuten",
         "punkte": 1
        }
       ]
@@ -21424,9 +21424,9 @@
    "bereich": "b1",
    "thema": "Störungen eingrenzen und beheben",
    "herkunft": 738,
-   "firma": "Stadt Auenstein",
+   "firma": "Stadt Wolkenfurt",
    "ausgangssituation": [
-    "Die Stadt Auenstein hat die Steuergeräte ihrer Ampelkreuzungen mit dem Verkehrsrechner vernetzt. Neue Firmware wird über das Netz eingespielt. Die Geräte haben zwei Speicherbereiche A und B: Die neue Firmware wird in den freien Bereich geschrieben, danach startet das Gerät aus diesem Bereich.",
+    "Die Stadt Wolkenfurt hat die Steuergeräte ihrer Ampelkreuzungen mit dem Verkehrsrechner vernetzt. Neue Firmware wird über das Netz eingespielt. Die Geräte haben zwei Speicherbereiche A und B: Die neue Firmware wird in den freien Bereich geschrieben, danach startet das Gerät aus diesem Bereich.",
     "Nach dem Update in der Nacht zeigt die Kreuzung Bahnhofstraße nur noch gelbes Blinklicht. Anlage 1 zeigt das Ereignisprotokoll des Geräts."
    ],
    "anlagen": [
@@ -21810,25 +21810,31 @@
      },
      {
       "nr": "ad",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie, in welcher Woche nach der Reinigung der Leerwert die Schwelle überschreitet."
+       "Berechnen Sie den Leerwert, den die Sonde ohne Reinigung 10 Wochen nach der Reinigung anzeigt, in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Woche 5",
-        "Woche 6",
-        "Woche 7",
-        "Woche 8"
-       ],
-       "richtig": [
-        2
-       ]
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 17,
+       "toleranz": 0,
+       "ersatz_ergebnis": 14.5,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 1,25 Prozentpunkten pro Woche."
       },
       "loesung": [
-       "Nach 6 Wochen liegt der Leerwert bei 2 + 6 · 1,5 = 11,0 %, nach 7 Wochen bei 12,5 %. Die Schwelle wird in Woche 7 überschritten."
+       "2,0 % + 10 Wochen · 1,5 Prozentpunkte pro Woche = 17,0 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Drift mal Wochen zum Leerwert nach der Reinigung addiert",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -21853,7 +21859,7 @@
         "punkte": 2
        },
        {
-        "text": "feuchtes Mehl hat eine höhere Dielektrizitätszahl als Luft und verstärkt den Effekt",
+        "text": "höhere Luftfeuchte verstärkt die Anhaftung und damit den Messfehler, z. B. höhere Dielektrizitätszahl feuchten Mehls",
         "punkte": 1
        }
       ]
@@ -21876,11 +21882,11 @@
       ],
       "hinweise": [
        {
-        "text": "Sonde reinigen und den Leerwert sofort neu messen, er müsste wieder bei etwa 2 % liegen",
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Sonde reinigen und den Leerwert sofort neu messen, er müsste wieder bei etwa 2 % liegen",
         "punkte": 2
        },
        {
-        "text": "Luftfeuchte im Silo messen und mit der Zeit vor dem Umbau vergleichen",
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Luftfeuchte im Silo messen und mit der Zeit vor dem Umbau vergleichen",
         "punkte": 2
        }
       ]
@@ -22461,7 +22467,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. 50 ms, bei Überschreitung Fehlerwert melden statt zu hängen",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. jede I2C-Operation mit Zeitgrenze, etwa 50 ms, bei Überschreitung Fehlerwert melden statt zu hängen",
         "punkte": 2
        },
        {
@@ -22609,7 +22615,7 @@
    ],
    "aufgabe": {
     "titel": "Temperaturverlauf einer Tiefkühlzelle auswerten",
-    "punkte": 23,
+    "punkte": 25,
     "einleitung": [
      "Anlage 1 zeigt die Messreihe, Anlage 2 das Ereignisprotokoll."
     ],
@@ -22646,9 +22652,9 @@
       "nr": "ab",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Minimum und Maximum mit Uhrzeit sowie die Anzahl der Grenzwertverletzungen."
+       "Ergänzen Sie Minimum und Maximum mit Uhrzeit."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -22703,15 +22709,6 @@
           ],
           "punkte": 1
          }
-        ],
-        [
-         "Anzahl Grenzwertverletzungen",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         }
         ]
        ]
       },
@@ -22719,25 +22716,35 @@
        "1"
       ],
       "loesung": [
-       "Minimum −20,6 °C um 09:00, Maximum −17,4 °C um 06:00. Drei Werte liegen über −18 °C: 05:00, 06:00 und 11:00."
+       "Minimum −20,6 °C um 09:00, Maximum −17,4 °C um 06:00."
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jede Grenzwertverletzung die Ursache aus dem Ereignisprotokoll (Abtauung oder Rolltor)."
+       "Ergänzen Sie die Uhrzeit jeder Grenzwertverletzung in zeitlicher Reihenfolge und ihre Ursache aus dem Ereignisprotokoll (Abtauung oder Rolltor)."
       ],
-      "punkte": 3,
+      "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
+        "Grenzwertverletzung",
         "Uhrzeit",
         "Ursache"
        ],
        "zeilen": [
         [
-         "05:00",
+         "erste",
+         {
+          "loesung": [
+           "05:00",
+           "5:00",
+           "5 Uhr",
+           "5"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "Abtauung",
@@ -22747,7 +22754,16 @@
          }
         ],
         [
-         "06:00",
+         "zweite",
+         {
+          "loesung": [
+           "06:00",
+           "6:00",
+           "6 Uhr",
+           "6"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "Abtauung",
@@ -22757,7 +22773,15 @@
          }
         ],
         [
-         "11:00",
+         "dritte",
+         {
+          "loesung": [
+           "11:00",
+           "11 Uhr",
+           "11"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "Rolltor",
@@ -22774,7 +22798,7 @@
        "2"
       ],
       "loesung": [
-       "05:00 und 06:00 fallen in die Abtauung und die Zeit danach, in der der Verdampfer erst wieder herunterkühlt. 11:00 entsteht durch das offene Rolltor bei der Einlagerung."
+       "Drei Werte liegen über −18 °C: 05:00, 06:00 und 11:00. 05:00 und 06:00 fallen in die Abtauung und die Zeit danach, in der der Verdampfer erst wieder herunterkühlt. 11:00 entsteht durch das offene Rolltor bei der Einlagerung."
       ]
      },
      {
@@ -22828,38 +22852,7 @@
       ]
      },
      {
-      "nr": "e",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie eine Alarmregel aus drei Bedingungen, die Fehlalarme vermeidet, aber echte Störungen sicher meldet."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Ein Alarm wird erst ausgelöst, wenn zwei aufeinanderfolgende Werte über −18 °C liegen oder ein Wert über −15 °C steigt.",
-       "Während einer gemeldeten Abtauung wird die Alarmprüfung höchstens 90 Minuten unterdrückt."
-      ],
-      "hinweise": [
-       {
-        "text": "Verzögerung, z. B. Alarm erst bei zwei aufeinanderfolgenden Werten über −18 °C",
-        "punkte": 1
-       },
-       {
-        "text": "harte Grenze, z. B. sofort Alarm über −15 °C",
-        "punkte": 1
-       },
-       {
-        "text": "Unterdrückung während gemeldeter Abtauung mit Höchstdauer, z. B. 90 Minuten",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "fa",
+      "nr": "ea",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, wie viele Alarme die Regel „Alarm bei zwei aufeinanderfolgenden Werten über −18 °C“ ohne Unterdrückung für die Messreihe auslöst."
@@ -22886,7 +22879,7 @@
       ]
      },
      {
-      "nr": "fb",
+      "nr": "eb",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, wie viele Alarme dieselbe Regel auslöst, wenn die Alarmprüfung vom Beginn der Abtauung bis 20 Minuten nach ihrem Ende (06:10) unterdrückt wird."
@@ -22908,6 +22901,37 @@
        {
         "text": "kein Alarm: 05:00 und 06:00 liegen in der Unterdrückung, 07:00 liegt wieder unter −18 °C, 11:00 ist ein einzelner Wert",
         "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine eigene Alarmregel aus drei Bedingungen, die Fehlalarme vermeidet, aber echte Störungen sicher meldet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Alarm wird erst ausgelöst, wenn zwei aufeinanderfolgende Werte über −18 °C liegen oder ein Wert über −15 °C steigt.",
+       "Während einer gemeldeten Abtauung wird die Alarmprüfung höchstens 90 Minuten unterdrückt."
+      ],
+      "hinweise": [
+       {
+        "text": "Verzögerung, z. B. Alarm erst bei zwei aufeinanderfolgenden Werten über −18 °C",
+        "punkte": 1
+       },
+       {
+        "text": "harte Grenze, z. B. sofort Alarm über −15 °C",
+        "punkte": 1
+       },
+       {
+        "text": "Unterdrückung während gemeldeter Abtauung mit Höchstdauer, z. B. 90 Minuten",
+        "punkte": 1
        }
       ]
      }
@@ -23082,25 +23106,29 @@
      },
      {
       "nr": "ab",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie, ab welcher Minute der gleitende Mittelwert unter die Warnschwelle fällt."
+       "Berechnen Sie, um wie viel Prozent die Gebläseleistung von Minute 0 bis Minute 80 gestiegen ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Minute 40",
-        "Minute 50",
-        "Minute 60",
-        "Minute 70"
-       ],
-       "richtig": [
-        1
-       ]
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.67,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Minute 40 liegt mit 1,67 mg/l noch darüber, ab Minute 50 (1,43 mg/l) liegt der Wert unter 1,5 mg/l."
+       "(100 % − 60 %) / 60 % · 100 % = 66,67 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anstieg auf den Anfangswert bezogen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -23123,7 +23151,7 @@
       ],
       "hinweise": [
        {
-        "text": "der Sauerstoffwert fällt stetig, obwohl die Gebläse immer mehr Luft einblasen (60 % bis 100 %): das passt nicht zusammen",
+        "text": "der Sauerstoffwert fällt stetig, obwohl die Gebläse immer mehr Luft einblasen: das passt nicht zusammen",
         "punkte": 2
        }
       ]
@@ -23290,12 +23318,12 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für WEA 4 die mittlere Zunahme der Temperatur je Monat von Januar bis Juni in Grad Celsius. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie für WEA 4 die mittlere Zunahme der Temperatur von Januar bis Juni in °C je Monat. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "°C",
+       "einheit": "°C je Monat",
        "ergebnis": 1.46,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -23330,12 +23358,12 @@
        "einheit": "Monate",
        "ergebnis": 3.9,
        "toleranz": 0,
-       "ersatz_ergebnis": 3.8,
+       "ersatz_ergebnis": 4.6,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1,5 °C je Monat."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1,25 °C je Monat."
       },
       "loesung": [
        "75 − 69,3 = 5,7 °C",
@@ -23360,12 +23388,12 @@
        "einheit": "Monate",
        "ergebnis": 7.3,
        "toleranz": 0,
-       "ersatz_ergebnis": 7.1,
+       "ersatz_ergebnis": 8.6,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1,5 °C je Monat."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1,25 °C je Monat."
       },
       "loesung": [
        "80 − 69,3 = 10,7 °C",
@@ -23462,11 +23490,11 @@
       ],
       "hinweise": [
        {
-        "text": "nicht erst im November, sondern in der nächsten Schwachwindphase im Sommer",
+        "text": "Wartung vor die Warnschwelle vorziehen, nicht erst im November, z. B. in der nächsten Schwachwindphase im Sommer",
         "punkte": 2
        },
        {
-        "text": "vorher Ölprobe und Schwingungsmessung am Getriebe, um Kühlproblem und Getriebeschaden zu unterscheiden",
+        "text": "vorher den Zustand von Öl und Getriebe untersuchen, um Kühlproblem und Getriebeschaden zu unterscheiden, z. B. Ölprobe und Schwingungsmessung",
         "punkte": 2
        }
       ]
@@ -23717,11 +23745,11 @@
       ],
       "hinweise": [
        {
-        "text": "MTBF: mittlere Zeit zwischen zwei Störungen, hier etwa alle 13 Betriebsstunden eine Störung",
+        "text": "MTBF: mittlere Betriebszeit zwischen zwei Störungen, sagt aus, wie oft die Linie ausfällt",
         "punkte": 2
        },
        {
-        "text": "MTTR: mittlere Dauer bis zur Behebung, hier etwa 23 Minuten",
+        "text": "MTTR: mittlere Dauer bis zur Behebung einer Störung",
         "punkte": 1
        }
       ]
@@ -23779,7 +23807,7 @@
       ],
       "hinweise": [
        {
-        "text": "Etikettierer: drei von sechs Störungen und die Hälfte der Ausfallzeit",
+        "text": "Etikettierer: drei von sechs Störungen und der größte Anteil an der Ausfallzeit",
         "punkte": 3
        }
       ]
@@ -24030,7 +24058,7 @@
       ],
       "hinweise": [
        {
-        "text": "Verfügbarkeit ist mit 86,67 % der kleinste Faktor, 60 min Stillstand verursachen den größten Verlust",
+        "text": "die Verfügbarkeit ist der kleinste der drei Faktoren; die Stillstände durch Plattenwechsel und Papierriss verursachen den größten Verlust",
         "punkte": 3
        }
       ]
@@ -24053,7 +24081,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. vorgestanzte und bereitgelegte Platten",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Plattenwechsel vorbereiten, während die Maschine noch läuft, etwa vorgestanzte und bereitgelegte Platten",
         "punkte": 2
        },
        {
@@ -24298,13 +24326,13 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Wartungen",
+       "einheit": "Wartungen je Jahr",
        "ergebnis": 16,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "10 + 5 + 1 = 16 Wartungen"
+       "10 + 5 + 1 = 16 Wartungen je Jahr"
       ],
       "hinweise": [
        {
@@ -24330,7 +24358,7 @@
       ],
       "hinweise": [
        {
-        "text": "16 statt bisher 3 · 4 = 12 Wartungen, aber sie liegen dort, wo der Verschleiß entsteht",
+        "text": "etwas mehr Wartungen als bisher, aber sie liegen dort, wo der Verschleiß entsteht: weniger Ausfallrisiko bei RBG 1 und 2, keine unnötigen Wartungen bei RBG 3",
         "punkte": 3
        }
       ]
@@ -24353,7 +24381,7 @@
       ],
       "hinweise": [
        {
-        "text": "Instandhaltungssystem liest täglich die Zählerstände; ab 90 % des Intervalls (54 000 Doppelspiele) entsteht automatisch ein Wartungsauftrag",
+        "text": "Instandhaltungssystem liest täglich die Zählerstände und erzeugt vor Erreichen des Intervalls automatisch einen Wartungsauftrag, z. B. ab 54 000 Doppelspielen",
         "punkte": 2
        },
        {
@@ -24518,12 +24546,12 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für P2 die mittlere Zunahme je Woche von W5 bis W8 in mm/s. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie für P2 die mittlere Zunahme von W5 bis W8 in mm/s je Woche. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "mm/s",
+       "einheit": "mm/s je Woche",
        "ergebnis": 0.6,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24638,11 +24666,11 @@
       ],
       "hinweise": [
        {
-        "text": "Pumpen im Warnbereich täglich oder stündlich statt wöchentlich messen",
+        "text": "Messintervall für Pumpen im Warnbereich verkürzen, z. B. täglich statt wöchentlich",
         "punkte": 2
        },
        {
-        "text": "Alarm bei einer Zunahme über 0,5 mm/s je Woche",
+        "text": "zusätzliche Meldung bei schnellem Anstieg, z. B. bei einer Zunahme über 0,5 mm/s je Woche",
         "punkte": 1
        }
       ]
@@ -24678,7 +24706,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je Tag",
        "ergebnis": 8640,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24789,7 +24817,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je Tag",
        "ergebnis": 528,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -24930,7 +24958,7 @@
    ],
    "aufgabe": {
     "titel": "Edge-Vorverarbeitung für Schwingungsdaten planen",
-    "punkte": 24,
+    "punkte": 27,
     "einleitung": [
      "Vorschlag des Dienstleisters: Ein Edge-Rechner im Schaltschrank berechnet je Sensor und Sekunde vier Kennwerte je Achse (Effektivwert, Spitzenwert, Kurtosis, Crestfaktor) als 4-Byte-Gleitkommazahlen und hängt einen Zeitstempel mit 8 Byte an. 1 MB = 10⁶ Byte, 1 GB = 10⁹ Byte."
     ],
@@ -25039,7 +25067,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein: 19,2 Mbit/s sind fast doppelt so viel wie die verfügbaren 10 Mbit/s",
+        "text": "nein: die Rohdatenrate liegt deutlich über den verfügbaren 10 Mbit/s, die Daten können nicht vollständig übertragen werden",
         "punkte": 3
        }
       ]
@@ -25085,12 +25113,12 @@
        "einheit": "MB",
        "ergebnis": 161.28,
        "toleranz": 0,
-       "ersatz_ergebnis": 172.8,
+       "ersatz_ergebnis": 144,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 60 Byte."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
        "20 · 3 600 = 72 000 s",
@@ -25107,7 +25135,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Reduktionsfaktor je Sensor. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Reduktionsfaktor eines Sensors als Verhältnis von Rohdaten zu vorverarbeiteten Daten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -25115,12 +25143,12 @@
        "einheit": "Faktor",
        "ergebnis": 1071.43,
        "toleranz": 0,
-       "ersatz_ergebnis": 1000,
+       "ersatz_ergebnis": 1200,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 60 Byte."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
        "60 000 / 56 = 1 071,43"
@@ -25163,13 +25191,13 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Rohdaten für eine genaue Schadensanalyse trotzdem verfügbar bleiben."
+       "Beschreiben Sie drei Möglichkeiten, wie Rohdaten für eine genaue Schadensanalyse trotzdem verfügbar bleiben."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 8
       },
       "loesung": [
        "Der Edge-Rechner hält die Rohdaten der letzten 24 Stunden in einem Ringspeicher. Überschreitet ein Kennwert eine Schwelle, lädt er automatisch einen Rohdatenausschnitt von zum Beispiel 10 Sekunden hoch.",
@@ -25177,16 +25205,16 @@
       ],
       "hinweise": [
        {
-        "text": "Ringspeicher im Edge-Rechner mit den Rohdaten der letzten 24 Stunden",
-        "punkte": 1
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. Ringspeicher im Edge-Rechner mit den Rohdaten der letzten 24 Stunden",
+        "punkte": 2
        },
        {
-        "text": "bei Überschreiten einer Schwelle automatisch einen Rohdatenausschnitt, z. B. 10 s, hochladen",
-        "punkte": 1
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. bei Überschreiten einer Schwelle automatisch einen Rohdatenausschnitt hochladen, etwa 10 s",
+        "punkte": 2
        },
        {
-        "text": "einmal täglich je Antrieb einen kurzen Referenz-Rohdatensatz übertragen",
-        "punkte": 1
+        "text": "je richtige Möglichkeit mit Beschreibung, z. B. einmal täglich je Antrieb einen kurzen Referenz-Rohdatensatz übertragen",
+        "punkte": 2
        }
       ]
      }
@@ -25201,8 +25229,8 @@
    "herkunft": 751,
    "firma": "Feinkostproduktion Gartenküche",
    "ausgangssituation": [
-    "In der Feinkostproduktion Gartenküche steuert eine SPS eine Mischanlage. Die Überwachungszeit der Zykluszeit (Watchdog) beträgt 150 ms. In den letzten Wochen ging die SPS mehrmals in Stopp.",
-    "Der Diagnosepuffer zeigt jedes Mal eine Zykluszeitüberschreitung, kurz nachdem ein neues Rezept geladen wurde. Die Zykluszeitstatistik zeigt im Normalbetrieb 18 ms."
+    "In der Feinkostproduktion Gartenküche steuert eine SPS eine Mischanlage. Die Überwachungszeit der Zykluszeit (Watchdog) beträgt 200 ms. In den letzten Wochen ging die SPS mehrmals in Stopp.",
+    "Der Diagnosepuffer zeigt jedes Mal eine Zykluszeitüberschreitung, kurz nachdem ein neues Rezept geladen wurde. Die Zykluszeitstatistik zeigt im Normalbetrieb 25 ms."
    ],
    "anlagen": [
     {
@@ -25211,7 +25239,7 @@
      "titel": "Programmausschnitt (Structured Text)",
      "zeilen": [
       "IF xRezeptNeu THEN",
-      "  FOR i := 1 TO 2000 DO",
+      "  FOR i := 1 TO 3600 DO",
       "    aRezeptAktiv[i] := aRezeptSpeicher[nRezept, i];",
       "  END_FOR;",
       "  xRezeptNeu := FALSE;",
@@ -25223,8 +25251,8 @@
     "titel": "Zykluszeitspitzen bei Rezeptwechseln beseitigen",
     "punkte": 27,
     "einleitung": [
-     "Anlage 1 zeigt den Programmausschnitt, der bei einem Rezeptwechsel in einem Zyklus vollständig ausgeführt wird. Messung: Ein Schleifendurchlauf benötigt im Mittel 0,07 ms.",
-     "Der Programmierer schlägt vor, die Überwachungszeit auf 200 ms zu erhöhen."
+     "Anlage 1 zeigt den Programmausschnitt, der bei einem Rezeptwechsel in einem Zyklus vollständig ausgeführt wird. Messung: Ein Schleifendurchlauf benötigt im Mittel 0,05 ms.",
+     "Der Programmierer schlägt vor, die Überwachungszeit auf 250 ms zu erhöhen."
     ],
     "teile": [
      {
@@ -25237,7 +25265,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "ms",
-       "ergebnis": 140,
+       "ergebnis": 180,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -25245,11 +25273,11 @@
        "1"
       ],
       "loesung": [
-       "2 000 · 0,07 ms = 140 ms"
+       "3 600 · 0,05 ms = 180 ms"
       ],
       "hinweise": [
        {
-        "text": "Durchläufe mal 0,07 ms",
+        "text": "Durchläufe mal 0,05 ms",
         "punkte": 1
        }
       ]
@@ -25264,17 +25292,17 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "ms",
-       "ergebnis": 158,
+       "ergebnis": 205,
        "toleranz": 0,
-       "ersatz_ergebnis": 148,
+       "ersatz_ergebnis": 195,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 130 ms."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 170 ms."
       },
       "loesung": [
-       "18 ms + 140 ms = 158 ms"
+       "25 ms + 180 ms = 205 ms"
       ],
       "hinweise": [
        {
@@ -25296,11 +25324,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Zykluszeit von 158 ms liegt 8 ms über der Überwachungszeit von 150 ms, deshalb geht die SPS in Stopp."
+       "Die Zykluszeit von 205 ms liegt 5 ms über der Überwachungszeit von 200 ms, deshalb löst der Watchdog den Stopp aus."
       ],
       "hinweise": [
        {
-        "text": "158 ms liegen 8 ms über der Überwachungszeit von 150 ms",
+        "text": "der Zyklus mit Rezeptwechsel dauert länger als die Überwachungszeit, der Watchdog löst den Stopp aus",
         "punkte": 3
        }
       ]
@@ -25309,7 +25337,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie in zwei Punkten, ob die Überwachungszeit auf 200 ms erhöht werden sollte."
+       "Begründen Sie in zwei Punkten, ob die Überwachungszeit auf 250 ms erhöht werden sollte."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -25318,12 +25346,12 @@
        "zeilen": 8
       },
       "loesung": [
-       "Das Erhöhen der Überwachungszeit beseitigt nicht die Ursache. Während des langen Zyklus werden Ein- und Ausgänge 158 ms lang nicht aktualisiert, die Anlage reagiert so lange nicht auf Sensoren oder Meldungen der Standardsteuerung.",
+       "Das Erhöhen der Überwachungszeit beseitigt nicht die Ursache. Während des langen Zyklus werden Ein- und Ausgänge 205 ms lang nicht aktualisiert, die Anlage reagiert so lange nicht auf Sensoren oder Meldungen der Standardsteuerung.",
        "Wächst das Rezept später, tritt der Fehler erneut auf. Der Vorschlag ist daher abzulehnen."
       ],
       "hinweise": [
        {
-        "text": "beseitigt die Ursache nicht: 158 ms lang keine Aktualisierung der Ein- und Ausgänge, die Anlage reagiert so lange nicht auf Sensoren",
+        "text": "beseitigt die Ursache nicht: über 200 ms lang keine Aktualisierung der Ein- und Ausgänge, die Anlage reagiert so lange nicht auf Sensoren",
         "punkte": 3
        },
        {
@@ -25336,7 +25364,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie das Programm aus Anlage 1 so, dass je Zyklus nur 200 Einträge kopiert werden und ein Merker xRezeptBereit anzeigt, wann das neue Rezept vollständig ist."
+       "Ergänzen Sie das Programm aus Anlage 1 so, dass je Zyklus nur 600 Einträge kopiert werden und ein Merker xRezeptBereit anzeigt, wann das neue Rezept vollständig ist."
       ],
       "punkte": 5,
       "angaben": 1,
@@ -25351,20 +25379,20 @@
        "VAR nStart : INT := 1; END_VAR",
        "IF xRezeptNeu THEN",
        "  xRezeptBereit := FALSE;",
-       "  FOR i := nStart TO nStart + 199 DO",
+       "  FOR i := nStart TO nStart + 599 DO",
        "    aRezeptAktiv[i] := aRezeptSpeicher[nRezept, i];",
        "  END_FOR;",
-       "  nStart := nStart + 200;",
-       "  IF nStart > 2000 THEN nStart := 1; xRezeptNeu := FALSE; xRezeptBereit := TRUE; END_IF;",
+       "  nStart := nStart + 600;",
+       "  IF nStart > 3600 THEN nStart := 1; xRezeptNeu := FALSE; xRezeptBereit := TRUE; END_IF;",
        "END_IF;"
       ],
       "hinweise": [
        {
-        "text": "Startindex nStart als gespeicherte Variable, Schleife von nStart bis nStart + 199",
+        "text": "Startindex nStart als gespeicherte Variable, Schleife von nStart bis nStart + 599",
         "punkte": 2
        },
        {
-        "text": "nStart je Zyklus um 200 erhöhen, nach 2 000 auf 1 zurücksetzen und xRezeptNeu auf FALSE",
+        "text": "nStart je Zyklus um 600 erhöhen, nach 3 600 auf 1 zurücksetzen und xRezeptNeu auf FALSE",
         "punkte": 2
        },
        {
@@ -25377,22 +25405,22 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die neue Zykluszeit in ms."
+       "Berechnen Sie, wie viele Einträge je Zyklus höchstens kopiert werden dürfen, damit die Zykluszeit höchstens 60 ms beträgt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "ms",
-       "ergebnis": 32,
+       "einheit": "Einträge",
+       "ergebnis": 700,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 + 200 · 0,07 = 32 ms, deutlich unter 150 ms"
+       "(60 ms − 25 ms) / 0,05 ms = 700 Einträge je Zyklus; 600 Einträge halten die Grenze ein"
       ],
       "hinweise": [
        {
-        "text": "200 Durchläufe zum normalen Zyklus",
+        "text": "verfügbare Zeit durch Zeit je Durchlauf",
         "punkte": 1
        }
       ]
@@ -25401,22 +25429,22 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Zyklen für das ganze Rezept."
+       "Berechnen Sie die Zykluszeit mit 600 Einträgen je Zyklus in ms."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Zyklen",
-       "ergebnis": 10,
+       "einheit": "ms",
+       "ergebnis": 55,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 000 / 200 = 10 Zyklen"
+       "25 ms + 600 · 0,05 ms = 55 ms, deutlich unter 200 ms"
       ],
       "hinweise": [
        {
-        "text": "Einträge durch Blockgröße",
+        "text": "600 Durchläufe zum normalen Zyklus",
         "punkte": 1
        }
       ]
@@ -25425,27 +25453,28 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtdauer des Kopierens in ms."
+       "Berechnen Sie die Gesamtdauer des Kopierens mit 600 Einträgen je Zyklus in ms."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "ms",
-       "ergebnis": 320,
+       "ergebnis": 330,
        "toleranz": 0,
        "ersatz_ergebnis": 300,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 30 ms."
+       "bezug": "1db",
+       "text": "Falls Sie db) nicht lösen konnten, rechnen Sie mit 50 ms."
       },
       "loesung": [
-       "10 · 32 ms = 320 ms"
+       "3 600 / 600 = 6 Zyklen",
+       "6 · 55 ms = 330 ms"
       ],
       "hinweise": [
        {
-        "text": "Zyklen mal neue Zykluszeit",
+        "text": "Zahl der Zyklen aus Einträgen und Blockgröße",
         "punkte": 1
        }
       ]
@@ -25613,18 +25642,18 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Querschnitt der Leitung in cm². Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Querschnitt der Leitung in cm². Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "cm²",
-       "ergebnis": 0.5,
+       "ergebnis": 0.5027,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "π · (0,4 cm)² = 0,50 cm²"
+       "π · (0,4 cm)² = 0,5027 cm²"
       ],
       "hinweise": [
        {
@@ -25637,23 +25666,23 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Volumen der Leitung in Litern. Rechnen Sie mit dem ungerundeten Querschnitt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie das Volumen der Leitung in Litern. Rechnen Sie mit dem ungerundeten Querschnitt. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "l",
-       "ergebnis": 1.21,
+       "ergebnis": 1.206,
        "toleranz": 0,
-       "ersatz_ergebnis": 1.2,
+       "ersatz_ergebnis": 1.08,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,50 cm²."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,4500 cm²."
       },
       "loesung": [
-       "0,5027 cm² · 2 400 cm = 1 206,37 cm³ = 1,21 l"
+       "0,50265 cm² · 2 400 cm = 1 206,37 cm³ = 1,206 l (mit 0,5027 cm² ebenso 1,206 l)"
       ],
       "hinweise": [
        {
@@ -25674,15 +25703,15 @@
        "einheit": "min",
        "ergebnis": 4.02,
        "toleranz": 0,
-       "ersatz_ergebnis": 4,
+       "ersatz_ergebnis": 3.33,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 1,2 l."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 1,000 l."
       },
       "loesung": [
-       "1,2064 l / 0,3 l/min = 4,02 min"
+       "1,2064 l / 0,3 l/min = 4,02 min (mit 1,206 l ebenso 4,02 min)"
       ],
       "hinweise": [
        {
@@ -25749,27 +25778,27 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Totzeit in Minuten, wenn der Durchfluss auf 1,0 l/min erhöht wird. Rechnen Sie mit dem ungerundeten Volumen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Durchfluss in l/min, der nötig ist, damit die Totzeit nur noch 0,5 Minuten beträgt. Rechnen Sie mit dem ungerundeten Volumen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 1.21,
+       "einheit": "l/min",
+       "ergebnis": 2.41,
        "toleranz": 0,
-       "ersatz_ergebnis": 1.2,
+       "ersatz_ergebnis": 2,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 1,2 l."
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 1,000 l."
       },
       "loesung": [
-       "1,2064 l / 1,0 l/min = 1,21 min"
+       "Durchfluss = Volumen / Totzeit = 1,2064 l / 0,5 min = 2,41 l/min (mit 1,206 l ebenso 2,41 l/min)"
       ],
       "hinweise": [
        {
-        "text": "Volumen durch 1,0 l/min",
+        "text": "Formel nach dem Durchfluss umgestellt",
         "punkte": 1
        }
       ]
@@ -25805,9 +25834,9 @@
    "bereich": "b1",
    "thema": "Diagnose- und Prozessdaten",
    "herkunft": 753,
-   "firma": "Klinikum Lindenbühl",
+   "firma": "Klinikum Ahornhain",
    "ausgangssituation": [
-    "Im Klinikum Lindenbühl überwacht die Gebäudeautomation den Überdruck von OP-Saal 2 gegenüber dem Flur. Vereinfacht muss er mindestens 15 Pa betragen. Die Lüftungsanlage läuft mit fester Drehzahlvorgabe und meldet Zuluft-Volumenstrom und Differenzdruck am Zuluftfilter.",
+    "Im Klinikum Ahornhain überwacht die Gebäudeautomation den Überdruck von OP-Saal 2 gegenüber dem Flur. Vereinfacht muss er mindestens 15 Pa betragen. Die Lüftungsanlage läuft mit fester Drehzahlvorgabe und meldet Zuluft-Volumenstrom und Differenzdruck am Zuluftfilter.",
     "Der Filter soll laut Wartungsplan bei 300 Pa gewechselt werden. Anlage 1 zeigt die Unterschreitungen an einem OP-Tag mit 600 Minuten Betrieb."
    ],
    "anlagen": [
@@ -25858,7 +25887,7 @@
     "titel": "Druckhaltung eines Operationssaals bewerten",
     "punkte": 30,
     "einleitung": [
-     "Weitere Daten: Zuluft-Volumenstrom normal 2 400 m³/h, während der Ereignisse um 10:05 und 13:15 nur 1 900 m³/h. Filterdifferenzdruck an diesem Tag 285 bis 292 Pa."
+     "Weitere Daten: Zuluft-Volumenstrom normal 2 400 m³/h, während der Ereignisse um 10:05 und 13:15 nur 1 900 m³/h. Filterdifferenzdruck an diesem Tag bei 2 400 m³/h 285 bis 292 Pa, während der beiden Ereignisse 179 bis 183 Pa."
     ],
     "teile": [
      {
@@ -26043,7 +26072,7 @@
         "punkte": 3
        },
        {
-        "text": "10:05 und 13:15: 14 und 18 min ohne Türöffnung bei 20,83 % weniger Zuluft: kritisch",
+        "text": "10:05 und 13:15: lange Ereignisse ohne Türöffnung bei deutlich weniger Zuluft: kritisch",
         "punkte": 3
        }
       ]
@@ -26062,7 +26091,7 @@
       },
       "loesung": [
        "Schwachstelle ist die Zuluftversorgung bei fester Drehzahl ohne Reserve: Der Filter liegt mit 285 bis 292 Pa kurz vor der Wechselgrenze und begrenzt den Volumenstrom.",
-       "Weil der Filterdruck über den Tag fast konstant bleibt, erklärt er die zeitweisen Einbrüche nicht allein. Als Auslöser kommen eine zeitweise nicht ganz öffnende Außenluftklappe oder ein rutschender Keilriemen in Frage, die vor Ort geprüft werden müssen."
+       "Während der Ereignisse sinkt der Filterdruck auf 179 bis 183 Pa, so wie es der geringere Volumenstrom erwarten lässt (der Druckverlust steigt und fällt etwa mit dem Quadrat des Volumenstroms). Der Filter verursacht die Einbrüche also nicht allein. Als Auslöser kommen eine zeitweise nicht ganz öffnende Außenluftklappe oder ein rutschender Keilriemen in Frage, die vor Ort geprüft werden müssen."
       ],
       "hinweise": [
        {
@@ -26070,7 +26099,7 @@
         "punkte": 2
        },
        {
-        "text": "Filterdruck bleibt fast konstant und erklärt die Einbrüche nicht allein: Außenluftklappe und Keilriemen vor Ort prüfen",
+        "text": "Filterdruck sinkt bei den Ereignissen mit dem geringeren Volumenstrom, der Filter verursacht die Einbrüche also nicht allein: Außenluftklappe und Keilriemen vor Ort prüfen",
         "punkte": 1
        }
       ]
@@ -26098,7 +26127,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. 250 Pa, mit Warnung bei 230 Pa",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Wechselgrenze niedriger ansetzen, etwa 250 Pa, mit Warnung bei 230 Pa",
         "punkte": 2
        },
        {
@@ -26134,9 +26163,9 @@
    "bereich": "b1",
    "thema": "Diagnose- und Prozessdaten",
    "herkunft": 754,
-   "firma": "Energiegenossenschaft Lerchenau",
+   "firma": "Energiegenossenschaft Sonnenacker",
    "ausgangssituation": [
-    "Die Energiegenossenschaft Lerchenau betreibt einen Ladepark mit 24 Ladepunkten. Die Ladepunkte 1 bis 12 stehen auf dem Außenparkplatz, die Ladepunkte 13 bis 24 in einer Tiefgarage. Alle senden ihre Statusmeldungen über Mobilfunk an das Backend.",
+    "Die Energiegenossenschaft Sonnenacker betreibt einen Ladepark mit 24 Ladepunkten. Die Ladepunkte 1 bis 12 stehen auf dem Außenparkplatz, die Ladepunkte 13 bis 24 in einer Tiefgarage. Alle senden ihre Statusmeldungen über Mobilfunk an das Backend.",
     "In 30 Tagen gab es 2 400 Ladevorgänge. Anlage 1 zeigt die gemeldeten Störungen."
    ],
    "anlagen": [
@@ -26185,7 +26214,7 @@
    ],
    "aufgabe": {
     "titel": "Störungen eines Ladeparks mit Pareto-Auswertung priorisieren",
-    "punkte": 26,
+    "punkte": 23,
     "einleitung": [
      "Die beiden häufigsten Störungen sollen zuerst behoben werden."
     ],
@@ -26226,7 +26255,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Störungen",
+       "einheit": "Störungen je 100 Ladevorgänge",
        "ergebnis": 3.75,
        "toleranz": 0,
        "ersatz_ergebnis": 4.17,
@@ -26395,28 +26424,6 @@
       ],
       "loesung": [
        "Von 46 Verbindungsverlusten entfallen 43 auf die Tiefgarage. Die anderen Störungen verteilen sich etwa zur Hälfte auf beide Standorte."
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, wo die wahrscheinliche Schwachstelle liegt."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Die Schwachstelle ist die Mobilfunkanbindung in der Tiefgarage, weil der Beton das Funksignal stark dämpft. Die Steckerverriegelung ist dagegen ein Problem der Ladepunkte selbst, zum Beispiel ein schwergängiger Verriegelungsaktor, und hängt nicht vom Standort ab."
-      ],
-      "hinweise": [
-       {
-        "text": "Mobilfunkanbindung in der Tiefgarage, weil Beton das Funksignal stark dämpft; die Steckerverriegelung ist dagegen ein Problem der Ladepunkte selbst, unabhängig vom Standort",
-        "punkte": 3
-       }
       ]
      },
      {
@@ -26749,7 +26756,7 @@
       ],
       "hinweise": [
        {
-        "text": "Auftrag bei Zählerstand z. B. 450 000 oder Monatsmittel über z. B. 2,5 A oder Anstieg über 0,1 A je Monat",
+        "text": "Auftrag bei einem Zählerstand vor der Herstellergrenze, bei einem Grenzwert des Monatsmittels oder bei zu starker Zunahme je Monat, z. B. 450 000 Öffnungen, 2,5 A oder 0,1 A je Monat",
         "punkte": 2
        },
        {
@@ -26762,7 +26769,7 @@
       "nr": "cc",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob für die Ausfahrtschranke sofort ein Wartungstermin geplant werden muss."
+       "Begründen Sie mit der Regel „Wartungsauftrag bei 450 000 Öffnungen, bei einem Monatsmittel über 2,5 A oder bei einer Zunahme über 0,1 A gegenüber dem Vormonat, es gilt das zuerst erreichte Kriterium“, ob für die Ausfahrtschranke sofort ein Wartungstermin geplant werden muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -26770,12 +26777,15 @@
        "form": "zeilen",
        "zeilen": 5
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Ja. Die Zunahme im Oktober liegt mit 0,12 A über 0,1 A, das Kriterium der Regel ist schon erfüllt. Die Prüfgrenze wird in etwa 43 Tagen erreicht, deshalb wird sofort ein Termin eingeplant."
+       "Ja. Die Zunahme im Oktober liegt mit 0,12 A über 0,1 A, ein Kriterium der Regel ist schon erfüllt. Öffnungszahl (380 000) und Monatsmittel (2,43 A) liegen noch unter ihren Grenzen, entscheidend ist das zuerst erreichte Kriterium. Deshalb wird sofort ein Termin eingeplant."
       ],
       "hinweise": [
        {
-        "text": "ja, nach der Regel ist das Kriterium schon erfüllt: Zunahme im Oktober 0,12 A über 0,1 A, Prüfgrenze in etwa 43 Tagen",
+        "text": "ja: die Zunahme im Oktober liegt über 0,1 A gegenüber dem Vormonat, ein Kriterium der Regel ist schon erfüllt",
         "punkte": 3
        }
       ]
@@ -26792,7 +26802,7 @@
    "firma": "Möbelwerk Ahornfeld",
    "ausgangssituation": [
     "Das Möbelwerk Ahornfeld teilt Spanplatten auf einer Plattenaufteilsäge auf. Das Sägeblatt wird bisher fest nach 40 Betriebsstunden gewechselt. Die Maschine zählt Teile und Ausschuss und meldet die Leistungsaufnahme des Hauptantriebs.",
-    "Sie fertigt 400 Teile je Stunde, ein Ausschussteil kostet 2,50 €. Ein Blattwechsel kostet 60 € für das Schärfen und 20 Minuten Stillstand zu je 6 € je Minute."
+    "Sie fertigt 400 Teile je Stunde, ein Ausschussteil kostet 2,50 €. Ein Blattwechsel kostet 60,00 € für das Schärfen und 20 Minuten Stillstand zu je 6,00 € je Minute."
    ],
    "anlagen": [
     {
@@ -26850,11 +26860,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "60 € + 20 min · 6 € = 180,00 €"
+       "60,00 € + 20 min · 6,00 € = 180,00 €"
       ],
       "hinweise": [
        {
-        "text": "Stillstandskosten 20 min · 6 € addiert",
+        "text": "Stillstandskosten 20 min · 6,00 € addiert",
         "punkte": 1
        }
       ]
@@ -27095,9 +27105,9 @@
    "bereich": "b1",
    "thema": "Diagnose- und Prozessdaten",
    "herkunft": 757,
-   "firma": "Stadtwerk Eschental",
+   "firma": "Stadtwerk Kupferquell",
    "ausgangssituation": [
-    "Das Stadtwerk Eschental überwacht Ortsnetzstationen über ein Fernwirksystem nach IEC 60870-5-104. Heute sind 30 Stationen angebunden. Jede Station überträgt 20 Messwerte zyklisch alle 2 Sekunden, jeden Messwert in einem eigenen Telegramm.",
+    "Das Stadtwerk Kupferquell überwacht Ortsnetzstationen über ein Fernwirksystem nach IEC 60870-5-104. Heute sind 30 Stationen angebunden. Jede Station überträgt 20 Messwerte zyklisch alle 2 Sekunden, jeden Messwert in einem eigenen Telegramm.",
     "Das Frontend der Leitstelle verarbeitet laut Datenblatt höchstens 400 Telegramme je Sekunde. Im nächsten Jahr kommen 30 weitere Stationen hinzu."
    ],
    "aufgabe": {
@@ -27117,7 +27127,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je s",
        "ergebnis": 10,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27141,7 +27151,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je s",
        "ergebnis": 300,
        "toleranz": 0,
        "ersatz_ergebnis": 360,
@@ -27208,7 +27218,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein, 150 % Auslastung: 600 Telegramme je Sekunde, aber höchstens 400 verarbeitbar, Telegramme gehen verloren oder stauen sich",
+        "text": "nein: die Auslastung läge über 100 %, es kommen mehr Telegramme an, als das Frontend verarbeiten kann; Telegramme stauen sich oder gehen verloren",
         "punkte": 3
        }
       ]
@@ -27222,7 +27232,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je s",
        "ergebnis": 48,
        "toleranz": 0,
        "ersatz_ergebnis": 60,
@@ -27251,7 +27261,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Telegramme",
+       "einheit": "Telegramme je s",
        "ergebnis": 1.33,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27288,7 +27298,7 @@
       },
       "loesung": [
        "48 + 1,333 = 49,333 Telegramme je Sekunde",
-       "49,333 / 400 · 100 % = 12,33 %"
+       "49,333 / 400 · 100 % = 12,33 % (mit 1,33 ebenso 12,33 %)"
       ],
       "hinweise": [
        {
@@ -27314,7 +27324,7 @@
       ],
       "hinweise": [
        {
-        "text": "ja, etwa 12 % Auslastung lassen große Reserve; Frontend muss nicht ersetzt werden, Lastspitzen sind trotzdem zu prüfen",
+        "text": "ja: die Auslastung liegt weit unter 100 % und lässt große Reserve; das Frontend muss nicht ersetzt werden, Lastspitzen sind trotzdem zu prüfen",
         "punkte": 3
        }
       ]
@@ -27530,7 +27540,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Störungen",
+       "einheit": "Störungen je 10 000 Türzyklen",
        "ergebnis": 1.02,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27558,7 +27568,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Störungen",
+       "einheit": "Störungen je 10 000 Türzyklen",
        "ergebnis": 0.68,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -27724,13 +27734,13 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge je Tag in MB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Datenmenge je Tag in MB. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB",
-       "ergebnis": 3.46,
+       "ergebnis": 3.456,
        "toleranz": 0,
        "ersatz_ergebnis": 4.32,
        "punkte_ergebnis": 1
@@ -27740,7 +27750,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 Byte."
       },
       "loesung": [
-       "86 400 · 40 Byte = 3 456 000 Byte = 3,46 MB"
+       "86 400 · 40 Byte = 3 456 000 Byte = 3,456 MB"
       ],
       "hinweise": [
        {
@@ -27761,12 +27771,12 @@
        "einheit": "MB",
        "ergebnis": 622.08,
        "toleranz": 0,
-       "ersatz_ergebnis": 622.8,
+       "ersatz_ergebnis": 720,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 3,46 MB je Tag."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 4,000 MB je Tag."
       },
       "loesung": [
        "180 · 3,456 MB = 622,08 MB"
@@ -27790,12 +27800,12 @@
        "einheit": "Tage",
        "ergebnis": 148.15,
        "toleranz": 0,
-       "ersatz_ergebnis": 147.98,
+       "ersatz_ergebnis": 128,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 3,46 MB je Tag."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 4,000 MB je Tag."
       },
       "loesung": [
        "512 MB / 3,456 MB je Tag = 148,15 Tage, also am 149. Versuchstag"
@@ -28597,7 +28607,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Melkungen",
+       "einheit": "Melkungen je Tag",
        "ergebnis": 394.29,
        "toleranz": 0,
        "ersatz_ergebnis": 400,
@@ -28626,7 +28636,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Melkungen",
+       "einheit": "Melkungen je Tag",
        "ergebnis": 364,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -28674,15 +28684,15 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mögliche Zahl der Melkungen beider Roboter bei 6,5 Minuten Boxzeit. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die mögliche Zahl der Melkungen beider Roboter je Tag bei 6,5 Minuten Boxzeit. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Melkungen",
-       "ergebnis": 424.62,
+       "einheit": "Melkungen je Tag",
+       "ergebnis": 424.615,
        "toleranz": 0,
-       "ersatz_ergebnis": 430.77,
+       "ersatz_ergebnis": 430.769,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -28690,7 +28700,7 @@
        "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 1 400 min."
       },
       "loesung": [
-       "2 · 1 380 / 6,5 = 424,62 Melkungen"
+       "2 · 1 380 / 6,5 = 424,615 Melkungen je Tag"
       ],
       "hinweise": [
        {
@@ -28719,7 +28729,7 @@
        "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 420 Melkungen."
       },
       "loesung": [
-       "364 / 424,6154 · 100 % = 85,72 %"
+       "364 / 424,6154 · 100 % = 85,72 % (mit 424,615 ebenso)"
       ],
       "hinweise": [
        {
@@ -28749,7 +28759,7 @@
       },
       "loesung": [
        "145 · 2,8 = 406 Melkungen",
-       "406 / 424,6154 · 100 % = 95,62 %"
+       "406 / 424,6154 · 100 % = 95,62 % (mit 424,615 ebenso)"
       ],
       "hinweise": [
        {
@@ -28775,7 +28785,7 @@
       ],
       "hinweise": [
        {
-        "text": "rechnerisch möglich, aber mit gut 95 % kaum Reserve für Störungen und Wartung; Wartezeiten, rangniedere Kühe kommen seltener; erst nach weiterer Optimierung oder mit drittem Roboter",
+        "text": "rechnerisch möglich, aber kaum Reserve für Störungen und Wartung; Wartezeiten, rangniedere Kühe kommen seltener; erst nach weiterer Optimierung oder mit drittem Roboter",
         "punkte": 3
        }
       ]
@@ -29235,12 +29245,12 @@
        "einheit": "Teile",
        "ergebnis": 1177,
        "toleranz": 0,
-       "ersatz_ergebnis": 1175,
+       "ersatz_ergebnis": 1152,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 24,5 s."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 25,0 s."
       },
       "loesung": [
        "8 · 3 600 s = 28 800 s",
@@ -29431,7 +29441,7 @@
      "zeilen": [
       [
        "Mo",
-       "2,1",
+       "2,2",
        "6,2",
        "5,8",
        "5,5"
@@ -29445,7 +29455,7 @@
       ],
       [
        "Mi",
-       "2,1",
+       "1,9",
        "6,2",
        "5,8",
        "5,4"
@@ -29459,21 +29469,21 @@
       ],
       [
        "Fr",
-       "8,8",
+       "8,9",
        "6,1",
        "5,4",
        "5,5"
       ],
       [
        "Sa",
-       "9,1",
+       "9,2",
        "6,2",
        "5,4",
        "5,5"
       ],
       [
        "So",
-       "9,0",
+       "9,2",
        "6,2",
        "5,4",
        "5,4"
@@ -29485,20 +29495,20 @@
     "titel": "Leckage im Fernwärmenetz aus Nachspeisemengen und Druckdaten eingrenzen",
     "punkte": 22,
     "einleitung": [
-     "Vereinfacht gilt: spezifische Wärmekapazität von Wasser 4,19 kJ/(kg · K), 1 m³ Wasser = 1 000 kg, 1 kWh = 3 600 kJ, Aufbereitung 8 € je m³."
+     "Vereinfacht gilt: spezifische Wärmekapazität von Wasser 4,19 kJ/(kg · K), 1 m³ Wasser = 1 000 kg, 1 kWh = 3 600 kJ, Aufbereitung 8,00 € je m³."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Nachspeisung von Montag bis Mittwoch in m³. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die mittlere Nachspeisung von Montag bis Mittwoch in m³."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "m³",
-       "ergebnis": 2.03,
+       "ergebnis": 2,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -29506,7 +29516,7 @@
        "1"
       ],
       "loesung": [
-       "(2,1 + 1,9 + 2,1) / 3 = 2,03 m³"
+       "(2,2 + 1,9 + 1,9) / 3 = 2,0 m³"
       ],
       "hinweise": [
        {
@@ -29519,13 +29529,13 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Nachspeisung von Freitag bis Sonntag in m³. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die mittlere Nachspeisung von Freitag bis Sonntag in m³. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "m³",
-       "ergebnis": 8.97,
+       "ergebnis": 9.1,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -29533,7 +29543,7 @@
        "1"
       ],
       "loesung": [
-       "(8,8 + 9,1 + 9,0) / 3 = 8,97 m³"
+       "(8,9 + 9,2 + 9,2) / 3 = 9,1 m³"
       ],
       "hinweise": [
        {
@@ -29546,23 +29556,23 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mehrverlust je Tag in m³. Rechnen Sie mit den ungerundeten Werten aus aa) und ab). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Mehrverlust je Tag in m³. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "m³",
-       "ergebnis": 6.93,
+       "ergebnis": 7.1,
        "toleranz": 0,
-       "ersatz_ergebnis": 6.97,
+       "ersatz_ergebnis": 6.5,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 9,00 m³."
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 8,50 m³."
       },
       "loesung": [
-       "8,9667 − 2,0333 = 6,93 m³"
+       "9,1 m³ − 2,0 m³ = 7,1 m³"
       ],
       "hinweise": [
        {
@@ -29597,25 +29607,25 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Wärmemenge in kWh je Tag, um den Mehrverlust von 10 °C auf 90 °C zu erwärmen. Rechnen Sie mit dem ungerundeten Wert aus ac). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Wärmemenge in kWh je Tag, um den Mehrverlust von 10 °C auf 90 °C zu erwärmen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "kWh",
-       "ergebnis": 645.57,
+       "ergebnis": 661.09,
        "toleranz": 0,
-       "ersatz_ergebnis": 651.78,
+       "ersatz_ergebnis": 605.22,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 7,00 m³."
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6,50 m³."
       },
       "loesung": [
-       "6,9333 m³ = 6 933,33 kg",
-       "6 933,33 kg · 4,19 kJ/(kg · K) · 80 K = 2 324 053,3 kJ",
-       "2 324 053,3 kJ / 3 600 = 645,57 kWh"
+       "7,1 m³ = 7 100 kg",
+       "7 100 kg · 4,19 kJ/(kg · K) · 80 K = 2 379 920 kJ",
+       "2 379 920 kJ / 3 600 = 661,09 kWh"
       ],
       "hinweise": [
        {
@@ -29632,27 +29642,27 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Aufbereitungskosten des Mehrverlusts je Tag in Euro. Rechnen Sie mit dem ungerundeten Wert aus ac). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Aufbereitungskosten des Mehrverlusts je Tag in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 55.47,
+       "ergebnis": 56.8,
        "toleranz": 0,
-       "ersatz_ergebnis": 56,
+       "ersatz_ergebnis": 52,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ac",
-       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 7,00 m³."
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 6,50 m³."
       },
       "loesung": [
-       "6,9333 m³ · 8 € = 55,47 €"
+       "7,1 m³ · 8,00 € = 56,80 €"
       ],
       "hinweise": [
        {
-        "text": "Mehrverlust mal 8 € je m³",
+        "text": "Mehrverlust mal 8,00 € je m³",
         "punkte": 1
        }
       ]
@@ -29700,7 +29710,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. per Drohne, und Bodenmikrofonen absuchen, Schächte und Hausanschlüsse kontrollieren",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Abschnitt B mit Thermografie, etwa per Drohne, und Bodenmikrofonen absuchen, Schächte und Hausanschlüsse kontrollieren",
         "punkte": 2
        },
        {
@@ -29782,7 +29792,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Abtauungen",
+       "einheit": "Abtauungen je Woche",
        "ergebnis": 28,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -29806,7 +29816,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Abtauungen",
+       "einheit": "Abtauungen je Woche",
        "ergebnis": 12,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -29984,11 +29994,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Sicherung mit Beschreibung, z. B. Abtauung spätestens nach z. B. 24 Stunden ohne Überschreitung trotzdem",
+        "text": "je richtige Sicherung mit Beschreibung, z. B. Abtauung spätestens nach etwa 24 Stunden ohne Überschreitung trotzdem",
         "punkte": 2
        },
        {
-        "text": "je richtige Sicherung mit Beschreibung, z. B. konstant über Stunden oder außerhalb des Messbereichs, zurück auf die Zeitsteuerung und Sensorfehler melden",
+        "text": "je richtige Sicherung mit Beschreibung, z. B. bei unplausiblem Wert, etwa konstant über Stunden oder außerhalb des Messbereichs, zurück auf die Zeitsteuerung und Sensorfehler melden",
         "punkte": 2
        }
       ]
@@ -30005,7 +30015,7 @@
    "firma": "Kreislaufwerk Kieselheide",
    "ausgangssituation": [
     "Das Kreislaufwerk Kieselheide sortiert Kunststoffverpackungen mit einem Nahinfrarot-Sortierer. Über die Breite des Förderbands blasen 64 Druckluftventile erkannte Teile aus. Der Hersteller gibt eine Lebensdauer von 500 Millionen Schaltspielen je Ventil an.",
-    "Bisher werden alle Ventile alle 24 Monate gemeinsam getauscht, ein Ventil kostet 85 €. Die Steuerung zählt die Schaltspiele je Ventil (Anlage 1). Die Qualitätskontrolle meldet seit einigen Monaten mehr Fehlauswürfe in der Bandmitte."
+    "Bisher werden alle Ventile alle 24 Monate gemeinsam getauscht, ein Ventil kostet 85,00 €. Die Steuerung zählt die Schaltspiele je Ventil (Anlage 1). Die Qualitätskontrolle meldet seit einigen Monaten mehr Fehlauswürfe in der Bandmitte."
    ],
    "anlagen": [
     {
@@ -30182,7 +30192,7 @@
       },
       "loesung": [
        "64 Ventile alle 2 Jahre: 32 Ventile je Jahr",
-       "32 · 85 € = 2 720,00 €"
+       "32 · 85,00 € = 2 720,00 €"
       ],
       "hinweise": [
        {
@@ -30227,7 +30237,7 @@
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Ventiltausche",
+       "einheit": "Ventiltausche je Jahr",
        "ergebnis": 20,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -30272,11 +30282,11 @@
        "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 22 Ventiltauschen."
       },
       "loesung": [
-       "20 · 85 € = 1 700,00 €"
+       "20 · 85,00 € = 1 700,00 €"
       ],
       "hinweise": [
        {
-        "text": "Tausche mal 85 €",
+        "text": "Tausche mal 85,00 €",
         "punkte": 1
        }
       ]
@@ -30479,7 +30489,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Alarm bei jeder Überschreitung, die länger als z. B. 5 Minuten dauert",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Alarm bei jeder Überschreitung, die länger als etwa 5 Minuten dauert",
         "punkte": 2
        }
       ]
@@ -30894,7 +30904,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "pH",
+       "einheit": "pH je Tag",
        "ergebnis": 0.0064,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -31112,7 +31122,7 @@
         "punkte": 1
        },
        {
-        "text": "Abweichung mehrfach unter z. B. 0,05: Intervall verlängern, über z. B. 0,08: verkürzen",
+        "text": "Intervall abhängig von der Abweichung vor der Korrektur anpassen: bei kleiner Abweichung verlängern, bei großer verkürzen, z. B. unter 0,05 und über 0,08",
         "punkte": 1
        },
        {
@@ -32061,7 +32071,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Dashboard meldet dem Betriebsleiter, wenn länger als z. B. zwei Stunden keine Daten eintreffen",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Dashboard meldet dem Betriebsleiter, wenn länger als etwa zwei Stunden keine Daten eintreffen",
         "punkte": 2
        }
       ]
@@ -32440,7 +32450,7 @@
       "nr": "aa",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Verfügbarkeit jeder Baugruppe in Prozent (zwei Nachkommastellen)."
+       "Ergänzen Sie die Verfügbarkeit jeder Baugruppe in Prozent (drei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -32454,18 +32464,24 @@
          "Antrieb",
          {
           "loesung": [
-           "99,80",
-           "99.80",
+           "99,800",
+           "99.800",
            "99,8",
            "99.8",
-           "99,80 %",
-           "99,80%",
-           "99.80 %",
-           "99.80%",
+           "99,800 %",
+           "99,800%",
+           "99.800 %",
+           "99.800%",
            "99,8 %",
            "99,8%",
            "99.8 %",
-           "99.8%"
+           "99.8%",
+           "99,80",
+           "99.80",
+           "99,80 %",
+           "99,80%",
+           "99.80 %",
+           "99.80%"
           ],
           "punkte": 1
          }
@@ -32474,18 +32490,12 @@
          "Stufenkette",
          {
           "loesung": [
-           "99,70",
-           "99.70",
-           "99,7",
-           "99.7",
-           "99,70 %",
-           "99,70%",
-           "99.70 %",
-           "99.70%",
-           "99,7 %",
-           "99,7%",
-           "99.7 %",
-           "99.7%"
+           "99,701",
+           "99.701",
+           "99,701 %",
+           "99,701%",
+           "99.701 %",
+           "99.701%"
           ],
           "punkte": 1
          }
@@ -32494,18 +32504,24 @@
          "Handlaufantrieb",
          {
           "loesung": [
-           "99,80",
-           "99.80",
+           "99,800",
+           "99.800",
            "99,8",
            "99.8",
-           "99,80 %",
-           "99,80%",
-           "99.80 %",
-           "99.80%",
+           "99,800 %",
+           "99,800%",
+           "99.800 %",
+           "99.800%",
            "99,8 %",
            "99,8%",
            "99.8 %",
-           "99.8%"
+           "99.8%",
+           "99,80",
+           "99.80",
+           "99,80 %",
+           "99,80%",
+           "99.80 %",
+           "99.80%"
           ],
           "punkte": 1
          }
@@ -32514,12 +32530,12 @@
          "Sicherheitskette",
          {
           "loesung": [
-           "99,93",
-           "99.93",
-           "99,93 %",
-           "99,93%",
-           "99.93 %",
-           "99.93%"
+           "99,933",
+           "99.933",
+           "99,933 %",
+           "99,933%",
+           "99.933 %",
+           "99.933%"
           ],
           "punkte": 1
          }
@@ -32530,7 +32546,7 @@
        "1"
       ],
       "loesung": [
-       "Antrieb: 4 000 / 4 008 = 99,80 %. Stufenkette: 6 000 / 6 018 = 99,70 %. Handlaufantrieb: 2 000 / 2 004 = 99,80 %. Sicherheitskette: 1 500 / 1 501 = 99,93 %."
+       "Antrieb: 4 000 / 4 008 = 99,800 %. Stufenkette: 6 000 / 6 018 = 99,701 %. Handlaufantrieb: 2 000 / 2 004 = 99,800 %. Sicherheitskette: 1 500 / 1 501 = 99,933 %."
       ]
      },
      {
@@ -32545,15 +32561,15 @@
        "einheit": "%",
        "ergebnis": 99.24,
        "toleranz": 0,
-       "ersatz_ergebnis": 99.2,
+       "ersatz_ergebnis": 98.01,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie für alle vier Baugruppen mit 99,80 %."
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie für alle vier Baugruppen mit 99,50 %."
       },
       "loesung": [
-       "0,99800 · 0,99701 · 0,99800 · 0,99933 = 0,992371 = 99,24 %"
+       "0,998004 · 0,997009 · 0,998004 · 0,999334 = 0,992371 = 99,24 % (mit den gerundeten Werten aus aa) ebenso 99,24 %)"
       ],
       "hinweise": [
        {
@@ -32566,15 +32582,15 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zu erwartende Stillstandszeit je Jahr in Stunden. Rechnen Sie mit dem ungerundeten Wert aus ab). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die zu erwartende Stillstandszeit je Jahr in Stunden. Rechnen Sie mit dem ungerundeten Wert aus ab). Runden Sie auf ganze Stunden."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
-       "ergebnis": 66.83,
+       "ergebnis": 67,
        "toleranz": 0,
-       "ersatz_ergebnis": 87.6,
+       "ersatz_ergebnis": 88,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -32582,7 +32598,7 @@
        "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,00 %."
       },
       "loesung": [
-       "(1 − 0,992371) · 8 760 h = 66,83 h"
+       "(1 − 0,992371) · 8 760 h = 66,83 h, gerundet 67 h (mit 99,24 % ebenso 67 h)"
       ],
       "hinweise": [
        {
@@ -32762,7 +32778,7 @@
    "firma": "Stadt Laternfeld",
    "ausgangssituation": [
     "Die Stadt Laternfeld betreibt 2 400 LED-Straßenleuchten. Seit sechs Jahren meldet ein Funkknoten in jeder Leuchte Ausfälle an das Lichtmanagementsystem (Anlage 1).",
-    "Bisher fährt bei jedem Ausfall sofort ein Trupp mit Hubwagen los, ein Einsatz kostet 180 €, ein neuer Treiber 120 €. Laut Vertrag muss ein Ausfall innerhalb von 10 Werktagen behoben sein."
+    "Bisher fährt bei jedem Ausfall sofort ein Trupp mit Hubwagen los, ein Einsatz kostet 180,00 €, ein neuer Treiber 120,00 €. Laut Vertrag muss ein Ausfall innerhalb von 10 Werktagen behoben sein."
    ],
    "anlagen": [
     {
@@ -32805,7 +32821,7 @@
     "titel": "Ausfälle von LED-Treibern der Straßenbeleuchtung für Sammeltouren nutzen",
     "punkte": 21,
     "einleitung": [
-     "Vorschlag der Stadtwerke: Ausfälle sammeln und in festen Touren beheben. Eine Tour kostet 400 €, dazu je Leuchte 40 € Arbeitszeit und der Treiber."
+     "Vorschlag der Stadtwerke: Ausfälle sammeln und in festen Touren beheben. Eine Tour kostet 400,00 €, dazu je Leuchte 40,00 € Arbeitszeit und der Treiber."
     ],
     "teile": [
      {
@@ -32880,7 +32896,7 @@
        "1"
       ],
       "loesung": [
-       "78 · (180 € + 120 €) = 23 400,00 €"
+       "78 · (180,00 € + 120,00 €) = 23 400,00 €"
       ],
       "hinweise": [
        {
@@ -32907,7 +32923,7 @@
        "1"
       ],
       "loesung": [
-       "12 · 400 € + 78 · (40 € + 120 €) = 4 800 € + 12 480 € = 17 280,00 €"
+       "12 · 400,00 € + 78 · (40,00 € + 120,00 €) = 4 800,00 € + 12 480,00 € = 17 280,00 €"
       ],
       "hinweise": [
        {
@@ -32934,7 +32950,7 @@
        "1"
       ],
       "loesung": [
-       "26 · 400 € + 12 480 € = 10 400 € + 12 480 € = 22 880,00 €"
+       "26 · 400,00 € + 12 480,00 € = 10 400,00 € + 12 480,00 € = 22 880,00 €"
       ],
       "hinweise": [
        {
@@ -33884,7 +33900,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Anfragen",
+       "einheit": "Anfragen je s",
        "ergebnis": 200,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -33909,7 +33925,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Werte",
+       "einheit": "Werte je s",
        "ergebnis": 20000,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -33984,7 +34000,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Wertmeldungen",
+       "einheit": "Wertmeldungen je s",
        "ergebnis": 200,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -34097,7 +34113,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Prüfpunkt mit Beschreibung, z. B. an Temperaturen der Schmelzwanne, nicht verloren gehen",
+        "text": "je richtiger Prüfpunkt mit Beschreibung, z. B. Totbereich je Variable so wählen, dass wichtige kleine Änderungen, etwa an Temperaturen der Schmelzwanne, nicht verloren gehen",
         "punkte": 2
        },
        {
@@ -35000,7 +35016,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Firewall mit Filter auf Funktionscodes",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Schreibzugriffe auf Messwertregister sperren oder nur von der Engineering-Station zulassen, etwa Firewall mit Filter auf Funktionscodes",
         "punkte": 2
        },
        {
