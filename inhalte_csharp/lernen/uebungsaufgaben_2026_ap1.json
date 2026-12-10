@@ -546,11 +546,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Module ausbauen, Kontakte prüfen und fest neu einsetzen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Bauteil aus c ausbauen, Kontakte prüfen und fest neu einsetzen (mit dem Ergebnis aus c: Arbeitsspeichermodule, mit der Vorgabe: Grafikkarte und ihre Stromstecker)",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Module einzeln und in anderen Steckplätzen testen oder mit einem bekannt guten Modul tauschen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Bauteil aus c einzeln oder an anderer Stelle testen bzw. gegen ein bekannt gutes tauschen (mit dem Ergebnis aus c: Module einzeln und in anderen Steckplätzen, mit der Vorgabe: Onboard-Grafik oder bekannt gute Karte)",
         "punkte": 2
        }
       ]
@@ -3304,6 +3304,7 @@
          {
           "loesung": [
            "1048576",
+           "1.048.576",
            "1 048 576"
           ],
           "punkte": 1
@@ -3314,6 +3315,7 @@
          {
           "loesung": [
            "1073741824",
+           "1.073.741.824",
            "1 073 741 824"
           ],
           "punkte": 1
@@ -3324,6 +3326,7 @@
          {
           "loesung": [
            "1000000000",
+           "1.000.000.000",
            "1 000 000 000"
           ],
           "punkte": 1
@@ -3334,6 +3337,7 @@
          {
           "loesung": [
            "1000000000000",
+           "1.000.000.000.000",
            "1 000 000 000 000"
           ],
           "punkte": 1
@@ -3647,20 +3651,20 @@
        "1"
       ],
       "loesung": [
-       "S2 hat 16 Anschlüsse für die 11 Geräte und Reserve, arbeitet mit Gigabit und kann den Access Point per PoE versorgen. S1 hat zu wenige Anschlüsse und kein PoE, S3 nur Fast Ethernet, S4 ist überdimensioniert und teuer.",
+       "S2 hat 16 Anschlüsse für alle Geräte und Reserve, arbeitet mit Gigabit und kann den Access Point per PoE versorgen. S1 hat zu wenige Anschlüsse und kein PoE, S3 nur Fast Ethernet, S4 ist überdimensioniert und teuer.",
        "Mit dem Vorgabewert (Switch S3): S3 hat 16 Anschlüsse und PoE, arbeitet aber nur mit 100 Mbit/s (Fast Ethernet) und ist deshalb nicht geeignet."
       ],
       "hinweise": [
        {
-        "text": "16 Anschlüsse reichen für 11 Geräte mit Reserve",
+        "text": "Anschlusszahl des gewählten Switches mit dem Bedarf aus Lage und Anlage 1 verglichen (mit dem Ergebnis aus e: 16 Anschlüsse reichen mit Reserve)",
         "punkte": 1
        },
        {
-        "text": "Gigabit statt Fast Ethernet",
+        "text": "Geschwindigkeit des Switches bewertet (Gigabit geeignet, nur Fast Ethernet wie bei S3 nicht geeignet)",
         "punkte": 1
        },
        {
-        "text": "PoE für den Access Point vorhanden",
+        "text": "PoE für den Access Point geprüft",
         "punkte": 1
        }
       ]
@@ -4613,7 +4617,7 @@
         "punkte": 1
        },
        {
-        "text": "Skonto-Jahreszins aus g mit den 11 % Kreditzinsen verglichen (36 % liegen deutlich darüber)",
+        "text": "Skonto-Jahreszins aus g mit den 11 % Kreditzinsen verglichen (mit dem Ergebnis aus g: 36 % liegen deutlich darüber)",
         "punkte": 2
        }
       ]
@@ -6658,7 +6662,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Speicherbedarf je Tag in GiB (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 6.000.000 Byte je Bild."
+       "Falls Sie a oder c nicht gelöst haben, rechnen Sie mit 6.000.000 Byte je Bild und 25.000 Bildern je Tag."
       ],
       "punkte": 3,
       "antwort": {
@@ -6667,16 +6671,16 @@
        "ergebnis": 166.85,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 160.93
+       "ersatz_ergebnis": 139.70
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (6.000.000 Byte je Bild) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (6.000.000 Byte je Bild und 25.000 Bildern je Tag) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "28.800 · 6.220.800 Byte = 179.159.040.000 Byte",
        "179.159.040.000 / 2³⁰ = 166,85 GiB",
-       "Mit dem Vorgabewert (6.000.000 Byte je Bild): 28.800 · 6.000.000 Byte = 172.800.000.000 Byte; 172.800.000.000 / 2³⁰ = 160,93 GiB"
+       "Mit den Vorgabewerten (6.000.000 Byte je Bild und 25.000 Bildern je Tag): 25.000 · 6.000.000 Byte = 150.000.000.000 Byte; 150.000.000.000 / 2³⁰ = 139,70 GiB"
       ],
       "hinweise": [
        {
@@ -6725,7 +6729,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie, für wie viele volle Tage eine Festplatte mit 2 TB die komprimierten Bilder speichern kann.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 6.000.000 Byte je Bild."
+       "Falls Sie a oder c nicht gelöst haben, rechnen Sie mit 6.000.000 Byte je Bild und 25.000 Bildern je Tag."
       ],
       "punkte": 3,
       "antwort": {
@@ -6734,17 +6738,17 @@
        "ergebnis": 55,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 57
+       "ersatz_ergebnis": 66
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (6.000.000 Byte je Bild) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (6.000.000 Byte je Bild und 25.000 Bildern je Tag) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Tagesbedarf komprimiert: 179.159.040.000 Byte · 0,2 = 35.831.808.000 Byte",
        "2 · 10¹² / 35.831.808.000 = 55,8",
        "55 volle Tage",
-       "Mit dem Vorgabewert (6.000.000 Byte je Bild): 28.800 · 6.000.000 Byte · 0,2 = 34.560.000.000 Byte; 2 · 10¹² / 34.560.000.000 = 57,9, also 57 volle Tage"
+       "Mit den Vorgabewerten (6.000.000 Byte je Bild und 25.000 Bildern je Tag): 25.000 · 6.000.000 Byte · 0,2 = 30.000.000.000 Byte; 2 · 10¹² / 30.000.000.000 = 66,7, also 66 volle Tage"
       ],
       "hinweise": [
        {
@@ -9020,8 +9024,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit Anlage 1, warum die neuen Laptops keine Adresse erhalten.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit 50 Adressen im DHCP-Bereich."
+       "Begründen Sie mit Anlage 1, warum die neuen Laptops keine Adresse erhalten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -9033,12 +9036,11 @@
        "1"
       ],
       "loesung": [
-       "Alle 51 Adressen sind vergeben, der Bereich ist voll. Bei 8 Tagen Lease-Dauer bleiben auch Adressen von Geräten belegt, die nicht mehr im Netz sind.",
-       "Mit dem Vorgabewert (50 Adressen im DHCP-Bereich): Auch die 50 Adressen sind nach Anlage 1 alle vergeben, der Bereich ist voll; bei 8 Tagen Lease-Dauer bleiben Adressen alter Geräte belegt."
+       "Laut Anlage 1 sind alle Adressen von .100 bis .150 vergeben, der Bereich ist voll. Bei 8 Tagen Lease-Dauer bleiben auch Adressen von Geräten belegt, die nicht mehr im Netz sind."
       ],
       "hinweise": [
        {
-        "text": "alle 51 Adressen des Bereichs sind vergeben",
+        "text": "alle Adressen des Bereichs sind laut Anlage 1 vergeben",
         "punkte": 2
        },
        {
@@ -12827,16 +12829,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nein. 99,31 % liegen unter den vereinbarten 99,9 %; 5 Stunden Ausfall sind weit mehr als die erlaubten 43,2 Minuten.",
+       "Nein. 99,31 % liegen unter den vereinbarten 99,9 %; der Hoster hat die vereinbarte Verfügbarkeit nicht eingehalten.",
        "Mit dem Vorgabewert (einer Verfügbarkeit von 99,50 %): 99,50 % liegen unter den vereinbarten 99,9 %; die Verfügbarkeit wurde nicht eingehalten."
       ],
       "hinweise": [
        {
-        "text": "nicht eingehalten",
+        "text": "Entscheidung passend zum Ergebnis aus e (mit dem Ergebnis aus e: nicht eingehalten)",
         "punkte": 1
        },
        {
-        "text": "99,31 % liegen unter 99,9 %, 5 Stunden sind mehr als 43,2 Minuten",
+        "text": "Verfügbarkeit aus e mit den vereinbarten 99,9 % verglichen",
         "punkte": 2
        }
       ]
@@ -14921,7 +14923,7 @@
       },
       "loesung": [
        "250 Wh / 485 W = 0,51546 h; 0,51546 h · 60 = 30,93 min",
-       "Mit dem Vorgabewert (450 W): 250 Wh / 450 W = 0,5556 h; 0,5556 h · 60 = 33,33 min"
+       "Mit dem Vorgabewert (450 W): 250 Wh / 450 W · 60 = 33,33 min (ohne Zwischenrunden)"
       ],
       "hinweise": [
        {
@@ -14953,11 +14955,11 @@
       ],
       "hinweise": [
        {
-        "text": "ja, das Ergebnis aus e liegt über den geforderten 20 Minuten",
+        "text": "Entscheidung passend zum Ergebnis aus e (mit dem Ergebnis aus e: ja, über den geforderten 20 Minuten)",
         "punkte": 1
        },
        {
-        "text": "die Reserve von knapp 11 Minuten deckt das geordnete Herunterfahren bzw. die Alterung der Akkus ab",
+        "text": "Reserve über die 20 Minuten hinaus bestimmt und bewertet, z. B. für das geordnete Herunterfahren oder die Alterung der Akkus",
         "punkte": 2
        }
       ]
@@ -16774,7 +16776,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Anzahl der Arbeitstage mit dem neuen Aufwand, aufgerundet auf ganze Tage.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit 12 h Tagesleistung."
+       "Falls Sie c oder h nicht gelöst haben, rechnen Sie mit 12 h Tagesleistung und 125,0 h Aufwand."
       ],
       "punkte": 2,
       "antwort": {
@@ -16783,15 +16785,15 @@
        "ergebnis": 8,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10
+       "ersatz_ergebnis": 11
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Wer mit dem Vorgabewert (12 h Tagesleistung) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (12 h Tagesleistung und 125,0 h Aufwand) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "118,8 h / 15 h = 7,92, aufgerundet 8 Arbeitstage",
-       "Mit dem Vorgabewert (12 h Tagesleistung): 118,8 h / 12 h = 9,9, aufgerundet 10 Arbeitstage"
+       "Mit den Vorgabewerten (12 h Tagesleistung und 125,0 h Aufwand): 125,0 h / 12 h = 10,42, aufgerundet 11 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -17244,7 +17246,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Folgen, wenn die Geschäftsleitung die Software ohne Zustimmung des Betriebsrats einführt."
+       "Erläutern Sie, wann und worüber die Beschäftigten über die neue Software informiert werden müssen."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -17253,15 +17255,15 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ohne Zustimmung ist die Einführung unzulässig. Der Betriebsrat kann verlangen, dass der Einsatz unterbleibt, und das notfalls beim Arbeitsgericht durchsetzen. Gegenüber den Beschäftigten ist die Maßnahme unwirksam; Abmahnungen oder andere arbeitsrechtliche Folgen dürfen nicht auf die so erhobenen Daten gestützt werden."
+       "Die Beschäftigten müssen vor Beginn der Erfassung informiert werden (Art. 13 DSGVO). Die Information nennt den Zweck, die erfassten Daten, die Rechtsgrundlage (z. B. die Betriebsvereinbarung), die Speicherdauer und ihre Rechte wie Auskunft und Widerspruch."
       ],
       "hinweise": [
        {
-        "text": "der Betriebsrat kann verlangen, dass der Einsatz unterbleibt (Unterlassung, notfalls über das Arbeitsgericht)",
+        "text": "vor Beginn der Erfassung (Informationspflicht nach Art. 13 DSGVO)",
         "punkte": 1
        },
        {
-        "text": "die Maßnahme ist gegenüber den Beschäftigten unwirksam, arbeitsrechtliche Folgen dürfen nicht auf die so erhobenen Daten gestützt werden",
+        "text": "über Zweck, erfasste Daten, Rechtsgrundlage, Speicherdauer und ihre Rechte, z. B. Auskunft",
         "punkte": 1
        }
       ]
@@ -17814,7 +17816,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie, welche Variante Sie empfehlen.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit 20 GB Arbeitsspeicher bei Variante A."
+       "Falls Sie c oder e nicht gelöst haben, rechnen Sie mit 20 GB Arbeitsspeicher bei Variante A und 28 GB bei Variante B."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -17824,7 +17826,7 @@
       },
       "loesung": [
        "Variante B: Sie bietet mehr Speicher (32 statt 24 GB) und läuft vollständig im Dual-Channel. Bei Variante A laufen 8 GB nur im Single-Channel.",
-       "Mit dem Vorgabewert (20 GB Arbeitsspeicher bei Variante A): Variante B: 32 GB statt 20 GB und vollständig im Dual-Channel."
+       "Mit den Vorgabewerten (20 GB Arbeitsspeicher bei Variante A und 28 GB bei Variante B): Variante B: 28 GB statt 20 GB und vollständig im Dual-Channel."
       ],
       "hinweise": [
        {
@@ -18022,7 +18024,7 @@
         "punkte": 1
        },
        {
-        "text": "nach 5 Jahren sind erst 5 · 77 TB = 385 TB geschrieben, weit unter 1.200 TBW",
+        "text": "Laufzeit bis zur TBW-Grenze aus b mit den 5 Jahren Garantie verglichen, die TBW-Grenze wird erst später erreicht",
         "punkte": 2
        }
       ]
@@ -18127,11 +18129,11 @@
       ],
       "hinweise": [
        {
-        "text": "ja, die Abweichung beträgt nur 6 TB, also rund 4 % der Schätzung",
+        "text": "Abweichung zwischen Messwert und Schätzung aus f bestimmt und bewertet (mit dem Ergebnis aus f: 6 TB, rund 4 %)",
         "punkte": 2
        },
        {
-        "text": "die Abweichung ist z. B. durch einzelne größere Projekte erklärbar",
+        "text": "Entscheidung passend dazu, Abweichung z. B. durch einzelne größere Projekte erklärbar",
         "punkte": 1
        }
       ]
@@ -18687,7 +18689,7 @@
        ]
       },
       "loesung": [
-       "750 W: 527 W / 0,8 = 658,75 W, das 650-W-Netzteil wäre zu 81,08 % ausgelastet; 750 W sind zu 70,27 % ausgelastet.",
+       "750 W: 527 W / 0,8 = 658,75 W, 650 W reichen nicht; 750 W sind zu 70,27 % ausgelastet.",
        "Mit dem Vorgabewert (560 W): 560 W / 0,8 = 700 W; das 650-W-Netzteil reicht nicht, kleinstes passendes Netzteil 750 W (dieselbe Auswahl)."
       ]
      },
@@ -18944,7 +18946,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Stromkosten während der Arbeitszeit je Jahr in € (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 2.000 Betriebsstunden."
+       "Falls Sie a oder b nicht gelöst haben, rechnen Sie mit 2.000 Betriebsstunden und 2.100 W."
       ],
       "punkte": 3,
       "antwort": {
@@ -18953,16 +18955,16 @@
        "ergebnis": 1158.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1170.00
+       "ersatz_ergebnis": 1260.00
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (2.000 Betriebsstunden) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (2.000 Betriebsstunden und 2.100 W) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "1.950 W · 1.980 h = 3.861 kWh",
        "3.861 kWh · 0,30 € = 1.158,30 €",
-       "Mit dem Vorgabewert (2.000 Betriebsstunden): 1.950 W · 2.000 h = 3.900 kWh; 3.900 kWh · 0,30 € = 1.170,00 €"
+       "Mit den Vorgabewerten (2.000 Betriebsstunden und 2.100 W): 2.100 W · 2.000 h = 4.200 kWh; 4.200 kWh · 0,30 € = 1.260,00 €"
       ],
       "hinweise": [
        {
@@ -19048,7 +19050,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die jährliche Ersparnis durch den Energiesparmodus in € (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit 6.800 Stunden."
+       "Falls Sie d oder e nicht gelöst haben, rechnen Sie mit 6.800 Stunden und 900 W im bisherigen Leerlauf."
       ],
       "punkte": 3,
       "antwort": {
@@ -19057,17 +19059,17 @@
        "ergebnis": 1708.56,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 1713.60
+       "ersatz_ergebnis": 1683.00
       },
       "ersatzwert": {
        "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (6.800 Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (6.800 Stunden und 900 W im bisherigen Leerlauf) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "30 · (2 W + 0,5 W) = 75 W",
        "(915 W − 75 W) · 6.780 h = 5.695,2 kWh",
        "5.695,2 kWh · 0,30 € = 1.708,56 €",
-       "Mit dem Vorgabewert (6.800 Stunden): (915 W − 75 W) · 6.800 h = 5.712 kWh; 5.712 kWh · 0,30 € = 1.713,60 €"
+       "Mit den Vorgabewerten (6.800 Stunden und 900 W im bisherigen Leerlauf): (900 W − 75 W) · 6.800 h = 5.610 kWh; 5.610 kWh · 0,30 € = 1.683,00 €"
       ],
       "hinweise": [
        {
@@ -20718,7 +20720,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Pixeldichte des Full-HD-Monitors in ppi mit dem Wert aus a (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 2.200,00 Pixeln."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 2.500,00 Pixeln."
       ],
       "punkte": 2,
       "antwort": {
@@ -20727,15 +20729,15 @@
        "ergebnis": 91.79,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 91.67
+       "ersatz_ergebnis": 104.17
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (2.200,00 Pixeln) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (2.500,00 Pixeln) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "2.202,907 / 24 Zoll = 91,79 ppi",
-       "Mit dem Vorgabewert (2.200,00 Pixeln): 2.200,00 / 24 Zoll = 91,67 ppi"
+       "Mit dem Vorgabewert (2.500,00 Pixeln): 2.500,00 / 24 Zoll = 104,17 ppi"
       ],
       "hinweise": [
        {
@@ -21031,7 +21033,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die heutige Laufzeit in Stunden (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit 48 Wh."
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit 50 Wh."
       ],
       "punkte": 2,
       "antwort": {
@@ -21040,15 +21042,15 @@
        "ergebnis": 5.67,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 5.33
+       "ersatz_ergebnis": 5.56
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (48 Wh) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (50 Wh) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "51 Wh / 9 W = 5,67 h",
-       "Mit dem Vorgabewert (48 Wh): 48 Wh / 9 W = 5,33 h"
+       "Mit dem Vorgabewert (50 Wh): 50 Wh / 9 W = 5,56 h"
       ],
       "hinweise": [
        {
@@ -21160,11 +21162,11 @@
       ],
       "hinweise": [
        {
-        "text": "ja",
+        "text": "Entscheidung passend zu den Ergebnissen aus b, d und f (mit diesen Ergebnissen: ja)",
         "punkte": 1
        },
        {
-        "text": "fehlende Energie (72 Wh − 51 Wh = 21 Wh) mit der nutzbaren Energie der Powerbank verglichen, es bleibt Reserve für Abweichungen beim Verbrauch",
+        "text": "fehlende Energie aus d und b gebildet, mit der nutzbaren Energie aus f verglichen und die Reserve bewertet",
         "punkte": 2
        }
       ]
@@ -21366,7 +21368,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Auslastung des DHCP-Bereichs nach dem Wachstum in Prozent.",
-       "Falls Sie b oder d nicht gelöst haben, rechnen Sie mit 100 Adressen im DHCP-Bereich und 80 Clients."
+       "Falls Sie b oder d nicht gelöst haben, rechnen Sie mit 110 Adressen im DHCP-Bereich und 88 Clients."
       ],
       "punkte": 2,
       "antwort": {
@@ -21379,11 +21381,11 @@
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Wer mit den Vorgabewerten (100 Adressen im DHCP-Bereich und 80 Clients) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (110 Adressen im DHCP-Bereich und 88 Clients) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "78 / 120 · 100 % = 65 %",
-       "Mit den Vorgabewerten (100 Adressen im DHCP-Bereich und 80 Clients): 80 / 100 · 100 % = 80 %"
+       "Mit den Vorgabewerten (110 Adressen im DHCP-Bereich und 88 Clients): 88 / 110 · 100 % = 80 %"
       ],
       "hinweise": [
        {
@@ -21397,7 +21399,7 @@
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob der Bereich für feste Adressen auch künftig ausreicht.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit 40 festen Adressen."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 50 festen Adressen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21407,15 +21409,15 @@
       },
       "loesung": [
        "Ja. Von 48 festen Adressen sind 12 belegt, es bleiben 36 Reserveadressen für weitere Server, Drucker oder Access Points. Die Bereiche überschneiden sich nicht.",
-       "Mit dem Vorgabewert (40 festen Adressen): Von 40 festen Adressen sind 12 belegt, es bleiben 28 Reserveadressen; der Bereich reicht."
+       "Mit dem Vorgabewert (50 festen Adressen): Von 50 festen Adressen sind 12 belegt, es bleiben 38 Reserveadressen; der Bereich reicht."
       ],
       "hinweise": [
        {
-        "text": "ja",
+        "text": "Entscheidung passend zum Ergebnis aus a (mit dem Ergebnis aus a: ja)",
         "punkte": 1
        },
        {
-        "text": "für die 12 festen Geräte bleiben 36 Reserveadressen, die Bereiche überschneiden sich nicht",
+        "text": "Reserve aus den festen Adressen aus a minus 12 Geräte bestimmt, die Bereiche überschneiden sich nicht",
         "punkte": 2
        }
       ]
@@ -23006,7 +23008,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Speicherbedarf für 72 Stunden in GB (eine Nachkommastelle).",
-       "Falls Sie g nicht gelöst haben, rechnen Sie mit 20 Mbit/s."
+       "Falls Sie g oder h nicht gelöst haben, rechnen Sie mit 20 Mbit/s und 250.000 s."
       ],
       "punkte": 4,
       "antwort": {
@@ -23015,16 +23017,16 @@
        "ergebnis": 518.4,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 648.0
+       "ersatz_ergebnis": 625.0
       },
       "ersatzwert": {
        "bezug": "1g",
-       "text": "Wer mit dem Vorgabewert (20 Mbit/s) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit den Vorgabewerten (20 Mbit/s und 250.000 s) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "16 Mbit/s · 259.200 s = 4.147.200 Mbit",
        "4.147.200 Mbit / 8 = 518.400 MB = 518,4 GB",
-       "Mit dem Vorgabewert (20 Mbit/s): 20 Mbit/s · 259.200 s = 5.184.000 Mbit; 5.184.000 Mbit / 8 = 648.000 MB = 648,0 GB"
+       "Mit den Vorgabewerten (20 Mbit/s und 250.000 s): 20 Mbit/s · 250.000 s = 5.000.000 Mbit; 5.000.000 Mbit / 8 = 625.000 MB = 625,0 GB"
       ],
       "hinweise": [
        {
@@ -28088,7 +28090,6 @@
       },
       "loesung": [
        "270,00 € · 21 % = 56,70 €",
-       "Probe: 3.120,00 € · 21 % = 655,20 €; 2.850,00 € · 21 % = 598,50 €; 655,20 € − 598,50 € = 56,70 €",
        "Mit dem Vorgabewert (einer Überstundenvergütung von 300,00 €): 300,00 € · 21 % = 63,00 €"
       ],
       "hinweise": [
@@ -28629,7 +28630,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Verzugszinsen in € (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem Zinssatz von 10,00 % und 90 Zinstagen."
+       "Falls Sie a oder b nicht gelöst haben, rechnen Sie mit einem Zinssatz von 10,00 % und 90 Zinstagen."
       ],
       "punkte": 3,
       "antwort": {
@@ -28641,12 +28642,12 @@
        "ersatz_ergebnis": 117.37
       },
       "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (einem Zinssatz von 10,00 % und 90 Zinstagen) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1a",
+       "text": "Wer mit den Vorgabewerten (einem Zinssatz von 10,00 % und 90 Zinstagen) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "4.760,00 € · 10,27 % · 92 / 365 = 123,22 €",
-       "Mit dem Vorgabewert (einem Zinssatz von 10,00 % und 90 Zinstagen): 4.760,00 € · 10,00 % · 90 / 365 = 117,37 €"
+       "Mit den Vorgabewerten (einem Zinssatz von 10,00 % und 90 Zinstagen): 4.760,00 € · 10,00 % · 90 / 365 = 117,37 €"
       ],
       "hinweise": [
        {
@@ -30384,7 +30385,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Maßnahmen, um bei so knappen Ergebnissen sicherer zu entscheiden."
+       "Liegen zwei Produkte in einer Nutzwertanalyse nahe beieinander, ist die Entscheidung unsicher. Nennen Sie zwei Maßnahmen, um dann sicherer zu entscheiden."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -30590,7 +30591,7 @@
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie mit Anlage 1 den freien Puffer von Vorgang H in Arbeitstagen.",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Projektdauer von 16 Arbeitstagen."
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem frühesten Ende von H bei Arbeitstag 10."
       ],
       "punkte": 2,
       "antwort": {
@@ -30599,11 +30600,11 @@
        "ergebnis": 5,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 6
+       "ersatz_ergebnis": 4
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einer Projektdauer von 16 Arbeitstagen) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "anlagen": [
        "1"
@@ -30611,7 +30612,7 @@
       "loesung": [
        "H endet frühestens bei 9, I beginnt frühestens bei 14",
        "freier Puffer H = 14 − 9 = 5 Arbeitstage",
-       "Mit dem Vorgabewert (einer Projektdauer von 16 Arbeitstagen): I beginnt frühestens bei 15; freier Puffer von H = 15 − 9 = 6 Arbeitstage"
+       "Mit dem Vorgabewert (einem frühesten Ende von H bei Arbeitstag 10): I beginnt frühestens bei 14; freier Puffer von H = 14 − 10 = 4 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -31734,7 +31735,7 @@
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Selbstkosten je abrechenbarer Stunde in € (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden."
+       "Falls Sie b oder d nicht gelöst haben, rechnen Sie mit Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -31746,12 +31747,12 @@
        "ersatz_ergebnis": 66.67
       },
       "ersatzwert": {
-       "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1b",
+       "text": "Wer mit den Vorgabewerten (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "85.571,20 € / 1.248 h = 68,57 €",
-       "Mit dem Vorgabewert (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden): 80.000,00 € / 1.200 h = 66,67 €"
+       "Mit den Vorgabewerten (Selbstkosten von 80.000,00 € und 1.200 abrechenbaren Stunden): 80.000,00 € / 1.200 h = 66,67 €"
       ],
       "hinweise": [
        {
@@ -31834,7 +31835,7 @@
       "operator": "begruenden",
       "text": [
        "Ein Mitbewerber verlangt 85,00 € netto je Stunde. Begründen Sie, wie das Systemhaus seinen Stundensatz im Vergleich einschätzen kann.",
-       "Falls Sie f nicht gelöst haben, rechnen Sie mit einem Nettostundensatz von 82,00 €."
+       "Falls Sie f nicht gelöst haben, rechnen Sie mit einem Nettostundensatz von 80,00 €."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31844,7 +31845,7 @@
       },
       "loesung": [
        "Der eigene Nettosatz von 78,86 € liegt rund 6,00 € unter dem des Mitbewerbers. Das Systemhaus ist wettbewerbsfähig und hat etwas Spielraum. Sinkt aber die abrechenbare Zeit unter 75 %, steigen die Kosten je Stunde.",
-       "Mit dem Vorgabewert (einem Nettostundensatz von 82,00 €): 82,00 € liegen 3,00 € unter dem Satz des Mitbewerbers; das Systemhaus bleibt wettbewerbsfähig."
+       "Mit dem Vorgabewert (einem Nettostundensatz von 80,00 €): 80,00 € liegen 5,00 € unter dem Satz des Mitbewerbers; das Systemhaus bleibt wettbewerbsfähig."
       ],
       "hinweise": [
        {
@@ -32819,13 +32820,13 @@
        "ersatz_ergebnis": 24
       },
       "ersatzwert": {
-       "bezug": "1a oder b",
-       "text": "Wer mit dem Vorgabewert (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1a",
+       "text": "Wer mit den Vorgabewerten (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "18.000,00 € / 10.950,00 € = 1,644 Jahre",
        "1,644 · 12 = 19,7, aufgerundet 20 Monate",
-       "Mit dem Vorgabewert (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr): 20.000,00 € / 10.000,00 € = 2 Jahre = 24 Monate"
+       "Mit den Vorgabewerten (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr): 20.000,00 € / 10.000,00 € = 2 Jahre = 24 Monate"
       ],
       "hinweise": [
        {
@@ -32855,14 +32856,14 @@
        "ersatz_ergebnis": 150.00
       },
       "ersatzwert": {
-       "bezug": "1a oder b",
-       "text": "Wer mit dem Vorgabewert (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1a",
+       "text": "Wer mit den Vorgabewerten (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Einsparung in 5 Jahren: 5 · 10.950,00 € = 54.750,00 €",
        "Überschuss: 54.750,00 € − 18.000,00 € = 36.750,00 €",
        "36.750,00 € / 18.000,00 € · 100 % = 204,17 %",
-       "Mit dem Vorgabewert (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr): 5 · 10.000,00 € − 20.000,00 € = 30.000,00 €; 30.000,00 € / 20.000,00 € · 100 % = 150,00 %"
+       "Mit den Vorgabewerten (einer Investitionssumme von 20.000,00 € und einer Nettoeinsparung von 10.000,00 € im Jahr): 5 · 10.000,00 € − 20.000,00 € = 30.000,00 €; 30.000,00 € / 20.000,00 € · 100 % = 150,00 %"
       ],
       "hinweise": [
        {
@@ -33910,12 +33911,12 @@
        "ersatz_ergebnis": 93.55
       },
       "ersatzwert": {
-       "bezug": "1b oder c",
-       "text": "Wer mit dem Vorgabewert (1.450 Byte Nutzdaten und 1.550 Byte auf der Leitung) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1b",
+       "text": "Wer mit den Vorgabewerten (1.450 Byte Nutzdaten und 1.550 Byte auf der Leitung) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "1.460 Byte / 1.538 Byte · 100 % = 94,93 %",
-       "Mit dem Vorgabewert (1.450 Byte Nutzdaten und 1.550 Byte auf der Leitung): 1.450 Byte / 1.550 Byte · 100 % = 93,55 %"
+       "Mit den Vorgabewerten (1.450 Byte Nutzdaten und 1.550 Byte auf der Leitung): 1.450 Byte / 1.550 Byte · 100 % = 93,55 %"
       ],
       "hinweise": [
        {
@@ -34712,13 +34713,13 @@
        "ersatz_ergebnis": 7.20
       },
       "ersatzwert": {
-       "bezug": "1b oder c",
-       "text": "Wer mit dem Vorgabewert (24 Festplatten zu je 75,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1b",
+       "text": "Wer mit den Vorgabewerten (24 Festplatten zu je 75,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Festplattenkosten: 20 · 75,00 € = 1.500,00 €",
        "1.500,00 € / 250 Sicherungen = 6,00 €",
-       "Mit dem Vorgabewert (24 Festplatten zu je 75,00 €): 24 · 75,00 € = 1.800,00 €; 1.800,00 € / 250 = 7,20 €"
+       "Mit den Vorgabewerten (24 Festplatten zu je 75,00 €): 24 · 75,00 € = 1.800,00 €; 1.800,00 € / 250 = 7,20 €"
       ],
       "hinweise": [
        {
@@ -38026,13 +38027,13 @@
        "ersatz_ergebnis": 76.8
       },
       "ersatzwert": {
-       "bezug": "1a oder b",
-       "text": "Wer mit dem Vorgabewert (40 Paketen je Sekunde und 200 Byte Sprachdaten je Paket) rechnet, erhält bei richtigem Weg volle Punkte."
+       "bezug": "1a",
+       "text": "Wer mit den Vorgabewerten (40 Paketen je Sekunde und 200 Byte Sprachdaten je Paket) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Paketgröße: 160 Byte + 12 Byte + 8 Byte + 20 Byte = 200 Byte",
        "200 Byte · 8 · 50 = 80.000 bit/s = 80 kbit/s",
-       "Mit dem Vorgabewert (40 Paketen je Sekunde und 200 Byte Sprachdaten je Paket): (200 + 40) Byte · 8 · 40 = 76.800 bit/s = 76,8 kbit/s"
+       "Mit den Vorgabewerten (40 Paketen je Sekunde und 200 Byte Sprachdaten je Paket): (200 + 40) Byte · 8 · 40 = 76.800 bit/s = 76,8 kbit/s"
       ],
       "hinweise": [
        {
