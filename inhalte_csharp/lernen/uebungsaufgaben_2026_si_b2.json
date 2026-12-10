@@ -21294,6 +21294,1574 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b2_u9000",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 9000,
+   "firma": "Landmaschinenhandel Pflugschar",
+   "ausgangssituation": [
+    "Der Landmaschinenhandel Pflugschar nimmt über seinen Webshop rund um die Uhr Ersatzteilbestellungen von Werkstätten an. Die Bestellungen dürfen nie länger ausfallen.",
+    "Hinter der Firewall soll ein Intrusion-Prevention-System (IPS) den Verkehr zwischen Internet und internem Netz prüfen. In einer Testwoche lief es nur im Erkennungsmodus.",
+    "Ergebnis der Testwoche: 4.200 Alarme, davon 3.900 Fehlalarme, meist ausgelöst durch die nächtliche Datensicherung zu einem Rechenzentrum. Die Prüfung eines Alarms dauert im Mittel 4 Minuten."
+   ],
+   "aufgabe": {
+    "titel": "Intrusion Prevention an der Internetgrenze einführen",
+    "punkte": 30,
+    "einleitung": [
+     "Sie bereiten den Echtbetrieb des IPS vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten den Unterschied zwischen einem IDS und einem IPS."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein IDS erhält eine Kopie des Verkehrs, erkennt Angriffe und meldet sie, greift aber nicht ein.",
+       "Ein IPS liegt im Datenweg (inline) und kann erkannte Angriffe sofort blockieren. Jedes Paket läuft durch das Gerät."
+      ],
+      "hinweise": [
+       {
+        "text": "ein IDS erhält eine Kopie des Verkehrs, erkennt Angriffe und meldet sie, greift aber nicht ein",
+        "punkte": 2
+       },
+       {
+        "text": "ein IPS liegt im Datenweg (inline) und kann erkannte Angriffe sofort blockieren, jedes Paket läuft durch das Gerät",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das IPS hinter der Firewall und nicht davor eingesetzt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Hinter der Firewall prüft das IPS nur den Verkehr, den die Firewall durchlässt. Angriffe auf ohnehin gesperrte Dienste lösen keine überflüssigen Alarme aus, und das Gerät wird entlastet."
+      ],
+      "hinweise": [
+       {
+        "text": "hinter der Firewall prüft das IPS nur den Verkehr, den die Firewall durchlässt; Angriffe auf gesperrte Dienste lösen keine überflüssigen Alarme aus und das Gerät wird entlastet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fehlalarme in der Testwoche. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in Prozent an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 92.86,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "3.900 / 4.200 · 100 % = 92,86 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlalarme auf alle Alarme bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Prüfaufwand der Testwoche. Geben Sie das Ergebnis in Stunden an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 280,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "4.200 · 4 min = 16.800 min",
+       "16.800 min / 60 = 280 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Fehlalarme des IPS verringern, ohne den Schutz abzuschalten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Den Signatursatz auf die eingesetzten Betriebssysteme und Dienste beschränken; Signaturen für Systeme, die es im Betrieb nicht gibt, werden abgeschaltet.",
+       "Für die Datensicherung eine eng begrenzte Ausnahme anlegen: nur für diese Quelle, dieses Ziel und die auslösende Signatur. Alle anderen Signaturen gelten weiter.",
+       "Auch richtig: Neue Signaturen zuerst im Erkennungsmodus beobachten und erst nach der Prüfung auf Blockieren stellen.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Signatursatz auf die eingesetzten Betriebssysteme und Dienste beschränken, Signaturen für nicht vorhandene Systeme abschalten",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. eng begrenzte Ausnahme für die Datensicherung: nur Quelle, Ziel und auslösende Signatur, alle anderen Signaturen gelten weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Nach dem Tuning sinken die Fehlalarme um 85 %, die echten Alarme bleiben gleich. Berechnen Sie, wie viele Alarme pro Woche insgesamt bleiben."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme",
+       "ergebnis": 885,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "4.200 − 3.900 = 300 echte Alarme",
+       "3.900 · 0,15 = 585 Fehlalarme",
+       "300 + 585 = 885 Alarme"
+      ],
+      "hinweise": [
+       {
+        "text": "echte Alarme unverändert übernommen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Ein Analyst hat pro Woche 30 Stunden für die Prüfung von Alarmen. Berechnen Sie, wie viele Analysten nach dem Tuning nötig sind. Runden Sie auf ganze Analysten auf."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Analysten",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "ersatz_ergebnis": 3,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ea",
+       "text": "Rechnen Sie, falls Sie in Teil ea kein Ergebnis haben, mit 1.200 Alarmen."
+      },
+      "loesung": [
+       "885 · 4 min / 60 = 59 h",
+       "59 h / 30 h = 1,97, aufgerundet 2 Analysten"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfaufwand in Stunden bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das IPS bei einem eigenen Ausfall den Verkehr ungeprüft durchlassen soll (fail-open, Hardware-Bypass)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Ersatzteilbestellungen dürfen nie länger ausfallen. Fällt das IPS aus, läuft der Verkehr über den Bypass weiter; die Firewall schützt weiterhin, und der Ausfall wird sofort als Alarm gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "die Ersatzteilbestellungen dürfen nie länger ausfallen; fällt das IPS aus, läuft der Verkehr weiter, die Firewall schützt weiterhin und der Ausfall wird als Alarm gemeldet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die ein IPS-Alarm für die Prüfung enthalten muss."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zeitpunkt",
+       "Quell- und Zieladresse mit Port",
+       "auslösende Signatur bzw. Regel",
+       "ausgeführte Aktion (gemeldet oder blockiert)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u9001",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 9001,
+   "firma": "Orgelbau Pfeifenklang",
+   "ausgangssituation": [
+    "Die Zentrale und die Werkstatt des Orgelbaus Pfeifenklang sind seit 2015 über einen IPsec-Tunnel (Site-to-Site) verbunden. Eingestellt sind IKEv1, ein gemeinsamer Schlüssel (Pre-Shared Key), 3DES, SHA-1 und eine veraltete Diffie-Hellman-Gruppe, ohne Perfect Forward Secrecy (PFS).",
+    "Der Pre-Shared Key wurde nie geändert. Zwei frühere Dienstleister kennen ihn.",
+    "Für die neue Konfiguration gilt eine Lebensdauer der Schlüssel (SA) von 4,5 GB Daten oder 8 Stunden, je nachdem, was zuerst eintritt (1 GB = 1.000 MB). Im Tagesbetrieb laufen im Mittel 80 Mbit/s durch den Tunnel."
+   ],
+   "aufgabe": {
+    "titel": "Veralteten IPsec-Tunnel zwischen zwei Standorten erneuern",
+    "punkte": 30,
+    "einleitung": [
+     "Sie planen die neue Konfiguration."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für die beiden Verfahren 3DES und SHA-1, warum sie heute nicht mehr eingesetzt werden sollen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "3DES verschlüsselt in Blöcken von nur 64 Bit. Bei großen Datenmengen wiederholen sich Blöcke, daraus lassen sich Teile des Klartexts gewinnen (Sweet32); außerdem ist 3DES langsam.",
+       "Bei SHA-1 wurden Kollisionen praktisch erzeugt: Zwei verschiedene Daten mit gleichem Prüfwert lassen sich herstellen. Der Schutz vor Veränderung ist damit nicht mehr sicher."
+      ],
+      "hinweise": [
+       {
+        "text": "3DES verschlüsselt in Blöcken von nur 64 Bit; bei großen Datenmengen wiederholen sich Blöcke, daraus lassen sich Teile des Klartexts gewinnen (Sweet32), außerdem ist es langsam",
+        "punkte": 3
+       },
+       {
+        "text": "bei SHA-1 wurden Kollisionen praktisch erzeugt; zwei verschiedene Daten mit gleichem Prüfwert lassen sich herstellen, der Schutz vor Veränderung ist nicht mehr sicher",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was Perfect Forward Secrecy (PFS) bewirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Für jeden Schlüsselwechsel wird ein neuer Diffie-Hellman-Austausch gemacht. Wird später ein Schlüssel bekannt, lassen sich früher mitgeschnittene Daten trotzdem nicht entschlüsseln."
+      ],
+      "hinweise": [
+       {
+        "text": "für jeden Schlüsselwechsel wird ein neuer Diffie-Hellman-Austausch gemacht; wird später ein Schlüssel bekannt, lassen sich früher mitgeschnittene Daten trotzdem nicht entschlüsseln",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die zwei Verfahren, die Sie für die neue Konfiguration wählen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "DES",
+        "AES-256-GCM",
+        "MD5",
+        "DH-Gruppe 2 (MODP, kurzer Schlüssel)",
+        "DH-Gruppe 19 (ECDH mit 256 Bit)"
+       ],
+       "richtig": [
+        1,
+        4
+       ]
+      },
+      "loesung": [
+       "AES-256-GCM (verschlüsselt und sichert die Unversehrtheit in einem Schritt)",
+       "DH-Gruppe 19 (ECDH mit 256 Bit, heute als sicher eingestuft)"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich die Gateways künftig mit Zertifikaten statt mit einem Pre-Shared Key anmelden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jedes Gateway hat einen eigenen privaten Schlüssel, der das Gerät nie verlässt. Ein Zertifikat lässt sich einzeln sperren und hat eine feste Laufzeit; ein bekannt gewordener Schlüssel gilt so nicht für alle Gegenstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "jedes Gateway hat einen eigenen privaten Schlüssel, der das Gerät nie verlässt; ein Zertifikat lässt sich einzeln sperren und hat eine Laufzeit, ein bekannt gewordener Schlüssel gilt nicht für alle Gegenstellen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die das Zertifikat eines Gateways enthält."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name bzw. Kennung des Gateways",
+       "öffentlicher Schlüssel",
+       "Gültigkeitszeitraum",
+       "Aussteller (Zertifizierungsstelle) und dessen Signatur",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Sekunden im Tagesbetrieb die Lebensdauer nach Datenmenge erreicht ist."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 450,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "4,5 GB = 4.500 MB = 36.000 Mbit",
+       "36.000 Mbit / 80 Mbit/s = 450 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in Mbit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Schlüsselwechsel an einem Arbeitstag mit 12 Stunden Tagesbetrieb stattfinden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schlüsselwechsel",
+       "ergebnis": 96,
+       "toleranz": 0,
+       "ersatz_ergebnis": 72,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ea",
+       "text": "Rechnen Sie, falls Sie in Teil ea kein Ergebnis haben, mit 600 s."
+      },
+      "loesung": [
+       "12 h · 3.600 s = 43.200 s",
+       "43.200 s / 450 s = 96 Schlüsselwechsel"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitstag in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen der neue Tunnel im Betrieb sicher bleibt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Den Tunnelstatus überwachen, z. B. per SNMP oder Syslog; ein Ausfall oder häufige Neuaufbauten lösen einen Alarm aus.",
+       "Die Laufzeit der Gateway-Zertifikate überwachen und die Zertifikate rechtzeitig erneuern.",
+       "Auch richtig: Firmware der Gateways aktuell halten und Sicherheitswarnungen des Herstellers verfolgen.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Tunnelstatus überwachen (z. B. per SNMP oder Syslog), ein Ausfall oder häufige Neuaufbauten lösen einen Alarm aus",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Laufzeit der Gateway-Zertifikate überwachen und rechtzeitig erneuern",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u9002",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "IT-Sicherheit",
+   "herkunft": 9002,
+   "firma": "Laborbedarf Glaskolben",
+   "ausgangssituation": [
+    "In einem Forum werden Kundendaten des Laborbedarfs Glaskolben angeboten. Die IT vermutet einen Abfluss über das Internet und will den Verkehr am Internet-Uplink mitschneiden.",
+    "Der Uplink hat 1 Gbit/s im Vollduplex, die mittlere Auslastung beträgt 30 % je Richtung. Für den Mitschnitt steht ein Speicher mit 20 TB bereit (1 TB = 1.000 GB, 1 GB = 1.000 MB).",
+    "Anlage 1 zeigt eine Auswertung der Verbindungen eines Tages (Auszug)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Verbindungen eines Tages (Auszug)",
+     "spalten": [
+      "Nr.",
+      "Quelle",
+      "Ziel",
+      "Dienst",
+      "gesendet",
+      "empfangen",
+      "Zeitraum"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "10.20.4.31",
+       "198.51.100.20 (Cloud-Büroanwendung)",
+       "TCP 443",
+       "0,4 GB",
+       "6,2 GB",
+       "08:00 bis 17:00 Uhr"
+      ],
+      [
+       "2",
+       "10.20.4.17",
+       "203.0.113.77 (unbekannt)",
+       "TCP 443",
+       "14,4 GB",
+       "0,1 GB",
+       "01:00 bis 03:00 Uhr"
+      ],
+      [
+       "3",
+       "10.20.5.8",
+       "10.20.0.10 (interner DNS-Server)",
+       "UDP 53",
+       "0,02 GB",
+       "0,03 GB",
+       "ganztägig"
+      ],
+      [
+       "4",
+       "10.20.4.22",
+       "198.51.100.20 (Cloud-Büroanwendung)",
+       "TCP 443",
+       "0,3 GB",
+       "5,1 GB",
+       "08:00 bis 17:00 Uhr"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkverkehr bei Verdacht auf Datenabfluss mitschneiden",
+    "punkte": 30,
+    "einleitung": [
+     "Sie sichern und werten den Verkehr aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie einen Netzwerk-TAP mit einem Spiegelport (SPAN) am Switch nach Vollständigkeit des Mitschnitts und Rückwirkung auf das Netz."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Vollständigkeit: Der TAP kopiert passiv alle Pakete beider Richtungen, auch fehlerhafte. Der Spiegelport kann bei hoher Last Pakete verwerfen.",
+       "Rückwirkung: Der TAP belastet kein Gerät im Netz. Der Spiegelport belastet den Switch, und eine falsche Einstellung kann den Betrieb stören."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollständigkeit: der TAP kopiert passiv alle Pakete beider Richtungen, auch fehlerhafte; der Spiegelport kann bei hoher Last Pakete verwerfen",
+        "punkte": 2
+       },
+       {
+        "text": "Rückwirkung: der TAP belastet kein Gerät im Netz; der Spiegelport belastet den Switch, und eine falsche Einstellung kann den Betrieb stören",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge, die der Mitschnitt pro Stunde erzeugt. Geben Sie das Ergebnis in GB an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 270,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2 Richtungen · 1.000 Mbit/s · 0,3 = 600 Mbit/s",
+       "600 Mbit/s / 8 = 75 MB/s",
+       "75 MB/s · 3.600 s = 270.000 MB = 270 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Richtungen berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Stunden der Speicher voll ist. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 74.07,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 80.00,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 250 GB."
+      },
+      "loesung": [
+       "20 TB = 20.000 GB",
+       "20.000 GB / 270 GB = 74,07 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Speicher in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Mitschnittgerät eine genaue Uhrzeit (z. B. per NTP) braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur mit genauer Zeit lassen sich die Pakete mit den Protokollen von Firewall, Servern und Anmeldungen zusammenführen. Erst dann sind sie als Beweis einem Zeitraum und einem Gerät sicher zuzuordnen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur mit genauer Zeit lassen sich die Pakete mit den Protokollen von Firewall, Servern und Anmeldungen zusammenführen und als Beweis einem Zeitraum und einem Gerät zuordnen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, damit der Mitschnitt als Beweis verwertbar bleibt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Direkt nach dem Abschluss einen Hashwert (z. B. SHA-256) der Datei bilden und dokumentieren; später lässt sich so jede Änderung erkennen.",
+       "Das Original schreibgeschützt verwahren und nur an einer Kopie arbeiten.",
+       "Auch richtig: Jede Übergabe und jeden Zugriff mit Zeit und Person protokollieren (Beweiskette).",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. direkt nach dem Abschluss einen Hashwert (z. B. SHA-256) der Datei bilden und dokumentieren, später lässt sich jede Änderung erkennen",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Original schreibgeschützt verwahren und nur an einer Kopie arbeiten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, warum Verbindung 2 auf einen Datenabfluss hinweist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Rechner sendet viel mehr Daten, als er empfängt, und das nachts außerhalb der Arbeitszeit an ein unbekanntes Ziel. Die übrigen Rechner laden tagsüber vor allem herunter."
+      ],
+      "hinweise": [
+       {
+        "text": "der Rechner sendet viel mehr Daten, als er empfängt, nachts außerhalb der Arbeitszeit und an ein unbekanntes Ziel; die übrigen Rechner laden tagsüber vor allem herunter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Senderate von Verbindung 2. Geben Sie das Ergebnis in Mbit/s an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "14,4 GB = 14.400 MB = 115.200 Mbit",
+       "2 h = 7.200 s",
+       "115.200 Mbit / 7.200 s = 16 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Verbindung 2 ist mit TLS verschlüsselt. Erläutern Sie in zwei Punkten, was der Mitschnitt über diese Verbindung trotzdem zeigt und was nicht."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sichtbar bleiben Adressen, Ports, Zeitpunkte, Datenmengen und meist der Servername aus dem Verbindungsaufbau (SNI).",
+       "Der Inhalt bleibt verschlüsselt. Welche Daten abgeflossen sind, zeigt erst die Untersuchung des sendenden Rechners selbst."
+      ],
+      "hinweise": [
+       {
+        "text": "sichtbar bleiben Adressen, Ports, Zeitpunkte, Datenmengen und meist der Servername aus dem Verbindungsaufbau (SNI)",
+        "punkte": 3
+       },
+       {
+        "text": "der Inhalt bleibt verschlüsselt; welche Daten abgeflossen sind, zeigt erst die Untersuchung des sendenden Rechners selbst",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u9003",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 9003,
+   "firma": "Glasfasernetz Talwind",
+   "ausgangssituation": [
+    "Der regionale Provider Glasfasernetz Talwind schließt Geschäftskunden an den Router PE1 an. Aus dem Netz eines Kunden wurden Angriffe mit gefälschten Absenderadressen gestartet.",
+    "Künftig soll PE1 an den Kundenschnittstellen Unicast Reverse Path Forwarding (uRPF) im strengen Modus (strict) nutzen. Anlage 1 zeigt die Routingtabelle von PE1.",
+    "Kunde C ist zusätzlich über eine zweite Leitung an Gi0/5 angeschlossen. Sie dient als Ersatzweg, die Router des Kunden verteilen ihren ausgehenden Verkehr aber auf beide Leitungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Routingtabelle von PE1",
+     "spalten": [
+      "Ziel",
+      "Schnittstelle",
+      "Bemerkung"
+     ],
+     "zeilen": [
+      [
+       "0.0.0.0/0",
+       "Gi0/0",
+       "Uplink ins Internet"
+      ],
+      [
+       "198.51.100.0/28",
+       "Gi0/1",
+       "Kunde A"
+      ],
+      [
+       "198.51.100.16/28",
+       "Gi0/2",
+       "Kunde B"
+      ],
+      [
+       "198.51.100.32/27",
+       "Gi0/3",
+       "Kunde C (Hauptleitung)"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gefälschte Absenderadressen am Provider-Router verwerfen",
+    "punkte": 30,
+    "einleitung": [
+     "Sie planen die Filter auf PE1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, wie uRPF im strengen Modus ein eingehendes Paket prüft."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der Router sucht die Absenderadresse des Pakets in seiner Routingtabelle (Longest Prefix Match).",
+       "Zeigt die beste Route zu diesem Absender nicht auf die Schnittstelle, über die das Paket kam, wird das Paket verworfen."
+      ],
+      "hinweise": [
+       {
+        "text": "der Router sucht die Absenderadresse des Pakets in seiner Routingtabelle (Longest Prefix Match)",
+        "punkte": 3
+       },
+       {
+        "text": "zeigt die beste Route zu diesem Absender nicht auf die Schnittstelle, über die das Paket kam, wird es verworfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1, was uRPF strict mit den folgenden Paketen macht (weiterleiten oder verwerfen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Paket an Gi0/1 mit Absender 198.51.100.9",
+         "art": "text",
+         "loesung": [
+          "weiterleiten",
+          "weitergeleitet"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Paket an Gi0/1 mit Absender 198.51.100.20",
+         "art": "text",
+         "loesung": [
+          "verwerfen",
+          "verworfen"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Paket an Gi0/2 mit Absender 192.0.2.77",
+         "art": "text",
+         "loesung": [
+          "verwerfen",
+          "verworfen"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Paket an Gi0/3 mit Absender 198.51.100.62",
+         "art": "text",
+         "loesung": [
+          "weiterleiten",
+          "weitergeleitet"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "198.51.100.9 liegt in 198.51.100.0/28 über Gi0/1: weiterleiten",
+       "198.51.100.20 liegt in 198.51.100.16/28 über Gi0/2: verwerfen",
+       "192.0.2.77 passt nur auf die Standardroute über Gi0/0: verwerfen",
+       "198.51.100.62 liegt in 198.51.100.32/27 über Gi0/3: weiterleiten"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum uRPF strict an Gi0/5 gültigen Verkehr von Kunde C verwerfen würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die beste Route zu 198.51.100.32/27 zeigt auf Gi0/3. Pakete von Kunde C, die über die zweite Leitung an Gi0/5 ankommen, bestehen die strenge Prüfung deshalb nicht, obwohl ihr Absender echt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "die beste Route zu 198.51.100.32/27 zeigt auf Gi0/3; Pakete von Kunde C, die über die zweite Leitung an Gi0/5 ankommen, bestehen die strenge Prüfung nicht, obwohl ihr Absender echt ist",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, was der lose Modus (loose) von uRPF prüft und warum er weniger schützt."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Im losen Modus muss es für den Absender irgendeine Route geben; über welche Schnittstelle das Paket kam, spielt keine Rolle.",
+       "Ein Kunde kann so weiter fremde Adressen vortäuschen, die in der Tabelle stehen, z. B. die Adressen anderer Kunden."
+      ],
+      "hinweise": [
+       {
+        "text": "im losen Modus muss es für den Absender irgendeine Route geben, die Schnittstelle spielt keine Rolle",
+        "punkte": 3
+       },
+       {
+        "text": "ein Kunde kann so weiter fremde Adressen vortäuschen, die in der Tabelle stehen, z. B. die Adressen anderer Kunden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Am Uplink Gi0/0 setzt der Provider statt uRPF eine Zugriffsliste ein. Ermitteln Sie die drei Absenderadressen, die aus dem Internet nie ankommen dürfen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "10.14.2.9",
+        "172.31.0.5",
+        "172.32.0.5",
+        "198.51.100.40",
+        "192.169.0.5"
+       ],
+       "richtig": [
+        0,
+        1,
+        3
+       ]
+      },
+      "loesung": [
+       "10.14.2.9 (privater Bereich 10.0.0.0/8)",
+       "172.31.0.5 (privater Bereich 172.16.0.0/12)",
+       "198.51.100.40 (eigener Kundenbereich von Kunde C)",
+       "172.32.0.5 und 192.169.0.5 liegen außerhalb der privaten Bereiche und sind gültige öffentliche Adressen."
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Pakete mit einer Absenderadresse aus den eigenen Kundenbereichen am Uplink verworfen werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Verkehr der eigenen Kunden kommt immer über die Kundenschnittstellen. Ein solches Paket aus dem Internet ist gefälscht, z. B. um Filter zu umgehen, die den eigenen Adressen vertrauen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verkehr der eigenen Kunden kommt immer über die Kundenschnittstellen; ein solches Paket aus dem Internet ist gefälscht, z. B. um Filter zu umgehen, die eigenen Adressen vertrauen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "fa",
+      "operator": "ermitteln",
+      "text": [
+       "Kunde E erhält das erste freie /28 hinter dem Bereich von Kunde C. Ermitteln Sie sein Netz."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "198.51.100.64"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Broadcast-Adresse",
+         "art": "ip",
+         "loesung": [
+          "198.51.100.79"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kunde C: 198.51.100.32/27 = 198.51.100.32 bis 198.51.100.63",
+       "Kunde E: 198.51.100.64/28, Broadcast 198.51.100.79"
+      ]
+     },
+     {
+      "nr": "fb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Adressen Kunde C für eigene Geräte nutzen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Hostadressen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "/27: 32 Adressen - Netz- und Broadcast-Adresse = 30 Hostadressen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u9004",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Subnetting & Routing",
+   "herkunft": 9004,
+   "firma": "Versandlager Paketblitz",
+   "ausgangssituation": [
+    "Im Versandlager Paketblitz hängen alle Geräte in einem einzigen Netz 10.60.0.0/20: Handscanner im WLAN, PCs, Drucker und Waagen, zusammen 3.200 Geräte.",
+    "Jedes Gerät sendet im Mittel 6 Broadcasts pro Minute (ARP, DHCP, Geräteerkennung) mit je 80 Byte. Die Handscanner verlieren seit dem Ausbau des Lagers auffällig schnell Akku, und das WLAN wirkt träge.",
+    "Geplant ist, den Bereich in gleich große /23-Netze zu teilen und je Halle ein Netz zu vergeben. Ein Layer-3-Switch routet zwischen den Netzen."
+   ],
+   "aufgabe": {
+    "titel": "Zu großes Netz im Versandlager aufteilen",
+    "punkte": 30,
+    "einleitung": [
+     "Sie bewerten die Broadcast-Last und planen die Aufteilung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Broadcasts jedes Gerät heute pro Sekunde empfangen muss (vereinfacht von allen 3.200 Geräten)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Broadcasts",
+       "ergebnis": 320,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "3.200 · 6 / 60 s = 320 Broadcasts pro Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Minute in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate, die diese Broadcasts bei jedem Gerät erzeugen. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in kbit/s an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kbit/s",
+       "ergebnis": 204.8,
+       "toleranz": 0.05,
+       "ersatz_ergebnis": 192.0,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 300 Broadcasts pro Sekunde."
+      },
+      "loesung": [
+       "320 · 80 Byte · 8 = 204.800 bit/s",
+       "204.800 bit/s / 1.000 = 204,8 kbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in Bit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen der Broadcast-Last für die Handscanner im WLAN."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Broadcasts werden im WLAN mit der niedrigsten Datenrate gesendet und belegen dadurch viel Sendezeit, die den übrigen Daten fehlt.",
+       "Jeder Scanner muss jeden Broadcast empfangen und verarbeiten. Er wacht dafür immer wieder aus dem Stromsparmodus auf, und der Akku leert sich schneller."
+      ],
+      "hinweise": [
+       {
+        "text": "Broadcasts werden im WLAN mit der niedrigsten Datenrate gesendet und belegen dadurch viel Sendezeit, die den übrigen Daten fehlt",
+        "punkte": 3
+       },
+       {
+        "text": "jeder Scanner muss jeden Broadcast empfangen und verarbeiten; er wacht dafür immer wieder aus dem Stromsparmodus auf, der Akku leert sich schneller",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele /23-Netze der Bereich 10.60.0.0/20 enthält."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "/23-Netze (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "8"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "23 − 20 = 3 Bit, 2^3 = 8 Netze"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Die Geräte verteilen sich gleichmäßig auf alle /23-Netze. Berechnen Sie, wie viele Broadcasts jedes Gerät danach pro Sekunde empfangen muss."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Broadcasts",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "ersatz_ergebnis": 80,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 4 Netzen."
+      },
+      "loesung": [
+       "3.200 / 8 = 400 Geräte je Netz",
+       "400 · 6 / 60 s = 40 Broadcasts pro Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte je Netz bestimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Halle 5 erhält das fünfte /23-Netz des Bereichs. Ermitteln Sie die Adressen dieses Netzes."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "10.60.8.0"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Broadcast-Adresse",
+         "art": "ip",
+         "loesung": [
+          "10.60.9.255"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Schrittweite /23: 2 im dritten Oktett",
+       "Netze: 10.60.0.0, 10.60.2.0, 10.60.4.0, 10.60.6.0, 10.60.8.0",
+       "fünftes Netz: 10.60.8.0/23, Broadcast 10.60.9.255"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen am WLAN, die die Broadcast-Last für die Scanner zusätzlich senken."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "ARP-Proxy bzw. ARP-Unterdrückung: Der Access Point beantwortet ARP-Anfragen für bekannte Geräte selbst, statt sie an alle Geräte zu senden.",
+       "Broadcasts und Multicasts filtern oder in Unicast an die betroffenen Geräte umwandeln.",
+       "Auch richtig: Unnötige Erkennungsprotokolle auf den Geräten abschalten und DHCP-Leases verlängern.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. ARP-Proxy bzw. ARP-Unterdrückung: der Access Point beantwortet ARP-Anfragen für bekannte Geräte selbst, statt sie an alle zu senden",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Broadcasts und Multicasts filtern oder in Unicast an die betroffenen Geräte umwandeln",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum alle Handscanner einer Halle in einem gemeinsamen Netz bleiben und nicht jeder Access Point ein eigenes Netz erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Scanner wechseln beim Fahren ständig den Access Point. Mit einem eigenen Netz je Access Point bräuchten sie bei jedem Wechsel eine neue Adresse, und laufende Verbindungen zum Lagerverwaltungssystem würden abbrechen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Scanner wechseln beim Fahren ständig den Access Point; mit einem Netz je Access Point bräuchten sie bei jedem Wechsel eine neue Adresse, laufende Verbindungen zum Lagerverwaltungssystem würden abbrechen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b2_u9005",
+   "fachrichtung": "si",
+   "bereich": "b2",
+   "thema": "Netzwerkdesign",
+   "herkunft": 9005,
+   "firma": "Fliesenhandel Kachelwerk",
+   "ausgangssituation": [
+    "Der Fliesenhandel Kachelwerk richtet einen neuen Hauptverteiler ein. Geplante Leistungsaufnahme: 2 Core-Switches je 350 W, 4 Access-Switches je 120 W (ohne PoE), PoE-Last aller Endgeräte (Telefone, Access Points, Kameras) zusammen 900 W, 2 Firewalls je 90 W und 2 Server je 400 W.",
+    "Die USV wird nach Scheinleistung (VA) ausgewählt; der Leistungsfaktor beträgt 0,9 (1 VA entspricht 0,9 W). Es sind 25 % Reserve einzuplanen.",
+    "Die Akkus des vorgesehenen Modells stellen 1.530 Wh nutzbare Energie bereit. Die Endgeräte mit PoE stehen außerhalb des Verteilerraums."
+   ],
+   "aufgabe": {
+    "titel": "Stromversorgung und Kühlung für einen Hauptverteiler planen",
+    "punkte": 30,
+    "einleitung": [
+     "Sie planen USV und Kühlung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Leistungsaufnahme des Verteilers. Geben Sie das Ergebnis in W an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 3060,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "2 · 350 W + 4 · 120 W + 900 W + 2 · 90 W + 2 · 400 W",
+       "= 700 W + 480 W + 900 W + 180 W + 800 W = 3.060 W"
+      ],
+      "hinweise": [
+       {
+        "text": "PoE-Last mitgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Scheinleistung der USV mit Reserve. Geben Sie das Ergebnis in VA an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "VA",
+       "ergebnis": 4250,
+       "toleranz": 0,
+       "ersatz_ergebnis": 4000,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 2.880 W."
+      },
+      "loesung": [
+       "3.060 W · 1,25 = 3.825 W",
+       "3.825 W / 0,9 = 4.250 VA"
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve vor der Umrechnung in VA angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Überbrückungszeit bei voller Last. Geben Sie das Ergebnis in Minuten an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "ersatz_ergebnis": 27,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 3.400 W."
+      },
+      "loesung": [
+       "1.530 Wh / 3.060 W = 0,5 h",
+       "0,5 h · 60 = 30 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Die Überbrückung soll 45 Minuten betragen. Berechnen Sie die nötige nutzbare Energie der Akkus. Geben Sie das Ergebnis in Wh an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wh",
+       "ergebnis": 2295,
+       "toleranz": 0,
+       "ersatz_ergebnis": 2550,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 3.400 W."
+      },
+      "loesung": [
+       "45 min = 0,75 h",
+       "3.060 W · 0,75 h = 2.295 Wh"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung mit der Zeit in Stunden multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wärmeleistung, die im Verteilerraum abgeführt werden muss. Geben Sie das Ergebnis in W an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 2160,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "700 W + 480 W + 180 W + 800 W = 2.160 W",
+       "Die PoE-Last zählt nicht: Sie wird erst an den Endgeräten außerhalb des Raums zu Wärme."
+      ],
+      "hinweise": [
+       {
+        "text": "PoE-Last weggelassen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Kühlleistung mit 20 % Reserve. Runden Sie auf zwei Nachkommastellen. Geben Sie das Ergebnis in kW an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kW",
+       "ergebnis": 2.59,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 3.00,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 2.500 W."
+      },
+      "loesung": [
+       "2.160 W · 1,2 = 2.592 W",
+       "2.592 W = 2,59 kW"
+      ],
+      "hinweise": [
+       {
+        "text": "Watt in Kilowatt umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, damit ein langer Stromausfall keine Daten zerstört und wichtige Dienste möglichst lange laufen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die USV meldet den Ausfall über ihre Netzwerkkarte; die Server fahren bei einer festgelegten Restlaufzeit geordnet herunter.",
+       "Weniger wichtige PoE-Geräte werden bei Akkubetrieb abgeschaltet, damit Firewall und Core-Switches länger laufen.",
+       "Auch richtig: Geräte mit zwei Netzteilen an zwei getrennte Stromkreise bzw. zwei USVs anschließen.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. die USV meldet den Ausfall über ihre Netzwerkkarte, die Server fahren bei einer festgelegten Restlaufzeit geordnet herunter",
+        "punkte": 3
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. weniger wichtige PoE-Geräte (z. B. Telefone in Lagerräumen) bei Akkubetrieb abschalten, damit Firewall und Core länger laufen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für den Hauptverteiler eine Online-USV (Doppelwandler) gewählt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Online-USV versorgt die Geräte ständig über ihren Wechselrichter. Beim Stromausfall gibt es keine Umschaltzeit, und Spannungsschwankungen des Netzes kommen nicht bei den Geräten an."
+      ],
+      "hinweise": [
+       {
+        "text": "die Online-USV versorgt die Geräte ständig über den Wechselrichter; beim Ausfall gibt es keine Umschaltzeit, und Spannungsschwankungen des Netzes kommen nicht bei den Geräten an",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte der USV, die das Monitoring überwachen soll."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zustand der Akkus bzw. Restlaufzeit",
+       "Last in Prozent",
+       "Eingangsspannung bzw. Netzbetrieb oder Akkubetrieb",
+       "Temperatur",
+       "Ergebnis des Selbsttests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
