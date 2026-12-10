@@ -370,7 +370,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom bei 5,40 m."
+       "Berechnen Sie den Strom bei 5,40 m. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -394,7 +394,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom bei 5,45 m."
+       "Berechnen Sie den Strom bei 5,45 m. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -522,11 +522,11 @@
       ],
       "hinweise": [
        {
-        "text": "Testfall über 21 mA (z. B. 21,50 mA) mit erwarteter Störung „Sensor“ und keinem gültigen Füllstand",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Testfall über 21 mA (z. B. 21,50 mA) mit erwarteter Störung „Sensor“ und keinem gültigen Füllstand",
         "punkte": 2
        },
        {
-        "text": "Testfall Drahtbruch (z. B. 0,00 mA, Leitung abgeklemmt) mit erwarteter Störung und Meldung an die Leitwarte",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Testfall Drahtbruch (z. B. 0,00 mA, Leitung abgeklemmt) mit erwarteter Störung und Meldung an die Leitwarte",
         "punkte": 2
        }
       ]
@@ -642,9 +642,13 @@
          {
           "loesung": [
            "-0,3",
+           "-0.3",
            "−0,3",
+           "−0.3",
            "-0,3 K",
-           "−0,3 K"
+           "-0.3 K",
+           "−0,3 K",
+           "−0.3 K"
           ],
           "punkte": 1
          }
@@ -654,9 +658,13 @@
          {
           "loesung": [
            "+0,6",
+           "+0.6",
            "0,6",
+           "0.6",
            "+0,6 K",
-           "0,6 K"
+           "+0.6 K",
+           "0,6 K",
+           "0.6 K"
           ],
           "punkte": 1
          }
@@ -666,9 +674,13 @@
          {
           "loesung": [
            "-0,1",
+           "-0.1",
            "−0,1",
+           "−0.1",
            "-0,1 K",
-           "−0,1 K"
+           "-0.1 K",
+           "−0,1 K",
+           "−0.1 K"
           ],
           "punkte": 1
          }
@@ -678,9 +690,13 @@
          {
           "loesung": [
            "-1,2",
+           "-1.2",
            "−1,2",
+           "−1.2",
            "-1,2 K",
-           "−1,2 K"
+           "-1.2 K",
+           "−1,2 K",
+           "−1.2 K"
           ],
           "punkte": 1
          }
@@ -690,9 +706,13 @@
          {
           "loesung": [
            "+0,2",
+           "+0.2",
            "0,2",
+           "0.2",
            "+0,2 K",
-           "0,2 K"
+           "+0.2 K",
+           "0,2 K",
+           "0.2 K"
           ],
           "punkte": 1
          }
@@ -702,9 +722,13 @@
          {
           "loesung": [
            "-0,5",
+           "-0.5",
            "−0,5",
+           "−0.5",
            "-0,5 K",
-           "−0,5 K"
+           "-0.5 K",
+           "−0,5 K",
+           "−0.5 K"
           ],
           "punkte": 1
          }
@@ -824,7 +848,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag der Abweichung von F4 bezogen auf die Messspanne in Prozent."
+       "Berechnen Sie den Betrag der Abweichung von F4 bezogen auf die Messspanne in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1249,7 +1273,7 @@
       ],
       "hinweise": [
        {
-        "text": "vor dem Update Konfiguration und alte Firmware sichern, damit ein Rückfall möglich ist",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. vor dem Update Konfiguration und alte Firmware sichern, damit ein Rückfall möglich ist",
         "punkte": 2
        },
        {
@@ -1284,7 +1308,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zyklische Last je Richtung heute in Mbit/s."
+       "Berechnen Sie die zyklische Last je Richtung heute in Mbit/s. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -1312,7 +1336,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzliche Last der 16 Shuttles je Richtung in Mbit/s."
+       "Berechnen Sie die zusätzliche Last der 16 Shuttles je Richtung in Mbit/s. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1336,7 +1360,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last je Richtung nach dem Ausbau in Prozent der Bandbreite."
+       "Berechnen Sie die Last je Richtung nach dem Ausbau in Prozent der Bandbreite. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1360,7 +1384,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Last je Richtung in Prozent, wenn zusätzlich die Kamera über den Port läuft."
+       "Berechnen Sie die Last je Richtung in Prozent, wenn zusätzlich die Kamera über den Port läuft. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -1713,11 +1737,11 @@
       ],
       "hinweise": [
        {
-        "text": "Testfall Ausfall des Redundanzmanagers SW1 mit Dauer der Unterbrechung und Weiterlauf der Anlage",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Testfall Ausfall des Redundanzmanagers SW1 mit Dauer der Unterbrechung und Weiterlauf der Anlage",
         "punkte": 2
        },
        {
-        "text": "Testfall Leitung wieder stecken: Rückkehr in den Normalzustand ohne Störung und ohne Schleife",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Testfall Leitung wieder stecken: Rückkehr in den Normalzustand ohne Störung und ohne Schleife",
         "punkte": 2
        }
       ]
@@ -2319,7 +2343,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung von P2 in Prozent."
+       "Berechnen Sie die Abweichung von P2 in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2346,7 +2370,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung von P3 in Prozent."
+       "Berechnen Sie die Abweichung von P3 in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2364,7 +2388,7 @@
       ],
       "hinweise": [
        {
-        "text": "Vorzeichen richtig",
+        "text": "Differenz Messwert minus Sollwert gebildet",
         "punkte": 1
        }
       ]
@@ -2373,7 +2397,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, bis zu welchem Betrag der Abweichung ein Punkt sicher bestanden ist."
+       "Ermitteln Sie, bis zu welchem Betrag der Abweichung ein Punkt sicher bestanden ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2397,7 +2421,7 @@
       "nr": "bb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, ab welchem Betrag der Abweichung ein Punkt sicher nicht bestanden ist."
+       "Ermitteln Sie, ab welchem Betrag der Abweichung ein Punkt sicher nicht bestanden ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2471,7 +2495,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der Nachmessung von P2."
+       "Berechnen Sie den Mittelwert der Nachmessung von P2. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -2495,7 +2519,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung des Mittelwerts in Prozent."
+       "Berechnen Sie die Abweichung des Mittelwerts in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -2749,15 +2773,15 @@
       ],
       "hinweise": [
        {
-        "text": "T5: Zustand Schließt, Schleife wird belegt, erwartet Öffnet, danach Offen",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (3 P.), z. B. T5: Zustand Schließt, Schleife wird belegt, erwartet Öffnet, danach Offen",
         "punkte": 3
        },
        {
-        "text": "T7: Zustand Schließt, Endlage unten 6 s nicht gemeldet, erwartet Störung und Störmeldung",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (3 P.), z. B. T7: Zustand Schließt, Endlage unten 6 s nicht gemeldet, erwartet Störung und Störmeldung",
         "punkte": 3
        },
        {
-        "text": "T8: Zustand Störung, Quittierung und Endlage unten, erwartet Geschlossen",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (3 P.), z. B. T8: Zustand Störung, Quittierung und Endlage unten, erwartet Geschlossen",
         "punkte": 3
        }
       ]
@@ -3111,11 +3135,11 @@
       ],
       "hinweise": [
        {
-        "text": "Topics unterscheiden Groß- und Kleinschreibung; die Zugriffsliste (ACL) erlaubt dem Gateway nur gh/haus2/..., gh/Haus2/... wird abgewiesen",
+        "text": "je richtige Ursache mit Erläuterung (2 P.), z. B. Topics unterscheiden Groß- und Kleinschreibung; die Zugriffsliste (ACL) erlaubt dem Gateway nur gh/haus2/..., gh/Haus2/... wird abgewiesen",
         "punkte": 2
        },
        {
-        "text": "das Dashboard ordnet die Werte über den Namen haus2 zu und verwirft gh/Haus2/klima/co2",
+        "text": "je richtige Ursache mit Erläuterung (2 P.), z. B. das Dashboard ordnet die Werte über den Namen haus2 zu und verwirft gh/Haus2/klima/co2",
         "punkte": 2
        }
       ]
@@ -3281,7 +3305,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tatsächliche Reserve der gemessenen maximalen Zykluszeit in Prozent."
+       "Berechnen Sie die tatsächliche Reserve der gemessenen maximalen Zykluszeit in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -3308,7 +3332,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Reaktionszeit im ungünstigsten Fall."
+       "Berechnen Sie die Reaktionszeit im ungünstigsten Fall. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -3428,11 +3452,11 @@
       ],
       "hinweise": [
        {
-        "text": "Bahnrissüberwachung in einen Weckalarm-Baustein mit festem kurzem Takt legen",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Bahnrissüberwachung in einen Weckalarm-Baustein mit festem kurzem Takt legen",
         "punkte": 2
        },
        {
-        "text": "rechenintensive Teile der Farbregelung und Datenübergabe auf mehrere Zyklen verteilen oder seltener aufrufen",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. rechenintensive Teile der Farbregelung und Datenübergabe auf mehrere Zyklen verteilen oder seltener aufrufen",
         "punkte": 2
        }
       ]
@@ -3574,7 +3598,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit von LP07 in Prozent."
+       "Berechnen Sie die Verfügbarkeit von LP07 in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -3601,7 +3625,7 @@
       "nr": "ad",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Verfügbarkeit von LP15 in Prozent."
+       "Berechnen Sie die Verfügbarkeit von LP15 in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4153,8 +4177,10 @@
          {
           "loesung": [
            "6,00",
+           "6.00",
            "6",
-           "6,00 bar"
+           "6,00 bar",
+           "6.00 bar"
           ],
           "punkte": 1
          },
@@ -4176,7 +4202,9 @@
          {
           "loesung": [
            "6,61",
-           "6,61 bar"
+           "6.61",
+           "6,61 bar",
+           "6.61 bar"
           ],
           "punkte": 1
          },
@@ -4198,8 +4226,11 @@
          {
           "loesung": [
            "6,40",
+           "6.40",
            "6,4",
-           "6,40 bar"
+           "6.4",
+           "6,40 bar",
+           "6.40 bar"
           ],
           "punkte": 1
          },
@@ -4460,7 +4491,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Buslast nach dem Ausbau in Prozent."
+       "Berechnen Sie die Buslast nach dem Ausbau in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4485,7 +4516,7 @@
         "punkte": 1
        },
        {
-        "text": "Bitrate und Buslast richtig",
+        "text": "Nachrichten mal 130 bit durch die Bitrate geteilt",
         "punkte": 1
        }
       ]
@@ -4573,11 +4604,11 @@
       ],
       "hinweise": [
        {
-        "text": "Fehlerrahmen und deren Wiederholungen",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. Fehlerrahmen und deren Wiederholungen",
         "punkte": 2
        },
        {
-        "text": "mehr Stopfbits als angenommen oder Nachrichten, die nicht in der Liste stehen, etwa Netzmanagement",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. mehr Stopfbits als angenommen oder Nachrichten, die nicht in der Liste stehen, etwa Netzmanagement",
         "punkte": 2
        }
       ]
@@ -4751,7 +4782,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der Aufzeichnung."
+       "Berechnen Sie den Mittelwert der Aufzeichnung. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -5121,11 +5152,11 @@
       ],
       "hinweise": [
        {
-        "text": "messbares Kriterium mit Zahl, z. B. 20 von 20 Melkungen gesperrter Testtiere in den getrennten Behälter",
+        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße (2 P.), z. B. 20 von 20 Melkungen gesperrter Testtiere in den getrennten Behälter",
         "punkte": 2
        },
        {
-        "text": "zweites messbares Kriterium, z. B. Milchmenge spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm",
+        "text": "je richtiges Abnahmekriterium mit Zahl und Messgröße (2 P.), z. B. Milchmenge spätestens 1 Minute nach Melkende mit richtiger Tiernummer im Herdenprogramm",
         "punkte": 2
        }
       ]
@@ -5205,7 +5236,10 @@
           "loesung": [
            "0",
            "0 Pa",
-           "0,0 Pa"
+           "0,0 Pa",
+           "0,0",
+           "0.0 Pa",
+           "0.0"
           ],
           "punkte": 1
          }
@@ -5216,7 +5250,10 @@
           "loesung": [
            "50",
            "50 Pa",
-           "50,0 Pa"
+           "50,0 Pa",
+           "50,0",
+           "50.0 Pa",
+           "50.0"
           ],
           "punkte": 1
          }
@@ -5227,7 +5264,10 @@
           "loesung": [
            "100",
            "100 Pa",
-           "100,0 Pa"
+           "100,0 Pa",
+           "100,0",
+           "100.0 Pa",
+           "100.0"
           ],
           "punkte": 1
          }
@@ -5517,7 +5557,11 @@
          {
           "loesung": [
            "0,69",
-           "0,69 %"
+           "0.69",
+           "0,69 %",
+           "0,69%",
+           "0.69 %",
+           "0.69%"
           ],
           "punkte": 1
          }
@@ -5527,7 +5571,11 @@
          {
           "loesung": [
            "18,06",
-           "18,06 %"
+           "18.06",
+           "18,06 %",
+           "18,06%",
+           "18.06 %",
+           "18.06%"
           ],
           "punkte": 1
          }
@@ -5537,7 +5585,11 @@
          {
           "loesung": [
            "4,86",
-           "4,86 %"
+           "4.86",
+           "4,86 %",
+           "4,86%",
+           "4.86 %",
+           "4.86%"
           ],
           "punkte": 1
          }
@@ -5547,7 +5599,11 @@
          {
           "loesung": [
            "10,42",
-           "10,42 %"
+           "10.42",
+           "10,42 %",
+           "10,42%",
+           "10.42 %",
+           "10.42%"
           ],
           "punkte": 1
          }
@@ -5558,8 +5614,13 @@
           "loesung": [
            "0",
            "0 %",
+           "0%",
            "0,00",
-           "0,00 %"
+           "0.00",
+           "0,00 %",
+           "0,00%",
+           "0.00 %",
+           "0.00%"
           ],
           "punkte": 1
          }
@@ -6207,15 +6268,15 @@
       ],
       "hinweise": [
        {
-        "text": "Ersatzwert von P1 in der Gerätekonfiguration auf „letzten Wert halten“",
+        "text": "je richtige Korrektur mit Beschreibung (2 P.), z. B. Ersatzwert von P1 in der Gerätekonfiguration auf „letzten Wert halten“",
         "punkte": 2
        },
        {
-        "text": "Abfrage im Takt von 1 s und Störgrenze 4 s, Höchstwert 5 s (eine Änderung allein ergibt 6 s ohne Reserve)",
+        "text": "je richtige Korrektur mit Beschreibung (2 P.), z. B. Abfrage im Takt von 1 s und Störgrenze 4 s, Höchstwert 5 s (eine Änderung allein ergibt 6 s ohne Reserve)",
         "punkte": 2
        },
        {
-        "text": "Steuerung meldet ihre Diagnose „Station ausgefallen“ zusätzlich an die Leitwarte, weil der Lebenszähler bei Ausfall nur der Peripherie weiterzählt; danach alle Tests wiederholen",
+        "text": "je richtige Korrektur mit Beschreibung (2 P.), z. B. Steuerung meldet ihre Diagnose „Station ausgefallen“ zusätzlich an die Leitwarte, weil der Lebenszähler bei Ausfall nur der Peripherie weiterzählt; danach alle Tests wiederholen",
         "punkte": 2
        }
       ]
@@ -6444,15 +6505,15 @@
       ],
       "hinweise": [
        {
-        "text": "nach jeder Programmänderung sofort sichern, als Pflichtschritt im Änderungsablauf",
+        "text": "je richtige Verbesserung mit Beschreibung (2 P.), z. B. nach jeder Programmänderung sofort sichern, als Pflichtschritt im Änderungsablauf",
         "punkte": 2
        },
        {
-        "text": "Prüfsumme der laufenden SPS automatisch mit der letzten Sicherung vergleichen und bei Abweichung melden",
+        "text": "je richtige Verbesserung mit Beschreibung (2 P.), z. B. Prüfsumme der laufenden SPS automatisch mit der letzten Sicherung vergleichen und bei Abweichung melden",
         "punkte": 2
        },
        {
-        "text": "jede Sicherung mit Datum, Version, Prüfsumme, Ersteller; Wiederherstellungstest mindestens jährlich mit Zeiten und Befunden protokollieren",
+        "text": "je richtige Verbesserung mit Beschreibung (2 P.), z. B. jede Sicherung mit Datum, Version, Prüfsumme, Ersteller; Wiederherstellungstest mindestens jährlich mit Zeiten und Befunden protokollieren",
         "punkte": 2
        }
       ]
@@ -6536,7 +6597,7 @@
       "nr": "aa",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie aus der Antwort von TF1 die Spannung L1."
+       "Ermitteln Sie aus der Antwort von TF1 die Spannung L1. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -6689,11 +6750,11 @@
       ],
       "hinweise": [
        {
-        "text": "Rückspeisung simulieren: negative Wirkleistung mit Vorzeichen richtig angezeigt",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Rückspeisung simulieren: negative Wirkleistung mit Vorzeichen richtig angezeigt",
         "punkte": 2
        },
        {
-        "text": "Netzwerkkabel ziehen: nach Zeitüberschreitung „Zähler nicht erreichbar“, Werte als ungültig markiert",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Netzwerkkabel ziehen: nach Zeitüberschreitung „Zähler nicht erreichbar“, Werte als ungültig markiert",
         "punkte": 2
        }
       ]
@@ -6809,7 +6870,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom bei 6,5 bar."
+       "Berechnen Sie den Strom bei 6,5 bar. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -6834,7 +6895,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Strom bei 7,5 bar."
+       "Berechnen Sie den Strom bei 7,5 bar. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -7204,7 +7265,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Gefahr der beiden Abweichungen."
+       "Erläutern Sie die Gefahr der beiden Abweichungen und ob der Server so abgenommen werden kann."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7274,7 +7335,7 @@
       ],
       "hinweise": [
        {
-        "text": "OS-1 und OS-6, dazu OS-2 bis OS-5 als Regressionstest, weil Endpunkte und Rechte geändert wurden; neuen Stand sichern",
+        "text": "OS-1 und OS-6, dazu OS-2 bis OS-5 als Regressionstest, weil Endpunkte und Rechte geändert wurden",
         "punkte": 2
        }
       ]
@@ -7334,7 +7395,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum ein abgelaufenes Zertifikat im Betrieb ein Problem ist."
+       "Erläutern Sie, warum ein abgelaufenes Zertifikat im Betrieb ein Problem ist und was daraus für die Erneuerung folgt."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -7347,8 +7408,12 @@
       ],
       "hinweise": [
        {
-        "text": "Clients lehnen die Verbindung ab, Leitwarte und Auswertung verlieren die Daten; Erneuerung früh planen und testen",
-        "punkte": 2
+        "text": "Clients lehnen die Verbindung ab, Leitwarte und Auswertung verlieren die Daten",
+        "punkte": 1
+       },
+       {
+        "text": "Erneuerung früh planen und testen, vor dem Ablauf",
+        "punkte": 1
        }
       ]
      }
@@ -7452,7 +7517,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer eines Zeichens in µs."
+       "Berechnen Sie die Dauer eines Zeichens in µs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7476,7 +7541,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer einer Anfrage mit 8 Byte in ms."
+       "Berechnen Sie die Dauer einer Anfrage mit 8 Byte in ms. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7500,7 +7565,7 @@
       "nr": "ad",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ruhezeit von 3,5 Zeichen zwischen zwei Telegrammen in ms."
+       "Berechnen Sie die Ruhezeit von 3,5 Zeichen zwischen zwei Telegrammen in ms. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7775,7 +7840,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Überschwingen in Kelvin."
+       "Berechnen Sie das Überschwingen in Kelvin. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -7924,12 +7989,12 @@
       ],
       "hinweise": [
        {
-        "text": "Nachstellzeit vergrößern, I-Anteil summiert langsamer und schiebt nicht über das Ziel",
-        "punkte": 2
+        "text": "Nachstellzeit vergrößern",
+        "punkte": 1
        },
        {
-        "text": "Änderungen in kleinen Schritten mit je einem neuen Sprungtest",
-        "punkte": 1
+        "text": "Begründung: I-Anteil summiert langsamer und schiebt nicht über das Ziel",
+        "punkte": 2
        }
       ]
      },
@@ -8040,7 +8105,8 @@
          "M1",
          {
           "loesung": [
-           "A"
+           "A",
+           "Klasse A"
           ],
           "punkte": 1
          }
@@ -8049,7 +8115,8 @@
          "M2 bis M7",
          {
           "loesung": [
-           "B"
+           "B",
+           "Klasse B"
           ],
           "punkte": 1
          }
@@ -8058,7 +8125,8 @@
          "M8",
          {
           "loesung": [
-           "C"
+           "C",
+           "Klasse C"
           ],
           "punkte": 1
          }
@@ -8147,7 +8215,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Quote nach der Nachbesserung."
+       "Berechnen Sie die Quote nach der Nachbesserung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -8167,7 +8235,7 @@
         "punkte": 1
        },
        {
-        "text": "Quote richtig",
+        "text": "118 durch 120 Testfälle geteilt",
         "punkte": 1
        }
       ]
@@ -8189,7 +8257,7 @@
       ],
       "hinweise": [
        {
-        "text": "Abnahme kann erklärt werden: Quote erfüllt, kein A-Mangel offen; M7 und M8 als Restmängel",
+        "text": "Abnahme kann erklärt werden: 98,33 % erreicht mindestens 95 % und kein A-Mangel ist offen",
         "punkte": 3
        }
       ]
@@ -8253,7 +8321,7 @@
    "herkunft": 689,
    "firma": "Paketzentrum Kreuzhof",
    "ausgangssituation": [
-    "Im Paketzentrum Kreuzhof sollen in einer Nacht die Firmware der Barcodeleser und das Programm der Weichensteuerung aktualisiert werden. Das Wartungsfenster dauert 120 Minuten, die Aktualisierung selbst braucht 45 Minuten. Danach muss die Anlage für die Frühschicht freigegeben werden."
+    "Im Paketzentrum Kreuzhof sollen in einer Nacht die Firmware der Barcodeleser und das Programm der Weichensteuerung aktualisiert werden. Das Wartungsfenster dauert 120 Minuten, die Aktualisierung selbst braucht 45 Minuten. Danach muss die Anlage für die Frühschicht freigegeben werden. Eine eigene Zeitreserve für ein Zurückspielen des alten Stands ist im Fenster nicht vorgesehen."
    ],
    "anlagen": [
     {
@@ -8539,7 +8607,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in drei Punkten, wie mit den nicht ausgeführten Tests umgegangen wird und welche Rückfallmöglichkeit vor dem Update vorbereitet sein muss."
+       "Beschreiben Sie in drei Punkten, wie mit den nicht ausgeführten Tests umgegangen wird, welche Rückfallmöglichkeit vor dem Update vorbereitet sein muss und was bei einem Fehlschlag gilt, weil keine Zeitreserve für das Zurückspielen bleibt."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -8579,7 +8647,7 @@
    "firma": "Biogas Moorwiesen",
    "ausgangssituation": [
     "Die Biogas Moorwiesen überwacht ihr Technikgebäude mit zwei Methan-Messköpfen. Anzeige in Prozent der unteren Explosionsgrenze (UEG), vereinfacht angenommen liegt die UEG von Methan bei 4,4 Vol.-%. Voralarm bei 20 % UEG, Hauptalarm bei 40 % UEG.",
-    "Die Alarme gehen an die Steuerung, die Lüfter einschaltet, und per Netz an die Leitwarte."
+    "Die Alarme gehen an die Steuerung, die Lüfter einschaltet, und per Netz an die Leitwarte. Sie sind für Steuerung und Meldekette zuständig, die Gaswarnanlage selbst prüft und justiert eine sachkundige Person."
    ],
    "anlagen": [
     {
@@ -8693,7 +8761,7 @@
         "punkte": 3
        },
        {
-        "text": "G2 nicht bestanden: 41 % UEG außerhalb, t90-Wert nie erreicht; vermutlich gealtert oder vergiftet, justieren oder tauschen",
+        "text": "G2 nicht bestanden: 41 % UEG außerhalb, t90-Wert nie erreicht",
         "punkte": 3
        }
       ]
@@ -8743,7 +8811,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Punkten, welche Prüfungen eine sachkundige Person an der Gaswarnanlage vornimmt und welche Prüfungen der Meldekette Ihre Aufgabe sind."
+       "Beschreiben Sie in zwei Punkten, welche Prüfungen die sachkundige Person an der Gaswarnanlage vornimmt und welche Prüfungen der Meldekette Ihre Aufgabe sind."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -8757,7 +8825,7 @@
       ],
       "hinweise": [
        {
-        "text": "sachkundige Person: Kalibrierung, Justierung, Schwellen und Freigabe nach Herstellervorgabe; Mangel an G2 sofort melden",
+        "text": "sachkundige Person: Kalibrierung, Justierung, Schwellen und Freigabe nach Herstellervorgabe",
         "punkte": 2
        },
        {
@@ -8784,11 +8852,11 @@
       ],
       "hinweise": [
        {
-        "text": "Hauptalarm von G2 auslösen: Meldung „Hauptalarm G2“ mit Zeitstempel in der Leitwarte und Lüfter ein",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Hauptalarm von G2 auslösen: Meldung „Hauptalarm G2“ mit Zeitstempel in der Leitwarte und Lüfter ein",
         "punkte": 2
        },
        {
-        "text": "Netzverbindung zur Leitwarte trennen: örtliche Alarmierung und Lüfter arbeiten weiter, Leitwarte meldet Kommunikationsstörung",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Netzverbindung zur Leitwarte trennen: örtliche Alarmierung und Lüfter arbeiten weiter, Leitwarte meldet Kommunikationsstörung",
         "punkte": 2
        }
       ]
@@ -8805,7 +8873,7 @@
    "firma": "Golfclub Birkenmoor",
    "ausgangssituation": [
     "Der Golfclub Birkenmoor bekommt eine neue Bewässerungssteuerung für 8 Zonen. Vor dem Einbau wird die echte Steuerung an einen Prüfstand angeschlossen. Ein Rechner simuliert Ventile, Durchflussmesser, Bodenfeuchte, Regenmelder und den Füllstand des Speicherteichs und gibt die Signale über echte Ein- und Ausgänge an die Steuerung.",
-    "Vorgaben: Jede Zone wird nachts 45 Minuten mit 12 m³/h bewässert, immer nur eine Zone gleichzeitig. Rohrbruch: Durchfluss über 12 m³/h + 10 % länger als 30 s, dann Ventil zu und Meldung. Bei Regenmelder ein entfällt die Bewässerung. Nutzbarer Vorrat im Speicherteich in der Testnacht: 60 m³."
+    "Vorgaben: Jede Zone wird nachts 45 Minuten mit 12 m³/h bewässert, immer nur eine Zone gleichzeitig. Rohrbruch: Durchfluss über 12 m³/h + 10 % länger als 30 s, dann Ventil zu und Meldung. Bei Regenmelder ein entfällt die Bewässerung. Nutzbarer Vorrat im Speicherteich in der Testnacht: 60 m³. Reicht der Vorrat nicht, bewässert die Steuerung nach Priorität (zuerst die Grüns), meldet die nicht bewässerten Zonen und schützt die Pumpe vor Trockenlauf."
    ],
    "aufgabe": {
     "titel": "Bewässerungssteuerung am HiL-Prüfstand",
@@ -8866,7 +8934,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Durchflussgrenze für die Rohrbrucherkennung."
+       "Berechnen Sie die Durchflussgrenze für die Rohrbrucherkennung. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -9117,7 +9185,7 @@
     "titel": "Lasttest des MQTT-Brokers auf dem Messegelände",
     "punkte": 22,
     "einleitung": [
-     "Anlage 1 zeigt das Ergebnis eines Lasttests mit einem Lastgenerator."
+     "Anlage 1 zeigt das Ergebnis eines Lasttests mit einem Lastgenerator. Er sendete über 10 Verbindungen mit hoher Rate je Verbindung, jede Laststufe lief 5 Minuten, die Laufzeit maß der Lastgenerator selbst."
     ],
     "teile": [
      {
@@ -9245,7 +9313,7 @@
         "punkte": 3
        },
        {
-        "text": "zwischen 61 % und 97 % CPU steigt die Laufzeit stark, Verhalten bei 1 620 offen: Nachweis nicht erbracht, gezielt bei 1 620 länger messen",
+        "text": "zwischen 61 % und 97 % CPU steigt die Laufzeit stark, Verhalten bei 1 620 offen: Nachweis nicht erbracht",
         "punkte": 3
        }
       ]
@@ -9307,7 +9375,7 @@
    "firma": "Elektronikfertigung Lötstelle",
    "ausgangssituation": [
     "Die Elektronikfertigung Lötstelle prüft Leiterplatten mit drei Kameras. Jede Kamera liefert Bilder mit 5 Megapixel in Graustufen mit 8 Bit je Pixel, unkomprimiert, 6 Bilder je Sekunde. Alle drei Kameras senden über einen Switch und einen gemeinsamen Uplink mit 1 Gbit/s zum Bildverarbeitungsrechner.",
-    "Am selben Switch hängen auch Profinet-Geräte der Bestückungslinie. Vorgabe der Netzplanung: Ein Uplink darf im Mittel höchstens 70 % ausgelastet sein."
+    "Am selben Switch hängen auch Profinet-Geräte der Bestückungslinie, ihr Verkehr läuft über denselben Uplink. Vorgabe der Netzplanung: Ein Uplink darf im Mittel höchstens 70 % ausgelastet sein."
    ],
    "aufgabe": {
     "titel": "Kamerainspektion belastet das Netz",
@@ -9622,14 +9690,20 @@
          {
           "loesung": [
            "1,2",
-           "1,2 kg"
+           "1.2",
+           "1,2 kg",
+           "1.2 kg"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,06",
-           "0,06 %"
+           "0.06",
+           "0,06 %",
+           "0,06%",
+           "0.06 %",
+           "0.06%"
           ],
           "punkte": 1
          },
@@ -9645,17 +9719,27 @@
          {
           "loesung": [
            "2,0",
+           "2.0",
            "2",
-           "2,0 kg"
+           "2,0 kg",
+           "2.0 kg"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,10",
+           "0.10",
            "0,10 %",
+           "0,10%",
+           "0.10 %",
+           "0.10%",
            "0,1",
-           "0,1 %"
+           "0.1",
+           "0,1 %",
+           "0,1%",
+           "0.1 %",
+           "0.1%"
           ],
           "punkte": 1
          },
@@ -9696,14 +9780,20 @@
          {
           "loesung": [
            "3,6",
-           "3,6 kg"
+           "3.6",
+           "3,6 kg",
+           "3.6 kg"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,18",
-           "0,18 %"
+           "0.18",
+           "0,18 %",
+           "0,18%",
+           "0.18 %",
+           "0.18%"
           ],
           "punkte": 1
          },
@@ -9719,15 +9809,21 @@
          {
           "loesung": [
            "1,0",
+           "1.0",
            "1",
-           "1,0 kg"
+           "1,0 kg",
+           "1.0 kg"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "0,05",
-           "0,05 %"
+           "0.05",
+           "0,05 %",
+           "0,05%",
+           "0.05 %",
+           "0.05%"
           ],
           "punkte": 1
          },
@@ -10256,11 +10352,11 @@
       ],
       "hinweise": [
        {
-        "text": "zeigt je Anforderung Prüfung und Ergebnis; Anforderungen ohne Test fallen sofort auf",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. zeigt je Anforderung Prüfung und Ergebnis; Anforderungen ohne Test fallen sofort auf",
         "punkte": 2
        },
        {
-        "text": "bei einer Änderung sieht man, welche Tests betroffen sind",
+        "text": "je richtiger Vorteil mit Erläuterung (2 P.), z. B. bei einer Änderung sieht man, welche Tests betroffen sind",
         "punkte": 2
        }
       ]
@@ -10282,8 +10378,16 @@
       ],
       "hinweise": [
        {
-        "text": "Änderungseintrag mit Kennung, Anlass Befund T07, Anforderung A07, alter und neuer Version 3.4.1, Beschreibung, Datum, Verantwortlichem und Freigabe",
-        "punkte": 3
+        "text": "Kennung und Anlass Befund T07 mit betroffener Anforderung A07",
+        "punkte": 1
+       },
+       {
+        "text": "alte und neue Version 3.4.1 mit Beschreibung der Änderung",
+        "punkte": 1
+       },
+       {
+        "text": "Datum, Verantwortlicher und Freigabe",
+        "punkte": 1
        }
       ]
      },
@@ -10377,14 +10481,14 @@
     "titel": "Klimawerte gegen messbare Abnahmekriterien",
     "punkte": 21,
     "einleitung": [
-     "Auswertung der ersten Testwoche (7 Tage): 41 Feuchtewerte außerhalb des Bandes, alle Temperaturwerte im Band. 33 der 41 Abweichungen liegen zwischen 10 und 12 Uhr an Tagen mit Schulklassenbesuch, die Werte steigen dann auf 58 bis 60 % rF."
+     "Auswertung der ersten Testwoche (7 Tage): 41 Feuchtewerte des Sensors S1 außerhalb des Bandes, alle Temperaturwerte im Band. 33 der 41 Abweichungen liegen zwischen 10 und 12 Uhr an Tagen mit Schulklassenbesuch, die Werte steigen dann auf 58 bis 60 % rF."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie aus dem Satz im Lastenheft ein messbares Abnahmekriterium für die Feuchte."
+       "Erstellen Sie aus dem Satz im Lastenheft ein messbares Abnahmekriterium für die Feuchte mit Zielwert und Toleranz, Messintervall, Zeitraum und Mindestanteil."
       ],
       "punkte": 4,
       "angaben": 1,
@@ -10397,19 +10501,19 @@
       ],
       "hinweise": [
        {
-        "text": "Zielwert und Toleranz: 45 bis 55 % rF",
+        "text": "Zielwert und Toleranz, z. B. 45 bis 55 % rF",
         "punkte": 1
        },
        {
-        "text": "Messintervall 15 Minuten an allen Sensoren des Saals",
+        "text": "Messintervall, z. B. 15 Minuten an allen Sensoren des Saals",
         "punkte": 1
        },
        {
-        "text": "Zeitraum 7 aufeinanderfolgende Tage im Normalbetrieb",
+        "text": "Zeitraum, z. B. 7 aufeinanderfolgende Tage im Normalbetrieb",
         "punkte": 1
        },
        {
-        "text": "Mindestanteil: mindestens 95 % der Werte im Band",
+        "text": "Mindestanteil, z. B. mindestens 95 % der Werte im Band",
         "punkte": 1
        }
       ]
@@ -10440,7 +10544,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Feuchtewerte eines Sensors in der Testwoche."
+       "Berechnen Sie die Zahl der Feuchtewerte des Sensors S1 in der Testwoche."
       ],
       "punkte": 2,
       "antwort": {
@@ -10620,14 +10724,14 @@
     "titel": "Batterielaufzeit der Bodenfeuchtesensoren",
     "punkte": 24,
     "einleitung": [
-     "Der Winzer möchte das Intervall in der Reifezeit auf 5 Minuten verkürzen."
+     "Der Winzer möchte das Intervall in der etwa 8 Wochen langen Reifezeit auf 5 Minuten verkürzen."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ladung je Zyklus bei 15 Minuten Intervall in mAs."
+       "Berechnen Sie die Ladung je Zyklus bei 15 Minuten Intervall in mAs. Runden Sie auf vier Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -10817,11 +10921,11 @@
       ],
       "hinweise": [
        {
-        "text": "5 Minuten nur in den etwa 8 Wochen der Reifezeit, sonst 15 Minuten",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. 5 Minuten nur in den etwa 8 Wochen der Reifezeit, sonst 15 Minuten",
         "punkte": 2
        },
        {
-        "text": "alle 5 Minuten messen, aber nur bei deutlicher Änderung senden, weil das Senden den größten Teil der Energie verbraucht",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. alle 5 Minuten messen, aber nur bei deutlicher Änderung senden, weil das Senden den größten Teil der Energie verbraucht",
         "punkte": 2
        }
       ]
@@ -11138,11 +11242,11 @@
       ],
       "hinweise": [
        {
-        "text": "Primärsystem wieder einschalten: geht als Reserve in Betrieb, synchronisiert sich, übernimmt nicht von selbst",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Primärsystem wieder einschalten: geht als Reserve in Betrieb, synchronisiert sich, übernimmt nicht von selbst",
         "punkte": 2
        },
        {
-        "text": "Programm auf das Primärsystem laden: beide Systeme haben denselben Stand, Umschaltung funktioniert weiter",
+        "text": "je richtiger Testfall mit erwartetem Ergebnis (2 P.), z. B. Programm auf das Primärsystem laden: beide Systeme haben denselben Stand, Umschaltung funktioniert weiter",
         "punkte": 2
        }
       ]
@@ -11165,8 +11269,12 @@
       ],
       "hinweise": [
        {
-        "text": "Behebung etwa durch zweite unabhängige Synchronisationsleitung oder Prüfung über die E/A-Ebene; U1 bis U3 wiederholen, Ergebnisse, Firmwarestand und Konfiguration protokollieren",
-        "punkte": 3
+        "text": "U3 und als Regressionstest U1 und U2 wiederholen",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnisse, Firmwarestand und Konfiguration protokollieren",
+        "punkte": 1
        }
       ]
      }
@@ -11302,7 +11410,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung von F2 gegenüber dem Laser in mm (mit Vorzeichen). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Abweichung von F2 gegenüber dem Laser in mm (mit Vorzeichen). Rechnen Sie mit dem ungerundeten Weg aus ac). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11540,7 +11648,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Füllstand für LT104."
+       "Berechnen Sie den Füllstand für LT104. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -11632,7 +11740,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, welchen Füllstand eine Steuerung ohne Fehlerprüfung für LT103 anzeigen würde."
+       "Berechnen Sie, welchen Füllstand eine Steuerung ohne Fehlerprüfung für LT103 anzeigen würde. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11670,11 +11778,11 @@
       ],
       "hinweise": [
        {
-        "text": "leeres Becken (4 mA) ist von einem Drahtbruch (0 mA) unterscheidbar",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. leeres Becken (4 mA) ist von einem Drahtbruch (0 mA) unterscheidbar",
         "punkte": 2
        },
        {
-        "text": "der Sensor kann im Zweileiterbetrieb aus der Schleife versorgt werden",
+        "text": "je richtiger Grund mit Erläuterung (2 P.), z. B. der Sensor kann im Zweileiterbetrieb aus der Schleife versorgt werden",
         "punkte": 2
        }
       ]
@@ -11740,7 +11848,7 @@
    "herkunft": 702,
    "firma": "Regionalbahn Nordsee Mobil",
    "ausgangssituation": [
-    "In der Werkstatt der Regionalbahn Nordsee Mobil wird ein Triebwagen nach dem Tausch eines Türsteuergeräts geprüft. Die Türsteuergeräte kommunizieren über einen CAN-Bus mit 250 kbit/s mit dem Fahrzeugrechner. Nach kurzer Zeit meldet der Fahrzeugrechner, dass das neue Türsteuergerät T4 nicht mehr antwortet.",
+    "In der Werkstatt der Regionalbahn Nordsee Mobil wird ein Triebwagen nach dem Tausch eines Türsteuergeräts geprüft. Die Türsteuergeräte kommunizieren über einen CAN-Bus mit 250 kbit/s mit dem Fahrzeugrechner. T4 sitzt am Ende des Busses. Nach kurzer Zeit meldet der Fahrzeugrechner, dass das neue Türsteuergerät T4 nicht mehr antwortet.",
     "Vereinfachte Regeln: Jeder Sendefehler erhöht den Sendefehlerzähler (TEC) um 8, jede erfolgreich gesendete Nachricht senkt ihn um 1 (nicht unter 0). Ab TEC 128 ist das Gerät fehlerpassiv, ab TEC 256 geht es in den Zustand Bus-off und sendet nicht mehr."
    ],
    "anlagen": [
@@ -12145,7 +12253,7 @@
       ],
       "hinweise": [
        {
-        "text": "Anlage in sicheren Zustand, Schichtleitung informieren; neues Gerät an Port 3 von SW-SUD über MAC-Adresse oder Blinktest eindeutig erkennen",
+        "text": "Anlage in sicheren Zustand, Schichtleitung informieren; neues Gerät an Port 3 von SW-SUD eindeutig erkennen",
         "punkte": 2
        },
        {
@@ -12192,11 +12300,11 @@
       ],
       "hinweise": [
        {
-        "text": "automatische Namensvergabe über die Topologie: Controller kennt den Switch-Port und vergibt einem neuen Gerät ohne Namen dort selbst den richtigen Namen",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. automatische Namensvergabe über die Topologie: Controller kennt den Switch-Port und vergibt einem neuen Gerät ohne Namen dort selbst den richtigen Namen",
         "punkte": 2
        },
        {
-        "text": "Arbeitsanweisung zum Gerätetausch mit Namensliste in der Anlagendokumentation",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Arbeitsanweisung zum Gerätetausch mit Namensliste in der Anlagendokumentation",
         "punkte": 2
        }
       ]
@@ -12241,7 +12349,7 @@
    ],
    "aufgabe": {
     "titel": "Modbus-Ausnahmen und Zeitüberschreitungen in der Leitwarte",
-    "punkte": 23,
+    "punkte": 24,
     "einleitung": [
      "Bei der zweiten Station P2 meldet die Leitwarte gelegentlich eine Zeitüberschreitung. Der Timeout ist auf 200 ms eingestellt. Die letzten zehn Antwortzeiten von P2 waren: 120, 150, 210, 185, 240, 195, 230, 170, 205, 160 ms."
     ],
@@ -12351,7 +12459,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der Antwortzeiten von P2."
+       "Berechnen Sie den Mittelwert der Antwortzeiten von P2. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -12435,11 +12543,11 @@
       ],
       "hinweise": [
        {
-        "text": "P1: Startadresse auf 100 (0x0064) ändern, Anzahl 4 bleibt, Werte mit der Anzeige vor Ort vergleichen",
+        "text": "P1: Startadresse auf 100 (0x0064) ändern, Anzahl 4 bleibt",
         "punkte": 2
        },
        {
-        "text": "P2: Timeout auf etwa 500 ms erhöhen (Reserve über 240 ms) und Ursache der langsamen Antworten prüfen",
+        "text": "P2: Timeout auf etwa 500 ms erhöhen, Reserve über der größten Antwortzeit von 240 ms",
         "punkte": 2
        }
       ]
@@ -12448,21 +12556,25 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Sie den Erfolg prüfen."
+       "Beschreiben Sie, wie Sie den Erfolg der Korrekturen prüfen und die Änderung festhalten."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Über mindestens einen Tag die Zahl der Ausnahmen und Zeitüberschreitungen im Protokoll der Leitwarte zählen, Ziel ist null. Die geänderten Parameter werden in der Anlagendokumentation festgehalten."
       ],
       "hinweise": [
        {
-        "text": "mindestens einen Tag Ausnahmen und Zeitüberschreitungen im Protokoll der Leitwarte zählen, Ziel null; Parameter dokumentieren",
+        "text": "Werte von P1 mit der Anzeige vor Ort vergleichen; mindestens einen Tag Ausnahmen und Zeitüberschreitungen im Protokoll der Leitwarte zählen, Ziel null",
         "punkte": 2
+       },
+       {
+        "text": "geänderte Parameter in der Anlagendokumentation festhalten",
+        "punkte": 1
        }
       ]
      }
@@ -12758,7 +12870,7 @@
     "titel": "Zeitversatz der Ereignisprotokolle einer Windenergieanlage",
     "punkte": 22,
     "einleitung": [
-     "Anlage 1 zeigt die Abfrage der Zeitsynchronisation auf Anlage 6. Vor 31 Tagen wurde die Firewall zwischen Gondelnetz und Parknetz neu eingerichtet."
+     "Anlage 1 zeigt die Abfrage der Zeitsynchronisation auf Anlage 6. Vor 31 Tagen wurde die Firewall zwischen dem Gondelnetz von Anlage 6 und dem Parknetz neu eingerichtet, die übrigen Anlagen sind davon nicht betroffen."
     ],
     "teile": [
      {
@@ -12898,7 +13010,7 @@
       },
       "loesung": [
        "In der Firewall eine Regel für UDP 123 von den Steuerrechnern zu ntp1 und ntp2 freigeben, nur in diese Richtung und nur zu diesen Servern.",
-       "Danach auf Anlage 6 prüfen, dass die Server erreichbar sind, ein gültiges Stratum (zum Beispiel 2 oder 3) zeigen und der Versatz unter dem Grenzwert liegt. Der Steuerrechner führt die Zeit sanft nach, damit keine Zeitsprünge in den Protokollen entstehen."
+       "Danach auf Anlage 6 prüfen, dass die Server erreichbar sind, ein gültiges Stratum (zum Beispiel 2 oder 3) zeigen und der Versatz unter dem Grenzwert liegt. Die Zeit wird einmalig gesetzt, der Sprung von rund 107 s wird im Protokoll vermerkt."
       ],
       "hinweise": [
        {
@@ -12906,7 +13018,7 @@
         "punkte": 2
        },
        {
-        "text": "prüfen: Server erreichbar, gültiges Stratum (etwa 2 oder 3), Versatz unter Grenzwert; Zeit sanft nachführen, keine Sprünge in den Protokollen",
+        "text": "prüfen: Server erreichbar, gültiges Stratum (etwa 2 oder 3), Versatz unter Grenzwert; Zeit einmalig setzen und den Sprung protokollieren",
         "punkte": 2
        }
       ]
@@ -13046,9 +13158,14 @@
          {
           "loesung": [
            "0,00",
+           "0.00",
            "0,00 %",
+           "0,00%",
+           "0.00 %",
+           "0.00%",
            "0",
-           "0 %"
+           "0 %",
+           "0%"
           ],
           "punkte": 1
          }
@@ -13058,9 +13175,17 @@
          {
           "loesung": [
            "0,50",
+           "0.50",
            "0,50 %",
+           "0,50%",
+           "0.50 %",
+           "0.50%",
            "0,5",
-           "0,5 %"
+           "0.5",
+           "0,5 %",
+           "0,5%",
+           "0.5 %",
+           "0.5%"
           ],
           "punkte": 1
          }
@@ -13070,9 +13195,17 @@
          {
           "loesung": [
            "4,50",
+           "4.50",
            "4,50 %",
+           "4,50%",
+           "4.50 %",
+           "4.50%",
            "4,5",
-           "4,5 %"
+           "4.5",
+           "4,5 %",
+           "4,5%",
+           "4.5 %",
+           "4.5%"
           ],
           "punkte": 1
          }
@@ -13103,7 +13236,7 @@
       ],
       "hinweise": [
        {
-        "text": "Fehler nehmen zum Ende der Linie zu; Problem der Signalqualität am Busende, typisch Reflexionen durch fehlenden Abschluss, kein Fehler der Steuerung",
+        "text": "Fehler nehmen zum Ende der Linie zu: Problem der Signalqualität am Busende, nicht der Steuerung",
         "punkte": 3
        }
       ]
@@ -13367,7 +13500,7 @@
       ],
       "hinweise": [
        {
-        "text": "Nachrichten je Sekunde je Teilnehmer",
+        "text": "je Nachricht 1 000 ms / 50 ms = 20 pro Sekunde",
         "punkte": 1
        }
       ]
@@ -13495,15 +13628,15 @@
       },
       "loesung": [
        "Den Bus in zwei Segmente teilen, die über eine CAN-Bridge oder ein Gateway verbunden werden. Die Bridge empfängt jede Nachricht vollständig und sendet sie im anderen Segment neu, deshalb gilt die Längengrenze je Segment. Ein einfacher Repeater verlängert die zulässige Länge nicht. Jedes Segment bleibt unter 250 m und kann mit 250 kbit/s bei 30 % Last weiterlaufen.",
-       "Zykluszeiten unkritischer Nachrichten verlängern, etwa der Kraftfutterstationen von 50 ms auf 200 ms. Eine Bridge kann zusätzlich nur benötigte Nachrichten weiterleiten und so die Last je Segment senken."
+       "Mit 125 kbit/s arbeiten und die Zykluszeiten unkritischer Nachrichten verlängern. Für höchstens 50 % sind 62 500 bit/s erlaubt, also 500 Nachrichten/s. Werden zum Beispiel 12 der 30 Nachrichten von 50 ms auf 100 ms gestellt: 18 · 20 + 12 · 10 = 480 Nachrichten/s, 480 · 125 Bit = 60 000 bit/s = 48 %."
       ],
       "hinweise": [
        {
-        "text": "Bus in zwei Segmente teilen, über CAN-Bridge oder Gateway verbunden; Längengrenze gilt je Segment (ein Repeater hilft nicht), jedes Segment unter 250 m mit 250 kbit/s bei 30 %",
+        "text": "je richtige Lösung mit Beschreibung (3 P.), z. B. Bus in zwei Segmente teilen, über CAN-Bridge oder Gateway verbunden; Längengrenze gilt je Segment (ein Repeater hilft nicht), jedes Segment unter 250 m mit 250 kbit/s bei 30 %",
         "punkte": 3
        },
        {
-        "text": "Zykluszeiten unkritischer Nachrichten verlängern, etwa Kraftfutterstationen von 50 ms auf 200 ms, oder Bridge leitet nur benötigte Nachrichten weiter",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. bei 125 kbit/s Zykluszeiten unkritischer Nachrichten verlängern, bis höchstens 500 Nachrichten/s bleiben, etwa 12 Nachrichten von 50 ms auf 100 ms: 18 · 20 + 12 · 10 = 480 Nachrichten/s, 480 · 125 Bit = 60 000 bit/s = 48 %",
         "punkte": 2
        }
       ]
@@ -13700,11 +13833,11 @@
       ],
       "hinweise": [
        {
-        "text": "Umrichter koppelt über die parallele Motorleitung Störungen in die ungeschirmte Signalleitung ein; Versuch: Leitung getrennt oder geschirmt verlegen, Oszilloskop zeigt Störanteile im Takt der Schaltfrequenz",
+        "text": "je richtige Hypothese mit Beschreibung und Messung oder Versuch (3 P.), z. B. Umrichter koppelt über die parallele Motorleitung Störungen in die ungeschirmte Signalleitung ein; Versuch: Leitung getrennt oder geschirmt verlegen, Oszilloskop zeigt Störanteile im Takt der Schaltfrequenz",
         "punkte": 3
        },
        {
-        "text": "Ausgleichsströme über die Masse durch unterschiedliches Erdpotenzial; Messung: Spannung zwischen Sensor- und Modulmasse bei laufender Säge",
+        "text": "je richtige Hypothese mit Beschreibung und Messung oder Versuch (3 P.), z. B. Ausgleichsströme über die Masse durch unterschiedliches Erdpotenzial; Messung: Spannung zwischen Sensor- und Modulmasse bei laufender Säge",
         "punkte": 3
        }
       ]
@@ -14113,7 +14246,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Verbrauch in Kubikmetern."
+       "Berechnen Sie den Verbrauch in Kubikmetern. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -14257,11 +14390,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zähler als 32-Bit-Wert führen oder Zählerstand mindestens alle paar Stunden lesen",
+        "text": "je richtige Verbesserung mit Beschreibung (2 P.), z. B. Zähler als 32-Bit-Wert führen oder Zählerstand mindestens alle paar Stunden lesen",
         "punkte": 2
        },
        {
-        "text": "Plausibilitätsalarm bei Stundenverbrauch außerhalb des erwarteten Bereichs; Korrektur der Abrechnung dokumentieren",
+        "text": "je richtige Verbesserung mit Beschreibung (2 P.), z. B. Plausibilitätsalarm bei Stundenverbrauch außerhalb des erwarteten Bereichs; Korrektur der Abrechnung dokumentieren",
         "punkte": 2
        }
       ]
@@ -14602,7 +14735,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den zusätzlichen Widerstand in der Messleitung."
+       "Berechnen Sie den zusätzlichen Widerstand in der Messleitung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -14930,11 +15063,11 @@
       ],
       "hinweise": [
        {
-        "text": "alle Zertifikate mit Ablaufdatum in einer Liste führen und im Monitoring überwachen, Warnung etwa 60 und 14 Tage vorher",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. alle Zertifikate mit Ablaufdatum in einer Liste führen und im Monitoring überwachen, Warnung etwa 60 und 14 Tage vorher",
         "punkte": 2
        },
        {
-        "text": "automatische Erneuerung über ein Zertifikatsmanagement (Global Discovery Server oder ähnlich)",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. automatische Erneuerung über ein Zertifikatsmanagement (Global Discovery Server oder ähnlich)",
         "punkte": 2
        }
       ]
@@ -15282,35 +15415,13 @@
    ],
    "aufgabe": {
     "titel": "Umwälzpumpe steht still mit auffälligem Statuswort",
-    "punkte": 23,
+    "punkte": 21,
     "einleitung": [
      "Der Umrichter sitzt in einem kleinen Technikraum, dessen Lüfter seit gestern defekt ist."
     ],
     "teile": [
      {
-      "nr": "aa",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Binärdarstellung von 0x0489."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "0x0489 = 0000 0100 1000 1001 (binär)."
-      ],
-      "hinweise": [
-       {
-        "text": "0000 0100 1000 1001",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "ab",
+      "nr": "a",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie den Wert der Bits (0 oder 1) für 0x0489."
@@ -15383,7 +15494,7 @@
        "1"
       ],
       "loesung": [
-       "Gesetzt sind die Bits 0, 3, 7 und 10; Bit 1 und Bit 8 sind 0."
+       "0x0489 = 0000 0100 1000 1001 (binär). Gesetzt sind die Bits 0, 3, 7 und 10; Bit 1 und Bit 8 sind 0."
       ]
      },
      {
@@ -15605,7 +15716,11 @@
          {
           "loesung": [
            "0,003",
-           "0,003 %"
+           "0.003",
+           "0,003 %",
+           "0,003%",
+           "0.003 %",
+           "0.003%"
           ],
           "punkte": 1
          },
@@ -15623,9 +15738,17 @@
          {
           "loesung": [
            "0,4",
+           "0.4",
            "0,4 %",
+           "0,4%",
+           "0.4 %",
+           "0.4%",
            "0,40",
-           "0,40 %"
+           "0.40",
+           "0,40 %",
+           "0,40%",
+           "0.40 %",
+           "0.40%"
           ],
           "punkte": 1
          },
@@ -15643,7 +15766,11 @@
          {
           "loesung": [
            "0,02",
-           "0,02 %"
+           "0.02",
+           "0,02 %",
+           "0,02%",
+           "0.02 %",
+           "0.02%"
           ],
           "punkte": 1
          },
@@ -16088,9 +16215,14 @@
          {
           "loesung": [
            "3,00",
+           "3.00",
            "3,00 %",
+           "3,00%",
+           "3.00 %",
+           "3.00%",
            "3",
-           "3 %"
+           "3 %",
+           "3%"
           ],
           "punkte": 1
          }
@@ -16106,9 +16238,14 @@
          {
           "loesung": [
            "26,00",
+           "26.00",
            "26,00 %",
+           "26,00%",
+           "26.00 %",
+           "26.00%",
            "26",
-           "26 %"
+           "26 %",
+           "26%"
           ],
           "punkte": 1
          }
@@ -16124,9 +16261,14 @@
          {
           "loesung": [
            "1,00",
+           "1.00",
            "1,00 %",
+           "1,00%",
+           "1.00 %",
+           "1.00%",
            "1",
-           "1 %"
+           "1 %",
+           "1%"
           ],
           "punkte": 1
          }
@@ -16142,9 +16284,14 @@
          {
           "loesung": [
            "20,00",
+           "20.00",
            "20,00 %",
+           "20,00%",
+           "20.00 %",
+           "20.00%",
            "20",
-           "20 %"
+           "20 %",
+           "20%"
           ],
           "punkte": 1
          }
@@ -16441,7 +16588,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Spannung, die der Antrieb bei 6,0 V aus der Steuerung tatsächlich auswertet."
+       "Berechnen Sie die Spannung, die der Antrieb bei 6,0 V aus der Steuerung tatsächlich auswertet. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16470,7 +16617,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Klappenstellung in Prozent."
+       "Berechnen Sie die Klappenstellung in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -16535,11 +16682,11 @@
       ],
       "hinweise": [
        {
-        "text": "eigene Ader als Signalbezug zur Steuerung ohne Versorgungsstrom; durch die Signalader fließt nur ein sehr kleiner Strom",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. eigene Ader als Signalbezug zur Steuerung ohne Versorgungsstrom; durch die Signalader fließt nur ein sehr kleiner Strom",
         "punkte": 2
        },
        {
-        "text": "Versorgung vor Ort aus eigenem Netzteil im Dachgeschoss, oder Antriebe mit 4 bis 20 mA bzw. Bus",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. Versorgung vor Ort aus eigenem Netzteil im Dachgeschoss, oder Antriebe mit 4 bis 20 mA bzw. Bus",
         "punkte": 2
        }
       ]
@@ -16856,11 +17003,11 @@
       ],
       "hinweise": [
        {
-        "text": "Speisespannung erhöhen, soweit Messumformer und Ex-Trennbarriere das zulassen",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. Speisespannung erhöhen, soweit Messumformer und Ex-Trennbarriere das zulassen",
         "punkte": 2
        },
        {
-        "text": "Trennbarriere mit kleinerem Innenwiderstand oder Trennverstärker mit eigener Speisung; Anzeige vor Ort über die Leittechnik statt Schleifenanzeige",
+        "text": "je richtige Lösung mit Beschreibung (2 P.), z. B. Trennbarriere mit kleinerem Innenwiderstand oder Trennverstärker mit eigener Speisung; Anzeige vor Ort über die Leittechnik statt Schleifenanzeige",
         "punkte": 2
        }
       ]
@@ -17310,7 +17457,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzliche Datenmenge je Ladepunkt und Monat (30 Tage) in MB, wenn ein Ping mit Antwort 100 Byte verbraucht (1 MB = 1 000 000 Byte)."
+       "Berechnen Sie die zusätzliche Datenmenge je Ladepunkt und Monat (30 Tage) in MB, wenn ein Ping mit Antwort 100 Byte verbraucht (1 MB = 1 000 000 Byte). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17339,7 +17486,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge für alle acht Ladepunkte."
+       "Berechnen Sie die Datenmenge für alle acht Ladepunkte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17523,7 +17670,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte reservierte Leistung."
+       "Berechnen Sie die gesamte reservierte Leistung. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -17554,7 +17701,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel das Budget überschritten ist."
+       "Berechnen Sie, um wie viel das Budget überschritten ist. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -17846,7 +17993,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die geplante Gesamtdämpfung der Strecke SW3 zu SW4."
+       "Berechnen Sie die geplante Gesamtdämpfung der Strecke SW3 zu SW4. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -17878,7 +18025,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Empfangsleistung."
+       "Berechnen Sie die erwartete Empfangsleistung. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -17907,7 +18054,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zusätzliche Dämpfung gegenüber dem Messwert."
+       "Berechnen Sie die zusätzliche Dämpfung gegenüber dem Messwert. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -18165,7 +18312,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate, die allein durch die Broadcast-Rahmen am Port 12 entsteht."
+       "Berechnen Sie die Datenrate, die allein durch die Broadcast-Rahmen am Port 12 entsteht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -18259,11 +18406,11 @@
       ],
       "hinweise": [
        {
-        "text": "nur managed Switches mit RSTP oder Schleifenerkennung, die einen Port sperren",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. nur managed Switches mit RSTP oder Schleifenerkennung, die einen Port sperren",
         "punkte": 2
        },
        {
-        "text": "Broadcast-Begrenzung (Storm Control) an Port 12 oder VLANs je Anlagenteil",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Broadcast-Begrenzung (Storm Control) an Port 12 oder VLANs je Anlagenteil",
         "punkte": 2
        }
       ]
@@ -18355,8 +18502,7 @@
          {
           "loesung": [
            "3 213",
-           "3213",
-           "3.213"
+           "3213"
           ],
           "punkte": 1
          }
@@ -19110,7 +19256,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Periodendauer bei 0,1 K Hysterese in Minuten."
+       "Berechnen Sie die Periodendauer bei 0,1 K Hysterese in Minuten. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -19171,7 +19317,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, nach wie vielen Betriebsstunden das Schütz bei 0,1 K Hysterese seine Lebensdauer erreicht."
+       "Berechnen Sie, nach wie vielen Betriebsstunden das Schütz bei 0,1 K Hysterese seine Lebensdauer erreicht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19264,7 +19410,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Betriebsstunden bis zum Ende der Lebensdauer bei 1,0 K Hysterese."
+       "Berechnen Sie die Betriebsstunden bis zum Ende der Lebensdauer bei 1,0 K Hysterese. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19329,11 +19475,11 @@
       ],
       "hinweise": [
        {
-        "text": "Hysterese wieder auf 1,0 K, wenn die Fische 1 K Schwankung vertragen, verschlissenes Schütz tauschen",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Hysterese wieder auf 1,0 K, wenn die Fische 1 K Schwankung vertragen, verschlissenes Schütz tauschen",
         "punkte": 2
        },
        {
-        "text": "Halbleiterrelais, das verschleißfrei schaltet, oder Mindestlaufzeit und Mindestpause von etwa 2 Minuten",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Halbleiterrelais, das verschleißfrei schaltet, oder Mindestlaufzeit und Mindestpause von etwa 2 Minuten",
         "punkte": 2
        }
       ]
@@ -19566,11 +19712,11 @@
       ],
       "hinweise": [
        {
-        "text": "Modul auf 12 Bit einstellen wie das alte, Stufen etwa 16-mal feiner",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Modul auf 12 Bit einstellen wie das alte, Stufen etwa 16-mal feiner",
         "punkte": 2
        },
        {
-        "text": "Alarm mit Hysterese und Verzögerung, etwa unter 12,0 Pa für 10 s, Rücknahme über 12,5 Pa, oder gleitender Mittelwert",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Alarm mit Hysterese und Verzögerung, etwa unter 12,0 Pa für 10 s, Rücknahme über 12,5 Pa, oder gleitender Mittelwert",
         "punkte": 2
        }
       ]
@@ -19828,7 +19974,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge pro Tag in MB (1 MB = 1 000 000 Byte)."
+       "Berechnen Sie die Datenmenge pro Tag in MB (1 MB = 1 000 000 Byte). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -20006,7 +20152,9 @@
          {
           "loesung": [
            "1,8",
-           "1,80"
+           "1.8",
+           "1,80",
+           "1.80"
           ],
           "punkte": 1
          }
@@ -20021,7 +20169,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Wert der Gleitkommazahl."
+       "Berechnen Sie den Wert der Gleitkommazahl. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -20280,7 +20428,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die richtige Vorlauftemperatur."
+       "Berechnen Sie die richtige Vorlauftemperatur. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -20307,7 +20455,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die richtige Außentemperatur."
+       "Berechnen Sie die richtige Außentemperatur. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -20339,7 +20487,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Anlagendruck."
+       "Berechnen Sie den richtigen Anlagendruck. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -20454,11 +20602,11 @@
       ],
       "hinweise": [
        {
-        "text": "vor dem Scharfschalten von Alarmen Abnahmetest mit Vergleich aller Datenpunkte",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. vor dem Scharfschalten von Alarmen Abnahmetest mit Vergleich aller Datenpunkte",
         "punkte": 2
        },
        {
-        "text": "Plausibilitätsgrenzen (etwa Vorlauf 0 bis 100 °C, Druck 0 bis 4 bar), außerhalb Datenstörung statt Anlagenalarm; Datenpunktliste dokumentieren",
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Plausibilitätsgrenzen (etwa Vorlauf 0 bis 100 °C, Druck 0 bis 4 bar), außerhalb Datenstörung statt Anlagenalarm; Datenpunktliste dokumentieren",
         "punkte": 2
        }
       ]
