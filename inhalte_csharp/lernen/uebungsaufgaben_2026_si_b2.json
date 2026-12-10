@@ -8552,8 +8552,8 @@
    "herkunft": 138,
    "firma": "Schuhhandel Trittfest",
    "ausgangssituation": [
-    "Der Schuhhandel Trittfest verbindet 12 Filialen per MPLS mit der Zentrale, jede Leitung kostet 450 € je Monat.",
-    "Alternative SD-WAN: je Filiale zwei Internetanschlüsse verschiedener Anbieter zu je 90 € je Monat, Lizenz für die SD-WAN-Appliance 60 € je Monat, Appliance einmalig 800 € je Filiale, Projektkosten einmalig 15 000 €. Betrachtet werden 36 Monate."
+    "Der Schuhhandel Trittfest verbindet 12 Filialen per MPLS mit der Zentrale, jede Leitung kostet 450,00 € je Monat.",
+    "Alternative SD-WAN: je Filiale zwei Internetanschlüsse verschiedener Anbieter zu je 90,00 € je Monat, Lizenz für die SD-WAN-Appliance 60,00 € je Monat, Appliance einmalig 800,00 € je Filiale, Projektkosten einmalig 15.000,00 €. Betrachtet werden 36 Monate."
    ],
    "aufgabe": {
     "titel": "MPLS-Verbund durch SD-WAN ablösen",
@@ -8620,7 +8620,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von MPLS über 36 Monate. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von MPLS über 36 Monate. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
@@ -8631,7 +8631,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "12 · 450,00 € · 36 = 194 400,00 €"
+       "12 · 450,00 € · 36 = 194.400,00 €"
       ],
       "hinweise": [
        {
@@ -8644,7 +8644,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Gesamtkosten von SD-WAN über 36 Monate. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 4,
       "antwort": {
@@ -8655,9 +8655,9 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "monatlich 12 · (2 · 90,00 € + 60,00 €) = 2 880,00 €, über 36 Monate 103 680,00 €",
-       "einmalig 12 · 800,00 € + 15 000,00 € = 24 600,00 €",
-       "gesamt 128 280,00 €"
+       "monatlich 12 · (2 · 90,00 € + 60,00 €) = 2.880,00 €, über 36 Monate 103.680,00 €",
+       "einmalig 12 · 800,00 € + 15.000,00 € = 24.600,00 €",
+       "gesamt 128.280,00 €"
       ],
       "hinweise": [
        {
@@ -8685,9 +8685,9 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "MPLS monatlich 12 · 450,00 € = 5 400,00 €, SD-WAN monatlich 12 · (2 · 90,00 € + 60,00 €) = 2 880,00 €",
-       "Ersparnis 2 520,00 € je Monat",
-       "24 600,00 € / 2 520,00 € = 9,76, also nach 10 Monaten"
+       "MPLS monatlich 12 · 450,00 € = 5.400,00 €, SD-WAN monatlich 12 · (2 · 90,00 € + 60,00 €) = 2.880,00 €",
+       "Ersparnis 2.520,00 € je Monat",
+       "24.600,00 € / 2.520,00 € = 9,76, also nach 10 Monaten"
       ],
       "hinweise": [
        {
@@ -8713,10 +8713,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 130 000,00 €."
+       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 130.000,00 €."
       },
       "loesung": [
-       "(194 400,00 € − 128 280,00 €) / 194 400,00 € · 100 % = 34,01 %"
+       "(194.400,00 € − 128.280,00 €) / 194.400,00 € · 100 % = 34,01 %"
       ],
       "hinweise": [
        {
@@ -11965,7 +11965,7 @@
    "ausgangssituation": [
     "Die Berufsschule Wissensquell stattet alle Räume mit WLAN aus. Geplant sind 50 Access Points (38 Klassenräume je 1, Aula 4, Lehrerzimmer 2, Flure 6).",
     "In einem Klassenraum arbeiten bis zu 30 Schüler mit Tablets, je Tablet werden in der Spitze 2 Mbit/s angesetzt. Höchstens 60 % der Klassenräume nutzen das WLAN gleichzeitig intensiv. Der Internetanschluss hat 1 Gbit/s.",
-    "Für 5 Jahre liegen zwei Angebote vor (Stundensatz Betreuung 70 Euro). A (Controller vor Ort): Controller 6 500 Euro, AP je 420 Euro, Wartung 12 % des Controllerpreises pro Jahr, Betreuung 60 Stunden pro Jahr. B (Cloud-Verwaltung): AP je 480 Euro, Lizenz 95 Euro je AP und Jahr, Betreuung 20 Stunden pro Jahr."
+    "Für 5 Jahre liegen zwei Angebote vor (Stundensatz Betreuung 70,00 €). A (Controller vor Ort): Controller 6.500,00 €, AP je 420,00 €, Wartung 12 % des Controllerpreises pro Jahr, Betreuung 60 Stunden pro Jahr. B (Cloud-Verwaltung): AP je 480,00 €, Lizenz 95,00 € je AP und Jahr, Betreuung 20 Stunden pro Jahr."
    ],
    "aufgabe": {
     "titel": "Cloud-verwaltete Access Points für eine Berufsschule",
@@ -12077,21 +12077,21 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot A über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Angebot A über 5 Jahre. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 52400.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Anschaffung 6 500 + 50 · 420 = 27 500,00 Euro",
-       "Wartung 6 500 · 0,12 · 5 = 3 900,00 Euro",
-       "Betreuung 60 · 70 · 5 = 21 000,00 Euro",
-       "Summe 52 400,00 Euro"
+       "Anschaffung 6 500 + 50 · 420 = 27.500,00 €",
+       "Wartung 6 500 · 0,12 · 5 = 3.900,00 €",
+       "Betreuung 60 · 70 · 5 = 21.000,00 €",
+       "Summe 52.400,00 €"
       ],
       "hinweise": [
        {
@@ -12108,21 +12108,21 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Angebot B über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Angebot B über 5 Jahre. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 54750.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Anschaffung 50 · 480 = 24 000,00 Euro",
-       "Lizenzen 50 · 95 · 5 = 23 750,00 Euro",
-       "Betreuung 20 · 70 · 5 = 7 000,00 Euro",
-       "Summe 54 750,00 Euro"
+       "Anschaffung 50 · 480 = 24.000,00 €",
+       "Lizenzen 50 · 95 · 5 = 23.750,00 €",
+       "Betreuung 20 · 70 · 5 = 7.000,00 €",
+       "Summe 54.750,00 €"
       ],
       "hinweise": [
        {
@@ -12381,9 +12381,9 @@
    "firma": "Maschinenbau Drehmoment",
    "ausgangssituation": [
     "Die Maschinenbau Drehmoment GmbH mietet ein Bürogebäude auf der anderen Straßenseite, Luftlinie 180 m, freie Sicht zwischen den Dächern. Das Gebäude soll mit mindestens 1 Gbit/s ans Firmennetz angebunden werden. Betrachtet werden 5 Jahre.",
-    "A Eigene Glasfaser: Tiefbau mit Genehmigung 220 Euro je Meter, Trassenlänge 240 m, Material und Spleißarbeiten 3 000 Euro, Bauzeit etwa 4 Monate.",
-    "B Richtfunk: 2 Richtfunkeinheiten je 2 800 Euro, Montage 1 200 Euro, Wartung 300 Euro pro Jahr.",
-    "C Punkt-zu-Punkt-Leitung eines Providers: Einrichtung 1 500 Euro, 390 Euro pro Monat."
+    "A Eigene Glasfaser: Tiefbau mit Genehmigung 220,00 € je Meter, Trassenlänge 240 m, Material und Spleißarbeiten 3.000,00 €, Bauzeit etwa 4 Monate.",
+    "B Richtfunk: 2 Richtfunkeinheiten je 2.800,00 €, Montage 1.200,00 €, Wartung 300,00 € pro Jahr.",
+    "C Punkt-zu-Punkt-Leitung eines Providers: Einrichtung 1.500,00 €, 390,00 € pro Monat."
    ],
    "aufgabe": {
     "titel": "Zweites Gebäude über eine öffentliche Straße anbinden",
@@ -12396,19 +12396,19 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante A über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante A über 5 Jahre. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 55800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "240 · 220 = 52 800,00 Euro",
-       "52 800 + 3 000 = 55 800,00 Euro"
+       "240 · 220 = 52.800,00 €",
+       "52 800 + 3 000 = 55.800,00 €"
       ],
       "hinweise": [
        {
@@ -12421,20 +12421,20 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante B über 5 Jahre. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 8300.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 · 2 800 + 1 200 = 6 800,00 Euro",
-       "Wartung 5 · 300 = 1 500,00 Euro",
-       "Summe 8 300,00 Euro"
+       "2 · 2 800 + 1 200 = 6.800,00 €",
+       "Wartung 5 · 300 = 1.500,00 €",
+       "Summe 8.300,00 €"
       ],
       "hinweise": [
        {
@@ -12447,19 +12447,19 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante C über 5 Jahre. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante C über 5 Jahre. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 24900.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "390 · 60 = 23 400,00 Euro",
-       "1 500 + 23 400 = 24 900,00 Euro"
+       "390 · 60 = 23.400,00 €",
+       "1 500 + 23 400 = 24.900,00 €"
       ],
       "hinweise": [
        {
@@ -12508,8 +12508,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "A + B = 64 100,00 Euro, A + C = 80 700,00 Euro, B + C = 33 200,00 Euro.",
-       "Am günstigsten ist die Kombination B + C mit 33 200,00 Euro über 5 Jahre."
+       "A + B = 64.100,00 €, A + C = 80.700,00 €, B + C = 33.200,00 €.",
+       "Am günstigsten ist die Kombination B + C mit 33.200,00 € über 5 Jahre."
       ],
       "hinweise": [
        {
@@ -13031,7 +13031,7 @@
    "ausgangssituation": [
     "Die Werkhalle des Stanzwerks Blechform ist 150 m lang. Geplant sind 64 Anschlüsse für Maschinenterminals und Access Points, gleichmäßig über die Länge verteilt.",
     "Die Kabel laufen auf einer Kabeltrasse in 6 m Höhe. Jede Strecke braucht zusätzlich 6 m Abstieg zur Dose und 6 m Aufstieg am Verteiler. Der Elektriker schlägt vor, den Verteiler an eine Stirnseite der Halle zu setzen. Das fest verlegte Kabel (Permanent Link) darf höchstens 90 m lang sein.",
-    "Kabel gibt es auf Trommeln zu 500 m für je 380 Euro. Pro Trommel können nur ganze Strecken abgelängt werden. Planen Sie mit einer mittleren Streckenlänge von 51 m (einschließlich Auf- und Abstieg und Reserve)."
+    "Kabel gibt es auf Trommeln zu 500 m für je 380,00 €. Pro Trommel können nur ganze Strecken abgelängt werden. Planen Sie mit einer mittleren Streckenlänge von 51 m (einschließlich Auf- und Abstieg und Reserve)."
    ],
    "aufgabe": {
     "titel": "Kabelbedarf und Verteilerstandort in einer Werkhalle",
@@ -13167,12 +13167,12 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Trommeln. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten der Trommeln. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 3040.00,
        "toleranz": 0.005,
        "ersatz_ergebnis": 2660.00,
@@ -13183,7 +13183,7 @@
        "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit 7 Trommeln."
       },
       "loesung": [
-       "8 · 380 = 3 040,00 Euro"
+       "8 · 380 = 3.040,00 €"
       ],
       "hinweise": [
        {
@@ -14597,7 +14597,7 @@
     "Der Abwasserverband Klarstrom vernetzt die Leitwarte seiner Kläranlage mit 8 Außenstationen (Pumpwerke, Becken, Gebläse). Die Steuerungen melden einen Fehler, wenn die Verbindung länger als 500 ms unterbrochen ist.",
     "Variante Stern: je eine Glasfaser von der Leitwarte zu jeder Station. Entfernungen: 180, 240, 310, 150, 420, 380, 260 und 200 m. Für Redundanz erhält jede Station zwei Fasern auf getrennten Wegen, jeweils gleich lang gerechnet.",
     "Variante Ring (Abschnittslängen): Leitwarte bis S1 180 m, S1 bis S2 120 m, S2 bis S3 150 m, S3 bis S4 200 m, S4 bis S5 170 m, S5 bis S6 90 m, S6 bis S7 140 m, S7 bis S8 110 m, S8 zurück zur Leitwarte 200 m.",
-    "Verlegung inklusive Tiefbau: 45 Euro pro Meter. Umschaltzeit im Ring: RSTP laut Hersteller bis 2 s, MRP (Media Redundancy Protocol) höchstens 200 ms."
+    "Verlegung inklusive Tiefbau: 45,00 € pro Meter. Umschaltzeit im Ring: RSTP laut Hersteller bis 2 s, MRP (Media Redundancy Protocol) höchstens 200 ms."
    ],
    "aufgabe": {
     "titel": "Ringnetz für die Steuerungstechnik einer Kläranlage",
@@ -14635,12 +14635,12 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des redundanten Sterns. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten des redundanten Sterns. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 192600.00,
        "toleranz": 0.005,
        "ersatz_ergebnis": 180000.00,
@@ -14651,7 +14651,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 4 000 m."
       },
       "loesung": [
-       "4 280 · 45 = 192 600,00 Euro"
+       "4 280 · 45 = 192.600,00 €"
       ],
       "hinweise": [
        {
@@ -14688,12 +14688,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Rings. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten des Rings. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 61200.00,
        "toleranz": 0.005,
        "ersatz_ergebnis": 63000.00,
@@ -14704,7 +14704,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 1 400 m."
       },
       "loesung": [
-       "1 360 · 45 = 61 200,00 Euro"
+       "1 360 · 45 = 61.200,00 €"
       ],
       "hinweise": [
        {
@@ -17749,7 +17749,7 @@
     "Die Diözesanverwaltung Glockenau betreibt in ihrem Rechenzentrum 40 VMs (Mitgliederverwaltung, Finanzbuchhaltung, Personalverwaltung der Kitas, Mail, Dateiablage, Webseiten). Alle VMs liegen im Servernetz 10.8.0.0/24. Die Firewall kontrolliert nur den Verkehr zwischen Servernetz, Clients und Internet.",
     "Eine zweiwöchige Auswertung ergab: Zwischen den VMs werden nur 46 verschiedene Verbindungen wirklich gebraucht. Vereinfacht zählt jede benötigte Verbindung als ein VM-Paar.",
     "Variante A: 6 VLANs, Verkehr zwischen ihnen über die zentrale Firewall. Sie schafft mit IPS 2 Gbit/s und ist heute in der Spitze mit 0,8 Gbit/s belastet. Zwischen den Servern fließen in der Spitze 1,5 Gbit/s, davon würden 70 % die neuen VLAN-Grenzen überqueren.",
-    "Variante B: verteilte Firewall im Hypervisor (Mikrosegmentierung), Regeln direkt an der virtuellen Netzwerkkarte jeder VM. Kosten 90 Euro je CPU-Sockel und Monat, der Cluster hat 4 Hosts mit je 2 Sockeln."
+    "Variante B: verteilte Firewall im Hypervisor (Mikrosegmentierung), Regeln direkt an der virtuellen Netzwerkkarte jeder VM. Kosten 90,00 € je CPU-Sockel und Monat, der Cluster hat 4 Hosts mit je 2 Sockeln."
    ],
    "aufgabe": {
     "titel": "Server mit Mikrosegmentierung gegen Seitwärtsbewegungen schützen",
@@ -17890,19 +17890,19 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten von Variante B pro Jahr. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie die Kosten von Variante B pro Jahr. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 8640.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "4 · 2 = 8 Sockel",
-       "8 · 90 · 12 = 8 640,00 Euro"
+       "8 · 90 · 12 = 8.640,00 €"
       ],
       "hinweise": [
        {
@@ -20718,9 +20718,9 @@
    "herkunft": 200,
    "firma": "Pflanzenversand Grünzweig",
    "ausgangssituation": [
-    "Der Pflanzenversand Grünzweig macht in den 5 Tagen vor dem Valentinstag 1,2 Mio. Euro Umsatz, rund um die Uhr gleich verteilt. Der Deckungsbeitrag beträgt 35 % des Umsatzes. Der Webshop läuft bei einem Hoster mit 1 Gbit/s Anbindung.",
+    "Der Pflanzenversand Grünzweig macht in den 5 Tagen vor dem Valentinstag 1,2 Mio. € Umsatz, rund um die Uhr gleich verteilt. Der Deckungsbeitrag beträgt 35 % des Umsatzes. Der Webshop läuft bei einem Hoster mit 1 Gbit/s Anbindung.",
     "Am 12. Februar war der Shop 6 Stunden nicht erreichbar. Die Analyse zeigt: 40 Gbit/s DNS-Antworten aus dem Internet trafen den Shop. Kurz vorher kam eine E-Mail mit einer Lösegeldforderung.",
-    "Eine DNS-Anfrage ist 64 Byte groß, die Antwort 3 200 Byte. Ein DDoS-Schutzdienst des Hosters kostet 490 Euro pro Monat."
+    "Eine DNS-Anfrage ist 64 Byte groß, die Antwort 3 200 Byte. Ein DDoS-Schutzdienst des Hosters kostet 490,00 € pro Monat."
    ],
    "aufgabe": {
     "titel": "DDoS-Angriff vor dem Valentinstag",
@@ -20813,20 +20813,20 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Verlust an Deckungsbeitrag durch den Ausfall. Geben Sie das Ergebnis in Euro mit zwei Nachkommastellen an."
+       "Berechnen Sie den Verlust an Deckungsbeitrag durch den Ausfall. Geben Sie das Ergebnis in € mit zwei Nachkommastellen an."
       ],
       "punkte": 5,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 21000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 3
       },
       "loesung": [
-       "1 200 000,00 Euro / (5 · 24 h) = 10 000,00 Euro Umsatz je Stunde",
-       "6 h · 10 000,00 Euro = 60 000,00 Euro Umsatz",
-       "60 000,00 Euro · 0,35 = 21 000,00 Euro"
+       "1.200.000,00 € / (5 · 24 h) = 10.000,00 € Umsatz je Stunde",
+       "6 h · 10.000,00 € = 60.000,00 € Umsatz",
+       "60.000,00 € · 0,35 = 21.000,00 €"
       ],
       "hinweise": [
        {
@@ -20852,11 +20852,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja. Die Jahreskosten betragen 12 · 490 = 5 880 Euro und liegen deutlich unter dem Verlust aus Teil d. Der Dienst lohnt sich schon bei einem einzigen Angriff."
+       "Ja. Die Jahreskosten betragen 12 · 490 = 5.880,00 € und liegen deutlich unter dem Verlust aus Teil d. Der Dienst lohnt sich schon bei einem einzigen Angriff."
       ],
       "hinweise": [
        {
-        "text": "ja: die Jahreskosten von 12 · 490 = 5 880 Euro liegen deutlich unter dem Verlust aus Teil d, der Dienst lohnt sich schon bei einem Angriff",
+        "text": "ja: die Jahreskosten von 12 · 490 = 5.880,00 € liegen deutlich unter dem Verlust aus Teil d, der Dienst lohnt sich schon bei einem Angriff",
         "punkte": 3
        }
       ]
