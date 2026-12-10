@@ -29739,7 +29739,7 @@
        "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe",
        "FROM leistung",
        "GROUP BY monat, bereich;",
-       "Ergebnis: 2026-08 Arznei 1 85.20; 2026-08 Krankenhaus 2 6000.00; 2026-09 Arznei 2.162.80."
+       "Ergebnis: 2026-08 Arznei 1 85.20; 2026-08 Krankenhaus 2 6000.00; 2026-09 Arznei 2 162.80."
       ],
       "hinweise": [
        {
