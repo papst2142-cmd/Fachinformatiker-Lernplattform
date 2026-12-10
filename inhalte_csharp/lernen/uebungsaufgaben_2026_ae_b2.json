@@ -609,7 +609,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -636,7 +636,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -663,7 +663,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -690,7 +690,7 @@
       "nr": "dd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1279,7 +1279,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für diesen Fall, welche Klasse welche Rolle des Musters übernimmt."
+       "Ergänzen Sie für das Adapter-Muster in diesem Fall die Tabelle der Rollen."
       ],
       "punkte": 3,
       "antwort": {
@@ -1310,11 +1310,12 @@
          }
         ],
         [
-         "Adapter",
+         "vom Adapter umzusetzende Methode des Ziels",
          {
           "loesung": [
-           "AltGeraetAdapter",
-           "Klasse AltGeraetAdapter"
+           "lies",
+           "lies()",
+           "Messwert lies()"
           ],
           "punkte": 1
          }
@@ -1324,7 +1325,7 @@
       "loesung": [
        "Ziel (Target): das Interface Messquelle, das die Praxissoftware erwartet.",
        "Adaptierter (Adaptee): die Klasse AltGeraet mit der unpassenden Methode abfrage().",
-       "Adapter: die neue Klasse AltGeraetAdapter, die Messquelle implementiert und intern AltGeraet nutzt."
+       "Der Adapter implementiert Messquelle, setzt also die Methode lies() um, und ruft darin abfrage() von AltGeraet auf."
       ],
       "anlagen": [
        "1"
@@ -1903,9 +1904,9 @@
    "bereich": "b2",
    "thema": "Programmcode und Programmiersprache",
    "herkunft": 173,
-   "firma": "Gesamtschule am Mühlbach",
+   "firma": "Gesamtschule am Eichenhain",
    "ausgangssituation": [
-    "Die Gesamtschule am Mühlbach erfasst Wahlen für Arbeitsgemeinschaften. Ein Python-Skript wertet die Daten aus dem Webformular aus (Anlage 1). Doppelte Einträge entstehen, wenn Schüler zweimal auf Senden klicken.",
+    "Die Gesamtschule am Eichenhain erfasst Wahlen für Arbeitsgemeinschaften. Ein Python-Skript wertet die Daten aus dem Webformular aus (Anlage 1). Doppelte Einträge entstehen, wenn Schüler zweimal auf Senden klicken.",
     "Für das nächste Halbjahr sollen zusätzlich umgesetzt werden: (1) eine Warteliste je Kurs, die in der Reihenfolge der Anmeldung abgearbeitet wird, (2) die schnelle Prüfung, ob eine Schülernummer bereits erfasst ist, (3) die Zuordnung jedes Kurses zu seinen Teilnehmern ohne Doppelte."
    ],
    "anlagen": [
@@ -2353,7 +2354,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2477,7 +2478,8 @@
       "loesung": [
        "Leere Felder und Texte wie abc werden nicht abgefangen.",
        "Das eigene split bricht bei Feldern mit Semikolon in Anführungszeichen, das Modul csv beachtet diese Regeln.",
-       "Ein Byte Order Mark am Dateianfang würde mit utf-8 im ersten Spaltennamen landen, utf-8-sig entfernt es."
+       "Ein Byte Order Mark am Dateianfang würde mit utf-8 im ersten Spaltennamen landen, utf-8-sig entfernt es.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "anlagen": [
        "2"
@@ -2541,7 +2543,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gewichtssummen je Zone und die protokollierten Zeilennummern (Kopfzeile ist Zeile 1)."
+       "Ermitteln Sie die Gewichtssummen je Zone in kg und die protokollierten Zeilennummern (Kopfzeile ist Zeile 1)."
       ],
       "punkte": 5,
       "antwort": {
@@ -2608,9 +2610,9 @@
    "bereich": "b2",
    "thema": "Programmcode und Programmiersprache",
    "herkunft": 176,
-   "firma": "Stadtbibliothek Brunnfelden",
+   "firma": "Stadtbibliothek Musterstadt Nord",
    "ausgangssituation": [
-    "Die Stadtbibliothek Brunnfelden bietet eine Katalogsuche im Internet. Den Java-Code dazu zeigt Anlage 1, die Tabelle medien Anlage 2. Die Datenbankverbindung nutzt das Konto des Datenbankadministrators."
+    "Die Stadtbibliothek Musterstadt Nord bietet eine Katalogsuche im Internet. Den Java-Code dazu zeigt Anlage 1, die Tabelle medien Anlage 2. Die Datenbankverbindung nutzt das Konto des Datenbankadministrators."
    ],
    "anlagen": [
     {
@@ -2660,7 +2662,7 @@
       ],
       [
        "5",
-       "Sterne über Brunnfelden",
+       "Sterne über Musterstadt",
        "Ochs",
        "0"
       ]
@@ -4418,7 +4420,8 @@
       "loesung": [
        "leere catch-Blöcke, die Fehler verschlucken",
        "pauschales Fangen von Exception ohne Behandlung",
-       "Ausnahme ohne Ursache neu werfen (Stacktrace geht verloren)"
+       "Ausnahme ohne Ursache neu werfen (Stacktrace geht verloren)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -4547,7 +4550,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze) (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4574,7 +4577,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für PKW mit 21 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Sollwert für PKW mit 21 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4605,7 +4608,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4636,7 +4639,7 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4846,7 +4849,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4870,7 +4873,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4894,7 +4897,7 @@
       "nr": "ec",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5093,7 +5096,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis dieses Gerichts. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis dieses Gerichts (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5833,7 +5836,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Ergebnis Ihrer Auswertung. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie das Ergebnis Ihrer Auswertung in m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5892,9 +5895,9 @@
    "bereich": "b2",
    "thema": "Programmcode und Programmiersprache",
    "herkunft": 189,
-   "firma": "Pension Haus Ortlieb",
+   "firma": "Pension Haus Sonnentau",
    "ausgangssituation": [
-    "Die Pension Haus Ortlieb betreibt auf ihrer Webseite ein Gästebuch. Einträge werden in einer Datenbank gespeichert und für alle Besucher angezeigt. Den Python-Code für die Anzeige und zwei Einträge zeigt Anlage 1.",
+    "Die Pension Haus Sonnentau betreibt auf ihrer Webseite ein Gästebuch. Einträge werden in einer Datenbank gespeichert und für alle Besucher angezeigt. Den Python-Code für die Anzeige und zwei Einträge zeigt Anlage 1.",
     "Die Anmeldung der Pensionsinhaberin für die Verwaltung läuft über ein Sitzungs-Cookie auf derselben Seite."
    ],
    "anlagen": [
@@ -6147,7 +6150,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Schaden, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Schaden in Euro, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6266,7 +6269,8 @@
       },
       "loesung": [
        "Geheimnissuche (Secret Scanning) als Pre-Commit-Hook und in der CI-Pipeline",
-       "Konfigurationsdateien mit Geheimnissen in .gitignore, im Repository nur eine Vorlage ohne Werte"
+       "Konfigurationsdateien mit Geheimnissen in .gitignore, im Repository nur eine Vorlage ohne Werte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -7061,9 +7065,9 @@
    "bereich": "b2",
    "thema": "Programmcode und Programmiersprache",
    "herkunft": 194,
-   "firma": "KC Ottersee",
+   "firma": "KC Otterbucht",
    "ausgangssituation": [
-    "Der Kanuclub KC Ottersee meldet seine Mitglieder an einen erfundenen regionalen Paddelverband. Der Verband erwartet JSON. Das Vereinsprogramm in Python enthält den Code aus Anlage 1.",
+    "Der Kanuclub KC Otterbucht meldet seine Mitglieder an einen erfundenen regionalen Paddelverband. Der Verband erwartet JSON. Das Vereinsprogramm in Python enthält den Code aus Anlage 1.",
     "Der Verband kündigt Version 2 seiner Schnittstelle an: statt name gibt es vorname und nachname. Version 1 wird noch zwölf Monate angenommen."
    ],
    "anlagen": [
@@ -7278,7 +7282,7 @@
       "nr": "f",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit Ihrer Funktion den Wert zum 30.10.2026 für den Eintritt am 15.11.2019 und am 01.04.2019."
+       "Ermitteln Sie mit Ihrer Funktion die vollen Mitgliedsjahre zum 30.10.2026 (in Jahren) für den Eintritt am 15.11.2019 und am 01.04.2019."
       ],
       "punkte": 2,
       "antwort": {
@@ -7477,7 +7481,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bestellwert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bestellwert (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -9111,7 +9115,8 @@
       "loesung": [
        "Pflichtwerte im Konstruktor prüfen (ArgumentNullException.ThrowIfNull)",
        "Null-Objekt wie Adresse.Unbekannt verwenden",
-       "Standardwert mit ?? setzen"
+       "Standardwert mit ?? setzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -9664,7 +9669,8 @@
        "wechselseitiger Ausschluss",
        "Halten und Warten",
        "keine Unterbrechbarkeit (kein Entzug)",
-       "zyklisches Warten"
+       "zyklisches Warten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9912,7 +9918,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Gesamtsumme beider Salden am Ende. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Gesamtsumme beider Salden am Ende (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10044,7 +10050,8 @@
       },
       "loesung": [
        "Path Traversal: über ../ oder absolute Pfade verlässt der Zugriff den vorgesehenen Ordner",
-       "Unsichere direkte Objektreferenz: der Mandant wird aus der Anfrage übernommen statt aus der Anmeldung"
+       "Unsichere direkte Objektreferenz: der Mandant wird aus der Anfrage übernommen statt aus der Anmeldung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "anlagen": [
        "1"
@@ -10475,9 +10482,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 207,
-   "firma": "Fitnessstudio Eisenstemme Brakow",
+   "firma": "Fitnessstudio Eisenstemme",
    "ausgangssituation": [
-    "Das Fitnessstudio Eisenstemme Brakow gibt Mitgliedskarten mit neunstelliger Nummer aus. Die letzte Stelle ist eine Prüfziffer nach dem Luhn-Verfahren (Anlage 1). Am Eingang tippen Mitglieder die Nummer ein, wenn der Kartenleser ausfällt. Tippfehler sollen sofort auffallen.",
+    "Das Fitnessstudio Eisenstemme gibt Mitgliedskarten mit neunstelliger Nummer aus. Die letzte Stelle ist eine Prüfziffer nach dem Luhn-Verfahren (Anlage 1). Am Eingang tippen Mitglieder die Nummer ein, wenn der Kartenleser ausfällt. Tippfehler sollen sofort auffallen.",
     "Die Mitgliedsnummer ohne Prüfziffer lautet 52814736."
    ],
    "anlagen": [
@@ -10494,7 +10501,7 @@
    ],
    "aufgabe": {
     "titel": "Luhn-Prüfziffer für Mitgliedskarten",
-    "punkte": 21,
+    "punkte": 23,
     "einleitung": [],
     "teile": [
      {
@@ -10581,9 +10588,9 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ein Mitglied tippt 528147369 ein, ein anderes 582147366. Ergänzen Sie die Tabelle mit den Luhn-Summen beider Eingaben und ob die Eingabe gültig ist."
+       "Am Eingang werden die Nummern 528147369, 582147366 und 309514271 eingetippt. Ergänzen Sie die Tabelle mit der Luhn-Summe und ob die Eingabe gültig ist."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -10623,12 +10630,29 @@
           ],
           "punkte": 1
          }
+        ],
+        [
+         "309514271",
+         {
+          "loesung": [
+           "30"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja",
+           "gültig"
+          ],
+          "punkte": 1
+         }
         ]
        ]
       },
       "loesung": [
        "528147369 hat die Luhn-Summe 43 und wird als ungültig erkannt.",
-       "582147366 (Nachbarziffern 2 und 8 vertauscht) hat die Luhn-Summe 37 und wird ebenfalls erkannt."
+       "582147366 (Nachbarziffern 2 und 8 vertauscht) hat die Luhn-Summe 37 und wird ebenfalls erkannt.",
+       "309514271 hat die Luhn-Summe 30 und ist gültig."
       ],
       "anlagen": [
        "1"
@@ -10675,9 +10699,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 208,
-   "firma": "Hofladen Gut Hasselkamp",
+   "firma": "Hofladen Gut Sonnenacker",
    "ausgangssituation": [
-    "Der Hofladen Gut Hasselkamp druckt für Käse, Honig und Wurst eigene Strichcode-Etiketten. Für interne Artikel ist der Präfixbereich 20 bis 29 vorgesehen. Das Kassenprogramm soll beim Anlegen eines Artikels die Prüfziffer der EAN-13 selbst berechnen (Regel in Anlage 1).",
+    "Der Hofladen Gut Sonnenacker druckt für Käse, Honig und Wurst eigene Strichcode-Etiketten. Für interne Artikel ist der Präfixbereich 20 bis 29 vorgesehen. Das Kassenprogramm soll beim Anlegen eines Artikels die Prüfziffer der EAN-13 selbst berechnen (Regel in Anlage 1).",
     "Neuer Artikel Bergkäse, die ersten 12 Ziffern: 240123500315"
    ],
    "anlagen": [
@@ -10860,9 +10884,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 209,
-   "firma": "TSV Grünwiese-Elmsau",
+   "firma": "TSV Musterstadt-Grünwiese",
    "ausgangssituation": [
-    "Der TSV Grünwiese-Elmsau verwaltet 800 Mitglieder und zieht die Beiträge per Lastschrift ein. Bisher scheitern jedes Jahr Lastschriften an falsch erfassten IBAN. Die Vereinssoftware soll die IBAN deshalb schon bei der Eingabe prüfen und für neue Konten die Prüfziffern selbst bilden (Verfahren in Anlage 1).",
+    "Der TSV Musterstadt-Grünwiese verwaltet 800 Mitglieder und zieht die Beiträge per Lastschrift ein. Bisher scheitern jedes Jahr Lastschriften an falsch erfassten IBAN. Die Vereinssoftware soll die IBAN deshalb schon bei der Eingabe prüfen und für neue Konten die Prüfziffern selbst bilden (Verfahren in Anlage 1).",
     "Testdaten (frei erfunden): Bankleitzahl 99912345, Kontonummer 4711815"
    ],
    "anlagen": [
@@ -11530,7 +11554,8 @@
       },
       "loesung": [
        "bester Fall (bereits sortiert): O(n), jeder Durchlauf endet nach einem Vergleich",
-       "schlechtester Fall (absteigend sortiert): O(n²) mit n * (n - 1) / 2 Verschiebungen"
+       "schlechtester Fall (absteigend sortiert): O(n²) mit n * (n - 1) / 2 Verschiebungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -11780,7 +11805,8 @@
       },
       "loesung": [
        "stabiles Verfahren wie Insertionsort oder Mergesort einsetzen, die bei Gleichheit nicht tauschen",
-       "Vergleich um den Namen als zweiten Schlüssel ergänzen"
+       "Vergleich um den Namen als zweiten Schlüssel ergänzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -11792,9 +11818,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 213,
-   "firma": "Umweltlabor Haselbrunn",
+   "firma": "Umweltlabor Dr. Haselmann",
    "ausgangssituation": [
-    "Das Umweltlabor Haselbrunn misst stündlich Nitratwerte an Brunnen. Die Messreihen sollen sortiert werden, um Median und Ausreißer zu bestimmen. Ein Kollege schlägt Mergesort vor (Anlage 1).",
+    "Das Umweltlabor Dr. Haselmann misst stündlich Nitratwerte an Brunnen. Die Messreihen sollen sortiert werden, um Median und Ausreißer zu bestimmen. Ein Kollege schlägt Mergesort vor (Anlage 1).",
     "Die Funktion mische vergleicht jeweils die vordersten Elemente beider Listen und übernimmt das kleinere. Ist eine Liste leer, wird der Rest der anderen ohne Vergleich angehängt.",
     "Testreihe: [52, 18, 7, 33, 61, 4, 29, 15]"
    ],
@@ -12653,7 +12679,8 @@
       },
       "loesung": [
        "der Katalog ist sortiert",
-       "direkter Zugriff über den Index ist möglich"
+       "direkter Zugriff über den Index ist möglich",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12665,9 +12692,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 216,
-   "firma": "Stadtbibliothek Moorhagen",
+   "firma": "Stadtbibliothek Musterstadt Mitte",
    "ausgangssituation": [
-    "Die Stadtbibliothek Moorhagen hat ihr Ausleihprogramm erweitert. Seit dem Update friert die Ausleihe manchmal ein, wenn ein Medium gesucht wird. Ein Kollege hat die Suche über die sortierten Mediennummern geändert (Anlage 1, Zeilennummern als Kommentar).",
+    "Die Stadtbibliothek Musterstadt Mitte hat ihr Ausleihprogramm erweitert. Seit dem Update friert die Ausleihe manchmal ein, wenn ein Medium gesucht wird. Ein Kollege hat die Suche über die sortierten Mediennummern geändert (Anlage 1, Zeilennummern als Kommentar).",
     "Testdaten: a = [3, 8, 12, 20]"
    ],
    "anlagen": [
@@ -12914,7 +12941,8 @@
       },
       "loesung": [
        "Suche nach dem ersten und dem letzten Element, erwartet Index 0 bzw. Index 3",
-       "Suche nach einem fehlenden Wert wie 10 oder in einer leeren Liste, erwartet -1"
+       "Suche nach einem fehlenden Wert wie 10 oder in einer leeren Liste, erwartet -1",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -13191,7 +13219,8 @@
       },
       "loesung": [
        "bereits besuchte Ordner in einer Menge merken und kein zweites Mal betreten",
-       "Verknüpfungen grundsätzlich nicht verfolgen"
+       "Verknüpfungen grundsätzlich nicht verfolgen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -13464,9 +13493,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 219,
-   "firma": "Logistikzentrum Ostkai Velmar",
+   "firma": "Logistikzentrum Ostkai Musterhafen",
    "ausgangssituation": [
-    "Das Logistikzentrum Ostkai Velmar lagert empfindliche Kisten in Stapeln. Eine größere Kiste darf nie auf einer kleineren stehen. Ein Roboterarm soll einen Stapel von Platz A nach Platz C umsetzen und darf Platz B als Zwischenlager nutzen. Er bewegt immer nur die oberste Kiste.",
+    "Das Logistikzentrum Ostkai Musterhafen lagert empfindliche Kisten in Stapeln. Eine größere Kiste darf nie auf einer kleineren stehen. Ein Roboterarm soll einen Stapel von Platz A nach Platz C umsetzen und darf Platz B als Zwischenlager nutzen. Er bewegt immer nur die oberste Kiste.",
     "Die Steuerung nutzt die rekursive Prozedur aus Anlage 1."
    ],
    "anlagen": [
@@ -13667,7 +13696,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie B(4)."
+       "Berechnen Sie B(4) (Zahl der Bewegungen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13954,7 +13983,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die erwartete Laufzeit von C für n = 200 000 mit ungerundeten Logarithmen (Ergebnis in Millisekunden). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -14376,9 +14405,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 222,
-   "firma": "Bürgeramt der Stadt Wendelsau",
+   "firma": "Bürgeramt der Stadt Musterstadt",
    "ausgangssituation": [
-    "Das Bürgeramt der Stadt Wendelsau zeigt Wartenummern auf einem Bildschirm an. Die Anzeige läuft auf einem kleinen Steuergerät mit wenig Speicher. Die wartenden Nummern werden deshalb in einem Ringpuffer mit fester Größe 5 gehalten. Gemerkt werden kopf (Index des ältesten Eintrags) und anzahl (Anlage 1).",
+    "Das Bürgeramt der Stadt Musterstadt zeigt Wartenummern auf einem Bildschirm an. Die Anzeige läuft auf einem kleinen Steuergerät mit wenig Speicher. Die wartenden Nummern werden deshalb in einem Ringpuffer mit fester Größe 5 gehalten. Gemerkt werden kopf (Index des ältesten Eintrags) und anzahl (Anlage 1).",
     "Start: kopf = 0, anzahl = 0, der Puffer ist leer. Ablauf: einreihen A, B, C, D; aufrufen; aufrufen; einreihen E, F, G; aufrufen; einreihen H; einreihen I"
    ],
    "anlagen": [
@@ -15150,7 +15179,8 @@
       },
       "loesung": [
        "selbstbalancierende Bäume wie AVL- oder Rot-Schwarz-Bäume",
-       "Einfügen in gemischter Reihenfolge, zum Beispiel immer zuerst das mittlere Element"
+       "Einfügen in gemischter Reihenfolge, zum Beispiel immer zuerst das mittlere Element",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15412,7 +15442,8 @@
       },
       "loesung": [
        "quadratisches Sondieren oder doppeltes Hashing statt linearem Sondieren",
-       "größere Tabelle mit einer Primzahl als Größe, Belegungsgrad unter etwa 70 Prozent"
+       "größere Tabelle mit einer Primzahl als Größe, Belegungsgrad unter etwa 70 Prozent",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -15450,9 +15481,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 226,
-   "firma": "Ruderverein Silberau 1921",
+   "firma": "Ruderverein Silberwelle 1921",
    "ausgangssituation": [
-    "Der Ruderverein Silberau 1921 speichert die Rechte im Mitgliederportal als eine Ganzzahl. Jedes Recht belegt ein Bit (Anlage 1).",
+    "Der Ruderverein Silberwelle 1921 speichert die Rechte im Mitgliederportal als eine Ganzzahl. Jedes Recht belegt ein Bit (Anlage 1).",
     "Die Kassenwartin Frau Ilić hat aktuell den Wert rechte = 11. Operatoren: UND (&), ODER (|), XOR (^), NICHT (~)"
    ],
    "anlagen": [
@@ -15549,7 +15580,8 @@
       "loesung": [
        "LESEN",
        "SCHREIBEN",
-       "ADMIN"
+       "ADMIN",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "anlagen": [
        "1"
@@ -15999,7 +16031,8 @@
       },
       "loesung": [
        "verbrauch = 0: Division durch null, die Schleife liefe ebenfalls endlos",
-       "Anfangsbestand höchstens 10: tag = 0"
+       "Anfangsbestand höchstens 10: tag = 0",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -16407,7 +16440,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Wochenlohn von Frau Kowalczyk. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Wochenlohn von Frau Kowalczyk (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16555,7 +16588,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Nachtschichtwochen jede Gruppe in den Kalenderwochen 1 bis 52 hat."
+       "Ermitteln Sie, wie viele Nachtschichtwochen (in Wochen) jede Gruppe in den Kalenderwochen 1 bis 52 hat."
       ],
       "punkte": 3,
       "antwort": {
@@ -16720,9 +16753,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 230,
-   "firma": "Verkehrsbetriebe Lindhorst",
+   "firma": "Verkehrsbetriebe Musterstadt",
    "ausgangssituation": [
-    "Die Verkehrsbetriebe Lindhorst stellen an den Haltestellen der Linie 7 neue Anzeigen auf. Sie zeigen die nächste Abfahrt und die Ankunftszeiten an den folgenden Haltestellen. Die Software rechnet intern mit Minuten seit Mitternacht (0 bis 1 439).",
+    "Die Verkehrsbetriebe Musterstadt stellen an den Haltestellen der Linie 7 neue Anzeigen auf. Sie zeigen die nächste Abfahrt und die Ankunftszeiten an den folgenden Haltestellen. Die Software rechnet intern mit Minuten seit Mitternacht (0 bis 1 439).",
     "Fahrplan und Fahrzeiten stehen in Anlage 1."
    ],
    "anlagen": [
@@ -17746,7 +17779,8 @@
       },
       "loesung": [
        "alle Zeichen außer Buchstaben entfernen (Leerzeichen, Satzzeichen)",
-       "alle Buchstaben in Kleinbuchstaben umwandeln"
+       "alle Buchstaben in Kleinbuchstaben umwandeln",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18383,7 +18417,7 @@
    ],
    "aufgabe": {
     "titel": "Rückgeld mit dem Greedy-Verfahren im Parkscheinautomaten",
-    "punkte": 23,
+    "punkte": 25,
     "einleitung": [],
     "teile": [
      {
@@ -18419,7 +18453,7 @@
       "text": [
        "Ergänzen Sie die Tabelle mit der Anzahl je Münze, die das Greedy-Verfahren für 3,70 Euro und für 1,90 Euro ausgibt."
       ],
-      "punkte": 8,
+      "punkte": 10,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -18484,6 +18518,21 @@
          {
           "loesung": [
            "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "10 Cent",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
           ],
           "punkte": 1
          }
@@ -18909,9 +18958,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 238,
-   "firma": "Kleingartenverein Wiesenkamp",
+   "firma": "Kleingartenverein Sonnenparzelle",
    "ausgangssituation": [
-    "Der Kleingartenverein Wiesenkamp vergibt freie Parzellen per Los. Damit die Ziehung nachvollziehbar ist, nutzt die Vereinssoftware einen linearen Kongruenzgenerator mit festem Startwert, der im Protokoll steht (Anlage 1).",
+    "Der Kleingartenverein Sonnenparzelle vergibt freie Parzellen per Los. Damit die Ziehung nachvollziehbar ist, nutzt die Vereinssoftware einen linearen Kongruenzgenerator mit festem Startwert, der im Protokoll steht (Anlage 1).",
     "Aus jeder Zufallszahl wird eine Bewerbernummer gebildet. Es gibt 5 Bewerber, die eine Rangfolge erhalten sollen. Eine schon gezogene Nummer wird übersprungen."
    ],
    "anlagen": [
@@ -19197,9 +19246,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 239,
-   "firma": "Klinikum Talauen",
+   "firma": "Klinikum Musterstadt Süd",
    "ausgangssituation": [
-    "Das Klinikum Talauen erneuert die Software seines Besucherparkplatzes. Die Gebühr hängt von der Parkdauer in Minuten ab, die Regeln stehen in Anlage 1. Die Parkdauer liegt immer innerhalb eines Tages."
+    "Das Klinikum Musterstadt Süd erneuert die Software seines Besucherparkplatzes. Die Gebühr hängt von der Parkdauer in Minuten ab, die Regeln stehen in Anlage 1. Die Parkdauer liegt immer innerhalb eines Tages."
    ],
    "anlagen": [
     {
@@ -19808,7 +19857,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Sicherheitsbestand und Meldebestand."
+       "Ermitteln Sie Sicherheitsbestand und Meldebestand in Packungen."
       ],
       "punkte": 3,
       "antwort": {
@@ -19970,7 +20019,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Tag und Menge der Bestellung sowie den Tag des Wareneingangs."
+       "Ermitteln Sie Tag und Menge (in Packungen) der Bestellung sowie den Tag des Wareneingangs."
       ],
       "punkte": 3,
       "antwort": {
@@ -20142,7 +20191,8 @@
       "loesung": [
        "V1: O(n)",
        "V2: O(log n)",
-       "V3: im Mittel O(1)"
+       "V3: im Mittel O(1)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "anlagen": [
        "1"
@@ -20346,7 +20396,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Temperatur, die der bisherige Code für 0xF6 anzeigt."
+       "Berechnen Sie die Temperatur in °C, die der bisherige Code für 0xF6 anzeigt."
       ],
       "punkte": 3,
       "antwort": {
@@ -20404,7 +20454,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den darstellbaren Temperaturbereich."
+       "Ermitteln Sie den darstellbaren Temperaturbereich in °C."
       ],
       "punkte": 2,
       "antwort": {
@@ -20721,7 +20771,8 @@
       },
       "loesung": [
        "neues Verfahren: O(log e)",
-       "bisheriges Verfahren: O(e)"
+       "bisheriges Verfahren: O(e)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -20908,7 +20959,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Kantenlänge, Schleifendurchläufe und Fliesenzahl für F1 sowie die Fliesenzahl für F2."
+       "Ermitteln Sie Kantenlänge in cm, Schleifendurchläufe und Fliesenzahl für F1 sowie die Fliesenzahl für F2."
       ],
       "punkte": 4,
       "antwort": {
@@ -21059,9 +21110,9 @@
    "bereich": "b2",
    "thema": "Algorithmen und Programmlogik",
    "herkunft": 246,
-   "firma": "Lokalradio Wellenberg",
+   "firma": "Lokalradio Musterwelle",
    "ausgangssituation": [
-    "Das Lokalradio Wellenberg plant seine Musiktitel in einer Ablaufliste. Moderatoren schieben während der Sendung oft Titel ein oder nehmen welche heraus.",
+    "Das Lokalradio Musterwelle plant seine Musiktitel in einer Ablaufliste. Moderatoren schieben während der Sendung oft Titel ein oder nehmen welche heraus.",
     "Die Software speichert die Liste als einfach verkettete Liste (Anlage 1)."
    ],
    "anlagen": [
@@ -21536,7 +21587,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Testfälle aus Teil b und den Bestellwert des Testfalls, der den Fehler im Pseudocode aufdeckt."
+       "Ermitteln Sie die Zahl der Testfälle aus Teil b und den Bestellwert in Euro des Testfalls, der den Fehler im Pseudocode aufdeckt."
       ],
       "punkte": 3,
       "antwort": {
@@ -21616,7 +21667,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Endpreis für diesen Testfall. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Endpreis für diesen Testfall (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21670,9 +21721,9 @@
    "bereich": "b2",
    "thema": "Testszenarien und Testdaten",
    "herkunft": 248,
-   "firma": "Schwimmverein Seepferd Talhausen",
+   "firma": "Schwimmverein Seepferd Musterstadt",
    "ausgangssituation": [
-    "Der Schwimmverein Seepferd Talhausen lässt seine Mitgliederverwaltung neu programmieren. Der Jahresbeitrag hängt vom Alter in ganzen Jahren am Stichtag 1. Januar des Beitragsjahres ab.",
+    "Der Schwimmverein Seepferd Musterstadt lässt seine Mitgliederverwaltung neu programmieren. Der Jahresbeitrag hängt vom Alter in ganzen Jahren am Stichtag 1. Januar des Beitragsjahres ab.",
     "Die Funktion beitrag(alter) bekommt das Alter als ganze Zahl. Eine zweite Funktion alterAmStichtag(geburtsdatum, stichtag) berechnet das Alter. Die Beitragsgruppen stehen in Anlage 1."
    ],
    "anlagen": [
@@ -22330,7 +22381,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Summe des Testlaufs. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die erwartete Summe des Testlaufs (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -22362,9 +22413,9 @@
    "bereich": "b2",
    "thema": "Testszenarien und Testdaten",
    "herkunft": 250,
-   "firma": "Seehotel Wiesengrund",
+   "firma": "Seehotel Seerosenblick",
    "ausgangssituation": [
-    "Das Seehotel Wiesengrund berechnet den Zimmerpreis mit der Funktion aus Anlage 1. Als Anweisungen zählen die nummerierten Zeilen (1) bis (5)."
+    "Das Seehotel Seerosenblick berechnet den Zimmerpreis mit der Funktion aus Anlage 1. Als Anweisungen zählen die nummerierten Zeilen (1) bis (5)."
    ],
    "anlagen": [
     {
@@ -22999,7 +23050,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Frankenbetrag für 49,90 Euro beim Kurs 0,94. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 Euro beim Kurs 0,94. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23063,7 +23114,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Frankenbetrag für 49,90 Euro, wenn der Webdienst ausfällt und der ErsatzKurs 0,96 beträgt. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 Euro, wenn der Webdienst ausfällt und der ErsatzKurs 0,96 beträgt. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24092,7 +24143,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Tage im Abrechnungszeitraum vom 1. März 2027 bis einschließlich 29. Februar 2028."
+       "Ermitteln Sie die Länge des Abrechnungszeitraums in Tagen vom 1. März 2027 bis einschließlich 29. Februar 2028."
       ],
       "punkte": 2,
       "antwort": {
@@ -24195,14 +24246,15 @@
        "Bewertung (bestanden, nicht bestanden, blockiert)",
        "Datum der Ausführung",
        "Version des Testobjekts",
-       "Name des Testers"
+       "Name des Testers",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bestehensquote bezogen auf die durchgeführten Testfälle. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Bestehensquote bezogen auf die durchgeführten Testfälle (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -24234,7 +24286,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Bestehensquote bezogen auf die geplanten Testfälle. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Bestehensquote bezogen auf die geplanten Testfälle (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -24287,7 +24339,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Nach der Fehlerbehebung werden die 5 nicht bestandenen und die 3 blockierten Testfälle erneut ausgeführt. 7 bestehen, einer scheitert mit einem geringen Fehler. Berechnen Sie die neue Bestehensquote bezogen auf die geplanten Testfälle. Runden Sie auf eine Nachkommastelle."
+       "Nach der Fehlerbehebung werden die 5 nicht bestandenen und die 3 blockierten Testfälle erneut ausgeführt. 7 bestehen, einer scheitert mit einem geringen Fehler. Berechnen Sie die neue Bestehensquote in Prozent bezogen auf die geplanten Testfälle. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -26299,6 +26351,3602 @@
        {
         "text": "geeignet sind 0,105 und 0,145, weil dort die Ziffer vor der 5 gerade ist und beide Rundungsarten verschiedene Ergebnisse liefern; 0,135 deckt den Fehler nicht auf",
         "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u265",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 265,
+   "firma": "Kletterhalle Griffwerk",
+   "ausgangssituation": [
+    "Die Kletterhalle Griffwerk erneuert ihr Online-Anmeldeformular. Die Regeln für das Feld Nachname stehen in Anlage 1, die bisherige Prüfung des Entwicklers in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Regeln für das Feld Nachname",
+     "zeilen": [
+      "Leerzeichen am Anfang und Ende werden entfernt, danach 1 bis 50 Zeichen.",
+      "Erlaubt sind Buchstaben einschließlich Umlauten, ß und Akzentbuchstaben wie é, außerdem Bindestrich, Apostroph und Leerzeichen.",
+      "Bindestrich und Apostroph dürfen nicht am Anfang oder Ende stehen."
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Bisherige Prüfung (Pseudocode)",
+     "zeilen": [
+      "funktion nameGueltig(name)",
+      "  name = trimme(name)",
+      "  wenn laenge(name) < 2 oder laenge(name) > 50 dann gib falsch zurück",
+      "  für jedes z in name",
+      "    wenn z nicht in A..Z und z nicht in a..z dann gib falsch zurück",
+      "  ende für",
+      "  gib wahr zurück"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testdaten für das Namensfeld im Anmeldeformular",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis nach den Regeln und dem Ergebnis der bisherigen Prüfung."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testdatum",
+        "erwartetes Ergebnis",
+        "Ergebnis der bisherigen Prüfung"
+       ],
+       "zeilen": [
+        [
+         "O",
+         {
+          "loesung": [
+           "wahr",
+           "true"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Müller",
+         {
+          "loesung": [
+           "wahr",
+           "true"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D'Angelo",
+         {
+          "loesung": [
+           "wahr",
+           "true"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Weber",
+         {
+          "loesung": [
+           "wahr",
+           "true"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "wahr",
+           "true"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "-Weber",
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Weber2",
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "falsch",
+           "false"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "O: ein Zeichen ist erlaubt, erwartet wahr; die Prüfung verlangt mindestens 2 Zeichen und liefert falsch",
+       "Müller: Umlaut erlaubt, erwartet wahr; ü liegt nicht in a..z, falsch",
+       "D'Angelo: Apostroph innen erlaubt, erwartet wahr; Apostroph abgelehnt, falsch",
+       "Weber: nur Buchstaben a..z, erwartet wahr, Prüfung wahr (dieser Fall zeigt keinen Fehler)",
+       "-Weber: Bindestrich am Anfang, erwartet falsch, Prüfung falsch",
+       "Weber2: Ziffer, erwartet falsch, Prüfung falsch"
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Abweichungen der bisherigen Prüfung von den Regeln."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mindestlänge 2 statt 1 Zeichen",
+       "Umlaute fehlen",
+       "ß fehlt",
+       "Akzentbuchstaben wie é fehlen",
+       "Bindestrich innen wird abgelehnt",
+       "Apostroph innen wird abgelehnt",
+       "Leerzeichen innen wird abgelehnt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die ungültigen Testdaten allein die Fehler der bisherigen Prüfung nicht aufdecken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die bisherige Prüfung ist zu streng, sie lehnt ungültige Eingaben trotzdem ab, deshalb bestehen alle ungültigen Testfälle.",
+       "Erst gültige Testdaten mit echten Namensformen wie Umlauten, Apostroph oder einem einzelnen Buchstaben zeigen die Fehler. Deshalb wird nicht nur mit „Mustermann“ getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "eine zu strenge Prüfung lehnt ungültige Eingaben trotzdem ab, diese Testfälle bestehen; nur gültige Testdaten mit echten Namensformen zeigen die Fehler",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei der Eingabe O'Brien'; DROP TABLE kunde;-- außer dem Ergebnis ungültig auch die Datenbankabfrage getestet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Echte Namen wie O'Brien enthalten einen Apostroph und sind gültig, sie erreichen also die Datenbank.",
+       "Die Feldprüfung allein schützt deshalb nicht vor SQL-Injection; die Abfrage muss mit Parametern arbeiten, und der Test prüft, dass der Name unverändert gespeichert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "ein gültiger Name wie O'Brien enthält einen Apostroph und erreicht die Datenbank; nur eine parametrisierte Abfrage verhindert SQL-Injection, die Feldprüfung allein schützt nicht",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u266",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 266,
+   "firma": "Logopädie Sprachfluss",
+   "ausgangssituation": [
+    "Die Terminsoftware der Praxis Logopädie Sprachfluss besteht aus fünf Modulen: M1 Anmeldung, M2 Patientenkartei, M3 Terminlogik, M4 Abrechnung, M5 Benachrichtigung.",
+    "Es gibt sechs automatisierte Testsuiten (Anlage 1). In M3 wird ein Fehler bei Terminen über Mitternacht behoben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testsuiten",
+     "spalten": [
+      "Suite",
+      "prüft Module",
+      "Laufzeit in Minuten"
+     ],
+     "zeilen": [
+      [
+       "TS1 Anmeldung",
+       "M1",
+       "4"
+      ],
+      [
+       "TS2 Terminbuchung",
+       "M2, M3",
+       "12"
+      ],
+      [
+       "TS3 Terminverschiebung",
+       "M3",
+       "8"
+      ],
+      [
+       "TS4 Abrechnung",
+       "M4, M5",
+       "15"
+      ],
+      [
+       "TS5 SMS-Erinnerung",
+       "M3, M5",
+       "6"
+      ],
+      [
+       "TS6 Berichte",
+       "M5",
+       "10"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Regressionstests nach einer Änderung auswählen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Regressionstest und warum er nach einer Fehlerbehebung nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Regressionstest wiederholt bereits bestandene Tests nach einer Änderung.",
+       "Er stellt sicher, dass die Fehlerbehebung keine Funktion beschädigt hat, die vorher fehlerfrei war."
+      ],
+      "hinweise": [
+       {
+        "text": "wiederholt bereits bestandene Tests nach einer Änderung und stellt sicher, dass vorher fehlerfreie Funktionen nicht beschädigt wurden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle, ob die Suite nach der Änderung an M3 laufen muss (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Suite",
+        "muss laufen"
+       ],
+       "zeilen": [
+        [
+         "TS1",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TS2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TS3",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TS4",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TS5",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "TS6",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "M3 wird von TS2, TS3 und TS5 geprüft, diese drei müssen laufen.",
+       "TS1, TS4 und TS6 prüfen M3 nicht."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Laufzeit der ausgewählten Suiten und die Laufzeit aller Suiten in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Laufzeit der Auswahl in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "26"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Laufzeit aller Suiten in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "55"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Auswahl: 12 + 8 + 6 = 26 Minuten",
+       "alle: 4 + 12 + 8 + 15 + 6 + 10 = 55 Minuten"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeitersparnis der Auswahl gegenüber allen Suiten in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 52.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Ersparnis: 55 - 26 = 29 Minuten",
+       "29 / 55 · 100 = 52,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis 55 - 26 = 29 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "29 / 55 · 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten das Risiko dieser Auswahl und eine Teststrategie für Pull-Requests und für die Nacht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Auswahl verlässt sich darauf, dass die Zuordnung von Suiten zu Modulen vollständig ist; versteckte Abhängigkeiten, etwa wenn die Abrechnung Termindaten liest, bleiben unentdeckt.",
+       "Strategie: Bei jedem Pull-Request laufen die betroffenen Suiten, jede Nacht laufen alle Suiten."
+      ],
+      "hinweise": [
+       {
+        "text": "Risiko: die Zuordnung von Suiten zu Modulen ist vielleicht unvollständig, versteckte Abhängigkeiten (z. B. Abrechnung liest Termindaten) bleiben unentdeckt",
+        "punkte": 2
+       },
+       {
+        "text": "Strategie: bei jedem Pull-Request die betroffenen Suiten, jede Nacht alle Suiten",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen neuen Testfall mit Testdaten für den behobenen Fehler."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Termin am 14. März von 23:30 bis 00:15 Uhr buchen, erwartet Dauer 45 Minuten und Ende am 15. März.",
+       "Der Testfall kommt in TS2, damit der Fehler bei jeder Änderung an M3 geprüft wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Termin über Mitternacht mit Datum und Uhrzeit, z. B. 14. März 23:30 bis 15. März 00:15",
+        "punkte": 2
+       },
+       {
+        "text": "erwartete Dauer und Ende am Folgetag richtig, z. B. 45 Minuten",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u267",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 267,
+   "firma": "Motorradwerkstatt Kettenblatt",
+   "ausgangssituation": [
+    "Die Motorradwerkstatt Kettenblatt gibt auf Reparaturen 6 Monate Garantie. Die Frist endet am gleichen Kalendertag 6 Monate nach der Abholung. Gibt es diesen Tag im Zielmonat nicht, endet sie am letzten Tag des Zielmonats.",
+    "Ein Auszubildender hat die Funktion aus Anlage 1 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion garantieEnde (Pseudocode)",
+     "zeilen": [
+      "funktion garantieEnde(abholung)",
+      "  gib abholung + 180 Tage zurück"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Garantiefristen am Monatsende testen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für die Abholung am 31.08.2025 das erwartete Garantieende nach der Regel und das Ergebnis der Funktion aus Anlage 1 (Datum TT.MM.JJJJ)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erwartetes Garantieende",
+         "art": "text",
+         "loesung": [
+          "28.02.2026",
+          "28.2.2026",
+          "28. Februar 2026",
+          "28.02.26"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Ergebnis der Funktion",
+         "art": "text",
+         "loesung": [
+          "27.02.2026",
+          "27.2.2026",
+          "27. Februar 2026",
+          "27.02.26"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Erwartet: Ziel wäre der 31.02.2026, den es nicht gibt, also endet die Garantie am 28.02.2026.",
+       "Funktion: 31.08.2025 + 180 Tage = 27.02.2026. Der Testfall ist nicht bestanden, die Garantie wäre einen Tag zu kurz."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem erwarteten Garantieende und dem Ergebnis der Funktion (Datum TT.MM.JJJJ)."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Abholung",
+        "erwartetes Garantieende",
+        "Ergebnis der Funktion"
+       ],
+       "zeilen": [
+        [
+         "15.03.2025",
+         {
+          "loesung": [
+           "15.09.2025",
+           "15.9.2025",
+           "15. September 2025",
+           "15.09.25"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "11.09.2025",
+           "11.9.2025",
+           "11. September 2025",
+           "11.09.25"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "31.08.2027",
+         {
+          "loesung": [
+           "29.02.2028",
+           "29.2.2028",
+           "29. Februar 2028",
+           "29.02.28"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "27.02.2028",
+           "27.2.2028",
+           "27. Februar 2028",
+           "27.02.28"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "31.12.2025",
+         {
+          "loesung": [
+           "30.06.2026",
+           "30.6.2026",
+           "30. Juni 2026",
+           "30.06.26"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "29.06.2026",
+           "29.6.2026",
+           "29. Juni 2026",
+           "29.06.26"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "29.02.2028",
+         {
+          "loesung": [
+           "29.08.2028",
+           "29.8.2028",
+           "29. August 2028",
+           "29.08.28"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "27.08.2028",
+           "27.8.2028",
+           "27. August 2028",
+           "27.08.28"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "30.09.2025",
+         {
+          "loesung": [
+           "30.03.2026",
+           "30.3.2026",
+           "30. März 2026",
+           "30.03.26"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "29.03.2026",
+           "29.3.2026",
+           "29. März 2026",
+           "29.03.26"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "15.03.2025: Normalfall, erwartet 15.09.2025, Funktion 11.09.2025",
+       "31.08.2027: Zielmonat im Schaltjahr, erwartet 29.02.2028, Funktion 27.02.2028",
+       "31.12.2025: Jahreswechsel und Zielmonat mit 30 Tagen, erwartet 30.06.2026, Funktion 29.06.2026",
+       "29.02.2028: Start am Schalttag, erwartet 29.08.2028, Funktion 27.08.2028",
+       "30.09.2025: Starttag existiert im Zielmonat, erwartet 30.03.2026, Funktion 29.03.2026",
+       "Sechs Monate sind fast nie genau 180 Tage, deshalb sind alle Testfälle rot."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie eine korrigierte Funktion vorgeht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Funktion erhöht den Monat um 6 und rechnet einen Überlauf über Dezember ins nächste Jahr um.",
+       "Den Tag setzt sie auf das Minimum aus Starttag und Zahl der Tage im Zielmonat (Schaltjahr beachten)."
+      ],
+      "hinweise": [
+       {
+        "text": "Monat um 6 erhöhen und einen Überlauf ins nächste Jahr umrechnen",
+        "punkte": 2
+       },
+       {
+        "text": "Tag = Minimum aus Starttag und Zahl der Tage im Zielmonat",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Tests mit dem heutigen Datum in einer Testsuite vermieden werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Tests mit dem heutigen Datum liefern an jedem Tag andere Ergebnisse und sind nicht reproduzierbar.",
+       "Deshalb bekommt die Funktion das Datum als Parameter, oder die Uhr wird im Test durch eine feste Testuhr ersetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "Ergebnisse ändern sich jeden Tag, der Test ist nicht reproduzierbar; Datum als Parameter übergeben oder feste Testuhr einsetzen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u268",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 268,
+   "firma": "Stadtbücherei Musterstadt Ost",
+   "ausgangssituation": [
+    "Die Stadtbücherei Musterstadt Ost berechnet Mahngebühren in Java. Die Klasse MahnService bekommt im Konstruktor ein LeihRepository (Anlage 1).",
+    "Regeln: je Medium 0,50 Euro für jeden Tag nach dem Fälligkeitsdatum, höchstens 10,00 Euro je Medium. Die Methode mahne(leserId, heute) summiert die Gebühren, speichert genau eine Mahnung, wenn der Betrag größer als 0 ist, und gibt den Betrag zurück.",
+    "Testdaten für Leser 42 am 20.10.2026: Medium 1 fällig am 15.10.2026, Medium 2 fällig am 01.09.2026, Medium 3 fällig am 25.10.2026."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Schnittstelle LeihRepository (Java)",
+     "zeilen": [
+      "interface LeihRepository {",
+      "  List<Ausleihe> offeneAusleihen(int leserId);",
+      "  void speichereMahnung(int leserId, BigDecimal betrag);",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mahngebühren mit Repository-Stub und Mock testen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Mahngebühr je Medium in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Medium",
+        "Gebühr in Euro"
+       ],
+       "zeilen": [
+        [
+         "Medium 1",
+         {
+          "loesung": [
+           "2,50",
+           "2.50",
+           "2,5",
+           "2.5",
+           "2,50 €",
+           "2,50€",
+           "2.50 €",
+           "2.50€",
+           "2,5 €",
+           "2,5€",
+           "2.5 €",
+           "2.5€",
+           "2,50 Euro",
+           "2,50Euro",
+           "2.50 Euro",
+           "2.50Euro",
+           "2,5 Euro",
+           "2,5Euro",
+           "2.5 Euro",
+           "2.5Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Medium 2",
+         {
+          "loesung": [
+           "10,00",
+           "10.00",
+           "10",
+           "10,00 €",
+           "10,00€",
+           "10.00 €",
+           "10.00€",
+           "10 €",
+           "10€",
+           "10,00 Euro",
+           "10,00Euro",
+           "10.00 Euro",
+           "10.00Euro",
+           "10 Euro",
+           "10Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Medium 3",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0 €",
+           "0€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Medium 1: 5 Tage überfällig, 5 · 0,50 = 2,50 Euro",
+       "Medium 2: 49 Tage überfällig, 49 · 0,50 = 24,50 Euro, begrenzt auf 10,00 Euro",
+       "Medium 3: noch nicht fällig, 0,00 Euro"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mahngebühr insgesamt (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,50 + 10,00 + 0,00 = 12,50 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Gebühren aus Teil a",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in drei Punkten den Aufbau eines Modultests mit einem Stub für offeneAusleihen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Arrange: Ein Stub von LeihRepository liefert für Leser 42 die drei Ausleihen aus den Testdaten, der MahnService erhält den Stub im Konstruktor.",
+       "Act: Aufruf von mahne(42, LocalDate.of(2026, 10, 20)).",
+       "Assert: Der zurückgegebene Betrag wird mit dem erwarteten Gesamtbetrag verglichen.",
+       "Der Test braucht keine Datenbank und läuft deshalb schnell und unabhängig."
+      ],
+      "hinweise": [
+       {
+        "text": "Arrange: Stub liefert für Leser 42 die drei Ausleihen, der MahnService erhält den Stub im Konstruktor",
+        "punkte": 2
+       },
+       {
+        "text": "Act: Aufruf mahne(42, 20.10.2026)",
+        "punkte": 2
+       },
+       {
+        "text": "Assert: zurückgegebenen Betrag mit dem erwarteten Gesamtbetrag vergleichen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Assert-Zeile für den erwarteten Gesamtbetrag in JUnit 5."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "assertEquals(new BigDecimal(\"12.50\"), betrag);",
+       "BigDecimal aus einer Zeichenkette ist exakt; equals vergleicht auch die Stellenzahl."
+      ],
+      "hinweise": [
+       {
+        "text": "assertEquals mit erwartetem Wert zuerst und dem Ergebnis von mahne",
+        "punkte": 2
+       },
+       {
+        "text": "BigDecimal aus der Zeichenkette \"12.50\", damit die Skala stimmt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Mock prüft, dass speichereMahnung genau einmal mit dem richtigen Betrag aufgerufen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Mock zeichnet die Aufrufe auf. Nach dem Act wird geprüft, dass speichereMahnung genau einmal mit 42 und 12,50 aufgerufen wurde,",
+       "etwa mit verify(repo, times(1)).speichereMahnung(42, new BigDecimal(\"12.50\"))."
+      ],
+      "hinweise": [
+       {
+        "text": "der Mock zeichnet die Aufrufe auf; nach dem Act wird geprüft, dass speichereMahnung genau einmal mit 42 und dem Gesamtbetrag aufgerufen wurde, z. B. verify(repo, times(1))",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen zweiten Testfall, bei dem speichereMahnung nie aufgerufen werden darf."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Medien des Lesers sind erst nach dem 20.10.2026 fällig, erwartet Betrag 0,00 Euro.",
+       "verify(repo, never()).speichereMahnung(anyInt(), any());"
+      ],
+      "hinweise": [
+       {
+        "text": "Testdaten: alle Medien erst nach dem Stichtag fällig, Betrag 0,00",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung mit verify(repo, never())",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u269",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 269,
+   "firma": "Kurierdienst Flinkpfeil",
+   "ausgangssituation": [
+    "Der Kurierdienst Flinkpfeil zählt beim Beladen eines Fahrzeugs das Gesamtgewicht in kg und die Sperrgutpakete mit der Funktion aus Anlage 1.",
+    "Ein Fahrzeug nimmt in diesem Test höchstens 3 Pakete auf."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion beladung (Pseudocode)",
+     "zeilen": [
+      "funktion beladung(gewichte)",
+      "  summe = 0",
+      "  sperrgut = 0",
+      "  für jedes g in gewichte",
+      "    summe = summe + g",
+      "    wenn g > 31,5 dann",
+      "      sperrgut = sperrgut + 1",
+      "    ende wenn",
+      "  ende für",
+      "  gib (summe, sperrgut) zurück"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schleifentests für die Sperrgutzählung",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der möglichen Pfade durch die Funktion bei 0 bis 3 Paketen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pfade",
+       "ergebnis": 15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jeder Durchlauf hat 2 Wege durch das wenn, bei k Durchläufen gibt es 2 hoch k Pfade.",
+       "Für 0 bis 3 Pakete: 1 + 2 + 4 + 8 = 15 Pfade."
+      ],
+      "hinweise": [
+       {
+        "text": "je Durchlauf 2 Wege durch das wenn, bei k Durchläufen 2 hoch k Pfade",
+        "punkte": 1
+       },
+       {
+        "text": "1 + 2 + 4 + 8",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine vollständige Pfadüberdeckung bei Schleifen meist nicht möglich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne feste Obergrenze der Durchläufe wächst die Zahl der Pfade mit jedem weiteren Durchlauf exponentiell.",
+       "Sie ist damit praktisch unbegrenzt und nicht vollständig testbar."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne feste Obergrenze wächst die Zahl der Pfade mit jedem Durchlauf exponentiell und ist praktisch unbegrenzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Testfälle für den Boundary-Interior-Test (Schleife nicht betreten, genau einmal, genau zweimal mit allen Pfaden im Schleifenrumpf)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Testfälle Schleife nicht betreten (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Testfälle genau einmal (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Testfälle genau zweimal (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Testfälle gesamt (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Schleife nicht betreten: 1 Testfall",
+       "genau einmal (Boundary): 2 Testfälle, mit und ohne Sperrgut",
+       "genau zweimal (Interior): 4 Testfälle, alle Kombinationen aus Sperrgut und Nicht-Sperrgut",
+       "zusammen 1 + 2 + 4 = 7 Testfälle"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der erwarteten Rückgabe für die Testdaten."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gewichte in kg",
+        "summe in kg",
+        "sperrgut (Anzahl)"
+       ],
+       "zeilen": [
+        [
+         "[40]",
+         {
+          "loesung": [
+           "40"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[5; 8]",
+         {
+          "loesung": [
+           "13"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[5; 35]",
+         {
+          "loesung": [
+           "40"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[32; 33]",
+         {
+          "loesung": [
+           "65"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[31,5]",
+         {
+          "loesung": [
+           "31,5",
+           "31.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "[40]: (40; 1)",
+       "[5; 8]: (13; 0)",
+       "[5; 35]: (40; 1)",
+       "[32; 33]: (65; 2)",
+       "[31,5]: (31,5; 0), weil 31,5 kg noch kein Sperrgut ist (Grenzwert)"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u270",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 270,
+   "firma": "Mobile Fußpflege Leichtschritt",
+   "ausgangssituation": [
+    "Die Mobile Fußpflege Leichtschritt wertet die Dauer der Hausbesuche in Minuten aus. Den Java-Code zeigt Anlage 1, das Testprotokoll Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auswertung (Java)",
+     "zeilen": [
+      "int summeMinuten = 0;",
+      "for (int m : minuten) { summeMinuten += m; }",
+      "double schnitt = summeMinuten / minuten.length;",
+      "double stunden = summeMinuten / 60;"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Testprotokoll",
+     "zeilen": [
+      "T1: [30; 30; 30], erwartet schnitt 30,0 und stunden 1,5",
+      "T2: [20; 25], erwartet schnitt 22,5 und stunden 0,75",
+      "T3: [40; 50; 45], erwartet schnitt 45,0 und stunden 2,25",
+      "T4: [15; 45], erwartet schnitt 30,0 und stunden 1,0"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ganzzahldivision in der Einsatzstatistik",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den tatsächlichen Werten des Codes aus Anlage 1 und dem Testergebnis (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "schnitt tatsächlich",
+        "stunden tatsächlich",
+        "Testergebnis"
+       ],
+       "zeilen": [
+        [
+         "T1",
+         {
+          "loesung": [
+           "30,0",
+           "30.0",
+           "30"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,0",
+           "1.0",
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden",
+           "rot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T2",
+         {
+          "loesung": [
+           "22,0",
+           "22.0",
+           "22"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,0",
+           "0.0",
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden",
+           "rot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T3",
+         {
+          "loesung": [
+           "45,0",
+           "45.0",
+           "45"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2,0",
+           "2.0",
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden",
+           "rot"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T4",
+         {
+          "loesung": [
+           "30,0",
+           "30.0",
+           "30"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,0",
+           "1.0",
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden",
+           "grün"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "T1: Summe 90, schnitt 90 / 3 = 30,0 richtig, stunden 90 / 60 = 1,0 statt 1,5, nicht bestanden",
+       "T2: Summe 45, schnitt 45 / 2 = 22,0 statt 22,5, stunden 45 / 60 = 0,0 statt 0,75, nicht bestanden",
+       "T3: Summe 135, schnitt 45,0 richtig, stunden 135 / 60 = 2,0 statt 2,25, nicht bestanden",
+       "T4: Summe 60, schnitt 30,0 und stunden 1,0, beide richtig, bestanden"
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache der falschen Werte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beide Operanden sind vom Typ int, Java teilt deshalb ganzzahlig und schneidet den Rest ab.",
+       "Erst danach wird das Ergebnis in double umgewandelt, die Nachkommastellen sind dann schon verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Operanden sind int, Java teilt ganzzahlig und schneidet den Rest ab; erst danach wird in double umgewandelt",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die beiden Zeilen mit der Division."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "double schnitt = (double) summeMinuten / minuten.length;",
+       "double stunden = summeMinuten / 60.0;"
+      ],
+      "hinweise": [
+       {
+        "text": "double schnitt = (double) summeMinuten / minuten.length;",
+        "punkte": 2
+       },
+       {
+        "text": "double stunden = summeMinuten / 60.0;",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ein Kollege schlägt als einzigen Testfall [60; 60] vor. Ermitteln Sie die Werte des fehlerhaften Codes für diesen Testfall."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "schnitt mit fehlerhaftem Code",
+         "art": "zahl",
+         "loesung": [
+          "60"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "stunden mit fehlerhaftem Code",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Summe 120, schnitt 120 / 2 = 60,0, stunden 120 / 60 = 2,0; beide Werte sind richtig."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorschlag des Kollegen geeignet ist und welche Regel für Testdaten bei Divisionen daraus folgt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Test wäre grün, obwohl der Fehler im Code steckt, der Vorschlag ist deshalb ungeeignet.",
+       "Regel: Testdaten für Divisionen so wählen, dass die Division nicht aufgeht und ein Rest entsteht."
+      ],
+      "hinweise": [
+       {
+        "text": "ungeeignet: der Test wäre grün, obwohl der Fehler im Code steckt; Regel: Testdaten so wählen, dass die Division nicht aufgeht und ein Rest entsteht",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u271",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 271,
+   "firma": "Ferienpark Kiefernhain",
+   "ausgangssituation": [
+    "Der Ferienpark Kiefernhain berechnet bei einer Stornierung eine Gebühr in Prozent des Reisepreises. Bedingungen und Regeln stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bedingungen und Regeln",
+     "zeilen": [
+      "B1: Storno mehr als 30 Tage vor Anreise",
+      "B2: Storno höchstens 7 Tage vor Anreise",
+      "B3: Gast hat eine Rücktrittsversicherung",
+      "B4: Gast ist Stammkunde",
+      "Mit Rücktrittsversicherung fällt immer 0 % an.",
+      "Ohne Versicherung: mehr als 30 Tage vorher Stammkunde 0 %, sonst 10 %; 8 bis 30 Tage vorher Stammkunde 30 %, sonst 50 %; höchstens 7 Tage vorher Stammkunde 60 %, sonst 90 %."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Stornogebühren mit unmöglichen Kombinationen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Regeln einer vollständigen Entscheidungstabelle, die Zahl der unmöglichen und die Zahl der fachlich gültigen Regeln."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Regeln vollständig (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "unmögliche Regeln (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "gültige Regeln (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Vier Bedingungen ergeben 2 hoch 4 = 16 Regeln.",
+       "Unmöglich sind alle Regeln mit B1 = J und B2 = J: 2 · 2 = 4 (B3 und B4 beliebig).",
+       "Es bleiben 16 - 4 = 12 gültige Regeln."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Regeln unmöglich sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "B1 und B2 können nicht gleichzeitig wahr sein, weil ein Storno nicht zugleich mehr als 30 und höchstens 7 Tage vor Anreise liegen kann.",
+       "Das betrifft alle vier Kombinationen von B3 und B4."
+      ],
+      "hinweise": [
+       {
+        "text": "B1 und B2 schließen sich aus, ein Storno kann nicht zugleich mehr als 30 und höchstens 7 Tage vorher liegen; das betrifft alle Kombinationen von B3 und B4",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die vereinfachte Entscheidungstabelle mit der Gebühr (Zeichen - für irrelevant)."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "Gebühr in %"
+       ],
+       "zeilen": [
+        [
+         "-",
+         "-",
+         "J",
+         "-",
+         {
+          "loesung": [
+           "0",
+           "0 %",
+           "0%",
+           "0 Prozent",
+           "0Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "J",
+         "N",
+         "N",
+         "J",
+         {
+          "loesung": [
+           "0",
+           "0 %",
+           "0%",
+           "0 Prozent",
+           "0Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "J",
+         "N",
+         "N",
+         "N",
+         {
+          "loesung": [
+           "10",
+           "10 %",
+           "10%",
+           "10 Prozent",
+           "10Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "N",
+         "N",
+         "N",
+         "J",
+         {
+          "loesung": [
+           "30",
+           "30 %",
+           "30%",
+           "30 Prozent",
+           "30Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "N",
+         "N",
+         "N",
+         "N",
+         {
+          "loesung": [
+           "50",
+           "50 %",
+           "50%",
+           "50 Prozent",
+           "50Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "N",
+         "J",
+         "N",
+         "J",
+         {
+          "loesung": [
+           "60",
+           "60 %",
+           "60%",
+           "60 Prozent",
+           "60Prozent"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "N",
+         "J",
+         "N",
+         "N",
+         {
+          "loesung": [
+           "90",
+           "90 %",
+           "90%",
+           "90 Prozent",
+           "90Prozent"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "-/-/J/-: 0 % (fasst die 6 gültigen Fälle mit Versicherung zusammen)",
+       "J/N/N/J: 0 %",
+       "J/N/N/N: 10 %",
+       "N/N/N/J: 30 %",
+       "N/N/N/N: 50 %",
+       "N/J/N/J: 60 %",
+       "N/J/N/N: 90 %",
+       "Die vereinfachte Tabelle hat 7 Regeln."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der erwarteten Gebühr bei einem Reisepreis von 1 200,00 Euro."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "Gebühr in Euro"
+       ],
+       "zeilen": [
+        [
+         "F1: Stammkunde ohne Versicherung, 5 Tage vorher",
+         {
+          "loesung": [
+           "720,00",
+           "720.00",
+           "720",
+           "720,00 €",
+           "720,00€",
+           "720.00 €",
+           "720.00€",
+           "720 €",
+           "720€",
+           "720,00 Euro",
+           "720,00Euro",
+           "720.00 Euro",
+           "720.00Euro",
+           "720 Euro",
+           "720Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2: Neukunde ohne Versicherung, 30 Tage vorher",
+         {
+          "loesung": [
+           "600,00",
+           "600.00",
+           "600",
+           "600,00 €",
+           "600,00€",
+           "600.00 €",
+           "600.00€",
+           "600 €",
+           "600€",
+           "600,00 Euro",
+           "600,00Euro",
+           "600.00 Euro",
+           "600.00Euro",
+           "600 Euro",
+           "600Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3: Neukunde mit Versicherung, 2 Tage vorher",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0 €",
+           "0€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F4: Stammkunde ohne Versicherung, 31 Tage vorher",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0 €",
+           "0€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "F1: 60 % von 1 200,00 Euro = 720,00 Euro",
+       "F2: 50 % von 1 200,00 Euro = 600,00 Euro",
+       "F3: 0,00 Euro wegen der Versicherung",
+       "F4: mehr als 30 Tage vorher, Stammkunde: 0,00 Euro"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum F2 ein wichtiger Grenzfall ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "F2 liegt genau auf der Grenze: 30 Tage sind nicht mehr als 30 Tage, deshalb gilt 50 % und nicht 10 %.",
+       "Ein Fehler wie „>= 30“ statt „> 30“ im Code würde nur mit diesem Testfall auffallen."
+      ],
+      "hinweise": [
+       {
+        "text": "30 Tage sind nicht mehr als 30 Tage, deshalb gilt 50 % statt 10 %; ein Fehler wie >= 30 statt > 30 fällt nur mit diesem Testfall auf",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u272",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 272,
+   "firma": "Schuhversand Sohlenwerk",
+   "ausgangssituation": [
+    "Der Schuhversand Sohlenwerk verwaltet den Status jeder Bestellung als Zustandsautomat (Anlage 1). Startzustand ist neu.",
+    "storniert und retourniert sind Endzustände; zugestellt ist ebenfalls ein möglicher Endzustand. Unzulässige Ereignisse werden abgelehnt, der Zustand bleibt dann gleich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Übergänge",
+     "zeilen": [
+      "Ü1: neu, bezahlen: nach bezahlt",
+      "Ü2: neu, stornieren: nach storniert",
+      "Ü3: bezahlt, stornieren: nach storniert (mit Erstattung)",
+      "Ü4: bezahlt, versenden: nach versendet",
+      "Ü5: versendet, zustellen: nach zugestellt",
+      "Ü6: zugestellt, retournieren [höchstens 14 Tage nach Zustellung]: nach retourniert (mit Erstattung)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bestellstatus mit Wächterbedingung testen",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die minimale Zahl von Testfolgen (jeweils ab neu) für die Zustandsüberdeckung und für die Übergangsüberdeckung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Testfolgen Zustandsüberdeckung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Testfolgen Übergangsüberdeckung (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Zustandsüberdeckung: 2 Folgen, weil storniert und retourniert Endzustände sind und nicht in einer Folge liegen können.",
+       "Übergangsüberdeckung: 3 Folgen, weil storniert auf zwei Wegen erreicht wird und jede Folge dort endet."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Testfolgen für die Übergangsüberdeckung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "neu, stornieren (Ü2)",
+       "neu, bezahlen, stornieren (Ü1, Ü3)",
+       "neu, bezahlen, versenden, zustellen, retournieren (Ü1, Ü4, Ü5, Ü6)",
+       "Zusammen 1 + 2 + 4 = 7 Ereignisse, alle 6 Übergänge sind abgedeckt."
+      ],
+      "hinweise": [
+       {
+        "text": "neu, stornieren",
+        "punkte": 1
+       },
+       {
+        "text": "neu, bezahlen, stornieren",
+        "punkte": 1
+       },
+       {
+        "text": "neu, bezahlen, versenden, zustellen, retournieren",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für die Übergangsüberdeckung mehr Testfolgen nötig sind als für die Zustandsüberdeckung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "storniert wird auf zwei Wegen erreicht (Ü2 und Ü3) und ist ein Endzustand.",
+       "Jede Folge endet dort, deshalb braucht jeder der beiden Wege eine eigene Testfolge."
+      ],
+      "hinweise": [
+       {
+        "text": "storniert wird auf zwei Wegen erreicht (Ü2 und Ü3) und ist ein Endzustand; jede Folge endet dort, deshalb braucht jeder Weg eine eigene Folge",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Die Bestellung wurde am 02.11.2026 zugestellt. Ergänzen Sie die Tabelle für die Wächterbedingung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Retoure am",
+        "Ereignis erlaubt (ja/nein)",
+        "Zustand danach"
+       ],
+       "zeilen": [
+        [
+         "16.11.2026",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "retourniert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "17.11.2026",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "zugestellt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "02.11.2026",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "retourniert"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "16.11.2026 ist der 14. Tag nach Zustellung: erlaubt, retourniert",
+       "17.11.2026 ist der 15. Tag: abgelehnt, Zustand bleibt zugestellt",
+       "02.11.2026, Tag der Zustellung: erlaubt, retourniert"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Zustand danach und ob eine Erstattung erfolgt (ja/nein)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zustand vorher",
+        "Ereignis",
+        "Zustand danach",
+        "Erstattung"
+       ],
+       "zeilen": [
+        [
+         "bezahlt",
+         "stornieren",
+         {
+          "loesung": [
+           "storniert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "versendet",
+         "stornieren",
+         {
+          "loesung": [
+           "versendet"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "storniert",
+         "stornieren",
+         {
+          "loesung": [
+           "storniert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "neu",
+         "retournieren",
+         {
+          "loesung": [
+           "neu"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "bezahlt, stornieren: Ü3, storniert mit Erstattung",
+       "versendet, stornieren: unzulässig, bleibt versendet, keine Erstattung",
+       "storniert, stornieren: unzulässig, bleibt storniert, keine zweite Erstattung",
+       "neu, retournieren: unzulässig, bleibt neu, keine Erstattung"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Negativtests für unzulässige Ereignisse hier besonders wichtig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne diese Tests könnte eine Bestellung doppelt erstattet oder trotz Versand storniert werden.",
+       "Solche Fehler kosten direkt Geld, deshalb wird die Ablehnung jedes unzulässigen Ereignisses getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne sie könnte eine Bestellung doppelt erstattet oder trotz Versand storniert werden, das kostet direkt Geld",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u273",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 273,
+   "firma": "Kanuverleih Paddelfreund",
+   "ausgangssituation": [
+    "Der Kanuverleih Paddelfreund sucht täglich die Kunden mit überfälligen Booten. Stichtag ist der 20.10.2026.",
+    "Überfällig ist eine Ausleihe, die nicht zurückgegeben ist und deren Fälligkeitsdatum vor dem Stichtag liegt. Schema und Abfrage stehen in Anlage 1, die Testdaten in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Schema und Abfrage (SQL)",
+     "zeilen": [
+      "kunde(id, name)",
+      "ausleihe(id, kunde_id REFERENCES kunde(id), faellig, rueckgabe)",
+      "",
+      "SELECT k.name, COUNT(*) AS offen",
+      "FROM ausleihe a JOIN kunde k ON a.kunde_id = k.id",
+      "WHERE a.rueckgabe IS NULL AND a.faellig <= '2026-10-20'",
+      "GROUP BY k.name ORDER BY k.name;"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Testdaten",
+     "spalten": [
+      "Tabelle",
+      "Datensätze"
+     ],
+     "zeilen": [
+      [
+       "kunde (id, name)",
+       "1 Arndt; 2 Bauer; 3 Celik; 4 Dorn"
+      ],
+      [
+       "ausleihe (id, kunde_id, faellig, rueckgabe)",
+       "(1, 1, 2026-10-18, NULL); (2, 1, 2026-10-19, NULL); (3, 2, 2026-10-20, NULL); (4, 2, 2026-10-10, 2026-10-12); (5, 3, 2026-10-01, 2026-10-17); (6, 3, 2026-10-15, NULL)"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testdaten für die Abfrage überfälliger Leihboote",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Zahl offener Boote laut fachlicher Regel und laut Abfrage (0 = Kunde nicht im Ergebnis)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kunde",
+        "offen laut Regel (Anzahl)",
+        "offen laut Abfrage (Anzahl)"
+       ],
+       "zeilen": [
+        [
+         "Arndt",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Bauer",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Celik",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Dorn",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Regel: Arndt 2, Celik 1; Bauer und Dorn erscheinen nicht.",
+       "Abfrage: Arndt 2, Bauer 1, Celik 1, weil <= auch Ausleihe 3 mit Fälligkeit genau am Stichtag zählt."
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in drei Punkten, welchen Fall die Ausleihen 3, 4 und 5 abdecken."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ausleihe 3: Fälligkeit genau am Stichtag (Grenzwert), darf nicht zählen.",
+       "Ausleihe 4: rechtzeitig zurückgegeben, darf nicht zählen.",
+       "Ausleihe 5: verspätet, aber zurückgegeben, darf nicht zählen.",
+       "Dazu prüfen 1 und 2 COUNT und GROUP BY, 6 den Normalfall, Kunde Dorn ohne Ausleihe darf nicht erscheinen."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausleihe 3: Fälligkeit genau am Stichtag, Grenzwert, darf nicht zählen",
+        "punkte": 2
+       },
+       {
+        "text": "Ausleihe 4: rechtzeitig zurückgegeben, darf nicht zählen",
+        "punkte": 2
+       },
+       {
+        "text": "Ausleihe 5: verspätet, aber zurückgegeben, darf nicht zählen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die WHERE-Zeile der Abfrage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "WHERE a.rueckgabe IS NULL AND a.faellig < '2026-10-20'"
+      ],
+      "hinweise": [
+       {
+        "text": "a.faellig < '2026-10-20' statt <=",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Ein weiterer Test fügt die Ausleihe (7, 9, 2026-10-01, NULL) ein. Beschreiben Sie das erwartete Verhalten der Datenbank."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Einen Kunden 9 gibt es nicht, die Datenbank muss das Einfügen mit einem Fremdschlüsselfehler abweisen.",
+       "In SQLite ist die Prüfung nur mit PRAGMA foreign_keys = ON aktiv, der Test zeigt also auch, ob die Anwendung sie einschaltet."
+      ],
+      "hinweise": [
+       {
+        "text": "Einfügen wird mit einem Fremdschlüsselfehler abgewiesen, weil es Kunde 9 nicht gibt; in SQLite nur mit PRAGMA foreign_keys = ON",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum dieser Test sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Test sichert die Datenintegrität.",
+       "Ohne ihn könnten verwaiste Ausleihen entstehen, die die Abfrage wegen des JOIN nie findet, das Boot fehlt dann in der Mahnliste."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenintegrität: ohne Prüfung entstehen verwaiste Ausleihen, die die Abfrage wegen des JOIN nie findet",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u274",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 274,
+   "firma": "Kombucha-Manufaktur Teekessel",
+   "ausgangssituation": [
+    "Die Kombucha-Manufaktur Teekessel hat Sensoren gekauft, die in Grad Fahrenheit messen. Eine C#-Methode rechnet in Grad Celsius um und rundet auf eine Nachkommastelle (Anlage 1).",
+    "Die Methode GaerAlarm(double c) meldet einen Alarm, wenn die Temperatur unter 8,0 °C oder über 14,0 °C liegt. Formel: C = (F - 32) · 5 / 9."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Methode InCelsius (C#)",
+     "zeilen": [
+      "public static double InCelsius(double f)",
+      "{",
+      "  return Math.Round((f - 32) * (5 / 9), 1);",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Parametrisierte xUnit-Tests für Gärtemperaturen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem erwarteten Celsius-Wert nach der Formel."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fahrenheit",
+        "erwartet in °C"
+       ],
+       "zeilen": [
+        [
+         "32",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "212",
+         {
+          "loesung": [
+           "100"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "-40",
+         {
+          "loesung": [
+           "-40",
+           "−40"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "50",
+         {
+          "loesung": [
+           "10"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "98,6",
+         {
+          "loesung": [
+           "37"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "32 °F = 0 °C",
+       "212 °F = 100 °C",
+       "-40 °F = -40 °C",
+       "50 °F = 10 °C",
+       "98,6 °F = 37 °C"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen parametrisierten xUnit-Test mit [Theory] und [InlineData] für die Werte aus Teil a."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "[Theory]",
+       "[InlineData(32, 0)]",
+       "[InlineData(212, 100)]",
+       "[InlineData(-40, -40)]",
+       "[InlineData(50, 10)]",
+       "[InlineData(98.6, 37)]",
+       "public void RechnetInCelsius(double f, double erwartet)",
+       "{",
+       "  Assert.Equal(erwartet, Umrechnung.InCelsius(f), 1);",
+       "}",
+       "Jede Zeile InlineData wird als eigener Testfall ausgeführt und einzeln gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "[Theory] mit je einem [InlineData(f, erwartet)] je Wertepaar",
+        "punkte": 2
+       },
+       {
+        "text": "Testmethode mit den Parametern f und erwartet, Assert.Equal(erwartet, InCelsius(f), 1)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Testfälle, die mit dem Code aus Anlage 1 bestehen, und die Rückgabe in °C für 212 °F."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "bestehende Testfälle (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rückgabe für 212 °F in °C",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "5 / 9 ergibt 0, die Methode liefert immer 0.",
+       "Nur 32 °F mit erwartet 0 besteht; für 212 °F kommt 0 statt 100."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Fehler im Code aus Anlage 1."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "5 / 9 ist eine Division zweier int-Werte, C# teilt ganzzahlig und erhält 0.",
+       "Damit ist das Produkt immer 0, unabhängig von f."
+      ],
+      "hinweise": [
+       {
+        "text": "5 / 9 ist eine Division zweier int-Werte und ergibt 0, das Produkt ist deshalb immer 0",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die fehlerhafte Zeile."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "return Math.Round((f - 32) * 5.0 / 9.0, 1);"
+      ],
+      "hinweise": [
+       {
+        "text": "(f - 32) * 5.0 / 9.0 bzw. 5.0 / 9 statt 5 / 9",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle der Grenzwerttestfälle für GaerAlarm (Schrittweite 0,1 °C) mit dem erwarteten Ergebnis (Alarm ja/nein)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Temperatur in °C",
+        "Alarm"
+       ],
+       "zeilen": [
+        [
+         "7,9",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "8,0",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "14,0",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "14,1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "7,9 °C: Alarm",
+       "8,0 °C: kein Alarm",
+       "14,0 °C: kein Alarm",
+       "14,1 °C: Alarm",
+       "Ein Wert in der Mitte, etwa 11,0 °C ohne Alarm, prüft zusätzlich den Normalfall."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u275",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 275,
+   "firma": "Busreisen Weitblick",
+   "ausgangssituation": [
+    "Der Busreiseveranstalter Busreisen Weitblick lässt bei jeder Merge-Anfrage die automatisierten Tests in der CI laufen.",
+    "Regel: Gemergt wird nur ohne fehlgeschlagene Tests (Failures) und ohne Fehler (Errors); höchstens 5 % der Tests dürfen übersprungen sein. Den JUnit-Bericht zeigt Anlage 1, zwei Meldungen Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "JUnit-Bericht",
+     "spalten": [
+      "Testklasse",
+      "Tests",
+      "Failures",
+      "Errors",
+      "Skipped"
+     ],
+     "zeilen": [
+      [
+       "PreisTest",
+       "120",
+       "2",
+       "0",
+       "3"
+      ],
+      [
+       "BuchungTest",
+       "85",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "ExportTest",
+       "40",
+       "0",
+       "0",
+       "5"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Meldungen",
+     "zeilen": [
+      "PreisTest: expected: <1212.30> but was: <1032.70>. Der Test bucht 2 Erwachsene zu je 449,00 Euro und 1 Kind mit 30 % Ermäßigung.",
+      "BuchungTest: java.sql.SQLException: Connection refused"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Testbericht einer Merge-Anfrage auswerten",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Tests insgesamt, der bestandenen und der ausgeführten Tests."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Tests insgesamt (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "245"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "bestandene Tests (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "234"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "ausgeführte Tests (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "237"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Tests gesamt: 120 + 85 + 40 = 245, davon 2 Failures, 1 Error und 8 übersprungen.",
+       "Bestanden: 245 - 2 - 1 - 8 = 234",
+       "Ausgeführt: 245 - 8 = 237"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Quote der bestandenen Tests bezogen auf die ausgeführten Tests (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "234 / 237 · 100 = 98,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "234 / 237 · 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der übersprungenen Tests an allen Tests (Ergebnis in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 3.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 / 245 · 100 = 3,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "8 / 245 · 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob gemergt werden darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es darf nicht gemergt werden: 2 Failures und 1 Error verletzen die Regel.",
+       "Der Anteil übersprungener Tests liegt unter 5 % und wäre allein kein Hindernis."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Merge: 2 Failures und 1 Error sind offen; der Anteil übersprungener Tests liegt zwar unter 5 %",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in drei Punkten den Unterschied zwischen Failure, Error und Skipped an diesem Bericht."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Failure: Ein assert hat ein anderes Ergebnis als erwartet festgestellt, wie beim Preis.",
+       "Error: Der Test ist wegen einer unerwarteten Ausnahme abgebrochen, hier wegen der fehlenden Datenbankverbindung; über die Fachlogik sagt er nichts aus.",
+       "Skipped: Tests, die bewusst nicht ausgeführt wurden, etwa mit @Disabled; sie sind regelmäßig zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Failure: ein assert stellt ein anderes Ergebnis als erwartet fest, wie beim Preis",
+        "punkte": 2
+       },
+       {
+        "text": "Error: Test bricht wegen einer unerwarteten Ausnahme ab, hier fehlende Datenbankverbindung; sagt nichts über die Fachlogik",
+        "punkte": 2
+       },
+       {
+        "text": "Skipped: bewusst nicht ausgeführt, etwa mit @Disabled; regelmäßig prüfen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welcher Fehler im Code den Wert 1 032,70 Euro erklärt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Erwartet: Kind 449,00 · 0,7 = 314,30 Euro, gesamt 898,00 + 314,30 = 1 212,30 Euro.",
+       "Der Wert 1 032,70 Euro ergibt sich aus 898,00 + 134,70 Euro, also aus 449,00 · 0,3: Der Code berechnet die Ermäßigung statt des verbleibenden Preises, richtig ist preis · (1 - 0,3)."
+      ],
+      "hinweise": [
+       {
+        "text": "1 032,70 = 898,00 + 134,70: für das Kind wird 449,00 · 0,3 berechnet, also die Ermäßigung statt des Restpreises; richtig ist preis · (1 - 0,3)",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen beim Error in BuchungTest."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst wird geprüft, ob die Testdatenbank in der Pipeline gestartet war und erreichbar ist.",
+       "Danach wird der Lauf wiederholt, bevor jemand den Code von BuchungTest ändert."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst prüfen, ob die Testdatenbank in der Pipeline gestartet war, dann den Lauf wiederholen, bevor jemand den Code von BuchungTest ändert",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u276",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 276,
+   "firma": "Buchversand Lesezeichen",
+   "ausgangssituation": [
+    "Der Buchversand Lesezeichen will den Bestellabschluss seines Webshops auf allen Varianten testen. Parameter: Browser (Chrome, Firefox, Edge), Zahlungsart (Rechnung, Karte, Lastschrift), Versand (Standard, Express).",
+    "Ein manueller Durchlauf dauert 12 Minuten. Erfahrungsgemäß entstehen die meisten Fehler durch das Zusammenspiel von höchstens zwei Parametern."
+   ],
+   "aufgabe": {
+    "titel": "Paarweises Testen der Kassenvarianten",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Testfälle bei vollständiger Kombination."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Testfälle",
+       "ergebnis": 18,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 3 · 2 = 18 Testfälle"
+      ],
+      "hinweise": [
+       {
+        "text": "3 · 3 · 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Testdauer bei vollständiger Kombination in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 216,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 · 12 = 216 Minuten, also 3 Stunden 36 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Testfälle aus Teil a · 12 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Zahl der Wertepaare, die beim paarweisen Testen abgedeckt werden müssen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Parameterpaar",
+        "Wertepaare (Anzahl)"
+       ],
+       "zeilen": [
+        [
+         "Browser und Zahlungsart",
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Browser und Versand",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zahlungsart und Versand",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zusammen",
+         {
+          "loesung": [
+           "21"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Browser und Zahlungsart 3 · 3 = 9",
+       "Browser und Versand 3 · 2 = 6",
+       "Zahlungsart und Versand 3 · 2 = 6",
+       "zusammen 21 Paare"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die minimale Zahl der Testfälle beim paarweisen Testen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Testfälle paarweise (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Die minimale Zahl ist 9, weil allein die 9 Paare aus Browser und Zahlungsart verschiedene Testfälle brauchen."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeitersparnis des paarweisen Testens gegenüber der vollständigen Kombination in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Paarweise: 9 · 12 = 108 Minuten",
+       "Ersparnis: (216 - 108) / 216 · 100 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "9 · 12 = 108 Minuten paarweise",
+        "punkte": 1
+       },
+       {
+        "text": "(216 - 108) / 216 · 100",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Testfalltabelle mit der minimalen Zahl von Testfällen, die alle Wertepaare abdeckt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "TF1: Chrome, Rechnung, Standard",
+       "TF2: Chrome, Karte, Express",
+       "TF3: Chrome, Lastschrift, Standard",
+       "TF4: Firefox, Rechnung, Express",
+       "TF5: Firefox, Karte, Standard",
+       "TF6: Firefox, Lastschrift, Express",
+       "TF7: Edge, Rechnung, Express",
+       "TF8: Edge, Karte, Standard",
+       "TF9: Edge, Lastschrift, Express",
+       "Jedes der 21 Paare kommt in mindestens einem Testfall vor."
+      ],
+      "hinweise": [
+       {
+        "text": "9 Testfälle, jede Kombination aus Browser und Zahlungsart genau einmal",
+        "punkte": 2
+       },
+       {
+        "text": "Versand so verteilt, dass jedes Paar Browser/Versand und Zahlungsart/Versand vorkommt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann paarweises Testen nicht ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei Edge mit Karte und Express.",
+       "Diese Kombination fehlt in der Tabelle aus Teil e."
+      ],
+      "hinweise": [
+       {
+        "text": "wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, z. B. Edge mit Karte und Express; diese Kombination muss in der Tabelle nicht vorkommen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u277",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Testszenarien und Testdaten",
+   "herkunft": 277,
+   "firma": "Gemeinschaftsgarten Wurzelwerk",
+   "ausgangssituation": [
+    "Der Gemeinschaftsgarten Wurzelwerk verschickt einen Newsletter. Vor dem Versand soll die Funktion entferneDuplikate(liste) aus Anlage 1 doppelte E-Mail-Adressen entfernen.",
+    "Die erste Schreibweise bleibt erhalten, die Reihenfolge ebenfalls. Groß- und Kleinschreibung sowie Leerzeichen am Anfang und Ende zählen nicht als Unterschied."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Funktion entferneDuplikate (Pseudocode)",
+     "zeilen": [
+      "funktion entferneDuplikate(liste)",
+      "  ergebnis = []",
+      "  für jede adresse in liste",
+      "    wenn adresse nicht in ergebnis dann ergebnis.anhaengen(adresse)",
+      "  ende für",
+      "  gib ergebnis zurück"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Doppelte Adressen im Newsletter testen",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Zahl der Adressen im erwarteten Ergebnis und im Ergebnis des Pseudocodes."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Eingabeliste",
+        "erwartet (Anzahl)",
+        "Pseudocode (Anzahl)"
+       ],
+       "zeilen": [
+        [
+         "[]",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[a@x.de; b@x.de; a@x.de]",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[Anna@Garten.de; anna@garten.de]",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[\" ben@garten.de\"; ben@garten.de]",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "[c@x.de; d@x.de; c@x.de; d@x.de]",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "[]: erwartet [], Pseudocode []",
+       "[a@x.de; b@x.de; a@x.de]: erwartet und Pseudocode [a@x.de; b@x.de]",
+       "[Anna@Garten.de; anna@garten.de]: erwartet [Anna@Garten.de], der Pseudocode liefert beide",
+       "[\" ben@garten.de\"; ben@garten.de]: erwartet nur die erste Schreibweise, der Pseudocode liefert beide",
+       "[c@x.de; d@x.de; c@x.de; d@x.de]: erwartet und Pseudocode [c@x.de; d@x.de], prüft die Reihenfolge"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache der Abweichungen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Code vergleicht die Zeichenketten exakt.",
+       "Er wandelt nicht in Kleinbuchstaben um und entfernt keine Leerzeichen, deshalb gelten Anna@Garten.de und anna@garten.de als verschieden."
+      ],
+      "hinweise": [
+       {
+        "text": "der Code vergleicht die Zeichenketten exakt und normalisiert nicht (Kleinschreibung, Leerzeichen entfernen)",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie den Pseudocode."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "loesung": [
+       "funktion entferneDuplikate(liste)",
+       "  ergebnis = []",
+       "  gesehen = leere Menge",
+       "  für jede adresse in liste",
+       "    schluessel = klein(trimme(adresse))",
+       "    wenn schluessel nicht in gesehen dann",
+       "      gesehen.hinzufuegen(schluessel)",
+       "      ergebnis.anhaengen(adresse)",
+       "    ende wenn",
+       "  ende für",
+       "  gib ergebnis zurück"
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel klein(trimme(adresse)) bilden",
+        "punkte": 2
+       },
+       {
+        "text": "Menge der gesehenen Schlüssel prüfen, aber die Originaladresse anhängen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Eigenschaften, die ein eigenschaftsbasierter Test mit vielen zufällig erzeugten Listen prüfen kann, ohne das erwartete Ergebnis einzeln vorzugeben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Im Ergebnis kommt keine normalisierte Adresse doppelt vor.",
+       "Jede normalisierte Adresse der Eingabe kommt auch im Ergebnis vor, das Ergebnis ist höchstens so lang wie die Eingabe.",
+       "Zweimal angewendet ändert sich nichts mehr: entferneDuplikate(entferneDuplikate(x)) = entferneDuplikate(x).",
+       "Das Werkzeug erzeugt Hunderte zufälliger Listen und meldet das kleinste Gegenbeispiel, wenn eine Eigenschaft verletzt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine richtige Eigenschaft mit Beschreibung, z. B. im Ergebnis kommt keine normalisierte Adresse doppelt vor",
+        "punkte": 2
+       },
+       {
+        "text": "je eine richtige Eigenschaft mit Beschreibung, z. B. jede normalisierte Adresse der Eingabe kommt im Ergebnis vor, das Ergebnis ist höchstens so lang wie die Eingabe",
+        "punkte": 2
+       },
+       {
+        "text": "je eine richtige Eigenschaft mit Beschreibung, z. B. zweimal angewendet ändert sich nichts mehr: entferneDuplikate(entferneDuplikate(x)) = entferneDuplikate(x)",
+        "punkte": 2
        }
       ]
      }
