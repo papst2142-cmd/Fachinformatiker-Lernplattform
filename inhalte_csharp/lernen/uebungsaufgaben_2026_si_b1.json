@@ -557,7 +557,7 @@
        "6.000,00 €",
        "450 W",
        "1 Jahr",
-       "600 € je Jahr"
+       "600,00 € je Jahr"
       ],
       [
        "Server B",
@@ -638,7 +638,8 @@
          "name": "Server A: Stromkosten je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "1182,60"
+          "1182,60",
+          "1.182,60"
          ],
          "punkte": 1
         },
@@ -646,7 +647,10 @@
          "name": "Server A: Stromkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "5913,00"
+          "5913,00",
+          "5.913,00",
+          "5.913",
+          "5913"
          ],
          "punkte": 1
         },
@@ -654,7 +658,10 @@
          "name": "Server A: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "2400,00"
+          "2400,00",
+          "2.400,00",
+          "2.400",
+          "2400"
          ],
          "punkte": 1
         },
@@ -662,7 +669,10 @@
          "name": "Server A: Gesamtkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "14313,00"
+          "14313,00",
+          "14.313,00",
+          "14.313",
+          "14313"
          ],
          "punkte": 2
         },
@@ -678,7 +688,8 @@
          "name": "Server B: Stromkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "3679,20"
+          "3679,20",
+          "3.679,20"
          ],
          "punkte": 1
         },
@@ -686,7 +697,8 @@
          "name": "Server B: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "0,00"
+          "0,00",
+          "0"
          ],
          "punkte": 1
         },
@@ -694,7 +706,8 @@
          "name": "Server B: Gesamtkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "11479,20"
+          "11479,20",
+          "11.479,20"
          ],
          "punkte": 2
         }
@@ -705,7 +718,7 @@
       ],
       "loesung": [
        "Server A: 0,45 kW · 8.760 h = 3.942 kWh; 3.942 kWh · 0,30 €/kWh = 1.182,60 € je Jahr; fünf Jahre 5.913,00 €",
-       "Server A: Garantie ein Jahr, danach 4 · 600 € = 2.400,00 € Wartung; gesamt 6.000 + 5.913 + 2.400 = 14.313,00 €",
+       "Server A: Garantie ein Jahr, danach 4 · 600,00 € = 2.400,00 € Wartung; gesamt 6.000 + 5.913 + 2.400 = 14.313,00 €",
        "Server B: 0,28 kW · 8.760 h = 2.452,8 kWh; · 0,30 €/kWh = 735,84 € je Jahr; fünf Jahre 3.679,20 €",
        "Server B: Garantie fünf Jahre, keine Wartungskosten; gesamt 7.800 + 3.679,20 = 11.479,20 €"
       ]
@@ -772,7 +785,7 @@
     "punkte": 20,
     "einleitung": [
      "Geplant sind tägliche Sicherungen auf ein NAS, die vier Wochen aufbewahrt werden.",
-     "Zusätzlich kommt eine unveränderbare Kopie in einen Cloudspeicher: Sie beginnt mit einer Vollsicherung der 2 TB, danach wird täglich nur die Änderung übertragen. Jeder Stand ist 30 Tage gegen Löschen gesperrt; nach 30 Tagen liegen also die Vollsicherung und 29 tägliche Änderungen im Speicher. Der Anbieter berechnet 18 € je TB und Monat. Rechnen Sie mit 1 TB = 1.000 GB."
+     "Zusätzlich kommt eine unveränderbare Kopie in einen Cloudspeicher: Sie beginnt mit einer Vollsicherung der 2 TB, danach wird täglich nur die Änderung übertragen. Jeder Stand ist 30 Tage gegen Löschen gesperrt; nach 30 Tagen liegen also die Vollsicherung und 29 tägliche Änderungen im Speicher. Der Anbieter berechnet 18,00 € je TB und Monat. Rechnen Sie mit 1 TB = 1.000 GB."
     ],
     "teile": [
      {
@@ -801,7 +814,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Cloud-Kopie. Die Werte werden in GB, TB und € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie. Die Werte werden in GB, TB und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -836,7 +849,7 @@
       "loesung": [
        "2.000 GB · 0,03 = 60 GB je Tag",
        "2 TB + 29 · 0,06 TB = 3,74 TB",
-       "3,74 TB · 18 € = 67,32 €"
+       "3,74 TB · 18,00 € = 67,32 €"
       ]
      },
      {
@@ -1747,7 +1760,7 @@
    "herkunft": 13,
    "firma": "Ingenieurbüro Falk & Sohn",
    "ausgangssituation": [
-    "Das Ingenieurbüro Falk & Sohn braucht 20 neue Arbeitsplatzrechner. Ein Rechner kostet 950 €. Die Geräte sollen drei Jahre genutzt werden; danach haben gekaufte Rechner noch einen Restwert von 10 % des Kaufpreises."
+    "Das Ingenieurbüro Falk & Sohn braucht 20 neue Arbeitsplatzrechner. Ein Rechner kostet 950,00 €. Die Geräte sollen drei Jahre genutzt werden; danach haben gekaufte Rechner noch einen Restwert von 10 % des Kaufpreises."
    ],
    "aufgabe": {
     "titel": "20 Arbeitsplatzrechner kaufen oder leasen",
@@ -1809,8 +1822,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kaufpreis gesamt: 20 · 950 € = 19.000,00 €",
-       "Rate: 2,9 % von 19.000,00 € = 551 €"
+       "Kaufpreis gesamt: 20 · 950,00 € = 19.000,00 €",
+       "Rate: 2,9 % von 19.000,00 € = 551,00 €"
       ],
       "hinweise": [
        {
@@ -1823,7 +1836,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in €. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 560 € Monatsrate. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Leasings über die gesamte Laufzeit in €. Falls Sie ba) nicht lösen konnten, rechnen Sie mit 560,00 € Monatsrate. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1839,8 +1852,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "551 € · 36 = 19.836,00 €",
-       "mit dem Vorgabewert: 560 € · 36 = 20.160,00 €"
+       "551,00 € · 36 = 19.836,00 €",
+       "mit dem Vorgabewert: 560,00 € · 36 = 20.160,00 €"
       ],
       "hinweise": [
        {
@@ -2818,7 +2831,7 @@
     "titel": "Mehrfaktor-Authentifizierung für Fernzugriffe",
     "punkte": 20,
     "einleitung": [
-     "Ein FIDO2-Sicherheitsschlüssel kostet 45 €. Die Authenticator-App kostet 2,50 € je Nutzer und Monat."
+     "Ein FIDO2-Sicherheitsschlüssel kostet 45,00 €. Die Authenticator-App kostet 2,50 € je Nutzer und Monat."
     ],
     "teile": [
      {
@@ -2896,7 +2909,8 @@
          "name": "Kosten der Schlüssel in €",
          "art": "zahl",
          "loesung": [
-          "360,00"
+          "360,00",
+          "360"
          ],
          "punkte": 1
         },
@@ -2904,7 +2918,10 @@
          "name": "App-Lizenzen je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "1680,00"
+          "1680,00",
+          "1.680,00",
+          "1.680",
+          "1680"
          ],
          "punkte": 1
         }
@@ -2912,7 +2929,7 @@
       },
       "loesung": [
        "4 · 2 = 8 Schlüssel",
-       "8 · 45 € = 360,00 €",
+       "8 · 45,00 € = 360,00 €",
        "56 · 2,50 € · 12 = 1.680,00 €"
       ]
      },
@@ -3764,12 +3781,12 @@
       [
        "eigener Server",
        "7.500,00 € Anschaffung, 1.200,00 € Einrichtung",
-       "900 € je Jahr für Wartung und Strom"
+       "900,00 € je Jahr für Wartung und Strom"
       ],
       [
        "Cloud-Dienst",
-       "600 € Migration",
-       "14 € je Benutzer und Monat"
+       "600,00 € Migration",
+       "14,00 € je Benutzer und Monat"
       ]
      ]
     }
@@ -3795,7 +3812,10 @@
          "name": "eigener Server: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
-          "11400,00"
+          "11400,00",
+          "11.400,00",
+          "11.400",
+          "11400"
          ],
          "punkte": 2
         },
@@ -3803,7 +3823,10 @@
          "name": "Cloud-Dienst: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
-          "13200,00"
+          "13200,00",
+          "13.200,00",
+          "13.200",
+          "13200"
          ],
          "punkte": 2
         }
@@ -3814,7 +3837,7 @@
       ],
       "loesung": [
        "eigener Server: 7.500 + 1.200 + 3 · 900 = 11.400,00 €",
-       "Cloud: 25 · 14 € · 36 Monate = 12.600,00 €, plus 600 € Migration = 13.200,00 €"
+       "Cloud: 25 · 14,00 € · 36 Monate = 12.600,00 €, plus 600,00 € Migration = 13.200,00 €"
       ]
      },
      {
@@ -3838,7 +3861,7 @@
       },
       "loesung": [
        "25 Benutzer · 36 Monate = 900 Benutzermonate",
-       "11.400,00 € / 900 = 12,67 € je Benutzer und Monat; zum Vergleich: der Cloud-Dienst kostet 14 € zuzüglich Migration",
+       "11.400,00 € / 900 = 12,67 € je Benutzer und Monat; zum Vergleich: der Cloud-Dienst kostet 14,00 € zuzüglich Migration",
        "mit dem Vorgabewert: 12.000,00 € / 900 = 13,33 €"
       ],
       "hinweise": [
@@ -3871,14 +3894,14 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Cloud: n · 14 € · 36 + 600 € = 504 € · n + 600 €",
+       "Cloud: n · 14,00 € · 36 + 600,00 € = 504,00 € · n + 600,00 €",
        "504 · n + 600 < 11.400, also n < 21,43",
        "bis 21 Benutzer ist die Cloud günstiger",
        "mit dem Vorgabewert: 504 · n + 600 < 12.000, n < 22,62, also 22 Benutzer"
       ],
       "hinweise": [
        {
-        "text": "Kosten je Benutzer für drei Jahre mit 504 € angesetzt",
+        "text": "Kosten je Benutzer für drei Jahre mit 504,00 € angesetzt",
         "punkte": 1
        }
       ]
@@ -4111,7 +4134,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in € für sechs Rechner (1.150,00 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bruttobetrag des Angebots in € für sechs Rechner (1.150,00 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85,00 € netto) bei 19 % Umsatzsteuer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4123,7 +4146,7 @@
       },
       "loesung": [
        "Rechner: 6 · 1.150,00 € = 6.900,00 €",
-       "Einrichtung: 6 · 2 h · 85 € = 1.020,00 €",
+       "Einrichtung: 6 · 2 h · 85,00 € = 1.020,00 €",
        "netto 7.920,00 €, Umsatzsteuer 1.504,80 €, brutto 9.424,80 €"
       ],
       "hinweise": [
@@ -5598,7 +5621,7 @@
     "titel": "Notebooks und USB-Datenträger verschlüsseln",
     "punkte": 21,
     "einleitung": [
-     "Erfahrungsgemäß gehen 3 Notebooks je Jahr verloren. Ohne Verschlüsselung entstehen je Verlust 25.000,00 € Kosten (Meldung, Benachrichtigung der Patienten, Ersatzgerät), mit Verschlüsselung nur 600 € (Ersatzgerät). Die Einrichtung dauert je Notebook 0,5 Stunden zu 70 € je Stunde."
+     "Erfahrungsgemäß gehen 3 Notebooks je Jahr verloren. Ohne Verschlüsselung entstehen je Verlust 25.000,00 € Kosten (Meldung, Benachrichtigung der Patienten, Ersatzgerät), mit Verschlüsselung nur 600,00 € (Ersatzgerät). Die Einrichtung dauert je Notebook 0,5 Stunden zu 70,00 € je Stunde."
     ],
     "teile": [
      {
@@ -5724,7 +5747,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "40 · 0,5 h · 70 €/h = 1.400,00 €"
+       "40 · 0,5 h · 70,00 €/h = 1.400,00 €"
       ],
       "hinweise": [
        {
@@ -5748,7 +5771,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "25.000,00 € − 600 € = 24.400,00 € je Verlust",
+       "25.000,00 € − 600,00 € = 24.400,00 € je Verlust",
        "24.400,00 € · 3 = 73.200,00 €"
       ],
       "hinweise": [
@@ -6382,7 +6405,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "99,65 % liegt unter 99,8 %; 10 % von 3.200,00 € = 320 €",
+       "99,65 % liegt unter 99,8 %; 10 % von 3.200,00 € = 320,00 €",
        "mit dem Vorgabewert: 99,85 % liegt über 99,8 %, keine Gutschrift (0,00 €)"
       ],
       "hinweise": [
@@ -6497,7 +6520,7 @@
       ],
       [
        "Dienstleistung",
-       "16 Stunden zu 110 € netto"
+       "16 Stunden zu 110,00 € netto"
       ]
      ]
     }
@@ -6523,7 +6546,10 @@
          "name": "Hardware (Verkaufspreis beider Firewalls) in €",
          "art": "zahl",
          "loesung": [
-          "10500,00"
+          "10500,00",
+          "10.500,00",
+          "10.500",
+          "10500"
          ],
          "punkte": 2
         },
@@ -6531,7 +6557,10 @@
          "name": "Sicherheitslizenzen für die gesamte Laufzeit in €",
          "art": "zahl",
          "loesung": [
-          "6600,00"
+          "6600,00",
+          "6.600,00",
+          "6.600",
+          "6600"
          ],
          "punkte": 2
         },
@@ -6539,7 +6568,10 @@
          "name": "Dienstleistung in €",
          "art": "zahl",
          "loesung": [
-          "1760,00"
+          "1760,00",
+          "1.760,00",
+          "1.760",
+          "1760"
          ],
          "punkte": 1
         }
@@ -6551,7 +6583,7 @@
       "loesung": [
        "Hardware: 2 · 4.200,00 € = 8.400,00 €, mit 25 % Aufschlag 8.400,00 € · 1,25 = 10.500,00 €",
        "Lizenzen: 2 · 1.100,00 € · 3 Jahre = 6.600,00 €",
-       "Dienstleistung: 16 h · 110 € = 1.760,00 €"
+       "Dienstleistung: 16 h · 110,00 € = 1.760,00 €"
       ]
      },
      {
@@ -7593,7 +7625,7 @@
    "herkunft": 78,
    "firma": "Heller Brückenbau Ingenieurgesellschaft mbH",
    "ausgangssituation": [
-    "Die Heller Brückenbau Ingenieurgesellschaft mbH beschafft ein Speichersystem für 40 TB Daten. Auswertungen zeigen: 12 % der Daten werden häufig genutzt (heiße Daten), der Rest selten. Ein TB Nutzkapazität kostet als SSD 180 €, als HDD 30 €. Die SSD-Stufe soll 25 % Reserve über den heißen Daten haben."
+    "Die Heller Brückenbau Ingenieurgesellschaft mbH beschafft ein Speichersystem für 40 TB Daten. Auswertungen zeigen: 12 % der Daten werden häufig genutzt (heiße Daten), der Rest selten. Ein TB Nutzkapazität kostet als SSD 180,00 €, als HDD 30,00 €. Die SSD-Stufe soll 25 % Reserve über den heißen Daten haben."
    ],
    "aufgabe": {
     "titel": "Speicher-Tiering für einen Dateiserver planen",
@@ -7650,7 +7682,9 @@
          "art": "zahl",
          "loesung": [
           "2136,00",
-          "2400,00"
+          "2.136,00",
+          "2.136",
+          "2136"
          ],
          "punkte": 2
         },
@@ -7658,7 +7692,10 @@
          "name": "Kosten All-Flash in €",
          "art": "zahl",
          "loesung": [
-          "7200,00"
+          "7200,00",
+          "7.200,00",
+          "7.200",
+          "7200"
          ],
          "punkte": 1
         },
@@ -7674,10 +7711,10 @@
        ]
       },
       "loesung": [
-       "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180 € + 35,2 · 30 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
-       "All-Flash: 40 · 180 € = 7.200,00 €",
+       "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180,00 € + 35,2 · 30,00 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
+       "All-Flash: 40 · 180,00 € = 7.200,00 €",
        "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %",
-       "mit den Vorgabewerten: 8 · 180 € + 32 · 30 € = 2.400,00 €; (7.200 − 2.400) / 7.200 = 66,67 %"
+       "mit den Vorgabewerten: 8 · 180,00 € + 32 · 30,00 € = 2.400,00 €; (7.200 − 2.400) / 7.200 = 66,67 %"
       ]
      },
      {
@@ -9596,11 +9633,11 @@
       ],
       [
        "Standard Edition",
-       "je vollständiger Lizenzierung aller Kerne 2 VMs; 70 € je Kernlizenz"
+       "je vollständiger Lizenzierung aller Kerne 2 VMs; 70,00 € je Kernlizenz"
       ],
       [
        "Datacenter Edition",
-       "unbegrenzt viele VMs; 400 € je Kernlizenz"
+       "unbegrenzt viele VMs; 400,00 € je Kernlizenz"
       ]
      ]
     }
@@ -9709,7 +9746,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "240 · 70 € = 16.800,00 €"
+       "240 · 70,00 € = 16.800,00 €"
       ],
       "hinweise": [
        {
@@ -9741,7 +9778,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "48 · 400 € = 19.200,00 €"
+       "48 · 400,00 € = 19.200,00 €"
       ],
       "hinweise": [
        {
@@ -9774,7 +9811,7 @@
       },
       "loesung": [
        "14 / 2 = 7 Lizenzierungen je Host, 7 · 24 = 168 je Host, 336 für beide",
-       "336 · 70 € = 23.520,00 €"
+       "336 · 70,00 € = 23.520,00 €"
       ],
       "hinweise": [
        {
@@ -10229,7 +10266,8 @@
          "name": "Webserver in €",
          "art": "zahl",
          "loesung": [
-          "146,00"
+          "146,00",
+          "146"
          ],
          "punkte": 1
         },
@@ -10237,7 +10275,8 @@
          "name": "Testserver in €",
          "art": "zahl",
          "loesung": [
-          "44,00"
+          "44,00",
+          "44"
          ],
          "punkte": 1
         },
@@ -10245,23 +10284,24 @@
          "name": "Build-Server in €",
          "art": "zahl",
          "loesung": [
-          "12,00"
+          "12,00",
+          "12"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Webserver: 730 · 0,20 € = 146 €",
-       "Testserver: 22 · 10 h = 220 h; 220 · 0,20 € = 44 €",
-       "Build-Server: 60 · 0,20 € = 12 €"
+       "Webserver: 730 · 0,20 € = 146,00 €",
+       "Testserver: 22 · 10 h = 220 h; 220 · 0,20 € = 44,00 €",
+       "Build-Server: 60 · 0,20 € = 12,00 €"
       ]
      },
      {
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten einer reservierten VM in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten einer reservierten VM in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150,00 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10277,8 +10317,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "146 € · 0,6 = 87,60 €",
-       "mit dem Vorgabewert: 150 € · 0,6 = 90,00 €"
+       "146,00 € · 0,6 = 87,60 €",
+       "mit dem Vorgabewert: 150,00 € · 0,6 = 90,00 €"
       ],
       "hinweise": [
        {
@@ -10315,7 +10355,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im Jahr in €, wenn der Webserver reserviert wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ersparnis im Jahr in €, wenn der Webserver reserviert wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150,00 € für den Webserver. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10331,9 +10371,9 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "146 € − 87,60 € = 58,40 € je Monat",
+       "146,00 € − 87,60 € = 58,40 € je Monat",
        "12 · 58,40 € = 700,80 €",
-       "mit dem Vorgabewert: (150 € − 90 €) · 12 = 720,00 €"
+       "mit dem Vorgabewert: (150,00 € − 90,00 €) · 12 = 720,00 €"
       ],
       "hinweise": [
        {
@@ -10355,7 +10395,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sie laufen nur 220 bzw. 60 Stunden im Monat, weniger als die 438 Stunden, ab denen sich die Reservierung lohnt; reserviert würden sie 87,60 € statt 44 € bzw. 12 € kosten."
+       "Sie laufen nur 220 bzw. 60 Stunden im Monat, weniger als die 438 Stunden, ab denen sich die Reservierung lohnt; reserviert würden sie 87,60 € statt 44,00 € bzw. 12,00 € kosten."
       ],
       "hinweise": [
        {
@@ -10368,7 +10408,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in €, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150 € rund um die Uhr und 45 € für die 220 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Der Testserver lief bisher versehentlich rund um die Uhr. Berechnen Sie die monatliche Ersparnis in €, die eine automatische Abschaltung außerhalb der 220 Stunden bringt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 150,00 € rund um die Uhr und 45,00 € für die 220 Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10384,8 +10424,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "146 € − 44 € = 102 €",
-       "mit den Vorgabewerten: 150 € − 45 € = 105,00 €"
+       "146,00 € − 44,00 € = 102,00 €",
+       "mit den Vorgabewerten: 150,00 € − 45,00 € = 105,00 €"
       ],
       "hinweise": [
        {
@@ -11693,7 +11733,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und €. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und Euro. Runden Sie Geldbeträge auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -11719,7 +11759,8 @@
          "name": "vorher: Energiekosten im Jahr in €",
          "art": "zahl",
          "loesung": [
-          "26490,24"
+          "26490,24",
+          "26.490,24"
          ],
          "punkte": 1
         },
@@ -11743,7 +11784,8 @@
          "name": "nachher: Energiekosten im Jahr in €",
          "art": "zahl",
          "loesung": [
-          "10596,10"
+          "10596,10",
+          "10.596,10"
          ],
          "punkte": 1
         }
@@ -11908,7 +11950,7 @@
      "zeilen": [
       [
        "Eigenbetrieb",
-       "Backup-Appliance 18.000,00 € (Nutzungsdauer 5 Jahre, lineare Abschreibung), Softwarewartung 2.400,00 € je Jahr, eigener Aufwand 4 Stunden je Woche zu 65 €"
+       "Backup-Appliance 18.000,00 € (Nutzungsdauer 5 Jahre, lineare Abschreibung), Softwarewartung 2.400,00 € je Jahr, eigener Aufwand 4 Stunden je Woche zu 65,00 €"
       ],
       [
        "Managed Service",
@@ -11938,7 +11980,10 @@
          "name": "Eigenbetrieb: Abschreibung in €",
          "art": "zahl",
          "loesung": [
-          "3600,00"
+          "3600,00",
+          "3.600,00",
+          "3.600",
+          "3600"
          ],
          "punkte": 1
         },
@@ -11946,7 +11991,10 @@
          "name": "Eigenbetrieb: eigener Aufwand in €",
          "art": "zahl",
          "loesung": [
-          "11960,00"
+          "11960,00",
+          "11.960,00",
+          "11.960",
+          "11960"
          ],
          "punkte": 2
         },
@@ -11954,7 +12002,10 @@
          "name": "Managed Service: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "16800,00"
+          "16800,00",
+          "16.800,00",
+          "16.800",
+          "16800"
          ],
          "punkte": 2
         }
@@ -11965,15 +12016,15 @@
       ],
       "loesung": [
        "Abschreibung: 18.000,00 € / 5 = 3.600,00 €",
-       "Aufwand: 4 h · 46 · 65 € = 11.960,00 €",
-       "Managed Service: 1.350,00 € · 12 = 16.200,00 €, plus 3.000,00 € / 5 = 600 €, gesamt 16.800,00 €"
+       "Aufwand: 4 h · 46 · 65,00 € = 11.960,00 €",
+       "Managed Service: 1.350,00 € · 12 = 16.200,00 €, plus 3.000,00 € / 5 = 600,00 €, gesamt 16.800,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € im Jahr die günstigere Variante billiger ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 3.800,00 € Abschreibung, 12.000,00 € eigenem Aufwand und 16.500,00 € für den Managed Service. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Euro im Jahr die günstigere Variante billiger ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 3.800,00 € Abschreibung, 12.000,00 € eigenem Aufwand und 16.500,00 € für den Managed Service. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -12028,7 +12079,7 @@
       },
       "loesung": [
        "für den Aufwand bleiben 16.800 − 3.600 − 2.400 = 10.800,00 €",
-       "eine Stunde je Woche kostet 46 · 65 € = 2.990,00 € im Jahr",
+       "eine Stunde je Woche kostet 46 · 65,00 € = 2.990,00 € im Jahr",
        "10.800 / 2.990 = 3,61 h",
        "mit den Vorgabewerten: (16.500 − 3.800 − 2.400) / 2.990 = 10.300 / 2.990 = 3,44 h"
       ],
@@ -12142,7 +12193,10 @@
          "name": "Fertigstellungswert in €",
          "art": "zahl",
          "loesung": [
-          "27000,00"
+          "27000,00",
+          "27.000,00",
+          "27.000",
+          "27000"
          ],
          "punkte": 2
         },
@@ -12150,7 +12204,10 @@
          "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-7000,00"
+          "-7000,00",
+          "-7.000,00",
+          "-7.000",
+          "-7000"
          ],
          "punkte": 1
         },
@@ -12158,7 +12215,10 @@
          "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-3000,00"
+          "-3000,00",
+          "-3.000,00",
+          "-3.000",
+          "-3000"
          ],
          "punkte": 1
         }
@@ -12203,8 +12263,7 @@
          "art": "zahl",
          "loesung": [
           "75555,56",
-          "75949,37",
-          "80000,00"
+          "75.555,56"
          ],
          "punkte": 2
         },
@@ -12240,7 +12299,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Kostenindex unter 1: Für jeden ausgegebenen € wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
+       "Kostenindex unter 1: Für jeden ausgegebenen Euro wurde nur Arbeit im Wert von 0,79 € geschafft; das Projekt wird teurer.",
        "Terminindex unter 1: Es wurde nur 90 % der geplanten Leistung erbracht; das Projekt liegt hinter dem Zeitplan."
       ],
       "hinweise": [
@@ -12553,7 +12612,7 @@
       ],
       [
        "Montagelöhne",
-       "36 Stunden zu 50 €"
+       "36 Stunden zu 50,00 €"
       ],
       [
        "Fertigungsgemeinkosten",
@@ -12599,7 +12658,10 @@
          "name": "Materialkosten in €",
          "art": "zahl",
          "loesung": [
-          "8800,00"
+          "8800,00",
+          "8.800,00",
+          "8.800",
+          "8800"
          ],
          "punkte": 1
         },
@@ -12607,7 +12669,10 @@
          "name": "Fertigungskosten in €",
          "art": "zahl",
          "loesung": [
-          "3960,00"
+          "3960,00",
+          "3.960,00",
+          "3.960",
+          "3960"
          ],
          "punkte": 1
         },
@@ -12615,7 +12680,10 @@
          "name": "Selbstkosten in €",
          "art": "zahl",
          "loesung": [
-          "14674,00"
+          "14674,00",
+          "14.674,00",
+          "14.674",
+          "14674"
          ],
          "punkte": 2
         }
@@ -12626,7 +12694,7 @@
       ],
       "loesung": [
        "Material: 8.000,00 € + 10 % = 8.800,00 €",
-       "Fertigung: 36 h · 50 € = 1.800,00 €, plus 120 % = 2.160,00 €, zusammen 3.960,00 €",
+       "Fertigung: 36 h · 50,00 € = 1.800,00 €, plus 120 % = 2.160,00 €, zusammen 3.960,00 €",
        "Herstellkosten: 8.800 + 3.960 = 12.760,00 €",
        "Selbstkosten: 12.760,00 € + 15 % (1.914,00 €) = 14.674,00 €"
       ]
@@ -12645,7 +12713,8 @@
          "name": "Barverkaufspreis in €",
          "art": "zahl",
          "loesung": [
-          "16434,88"
+          "16434,88",
+          "16.434,88"
          ],
          "punkte": 1
         },
@@ -12653,7 +12722,8 @@
          "name": "Zielverkaufspreis in €",
          "art": "zahl",
          "loesung": [
-          "16770,29"
+          "16770,29",
+          "16.770,29"
          ],
          "punkte": 2
         }
@@ -12739,7 +12809,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie diesen Gewinn in Prozent der Selbstkosten. Falls Sie da) nicht lösen konnten, rechnen Sie mit 900 € Gewinn. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie diesen Gewinn in Prozent der Selbstkosten. Falls Sie da) nicht lösen konnten, rechnen Sie mit 900,00 € Gewinn. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12756,7 +12826,7 @@
       },
       "loesung": [
        "847,83 € / 14.674,00 € = 5,78 % statt 12 %",
-       "mit dem Vorgabewert: 900 € / 14.674,00 € = 6,13 %"
+       "mit dem Vorgabewert: 900,00 € / 14.674,00 € = 6,13 %"
       ],
       "hinweise": [
        {
@@ -12838,7 +12908,7 @@
       ],
       [
        "SaaS",
-       "30 € je Benutzer und Monat im ersten Jahr, jährliche Preiserhöhung um 4 %, einmalige Einrichtung 5.000,00 €"
+       "30,00 € je Benutzer und Monat im ersten Jahr, jährliche Preiserhöhung um 4 %, einmalige Einrichtung 5.000,00 €"
       ]
      ]
     }
@@ -12864,7 +12934,10 @@
          "name": "SaaS-Gebühr im Jahr 2 in €",
          "art": "zahl",
          "loesung": [
-          "14976,00"
+          "14976,00",
+          "14.976,00",
+          "14.976",
+          "14976"
          ],
          "punkte": 1
         },
@@ -12872,7 +12945,8 @@
          "name": "SaaS-Gebühr im Jahr 3 in €",
          "art": "zahl",
          "loesung": [
-          "15575,04"
+          "15575,04",
+          "15.575,04"
          ],
          "punkte": 1
         },
@@ -12880,7 +12954,8 @@
          "name": "SaaS-Gebühr im Jahr 4 in €",
          "art": "zahl",
          "loesung": [
-          "16198,04"
+          "16198,04",
+          "16.198,04"
          ],
          "punkte": 1
         },
@@ -12888,7 +12963,8 @@
          "name": "SaaS-Gebühr im Jahr 5 in €",
          "art": "zahl",
          "loesung": [
-          "16845,96"
+          "16845,96",
+          "16.845,96"
          ],
          "punkte": 1
         }
@@ -12898,7 +12974,7 @@
        "1"
       ],
       "loesung": [
-       "Jahr 1: 40 · 30 € · 12 = 14.400,00 €",
+       "Jahr 1: 40 · 30,00 € · 12 = 14.400,00 €",
        "jedes Jahr · 1,04: 14.976,00 €; 15.575,04 €; 16.198,04 €; 16.845,96 €"
       ]
      },
@@ -12916,7 +12992,10 @@
          "name": "eigener Betrieb in €",
          "art": "zahl",
          "loesung": [
-          "79000,00"
+          "79000,00",
+          "79.000,00",
+          "79.000",
+          "79000"
          ],
          "punkte": 2
         },
@@ -12924,7 +13003,8 @@
          "name": "SaaS in €",
          "art": "zahl",
          "loesung": [
-          "82995,04"
+          "82995,04",
+          "82.995,04"
          ],
          "punkte": 2
         }
@@ -13070,7 +13150,7 @@
       ],
       [
        "Miete (Device as a Service)",
-       "38 € je Gerät und Monat inklusive Service, Austausch und Rücknahme"
+       "38,00 € je Gerät und Monat inklusive Service, Austausch und Rücknahme"
       ]
      ]
     }
@@ -13096,7 +13176,10 @@
          "name": "Kauf in €",
          "art": "zahl",
          "loesung": [
-          "36900,00"
+          "36900,00",
+          "36.900,00",
+          "36.900",
+          "36900"
          ],
          "punkte": 2
         },
@@ -13104,7 +13187,10 @@
          "name": "Leasing in €",
          "art": "zahl",
          "loesung": [
-          "41652,00"
+          "41652,00",
+          "41.652,00",
+          "41.652",
+          "41652"
          ],
          "punkte": 2
         },
@@ -13112,7 +13198,10 @@
          "name": "Miete in €",
          "art": "zahl",
          "loesung": [
-          "41040,00"
+          "41040,00",
+          "41.040,00",
+          "41.040",
+          "41040"
          ],
          "punkte": 2
         }
@@ -13123,8 +13212,8 @@
       ],
       "loesung": [
        "Kauf: 30 · 1.100,00 € = 33.000,00 €, minus Restwert 3.300,00 €, plus Service 3 · 2.400,00 € = 7.200,00 €: 36.900,00 €",
-       "Leasing: 33.000,00 € · 0,029 = 957 € je Monat, · 36 = 34.452,00 €, plus Service 7.200,00 €: 41.652,00 €",
-       "Miete: 30 · 38 € · 36 = 41.040,00 €"
+       "Leasing: 33.000,00 € · 0,029 = 957,00 € je Monat, · 36 = 34.452,00 €, plus Service 7.200,00 €: 41.652,00 €",
+       "Miete: 30 · 38,00 € · 36 = 41.040,00 €"
       ]
      },
      {
@@ -13282,11 +13371,11 @@
       ],
       [
        "Priorität 1",
-       "Wiederherstellung innerhalb von 4 Stunden, Pönale 150 € je angefangene Stunde Überschreitung"
+       "Wiederherstellung innerhalb von 4 Stunden, Pönale 150,00 € je angefangene Stunde Überschreitung"
       ],
       [
        "Priorität 2",
-       "Wiederherstellung innerhalb von 20 Stunden, Pönale 50 € je angefangene Stunde Überschreitung"
+       "Wiederherstellung innerhalb von 20 Stunden, Pönale 50,00 € je angefangene Stunde Überschreitung"
       ],
       [
        "Obergrenze",
@@ -13408,7 +13497,8 @@
          "name": "S1 in €",
          "art": "zahl",
          "loesung": [
-          "300,00"
+          "300,00",
+          "300"
          ],
          "punkte": 1
         },
@@ -13416,7 +13506,8 @@
          "name": "S2 in €",
          "art": "zahl",
          "loesung": [
-          "0,00"
+          "0,00",
+          "0"
          ],
          "punkte": 1
         },
@@ -13424,7 +13515,8 @@
          "name": "S3 in €",
          "art": "zahl",
          "loesung": [
-          "300,00"
+          "300,00",
+          "300"
          ],
          "punkte": 1
         },
@@ -13432,7 +13524,8 @@
          "name": "S4 in €",
          "art": "zahl",
          "loesung": [
-          "600,00"
+          "600,00",
+          "600"
          ],
          "punkte": 1
         }
@@ -13442,10 +13535,10 @@
        "1"
       ],
       "loesung": [
-       "S1: 1,5 h über 4 h, 2 angefangene Stunden · 150 € = 300 €",
+       "S1: 1,5 h über 4 h, 2 angefangene Stunden · 150,00 € = 300,00 €",
        "S2: innerhalb von 4 h, keine Pönale",
-       "S3: 6 h über 20 h, 6 · 50 € = 300 €",
-       "S4: 3,25 h über 4 h, 4 angefangene Stunden · 150 € = 600 €"
+       "S3: 6 h über 20 h, 6 · 50,00 € = 300,00 €",
+       "S4: 3,25 h über 4 h, 4 angefangene Stunden · 150,00 € = 600,00 €"
       ]
      },
      {
@@ -13467,8 +13560,8 @@
       ],
       "loesung": [
        "Summe 1.200,00 €",
-       "Obergrenze 15 % von 4.800,00 € = 720 €",
-       "gutgeschrieben 720 €"
+       "Obergrenze 15 % von 4.800,00 € = 720,00 €",
+       "gutgeschrieben 720,00 €"
       ],
       "hinweise": [
        {
@@ -13494,7 +13587,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Überschreitung von 3,25 h wird auf volle Stunden aufgerundet: Die vierte Stunde ist angefangen, also werden 4 Stunden · 150 € = 600 € berechnet."
+       "Die Überschreitung von 3,25 h wird auf volle Stunden aufgerundet: Die vierte Stunde ist angefangen, also werden 4 Stunden · 150,00 € = 600,00 € berechnet."
       ],
       "hinweise": [
        {
@@ -13541,7 +13634,7 @@
    "herkunft": 118,
    "firma": "Formteilwerk Kantenschliff GmbH",
    "ausgangssituation": [
-    "Die Formteilwerk Kantenschliff GmbH führt einen neuen Windows-Server ein. Für den Zugriff auf den Server braucht jede Person oder jedes Gerät eine Zugriffslizenz (CAL). Vereinfacht gelten diese Preise: User-CAL 45 €, Device-CAL 40 €."
+    "Die Formteilwerk Kantenschliff GmbH führt einen neuen Windows-Server ein. Für den Zugriff auf den Server braucht jede Person oder jedes Gerät eine Zugriffslizenz (CAL). Vereinfacht gelten diese Preise: User-CAL 45,00 €, Device-CAL 40,00 €."
    ],
    "aufgabe": {
     "titel": "Zugriffslizenzen für einen Schichtbetrieb wählen",
@@ -13591,7 +13684,10 @@
          "name": "nur User-CALs in €",
          "art": "zahl",
          "loesung": [
-          "4950,00"
+          "4950,00",
+          "4.950,00",
+          "4.950",
+          "4950"
          ],
          "punkte": 2
         },
@@ -13599,7 +13695,10 @@
          "name": "nur Device-CALs in €",
          "art": "zahl",
          "loesung": [
-          "2800,00"
+          "2800,00",
+          "2.800,00",
+          "2.800",
+          "2800"
          ],
          "punkte": 2
         },
@@ -13607,16 +13706,19 @@
          "name": "Mischung in €",
          "art": "zahl",
          "loesung": [
-          "2100,00"
+          "2100,00",
+          "2.100,00",
+          "2.100",
+          "2100"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "nur User-CALs: (90 + 20) · 45 € = 4.950,00 €",
-       "nur Device-CALs: 30 PCs + 20 · 2 Geräte = 70 Geräte; 70 · 40 € = 2.800,00 €",
-       "Mischung: 30 Device-CALs · 40 € = 1.200,00 € plus 20 User-CALs · 45 € = 900 €, zusammen 2.100,00 €"
+       "nur User-CALs: (90 + 20) · 45,00 € = 4.950,00 €",
+       "nur Device-CALs: 30 PCs + 20 · 2 Geräte = 70 Geräte; 70 · 40,00 € = 2.800,00 €",
+       "Mischung: 30 Device-CALs · 40,00 € = 1.200,00 € plus 20 User-CALs · 45,00 € = 900,00 €, zusammen 2.100,00 €"
       ]
      },
      {
@@ -13655,7 +13757,10 @@
          "name": "Kosten bei nur Device-CALs in €",
          "art": "zahl",
          "loesung": [
-          "3600,00"
+          "3600,00",
+          "3.600,00",
+          "3.600",
+          "3600"
          ],
          "punkte": 2
         },
@@ -13663,15 +13768,16 @@
          "name": "Mehrkosten der Mischung in €",
          "art": "zahl",
          "loesung": [
-          "0,00"
+          "0,00",
+          "0"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "nur Device-CALs: 30 PCs + 20 · 3 Geräte (PC, Notebook, Smartphone) = 90 Device-CALs; 90 · 40 € = 3.600,00 €",
-       "Mischung: Die Verwaltung hat User-CALs, das Smartphone ist durch die Lizenz der Person abgedeckt: 0 € Mehrkosten"
+       "nur Device-CALs: 30 PCs + 20 · 3 Geräte (PC, Notebook, Smartphone) = 90 Device-CALs; 90 · 40,00 € = 3.600,00 €",
+       "Mischung: Die Verwaltung hat User-CALs, das Smartphone ist durch die Lizenz der Person abgedeckt: 0,00 € Mehrkosten"
       ]
      },
      {
@@ -13727,7 +13833,7 @@
    "herkunft": 119,
    "firma": "Planungsbüro Feldlinie GmbH",
    "ausgangssituation": [
-    "Bei der Planungsbüro Feldlinie GmbH läuft die Herstellergarantie des zentralen Speichersystems aus. Das Büro rechnet im Mittel mit 0,5 Hardwareausfällen im Jahr. Jede Stunde Stillstand kostet vereinfacht 400 €."
+    "Bei der Planungsbüro Feldlinie GmbH läuft die Herstellergarantie des zentralen Speichersystems aus. Das Büro rechnet im Mittel mit 0,5 Hardwareausfällen im Jahr. Jede Stunde Stillstand kostet vereinfacht 400,00 €."
    ],
    "anlagen": [
     {
@@ -13783,7 +13889,10 @@
          "name": "Variante A in €",
          "art": "zahl",
          "loesung": [
-          "6100,00"
+          "6100,00",
+          "6.100,00",
+          "6.100",
+          "6100"
          ],
          "punkte": 2
         },
@@ -13791,7 +13900,10 @@
          "name": "Variante B in €",
          "art": "zahl",
          "loesung": [
-          "4900,00"
+          "4900,00",
+          "4.900,00",
+          "4.900",
+          "4900"
          ],
          "punkte": 2
         },
@@ -13799,7 +13911,10 @@
          "name": "Variante C in €",
          "art": "zahl",
          "loesung": [
-          "15650,00"
+          "15650,00",
+          "15.650,00",
+          "15.650",
+          "15650"
          ],
          "punkte": 2
         }
@@ -13809,9 +13924,9 @@
        "1"
       ],
       "loesung": [
-       "A: 2.100,00 € + 0,5 · 20 h · 400 € = 2.100,00 € + 4.000,00 € = 6.100,00 €",
-       "B: 3.900,00 € + 0,5 · 5 h · 400 € = 3.900,00 € + 1.000,00 € = 4.900,00 €",
-       "C: 0,5 · (2.500,00 € + 72 h · 400 €) = 0,5 · 31.300,00 € = 15.650,00 €"
+       "A: 2.100,00 € + 0,5 · 20 h · 400,00 € = 2.100,00 € + 4.000,00 € = 6.100,00 €",
+       "B: 3.900,00 € + 0,5 · 5 h · 400,00 € = 3.900,00 € + 1.000,00 € = 4.900,00 €",
+       "C: 0,5 · (2.500,00 € + 72 h · 400,00 €) = 0,5 · 31.300,00 € = 15.650,00 €"
       ]
      },
      {
@@ -13834,7 +13949,7 @@
       "loesung": [
        "2.100 + 0,5 · 20 · x = 3.900 + 0,5 · 5 · x",
        "2.100 + 10x = 3.900 + 2,5x",
-       "7,5x = 1.800, x = 240 €; darüber ist B günstiger"
+       "7,5x = 1.800, x = 240,00 €; darüber ist B günstiger"
       ],
       "hinweise": [
        {
@@ -13960,8 +14075,8 @@
      "zeilen": [
       [
        "Anschaffung je Gerät",
-       "750 €",
-       "350 €"
+       "750,00 €",
+       "350,00 €"
       ],
       [
        "Leistungsaufnahme je Gerät",
@@ -13981,7 +14096,7 @@
       [
        "Remotedesktop-Lizenz je Arbeitsplatz",
        "entfällt",
-       "120 €"
+       "120,00 €"
       ],
       [
        "Serverbetrieb je Jahr",
@@ -13995,7 +14110,7 @@
     "titel": "Thin Clients und Desktop-PCs über fünf Jahre vergleichen",
     "punkte": 20,
     "einleitung": [
-     "Jedes Gerät läuft 2.000 Stunden im Jahr. Strom kostet 0,30 € je kWh, eine Stunde Betreuung 60 €."
+     "Jedes Gerät läuft 2.000 Stunden im Jahr. Strom kostet 0,30 € je kWh, eine Stunde Betreuung 60,00 €."
     ],
     "teile": [
      {
@@ -14012,7 +14127,10 @@
          "name": "Desktop-PCs: Strom in €",
          "art": "zahl",
          "loesung": [
-          "9000,00"
+          "9000,00",
+          "9.000,00",
+          "9.000",
+          "9000"
          ],
          "punkte": 1
         },
@@ -14020,7 +14138,10 @@
          "name": "Desktop-PCs: Betreuung in €",
          "art": "zahl",
          "loesung": [
-          "45000,00"
+          "45000,00",
+          "45.000,00",
+          "45.000",
+          "45000"
          ],
          "punkte": 1
         },
@@ -14028,7 +14149,10 @@
          "name": "Desktop-PCs: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "91500,00"
+          "91500,00",
+          "91.500,00",
+          "91.500",
+          "91500"
          ],
          "punkte": 1
         },
@@ -14036,7 +14160,10 @@
          "name": "Thin Clients: Strom in €",
          "art": "zahl",
          "loesung": [
-          "1500,00"
+          "1500,00",
+          "1.500,00",
+          "1.500",
+          "1500"
          ],
          "punkte": 1
         },
@@ -14044,7 +14171,10 @@
          "name": "Thin Clients: Betreuung in €",
          "art": "zahl",
          "loesung": [
-          "15000,00"
+          "15000,00",
+          "15.000,00",
+          "15.000",
+          "15000"
          ],
          "punkte": 1
         },
@@ -14052,7 +14182,10 @@
          "name": "Thin Clients: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "68000,00"
+          "68000,00",
+          "68.000,00",
+          "68.000",
+          "68000"
          ],
          "punkte": 2
         }
@@ -14062,10 +14195,10 @@
        "1"
       ],
       "loesung": [
-       "Strom je Gerät und Jahr: PC 60 W · 2.000 h = 120 kWh = 36 €; Thin Client 10 W · 2.000 h = 20 kWh = 6 €",
-       "PCs: Anschaffung 50 · 750 € = 37.500,00 €, Strom 50 · 36 € · 5 = 9.000,00 €, Betreuung 50 · 3 h · 60 € · 5 = 45.000,00 €, gesamt 91.500,00 €",
-       "Thin Clients: Anschaffung 50 · 350 € = 17.500,00 €, Strom 50 · 6 € · 5 = 1.500,00 €, Betreuung 50 · 1 h · 60 € · 5 = 15.000,00 €,",
-       "Terminalserver 18.000,00 €, Remotedesktop-Lizenzen 50 · 120 € = 6.000,00 €, Serverbetrieb 5 · 2.000,00 € = 10.000,00 €, gesamt 68.000,00 €"
+       "Strom je Gerät und Jahr: PC 60 W · 2.000 h = 120 kWh = 36,00 €; Thin Client 10 W · 2.000 h = 20 kWh = 6,00 €",
+       "PCs: Anschaffung 50 · 750,00 € = 37.500,00 €, Strom 50 · 36,00 € · 5 = 9.000,00 €, Betreuung 50 · 3 h · 60,00 € · 5 = 45.000,00 €, gesamt 91.500,00 €",
+       "Thin Clients: Anschaffung 50 · 350,00 € = 17.500,00 €, Strom 50 · 6,00 € · 5 = 1.500,00 €, Betreuung 50 · 1 h · 60,00 € · 5 = 15.000,00 €,",
+       "Terminalserver 18.000,00 €, Remotedesktop-Lizenzen 50 · 120,00 € = 6.000,00 €, Serverbetrieb 5 · 2.000,00 € = 10.000,00 €, gesamt 68.000,00 €"
       ]
      },
      {
@@ -14083,7 +14216,7 @@
          "art": "zahl",
          "loesung": [
           "366,00",
-          "360,00"
+          "366"
          ],
          "punkte": 1
         },
@@ -14092,7 +14225,7 @@
          "art": "zahl",
          "loesung": [
           "272,00",
-          "280,00"
+          "272"
          ],
          "punkte": 1
         },
@@ -14108,8 +14241,8 @@
        ]
       },
       "loesung": [
-       "PC: 91.500,00 € / (50 · 5) = 366 €",
-       "Thin Client: 68.000,00 € / 250 = 272 €",
+       "PC: 91.500,00 € / (50 · 5) = 366,00 €",
+       "Thin Client: 68.000,00 € / 250 = 272,00 €",
        "Einsparung 23.500,00 € / 91.500,00 € = 25,68 %",
        "mit den Vorgabewerten: 90.000,00 € / 250 = 360,00 €; 70.000,00 € / 250 = 280,00 €; 20.000,00 € / 90.000,00 € = 22,22 %"
       ]
@@ -14188,7 +14321,7 @@
    "herkunft": 121,
    "firma": "Pharmagroßhandel Lindwurm KG",
    "ausgangssituation": [
-    "Die IT der Pharmagroßhandel Lindwurm KG installiert Software bisher von Hand: etwa 400 Installationen im Jahr zu je 45 Minuten. Der interne Stundensatz beträgt 55 €."
+    "Die IT der Pharmagroßhandel Lindwurm KG installiert Software bisher von Hand: etwa 400 Installationen im Jahr zu je 45 Minuten. Der interne Stundensatz beträgt 55,00 €."
    ],
    "aufgabe": {
     "titel": "Amortisation einer automatisierten Softwareverteilung",
@@ -14201,7 +14334,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Die Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Die Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14220,7 +14353,7 @@
          "art": "zahl",
          "loesung": [
           "14666,67",
-          "14666,85"
+          "14.666,67"
          ],
          "punkte": 2
         },
@@ -14229,7 +14362,7 @@
          "art": "zahl",
          "loesung": [
           "12666,67",
-          "12666,85"
+          "12.666,67"
          ],
          "punkte": 2
         }
@@ -14238,7 +14371,7 @@
       "loesung": [
        "je Installation 45 min − 5 min = 40 min",
        "400 · 40 min / 60 = 266,67 h",
-       "266,666… h · 55 € = 14.666,67 €",
+       "266,666… h · 55,00 € = 14.666,67 €",
        "14.666,67 € − 2.000,00 € = 12.666,67 €"
       ]
      },
@@ -14293,7 +14426,7 @@
       "loesung": [
        "nötige Nettoeinsparung 14.000,00 € / 2 = 7.000,00 € je Jahr",
        "plus Wartung: 9.000,00 € je Jahr",
-       "je Installation 40 / 60 h · 55 € = 36,67 €",
+       "je Installation 40 / 60 h · 55,00 € = 36,67 €",
        "9.000,00 € / 36,666… € = 245,45, aufgerundet 246 Installationen"
       ],
       "hinweise": [
@@ -14392,13 +14525,13 @@
    "herkunft": 122,
    "firma": "Kompass IT-Systemhaus GmbH",
    "ausgangssituation": [
-    "Die Kompass IT-Systemhaus GmbH bietet ein Managed-Workplace-Paket für 49 € je Arbeitsplatz und Monat an. Variable Kosten je Arbeitsplatz und Monat: Softwarelizenzen 14 €, Sicherheitslösung 4 €, Support 0,25 Stunden zu 60 €. Die Fixkosten für Plattform und Team betragen 6.400,00 € im Monat. Zurzeit sind 520 Arbeitsplätze unter Vertrag."
+    "Die Kompass IT-Systemhaus GmbH bietet ein Managed-Workplace-Paket für 49,00 € je Arbeitsplatz und Monat an. Variable Kosten je Arbeitsplatz und Monat: Softwarelizenzen 14,00 €, Sicherheitslösung 4,00 €, Support 0,25 Stunden zu 60,00 €. Die Fixkosten für Plattform und Team betragen 6.400,00 € im Monat. Zurzeit sind 520 Arbeitsplätze unter Vertrag."
    ],
    "aufgabe": {
     "titel": "Deckungsbeitrag eines Managed-Workplace-Pakets",
     "punkte": 20,
     "einleitung": [
-     "Ein Neukunde mit 120 Arbeitsplätzen möchte nur 42 € je Arbeitsplatz und Monat zahlen. Die Fixkosten bleiben dabei gleich."
+     "Ein Neukunde mit 120 Arbeitsplätzen möchte nur 42,00 € je Arbeitsplatz und Monat zahlen. Die Fixkosten bleiben dabei gleich."
     ],
     "teile": [
      {
@@ -14437,7 +14570,8 @@
          "name": "variable Kosten je Arbeitsplatz und Monat in €",
          "art": "zahl",
          "loesung": [
-          "33,00"
+          "33,00",
+          "33"
          ],
          "punkte": 1
         },
@@ -14445,7 +14579,8 @@
          "name": "Deckungsbeitrag je Arbeitsplatz und Monat in €",
          "art": "zahl",
          "loesung": [
-          "16,00"
+          "16,00",
+          "16"
          ],
          "punkte": 1
         },
@@ -14453,23 +14588,26 @@
          "name": "Betriebsergebnis im Monat in €",
          "art": "zahl",
          "loesung": [
-          "1920,00"
+          "1920,00",
+          "1.920,00",
+          "1.920",
+          "1920"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "variable Kosten: 14 € + 4 € + 0,25 · 60 € = 33 €",
-       "Deckungsbeitrag: 49 € − 33 € = 16 €",
-       "Betriebsergebnis: 520 · 16 € − 6.400,00 € = 8.320,00 € − 6.400,00 € = 1.920,00 €"
+       "variable Kosten: 14,00 € + 4,00 € + 0,25 · 60,00 € = 33,00 €",
+       "Deckungsbeitrag: 49,00 € − 33,00 € = 16,00 €",
+       "Betriebsergebnis: 520 · 16,00 € − 6.400,00 € = 8.320,00 € − 6.400,00 € = 1.920,00 €"
       ]
      },
      {
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Arbeitsplätze, ab der das Paket seine Fixkosten deckt (Break-even). Falls Sie b) nicht lösen konnten, rechnen Sie mit 20 € Deckungsbeitrag je Arbeitsplatz."
+       "Berechnen Sie die Zahl der Arbeitsplätze, ab der das Paket seine Fixkosten deckt (Break-even). Falls Sie b) nicht lösen konnten, rechnen Sie mit 20,00 € Deckungsbeitrag je Arbeitsplatz."
       ],
       "punkte": 2,
       "antwort": {
@@ -14485,8 +14623,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "6.400,00 € / 16 € = 400 Arbeitsplätze",
-       "mit dem Vorgabewert: 6.400,00 € / 20 € = 320 Arbeitsplätze"
+       "6.400,00 € / 16,00 € = 400 Arbeitsplätze",
+       "mit dem Vorgabewert: 6.400,00 € / 20,00 € = 320 Arbeitsplätze"
       ],
       "hinweise": [
        {
@@ -14499,7 +14637,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 35 € variablen Kosten je Arbeitsplatz. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 35,00 € variablen Kosten je Arbeitsplatz. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14510,7 +14648,7 @@
          "art": "zahl",
          "loesung": [
           "9,00",
-          "7,00"
+          "9"
          ],
          "punkte": 1
         },
@@ -14519,7 +14657,9 @@
          "art": "zahl",
          "loesung": [
           "1080,00",
-          "840,00"
+          "1.080,00",
+          "1.080",
+          "1080"
          ],
          "punkte": 2
         },
@@ -14528,17 +14668,17 @@
          "art": "zahl",
          "loesung": [
           "43,00",
-          "45,00"
+          "43"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "42 € − 33 € = 9 €",
-       "120 · 9 € = 1.080,00 € (neues Betriebsergebnis 1.920,00 € + 1.080,00 € = 3.000,00 €)",
-       "langfristig: 33 € + 6.400,00 € / 640 = 33 € + 10 € = 43 €",
-       "mit dem Vorgabewert: 42 € − 35 € = 7 €; 120 · 7 € = 840,00 €; 35 € + 10 € = 45 €"
+       "42,00 € − 33,00 € = 9,00 €",
+       "120 · 9,00 € = 1.080,00 € (neues Betriebsergebnis 1.920,00 € + 1.080,00 € = 3.000,00 €)",
+       "langfristig: 33,00 € + 6.400,00 € / 640 = 33,00 € + 10,00 € = 43,00 €",
+       "mit dem Vorgabewert: 42,00 € − 35,00 € = 7,00 €; 120 · 7,00 € = 840,00 €; 35,00 € + 10,00 € = 45,00 €"
       ]
      },
      {
@@ -14554,7 +14694,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Annehmen, aber befristet: 42 € liegen über der kurzfristigen Preisuntergrenze von 33 €, der Auftrag bringt 1.080,00 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
+       "Annehmen, aber befristet: 42,00 € liegen über der kurzfristigen Preisuntergrenze von 33,00 €, der Auftrag bringt 1.080,00 € zusätzlichen Deckungsbeitrag im Monat. Der Preis liegt aber unter der langfristigen Untergrenze von 43,00 €; auf Dauer deckt er seinen Anteil an den Fixkosten nicht. (Auch eine begründete Ablehnung ist richtig.)"
       ],
       "hinweise": [
        {
@@ -14643,7 +14783,10 @@
          "name": "geminderter Preis in €",
          "art": "zahl",
          "loesung": [
-          "1760,00"
+          "1760,00",
+          "1.760,00",
+          "1.760",
+          "1760"
          ],
          "punkte": 3
         }
@@ -14754,7 +14897,7 @@
    "herkunft": 124,
    "firma": "Stadtverwaltung Tannwiesel",
    "ausgangssituation": [
-    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend €. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
+    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
    ],
    "anlagen": [
     {
@@ -15182,7 +15325,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600 € je Tag), D um bis zu 3 Tage (900 € je Tag) und F um 1 Tag (1.500,00 €). Ergänzen Sie die günstigste Lösung."
+       "Der Kunde will den Umzug nach 23 Arbeitstagen abschließen. Verkürzen lassen sich nur C um bis zu 2 Tage (600,00 € je Tag), D um bis zu 3 Tage (900,00 € je Tag) und F um 1 Tag (1.500,00 €). Ergänzen Sie die günstigste Lösung."
       ],
       "punkte": 5,
       "antwort": {
@@ -15304,14 +15447,14 @@
        "12.000,00 €",
        "nicht begonnen",
        "nicht begonnen",
-       "0 €"
+       "0,00 €"
       ],
       [
        "AP6 Abschluss",
        "3.000,00 €",
        "nicht begonnen",
        "nicht begonnen",
-       "0 €"
+       "0,00 €"
       ]
      ]
     }
@@ -15337,7 +15480,10 @@
          "name": "Planwert in €",
          "art": "zahl",
          "loesung": [
-          "24000,00"
+          "24000,00",
+          "24.000,00",
+          "24.000",
+          "24000"
          ],
          "punkte": 2
         },
@@ -15345,7 +15491,10 @@
          "name": "Fertigstellungswert in €",
          "art": "zahl",
          "loesung": [
-          "22000,00"
+          "22000,00",
+          "22.000,00",
+          "22.000",
+          "22000"
          ],
          "punkte": 2
         },
@@ -15353,7 +15502,10 @@
          "name": "Istkosten in €",
          "art": "zahl",
          "loesung": [
-          "24500,00"
+          "24500,00",
+          "24.500,00",
+          "24.500",
+          "24500"
          ],
          "punkte": 1
         }
@@ -15383,7 +15535,9 @@
          "art": "zahl",
          "loesung": [
           "-2500,00",
-          "-5000,00"
+          "-2.500,00",
+          "-2.500",
+          "-2500"
          ],
          "punkte": 1
         },
@@ -15392,7 +15546,9 @@
          "art": "zahl",
          "loesung": [
           "-2000,00",
-          "-5000,00"
+          "-2.000,00",
+          "-2.000",
+          "-2000"
          ],
          "punkte": 1
         },
@@ -15516,7 +15672,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: Der Kostenindex liegt unter 1, für jeden € Fortschritt wird mehr ausgegeben als geplant. Bleibt es so, kostet das Projekt rund 50.100,00 € und überschreitet das Budget von 45.000,00 € um gut 5.000,00 €."
+       "Nein: Der Kostenindex liegt unter 1, für jeden Euro Fortschritt wird mehr ausgegeben als geplant. Bleibt es so, kostet das Projekt rund 50.100,00 € und überschreitet das Budget von 45.000,00 € um gut 5.000,00 €."
       ],
       "hinweise": [
        {
@@ -15573,7 +15729,7 @@
        "40 %",
        "10.000,00 €",
        "früher bestellen",
-       "500 €",
+       "500,00 €",
        "10 %"
       ],
       [
@@ -15608,7 +15764,10 @@
          "name": "Risikowert R1 in €",
          "art": "zahl",
          "loesung": [
-          "12000,00"
+          "12000,00",
+          "12.000,00",
+          "12.000",
+          "12000"
          ],
          "punkte": 1
         },
@@ -15616,7 +15775,10 @@
          "name": "Risikowert R2 in €",
          "art": "zahl",
          "loesung": [
-          "5000,00"
+          "5000,00",
+          "5.000,00",
+          "5.000",
+          "5000"
          ],
          "punkte": 1
         },
@@ -15624,7 +15786,10 @@
          "name": "Risikowert R3 in €",
          "art": "zahl",
          "loesung": [
-          "4000,00"
+          "4000,00",
+          "4.000,00",
+          "4.000",
+          "4000"
          ],
          "punkte": 1
         },
@@ -15632,7 +15797,10 @@
          "name": "Risikowert R4 in €",
          "art": "zahl",
          "loesung": [
-          "7500,00"
+          "7500,00",
+          "7.500,00",
+          "7.500",
+          "7500"
          ],
          "punkte": 2
         }
@@ -15664,7 +15832,9 @@
          "art": "zahl",
          "loesung": [
           "2500,00",
-          "500,00"
+          "2.500,00",
+          "2.500",
+          "2500"
          ],
          "punkte": 1
         },
@@ -15673,7 +15843,7 @@
          "art": "zahl",
          "loesung": [
           "-450,00",
-          "550,00"
+          "-450"
          ],
          "punkte": 2
         },
@@ -15682,7 +15852,9 @@
          "art": "zahl",
          "loesung": [
           "2500,00",
-          "3000,00"
+          "2.500,00",
+          "2.500",
+          "2500"
          ],
          "punkte": 1
         },
@@ -15691,7 +15863,9 @@
          "art": "zahl",
          "loesung": [
           "1300,00",
-          "1800,00"
+          "1.300,00",
+          "1.300",
+          "1300"
          ],
          "punkte": 1
         }
@@ -15702,8 +15876,8 @@
       ],
       "loesung": [
        "R1: 12.000,00 € − 0,1 · 40.000,00 € = 8.000,00 €; minus 5.500,00 € = 2.500,00 €",
-       "R2: 5.000,00 € − 0,05 · 25.000,00 € = 3.750,00 €; minus 4.200,00 € = −450 €",
-       "R3: 4.000,00 € − 0,1 · 10.000,00 € = 3.000,00 €; minus 500 € = 2.500,00 €",
+       "R2: 5.000,00 € − 0,05 · 25.000,00 € = 3.750,00 €; minus 4.200,00 € = −450,00 €",
+       "R3: 4.000,00 € − 0,1 · 10.000,00 € = 3.000,00 €; minus 500,00 € = 2.500,00 €",
        "R4: 7.500,00 € − 0,2 · 15.000,00 € = 4.500,00 €; minus 3.200,00 € = 1.300,00 €",
        "mit den Vorgabewerten: R1 10.000 − 4.000 − 5.500 = 500,00 €; R2 6.000 − 1.250 − 4.200 = 550,00 €; R3 4.500 − 1.000 − 500 = 3.000,00 €; R4 8.000 − 3.000 − 3.200 = 1.800,00 €"
       ]
@@ -15723,7 +15897,9 @@
          "art": "zahl",
          "loesung": [
           "13000,00",
-          "17500,00"
+          "13.000,00",
+          "13.000",
+          "13000"
          ],
          "punkte": 1
         },
@@ -15732,7 +15908,9 @@
          "art": "zahl",
          "loesung": [
           "9200,00",
-          "8700,00"
+          "9.200,00",
+          "9.200",
+          "9200"
          ],
          "punkte": 2
         }
@@ -15743,7 +15921,7 @@
       ],
       "loesung": [
        "neue Reserve: R1 4.000,00 € + R2 5.000,00 € + R3 1.000,00 € + R4 3.000,00 € = 13.000,00 €",
-       "Maßnahmen: 5.500,00 € + 500 € + 3.200,00 € = 9.200,00 €",
+       "Maßnahmen: 5.500,00 € + 500,00 € + 3.200,00 € = 9.200,00 €",
        "mit den Vorgabewerten: Reserve 4.000 + 6.000 + 4.500 + 3.000 = 17.500,00 €; Maßnahmen 5.500 + 3.200 = 8.700,00 €"
       ]
      },
@@ -15870,7 +16048,7 @@
     "titel": "Projektstrukturplan für die Einführung eines Ticketsystems",
     "punkte": 20,
     "einleitung": [
-     "Ein Personentag hat 8 Stunden, eine Stunde kostet 75 €."
+     "Ein Personentag hat 8 Stunden, eine Stunde kostet 75,00 €."
     ],
     "teile": [
      {
@@ -15961,9 +16139,9 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "256 h · 75 € = 19.200,00 €",
+       "256 h · 75,00 € = 19.200,00 €",
        "19.200,00 € · 1,15 = 22.080,00 €",
-       "mit dem Vorgabewert: 260 h · 75 € · 1,15 = 22.425,00 €"
+       "mit dem Vorgabewert: 260 h · 75,00 € · 1,15 = 22.425,00 €"
       ],
       "hinweise": [
        {
@@ -16445,7 +16623,7 @@
     "titel": "Nachforderung des Kunden im Festpreisprojekt",
     "punkte": 20,
     "einleitung": [
-     "Für das Lager wären nötig: 6 Access Points (Einkauf je 420 €, Aufschlag 20 %), 6 Netzwerkdosen durch einen Elektro-Subunternehmer (je 180 €, Aufschlag 10 %) und 2,5 Personentage Arbeit zu je 8 Stunden zu 95 € je Stunde."
+     "Für das Lager wären nötig: 6 Access Points (Einkauf je 420,00 €, Aufschlag 20 %), 6 Netzwerkdosen durch einen Elektro-Subunternehmer (je 180,00 €, Aufschlag 10 %) und 2,5 Personentage Arbeit zu je 8 Stunden zu 95,00 € je Stunde."
     ],
     "teile": [
      {
@@ -16516,7 +16694,10 @@
          "name": "Access Points in €",
          "art": "zahl",
          "loesung": [
-          "3024,00"
+          "3024,00",
+          "3.024,00",
+          "3.024",
+          "3024"
          ],
          "punkte": 2
         },
@@ -16524,7 +16705,10 @@
          "name": "Netzwerkdosen in €",
          "art": "zahl",
          "loesung": [
-          "1188,00"
+          "1188,00",
+          "1.188,00",
+          "1.188",
+          "1188"
          ],
          "punkte": 1
         },
@@ -16532,16 +16716,19 @@
          "name": "Arbeit in €",
          "art": "zahl",
          "loesung": [
-          "1900,00"
+          "1900,00",
+          "1.900,00",
+          "1.900",
+          "1900"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Access Points: 420 € · 1,2 = 504 €; 6 · 504 € = 3.024,00 €",
-       "Dosen: 180 € · 1,1 = 198 €; 6 · 198 € = 1.188,00 €",
-       "Arbeit: 2,5 · 8 h · 95 € = 1.900,00 € (Nachtrag zusammen 6.112,00 € netto, neuer Auftragswert 44.112,00 € netto)"
+       "Access Points: 420,00 € · 1,2 = 504,00 €; 6 · 504,00 € = 3.024,00 €",
+       "Dosen: 180,00 € · 1,1 = 198,00 €; 6 · 198,00 € = 1.188,00 €",
+       "Arbeit: 2,5 · 8 h · 95,00 € = 1.900,00 € (Nachtrag zusammen 6.112,00 € netto, neuer Auftragswert 44.112,00 € netto)"
       ]
      },
      {
@@ -16597,7 +16784,7 @@
    "herkunft": 132,
    "firma": "Zweckverband Abfallwirtschaft Rundlauf",
    "ausgangssituation": [
-    "Beim Zweckverband Abfallwirtschaft Rundlauf ist das Projekt zur Erneuerung der Serverlandschaft abgeschlossen. Plan- und Istwerte stehen in Anlage 1. Eine Stunde interne Arbeitszeit kostet 60 €."
+    "Beim Zweckverband Abfallwirtschaft Rundlauf ist das Projekt zur Erneuerung der Serverlandschaft abgeschlossen. Plan- und Istwerte stehen in Anlage 1. Eine Stunde interne Arbeitszeit kostet 60,00 €."
    ],
    "anlagen": [
     {
@@ -16659,7 +16846,10 @@
          "name": "Hardware in €",
          "art": "zahl",
          "loesung": [
-          "2100,00"
+          "2100,00",
+          "2.100,00",
+          "2.100",
+          "2100"
          ],
          "punkte": 1
         },
@@ -16667,7 +16857,10 @@
          "name": "externe Dienstleistung in €",
          "art": "zahl",
          "loesung": [
-          "3600,00"
+          "3600,00",
+          "3.600,00",
+          "3.600",
+          "3600"
          ],
          "punkte": 1
         },
@@ -16675,7 +16868,10 @@
          "name": "interne Arbeitszeit in €",
          "art": "zahl",
          "loesung": [
-          "3000,00"
+          "3000,00",
+          "3.000,00",
+          "3.000",
+          "3000"
          ],
          "punkte": 1
         },
@@ -16683,7 +16879,8 @@
          "name": "Schulung in €",
          "art": "zahl",
          "loesung": [
-          "-800,00"
+          "-800,00",
+          "-800"
          ],
          "punkte": 1
         }
@@ -16695,8 +16892,8 @@
       "loesung": [
        "Hardware: 44.100,00 € − 42.000,00 € = +2.100,00 €",
        "externe Dienstleistung: 21.600,00 € − 18.000,00 € = +3.600,00 €",
-       "interne Arbeitszeit: Plan 240 h · 60 € = 14.400,00 €, Ist 290 h · 60 € = 17.400,00 €: +3.000,00 €",
-       "Schulung: 2.400,00 € − 3.200,00 € = −800 €",
+       "interne Arbeitszeit: Plan 240 h · 60,00 € = 14.400,00 €, Ist 290 h · 60,00 € = 17.400,00 €: +3.000,00 €",
+       "Schulung: 2.400,00 € − 3.200,00 € = −800,00 €",
        "gesamt: Plan 77.600,00 €, Ist 85.500,00 €: +7.900,00 €"
       ]
      },
@@ -16872,7 +17069,7 @@
    "herkunft": 133,
    "firma": "Onlineversand Klickstrom GmbH",
    "ausgangssituation": [
-    "Die Onlineversand Klickstrom GmbH führt eine Business-Impact-Analyse durch. Für den Webshop gilt: Je Stunde Ausfall entgehen 720 € Gewinn. Dauert ein Ausfall länger als 4 Stunden, fordert ein Marktplatzbetreiber pauschal 5.000,00 € Vertragsstrafe.",
+    "Die Onlineversand Klickstrom GmbH führt eine Business-Impact-Analyse durch. Für den Webshop gilt: Je Stunde Ausfall entgehen 720,00 € Gewinn. Dauert ein Ausfall länger als 4 Stunden, fordert ein Marktplatzbetreiber pauschal 5.000,00 € Vertragsstrafe.",
     "Die Datenbank wird jede Nacht um 1:00 Uhr gesichert. Im Durchschnitt gehen 45 Bestellungen je Stunde ein."
    ],
    "aufgabe": {
@@ -16929,7 +17126,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "entgangener Gewinn: 8 · 720 € = 5.760,00 €",
+       "entgangener Gewinn: 8 · 720,00 € = 5.760,00 €",
        "Vertragsstrafe, weil länger als 4 Stunden: 5.000,00 €",
        "zusammen 10.760,00 €"
       ],
@@ -17791,7 +17988,7 @@
    "herkunft": 146,
    "firma": "Archivdienst Pergamenta GmbH",
    "ausgangssituation": [
-    "Die Archivdienst Pergamenta GmbH baut einen Objektspeicher für Backups und Archivdaten mit 600 TB Nutzdaten. Bruttospeicher kostet 25 € je TB."
+    "Die Archivdienst Pergamenta GmbH baut einen Objektspeicher für Backups und Archivdaten mit 600 TB Nutzdaten. Bruttospeicher kostet 25,00 € je TB."
    ],
    "aufgabe": {
     "titel": "Erasure Coding oder dreifache Replikation im Objektspeicher",
@@ -17864,7 +18061,9 @@
          "art": "zahl",
          "loesung": [
           "45000,00",
-          "37500,00"
+          "45.000,00",
+          "45.000",
+          "45000"
          ],
          "punkte": 2
         },
@@ -17873,17 +18072,19 @@
          "art": "zahl",
          "loesung": [
           "20625,00",
-          "20000,00"
+          "20.625,00",
+          "20.625",
+          "20625"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Replikation: 1.800 TB · 25 € = 45.000,00 €",
-       "Erasure Coding: 825 TB · 25 € = 20.625,00 €",
+       "Replikation: 1.800 TB · 25,00 € = 45.000,00 €",
+       "Erasure Coding: 825 TB · 25,00 € = 20.625,00 €",
        "Ersparnis 24.375,00 €",
-       "mit den Vorgabewerten: 1.500 TB · 25 € = 37.500,00 €; 800 TB · 25 € = 20.000,00 €"
+       "mit den Vorgabewerten: 1.500 TB · 25,00 € = 37.500,00 €; 800 TB · 25,00 € = 20.000,00 €"
       ]
      },
      {
@@ -18864,14 +19065,14 @@
     "titel": "Kürzere Zertifikatslaufzeiten mit automatischer Erneuerung bewältigen",
     "punkte": 21,
     "einleitung": [
-     "Rechnen Sie vereinfacht mit 365 / Laufzeit Erneuerungen je Jahr (aufgerundet) und einem internen Stundensatz von 65 €. Eine Automatisierung per ACME kostet einmalig 40 Stunden Einrichtung, danach 2 Stunden je Monat für Kontrolle."
+     "Rechnen Sie vereinfacht mit 365 / Laufzeit Erneuerungen je Jahr (aufgerundet) und einem internen Stundensatz von 65,00 €. Eine Automatisierung per ACME kostet einmalig 40 Stunden Einrichtung, danach 2 Stunden je Monat für Kontrolle."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für die Erneuerung von Hand. Die Werte werden in Stunden und € angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für die Erneuerung von Hand. Die Werte werden in Stunden und Euro angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -18897,7 +19098,10 @@
          "name": "Kosten je Jahr bei 100 Tagen in €",
          "art": "zahl",
          "loesung": [
-          "6825,00"
+          "6825,00",
+          "6.825,00",
+          "6.825",
+          "6825"
          ],
          "punkte": 1
         },
@@ -18905,7 +19109,10 @@
          "name": "Kosten je Jahr bei 47 Tagen in €",
          "art": "zahl",
          "loesung": [
-          "13650,00"
+          "13650,00",
+          "13.650,00",
+          "13.650",
+          "13650"
          ],
          "punkte": 1
         }
@@ -18914,8 +19121,8 @@
       "loesung": [
        "35 · 0,75 h = 26,25 h je Runde",
        "365 / 47 = 7,77, aufgerundet 8 Erneuerungen",
-       "100 Tage: 365 / 100 = 3,65, also 4 Runden: 105 h · 65 € = 6.825,00 €",
-       "47 Tage: 8 · 26,25 h = 210 h · 65 € = 13.650,00 €"
+       "100 Tage: 365 / 100 = 3,65, also 4 Runden: 105 h · 65,00 € = 6.825,00 €",
+       "47 Tage: 8 · 26,25 h = 210 h · 65,00 € = 13.650,00 €"
       ]
      },
      {
@@ -18933,8 +19140,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Einrichtung 40 h · 65 € = 2.600,00 €",
-       "Kontrolle 2 h · 12 · 65 € = 1.560,00 €",
+       "Einrichtung 40 h · 65,00 € = 2.600,00 €",
+       "Kontrolle 2 h · 12 · 65,00 € = 1.560,00 €",
        "zusammen 4.160,00 €"
       ],
       "hinweise": [
@@ -19633,7 +19840,7 @@
    "herkunft": 169,
    "firma": "Architekturbüro Zirkel & Liebig",
    "ausgangssituation": [
-    "Das NAS des Architekturbüros Zirkel & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
+    "Das NAS des Architekturbüros Zirkel & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190,00 € (8 TB) bzw. 330,00 € (16 TB)."
    ],
    "anlagen": [
     {
@@ -19743,7 +19950,8 @@
          "name": "Variante A in €",
          "art": "zahl",
          "loesung": [
-          "760,00"
+          "760,00",
+          "760"
          ],
          "punkte": 1
         },
@@ -19751,7 +19959,8 @@
          "name": "Variante B in €",
          "art": "zahl",
          "loesung": [
-          "760,00"
+          "760,00",
+          "760"
          ],
          "punkte": 1
         },
@@ -19759,7 +19968,10 @@
          "name": "Variante C in €",
          "art": "zahl",
          "loesung": [
-          "2640,00"
+          "2640,00",
+          "2.640,00",
+          "2.640",
+          "2640"
          ],
          "punkte": 1
         }
@@ -19769,8 +19981,8 @@
        "1"
       ],
       "loesung": [
-       "A und B: 4 · 190 € = 760 €",
-       "C: 8 · 330 € = 2.640,00 €"
+       "A und B: 4 · 190,00 € = 760,00 €",
+       "C: 8 · 330,00 € = 2.640,00 €"
       ]
      },
      {
@@ -21030,7 +21242,7 @@
     "titel": "CAD-Arbeitsplätze mit virtuellen GPUs bereitstellen",
     "punkte": 23,
     "einleitung": [
-     "Das Bildübertragungsprotokoll braucht je Benutzer in der Spitze 15 Mbit/s. 25 Mitarbeitende arbeiten zeitweise im Homeoffice. Die CAD-Modelle sind oft mehrere GB groß und liegen auf dem Fileserver. Vereinfacht kostet die vGPU-Lizenz 450 € je Benutzer und Jahr."
+     "Das Bildübertragungsprotokoll braucht je Benutzer in der Spitze 15 Mbit/s. 25 Mitarbeitende arbeiten zeitweise im Homeoffice. Die CAD-Modelle sind oft mehrere GB groß und liegen auf dem Fileserver. Vereinfacht kostet die vGPU-Lizenz 450,00 € je Benutzer und Jahr."
     ],
     "teile": [
      {
@@ -21114,7 +21326,10 @@
          "name": "Lizenzkosten je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "18000,00"
+          "18000,00",
+          "18.000,00",
+          "18.000",
+          "18000"
          ],
          "punkte": 1
         }
@@ -21123,7 +21338,7 @@
       "loesung": [
        "40 · 15 Mbit/s = 600 Mbit/s",
        "25 · 15 Mbit/s = 375 Mbit/s im Upload des Firmenanschlusses",
-       "40 · 450 € = 18.000,00 €"
+       "40 · 450,00 € = 18.000,00 €"
       ]
      },
      {
@@ -21640,7 +21855,7 @@
        "2.150,00 €",
        "10 %",
        "2 % bei Zahlung in 10 Tagen (sonst 30 Tage netto)",
-       "45 €",
+       "45,00 €",
        "10 Gbit/s"
       ],
       [
@@ -21683,7 +21898,8 @@
          "name": "Angebot A: Einstandspreis in €",
          "art": "zahl",
          "loesung": [
-          "5733,90"
+          "5733,90",
+          "5.733,90"
          ],
          "punkte": 2
         },
@@ -21691,7 +21907,8 @@
          "name": "Angebot B: Einstandspreis in €",
          "art": "zahl",
          "loesung": [
-          "5761,80"
+          "5761,80",
+          "5.761,80"
          ],
          "punkte": 2
         }
@@ -21701,7 +21918,7 @@
        "1"
       ],
       "loesung": [
-       "A: 3 · 2.150,00 € = 6.450,00 €; Rabatt 10 % = 645 €; Zieleinkaufspreis 5.805,00 €; Skonto 2 % = 116,10 €; Bareinkaufspreis 5.688,90 €; plus Versand 45 €: 5.733,90 €",
+       "A: 3 · 2.150,00 € = 6.450,00 €; Rabatt 10 % = 645,00 €; Zieleinkaufspreis 5.805,00 €; Skonto 2 % = 116,10 €; Bareinkaufspreis 5.688,90 €; plus Versand 45,00 €: 5.733,90 €",
        "B: 3 · 1.980,00 € = 5.940,00 €; Skonto 3 % = 178,20 €; Bareinkaufspreis 5.761,80 €; versandkostenfrei: 5.761,80 €"
       ]
      },
@@ -21918,7 +22135,9 @@
          "art": "zahl",
          "loesung": [
           "465000,00",
-          "393000,00"
+          "465.000,00",
+          "465.000",
+          "465000"
          ],
          "punkte": 1
         },
@@ -21926,7 +22145,10 @@
          "name": "externer Dienst im ersten Jahr in €",
          "art": "zahl",
          "loesung": [
-          "150000,00"
+          "150000,00",
+          "150.000,00",
+          "150.000",
+          "150000"
          ],
          "punkte": 1
         },
@@ -21934,7 +22156,10 @@
          "name": "externer Dienst in den Folgejahren in €",
          "art": "zahl",
          "loesung": [
-          "138000,00"
+          "138000,00",
+          "138.000,00",
+          "138.000",
+          "138000"
          ],
          "punkte": 1
         }
@@ -22061,7 +22286,7 @@
     "titel": "Handwerksbetrieb auf E-Rechnungen umstellen",
     "punkte": 23,
     "einleitung": [
-     "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39 € im Monat, Einrichtung und Schulung einmalig 1.400,00 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
+     "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39,00 € im Monat, Einrichtung und Schulung einmalig 1.400,00 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
      "Rechtslage vereinfacht: Seit 1.1.2025 müssen alle Unternehmen E-Rechnungen empfangen können. Papier- und PDF-Rechnungen an Unternehmen sind bis Ende 2026 erlaubt, im Jahr 2027 nur noch bei höchstens 800.000,00 € Vorjahresumsatz, ab 2028 für niemanden mehr."
     ],
     "teile": [
@@ -22148,7 +22373,10 @@
          "name": "Ersparnis beim Versand je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "4230,00"
+          "4230,00",
+          "4.230,00",
+          "4.230",
+          "4230"
          ],
          "punkte": 1
         },
@@ -22156,7 +22384,8 @@
          "name": "Modulkosten je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "468,00"
+          "468,00",
+          "468"
          ],
          "punkte": 1
         },
@@ -22173,8 +22402,8 @@
       "loesung": [
        "1.500 · 0,6 = 900 Rechnungen",
        "900 · (6,50 € − 1,80 €) = 4.230,00 €",
-       "39 € · 12 = 468,00 €",
-       "4.230,00 € − 468 € = 3.762,00 €",
+       "39,00 € · 12 = 468,00 €",
+       "4.230,00 € − 468,00 € = 3.762,00 €",
        "1.400,00 € / 3.762,00 € = 0,3721 Jahre · 12 = 4,47 Monate"
       ]
      },
@@ -22260,11 +22489,11 @@
       [
        "neue Anlage vor Ort",
        "9.500,00 €",
-       "Wartungsvertrag 180 € und SIP-Anschluss 60 € je Monat"
+       "Wartungsvertrag 180,00 € und SIP-Anschluss 60,00 € je Monat"
       ],
       [
        "Cloud-Telefonie",
-       "Einrichtung 1.500,00 €, 6 DECT-Mobilteile für die Werkstatt zu je 140 €",
+       "Einrichtung 1.500,00 €, 6 DECT-Mobilteile für die Werkstatt zu je 140,00 €",
        "7,90 € je Nebenstelle und Monat"
       ]
      ]
@@ -22291,7 +22520,10 @@
          "name": "neue Anlage vor Ort in €",
          "art": "zahl",
          "loesung": [
-          "23900,00"
+          "23900,00",
+          "23.900,00",
+          "23.900",
+          "23900"
          ],
          "punkte": 2
         },
@@ -22299,7 +22531,10 @@
          "name": "Cloud-Telefonie in €",
          "art": "zahl",
          "loesung": [
-          "23670,00"
+          "23670,00",
+          "23.670,00",
+          "23.670",
+          "23670"
          ],
          "punkte": 2
         }
@@ -22309,8 +22544,8 @@
        "1"
       ],
       "loesung": [
-       "vor Ort: 9.500,00 € + (180 € + 60 €) · 60 = 9.500,00 € + 14.400,00 € = 23.900,00 €",
-       "Cloud: 45 · 7,90 € · 60 + 1.500,00 € + 6 · 140 € = 21.330,00 € + 2.340,00 € = 23.670,00 €"
+       "vor Ort: 9.500,00 € + (180,00 € + 60,00 €) · 60 = 9.500,00 € + 14.400,00 € = 23.900,00 €",
+       "Cloud: 45 · 7,90 € · 60 + 1.500,00 € + 6 · 140,00 € = 21.330,00 € + 2.340,00 € = 23.670,00 €"
       ]
      },
      {
@@ -22439,7 +22674,7 @@
    "herkunft": 183,
    "firma": "Verlag Eselsohr GmbH",
    "ausgangssituation": [
-    "Die Klimatisierung des Serverraums der Verlag Eselsohr GmbH verbraucht 26.000 kWh im Jahr. Eine Anlage mit freier Kühlung (Außenluft in der kalten Jahreszeit) würde den Verbrauch auf 8.000 kWh senken und die Wartung um 600 € im Jahr verringern. Sie kostet 24.000,00 € und wird 5 Jahre genutzt."
+    "Die Klimatisierung des Serverraums der Verlag Eselsohr GmbH verbraucht 26.000 kWh im Jahr. Eine Anlage mit freier Kühlung (Außenluft in der kalten Jahreszeit) würde den Verbrauch auf 8.000 kWh senken und die Wartung um 600,00 € im Jahr verringern. Sie kostet 24.000,00 € und wird 5 Jahre genutzt."
    ],
    "aufgabe": {
     "titel": "Freie Kühlung für den Serverraum mit dem Kapitalwert bewerten",
@@ -22452,7 +22687,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Die Werte werden in kWh, € und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Die Werte werden in kWh, Euro und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22470,7 +22705,10 @@
          "name": "Einsparung je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "5640,00"
+          "5640,00",
+          "5.640,00",
+          "5.640",
+          "5640"
          ],
          "punkte": 1
         },
@@ -22486,7 +22724,7 @@
       },
       "loesung": [
        "26.000 kWh − 8.000 kWh = 18.000 kWh",
-       "18.000 · 0,28 € + 600 € = 5.640,00 €",
+       "18.000 · 0,28 € + 600,00 € = 5.640,00 €",
        "24.000,00 € / 5.640,00 € = 4,26 Jahre"
       ]
      },
@@ -22567,9 +22805,9 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "18.000 · 0,30 € + 600 € = 6.000,00 €",
+       "18.000 · 0,30 € + 600,00 € = 6.000,00 €",
        "6.000,00 € · 4,212364 − 24.000,00 € = 1.274,18 €",
-       "mit dem Vorgabewert: 20.000 · 0,30 € + 600 € = 6.600,00 €; 6.600,00 € · 4,212364 − 24.000,00 € = 3.801,60 €"
+       "mit dem Vorgabewert: 20.000 · 0,30 € + 600,00 € = 6.600,00 €; 6.600,00 € · 4,212364 − 24.000,00 € = 3.801,60 €"
       ],
       "hinweise": [
        {
@@ -22707,7 +22945,7 @@
     "titel": "Firewall-Umstellung mit der Drei-Punkt-Schätzung planen",
     "punkte": 20,
     "einleitung": [
-     "Nach der Drei-Punkt-Schätzung (PERT) gilt: erwartete Dauer = (optimistisch + 4 · wahrscheinlich + pessimistisch) / 6. Der Stundensatz beträgt 95 €. Der Kunde bietet für die Umschaltung ein Wartungsfenster von Samstag 23:00 Uhr bis Sonntag 3:00 Uhr an."
+     "Nach der Drei-Punkt-Schätzung (PERT) gilt: erwartete Dauer = (optimistisch + 4 · wahrscheinlich + pessimistisch) / 6. Der Stundensatz beträgt 95,00 €. Der Kunde bietet für die Umschaltung ein Wartungsfenster von Samstag 23:00 Uhr bis Sonntag 3:00 Uhr an."
     ],
     "teile": [
      {
@@ -22777,7 +23015,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 70 Stunden erwarteter Gesamtdauer. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel Euro die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 70 Stunden erwarteter Gesamtdauer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -22798,8 +23036,8 @@
       "loesung": [
        "erwartete Dauer gesamt: 17 + 9 + 22 + 12 + 5 = 65 h",
        "wahrscheinliche Werte: 16 + 8 + 20 + 11 + 4 = 59 h",
-       "(65 h − 59 h) · 95 € = 570,00 €",
-       "mit dem Vorgabewert: (70 h − 59 h) · 95 € = 1.045,00 €"
+       "(65 h − 59 h) · 95,00 € = 570,00 €",
+       "mit dem Vorgabewert: (70 h − 59 h) · 95,00 € = 1.045,00 €"
       ],
       "hinweise": [
        {
@@ -23126,7 +23364,8 @@
          "name": "Vertragsstrafe je Werktag in €",
          "art": "zahl",
          "loesung": [
-          "128,00"
+          "128,00",
+          "128"
          ],
          "punkte": 1
         },
@@ -23134,7 +23373,10 @@
          "name": "geforderte Vertragsstrafe in €",
          "art": "zahl",
          "loesung": [
-          "1536,00"
+          "1536,00",
+          "1.536,00",
+          "1.536",
+          "1536"
          ],
          "punkte": 1
         }
@@ -23143,7 +23385,7 @@
       "loesung": [
        "Sa 01.08. (1) + Mo 03.08. bis Sa 08.08. (6) + Mo 10.08. bis Fr 14.08. (5) = 12 Werktage",
        "0,2 % von 64.000,00 € = 128,00 €",
-       "12 · 128 € = 1.536,00 € (unter der Obergrenze von 3.200,00 €)"
+       "12 · 128,00 € = 1.536,00 € (unter der Obergrenze von 3.200,00 €)"
       ]
      },
      {
@@ -23640,7 +23882,7 @@
     "titel": "Liegengebliebene Ausdrucke in einer Anwaltskanzlei",
     "punkte": 20,
     "einleitung": [
-     "Geplant ist Follow-Me-Printing: Aufträge landen auf einem Druckserver und werden erst gedruckt, wenn sich die Person mit ihrem Mitarbeiterausweis am Gerät anmeldet; nicht abgeholte Aufträge werden nach 24 Stunden gelöscht. Kosten: Lizenz 6 € je Benutzer und Jahr, Kartenleser 180 € je Gerät (einmalig)."
+     "Geplant ist Follow-Me-Printing: Aufträge landen auf einem Druckserver und werden erst gedruckt, wenn sich die Person mit ihrem Mitarbeiterausweis am Gerät anmeldet; nicht abgeholte Aufträge werden nach 24 Stunden gelöscht. Kosten: Lizenz 6,00 € je Benutzer und Jahr, Kartenleser 180,00 € je Gerät (einmalig)."
     ],
     "teile": [
      {
@@ -23717,7 +23959,10 @@
          "name": "Kosten des Follow-Me-Printing im ersten Jahr in €",
          "art": "zahl",
          "loesung": [
-          "1080,00"
+          "1080,00",
+          "1.080,00",
+          "1.080",
+          "1080"
          ],
          "punkte": 1
         }
@@ -23726,7 +23971,7 @@
       "loesung": [
        "9.000 · 0,12 = 1.080 Seiten je Monat; · 12 = 12.960 Seiten",
        "12.960 · 0,027 € = 349,92 €",
-       "60 · 6 € = 360 € plus 4 · 180 € = 720 €, zusammen 1.080,00 €"
+       "60 · 6,00 € = 360,00 € plus 4 · 180,00 € = 720,00 €, zusammen 1.080,00 €"
       ]
      },
      {
@@ -24905,7 +25150,10 @@
          "name": "Lizenzkosten vorher in €",
          "art": "zahl",
          "loesung": [
-          "17400,00"
+          "17400,00",
+          "17.400,00",
+          "17.400",
+          "17400"
          ],
          "punkte": 1
         },
@@ -24913,7 +25161,10 @@
          "name": "Lizenzkosten mit 14 vCPU in €",
          "art": "zahl",
          "loesung": [
-          "10150,00"
+          "10150,00",
+          "10.150,00",
+          "10.150",
+          "10150"
          ],
          "punkte": 1
         }
@@ -24962,7 +25213,7 @@
     "titel": "Hypervisor nach einer Lizenzänderung wechseln",
     "punkte": 22,
     "einleitung": [
-     "Angenommene Preise: Abonnement 190 € je Kern und Jahr; Alternative ist eine Open-Source-Plattform mit Hersteller-Support zu 1.020,00 € je CPU-Sockel und Jahr. Migrationsaufwand: 1,5 Stunden je VM, dazu 80 Stunden für Aufbau, Tests und Schulung. Ein externer Dienstleister berechnet 85 € je Stunde."
+     "Angenommene Preise: Abonnement 190,00 € je Kern und Jahr; Alternative ist eine Open-Source-Plattform mit Hersteller-Support zu 1.020,00 € je CPU-Sockel und Jahr. Migrationsaufwand: 1,5 Stunden je VM, dazu 80 Stunden für Aufbau, Tests und Schulung. Ein externer Dienstleister berechnet 85,00 € je Stunde."
     ],
     "teile": [
      {
@@ -24987,7 +25238,10 @@
          "name": "Abonnement je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "18240,00"
+          "18240,00",
+          "18.240,00",
+          "18.240",
+          "18240"
          ],
          "punkte": 1
         },
@@ -24995,7 +25249,10 @@
          "name": "Open-Source-Plattform je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "6120,00"
+          "6120,00",
+          "6.120,00",
+          "6.120",
+          "6120"
          ],
          "punkte": 1
         }
@@ -25003,7 +25260,7 @@
       },
       "loesung": [
        "3 · 2 · 16 = 96 Kerne",
-       "96 · 190 € = 18.240,00 €",
+       "96 · 190,00 € = 18.240,00 €",
        "3 · 2 = 6 Sockel; 6 · 1.020,00 € = 6.120,00 €"
       ]
      },
@@ -25023,7 +25280,7 @@
       },
       "loesung": [
        "84 · 1,5 h + 80 h = 126 h + 80 h = 206 h",
-       "206 h · 85 € = 17.510,00 €"
+       "206 h · 85,00 € = 17.510,00 €"
       ],
       "hinweise": [
        {
@@ -25199,7 +25456,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Die Werte werden in W, kWh und € angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Die Werte werden in W, kWh und Euro angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -25508,13 +25765,13 @@
    "herkunft": 210,
    "firma": "Fahrschule Kupplungspunkt GmbH",
    "ausgangssituation": [
-    "Die Fahrschule Kupplungspunkt GmbH kauft am 1. Juli 6 Tablets für den Theorieunterricht zu je 690 € netto, einen Server für 4.200,00 € netto und einen Fahrsimulator für 9.600,00 € netto (Nutzungsdauer 8 Jahre). Der Inhaber fragt, wie sich die Käufe auf den Gewinn auswirken."
+    "Die Fahrschule Kupplungspunkt GmbH kauft am 1. Juli 6 Tablets für den Theorieunterricht zu je 690,00 € netto, einen Server für 4.200,00 € netto und einen Fahrsimulator für 9.600,00 € netto (Nutzungsdauer 8 Jahre). Der Inhaber fragt, wie sich die Käufe auf den Gewinn auswirken."
    ],
    "aufgabe": {
     "titel": "Anschaffungen richtig abschreiben",
     "punkte": 20,
     "einleitung": [
-     "Vereinfachte Annahmen: Geringwertige Wirtschaftsgüter (GWG) bis 800 € netto werden sofort voll abgeschrieben. Für Computerhardware darf eine Nutzungsdauer von einem Jahr angesetzt werden, sonst gelten 3 Jahre. Im Anschaffungsjahr wird linear und zeitanteilig nach Monaten abgeschrieben, außer bei Sofortabschreibung und bei einem Jahr Nutzungsdauer. Steuersatz 30 %."
+     "Vereinfachte Annahmen: Geringwertige Wirtschaftsgüter (GWG) bis 800,00 € netto werden sofort voll abgeschrieben. Für Computerhardware darf eine Nutzungsdauer von einem Jahr angesetzt werden, sonst gelten 3 Jahre. Im Anschaffungsjahr wird linear und zeitanteilig nach Monaten abgeschrieben, außer bei Sofortabschreibung und bei einem Jahr Nutzungsdauer. Steuersatz 30 %."
     ],
     "teile": [
      {
@@ -25530,11 +25787,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ein Tablet kostet 690 € netto und ist damit ein GWG bis 800 €, das sofort voll abgeschrieben wird. Der Fahrsimulator liegt weit darüber und wird linear über 8 Jahre abgeschrieben, im ersten Jahr nur zeitanteilig ab Juli."
+       "Ein Tablet kostet 690,00 € netto und ist damit ein GWG bis 800,00 €, das sofort voll abgeschrieben wird. Der Fahrsimulator liegt weit darüber und wird linear über 8 Jahre abgeschrieben, im ersten Jahr nur zeitanteilig ab Juli."
       ],
       "hinweise": [
        {
-        "text": "Tablets als GWG unter 800 € netto, Sofortabschreibung",
+        "text": "Tablets als GWG unter 800,00 € netto, Sofortabschreibung",
         "punkte": 2
        },
        {
@@ -25557,7 +25814,10 @@
          "name": "Tablets in €",
          "art": "zahl",
          "loesung": [
-          "4140,00"
+          "4140,00",
+          "4.140,00",
+          "4.140",
+          "4140"
          ],
          "punkte": 1
         },
@@ -25565,14 +25825,15 @@
          "name": "Fahrsimulator in €",
          "art": "zahl",
          "loesung": [
-          "600,00"
+          "600,00",
+          "600"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "6 · 690 € = 4.140,00 €",
+       "6 · 690,00 € = 4.140,00 €",
        "9.600,00 € / 8 = 1.200,00 € je Jahr; 6 von 12 Monaten: 600,00 €"
       ]
      },
@@ -25580,7 +25841,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Der Simulator wird am Ende des dritten Jahres für 5.000,00 € verkauft. Ergänzen Sie die Werte in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Abschreibung von 900 € im ersten Jahr. Runden Sie auf zwei Nachkommastellen."
+       "Der Simulator wird am Ende des dritten Jahres für 5.000,00 € verkauft. Ergänzen Sie die Werte in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Abschreibung von 900,00 € im ersten Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25591,7 +25852,9 @@
          "art": "zahl",
          "loesung": [
           "6600,00",
-          "6300,00"
+          "6.600,00",
+          "6.600",
+          "6600"
          ],
          "punkte": 2
         },
@@ -25600,16 +25863,18 @@
          "art": "zahl",
          "loesung": [
           "1600,00",
-          "1300,00"
+          "1.600,00",
+          "1.600",
+          "1600"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Abschreibung bis Ende Jahr 3: 600 € + 1.200,00 € + 1.200,00 € = 3.000,00 €; 9.600,00 € − 3.000,00 € = 6.600,00 €",
+       "Abschreibung bis Ende Jahr 3: 600,00 € + 1.200,00 € + 1.200,00 € = 3.000,00 €; 9.600,00 € − 3.000,00 € = 6.600,00 €",
        "6.600,00 € − 5.000,00 € = 1.600,00 €",
-       "mit 900 €: 6.300,00 € und 1.300,00 €"
+       "mit 900,00 €: 6.300,00 € und 1.300,00 €"
       ]
      },
      {
@@ -25626,7 +25891,8 @@
          "name": "Abschreibung bei drei Jahren in €",
          "art": "zahl",
          "loesung": [
-          "700,00"
+          "700,00",
+          "700"
          ],
          "punkte": 1
         },
@@ -25634,7 +25900,8 @@
          "name": "Steuerersparnis durch diese Abschreibung in €",
          "art": "zahl",
          "loesung": [
-          "210,00"
+          "210,00",
+          "210"
          ],
          "punkte": 2
         }
@@ -25642,7 +25909,7 @@
       },
       "loesung": [
        "4.200,00 € / 3 · 6 / 12 = 700,00 €",
-       "700 € · 0,30 = 210,00 €"
+       "700,00 € · 0,30 = 210,00 €"
       ]
      },
      {
@@ -25700,13 +25967,13 @@
    "herkunft": 211,
    "firma": "Ingenieurgesellschaft Messlatte mbH",
    "ausgangssituation": [
-    "Die Ingenieurgesellschaft Messlatte mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400,00 € je Jahr, der Batterietausch der USV 3.600,00 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
+    "Die Ingenieurgesellschaft Messlatte mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400,00 € je Jahr, der Batterietausch der USV 3.600,00 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14,00 € je m² und Monat."
    ],
    "aufgabe": {
     "titel": "Server in ein Colocation-Rechenzentrum auslagern",
     "punkte": 21,
     "einleitung": [
-     "Angebot Colocation: halbes Rack für 800 € je Monat, Strom nach Verbrauch der IT für 0,38 € je kWh einschließlich Kühlung, Anbindung an das Büro 300 € je Monat. Das Rechenzentrum ist zertifiziert, hat Notstrom und Zutrittskontrolle. Rechnen Sie mit 8.760 Stunden im Jahr."
+     "Angebot Colocation: halbes Rack für 800,00 € je Monat, Strom nach Verbrauch der IT für 0,38 € je kWh einschließlich Kühlung, Anbindung an das Büro 300,00 € je Monat. Das Rechenzentrum ist zertifiziert, hat Notstrom und Zutrittskontrolle. Rechnen Sie mit 8.760 Stunden im Jahr."
     ],
     "teile": [
      {
@@ -25725,8 +25992,8 @@
       },
       "loesung": [
        "Strom: 4,5 kW · 2,0 · 8.760 h = 78.840 kWh; · 0,28 € = 22.075,20 €",
-       "USV: 3.600,00 € / 4 = 900 €; Raum: 20 · 14 € · 12 = 3.360,00 €",
-       "22.075,20 € + 2.400,00 € + 900 € + 3.360,00 € = 28.735,20 €"
+       "USV: 3.600,00 € / 4 = 900,00 €; Raum: 20 · 14,00 € · 12 = 3.360,00 €",
+       "22.075,20 € + 2.400,00 € + 900,00 € + 3.360,00 € = 28.735,20 €"
       ],
       "hinweise": [
        {
@@ -25758,7 +26025,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Rack: 800 € · 12 = 9.600,00 €; Anbindung: 300 € · 12 = 3.600,00 €",
+       "Rack: 800,00 € · 12 = 9.600,00 €; Anbindung: 300,00 € · 12 = 3.600,00 €",
        "Strom: 4,5 kW · 8.760 h = 39.420 kWh; · 0,38 € = 14.979,60 €",
        "Summe: 28.179,60 €"
       ],
@@ -25889,7 +26156,7 @@
    "herkunft": 212,
    "firma": "Druckerei Bogenkante GmbH",
    "ausgangssituation": [
-    "Die Druckerei Bogenkante GmbH nutzt eine Layoutsoftware im Abonnement; lizenziert sind 40 Plätze zu je 62 € im Monat. Der Hersteller kündigt ein Lizenzaudit an. Ihre Inventur ergibt: Die Software ist auf 52 Rechnern installiert, in den letzten 90 Tagen wurde sie auf 47 Rechnern genutzt."
+    "Die Druckerei Bogenkante GmbH nutzt eine Layoutsoftware im Abonnement; lizenziert sind 40 Plätze zu je 62,00 € im Monat. Der Hersteller kündigt ein Lizenzaudit an. Ihre Inventur ergibt: Die Software ist auf 52 Rechnern installiert, in den letzten 90 Tagen wurde sie auf 47 Rechnern genutzt."
    ],
    "aufgabe": {
     "titel": "Lizenzaudit eines Softwareherstellers vorbereiten",
@@ -25920,7 +26187,8 @@
          "name": "Nachforderung mit Zuschlag in €",
          "art": "zahl",
          "loesung": [
-          "20534,40"
+          "20534,40",
+          "20.534,40"
          ],
          "punkte": 2
         }
@@ -25928,7 +26196,7 @@
       },
       "loesung": [
        "52 − 40 = 12 Lizenzen",
-       "12 · 62 € · 24 = 17.856,00 €; · 1,15 = 20.534,40 €"
+       "12 · 62,00 € · 24 = 17.856,00 €; · 1,15 = 20.534,40 €"
       ]
      },
      {
@@ -25953,7 +26221,10 @@
          "name": "Kosten der Abonnements für ein Jahr in €",
          "art": "zahl",
          "loesung": [
-          "5208,00"
+          "5208,00",
+          "5.208,00",
+          "5.208",
+          "5208"
          ],
          "punkte": 2
         }
@@ -25961,7 +26232,7 @@
       },
       "loesung": [
        "47 − 40 = 7 Lizenzen",
-       "7 · 62 € je Monat für ein Jahr = 5.208,00 €"
+       "7 · 62,00 € je Monat für ein Jahr = 5.208,00 €"
       ]
      },
      {
@@ -26054,7 +26325,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "40 + 7 = 47 Plätze; 47 · 62 € = 2.914,00 €"
+       "40 + 7 = 47 Plätze; 47 · 62,00 € = 2.914,00 €"
       ],
       "hinweise": [
        {
@@ -26080,7 +26351,7 @@
     "titel": "Rahmenvertrag mit Staffelpreisen für neue Rezeptions-PCs",
     "punkte": 20,
     "einleitung": [
-     "Angebot Ihres Systemhauses: PC 780 €, Notebook 1.050,00 € (netto). Staffelrabatt je Bestellung: ab 25 Geräten 6 %, ab 50 Geräten 9 %.",
+     "Angebot Ihres Systemhauses: PC 780,00 €, Notebook 1.050,00 € (netto). Staffelrabatt je Bestellung: ab 25 Geräten 6 %, ab 50 Geräten 9 %.",
      "Alternative: Rahmenvertrag über 12 Monate mit Mindestabnahme von 60 Geräten; alle Abrufe erhalten 9 % und werden bei Lieferung bezahlt. Wird die Mindestmenge verfehlt, gilt nachträglich der Rabatt der tatsächlich abgerufenen Menge.",
      "Die Einkäuferin schlägt vor, alle Geräte sofort in einer Bestellung zu kaufen und sofort zu bezahlen (ebenfalls 9 %). Die Hotelgruppe rechnet mit 5 % Zinsen im Jahr für gebundenes Kapital."
     ],
@@ -26107,7 +26378,10 @@
          "name": "Kosten bei Einzelbestellungen in €",
          "art": "zahl",
          "loesung": [
-          "57960,00"
+          "57960,00",
+          "57.960,00",
+          "57.960",
+          "57960"
          ],
          "punkte": 1
         },
@@ -26115,7 +26389,8 @@
          "name": "Kosten mit dem Rahmenvertrag in €",
          "art": "zahl",
          "loesung": [
-          "52743,60"
+          "52743,60",
+          "52.743,60"
          ],
          "punkte": 1
         }
@@ -26123,7 +26398,7 @@
       },
       "loesung": [
        "42 PCs + 24 Notebooks = 66 Geräte; 66 / 3 = 22 je Welle, unter 25, also kein Rabatt",
-       "42 · 780 € + 24 · 1.050,00 € = 32.760,00 € + 25.200,00 € = 57.960,00 €",
+       "42 · 780,00 € + 24 · 1.050,00 € = 32.760,00 € + 25.200,00 € = 57.960,00 €",
        "57.960,00 € · 0,91 = 52.743,60 €"
       ]
      },
@@ -26204,7 +26479,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 · 780 € + 12 · 1.050,00 € = 23.400,00 € + 12.600,00 € = 36.000,00 €",
+       "30 · 780,00 € + 12 · 1.050,00 € = 23.400,00 € + 12.600,00 € = 36.000,00 €",
        "42 Geräte: Rabatt nur 6 % statt 9 %; 36.000,00 € · 0,03 = 1.080,00 €"
       ],
       "hinweise": [
@@ -26511,7 +26786,10 @@
          "name": "Zahlung bei Auftrag in €",
          "art": "zahl",
          "loesung": [
-          "25200,00"
+          "25200,00",
+          "25.200,00",
+          "25.200",
+          "25200"
          ],
          "punkte": 1
         },
@@ -26519,7 +26797,10 @@
          "name": "Zahlung nach der Installation in €",
          "art": "zahl",
          "loesung": [
-          "33600,00"
+          "33600,00",
+          "33.600,00",
+          "33.600",
+          "33600"
          ],
          "punkte": 1
         },
@@ -26527,7 +26808,10 @@
          "name": "Einbehalt in €",
          "art": "zahl",
          "loesung": [
-          "4500,00"
+          "4500,00",
+          "4.500,00",
+          "4.500",
+          "4500"
          ],
          "punkte": 2
         }
@@ -26675,7 +26959,7 @@
     "titel": "Verkabelung von Feuerwachen parametrisch schätzen",
     "punkte": 20,
     "einleitung": [
-     "Im letzten vergleichbaren Projekt brauchte das Team 540 Stunden für 180 Anschlüsse. Für Altbauten gilt 20 % Mehraufwand. Die Projektleitung kommt mit 10 % der Technikerstunden dazu. Es arbeiten 3 Techniker mit je 8 produktiven Stunden am Tag. Technikerstunde: 62 €, Projektleitung: 85 € je Stunde."
+     "Im letzten vergleichbaren Projekt brauchte das Team 540 Stunden für 180 Anschlüsse. Für Altbauten gilt 20 % Mehraufwand. Die Projektleitung kommt mit 10 % der Technikerstunden dazu. Es arbeiten 3 Techniker mit je 8 produktiven Stunden am Tag. Technikerstunde: 62,00 €, Projektleitung: 85,00 € je Stunde."
     ],
     "teile": [
      {
@@ -26766,8 +27050,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "795 h · 62 € = 49.290,00 €",
-       "79,5 h · 85 € = 6.757,50 €",
+       "795 h · 62,00 € = 49.290,00 €",
+       "79,5 h · 85,00 € = 6.757,50 €",
        "zusammen 56.047,50 €"
       ],
       "hinweise": [
@@ -29725,7 +30009,7 @@
     "einleitung": [
      "Angebot A: 3 Hosts mit je 2 CPUs zu 24 Kernen und 1.024 GB RAM, je 21.000,00 €, Leistungsaufnahme je 650 W.",
      "Angebot B: 5 Hosts mit je 2 CPUs zu 12 Kernen und 512 GB RAM, je 9.500,00 €, Leistungsaufnahme je 400 W.",
-     "Die Virtualisierungssoftware kostet vereinfacht 150 € je Kern und Jahr. Strom wird mit 0,30 € je kWh im Dauerbetrieb (8.760 Stunden je Jahr) angesetzt. Betrachtet werden 5 Jahre."
+     "Die Virtualisierungssoftware kostet vereinfacht 150,00 € je Kern und Jahr. Strom wird mit 0,30 € je kWh im Dauerbetrieb (8.760 Stunden je Jahr) angesetzt. Betrachtet werden 5 Jahre."
     ],
     "teile": [
      {
@@ -29824,7 +30108,10 @@
          "name": "Kosten von Angebot A über 5 Jahre in €",
          "art": "zahl",
          "loesung": [
-          "196623,00"
+          "196623,00",
+          "196.623,00",
+          "196.623",
+          "196623"
          ],
          "punkte": 3
         },
@@ -29832,15 +30119,18 @@
          "name": "Kosten von Angebot B über 5 Jahre in €",
          "art": "zahl",
          "loesung": [
-          "163780,00"
+          "163780,00",
+          "163.780,00",
+          "163.780",
+          "163780"
          ],
          "punkte": 3
         }
        ]
       },
       "loesung": [
-       "A: Kauf 3 · 21.000,00 € = 63.000,00 €; Software 144 · 150 € · 5 = 108.000,00 €; Strom 1,95 kW · 8.760 h · 0,30 € = 5.124,60 € je Jahr, 5 Jahre 25.623,00 €; zusammen 196.623,00 €",
-       "B: Kauf 5 · 9.500,00 € = 47.500,00 €; Software 120 · 150 € · 5 = 90.000,00 €; Strom 2,0 kW · 8.760 h · 0,30 € = 5.256,00 € je Jahr, 5 Jahre 26.280,00 €; zusammen 163.780,00 €"
+       "A: Kauf 3 · 21.000,00 € = 63.000,00 €; Software 144 · 150,00 € · 5 = 108.000,00 €; Strom 1,95 kW · 8.760 h · 0,30 € = 5.124,60 € je Jahr, 5 Jahre 25.623,00 €; zusammen 196.623,00 €",
+       "B: Kauf 5 · 9.500,00 € = 47.500,00 €; Software 120 · 150,00 € · 5 = 90.000,00 €; Strom 2,0 kW · 8.760 h · 0,30 € = 5.256,00 € je Jahr, 5 Jahre 26.280,00 €; zusammen 163.780,00 €"
       ]
      },
      {
@@ -30533,7 +30823,8 @@
          "name": "Selbstkosten je Terminal in €",
          "art": "zahl",
          "loesung": [
-          "2049,09"
+          "2049,09",
+          "2.049,09"
          ],
          "punkte": 3
         },
@@ -30541,7 +30832,8 @@
          "name": "höchster Listeneinkaufspreis je Terminal in €",
          "art": "zahl",
          "loesung": [
-          "1946,31"
+          "1946,31",
+          "1.946,31"
          ],
          "punkte": 3
         }
@@ -30598,7 +30890,8 @@
          "name": "Bezugspreis je Terminal in €",
          "art": "zahl",
          "loesung": [
-          "1725,65"
+          "1725,65",
+          "1.725,65"
          ],
          "punkte": 3
         },
@@ -30708,7 +31001,10 @@
          "name": "IT-Kosten der Konstruktion heute in €",
          "art": "zahl",
          "loesung": [
-          "75600,00"
+          "75600,00",
+          "75.600,00",
+          "75.600",
+          "75600"
          ],
          "punkte": 2
         },
@@ -30716,7 +31012,10 @@
          "name": "IT-Kosten der Werkstatt heute in €",
          "art": "zahl",
          "loesung": [
-          "54000,00"
+          "54000,00",
+          "54.000,00",
+          "54.000",
+          "54000"
          ],
          "punkte": 2
         }
@@ -30741,7 +31040,10 @@
          "name": "IT-Kosten der Konstruktion neu in €",
          "art": "zahl",
          "loesung": [
-          "134400,00"
+          "134400,00",
+          "134.400,00",
+          "134.400",
+          "134400"
          ],
          "punkte": 2
         },
@@ -30749,7 +31051,10 @@
          "name": "IT-Kosten der Werkstatt neu in €",
          "art": "zahl",
          "loesung": [
-          "28800,00"
+          "28800,00",
+          "28.800,00",
+          "28.800",
+          "28800"
          ],
          "punkte": 2
         },
@@ -30757,7 +31062,10 @@
          "name": "IT-Kosten der Verwaltung neu in €",
          "art": "zahl",
          "loesung": [
-          "52800,00"
+          "52800,00",
+          "52.800,00",
+          "52.800",
+          "52800"
          ],
          "punkte": 2
         }
@@ -30784,8 +31092,7 @@
          "name": "IT-Anteil je Konstruktionsstunde bisher in €",
          "art": "zahl",
          "loesung": [
-          "3,60",
-          "3,33"
+          "3,60"
          ],
          "punkte": 2
         },
@@ -30793,8 +31100,7 @@
          "name": "IT-Anteil je Konstruktionsstunde neu in €",
          "art": "zahl",
          "loesung": [
-          "6,40",
-          "6,67"
+          "6,40"
          ],
          "punkte": 2
         }
@@ -30920,7 +31226,10 @@
          "name": "fixe Kosten je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "6000,00"
+          "6000,00",
+          "6.000,00",
+          "6.000",
+          "6000"
          ],
          "punkte": 3
         },
@@ -30935,7 +31244,7 @@
        ]
       },
       "loesung": [
-       "Abschreibung 15.000,00 € / 4 = 3.750,00 €; Zinsen 15.000,00 € / 2 · 0,06 = 450 €; Fixkosten 3.750,00 € + 450 € + 1.800,00 € = 6.000,00 €",
+       "Abschreibung 15.000,00 € / 4 = 3.750,00 €; Zinsen 15.000,00 € / 2 · 0,06 = 450,00 €; Fixkosten 3.750,00 € + 450,00 € + 1.800,00 € = 6.000,00 €",
        "kritische Menge = 6.000,00 € / (0,022 € − 0,002 €) = 300.000 Audiominuten je Jahr"
       ]
      },
@@ -30953,7 +31262,10 @@
          "name": "Kosten des Cloud-Dienstes je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "15840,00"
+          "15840,00",
+          "15.840,00",
+          "15.840",
+          "15840"
          ],
          "punkte": 2
         },
@@ -30962,7 +31274,9 @@
          "art": "zahl",
          "loesung": [
           "7440,00",
-          "8440,00"
+          "7.440,00",
+          "7.440",
+          "7440"
          ],
          "punkte": 2
         }
@@ -31102,7 +31416,7 @@
     "titel": "Mangelhafte Buchungssoftware nachbessern lassen",
     "punkte": 22,
     "einleitung": [
-     "Ein anderer Entwickler könnte die Mängel mit 26 Stunden zu 95 € netto beheben. Ein Gutachter schätzt den Wert der Software ohne Mängel auf 18.000,00 €, mit den Mängeln auf 15.000,00 €. Alle Beträge sind netto."
+     "Ein anderer Entwickler könnte die Mängel mit 26 Stunden zu 95,00 € netto beheben. Ein Gutachter schätzt den Wert der Software ohne Mängel auf 18.000,00 €, mit den Mängeln auf 15.000,00 €. Alle Beträge sind netto."
     ],
     "teile": [
      {
@@ -31157,7 +31471,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Die Agentur lässt die Frist ohne Ergebnis verstreichen, die Segelschule lässt die Mängel selbst beheben und verrechnet die Kosten. Berechnen Sie, wie viel € sie der Agentur dann noch zahlen muss. Runden Sie auf zwei Nachkommastellen."
+       "Die Agentur lässt die Frist ohne Ergebnis verstreichen, die Segelschule lässt die Mängel selbst beheben und verrechnet die Kosten. Berechnen Sie, wie viel Euro sie der Agentur dann noch zahlen muss. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -31168,7 +31482,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kosten der Selbstvornahme: 26 · 95 € = 2.470,00 € (§ 637 BGB)",
+       "Kosten der Selbstvornahme: 26 · 95,00 € = 2.470,00 € (§ 637 BGB)",
        "offen: 16.200,00 € − 8.100,00 € = 8.100,00 €",
        "Restzahlung: 8.100,00 € − 2.470,00 € = 5.630,00 €"
       ],
@@ -31187,7 +31501,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Statt der Selbstvornahme könnte die Segelschule die Vergütung mindern; die Mängel blieben dann bestehen. Berechnen Sie, um wie viel € die Gesamtkosten der Segelschule mit Minderung niedriger sind als mit der Selbstvornahme aus c). Falls Sie c) nicht lösen konnten, rechnen Sie mit 5.900,00 € Restzahlung. Runden Sie auf zwei Nachkommastellen."
+       "Statt der Selbstvornahme könnte die Segelschule die Vergütung mindern; die Mängel blieben dann bestehen. Berechnen Sie, um wie viel Euro die Gesamtkosten der Segelschule mit Minderung niedriger sind als mit der Selbstvornahme aus c). Falls Sie c) nicht lösen konnten, rechnen Sie mit 5.900,00 € Restzahlung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -31326,7 +31640,8 @@
          "name": "geforderter Monatspreis in €",
          "art": "zahl",
          "loesung": [
-          "1554,40"
+          "1554,40",
+          "1.554,40"
          ],
          "punkte": 1
         },
@@ -31334,7 +31649,8 @@
          "name": "zulässiger Monatspreis in €",
          "art": "zahl",
          "loesung": [
-          "1522,50"
+          "1522,50",
+          "1.522,50"
          ],
          "punkte": 2
         }
@@ -31418,7 +31734,7 @@
          "art": "zahl",
          "loesung": [
           "37453,56",
-          "36900,00"
+          "37.453,56"
          ],
          "punkte": 2
         },
@@ -31426,7 +31742,10 @@
          "name": "anderer Anbieter über 24 Monate in €",
          "art": "zahl",
          "loesung": [
-          "37920,00"
+          "37920,00",
+          "37.920,00",
+          "37.920",
+          "37920"
          ],
          "punkte": 2
         }
@@ -31719,7 +32038,7 @@
     "titel": "Digitalen Dienstplan mit Betriebsrat einführen",
     "punkte": 22,
     "einleitung": [
-     "Geschult wird in Terminen von 3 Stunden. Je Termin dürfen aus jeder Wache höchstens 2 Personen fehlen; je Schulungstag gibt es 2 Termine, geschult wird dienstags bis donnerstags. Vereinfacht: Personalkosten 38 € je Stunde, Trainer 900 € je Schulungstag. Die Betriebsvereinbarung braucht etwa 8 Wochen; die Schulung beginnt erst danach."
+     "Geschult wird in Terminen von 3 Stunden. Je Termin dürfen aus jeder Wache höchstens 2 Personen fehlen; je Schulungstag gibt es 2 Termine, geschult wird dienstags bis donnerstags. Vereinfacht: Personalkosten 38,00 € je Stunde, Trainer 900,00 € je Schulungstag. Die Betriebsvereinbarung braucht etwa 8 Wochen; die Schulung beginnt erst danach."
     ],
     "teile": [
      {
@@ -31806,7 +32125,10 @@
          "name": "Kosten der Schulungen in €",
          "art": "zahl",
          "loesung": [
-          "24060,00"
+          "24060,00",
+          "24.060,00",
+          "24.060",
+          "24060"
          ],
          "punkte": 2
         }
@@ -31815,7 +32137,7 @@
       "loesung": [
        "je Termin höchstens 4 · 2 = 8 Personen; 140 / 8 = 17,5, also 18 Termine",
        "18 / 2 = 9 Schulungstage",
-       "Personal 140 · 3 h · 38 € = 15.960,00 €; Trainer 9 · 900 € = 8.100,00 €; zusammen 24.060,00 €"
+       "Personal 140 · 3 h · 38,00 € = 15.960,00 €; Trainer 9 · 900,00 € = 8.100,00 €; zusammen 24.060,00 €"
       ]
      },
      {
@@ -31913,13 +32235,13 @@
    "firma": "Schuhhaus Leisten & Sohle KG",
    "ausgangssituation": [
     "Ihr Systemhaus stattet 18 Filialen der Schuhhaus Leisten & Sohle KG mit neuen Routern, Switches und Kassen-PCs aus, zum Festpreis von 126.000,00 € netto. Ein Team schafft 3 Filialen je Woche; das Projekt endet planmäßig nach Woche 6. Nach Woche 2 sind 6 Filialen fertig.",
-    "Jetzt wünscht der Kunde zwei Änderungen. Änderung 1: 4 neu übernommene Filialen sollen mit ausgestattet werden; je Filiale 2 Personentage (PT) und Hardware im Einkauf 2.800,00 € mit 20 % Aufschlag. Änderung 2: In jeder Filiale sollen Kundenzähler und Werbedisplays in ein eigenes VLAN; in noch nicht ausgestatteten Filialen kostet das 0,25 PT zusätzlich, die 6 fertigen Filialen werden erneut angefahren (je 0,5 PT und 120 € Fahrtkosten). Die Nachbesuche brauchen zusammen eine zusätzliche Woche."
+    "Jetzt wünscht der Kunde zwei Änderungen. Änderung 1: 4 neu übernommene Filialen sollen mit ausgestattet werden; je Filiale 2 Personentage (PT) und Hardware im Einkauf 2.800,00 € mit 20 % Aufschlag. Änderung 2: In jeder Filiale sollen Kundenzähler und Werbedisplays in ein eigenes VLAN; in noch nicht ausgestatteten Filialen kostet das 0,25 PT zusätzlich, die 6 fertigen Filialen werden erneut angefahren (je 0,5 PT und 120,00 € Fahrtkosten). Die Nachbesuche brauchen zusammen eine zusätzliche Woche."
    ],
    "aufgabe": {
     "titel": "Änderungswünsche beim Filialrollout bewerten",
     "punkte": 20,
     "einleitung": [
-     "Der Tagessatz beträgt 880 €. Auf den Nachtrag wird ein Risikozuschlag von 10 % gerechnet."
+     "Der Tagessatz beträgt 880,00 €. Auf den Nachtrag wird ein Risikozuschlag von 10 % gerechnet."
     ],
     "teile": [
      {
@@ -31937,8 +32259,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Änderung 1: je Filiale 2 · 880 € + 2.800,00 € · 1,2 = 1.760,00 € + 3.360,00 € = 5.120,00 €; 4 Filialen 20.480,00 €",
-       "Änderung 2: (12 + 4) Filialen · 0,25 · 880 € = 3.520,00 €; Nachbesuche 6 · (0,5 · 880 € + 120 €) = 3.360,00 €; zusammen 6.880,00 €",
+       "Änderung 1: je Filiale 2 · 880,00 € + 2.800,00 € · 1,2 = 1.760,00 € + 3.360,00 € = 5.120,00 €; 4 Filialen 20.480,00 €",
+       "Änderung 2: (12 + 4) Filialen · 0,25 · 880,00 € = 3.520,00 €; Nachbesuche 6 · (0,5 · 880,00 € + 120,00 €) = 3.360,00 €; zusammen 6.880,00 €",
        "27.360,00 € · 1,1 = 30.096,00 €"
       ],
       "hinweise": [
@@ -32314,7 +32636,10 @@
          "name": "geplanter Wert eines Marktes in €",
          "art": "zahl",
          "loesung": [
-          "24000,00"
+          "24000,00",
+          "24.000,00",
+          "24.000",
+          "24000"
          ],
          "punkte": 2
         },
@@ -32322,7 +32647,10 @@
          "name": "Fertigstellungswert EV in €",
          "art": "zahl",
          "loesung": [
-          "129600,00"
+          "129600,00",
+          "129.600,00",
+          "129.600",
+          "129600"
          ],
          "punkte": 3
         }
@@ -32501,7 +32829,7 @@
     "titel": "Hypercare und Übergabe in den Betrieb",
     "punkte": 20,
     "einleitung": [
-     "In Woche 1 gehen 64 Tickets ein; vereinfacht halbiert sich die Zahl jede Woche. Ein Ticket kostet im Mittel 25 Minuten. Samstags, am stärksten Tag, fallen 37,5 % der Tickets einer Woche an. Kalkuliert waren für die Hypercare 4 Personentage (PT) zu 8 Stunden, interner Kostensatz 720 € je PT. Ein Techniker kann an einem Tag 8 Stunden Tickets bearbeiten."
+     "In Woche 1 gehen 64 Tickets ein; vereinfacht halbiert sich die Zahl jede Woche. Ein Ticket kostet im Mittel 25 Minuten. Samstags, am stärksten Tag, fallen 37,5 % der Tickets einer Woche an. Kalkuliert waren für die Hypercare 4 Personentage (PT) zu 8 Stunden, interner Kostensatz 720,00 € je PT. Ein Techniker kann an einem Tag 8 Stunden Tickets bearbeiten."
     ],
     "teile": [
      {
@@ -32558,7 +32886,7 @@
       },
       "loesung": [
        "50 h / 8 h = 6,25 PT; 6,25 PT − 4 PT = 2,25 PT",
-       "2,25 · 720 € = 1.620,00 €",
+       "2,25 · 720,00 € = 1.620,00 €",
        "mit 40 h: 5 PT, 1 PT mehr, 720,00 €"
       ],
       "hinweise": [
@@ -32739,7 +33067,10 @@
          "name": "Kostensumme am Ende von Monat 2 in €",
          "art": "zahl",
          "loesung": [
-          "27000,00"
+          "27000,00",
+          "27.000,00",
+          "27.000",
+          "27000"
          ],
          "punkte": 1
         },
@@ -32747,7 +33078,10 @@
          "name": "Kostensumme am Ende von Monat 3 in €",
          "art": "zahl",
          "loesung": [
-          "39000,00"
+          "39000,00",
+          "39.000,00",
+          "39.000",
+          "39000"
          ],
          "punkte": 1
         },
@@ -32755,7 +33089,10 @@
          "name": "Kostensumme am Ende von Monat 6 in €",
          "art": "zahl",
          "loesung": [
-          "64000,00"
+          "64000,00",
+          "64.000,00",
+          "64.000",
+          "64000"
          ],
          "punkte": 1
         }
@@ -32848,7 +33185,10 @@
          "name": "Gesamtkostenprognose in €",
          "art": "zahl",
          "loesung": [
-          "66600,00"
+          "66600,00",
+          "66.600,00",
+          "66.600",
+          "66600"
          ],
          "punkte": 2
         },
@@ -32990,7 +33330,7 @@
     "titel": "Urlaub der einzigen Datenbankspezialistin im Netzplan",
     "punkte": 20,
     "einleitung": [
-     "Frau Kaya hat an den Projekttagen 6 bis 10 Urlaub. Jeder zusätzliche Arbeitstag kostet die Miete eines Übergangsservers von 1.200,00 € und 12 Überstunden im Lager zu je 40 €."
+     "Frau Kaya hat an den Projekttagen 6 bis 10 Urlaub. Jeder zusätzliche Arbeitstag kostet die Miete eines Übergangsservers von 1.200,00 € und 12 Überstunden im Lager zu je 40,00 €."
     ],
     "teile": [
      {
@@ -33096,7 +33436,7 @@
       },
       "loesung": [
        "Projektende 23 statt 22, also 1 zusätzlicher Arbeitstag",
-       "1.200,00 € + 12 · 40 € = 1.680,00 € je Tag",
+       "1.200,00 € + 12 · 40,00 € = 1.680,00 € je Tag",
        "1 Tag · 1.680,00 € = 1.680,00 €",
        "mit dem Vorgabewert: 2 · 1.680,00 € = 3.360,00 €"
       ],
@@ -33119,7 +33459,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Ein zweiter Trainer könnte die Schulung F auf 4 Tage verkürzen und kostet 4 · 650 €. Begründen Sie, ob sich das rein finanziell lohnt."
+       "Ein zweiter Trainer könnte die Schulung F auf 4 Tage verkürzen und kostet 4 · 650,00 €. Begründen Sie, ob sich das rein finanziell lohnt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33263,7 +33603,7 @@
     "titel": "Projektauftrag und objektorientierter Projektstrukturplan",
     "punkte": 27,
     "einleitung": [
-     "Die Arbeitspakete mit Aufwand in Personentagen (PT) stehen in Anlage 1. Ein externer PT des Softwareherstellers kostet 960 €. Ein interner PT hat 8 Stunden zu 58 €. Sachkosten: Lizenzen 14.500,00 €, 12 Arbeitsplätze zu je 1.150,00 €, 3 Tablets zu je 1.400,00 €, Access Points 2.600,00 €. Auf die Gesamtkosten kommen 10 % Reserve."
+     "Die Arbeitspakete mit Aufwand in Personentagen (PT) stehen in Anlage 1. Ein externer PT des Softwareherstellers kostet 960,00 €. Ein interner PT hat 8 Stunden zu 58,00 €. Sachkosten: Lizenzen 14.500,00 €, 12 Arbeitsplätze zu je 1.150,00 €, 3 Tablets zu je 1.400,00 €, Access Points 2.600,00 €. Auf die Gesamtkosten kommen 10 % Reserve."
     ],
     "teile": [
      {
@@ -33384,7 +33724,10 @@
          "name": "Personalkosten des Herstellers in €",
          "art": "zahl",
          "loesung": [
-          "17280,00"
+          "17280,00",
+          "17.280,00",
+          "17.280",
+          "17280"
          ],
          "punkte": 2
         },
@@ -33392,7 +33735,10 @@
          "name": "interne Personalkosten in €",
          "art": "zahl",
          "loesung": [
-          "12992,00"
+          "12992,00",
+          "12.992,00",
+          "12.992",
+          "12992"
          ],
          "punkte": 2
         },
@@ -33400,7 +33746,10 @@
          "name": "Sachkosten in €",
          "art": "zahl",
          "loesung": [
-          "35100,00"
+          "35100,00",
+          "35.100,00",
+          "35.100",
+          "35100"
          ],
          "punkte": 2
         }
@@ -33410,8 +33759,8 @@
        "1"
       ],
       "loesung": [
-       "extern: 6 + 4 + 3 + 5 = 18 PT · 960 € = 17.280,00 €",
-       "intern: 46 − 18 = 28 PT · 8 h · 58 € = 12.992,00 €",
+       "extern: 6 + 4 + 3 + 5 = 18 PT · 960,00 € = 17.280,00 €",
+       "intern: 46 − 18 = 28 PT · 8 h · 58,00 € = 12.992,00 €",
        "Sachkosten: 14.500 + 12 · 1.150 + 3 · 1.400 + 2.600 = 35.100,00 €"
       ]
      },
@@ -33570,7 +33919,7 @@
     "titel": "Kundenportal mit Function Points schätzen",
     "punkte": 22,
     "einleitung": [
-     "Die 14 Einflussfaktoren wurden mit zusammen 40 Punkten bewertet; der Faktor der Einflussgrößen beträgt 0,65 + 0,01 · Summe der Einflussfaktoren. Aus früheren Projekten kennen Sie 6 Stunden je bewerteten Function Point. Eine Entwicklerstunde kostet 80 €. 2 Entwickler haben je 120 produktive Stunden im Monat."
+     "Die 14 Einflussfaktoren wurden mit zusammen 40 Punkten bewertet; der Faktor der Einflussgrößen beträgt 0,65 + 0,01 · Summe der Einflussfaktoren. Aus früheren Projekten kennen Sie 6 Stunden je bewerteten Function Point. Eine Entwicklerstunde kostet 80,00 €. 2 Entwickler haben je 120 produktive Stunden im Monat."
     ],
     "teile": [
      {
@@ -33661,7 +34010,9 @@
          "art": "zahl",
          "loesung": [
           "38304,00",
-          "40000,00"
+          "38.304,00",
+          "38.304",
+          "38304"
          ],
          "punkte": 2
         },
@@ -33677,7 +34028,7 @@
        ]
       },
       "loesung": [
-       "478,8 h · 80 € = 38.304,00 €",
+       "478,8 h · 80,00 € = 38.304,00 €",
        "Teamkapazität 2 · 120 h = 240 h je Monat; 478,8 / 240 = 1,995, also 2 Monate",
        "mit dem Vorgabewert: 40.000,00 €; 500 / 240 = 2,08, also 3 Monate"
       ]
@@ -33705,7 +34056,9 @@
          "art": "zahl",
          "loesung": [
           "6552,00",
-          "6864,00"
+          "6.552,00",
+          "6.552",
+          "6552"
          ],
          "punkte": 2
         }
@@ -33717,8 +34070,8 @@
       "loesung": [
        "4 + 4 + 5 = 13 unbewertete Function Points",
        "13 · 1,05 = 13,65 bewertete Function Points; 13,65 · 6 h = 81,9 h",
-       "81,9 h · 80 € = 6.552,00 €",
-       "mit dem Vorgabewert: 13 · 1,1 · 6 h · 80 € = 6.864,00 €"
+       "81,9 h · 80,00 € = 6.552,00 €",
+       "mit dem Vorgabewert: 13 · 1,1 · 6 h · 80,00 € = 6.864,00 €"
       ]
      },
      {
@@ -33789,7 +34142,7 @@
     "punkte": 23,
     "einleitung": [
      "Anpassungen: Der standortunabhängige Teil wird wegen einer zusätzlichen Schnittstelle zu den Buchungssystemen der Hotelkunden um 20 % größer. Je Standort sinkt der Aufwand um 10 %, weil das Team die Software kennt.",
-     "Vier erfahrene Kollegen schätzen den Gesamtaufwand zusätzlich unabhängig und anonym (Delphi-Methode). Runde 1: 130, 145, 160 und 210 PT. Nach Austausch der Begründungen folgt Runde 2: 145, 155, 160 und 172 PT. Ein PT wird mit 680 € berechnet."
+     "Vier erfahrene Kollegen schätzen den Gesamtaufwand zusätzlich unabhängig und anonym (Delphi-Methode). Runde 1: 130, 145, 160 und 210 PT. Nach Austausch der Begründungen folgt Runde 2: 145, 155, 160 und 172 PT. Ein PT wird mit 680,00 € berechnet."
     ],
     "teile": [
      {
@@ -33946,7 +34299,7 @@
       "loesung": [
        "Median Runde 2: (155 + 160) / 2 = 157,5 PT",
        "(149,4 + 157,5) / 2 = 153,45 PT; 153,45 · 1,1 = 168,795 PT, aufgerundet 169 PT",
-       "169 · 680 € = 114.920,00 €",
+       "169 · 680,00 € = 114.920,00 €",
        "mit dem Vorgabewert: (160 + 157,5) / 2 = 158,75; 174,625, also 175 PT; 119.000,00 €"
       ],
       "hinweise": [
@@ -34054,7 +34407,7 @@
     "titel": "Zwei Techniker für den Netzumbau an zwei Biogasanlagen",
     "punkte": 20,
     "einleitung": [
-     "Zeitpunkte geben das Ende eines Arbeitstages an; das Projekt beginnt zum Zeitpunkt 0. Für die Übergangszeit sind Mobilfunkmodems gemietet; die Miete ist bis zum Ende von Tag 10 bezahlt, jeder weitere Tag kostet 400 €. Ein externer Techniker kostet 780 € je Tag."
+     "Zeitpunkte geben das Ende eines Arbeitstages an; das Projekt beginnt zum Zeitpunkt 0. Für die Übergangszeit sind Mobilfunkmodems gemietet; die Miete ist bis zum Ende von Tag 10 bezahlt, jeder weitere Tag kostet 400,00 €. Ein externer Techniker kostet 780,00 € je Tag."
     ],
     "teile": [
      {
@@ -34193,7 +34546,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Statt den Plan zu verlängern, könnte ein externer Techniker Vorgang C an den Tagen 4 bis 6 übernehmen; das Projektende bleibt dann bei Tag 9. Berechnen Sie, um wie viel € der kapazitätstreue Plan günstiger ist. Falls Sie d) nicht lösen konnten, rechnen Sie mit 13 Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
+       "Statt den Plan zu verlängern, könnte ein externer Techniker Vorgang C an den Tagen 4 bis 6 übernehmen; das Projektende bleibt dann bei Tag 9. Berechnen Sie, um wie viel Euro der kapazitätstreue Plan günstiger ist. Falls Sie d) nicht lösen konnten, rechnen Sie mit 13 Arbeitstagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -34209,11 +34562,11 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "kapazitätstreu: 2 Tage über Tag 10, 2 · 400 € = 800 €",
-       "extern: 3 · 780 € = 2.340,00 €",
+       "kapazitätstreu: 2 Tage über Tag 10, 2 · 400,00 € = 800,00 €",
+       "extern: 3 · 780,00 € = 2.340,00 €",
        "E rückt dann in seinem Puffer parallel zu D auf Tag 8 und 9",
-       "2.340,00 € − 800 € = 1.540,00 €",
-       "mit dem Vorgabewert: 3 · 400 € = 1.200,00 €; 1.140,00 €"
+       "2.340,00 € − 800,00 € = 1.540,00 €",
+       "mit dem Vorgabewert: 3 · 400,00 € = 1.200,00 €; 1.140,00 €"
       ],
       "hinweise": [
        {
@@ -34239,7 +34592,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Kapazitätstreuer Plan, denn er ist günstiger. Ein Externer bräuchte Einweisung und Zugang zur Leitwarte, einem sensiblen Bereich der Energieversorgung. Im neuen Plan gibt es keinen Puffer mehr, und jede Verzögerung kostet 400 € je Tag; dieses Restrisiko sollte schriftlich mit der Genossenschaft vereinbart werden."
+       "Kapazitätstreuer Plan, denn er ist günstiger. Ein Externer bräuchte Einweisung und Zugang zur Leitwarte, einem sensiblen Bereich der Energieversorgung. Im neuen Plan gibt es keinen Puffer mehr, und jede Verzögerung kostet 400,00 € je Tag; dieses Restrisiko sollte schriftlich mit der Genossenschaft vereinbart werden."
       ],
       "hinweise": [
        {
@@ -34518,7 +34871,7 @@
     "titel": "Kommunikationsplan und Eskalation im Ticketprojekt",
     "punkte": 21,
     "einleitung": [
-     "Geplant ist ein wöchentlicher Jour fixe mit allen 9 Projektbeteiligten, 1 Stunde lang, über 20 Wochen. Alternative: Kernteam (5 Personen) wöchentlich 45 Minuten, alle 9 einmal im Monat 1,5 Stunden; 20 Wochen gelten als 5 Monate. Rechnen Sie mit 55 € je Personenstunde.",
+     "Geplant ist ein wöchentlicher Jour fixe mit allen 9 Projektbeteiligten, 1 Stunde lang, über 20 Wochen. Alternative: Kernteam (5 Personen) wöchentlich 45 Minuten, alle 9 einmal im Monat 1,5 Stunden; 20 Wochen gelten als 5 Monate. Rechnen Sie mit 55,00 € je Personenstunde.",
      "Budget 160.000,00 €. Eskalationsregel: Über Kostenabweichungen bis 3 % des Budgets und Terminverschiebungen bis 1 Woche entscheidet die Projektleiterin, bis 10 % bzw. 3 Wochen die Gartenleitung, darüber der Lenkungsausschuss. Maßgeblich ist die Summe aller Abweichungen. Bereits genehmigt sind Mehrkosten von 9.600,00 €. Der Kassenanbieter verlangt jetzt 6.800,00 € mehr für eine Schnittstelle zur Haushaltssoftware; die Lieferung verschiebt sich dadurch um 2 Wochen."
     ],
     "teile": [
@@ -34586,7 +34939,10 @@
          "name": "Kosten Jour fixe in €",
          "art": "zahl",
          "loesung": [
-          "9900,00"
+          "9900,00",
+          "9.900,00",
+          "9.900",
+          "9900"
          ],
          "punkte": 2
         },
@@ -34594,15 +34950,16 @@
          "name": "Kosten Alternative in €",
          "art": "zahl",
          "loesung": [
-          "7837,50"
+          "7837,50",
+          "7.837,50"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Jour fixe: 9 · 1 h · 55 € · 20 = 9.900,00 €",
-       "Kernteam: 5 · 0,75 h · 55 € · 20 = 4.125,00 €; große Runde: 9 · 1,5 h · 55 € · 5 = 3.712,50 €",
+       "Jour fixe: 9 · 1 h · 55,00 € · 20 = 9.900,00 €",
+       "Kernteam: 5 · 0,75 h · 55,00 € · 20 = 4.125,00 €; große Runde: 9 · 1,5 h · 55,00 € · 5 = 3.712,50 €",
        "Alternative zusammen 7.837,50 €"
       ]
      },
@@ -35183,7 +35540,7 @@
    "herkunft": 267,
    "firma": "Kochschule Pfeffermühle GmbH",
    "ausgangssituation": [
-    "Die Kochschule Pfeffermühle GmbH bietet Kurse und Firmenevents an und beauftragt Ihr Systemhaus mit einer Buchungsplattform. Budget 24.000,00 €, ein Personentag (PT) kostet 800 €. Die Plattform muss am 1. November starten, weil dann das Weihnachtsgeschäft beginnt."
+    "Die Kochschule Pfeffermühle GmbH bietet Kurse und Firmenevents an und beauftragt Ihr Systemhaus mit einer Buchungsplattform. Budget 24.000,00 €, ein Personentag (PT) kostet 800,00 €. Die Plattform muss am 1. November starten, weil dann das Weihnachtsgeschäft beginnt."
    ],
    "anlagen": [
     {
@@ -35313,7 +35670,7 @@
        "1"
       ],
       "loesung": [
-       "24.000,00 € / 800 € = 30 PT",
+       "24.000,00 € / 800,00 € = 30 PT",
        "Must: 8 + 5 + 2 = 15 PT",
        "15 / 30 = 50 %, unter 60 %"
       ]
@@ -35911,13 +36268,13 @@
    "ausgangssituation": [
     "Die Frühförderstelle Kleine Schritte e. V. beschäftigt 13 Heilpädagoginnen und Therapeutinnen sowie 5 Mitarbeiterinnen in Verwaltung und Leitung. Die alten Office-Kaufversionen auf den Verwaltungs-PCs erhalten keine Sicherheitsupdates mehr. Die Fachkräfte arbeiten meist bei Hausbesuchen in den Familien mit Tablet und Smartphone.",
     "Variante A (Abonnement): 5 Business-Lizenzen zu 12,50 € je Nutzer und Monat mit Desktop-Apps und 13 Frontline-Lizenzen zu 4,00 € nur mit Web- und Mobil-Apps; Einrichtung durch Ihr Systemhaus 2 PT.",
-    "Variante B (Open Source): LibreOffice auf den PCs und eine Nextcloud bei einem Hoster in Deutschland; Support-Subskription 1.200,00 € je Jahr, Hosting 45 € je Monat, Einrichtung und Umstellung der Vorlagen und Makros 6 PT, Schulung 2 Termine zu je 450 €."
+    "Variante B (Open Source): LibreOffice auf den PCs und eine Nextcloud bei einem Hoster in Deutschland; Support-Subskription 1.200,00 € je Jahr, Hosting 45,00 € je Monat, Einrichtung und Umstellung der Vorlagen und Makros 6 PT, Schulung 2 Termine zu je 450,00 €."
    ],
    "aufgabe": {
     "titel": "Office-Abonnement oder Open Source",
     "punkte": 27,
     "einleitung": [
-     "Ein PT kostet 720 €. Alle Preise netto und vereinfacht. Betrachtet werden 3 Jahre. In den Dokumenten stehen Förderberichte und Diagnosen der Kinder."
+     "Ein PT kostet 720,00 €. Alle Preise netto und vereinfacht. Betrachtet werden 3 Jahre. In den Dokumenten stehen Förderberichte und Diagnosen der Kinder."
     ],
     "teile": [
      {
@@ -35934,7 +36291,10 @@
          "name": "Kosten von Variante A über 3 Jahre in €",
          "art": "zahl",
          "loesung": [
-          "5562,00"
+          "5562,00",
+          "5.562,00",
+          "5.562",
+          "5562"
          ],
          "punkte": 3
         },
@@ -35942,15 +36302,18 @@
          "name": "Kosten von Variante B über 3 Jahre in €",
          "art": "zahl",
          "loesung": [
-          "10440,00"
+          "10440,00",
+          "10.440,00",
+          "10.440",
+          "10440"
          ],
          "punkte": 3
         }
        ]
       },
       "loesung": [
-       "A: 5 · 12,50 € + 13 · 4,00 € = 114,50 € je Monat; 36 Monate: 4.122,00 €; Einrichtung 2 · 720 € = 1.440,00 €; zusammen 5.562,00 €",
-       "B: Subskription 3 · 1.200,00 € = 3.600,00 €; Hosting 36 · 45 € = 1.620,00 €; Einrichtung 6 · 720 € = 4.320,00 €; Schulung 2 · 450 € = 900,00 €; zusammen 10.440,00 €"
+       "A: 5 · 12,50 € + 13 · 4,00 € = 114,50 € je Monat; 36 Monate: 4.122,00 €; Einrichtung 2 · 720,00 € = 1.440,00 €; zusammen 5.562,00 €",
+       "B: Subskription 3 · 1.200,00 € = 3.600,00 €; Hosting 36 · 45,00 € = 1.620,00 €; Einrichtung 6 · 720,00 € = 4.320,00 €; Schulung 2 · 450,00 € = 900,00 €; zusammen 10.440,00 €"
       ]
      },
      {
@@ -35996,7 +36359,7 @@
       },
       "loesung": [
        "7 · 12,50 € + 11 · 4,00 € = 87,50 € + 44,00 € = 131,50 € je Monat",
-       "36 · 131,50 € = 4.734,00 €; mit Einrichtung 2 · 720 € = 1.440,00 €: 6.174,00 €; A bleibt günstiger als B"
+       "36 · 131,50 € = 4.734,00 €; mit Einrichtung 2 · 720,00 € = 1.440,00 €: 6.174,00 €; A bleibt günstiger als B"
       ],
       "hinweise": [
        {
@@ -36103,14 +36466,14 @@
    "firma": "Straßenmeisterei Talgrund",
    "ausgangssituation": [
     "Die Straßenmeisterei Talgrund stattet 24 Straßenwärter mit Tablets aus. Sie erfassen damit bei der Streckenkontrolle Schäden an Fahrbahn, Schildern und Leitplanken und nutzen Offline-Karten. Betrachtet werden 6 Jahre.",
-    "Variante A: robustes Outdoor-Tablet (wasserdicht, sturzfest, Wechselakku) für 1.650,00 €, Nutzungsdauer 6 Jahre, Garantieverlängerung auf 6 Jahre mit Vorabaustausch 120 € je Gerät. Ausfallrate 4 % je Jahr; ein Ausfall kostet einen halben Arbeitstag und 1 Stunde Einrichtung.",
-    "Variante B: Consumer-Tablet mit Schutzhülle für 550 €, Nutzungsdauer 3 Jahre, danach Neukauf. Ausfallrate 25 % je Jahr durch Sturz, Nässe und Kälte, keine Garantie; ein Ausfall kostet ein Ersatzgerät, einen ganzen Arbeitstag und 1 Stunde Einrichtung. Wegen der Kälte braucht jedes Gerät eine Powerbank für 40 €, auch in der zweiten Gerätegeneration. Nach 3 Jahren werden alle neuen Geräte eingerichtet."
+    "Variante A: robustes Outdoor-Tablet (wasserdicht, sturzfest, Wechselakku) für 1.650,00 €, Nutzungsdauer 6 Jahre, Garantieverlängerung auf 6 Jahre mit Vorabaustausch 120,00 € je Gerät. Ausfallrate 4 % je Jahr; ein Ausfall kostet einen halben Arbeitstag und 1 Stunde Einrichtung.",
+    "Variante B: Consumer-Tablet mit Schutzhülle für 550,00 €, Nutzungsdauer 3 Jahre, danach Neukauf. Ausfallrate 25 % je Jahr durch Sturz, Nässe und Kälte, keine Garantie; ein Ausfall kostet ein Ersatzgerät, einen ganzen Arbeitstag und 1 Stunde Einrichtung. Wegen der Kälte braucht jedes Gerät eine Powerbank für 40,00 €, auch in der zweiten Gerätegeneration. Nach 3 Jahren werden alle neuen Geräte eingerichtet."
    ],
    "aufgabe": {
     "titel": "Robuste oder günstige Tablets für die Streckenkontrolle",
     "punkte": 25,
     "einleitung": [
-     "Ein Arbeitstag eines Straßenwärters wird mit 360 € angesetzt, eine Stunde Einrichtung durch die IT mit 65 €. Die erste Einrichtung ist bei beiden Varianten gleich und bleibt außer Betracht."
+     "Ein Arbeitstag eines Straßenwärters wird mit 360,00 € angesetzt, eine Stunde Einrichtung durch die IT mit 65,00 €. Die erste Einrichtung ist bei beiden Varianten gleich und bleibt außer Betracht."
     ],
     "teile": [
      {
@@ -36127,7 +36490,8 @@
          "name": "TCO von Variante A in €",
          "art": "zahl",
          "loesung": [
-          "43891,20"
+          "43891,20",
+          "43.891,20"
          ],
          "punkte": 3
         },
@@ -36135,15 +36499,18 @@
          "name": "TCO von Variante B in €",
          "art": "zahl",
          "loesung": [
-          "64980,00"
+          "64980,00",
+          "64.980,00",
+          "64.980",
+          "64980"
          ],
          "punkte": 3
         }
        ]
       },
       "loesung": [
-       "A: Anschaffung 24 · 1.650,00 € = 39.600,00 €; Garantie 24 · 120 € = 2.880,00 €; Ausfälle 24 · 0,04 · 6 = 5,76 zu je 0,5 · 360 € + 65 € = 245 €: 1.411,20 €; zusammen 43.891,20 €",
-       "B: Geräte 2 · 24 · 550 € = 26.400,00 €; Powerbanks 2 · 24 · 40 € = 1.920,00 €; Einrichtung der zweiten Generation 24 · 65 € = 1.560,00 €; Ausfälle 24 · 0,25 · 6 = 36 zu je 550 € + 360 € + 65 € = 975 €: 35.100,00 €; zusammen 64.980,00 €"
+       "A: Anschaffung 24 · 1.650,00 € = 39.600,00 €; Garantie 24 · 120,00 € = 2.880,00 €; Ausfälle 24 · 0,04 · 6 = 5,76 zu je 0,5 · 360,00 € + 65,00 € = 245,00 €: 1.411,20 €; zusammen 43.891,20 €",
+       "B: Geräte 2 · 24 · 550,00 € = 26.400,00 €; Powerbanks 2 · 24 · 40,00 € = 1.920,00 €; Einrichtung der zweiten Generation 24 · 65,00 € = 1.560,00 €; Ausfälle 24 · 0,25 · 6 = 36 zu je 550,00 € + 360,00 € + 65,00 € = 975,00 €: 35.100,00 €; zusammen 64.980,00 €"
       ]
      },
      {
@@ -36160,7 +36527,10 @@
          "name": "Ausgaben beim Kauf für Variante A mit Garantie in €",
          "art": "zahl",
          "loesung": [
-          "42480,00"
+          "42480,00",
+          "42.480,00",
+          "42.480",
+          "42480"
          ],
          "punkte": 2
         },
@@ -36168,7 +36538,10 @@
          "name": "Ausgaben beim Kauf für Variante B (erste Generation) in €",
          "art": "zahl",
          "loesung": [
-          "13200,00"
+          "13200,00",
+          "13.200,00",
+          "13.200",
+          "13200"
          ],
          "punkte": 2
         }
@@ -36176,7 +36549,7 @@
       },
       "loesung": [
        "A: 39.600,00 € + 2.880,00 € = 42.480,00 €",
-       "B: 24 · 550 € = 13.200,00 €; B wirkt um mehr als zwei Drittel billiger"
+       "B: 24 · 550,00 € = 13.200,00 €; B wirkt um mehr als zwei Drittel billiger"
       ]
      },
      {
@@ -36200,9 +36573,9 @@
       },
       "loesung": [
        "B ohne Ausfälle: 26.400,00 € + 1.920,00 € + 1.560,00 € = 29.880,00 €",
-       "Spielraum für Ausfälle: 43.891,20 € − 29.880,00 € = 14.011,20 €; 14.011,20 € / 975 € = 14,37 Ausfälle in 6 Jahren",
+       "Spielraum für Ausfälle: 43.891,20 € − 29.880,00 € = 14.011,20 €; 14.011,20 € / 975,00 € = 14,37 Ausfälle in 6 Jahren",
        "24 · 6 = 144 Gerätejahre; 14,37 / 144 · 100 = 9,98 % je Jahr",
-       "mit dem Vorgabewert: (44.000,00 € − 29.880,00 €) / 975 € / 144 · 100 = 10,06 %"
+       "mit dem Vorgabewert: (44.000,00 € − 29.880,00 €) / 975,00 € / 144 · 100 = 10,06 %"
       ],
       "hinweise": [
        {
