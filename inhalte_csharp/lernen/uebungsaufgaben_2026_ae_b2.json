@@ -3338,7 +3338,7 @@
         "punkte": 1
        },
        {
-        "text": "höchster Nutzwert 4,40, C# knapp dahinter",
+        "text": "Begründung mit dem höchsten Nutzwert aus Teil d, C# knapp dahinter",
         "punkte": 2
        }
       ],
@@ -11468,23 +11468,23 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Verschiebungen insgesamt."
+       "Berechnen Sie die Zahl der Verschiebungen im ungünstigsten Fall für eine Liste mit 5 Schlüsseln."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "",
-       "ergebnis": 9,
+       "ergebnis": 10,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Insgesamt sind es 9 Verschiebungen.",
-       "Die Zahl der Verschiebungen entspricht der Zahl der Fehlstellungen (Paare in falscher Reihenfolge)."
+       "Im ungünstigsten Fall ist die Liste absteigend sortiert, jedes der Paare steht falsch.",
+       "5 · 4 / 2 = 10 Verschiebungen"
       ],
       "hinweise": [
        {
-        "text": "Summe 1 + 1 + 3 + 0 + 4, entspricht der Zahl der Fehlstellungen",
+        "text": "ungünstigster Fall bei absteigender Liste, jedes Paar wird einmal verschoben: n · (n - 1) / 2",
         "punkte": 1
        }
       ]
@@ -13250,12 +13250,12 @@
        ],
        "zeilen": [
         [
-         "1",
+         "Beispiel: 1",
          "1",
          "1"
         ],
         [
-         "2",
+         "Beispiel: 2",
          "2",
          "1"
         ],
@@ -15742,7 +15742,7 @@
       ],
       "hinweise": [
        {
-        "text": "ist das Recht schon gesetzt, entsteht ein Übertrag: 15 + 4 = 19 = 10011, LOESCHEN und ADMIN weg, KASSE kommt hinzu",
+        "text": "ist das Recht schon gesetzt, entsteht ein Übertrag in höhere Bits, gesetzte Rechte gehen verloren und ein fremdes Recht kommt hinzu",
         "punkte": 2
        },
        {
@@ -15898,7 +15898,7 @@
       ],
       "hinweise": [
        {
-        "text": "Bestand springt von 11 auf 5 und trifft die 10 nie genau, bestand <> 10 bleibt immer wahr",
+        "text": "Bestand springt über den Meldebestand 10 hinweg und trifft ihn nie genau, bestand <> 10 bleibt immer wahr",
         "punkte": 2
        },
        {
@@ -16628,7 +16628,7 @@
       ],
       "hinweise": [
        {
-        "text": "fast gleich: 52 = 3 · 17 + 1, eine Gruppe erhält eine Nachtschichtwoche mehr",
+        "text": "fast gleich: 52 Wochen lassen sich nicht ohne Rest auf 3 Gruppen verteilen, eine Gruppe erhält eine Nachtschichtwoche mehr",
         "punkte": 3
        }
       ]
@@ -16652,7 +16652,7 @@
       ],
       "hinweise": [
        {
-        "text": "KW 53: Gruppe 0 hat Nachtschicht ((0 + 53) MOD 3 = 2) und kommt ebenfalls auf 18 Nachtschichtwochen",
+        "text": "KW 53: Gruppe 0 hat Nachtschicht ((0 + 53) MOD 3 = 2) und erhält ebenfalls eine Nachtschichtwoche mehr",
         "punkte": 2
        },
        {
@@ -17415,7 +17415,7 @@
    ],
    "aufgabe": {
     "titel": "Quartalsumsätze in einer Matrix auswerten",
-    "punkte": 23,
+    "punkte": 22,
     "einleitung": [],
     "teile": [
      {
@@ -17465,7 +17465,7 @@
       "text": [
        "Ergänzen Sie die Tabelle mit allen Summen (in Tausend Euro)."
       ],
-      "punkte": 8,
+      "punkte": 7,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -17535,22 +17535,13 @@
           ],
           "punkte": 1
          }
-        ],
-        [
-         "Gesamtumsatz",
-         {
-          "loesung": [
-           "741"
-          ],
-          "punkte": 1
-         }
         ]
        ]
       },
       "loesung": [
        "Zeilensummen: Altstadt 262, Hafen 283, Bahnhof 196",
        "Spaltensummen: Q1 122, Q2 226, Q3 288, Q4 105",
-       "Gesamtumsatz 741, die Summe der Zeilensummen und die Summe der Spaltensummen sind gleich."
+       "Der Gesamtumsatz 741 ergibt sich als Summe der Zeilensummen; die Summe der Zeilensummen und die Summe der Spaltensummen sind gleich."
       ],
       "anlagen": [
        "1"
@@ -19185,7 +19176,7 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Schwäche mit Begründung, z. B. Nummern nicht gleich verteilt: 16 ist nicht durch 5 teilbar, Bewerber 1 erhält 4 von 16 Werten",
+        "text": "je eine richtige Schwäche mit Begründung, z. B. Nummern nicht gleich verteilt: die Periodenlänge ist nicht durch 5 teilbar, Bewerber 1 erhält mehr Werte als andere",
         "punkte": 3
        },
        {
@@ -19864,7 +19855,7 @@
         "punkte": 1
        },
        {
-        "text": "Bestellung nur bei bestand <= 720 und ohne offene Bestellung",
+        "text": "Bestellung nur bei bestand <= Meldebestand aus Teil a und ohne offene Bestellung",
         "punkte": 2
        },
        {
@@ -20017,7 +20008,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht angegriffen: der niedrigste Bestand 265 Packungen (Ende Tag 10) liegt über dem Sicherheitsbestand von 240 Packungen",
+        "text": "nicht angegriffen: der niedrigste Bestand aus Teil c liegt über dem Sicherheitsbestand aus Teil a",
         "punkte": 3
        }
       ]
@@ -23661,7 +23652,7 @@
    ],
    "aufgabe": {
     "titel": "Zustandsbasierter Test der Ausleihe in der Schulbibliothek",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
@@ -23731,9 +23722,9 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Kombinationen aus Zustand und Ereignis und wie viele davon erlaubt und unzulässig sind."
+       "Ermitteln Sie die Zahl der Kombinationen aus Zustand und Ereignis und wie viele davon erlaubt sind."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -23750,14 +23741,6 @@
          "art": "zahl",
          "loesung": [
           "6"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "davon unzulässig (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "14"
          ],
          "punkte": 1
         }
@@ -24909,7 +24892,7 @@
       ],
       "hinweise": [
        {
-        "text": "Reproduzierbarkeit: das Ergebnis hängt nicht von Daten früherer Läufe ab, sonst scheitert schon T1 mit 409",
+        "text": "Reproduzierbarkeit: das Ergebnis hängt nicht von Daten früherer Läufe ab, sonst scheitert schon T1 mit einem Konflikt",
         "punkte": 3
        }
       ],
@@ -24971,7 +24954,7 @@
    ],
    "aufgabe": {
     "titel": "Minimale Testfälle für die Finanzierungsprüfung",
-    "punkte": 24,
+    "punkte": 23,
     "einleitung": [],
     "teile": [
      {
@@ -25076,9 +25059,9 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die minimale Zahl der Testfälle nach der Regel: Gültige Klassen dürfen in einem Testfall kombiniert werden, jede ungültige Klasse erhält einen eigenen Testfall mit sonst gültigen Werten."
+       "Ermitteln Sie die minimale Zahl der Testfälle für die gültigen und für die ungültigen Klassen nach der Regel: Gültige Klassen dürfen in einem Testfall kombiniert werden, jede ungültige Klasse erhält einen eigenen Testfall mit sonst gültigen Werten."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -25095,14 +25078,6 @@
          "art": "zahl",
          "loesung": [
           "5"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle gesamt (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "7"
          ],
          "punkte": 1
         }
@@ -26513,7 +26488,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum bei der Eingabe O'Brien'; DROP TABLE kunde;-- außer dem Ergebnis ungültig auch die Datenbankabfrage getestet wird."
+       "Erläutern Sie, warum bei der Eingabe O'Brien'; DROP TABLE kunde;-- außer dem Ergebnis „ungültig“ auch geprüft wird, dass die Tabelle kunde unverändert bleibt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -26522,12 +26497,13 @@
        "zeilen": 4
       },
       "loesung": [
-       "Echte Namen wie O'Brien enthalten einen Apostroph und sind gültig, sie erreichen also die Datenbank.",
-       "Die Feldprüfung allein schützt deshalb nicht vor SQL-Injection; die Abfrage muss mit Parametern arbeiten, und der Test prüft, dass der Name unverändert gespeichert wird."
+       "Die Prüfung im Formular kann umgangen werden, etwa durch einen direkten Aufruf der Schnittstelle, oder sie hat Lücken.",
+       "Erst der Test der Datenbank zeigt, dass die Abfrage mit Parametern arbeitet und der eingeschleuste Befehl DROP TABLE nicht ausgeführt wird.",
+       "Getrennt davon braucht es einen Testfall mit einem gültigen Namen mit Apostroph wie O'Brien: Er muss angenommen und unverändert gespeichert werden."
       ],
       "hinweise": [
        {
-        "text": "ein gültiger Name wie O'Brien enthält einen Apostroph und erreicht die Datenbank; nur eine parametrisierte Abfrage verhindert SQL-Injection, die Feldprüfung allein schützt nicht",
+        "text": "die Feldprüfung kann umgangen werden (direkter Aufruf der Schnittstelle) oder Lücken haben; erst der Blick in die Datenbank zeigt, dass die Abfrage parametrisiert ist und eingeschleuste SQL-Befehle nicht ausführt",
         "punkte": 3
        }
       ]
@@ -26752,11 +26728,11 @@
       ],
       "hinweise": [
        {
-        "text": "Ersparnis 55 - 26 = 29 Minuten",
+        "text": "Ersparnis = Dauer aller Suiten - Dauer der Auswahl aus Teil c",
         "punkte": 1
        },
        {
-        "text": "29 / 55 · 100",
+        "text": "Ersparnis / Dauer aller Suiten · 100",
         "punkte": 1
        }
       ],
@@ -26798,7 +26774,7 @@
       "nr": "f",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie einen neuen Testfall mit Testdaten für den behobenen Fehler."
+       "Erstellen Sie einen neuen Testfall mit Testdaten und erwartetem Ergebnis für den behobenen Fehler."
       ],
       "punkte": 3,
       "antwort": {
@@ -27388,27 +27364,23 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der möglichen Pfade durch die Funktion bei 0 bis 3 Paketen."
+       "Berechnen Sie die Zahl der möglichen Pfade durch die Funktion bei genau 3 Paketen."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Pfade",
-       "ergebnis": 15,
+       "ergebnis": 8,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Jeder Durchlauf hat 2 Wege durch das wenn, bei k Durchläufen gibt es 2 hoch k Pfade.",
-       "Für 0 bis 3 Pakete: 1 + 2 + 4 + 8 = 15 Pfade."
+       "Jeder Durchlauf hat 2 Wege durch das wenn.",
+       "Bei genau 3 Paketen gibt es 2 hoch 3 = 8 Pfade."
       ],
       "hinweise": [
        {
-        "text": "je Durchlauf 2 Wege durch das wenn, bei k Durchläufen 2 hoch k Pfade",
-        "punkte": 1
-       },
-       {
-        "text": "1 + 2 + 4 + 8",
+        "text": "je Durchlauf 2 Wege durch das wenn, bei 3 Durchläufen 2 hoch 3",
         "punkte": 1
        }
       ],
@@ -27443,43 +27415,19 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Testfälle für den Boundary-Interior-Test (Schleife nicht betreten, genau einmal, genau zweimal mit allen Pfaden im Schleifenrumpf)."
+       "Ermitteln Sie die Zahl der Testfälle für den gesamten Boundary-Interior-Test (Schleife nicht betreten, genau einmal, genau zweimal mit allen Pfaden im Schleifenrumpf)."
       ],
-      "punkte": 4,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Testfälle Schleife nicht betreten (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "1"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle genau einmal (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "2"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle genau zweimal (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "4"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle gesamt (Anzahl)",
+         "name": "Testfälle Boundary-Interior-Test (Anzahl)",
          "art": "zahl",
          "loesung": [
           "7"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -27596,6 +27544,32 @@
       "anlagen": [
        "1"
       ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Boundary-Interior-Test die Schleife höchstens zweimal durchläuft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Erst ein zweiter Durchlauf zeigt Fehler, die vom Zustand des vorigen Durchlaufs abhängen, etwa eine falsch fortgeschriebene Summe oder einen falschen Zähler.",
+       "Weitere Durchläufe bringen meist keine neuen Fehlerarten, die Zahl der Testfälle bleibt so beherrschbar."
+      ],
+      "hinweise": [
+       {
+        "text": "erst ein zweiter Durchlauf zeigt Fehler, die vom vorigen Durchlauf abhängen (Zähler oder Summe falsch fortgeschrieben); weitere Durchläufe bringen meist keine neuen Fehlerarten, die Zahl der Testfälle bleibt beherrschbar",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
      }
     ]
    }
@@ -27627,9 +27601,9 @@
      "art": "text",
      "titel": "Testprotokoll",
      "zeilen": [
-      "T1: [30; 30; 30], erwartet schnitt 30,0 und stunden 1,5",
+      "T1: [30; 45], erwartet schnitt 37,5 und stunden 1,25",
       "T2: [20; 25], erwartet schnitt 22,5 und stunden 0,75",
-      "T3: [40; 50; 45], erwartet schnitt 45,0 und stunden 2,25",
+      "T3: [30; 30; 30; 45], erwartet schnitt 33,75 und stunden 2,25",
       "T4: [15; 45], erwartet schnitt 30,0 und stunden 1,0"
      ]
     }
@@ -27659,9 +27633,9 @@
          "T1",
          {
           "loesung": [
-           "30,0",
-           "30.0",
-           "30"
+           "37,0",
+           "37.0",
+           "37"
           ],
           "punkte": 1
          },
@@ -27711,9 +27685,9 @@
          "T3",
          {
           "loesung": [
-           "45,0",
-           "45.0",
-           "45"
+           "33,0",
+           "33.0",
+           "33"
           ],
           "punkte": 1
          },
@@ -27762,10 +27736,10 @@
        ]
       },
       "loesung": [
-       "T1: Summe 90, schnitt 90 / 3 = 30,0 richtig, stunden 90 / 60 = 1,0 statt 1,5, nicht bestanden",
+       "T1: Summe 75, schnitt 75 / 2 = 37,0 statt 37,5, stunden 75 / 60 = 1,0 statt 1,25, nicht bestanden",
        "T2: Summe 45, schnitt 45 / 2 = 22,0 statt 22,5, stunden 45 / 60 = 0,0 statt 0,75, nicht bestanden",
-       "T3: Summe 135, schnitt 45,0 richtig, stunden 135 / 60 = 2,0 statt 2,25, nicht bestanden",
-       "T4: Summe 60, schnitt 30,0 und stunden 1,0, beide richtig, bestanden"
+       "T3: Summe 135, schnitt 135 / 4 = 33,0 statt 33,75, stunden 135 / 60 = 2,0 statt 2,25, nicht bestanden",
+       "T4: Summe 60, schnitt 30,0 und stunden 1,0, beide zufällig richtig, bestanden"
       ],
       "anlagen": [
        "1",
@@ -27811,15 +27785,16 @@
       },
       "loesung": [
        "double schnitt = (double) summeMinuten / minuten.length;",
-       "double stunden = summeMinuten / 60.0;"
+       "double stunden = summeMinuten / 60.0;",
+       "Gleichwertig: summeMinuten als double deklarieren, / 60d oder (double) summeMinuten / 60. Falsch bleibt (double) (summeMinuten / 60), weil dann schon ganzzahlig geteilt ist."
       ],
       "hinweise": [
        {
-        "text": "double schnitt = (double) summeMinuten / minuten.length;",
+        "text": "schnitt: ein Operand vor dem Teilen in double umgewandelt, etwa (double) summeMinuten / minuten.length",
         "punkte": 2
        },
        {
-        "text": "double stunden = summeMinuten / 60.0;",
+        "text": "stunden: Division mit double, etwa summeMinuten / 60.0, summeMinuten / 60d oder (double) summeMinuten / 60",
         "punkte": 2
        }
       ],
@@ -27922,7 +27897,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Regeln einer vollständigen Entscheidungstabelle, die Zahl der unmöglichen und die Zahl der fachlich gültigen Regeln."
+       "Ermitteln Sie die Zahl der Regeln einer vollständigen Entscheidungstabelle und die Zahl der unmöglichen Regeln."
       ],
       "punkte": 3,
       "antwort": {
@@ -27942,15 +27917,7 @@
          "loesung": [
           "4"
          ],
-         "punkte": 1
-        },
-        {
-         "name": "gültige Regeln (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "12"
-         ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
@@ -27991,144 +27958,42 @@
      },
      {
       "nr": "c",
-      "operator": "ergaenzen",
+      "operator": "erstellen",
       "text": [
-       "Ergänzen Sie die vereinfachte Entscheidungstabelle mit der Gebühr (Zeichen - für irrelevant)."
+       "Erstellen Sie die vereinfachte Entscheidungstabelle mit möglichst wenigen Regeln und der Gebühr in Prozent (Zeichen - für irrelevant)."
       ],
       "punkte": 7,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "B1",
-        "B2",
-        "B3",
-        "B4",
-        "Gebühr in %"
-       ],
-       "zeilen": [
-        [
-         "-",
-         "-",
-         "J",
-         "-",
-         {
-          "loesung": [
-           "0",
-           "0 %",
-           "0%",
-           "0 Prozent",
-           "0Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "J",
-         "N",
-         "N",
-         "J",
-         {
-          "loesung": [
-           "0",
-           "0 %",
-           "0%",
-           "0 Prozent",
-           "0Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "J",
-         "N",
-         "N",
-         "N",
-         {
-          "loesung": [
-           "10",
-           "10 %",
-           "10%",
-           "10 Prozent",
-           "10Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "N",
-         "N",
-         "N",
-         "J",
-         {
-          "loesung": [
-           "30",
-           "30 %",
-           "30%",
-           "30 Prozent",
-           "30Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "N",
-         "N",
-         "N",
-         "N",
-         {
-          "loesung": [
-           "50",
-           "50 %",
-           "50%",
-           "50 Prozent",
-           "50Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "N",
-         "J",
-         "N",
-         "J",
-         {
-          "loesung": [
-           "60",
-           "60 %",
-           "60%",
-           "60 Prozent",
-           "60Prozent"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "N",
-         "J",
-         "N",
-         "N",
-         {
-          "loesung": [
-           "90",
-           "90 %",
-           "90%",
-           "90 Prozent",
-           "90Prozent"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 9
       },
       "loesung": [
-       "-/-/J/-: 0 % (fasst die 6 gültigen Fälle mit Versicherung zusammen)",
+       "-/-/J/-: 0 % (fasst alle gültigen Fälle mit Versicherung zusammen)",
        "J/N/N/J: 0 %",
        "J/N/N/N: 10 %",
        "N/N/N/J: 30 %",
        "N/N/N/N: 50 %",
        "N/J/N/J: 60 %",
        "N/J/N/N: 90 %",
-       "Die vereinfachte Tabelle hat 7 Regeln."
+       "Die vereinfachte Tabelle hat 7 Regeln; die unmöglichen Kombinationen kommen nicht vor."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Regel B3 = J, sonst irrelevant, Gebühr 0 %",
+        "punkte": 2
+       },
+       {
+        "text": "Regeln ohne Versicherung für mehr als 30 Tage und für 8 bis 30 Tage mit Stammkunde ja und nein richtig",
+        "punkte": 2
+       },
+       {
+        "text": "Regeln ohne Versicherung für höchstens 7 Tage mit Stammkunde ja und nein richtig",
+        "punkte": 2
+       },
+       {
+        "text": "keine Regel mit B1 = J und B2 = J, zusammen 7 Regeln",
+        "punkte": 1
+       }
       ],
       "anlagen": [
        "1"
@@ -28172,7 +28037,7 @@
          }
         ],
         [
-         "F2: Neukunde ohne Versicherung, 30 Tage vorher",
+         "F2: Neukunde ohne Versicherung, 20 Tage vorher",
          {
           "loesung": [
            "600,00",
@@ -28256,7 +28121,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum F2 ein wichtiger Grenzfall ist."
+       "Begründen Sie, ob für die unmöglichen Regeln aus Teil a Testfälle erstellt werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28265,12 +28130,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "F2 liegt genau auf der Grenze: 30 Tage sind nicht mehr als 30 Tage, deshalb gilt 50 % und nicht 10 %.",
-       "Ein Fehler wie „>= 30“ statt „> 30“ im Code würde nur mit diesem Testfall auffallen."
+       "Für die unmöglichen Regeln gibt es keine Eingaben, deshalb werden keine eigenen Testfälle erstellt.",
+       "Sinnvoll ist stattdessen ein Test, dass die Berechnung der Tage bis zur Anreise nie B1 und B2 zugleich wahr macht."
       ],
       "hinweise": [
        {
-        "text": "30 Tage sind nicht mehr als 30 Tage, deshalb gilt 50 % statt 10 %; ein Fehler wie >= 30 statt > 30 fällt nur mit diesem Testfall auf",
+        "text": "keine eigenen Testfälle, weil ein Storno nicht zugleich mehr als 30 und höchstens 7 Tage vorher liegen kann; getestet wird stattdessen, dass die Berechnung der Tage nie beide Bedingungen wahr macht",
         "punkte": 3
        }
       ],
@@ -28289,8 +28154,8 @@
    "herkunft": 272,
    "firma": "Schuhversand Sohlenwerk",
    "ausgangssituation": [
-    "Der Schuhversand Sohlenwerk verwaltet den Status jeder Bestellung als Zustandsautomat (Anlage 1). Startzustand ist neu.",
-    "storniert und retourniert sind Endzustände; zugestellt ist ebenfalls ein möglicher Endzustand. Unzulässige Ereignisse werden abgelehnt, der Zustand bleibt dann gleich."
+    "Der Schuhversand Sohlenwerk verwaltet den Status jeder Bestellung als Zustandsautomat (Anlage 1). Eine Retoure ist nur bis einschließlich 14 Tage nach der Zustellung möglich.",
+    "Erstattet wird bei einer Retoure der Warenwert ohne die Versandkosten von 4,95 Euro. Die Methode für die Retoure zeigt Anlage 2, tageZwischen(von, bis) liefert die Zahl der Tage zwischen zwei Daten (zum Beispiel vom 02.11. bis 03.11.: 1)."
    ],
    "anlagen": [
     {
@@ -28300,130 +28165,76 @@
      "zeilen": [
       "Ü1: neu, bezahlen: nach bezahlt",
       "Ü2: neu, stornieren: nach storniert",
-      "Ü3: bezahlt, stornieren: nach storniert (mit Erstattung)",
-      "Ü4: bezahlt, versenden: nach versendet",
-      "Ü5: versendet, zustellen: nach zugestellt",
-      "Ü6: zugestellt, retournieren [höchstens 14 Tage nach Zustellung]: nach retourniert (mit Erstattung)"
+      "Ü3: bezahlt, versenden: nach versendet",
+      "Ü4: versendet, zustellen: nach zugestellt",
+      "Ü5: zugestellt, retournieren [höchstens 14 Tage nach Zustellung]: nach retourniert (mit Erstattung)"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Methode retournieren (Pseudocode)",
+     "zeilen": [
+      "funktion retournieren(bestellung, heute)",
+      "  wenn bestellung.status = \"zugestellt\" und tageZwischen(bestellung.zugestellt, heute) < 14 dann",
+      "    bestellung.status = \"retourniert\"",
+      "    erstatte(bestellung)",
+      "  sonst",
+      "    melde(\"Retoure nicht möglich\")",
+      "  ende wenn"
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Bestellstatus mit Wächterbedingung testen",
-    "punkte": 25,
+    "titel": "Rückgabefrist als Wächterbedingung prüfen",
+    "punkte": 20,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die minimale Zahl von Testfolgen (jeweils ab neu) für die Zustandsüberdeckung und für die Übergangsüberdeckung."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Testfolgen Zustandsüberdeckung (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "2"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfolgen Übergangsüberdeckung (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "3"
-         ],
-         "punkte": 1
-        }
-       ]
-      },
-      "loesung": [
-       "Zustandsüberdeckung: 2 Folgen, weil storniert und retourniert Endzustände sind und nicht in einer Folge liegen können.",
-       "Übergangsüberdeckung: 3 Folgen, weil storniert auf zwei Wegen erreicht wird und jede Folge dort endet."
-      ],
-      "anlagen": [
-       "1"
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie die Testfolgen für die Übergangsüberdeckung."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "loesung": [
-       "neu, stornieren (Ü2)",
-       "neu, bezahlen, stornieren (Ü1, Ü3)",
-       "neu, bezahlen, versenden, zustellen, retournieren (Ü1, Ü4, Ü5, Ü6)",
-       "Zusammen 1 + 2 + 4 = 7 Ereignisse, alle 6 Übergänge sind abgedeckt."
-      ],
-      "hinweise": [
-       {
-        "text": "neu, stornieren",
-        "punkte": 1
-       },
-       {
-        "text": "neu, bezahlen, stornieren",
-        "punkte": 1
-       },
-       {
-        "text": "neu, bezahlen, versenden, zustellen, retournieren",
-        "punkte": 1
-       }
-      ],
-      "anlagen": [
-       "1"
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum für die Übergangsüberdeckung mehr Testfolgen nötig sind als für die Zustandsüberdeckung."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "storniert wird auf zwei Wegen erreicht (Ü2 und Ü3) und ist ein Endzustand.",
-       "Jede Folge endet dort, deshalb braucht jeder der beiden Wege eine eigene Testfolge."
-      ],
-      "hinweise": [
-       {
-        "text": "storniert wird auf zwei Wegen erreicht (Ü2 und Ü3) und ist ein Endzustand; jede Folge endet dort, deshalb braucht jeder Weg eine eigene Folge",
-        "punkte": 3
-       }
-      ],
-      "anlagen": [
-       "1"
-      ]
-     },
-     {
-      "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Die Bestellung wurde am 02.11.2026 zugestellt. Ergänzen Sie die Tabelle für die Wächterbedingung."
+       "Die Bestellung wurde am 02.11.2026 zugestellt. Ergänzen Sie die Tabelle, ob die Retoure laut Anlage 1 erlaubt ist und ob der Code aus Anlage 2 sie annimmt (ja oder nein)."
       ],
-      "punkte": 6,
+      "punkte": 8,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Retoure am",
-        "Ereignis erlaubt (ja/nein)",
-        "Zustand danach"
+        "erlaubt laut Anlage 1",
+        "angenommen vom Code"
        ],
        "zeilen": [
+        [
+         "02.11.2026",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "15.11.2026",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
         [
          "16.11.2026",
          {
@@ -28434,7 +28245,7 @@
          },
          {
           "loesung": [
-           "retourniert"
+           "nein"
           ],
           "punkte": 1
          }
@@ -28449,22 +28260,7 @@
          },
          {
           "loesung": [
-           "zugestellt"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "02.11.2026",
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "retourniert"
+           "nein"
           ],
           "punkte": 1
          }
@@ -28472,111 +28268,45 @@
        ]
       },
       "loesung": [
-       "16.11.2026 ist der 14. Tag nach Zustellung: erlaubt, retourniert",
-       "17.11.2026 ist der 15. Tag: abgelehnt, Zustand bleibt zugestellt",
-       "02.11.2026, Tag der Zustellung: erlaubt, retourniert"
+       "02.11.2026: Tag 0, erlaubt und angenommen",
+       "15.11.2026: Tag 13, erlaubt und angenommen",
+       "16.11.2026: Tag 14, erlaubt, der Code lehnt wegen < 14 ab",
+       "17.11.2026: Tag 15, nicht erlaubt und abgelehnt"
       ],
       "anlagen": [
-       "1"
+       "1",
+       "2"
       ]
      },
      {
-      "nr": "e",
-      "operator": "ergaenzen",
+      "nr": "b",
+      "operator": "korrigieren",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Zustand danach und ob eine Erstattung erfolgt (ja/nein)."
+       "Korrigieren Sie die Bedingung im Code aus Anlage 2."
       ],
-      "punkte": 8,
+      "punkte": 2,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Zustand vorher",
-        "Ereignis",
-        "Zustand danach",
-        "Erstattung"
-       ],
-       "zeilen": [
-        [
-         "bezahlt",
-         "stornieren",
-         {
-          "loesung": [
-           "storniert"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "versendet",
-         "stornieren",
-         {
-          "loesung": [
-           "versendet"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "storniert",
-         "stornieren",
-         {
-          "loesung": [
-           "storniert"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "neu",
-         "retournieren",
-         {
-          "loesung": [
-           "neu"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 2
       },
       "loesung": [
-       "bezahlt, stornieren: Ü3, storniert mit Erstattung",
-       "versendet, stornieren: unzulässig, bleibt versendet, keine Erstattung",
-       "storniert, stornieren: unzulässig, bleibt storniert, keine zweite Erstattung",
-       "neu, retournieren: unzulässig, bleibt neu, keine Erstattung"
+       "wenn bestellung.status = \"zugestellt\" und tageZwischen(bestellung.zugestellt, heute) <= 14 dann"
+      ],
+      "hinweise": [
+       {
+        "text": "tageZwischen(bestellung.zugestellt, heute) <= 14 statt < 14, die Prüfung des Status bleibt",
+        "punkte": 2
+       }
       ],
       "anlagen": [
-       "1"
+       "2"
       ]
      },
      {
-      "nr": "f",
+      "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum Negativtests für unzulässige Ereignisse hier besonders wichtig sind."
+       "Erläutern Sie, warum auch eine Retoure am Tag der Zustellung getestet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28585,14 +28315,97 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ohne diese Tests könnte eine Bestellung doppelt erstattet oder trotz Versand storniert werden.",
-       "Solche Fehler kosten direkt Geld, deshalb wird die Ablehnung jedes unzulässigen Ereignisses getestet."
+       "Der Tag der Zustellung ist die untere Grenze der Frist (0 Tage).",
+       "Ein Fehler wie „> 0“ oder ein falsch gerechneter Tagesabstand fällt nur mit diesem Wert auf."
       ],
       "hinweise": [
        {
-        "text": "ohne sie könnte eine Bestellung doppelt erstattet oder trotz Versand storniert werden, das kostet direkt Geld",
+        "text": "der Tag der Zustellung ist die untere Grenze (0 Tage); ein Fehler wie > 0 statt >= 0 oder ein falsch gerechneter Tagesabstand fällt nur mit diesem Wert auf",
         "punkte": 3
        }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den letzten Tag, an dem eine am 25.11.2026 zugestellte Bestellung noch retourniert werden darf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "letzter Tag der Retoure (Datum)",
+         "art": "text",
+         "loesung": [
+          "09.12.2026",
+          "9.12.2026",
+          "09.12.",
+          "9. Dezember 2026"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "25.11.2026 + 14 Tage = 09.12.2026 (November hat 30 Tage)."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Retourniert werden 2 Paar Schuhe zu je 59,90 Euro, bestellt mit Versandkosten. Berechnen Sie die Erstattung (Ergebnis in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 119.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 59,90 € = 119,80 €, die Versandkosten von 4,95 € werden nicht erstattet."
+      ],
+      "hinweise": [
+       {
+        "text": "Warenwert 2 · 59,90 € ohne Versandkosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für erstatte(bestellung) auch geprüft wird, dass es bei einer abgelehnten Retoure nicht aufgerufen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Würde erstatte trotz Ablehnung aufgerufen, flösse Geld ohne Rückgabe ab.",
+       "Am Zustand allein fiele der Fehler nicht auf, weil die Bestellung zugestellt bleibt; deshalb prüft der Test auch, dass keine Erstattung ausgelöst wird."
+      ],
+      "hinweise": [
+       {
+        "text": "sonst würde Geld ohne Rückgabe erstattet oder doppelt erstattet; der Fehler fiele am Zustand allein nicht auf, weil der Zustand gleich bleibt",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "2"
       ]
      }
     ]
@@ -28813,7 +28626,7 @@
       ],
       "hinweise": [
        {
-        "text": "Einfügen wird mit einem Fremdschlüsselfehler abgewiesen, weil es Kunde 9 nicht gibt; in SQLite nur mit PRAGMA foreign_keys = ON",
+        "text": "Einfügen wird mit einem Fremdschlüsselfehler abgewiesen, weil es Kunde 9 nicht gibt; die Ausleihe wird nicht gespeichert",
         "punkte": 3
        }
       ],
@@ -28869,21 +28682,21 @@
      "zeilen": [
       "public static double InCelsius(double f)",
       "{",
-      "  return Math.Round((f - 32) * (5 / 9), 1);",
+      "  return Math.Round(f - 32 * 5.0 / 9.0, 1);",
       "}"
      ]
     }
    ],
    "aufgabe": {
     "titel": "Parametrisierte xUnit-Tests für Gärtemperaturen",
-    "punkte": 20,
+    "punkte": 24,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Celsius-Wert nach der Formel."
+       "Ergänzen Sie die Tabelle mit dem erwarteten Celsius-Wert nach der Formel mit einer Nachkommastelle."
       ],
       "punkte": 5,
       "antwort": {
@@ -28897,7 +28710,8 @@
          "32",
          {
           "loesung": [
-           "0"
+           "0,0",
+           "0.0"
           ],
           "punkte": 1
          }
@@ -28906,7 +28720,8 @@
          "212",
          {
           "loesung": [
-           "100"
+           "100,0",
+           "100.0"
           ],
           "punkte": 1
          }
@@ -28915,8 +28730,9 @@
          "-40",
          {
           "loesung": [
-           "-40",
-           "−40"
+           "-40,0",
+           "-40.0",
+           "−40,0"
           ],
           "punkte": 1
          }
@@ -28925,7 +28741,8 @@
          "50",
          {
           "loesung": [
-           "10"
+           "10,0",
+           "10.0"
           ],
           "punkte": 1
          }
@@ -28934,7 +28751,8 @@
          "98,6",
          {
           "loesung": [
-           "37"
+           "37,0",
+           "37.0"
           ],
           "punkte": 1
          }
@@ -28942,11 +28760,11 @@
        ]
       },
       "loesung": [
-       "32 °F = 0 °C",
-       "212 °F = 100 °C",
-       "-40 °F = -40 °C",
-       "50 °F = 10 °C",
-       "98,6 °F = 37 °C"
+       "32 °F = 0,0 °C",
+       "212 °F = 100,0 °C",
+       "-40 °F = -40,0 °C",
+       "50 °F = 10,0 °C",
+       "98,6 °F = 37,0 °C"
       ]
      },
      {
@@ -28988,7 +28806,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Testfälle, die mit dem Code aus Anlage 1 bestehen, und die Rückgabe in °C für 212 °F."
+       "Ermitteln Sie die Zahl der Testfälle aus Teil b, die mit dem Code aus Anlage 1 bestehen, und die Rückgabe in °C für 212 °F."
       ],
       "punkte": 2,
       "antwort": {
@@ -28998,7 +28816,7 @@
          "name": "bestehende Testfälle (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "1"
+          "0"
          ],
          "punkte": 1
         },
@@ -29006,15 +28824,15 @@
          "name": "Rückgabe für 212 °F in °C",
          "art": "zahl",
          "loesung": [
-          "0"
+          "194,2"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "5 / 9 ergibt 0, die Methode liefert immer 0.",
-       "Nur 32 °F mit erwartet 0 besteht; für 212 °F kommt 0 statt 100."
+       "Der Code rechnet zuerst 32 · 5,0 / 9,0 = 17,78 und zieht das von f ab.",
+       "212 - 17,78 = 194,2 statt 100,0; kein Testfall besteht."
       ],
       "anlagen": [
        "1"
@@ -29033,12 +28851,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "5 / 9 ist eine Division zweier int-Werte, C# teilt ganzzahlig und erhält 0.",
-       "Damit ist das Produkt immer 0, unabhängig von f."
+       "Es gilt Punkt vor Strich: 32 * 5.0 / 9.0 wird zuerst berechnet und erst dann von f abgezogen.",
+       "Die Klammer um f - 32 fehlt."
       ],
       "hinweise": [
        {
-        "text": "5 / 9 ist eine Division zweier int-Werte und ergibt 0, das Produkt ist deshalb immer 0",
+        "text": "Punktrechnung vor Strichrechnung: 32 * 5.0 / 9.0 wird zuerst berechnet und von f abgezogen, die Klammer um f - 32 fehlt",
         "punkte": 3
        }
       ],
@@ -29062,7 +28880,7 @@
       ],
       "hinweise": [
        {
-        "text": "(f - 32) * 5.0 / 9.0 bzw. 5.0 / 9 statt 5 / 9",
+        "text": "Klammer (f - 32) vor der Multiplikation",
         "punkte": 2
        }
       ],
@@ -29074,18 +28892,26 @@
       "nr": "f",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle der Grenzwerttestfälle für GaerAlarm (Schrittweite 0,1 °C) mit dem erwarteten Ergebnis (Alarm ja/nein)."
+       "Ergänzen Sie die Tabelle mit der Rückgabe der korrigierten Methode in °C und dem Ergebnis von GaerAlarm für diesen Wert (Alarm ja oder nein)."
       ],
-      "punkte": 4,
+      "punkte": 8,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "Temperatur in °C",
+        "Fahrenheit",
+        "Rückgabe in °C",
         "Alarm"
        ],
        "zeilen": [
         [
-         "7,9",
+         "46,3",
+         {
+          "loesung": [
+           "7,9",
+           "7.9"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "ja"
@@ -29094,7 +28920,15 @@
          }
         ],
         [
-         "8,0",
+         "46,4",
+         {
+          "loesung": [
+           "8,0",
+           "8.0",
+           "8"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "nein"
@@ -29103,7 +28937,15 @@
          }
         ],
         [
-         "14,0",
+         "57,2",
+         {
+          "loesung": [
+           "14,0",
+           "14.0",
+           "14"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "nein"
@@ -29112,7 +28954,14 @@
          }
         ],
         [
-         "14,1",
+         "57,3",
+         {
+          "loesung": [
+           "14,1",
+           "14.1"
+          ],
+          "punkte": 1
+         },
          {
           "loesung": [
            "ja"
@@ -29123,11 +28972,11 @@
        ]
       },
       "loesung": [
-       "7,9 °C: Alarm",
-       "8,0 °C: kein Alarm",
-       "14,0 °C: kein Alarm",
-       "14,1 °C: Alarm",
-       "Ein Wert in der Mitte, etwa 11,0 °C ohne Alarm, prüft zusätzlich den Normalfall."
+       "46,3 °F: (46,3 - 32) · 5 / 9 = 7,94, gerundet 7,9 °C, Alarm",
+       "46,4 °F: 8,0 °C, kein Alarm",
+       "57,2 °F: 14,0 °C, kein Alarm",
+       "57,3 °F: 14,06, gerundet 14,1 °C, Alarm",
+       "So prüfen die Fahrenheit-Werte die Rundung und beide Alarmgrenzen zusammen."
       ]
      }
     ]
@@ -29259,7 +29108,7 @@
       ],
       "hinweise": [
        {
-        "text": "234 / 237 · 100",
+        "text": "bestandene Tests / ausgeführte Tests aus Teil a · 100",
         "punkte": 1
        }
       ],
@@ -29286,7 +29135,7 @@
       ],
       "hinweise": [
        {
-        "text": "8 / 245 · 100",
+        "text": "Werte aus Teil a einsetzen, Anteil · 100",
         "punkte": 1
        }
       ],
@@ -29418,7 +29267,7 @@
    "herkunft": 276,
    "firma": "Buchversand Lesezeichen",
    "ausgangssituation": [
-    "Der Buchversand Lesezeichen will den Bestellabschluss seines Webshops auf allen Varianten testen. Parameter: Browser (Chrome, Firefox, Edge), Zahlungsart (Rechnung, Karte, Lastschrift), Versand (Standard, Express).",
+    "Der Buchversand Lesezeichen will den Bestellabschluss seines Webshops auf allen Varianten testen. Parameter: Browser (B1, B2, B3), Zahlungsart (Rechnung, Karte, Lastschrift), Versand (Standard, Express).",
     "Ein manueller Durchlauf dauert 12 Minuten. Erfahrungsgemäß entstehen die meisten Fehler durch das Zusammenspiel von höchstens zwei Parametern."
    ],
    "aufgabe": {
@@ -29480,7 +29329,7 @@
       "text": [
        "Ergänzen Sie die Tabelle mit der Zahl der Wertepaare, die beim paarweisen Testen abgedeckt werden müssen."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -29514,15 +29363,6 @@
           ],
           "punkte": 1
          }
-        ],
-        [
-         "zusammen",
-         {
-          "loesung": [
-           "21"
-          ],
-          "punkte": 1
-         }
         ]
        ]
       },
@@ -29530,7 +29370,7 @@
        "Browser und Zahlungsart 3 · 3 = 9",
        "Browser und Versand 3 · 2 = 6",
        "Zahlungsart und Versand 3 · 2 = 6",
-       "zusammen 21 Paare"
+       "Zusammen sind 21 Wertepaare abzudecken."
       ]
      },
      {
@@ -29561,27 +29401,27 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeitersparnis des paarweisen Testens gegenüber der vollständigen Kombination in Prozent."
+       "Berechnen Sie die eingesparte Testzeit des paarweisen Testens gegenüber der vollständigen Kombination in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 50,
+       "einheit": "h",
+       "ergebnis": 1.8,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
        "Paarweise: 9 · 12 = 108 Minuten",
-       "Ersparnis: (216 - 108) / 216 · 100 = 50 %"
+       "Ersparnis: (216 - 108) / 60 = 1,80 Stunden"
       ],
       "hinweise": [
        {
-        "text": "9 · 12 = 108 Minuten paarweise",
+        "text": "paarweise Dauer = Testfälle aus Teil da · 12 Minuten",
         "punkte": 1
        },
        {
-        "text": "(216 - 108) / 216 · 100",
+        "text": "(Dauer aus Teil b - paarweise Dauer) / 60",
         "punkte": 1
        }
       ]
@@ -29592,31 +29432,35 @@
       "text": [
        "Erstellen Sie eine Testfalltabelle mit der minimalen Zahl von Testfällen, die alle Wertepaare abdeckt."
       ],
-      "punkte": 4,
+      "punkte": 5,
       "antwort": {
        "form": "zeilen",
        "zeilen": 10
       },
       "loesung": [
-       "TF1: Chrome, Rechnung, Standard",
-       "TF2: Chrome, Karte, Express",
-       "TF3: Chrome, Lastschrift, Standard",
-       "TF4: Firefox, Rechnung, Express",
-       "TF5: Firefox, Karte, Standard",
-       "TF6: Firefox, Lastschrift, Express",
-       "TF7: Edge, Rechnung, Express",
-       "TF8: Edge, Karte, Standard",
-       "TF9: Edge, Lastschrift, Express",
+       "TF1: B1, Rechnung, Standard",
+       "TF2: B1, Karte, Express",
+       "TF3: B1, Lastschrift, Standard",
+       "TF4: B2, Rechnung, Express",
+       "TF5: B2, Karte, Standard",
+       "TF6: B2, Lastschrift, Express",
+       "TF7: B3, Rechnung, Express",
+       "TF8: B3, Karte, Standard",
+       "TF9: B3, Lastschrift, Express",
        "Jedes der 21 Paare kommt in mindestens einem Testfall vor."
       ],
       "hinweise": [
        {
-        "text": "9 Testfälle, jede Kombination aus Browser und Zahlungsart genau einmal",
+        "text": "jede Kombination aus Browser und Zahlungsart genau einmal",
         "punkte": 2
        },
        {
         "text": "Versand so verteilt, dass jedes Paar Browser/Versand und Zahlungsart/Versand vorkommt",
         "punkte": 2
+       },
+       {
+        "text": "je Testfall Browser, Zahlungsart und Versand vollständig angegeben",
+        "punkte": 1
        }
       ]
      },
@@ -29633,12 +29477,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei Edge mit Karte und Express.",
+       "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei B3 mit Karte und Express.",
        "Diese Kombination fehlt in der Tabelle aus Teil e."
       ],
       "hinweise": [
        {
-        "text": "wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, z. B. Edge mit Karte und Express; diese Kombination muss in der Tabelle nicht vorkommen",
+        "text": "wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, z. B. B3 mit Karte und Express; diese Kombination muss in der Tabelle nicht vorkommen",
         "punkte": 3
        }
       ]
@@ -29774,7 +29618,7 @@
        "[a@x.de; b@x.de; a@x.de]: erwartet und Pseudocode [a@x.de; b@x.de]",
        "[Anna@Garten.de; anna@garten.de]: erwartet [Anna@Garten.de], der Pseudocode liefert beide",
        "[\" ben@garten.de\"; ben@garten.de]: erwartet nur die erste Schreibweise, der Pseudocode liefert beide",
-       "[c@x.de; d@x.de; c@x.de; d@x.de]: erwartet und Pseudocode [c@x.de; d@x.de], prüft die Reihenfolge"
+       "[c@x.de; d@x.de; c@x.de; d@x.de]: erwartet und Pseudocode [c@x.de; d@x.de], prüft mehrere Duplikate in einer Liste"
       ],
       "anlagen": [
        "1"
@@ -30821,44 +30665,30 @@
      },
      {
       "nr": "b",
-      "operator": "ermitteln",
+      "operator": "erstellen",
       "text": [
-       "Ermitteln Sie die minimale Zahl von Testfällen, wenn gültige Klassen kombiniert werden dürfen und jede ungültige Klasse einen eigenen Testfall erhält."
+       "Erstellen Sie mit möglichst wenigen Testfällen konkrete Testdaten, die alle gültigen Klassen abdecken."
       ],
       "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Testfälle für gültige Klassen (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "3"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle für ungültige Klassen (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "5"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Testfälle gesamt (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "8"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "Der Dateityp hat 3 gültige Klassen, also sind 3 gültige Testfälle nötig.",
-       "Ungültig: 2 für die Größe, 1 für den Typ, 2 für die Anzahl, zusammen 5.",
-       "Minimal sind 3 + 5 = 8 Testfälle."
+       "TF1: 1 Datei bewerbung.pdf mit 200 000 Byte",
+       "TF2: 2 Dateien, darunter foto.jpg mit 1 500 000 Byte",
+       "TF3: 3 Dateien, darunter zeugnis.png mit 4 000 000 Byte",
+       "Drei Testfälle genügen, weil die gültigen Klassen von Größe und Anzahl in diesen Testfällen mit abgedeckt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je erlaubtem Dateityp ein Testfall, weil eine Datei nur einen Typ hat",
+        "punkte": 2
+       },
+       {
+        "text": "Dateigröße und Dateianzahl jeweils mit konkretem gültigem Wert",
+        "punkte": 1
+       }
       ],
       "anlagen": [
        "1"
