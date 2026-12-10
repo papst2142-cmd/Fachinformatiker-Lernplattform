@@ -2280,7 +2280,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "168 / 24 = 7 Sprints"
+       "168 / 24 = 7 Sprints",
+       "mit dem Vorgabewert: 168 / 21 = 8 Sprints"
       ],
       "hinweise": [
        {
@@ -2309,7 +2310,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "7 Sprints · 2 Wochen = 14 Wochen"
+       "7 Sprints · 2 Wochen = 14 Wochen",
+       "mit dem Vorgabewert: 6 Sprints · 2 Wochen = 12 Wochen"
       ],
       "hinweise": [
        {
@@ -3408,7 +3410,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Füllgrad des Systems aus ca) nach vier Jahren in Prozent. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 16 TB Datenmenge und 32 TB Nutzkapazität. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie den Füllgrad des Systems aus ca) nach vier Jahren in Prozent. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 16 TB Datenmenge und 32 TB Nutzkapazität. Rechnen Sie mit dem auf zwei Nachkommastellen gerundeten Ergebnis aus a). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3424,7 +3426,7 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "14,648 TB / 24 TB = 0,6104 = 61,04 %",
+       "14,65 TB / 24 TB = 0,6104 = 61,04 %",
        "mit den Vorgabewerten: 16 TB / 32 TB = 50,00 %"
       ],
       "hinweise": [
@@ -3584,7 +3586,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "360 GB / 256 GB = 1,41, also 2 Hosts"
+       "360 GB / 256 GB = 1,41, also 2 Hosts",
+       "mit dem Vorgabewert: 600 GB / 256 GB = 2,34, also 3 Hosts"
       ],
       "hinweise": [
        {
@@ -3613,7 +3616,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "40 Kerne / 32 Kerne = 1,25, also 2 Hosts"
+       "40 Kerne / 32 Kerne = 1,25, also 2 Hosts",
+       "mit dem Vorgabewert: 70 Kerne / 32 Kerne = 2,19, also 3 Hosts"
       ],
       "hinweise": [
        {
@@ -3642,7 +3646,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "größerer Bedarf 2 Hosts, dazu ein Host Reserve: 3 Hosts"
+       "größerer Bedarf 2 Hosts, dazu ein Host Reserve: 3 Hosts",
+       "mit dem Vorgabewert: 4 Hosts + 1 Host Reserve = 5 Hosts"
       ],
       "hinweise": [
        {
@@ -3715,7 +3720,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "360 GB / (3 · 256 GB) = 360 / 768 = 46,88 %"
+       "360 GB / (3 · 256 GB) = 360 / 768 = 46,88 %",
+       "mit dem Vorgabewert: 360 GB / (5 · 256 GB) = 360 / 1.280 = 28,13 %"
       ],
       "hinweise": [
        {
@@ -3744,7 +3750,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "360 GB / (2 · 256 GB) = 360 / 512 = 70,31 %"
+       "360 GB / (2 · 256 GB) = 360 / 512 = 70,31 %",
+       "mit dem Vorgabewert: 360 GB / (4 · 256 GB) = 360 / 1.024 = 35,16 %"
       ],
       "hinweise": [
        {
@@ -7223,7 +7230,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus c), warum RAID 50 für das Archiv ausscheidet."
+       "Begründen Sie mit dem Ergebnis aus c), warum RAID 50 für das Archiv ausscheidet. Falls Sie c) nicht lösen konnten, rechnen Sie mit 40 Stunden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -7232,7 +7239,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "RAID 50 hat dieselbe Kapazität wie RAID 6, verkraftet im ungünstigen Fall aber nur einen Ausfall. Während des fast zweitägigen Rebuilds wäre ein zweiter Ausfall oder Lesefehler in derselben Gruppe fatal."
+       "RAID 50 hat dieselbe Kapazität wie RAID 6, verkraftet im ungünstigen Fall aber nur einen Ausfall. Während des fast zweitägigen Rebuilds wäre ein zweiter Ausfall oder Lesefehler in derselben Gruppe fatal.",
+       "mit dem Vorgabewert: 40 Stunden Rebuild; in dieser Zeit wäre ein zweiter Ausfall oder Lesefehler in derselben RAID-5-Gruppe fatal"
       ],
       "hinweise": [
        {
@@ -8050,7 +8058,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.300 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
+       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 590 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
       ],
       "punkte": 4,
       "antwort": {
@@ -8061,7 +8069,7 @@
          "art": "zahl",
          "loesung": [
           "3",
-          "2"
+          "4"
          ],
          "punkte": 2
         },
@@ -8087,7 +8095,7 @@
        "10 GbE: ein Port reicht nicht (1.125 < 1.200), zwei für die Leistung, ein dritter als Reserve: 3",
        "25 GbE: einer reicht, einer Reserve: 2",
        "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2",
-       "mit den Vorgabewerten: 10 GbE: ein Port reicht (1.300 ≥ 1.200), einer Reserve: 2; 25 GbE: 2"
+       "mit den Vorgabewerten: 10 GbE: 1.200 / 590 = 2,03, also 3 Ports für die Leistung und einer Reserve: 4; 25 GbE: 2"
       ]
      },
      {
@@ -8785,7 +8793,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenrate in Gbit/s, die der Backupserver für die Laufwerke aus bb) liefern muss. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Datenrate in Gbit/s, die der Backupserver für die Laufwerke aus bb) liefern muss. Falls Sie bb) nicht lösen konnten, rechnen Sie mit vier Laufwerken. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -8798,11 +8806,12 @@
       },
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit vier Laufwerken."
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "3 · 400 MB/s = 1.200 MB/s",
-       "1.200 MB/s · 8 = 9.600 Mbit/s = 9,6 Gbit/s"
+       "1.200 MB/s · 8 = 9.600 Mbit/s = 9,6 Gbit/s",
+       "mit dem Vorgabewert: 4 · 400 MB/s = 1.600 MB/s; 1.600 MB/s · 8 = 12.800 Mbit/s = 12,8 Gbit/s"
       ],
       "hinweise": [
        {
@@ -8967,7 +8976,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "228 / 96 = 2,375 : 1, also unter 3 : 1"
+       "228 / 96 = 2,375 : 1, also unter 3 : 1",
+       "mit den Vorgabewerten: 216 / 80 = 2,700 : 1"
       ],
       "hinweise": [
        {
@@ -8996,7 +9006,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "zwei Hosts: 64 Kerne; 228 / 64 = 3,56 : 1"
+       "zwei Hosts: 64 Kerne; 228 / 64 = 3,56 : 1",
+       "mit dem Vorgabewert: 216 / 64 = 3,38 : 1"
       ],
       "hinweise": [
        {
@@ -9758,7 +9769,8 @@
       ],
       "loesung": [
        "Standard: 10 VMs / 2 = 5 vollständige Lizenzierungen, 5 · 24 = 120 je Host, 240 für beide",
-       "Datacenter: 24 je Host, 48 für beide"
+       "Datacenter: 24 je Host, 48 für beide",
+       "mit dem Vorgabewert: Standard 5 · 20 = 100 je Host, 200 für beide; Datacenter 20 je Host, 40 für beide"
       ]
      },
      {
@@ -9784,7 +9796,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "240 · 70,00 € = 16.800,00 €"
+       "240 · 70,00 € = 16.800,00 €",
+       "mit dem Vorgabewert: 200 · 70,00 € = 14.000,00 €"
       ],
       "hinweise": [
        {
@@ -9816,7 +9829,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "48 · 400,00 € = 19.200,00 €"
+       "48 · 400,00 € = 19.200,00 €",
+       "mit dem Vorgabewert: 40 · 400,00 € = 16.000,00 €"
       ],
       "hinweise": [
        {
@@ -9849,7 +9863,8 @@
       },
       "loesung": [
        "14 / 2 = 7 Lizenzierungen je Host, 7 · 24 = 168 je Host, 336 für beide",
-       "336 · 70,00 € = 23.520,00 €"
+       "336 · 70,00 € = 23.520,00 €",
+       "mit dem Vorgabewert: 7 · 20 = 140 je Host, 280 für beide; 280 · 70,00 € = 19.600,00 €"
       ],
       "hinweise": [
        {
@@ -10004,7 +10019,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "2 Hosts plus 1 Reserve = 3"
+       "2 Hosts plus 1 Reserve = 3",
+       "mit dem Vorgabewert: 4 Hosts + 1 Reserve = 5 Hosts"
       ],
       "hinweise": [
        {
@@ -16618,7 +16634,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "31 · 0,84 = 26,04, abgerundet 26 Story Points"
+       "31 · 0,84 = 26,04, abgerundet 26 Story Points",
+       "mit dem Vorgabewert: 30 · 0,84 = 25,2, abgerundet 25 Story Points"
       ],
       "hinweise": [
        {
@@ -16635,7 +16652,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Stories, die das Team in der Reihenfolge des Backlogs in den Sprint aufnimmt."
+       "Ermitteln Sie die Stories, die das Team in der Reihenfolge des Backlogs in den Sprint aufnimmt. Falls Sie c) nicht lösen konnten, rechnen Sie mit 28 Story Points."
       ],
       "punkte": 3,
       "antwort": {
@@ -16655,7 +16672,8 @@
        ]
       },
       "loesung": [
-       "A (8) + B (5) + C (13) = 26 Story Points; D würde die Grenze überschreiten und bleibt im Backlog."
+       "A (8) + B (5) + C (13) = 26 Story Points; D würde die Grenze überschreiten und bleibt im Backlog.",
+       "mit dem Vorgabewert: A + B + C = 26 ≤ 28, mit D 29 > 28; dieselbe Auswahl A, B, C"
       ]
      },
      {
@@ -18632,7 +18650,8 @@
       "loesung": [
        "2 · 32 = 64 Kerne",
        "vorher 176 / 64 = 2,75 : 1",
-       "nachher 88 / 64 = 1,375 : 1"
+       "nachher 88 / 64 = 1,375 : 1",
+       "mit den Vorgabewerten: 160 / 64 = 2,500 : 1; 80 / 64 = 1,250 : 1"
       ]
      },
      {
@@ -18688,7 +18707,8 @@
       },
       "loesung": [
        "512 GB − 32 GB = 480 GB",
-       "352 GB / 480 GB · 100 = 73,33 %"
+       "352 GB / 480 GB · 100 = 73,33 %",
+       "mit dem Vorgabewert: 400 GB / 480 GB · 100 = 83,33 %"
       ]
      },
      {
@@ -19289,7 +19309,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "13.650,00 € − 1.560,00 € = 12.090,00 €"
+       "13.650,00 € − 1.560,00 € = 12.090,00 €",
+       "mit dem Vorgabewert: 12.000,00 € − 1.560,00 € = 10.440,00 €"
       ],
       "hinweise": [
        {
@@ -19869,7 +19890,8 @@
       },
       "loesung": [
        "349 · 1,2 GB = 418,8 GB = 418.800 MB",
-       "418.800 MB / 100 MB/s = 4.188 s = 69,8 min"
+       "418.800 MB / 100 MB/s = 4.188 s = 69,8 min",
+       "mit dem Vorgabewert: 300 · 1,2 GB = 360 GB = 360.000 MB; 360.000 MB / 100 MB/s = 3.600 s = 60,0 min"
       ],
       "hinweise": [
        {
@@ -21039,7 +21061,8 @@
       },
       "loesung": [
        "120 / 40 = 3 VMs; mit N+1 4 VMs",
-       "4 · 8 = 32 vCPU; 4 · 36 GB = 144 GB"
+       "4 · 8 = 32 vCPU; 4 · 36 GB = 144 GB",
+       "mit dem Vorgabewert: 120 / 24 = 5 VMs; mit N+1 6 VMs; 6 · 8 = 48 vCPU; 6 · 36 GB = 216 GB"
       ]
      },
      {
@@ -21084,7 +21107,8 @@
       "loesung": [
        "120 / 4 = 30 Sitzungen",
        "CPU: 30 · 0,2 vCPU / 8 vCPU = 75 %",
-       "RAM: (4 GB + 30 · 0,4 GB) / 36 GB = 16 / 36 = 44,44 %"
+       "RAM: (4 GB + 30 · 0,4 GB) / 36 GB = 16 / 36 = 44,44 %",
+       "mit dem Vorgabewert: 120 / 6 = 20 Sitzungen; CPU 20 · 0,2 vCPU / 8 vCPU = 50,00 %; RAM (4 GB + 8 GB) / 36 GB = 33,33 %"
       ]
      },
      {
@@ -22113,7 +22137,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Skonto 116,10 € − 28,44 € = 87,66 €"
+       "Skonto 116,10 € − 28,44 € = 87,66 €",
+       "mit den Vorgabewerten: 120,00 € − 30,00 € = 90,00 €"
       ],
       "hinweise": [
        {
@@ -22294,7 +22319,8 @@
       "loesung": [
        "6 · 72.000,00 € + 30.000,00 € + 15.000,00 € / 5 = 432.000,00 € + 30.000,00 € + 3.000,00 € = 465.000,00 € (mit Vorgabe 5 Vollzeitkräfte: 393.000,00 €)",
        "8.500,00 € · 12 = 102.000,00 €; halbe Stelle 36.000,00 €; Einrichtung 12.000,00 €: 150.000,00 €",
-       "102.000,00 € + 36.000,00 € = 138.000,00 €"
+       "102.000,00 € + 36.000,00 € = 138.000,00 €",
+       "mit dem Vorgabewert: 5 · 72.000,00 € + 30.000,00 € + 3.000,00 € = 393.000,00 €"
       ]
      },
      {
@@ -23330,7 +23356,8 @@
       },
       "loesung": [
        "600 / 96 = 6,25",
-       "aufgerundet: 7 Wellen"
+       "aufgerundet: 7 Wellen",
+       "mit dem Vorgabewert: 600 / 80 = 7,5, aufgerundet 8 Wellen"
       ],
       "hinweise": [
        {
@@ -24259,7 +24286,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "40 · 3,10 € · 78 h = 9.672,00 €"
+       "40 · 3,10 € · 78 h = 9.672,00 €",
+       "mit dem Vorgabewert: 40 · 3,10 € · 70 h = 8.680,00 €"
       ],
       "hinweise": [
        {
@@ -24841,7 +24869,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "(13,8 TB + 14 TB) · 0,2 = 5,56 TB"
+       "(13,8 TB + 14 TB) · 0,2 = 5,56 TB",
+       "mit dem Vorgabewert: 25 TB · 0,2 = 5,00 TB"
       ],
       "hinweise": [
        {
@@ -24871,7 +24900,8 @@
       },
       "loesung": [
        "Studierende 6.000 · 4 GB = 24 TB",
-       "(24 TB + 14 TB) · 1,2 = 45,6 TB; 45,6 TB / 40 TB = 114 %"
+       "(24 TB + 14 TB) · 1,2 = 45,6 TB; 45,6 TB / 40 TB = 114 %",
+       "mit dem Vorgabewert: (24 TB + 12 TB) · 1,2 = 43,2 TB; 43,2 TB / 40 TB = 108 %"
       ],
       "hinweise": [
        {
@@ -25440,7 +25470,8 @@
       },
       "loesung": [
        "18.240,00 € − 6.120,00 € = 12.120,00 € Ersparnis je Jahr",
-       "17.510,00 € / 12.120,00 € = 1,44 Jahre"
+       "17.510,00 € / 12.120,00 € = 1,44 Jahre",
+       "mit dem Vorgabewert: 17.510,00 € / 12.000,00 € = 1,46 Jahre"
       ],
       "hinweise": [
        {
@@ -26008,7 +26039,7 @@
       "loesung": [
        "Abschreibung bis Ende Jahr 3: 600,00 € + 1.200,00 € + 1.200,00 € = 3.000,00 €; 9.600,00 € − 3.000,00 € = 6.600,00 €",
        "6.600,00 € − 5.000,00 € = 1.600,00 €",
-       "mit 900,00 €: 6.300,00 € und 1.300,00 €"
+       "mit dem Vorgabewert 900,00 €: 6.300,00 € und 1.300,00 €"
       ]
      },
      {
@@ -26217,7 +26248,8 @@
       },
       "loesung": [
        "28.735,20 € − 9.600,00 € − 3.600,00 € = 15.535,20 € für Strom",
-       "15.535,20 € / 39.420 kWh = 39,41 Cent"
+       "15.535,20 € / 39.420 kWh = 39,41 Cent",
+       "mit dem Vorgabewert: 30.000,00 € − 9.600,00 € − 3.600,00 € = 16.800,00 €; 16.800,00 € / 39.420 kWh = 42,62 Cent"
       ],
       "hinweise": [
        {
@@ -26459,7 +26491,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "40 + 7 = 47 Plätze; 47 · 62,00 € = 2.914,00 €"
+       "40 + 7 = 47 Plätze; 47 · 62,00 € = 2.914,00 €",
+       "mit dem Vorgabewert: 40 + 5 = 45 Plätze; 45 · 62,00 € = 2.790,00 €"
       ],
       "hinweise": [
        {
@@ -26557,7 +26590,8 @@
       },
       "loesung": [
        "je Welle 52.743,60 € / 3 = 17.581,20 €",
-       "Welle 2 wird 4 Monate, Welle 3 8 Monate früher bezahlt: 17.581,20 € · 0,05 · 4/12 + 17.581,20 € · 0,05 · 8/12 = 293,02 € + 586,04 € = 879,06 €"
+       "Welle 2 wird 4 Monate, Welle 3 8 Monate früher bezahlt: 17.581,20 € · 0,05 · 4/12 + 17.581,20 € · 0,05 · 8/12 = 293,02 € + 586,04 € = 879,06 €",
+       "mit dem Vorgabewert: 48.000,00 € / 3 = 16.000,00 €; 16.000,00 € · 0,05 · 4/12 + 16.000,00 € · 0,05 · 8/12 = 266,67 € + 533,33 € = 800,00 €"
       ],
       "hinweise": [
        {
@@ -26977,7 +27011,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "4.500,00 € · 0,015 · 2 = 135,00 €"
+       "4.500,00 € · 0,015 · 2 = 135,00 €",
+       "mit dem Vorgabewert: 4.000,00 € · 0,015 · 2 = 120,00 €"
       ],
       "hinweise": [
        {
@@ -27151,7 +27186,8 @@
       },
       "loesung": [
        "3 · 8 h = 24 h je Tag",
-       "795 h / 24 h = 33,13, aufgerundet 34 Arbeitstage"
+       "795 h / 24 h = 33,13, aufgerundet 34 Arbeitstage",
+       "mit dem Vorgabewert: 900 h / 24 h = 37,5, aufgerundet 38 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -27186,7 +27222,8 @@
       "loesung": [
        "795 h · 62,00 € = 49.290,00 €",
        "79,5 h · 85,00 € = 6.757,50 €",
-       "zusammen 56.047,50 €"
+       "zusammen 56.047,50 €",
+       "mit dem Vorgabewert: 900 h · 62,00 € = 55.800,00 €; 90 h · 85,00 € = 7.650,00 €; zusammen 63.450,00 €"
       ],
       "hinweise": [
        {
@@ -27370,7 +27407,8 @@
       "loesung": [
        "2 · 0,5 + 4 · 1 = 5 Personenwochen",
        "4 · 0,25 · 2 = 2 Personenwochen",
-       "heute 10 · 0,6 h = 6 h; (21,6 h − 6 h) · 6 = 93,6 h = 2,34 Personenwochen"
+       "heute 10 · 0,6 h = 6 h; (21,6 h − 6 h) · 6 = 93,6 h = 2,34 Personenwochen",
+       "mit dem Vorgabewert: (24 h − 6 h) · 6 = 108 h = 2,70 Personenwochen"
       ]
      },
      {
@@ -27417,7 +27455,8 @@
       },
       "loesung": [
        "7 Personen: 7 · 6 / 2 = 21 Wege, 11 mehr als heute; 11 · 0,6 h · 6 = 39,6 h = 0,99 Personenwochen",
-       "5 · 6 + 2 · 5 − 2 · 0,25 · 2 − 0,99 = 30 + 10 − 1 − 0,99 = 38,01 Personenwochen"
+       "5 · 6 + 2 · 5 − 2 · 0,25 · 2 − 0,99 = 30 + 10 − 1 − 0,99 = 38,01 Personenwochen",
+       "mit dem Vorgabewert: 21 − 12 = 9 Wege mehr; 9 · 0,6 h · 6 = 32,4 h = 0,81 Personenwochen; 30 + 10 − 1 − 0,81 = 38,19 Personenwochen"
       ],
       "hinweise": [
        {
@@ -27729,7 +27768,8 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "10,4 · 0,25 = 2,6 Fehlalarme"
+       "10,4 · 0,25 = 2,6 Fehlalarme",
+       "mit dem Vorgabewert: 12 · 0,25 = 3,0 Fehlalarme"
       ],
       "hinweise": [
        {
@@ -28350,7 +28390,7 @@
       "loesung": [
        "Spiegel: 80 % von 64 TB = 51,2 TB; (51,2 TB − 30 TB) / 14 TB = 1,5 Jahre",
        "RAIDZ2: 80 % von 96 TB = 76,8 TB; (76,8 TB − 30 TB) / 14 TB = 3,3 Jahre",
-       "mit 10 TB: 2,1 und 4,7 Jahre"
+       "mit dem Vorgabewert 10 TB: 2,1 und 4,7 Jahre"
       ]
      },
      {
@@ -29244,7 +29284,7 @@
       "loesung": [
        "400.000 MB + 60.000 MB + 67 · 500 MB = 493.500 MB",
        "493.500 MB / 250 MB/s = 1.974 s = 32,9 min",
-       "mit 60 Protokollsicherungen: 490.000 MB / 250 MB/s = 1.960 s = 32,7 min"
+       "mit dem Vorgabewert 60 Protokollsicherungen: 490.000 MB / 250 MB/s = 1.960 s = 32,7 min"
       ],
       "hinweise": [
        {
@@ -30583,7 +30623,7 @@
       "loesung": [
        "Anteil Produktion: 36 · 8.000 / 14.000 = 20,57 GHz; sie braucht nur 14 GHz und erhält diese",
        "Rest 36 − 14 = 22 GHz im Verhältnis 4.000 : 2.000: Büro 22 · 2/3 = 14,67 GHz, Test 22 · 1/3 = 7,33 GHz",
-       "mit 40 GHz: Rest 26 GHz; der Anteil des Büros (17,33 GHz) liegt über seinem Bedarf, es erhält 16,00 GHz, der Rest von 10,00 GHz geht an Test"
+       "mit dem Vorgabewert 40 GHz: Rest 26 GHz; der Anteil des Büros (17,33 GHz) liegt über seinem Bedarf, es erhält 16,00 GHz, der Rest von 10,00 GHz geht an Test"
       ]
      },
      {
@@ -30608,7 +30648,7 @@
       "loesung": [
        "Produktion 14 GHz, Test höchstens 5 GHz: für das Büro bleiben 36 − 14 − 5 = 17 GHz",
        "das Büro braucht 16 GHz und ist voll versorgt; 17 − 16 = 1 GHz bleibt ungenutzt",
-       "mit 40 GHz: 40 − 14 − 5 − 16 = 5 GHz"
+       "mit dem Vorgabewert 40 GHz: 40 − 14 − 5 − 16 = 5 GHz"
       ],
       "hinweise": [
        {
@@ -30654,7 +30694,7 @@
       "loesung": [
        "Produktion: 36 · 8 / 14 = 20,57 GHz; je VM 20,57 / 40 = 0,51 GHz",
        "Test: 36 · 2 / 14 = 5,14 GHz; je VM 5,14 / 4 = 1,29 GHz",
-       "mit 40 GHz: 0,57 GHz und 1,43 GHz"
+       "mit dem Vorgabewert 40 GHz: 0,57 GHz und 1,43 GHz"
       ]
      },
      {
@@ -31356,7 +31396,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die fixen Kosten des eigenen Servers je Jahr in € und die kritische Menge in Audiominuten je Jahr. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die fixen Kosten des eigenen Servers je Jahr in € und die kritische Menge in Audiominuten je Jahr. Runden Sie die fixen Kosten auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -31377,7 +31417,8 @@
          "name": "kritische Menge je Jahr in Audiominuten",
          "art": "zahl",
          "loesung": [
-          "300000,00"
+          "300000",
+          "300.000"
          ],
          "punkte": 3
         }
@@ -31852,7 +31893,7 @@
        "Januar alter Preis: 1.450,00 €",
        "Februar bis Dezember: 11 · 1.522,50 € = 16.747,50 €",
        "zusammen 18.197,50 €",
-       "mit 1.500,00 €: 1.450,00 € + 16.500,00 € = 17.950,00 €"
+       "mit dem Vorgabewert 1.500,00 €: 1.450,00 € + 16.500,00 € = 17.950,00 €"
       ],
       "hinweise": [
        {
@@ -31904,7 +31945,7 @@
       "loesung": [
        "bisher: 12 · 1.522,50 € = 18.270,00 €; zweites Jahr 1.522,50 € · 1,05 = 1.598,63 €, 12 · 1.598,63 € = 19.183,56 €; zusammen 37.453,56 €",
        "anderer Anbieter: 24 · 1.480,00 € + 2.400,00 € = 37.920,00 €",
-       "mit 1.500,00 €: 18.000,00 € + 18.900,00 € = 36.900,00 €"
+       "mit dem Vorgabewert 1.500,00 €: 18.000,00 € + 18.900,00 € = 36.900,00 €"
       ]
      },
      {
@@ -32117,7 +32158,8 @@
       ],
       "loesung": [
        "R1 mit M1: 0,3 · 2 = 0,6 statt 2,4; Summe 6,5 − 2,4 + 0,6 = 4,7 Arbeitstage (mit 7,0: 5,2)",
-       "R1 + R2 = 7 Arbeitstage passt jetzt; R2 + R3 = 11 Arbeitstage übersteigt den Puffer: 0,4 · 0,25 = 0,10 = 10 %"
+       "R1 + R2 = 7 Arbeitstage passt jetzt; R2 + R3 = 11 Arbeitstage übersteigt den Puffer: 0,4 · 0,25 = 0,10 = 10 %",
+       "mit dem Vorgabewert: 7,0 − 2,4 + 0,6 = 5,2 Arbeitstage"
       ]
      },
      {
@@ -32312,7 +32354,7 @@
       "loesung": [
        "9 Schulungstage / 3 Tage je Woche = 3 Wochen",
        "8 Wochen + 3 Wochen = 11 Wochen",
-       "mit 12 Schulungstagen: 8 + 4 = 12 Wochen"
+       "mit dem Vorgabewert 12 Schulungstagen: 8 + 4 = 12 Wochen"
       ],
       "hinweise": [
        {
@@ -32834,7 +32876,7 @@
       "loesung": [
        "Restarbeit: 240.000,00 € − 129.600,00 € = 110.400,00 €",
        "EAC = 151.200,00 € + 110.400,00 € = 261.600,00 €",
-       "mit EV 120.000,00 €: 151.200,00 € + 120.000,00 € = 271.200,00 €"
+       "mit dem Vorgabewert EV 120.000,00 €: 151.200,00 € + 120.000,00 € = 271.200,00 €"
       ],
       "hinweise": [
        {
@@ -32890,7 +32932,7 @@
       },
       "loesung": [
        "(240.000 − 129.600) / (240.000 − 151.200) = 110.400 / 88.800 = 1,24",
-       "mit EV 120.000,00 €: 120.000 / 88.800 = 1,35"
+       "mit dem Vorgabewert EV 120.000,00 €: 120.000 / 88.800 = 1,35"
       ],
       "hinweise": [
        {
@@ -33038,7 +33080,7 @@
       "loesung": [
        "50 h / 8 h = 6,25 PT; 6,25 PT − 4 PT = 2,25 PT",
        "2,25 · 720,00 € = 1.620,00 €",
-       "mit 40 h: 5 PT, 1 PT mehr, 720,00 €"
+       "mit dem Vorgabewert 40 h: 5 PT, 1 PT mehr, 720,00 €"
       ],
       "hinweise": [
        {
@@ -35261,7 +35303,8 @@
     "titel": "Meilensteintrend vor der Rübenkampagne",
     "punkte": 25,
     "einleitung": [
-     "Jede Woche, die der Go-Live nach KW 37 liegt, kostet 3.400,00 € für Aushilfen, die Zeitfenster per Telefon vergeben."
+     "Jede Woche, die der Go-Live nach KW 37 liegt, kostet 3.400,00 € für Aushilfen, die Zeitfenster per Telefon vergeben.",
+     "In der Kampagne entladen 3 Entladestationen je 10 Lkw je Stunde rund um die Uhr."
     ],
     "teile": [
      {
@@ -35331,27 +35374,27 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für die Aushilfen in €, wenn der Go-Live erst nach der Kampagne in KW 51 liegt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele Lkw in der Kampagne je Tag ein Zeitfenster buchen können, wenn 10 % der Entladekapazität für Lkw ohne Buchung frei bleiben."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 47600.00,
-       "toleranz": 0.005,
+       "einheit": "Lkw",
+       "ergebnis": 648,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "KW 51 − KW 37 = 14 Wochen",
-       "14 · 3.400,00 € = 47.600,00 €"
+       "Kapazität: 3 Entladestationen · 10 Lkw je Stunde · 24 h = 720 Lkw je Tag",
+       "buchbar: 720 · 0,9 = 648 Lkw je Tag"
       ],
       "hinweise": [
        {
-        "text": "Wochen nach KW 37 gezählt",
+        "text": "Entladekapazität je Tag",
         "punkte": 1
        },
        {
-        "text": "mit den Kosten je Woche multipliziert",
+        "text": "freier Anteil abgezogen",
         "punkte": 1
        }
       ]
@@ -35408,9 +35451,9 @@
      },
      {
       "nr": "f",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie zwei Punkte: ob Sie einen Go-Live während der Kampagne in KW 41 oder nach der Kampagne in KW 51 empfehlen und unter welcher Bedingung. Falls Sie c) nicht lösen konnten, rechnen Sie mit 45.000,00 € für die Aushilfen bis KW 51."
+       "Beschreiben Sie zwei Punkte eines Notbetriebs, falls das Slotbuchungssystem während der Kampagne ausfällt."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -35419,16 +35462,17 @@
        "zeilen": 7
       },
       "loesung": [
-       "KW 41 kostet 4 · 3.400,00 € = 13.600,00 €, KW 51 dagegen 47.600,00 €; ein Go-Live in der Kampagne spart über 30.000,00 €.",
-       "Bedingung: Der Testbetrieb an Entladestation 2 ist erfolgreich abgeschlossen, und die telefonische Vergabe bleibt in den ersten Tagen als Rückfallebene bereit; sonst ist ein Ausfall mitten im Lkw-Betrieb rund um die Uhr zu riskant und KW 51 die bessere Wahl."
+       "Telefonische Vergabe der Zeitfenster durch die Disposition mit einer ausgedruckten oder lokal gespeicherten Liste der gebuchten Fenster.",
+       "Lkw ohne Zeitfenster in einer Wartezone sammeln und nach Ankunft der Reihe nach entladen; die Landwirte per SMS oder Rundmail informieren.",
+       "Nach der Störung die von Hand vergebenen Fenster nachtragen, damit keine Doppelbuchungen entstehen."
       ],
       "hinweise": [
        {
-        "text": "Kosten beider Termine verglichen (folgerichtig)",
+        "text": "je richtiger Punkt, z. B. telefonische Vergabe mit ausgedruckter Liste",
         "punkte": 3
        },
        {
-        "text": "Bedingung: Testbetrieb abgeschlossen und Rückfallebene bereit",
+        "text": "je richtiger Punkt, z. B. Wartezone und Entladen nach Ankunft",
         "punkte": 3
        }
       ]
@@ -37185,7 +37229,8 @@
       },
       "loesung": [
        "Mehrkosten des Vertrags: 10.814,50 € − 7.040,00 € = 3.774,50 €; ein Ausfall kostet 2.800,00 €; 3.774,50 € / 2.800,00 € = 1,35, also lohnt sich der Vertrag schon ab 2 verhinderten Ausfällen.",
-       "Dazu kommen garantierte Reaktionszeit, Monitoring, das Störungen vor der Vorstellung erkennt, und Rufbereitschaft an Vorstellungstagen."
+       "Dazu kommen garantierte Reaktionszeit, Monitoring, das Störungen vor der Vorstellung erkennt, und Rufbereitschaft an Vorstellungstagen.",
+       "mit den Vorgabewerten: 11.000,00 € − 7.000,00 € = 4.000,00 € Mehrkosten; 4.000,00 € / 2.800,00 € = 1,43, der Vertrag lohnt sich ab 2 verhinderten Ausfällen"
       ],
       "hinweise": [
        {
@@ -37643,7 +37688,8 @@
       },
       "loesung": [
        "Kosten 12 · 290,00 € = 3.480,00 € im Jahr; die Einsparung von 4.266,00 € ist höher, bei Ausfällen wie im letzten Jahr lohnt sich der Server.",
-       "Fast die ganze Einsparung stammt aus dem Ausfall im Februar: Ohne einen Ausfall in der Saison spart der Server nur 378,00 € und lohnt sich nicht."
+       "Fast die ganze Einsparung stammt aus dem Ausfall im Februar: Ohne einen Ausfall in der Saison spart der Server nur 378,00 € und lohnt sich nicht.",
+       "mit dem Vorgabewert: 4.000,00 € Einsparung gegen 3.480,00 € Kosten; der Zweitserver lohnt sich (520,00 € im Jahr)"
       ],
       "hinweise": [
        {
@@ -37658,9 +37704,9 @@
      },
      {
       "nr": "f",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Eine unveränderbare Offline-Sicherung gegen Verschlüsselung durch Schadsoftware kostet 90,00 € je Monat. Im letzten Jahr gab es keinen solchen Vorfall. Erläutern Sie zwei Gründe, warum die Maßnahme trotzdem sinnvoll ist."
+       "Beschreiben Sie zwei Tests, mit denen Sie vor der Buchungssaison prüfen, dass die automatische Übernahme funktioniert."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -37669,16 +37715,16 @@
        "zeilen": 7
       },
       "loesung": [
-       "Ein solcher Vorfall ist selten, aber sehr teuer: Das Portal fällt mehrere Tage aus, vielleicht in der Saison, dazu kommen Wiederherstellung und Imageschaden. Eine Rechnung mit den Ausfällen eines einzelnen Jahres zeigt solche seltenen Großschäden nicht.",
-       "Ohne unveränderbare Sicherung kann die Schadsoftware auch die Sicherungen verschlüsseln; dann sind alle Buchungsdaten verloren."
+       "Geplanter Ausfall: den ersten Server in einem angekündigten Wartungsfenster abschalten und messen, ob der zweite Server das Portal innerhalb von 0,5 Stunden übernimmt.",
+       "Datenprüfung: nach der Übernahme Testbuchungen anlegen und prüfen, dass alle Buchungen bis zum Ausfall vorhanden sind; danach den Rückschwenk auf den ersten Server testen."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund, z. B. seltener, aber sehr hoher Schaden wird in den Ausfällen eines Jahres nicht sichtbar",
+        "text": "je richtiger Test, z. B. geplanter Ausfall mit Zeitmessung",
         "punkte": 3
        },
        {
-        "text": "je richtiger Grund, z. B. ohne unveränderbare Sicherung droht der Verlust aller Buchungsdaten",
+        "text": "je richtiger Test, z. B. Vollständigkeit der Buchungen und Rückschwenk",
         "punkte": 3
        }
       ]
@@ -37804,11 +37850,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine Sollte-Regel: Im Normalbetrieb trennt DRS die beiden Server; laufen nach mehreren Ausfällen zu wenige Hosts, dürfen beide auf einem Host starten. Die Anzeigetafeln zeigen dann weiter Daten, statt dass ein FIDS-Server gar nicht startet."
+       "Sollte-Regel oder Muss-Regel, je mit stimmiger Begründung. Sollte-Regel: Im Normalbetrieb trennt DRS die beiden Server; laufen nach mehreren Ausfällen zu wenige Hosts, dürfen beide auf einem Host starten. Die Anzeigetafeln zeigen dann weiter Daten, statt dass ein FIDS-Server gar nicht startet."
       ],
       "hinweise": [
        {
-        "text": "Sollte-Regel, damit beide FIDS-Server auch bei zu wenigen Hosts starten",
+        "text": "Regelart mit stimmiger Begründung, z. B. Sollte (beide starten auch bei zu wenigen Hosts) oder Muss (nie beide auf einem Host wie in a)",
         "punkte": 3
        }
       ]
@@ -38215,7 +38261,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Variante B: Sie ist über 5 Jahre 1.249,60 € günstiger, und die eigenen Hosts aus A stünden rund drei Viertel des Jahres ungenutzt. B passt sich an, wenn die Saison stärker oder schwächer ausfällt; Voraussetzung ist, dass die Verzögerung aus c) gelöst wird."
+       "Variante B: Sie ist über 5 Jahre 1.249,60 € günstiger, und die eigenen Hosts aus A stünden rund drei Viertel des Jahres ungenutzt. B passt sich an, wenn die Saison stärker oder schwächer ausfällt; Voraussetzung ist, dass die Verzögerung aus c) gelöst wird.",
+       "mit den Vorgabewerten: Variante B ist 2.000,00 € günstiger, und die Hosts aus A stünden drei Viertel des Jahres ungenutzt; Variante B"
       ],
       "hinweise": [
        {
@@ -38237,7 +38284,7 @@
       },
       "loesung": [
        "Auftragsverarbeitungsvertrag mit dem Cloud-Anbieter",
-       "Rechenzentrum in der EU",
+       "Standort der Rechenzentren und Übermittlung in Drittländer klären",
        "Kosten für ausgehenden Datenverkehr klären",
        "Site-to-Site-VPN ohne überschneidende Adressbereiche",
        "gleiche VM-Vorlage in beiden Umgebungen, am besten per Infrastructure as Code",
@@ -38258,7 +38305,7 @@
    "herkunft": 279,
    "firma": "Obstbrennerei Kirschgrund",
    "ausgangssituation": [
-    "Die Obstbrennerei Kirschgrund verkauft Brände und Liköre über einen Onlineshop. Alles läuft mit Docker Compose auf einer Linux-VM mit 4 vCPU und 8 GB RAM. Das Betriebssystem braucht vereinfacht 1 GB.",
+    "Die Obstbrennerei Kirschgrund verkauft Brände und Liköre über einen Onlineshop. Alles läuft mit Docker Compose auf einer Linux-VM mit 4 vCPU und 8 GB RAM. Das Betriebssystem braucht vereinfacht 1 GB RAM und liegt auf einer eigenen Platte.",
     "Die Festplatte der VM hat 60 GB. Das Volume dbdaten belegt 18 GB und wächst um 1,5 GB je Monat. Images belegen 14 GB, Logs 6 GB."
    ],
    "aufgabe": {
@@ -38505,7 +38552,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "SWCUR: 21.504 MB = 21 GB liegen auf dem Datenspeicher statt im RAM. Zugriffe darauf sind um ein Vielfaches langsamer als RAM-Zugriffe, die VM muss bei jedem Zugriff warten."
+       "SWCUR: 21.504 MB / 1.024 = 21 GB liegen auf dem Datenspeicher statt im RAM. Zugriffe darauf sind um ein Vielfaches langsamer als RAM-Zugriffe, die VM muss bei jedem Zugriff warten."
       ],
       "hinweise": [
        {
@@ -38580,7 +38627,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "2.900 GB + 1.194 GB = 4.094 GB; das sind 94 GB mehr als die 4.000 GB des Datenspeichers, und für Snapshots bliebe keine Reserve. Die VMs passen so nicht."
+       "2.900 GB + 1.194 GB = 4.094 GB; das sind 94 GB mehr als die 4.000 GB des Datenspeichers, und für Snapshots bliebe keine Reserve. Die VMs passen so nicht.",
+       "mit dem Vorgabewert: 2.900 GB + 1.200 GB = 4.100 GB, mehr als 4.000 GB; die VMs passen nicht"
       ],
       "hinweise": [
        {
@@ -38680,7 +38728,7 @@
        "Alle beteiligten Hosts sehen beide Datenspeicher.",
        "Die Lizenz des Hypervisors umfasst die Funktion.",
        "Genug freier Platz auf dem Ziel.",
-       "Keine alten Snapshots an den VMs.",
+       "Empfohlen: alte Snapshots an den VMs vorher auflösen.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -38793,7 +38841,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Sie dauert länger als ein Nachtfenster von 10 Stunden und würde morgens den Betrieb bremsen. Start am Samstag nach Schließung des Lesesaals, z. B. um 15 Uhr; nach 12,2 Stunden ist sie am Sonntag gegen 3:15 Uhr fertig, lange vor Montag."
+       "Sie dauert länger als ein Nachtfenster von 10 Stunden und würde morgens den Betrieb bremsen. Start am Samstag nach Schließung des Lesesaals, z. B. um 15 Uhr; nach 12,2 Stunden ist sie am Sonntag gegen 3:15 Uhr fertig, lange vor Montag.",
+       "mit dem Vorgabewert: 14 Stunden passen nicht in ein Nachtfenster von 10 Stunden; Start am Samstag um 15 Uhr, fertig am Sonntag gegen 5 Uhr"
       ],
       "hinweise": [
        {
@@ -39063,27 +39112,28 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Ein Lehrgang wird auf 17 Teilnehmer erweitert. Berechnen Sie die Dauer der Bereitstellung mit dem Skript in Minuten."
+       "Die Vorlage belegt 60 GB; jede VM wird als verknüpfter Klon (Linked Clone) angelegt und belegt zusätzlich 6 GB. Berechnen Sie, wie viele GB die verknüpften Klone eines Lehrgangs gegenüber vollständigen Kopien sparen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 30,
+       "einheit": "GB",
+       "ergebnis": 642,
        "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "18 VMs (17 Schüler und 1 Fluglehrer); 18 / 4 = 4,5, also 5 Runden · 3 min = 15 min",
-       "plus 15 min Prüfung = 30 min; von Hand wären es 18 · 25 min = 450 min"
+       "vollständige Kopien: 13 · 60 GB = 780 GB",
+       "verknüpfte Klone: 60 GB + 13 · 6 GB = 138 GB",
+       "Ersparnis: 780 GB − 138 GB = 642 GB"
       ],
       "hinweise": [
        {
-        "text": "angefangene Runde voll gezählt",
+        "text": "Bedarf vollständiger Kopien",
         "punkte": 1
        },
        {
-        "text": "Prüfzeit addiert",
+        "text": "Bedarf mit Vorlage und Klonen",
         "punkte": 1
        }
       ]
@@ -39534,7 +39584,7 @@
       ],
       "loesung": [
        "neue Größe 400 GB + 120 GB = 520 GB",
-       "376 GB / 520 GB = 72,31 %; die Warnschwelle des Monitorings liegt wieder unter 80 %"
+       "376 GB / 520 GB = 72,31 %; der Füllstand liegt wieder unter der Warnschwelle von 80 %"
       ],
       "hinweise": [
        {
@@ -39631,8 +39681,6 @@
      "zeilen": [
       "$ touch /srv/kacheln/test",
       "touch: cannot touch '/srv/kacheln/test': No space left on device",
-      "$ df -h /srv/kacheln",
-      "Size 500G Used 208G Avail 292G Use% 42%",
       "$ df -i /srv/kacheln",
       "Inodes 31250000 IUsed 31250000 IFree 0 IUse% 100%"
      ]
@@ -39649,7 +39697,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Punkte: warum die Fehlermeldung trotz 292 GB freiem Platz erscheint und warum sich das Problem nicht durch Vergrößern der Inode-Tabelle beheben lässt."
+       "Erläutern Sie zwei Punkte: warum die Fehlermeldung erscheint, obwohl noch reichlich Platz frei ist, und warum sich das Problem nicht durch Vergrößern der Inode-Tabelle beheben lässt."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -39662,7 +39710,7 @@
       ],
       "loesung": [
        "Jede Datei braucht einen Inode für ihre Metadaten (Rechte, Zeiten, Lage der Blöcke). Alle 31.250.000 Inodes sind vergeben, deshalb meldet das System keinen Platz, obwohl noch Blöcke frei sind.",
-       "Bei ext4 wird die Zahl der Inodes beim Formatieren festgelegt und lässt sich später nicht erhöhen; sofort helfen nur Löschen veralteter Kacheln und temporärer Dateien oder ein neu formatiertes Dateisystem."
+       "Bei ext4 wird beim Formatieren das Verhältnis Byte je Inode festgelegt (hier ein Inode je 16 KB); auch ein vergrößertes Dateisystem erhält Inodes nur in diesem Verhältnis, die Inode-Tabelle lässt sich nicht gezielt vergrößern; sofort helfen nur Löschen veralteter Kacheln und temporärer Dateien oder ein neu formatiertes Dateisystem."
       ],
       "hinweise": [
        {
@@ -39670,7 +39718,7 @@
         "punkte": 3
        },
        {
-        "text": "Zahl der Inodes bei ext4 beim Formatieren fest",
+        "text": "Verhältnis Byte je Inode beim Formatieren fest, mehr Inodes nur im gleichen Verhältnis",
         "punkte": 3
        }
       ]
@@ -39705,7 +39753,7 @@
       },
       "loesung": [
        "30.000.000 · 2,6 KB = 78.000.000 KB = 78 GB",
-       "jede Datei belegt mindestens einen Block: 30.000.000 · 4 KB = 120 GB; mit den sonstigen Dateien 208 GB wie in df"
+       "jede Datei belegt mindestens einen Block: 30.000.000 · 4 KB = 120 GB"
       ]
      },
      {
@@ -39742,7 +39790,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Für 90 Millionen Kacheln soll das Dateisystem 20 % Reserve an Inodes haben. Ergänzen Sie die Zahl der nötigen Inodes und die Zahl der Inodes, die mkfs.ext4 -i 4096 auf 500 GB anlegt."
+       "Für 90 Millionen Kacheln soll das Dateisystem 20 % Reserve an Inodes haben. Ergänzen Sie die Zahl der nötigen Inodes und die Zahl der Inodes, die mkfs.ext4 -i 4096 auf 500 GB anlegt. Rechnen Sie vereinfacht mit 4 KB je Inode."
       ],
       "punkte": 4,
       "antwort": {
