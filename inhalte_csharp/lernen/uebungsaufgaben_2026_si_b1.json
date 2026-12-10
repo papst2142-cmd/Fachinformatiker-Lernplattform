@@ -22,7 +22,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die sechs Platten zu je 2 TB die Nutzkapazität in TB und die Zahl der Plattenausfälle, die der Verbund sicher verkraftet."
+       "Ergänzen Sie für RAID 5, RAID 6 und RAID 10 aus den sechs Platten zu je 2 TB die Nutzkapazität in TB und die Zahl der Plattenausfälle, die der Verbund sicher verkraftet."
       ],
       "punkte": 6,
       "antwort": {
@@ -37,7 +37,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 5: sicher verkraftete Ausfälle",
+         "name": "RAID 5: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "1"
@@ -53,7 +53,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: sicher verkraftete Ausfälle",
+         "name": "RAID 6: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "2"
@@ -69,7 +69,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 10: sicher verkraftete Ausfälle",
+         "name": "RAID 10: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "1"
@@ -212,7 +212,7 @@
    "herkunft": 5,
    "firma": "Druckerei Kessler KG",
    "ausgangssituation": [
-    "Die Druckerei Kessler KG braucht einen neuen Server für die Auftragsverwaltung. Der Server läuft rund um die Uhr (8.760 Stunden im Jahr) und soll fünf Jahre genutzt werden. Der Strompreis beträgt 0,30 € je kWh."
+    "Die Druckerei Kessler KG braucht einen neuen Server für die Auftragsverwaltung. Der Server läuft rund um die Uhr (8.760 Stunden im Jahr) und soll fünf Jahre genutzt werden. Der Strompreis beträgt 0,30 € je kWh. Ihre Anforderungen an den Server (Leistung, Verfügbarkeit, Speicher und Budget) hat die Druckerei in einem Lastenheft festgehalten."
    ],
    "anlagen": [
     {
@@ -302,14 +302,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für beide Angebote die Kosten in Euro über fünf Jahre."
+       "Ergänzen Sie für beide Angebote die Kosten in Euro über fünf Jahre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 10,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Server A: Stromkosten je Jahr",
+         "name": "Server A: Stromkosten je Jahr in € in €",
          "art": "zahl",
          "loesung": [
           "1182,60"
@@ -317,7 +317,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Stromkosten in fünf Jahren",
+         "name": "Server A: Stromkosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "5913"
@@ -325,7 +325,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Wartungskosten in fünf Jahren",
+         "name": "Server A: Wartungskosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "2400"
@@ -333,7 +333,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Gesamtkosten in fünf Jahren",
+         "name": "Server A: Gesamtkosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "14313"
@@ -341,7 +341,7 @@
          "punkte": 2
         },
         {
-         "name": "Server B: Stromkosten je Jahr",
+         "name": "Server B: Stromkosten je Jahr in € in €",
          "art": "zahl",
          "loesung": [
           "735,84"
@@ -349,7 +349,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Stromkosten in fünf Jahren",
+         "name": "Server B: Stromkosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "3679,20"
@@ -357,7 +357,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Wartungskosten in fünf Jahren",
+         "name": "Server B: Wartungskosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "0"
@@ -365,7 +365,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Gesamtkosten in fünf Jahren",
+         "name": "Server B: Gesamtkosten in fünf Jahren in € in €",
          "art": "zahl",
          "loesung": [
           "11479,20"
@@ -481,7 +481,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für die acht Platten die Nutzkapazität in TB und die Zahl der sicher verkrafteten Plattenausfälle."
+       "Ergänzen Sie für RAID 5, RAID 6 und RAID 10 aus den acht Platten die Nutzkapazität in TB und die Zahl der sicher verkrafteten Plattenausfälle."
       ],
       "punkte": 6,
       "antwort": {
@@ -496,7 +496,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 5: sicher verkraftete Ausfälle",
+         "name": "RAID 5: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "1"
@@ -512,7 +512,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: sicher verkraftete Ausfälle",
+         "name": "RAID 6: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "2"
@@ -528,7 +528,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 10: sicher verkraftete Ausfälle",
+         "name": "RAID 10: sicher verkraftete Ausfälle in TB",
          "art": "zahl",
          "loesung": [
           "1"
@@ -1090,8 +1090,7 @@
        "mindestens alle 4 Stunden sichern (inkrementell)",
        "Snapshots in kurzen Abständen",
        "laufende Sicherung der Datenbank-Transaktionsprotokolle",
-       "Replikation auf einen zweiten Server",
-       "Cluster mit gemeinsamem Speicher"
+       "Replikation auf einen zweiten Server"
       ]
      }
     ]
@@ -1288,8 +1287,7 @@
        "Einrichtung und Verteilung der Software",
        "Support und Reparatur",
        "Entsorgung bzw. Datenlöschung am Ende",
-       "Zinsen bzw. entgangene Zinsen auf das eingesetzte Geld",
-       "Versicherung"
+       "Zinsen bzw. entgangene Zinsen auf das eingesetzte Geld"
       ]
      }
     ]
@@ -1734,7 +1732,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den gewichteten Nutzwert jedes Anbieters."
+       "Ergänzen Sie den gewichteten Nutzwert jedes Anbieters. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 6,
       "antwort": {
@@ -1801,7 +1799,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Die Geschäftsführung möchte den Preis mit 40 % und den Funktionsumfang mit 30 % gewichten; die übrigen Gewichte bleiben. Ergänzen Sie die neuen Nutzwerte."
+       "Die Geschäftsführung möchte den Preis mit 40 % und den Funktionsumfang mit 30 % gewichten; die übrigen Gewichte bleiben. Ergänzen Sie die neuen Nutzwerte. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -2153,14 +2151,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Nutzkapazität der acht SSDs in TB."
+       "Ergänzen Sie die Nutzkapazität der acht SSDs in TB für RAID 5, RAID 6 und RAID 10. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 5",
+         "name": "RAID 5: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "13,44"
@@ -2168,7 +2166,7 @@
          "punkte": 2
         },
         {
-         "name": "RAID 6",
+         "name": "RAID 6: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "11,52"
@@ -2176,7 +2174,7 @@
          "punkte": 2
         },
         {
-         "name": "RAID 10",
+         "name": "RAID 10: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "7,68"
@@ -2467,8 +2465,7 @@
        "Löschfristen festlegen und alte Daten löschen",
        "Deduplizierung",
        "Kompression",
-       "Speicher-Tiering",
-       "doppelte Dateien suchen und entfernen"
+       "Speicher-Tiering"
       ]
      }
     ]
@@ -2726,7 +2723,7 @@
    "herkunft": 34,
    "firma": "Hausverwaltung Kranich & Söhne",
    "ausgangssituation": [
-    "Die Hausverwaltung Kranich & Söhne hat 25 Mitarbeiter, die alle mit der Verwaltungssoftware arbeiten. Sie vergleicht für die nächsten drei Jahre einen eigenen Server mit einem Cloud-Dienst (Anlage 1). In der Software stehen Namen, Bankverbindungen und Verbrauchsdaten der Mieter."
+    "Die Hausverwaltung Kranich & Söhne hat 25 Mitarbeiter, die alle mit der Verwaltungssoftware arbeiten. Sie vergleicht für die nächsten drei Jahre einen eigenen Server mit einem Cloud-Dienst (Anlage 1). In der Software stehen Namen, Bankverbindungen und Verbrauchsdaten der Mieter. Einen eigenen Administrator hat die Hausverwaltung nicht; ein externer Dienstleister kommt bisher nur bei Störungen."
    ],
    "anlagen": [
     {
@@ -2770,7 +2767,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "eigener Server",
+         "name": "eigener Server: Gesamtkosten in € in €",
          "art": "zahl",
          "loesung": [
           "11400"
@@ -2778,7 +2775,7 @@
          "punkte": 2
         },
         {
-         "name": "Cloud-Dienst",
+         "name": "Cloud-Dienst: Gesamtkosten in € in €",
          "art": "zahl",
          "loesung": [
           "13200"
@@ -2882,7 +2879,7 @@
       },
       "loesung": [
        "Kosten: Der eigene Server ist über drei Jahre 1.800 € günstiger.",
-       "Gegenargument bzw. zweites Argument: Die Hausverwaltung hat keinen eigenen Administrator; beim Cloud-Dienst übernimmt der Anbieter Updates, Sicherung und Verfügbarkeit. Je nachdem, ob eigenes Personal vorhanden ist, kann die Cloud trotz höherer Kosten sinnvoll sein. (Jede schlüssig begründete Empfehlung ist richtig.)"
+       "Gegenargument bzw. zweites Argument: Die Hausverwaltung hat keinen eigenen Administrator (Lage); beim Cloud-Dienst übernimmt der Anbieter Updates, Sicherung und Verfügbarkeit. Je nachdem, ob eigenes Personal vorhanden ist, kann die Cloud trotz höherer Kosten sinnvoll sein. (Jede schlüssig begründete Empfehlung ist richtig.)"
       ],
       "hinweise": [
        {
@@ -3014,8 +3011,7 @@
       "loesung": [
        "nur 4 GB Arbeitsspeicher, das CAD-Programm braucht 16 GB",
        "Festplatte (HDD) statt SSD",
-       "Rechner sind sieben Jahre alt",
-       "Windows 10 ohne Sicherheitsupdates"
+       "Rechner sind sieben Jahre alt"
       ]
      },
      {
@@ -3074,7 +3070,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Bruttobetrag des Angebots in Euro für sechs Rechner (1.150 € netto je Rechner) und die Einrichtung (2 Stunden je Rechner zu 85 € netto) bei 19 % Umsatzsteuer. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -3111,7 +3107,7 @@
    "herkunft": 36,
    "firma": "Velomobil Fahrradverleih GmbH",
    "ausgangssituation": [
-    "Die Velomobil Fahrradverleih GmbH lässt von ihrem fünfköpfigen IT-Team eine App für die Ausleihe entwickeln. Die Geschäftsführung weiß noch nicht genau, welche Funktionen die Kunden brauchen. Ein Sprint dauert zehn Arbeitstage."
+    "Die Velomobil Fahrradverleih GmbH lässt von ihrem IT-Team aus fünf Entwicklern eine App für die Ausleihe entwickeln. Die Geschäftsführung weiß noch nicht genau, welche Funktionen die Kunden brauchen. Ein Sprint dauert zehn Arbeitstage."
    ],
    "aufgabe": {
     "titel": "Eine Verleih-App agil mit Scrum entwickeln",
@@ -3213,7 +3209,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Arbeitszeit des Teams in einem Sprint in Stunden."
+       "Berechnen Sie die Arbeitszeit der fünf Entwickler in einem Sprint in Stunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -3459,7 +3455,7 @@
    "herkunft": 70,
    "firma": "Messebau Kröger GmbH",
    "ausgangssituation": [
-    "Bei der Messebau Kröger GmbH laufen auf zwei Hypervisor-Hosts VMs in den VLANs 10 (Server), 20 (DMZ) und 30 (Test). Dazu kommt Verkehr für die Verwaltung der Hosts und für die Live-Migration. Jeder Host hat vier Netzwerkports zu 10 Gbit/s; im Serverraum stehen zwei Switches."
+    "Bei der Messebau Kröger GmbH laufen auf zwei Hypervisor-Hosts VMs in den VLANs 10 (Server), 20 (DMZ) und 30 (Test). Dazu kommt Verkehr für die Verwaltung der Hosts und für die Live-Migration. Jeder Host hat vier Netzwerkports zu 10 Gbit/s; im Serverraum stehen zwei Switches. Der Hypervisor überträgt bei der Live-Migration den Arbeitsspeicher der VMs unverschlüsselt."
    ],
    "aufgabe": {
     "titel": "Virtuelle Netzwerke auf zwei Hypervisor-Hosts planen",
@@ -3494,7 +3490,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Aufteilung der vier Netzwerkports je Host."
+       "Erstellen Sie eine Aufteilung der vier Netzwerkports je Host für VM-Verkehr, Verwaltung und Live-Migration."
       ],
       "punkte": 6,
       "antwort": {
@@ -3504,15 +3500,16 @@
       "loesung": [
        "Ports 1 und 2 als Team für den VM-Verkehr (Trunk mit VLAN 10, 20, 30).",
        "Ports 3 und 4 als Team für Verwaltung und Live-Migration in getrennten VLANs.",
-       "Die beiden Ports jedes Teams gehen an verschiedene physische Switches."
+       "Die beiden Ports jedes Teams gehen an verschiedene physische Switches.",
+       "(Auch eine andere Aufteilung ist richtig, wenn die drei Verkehrsarten getrennt sind und kein Dienst an nur einem Switch hängt.)"
       ],
       "hinweise": [
        {
-        "text": "Team für VM-Verkehr mit den drei VLANs",
+        "text": "VM-Verkehr mit den VLANs 10, 20 und 30 eigenen Ports zugeordnet",
         "punkte": 2
        },
        {
-        "text": "Team für Verwaltung und Live-Migration getrennt",
+        "text": "Verwaltung und Live-Migration vom VM-Verkehr getrennt",
         "punkte": 2
        },
        {
@@ -4014,7 +4011,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Hardware (Verkaufspreis beider Firewalls)",
+         "name": "Hardware (Verkaufspreis beider Firewalls) in € in €",
          "art": "zahl",
          "loesung": [
           "10500"
@@ -4022,7 +4019,7 @@
          "punkte": 2
         },
         {
-         "name": "Sicherheitslizenzen für die gesamte Laufzeit",
+         "name": "Sicherheitslizenzen für die gesamte Laufzeit in € in €",
          "art": "zahl",
          "loesung": [
           "6600"
@@ -4030,7 +4027,7 @@
          "punkte": 2
         },
         {
-         "name": "Dienstleistung",
+         "name": "Dienstleistung in € in €",
          "art": "zahl",
          "loesung": [
           "1760"
@@ -4052,14 +4049,14 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Summen des Angebots in Euro."
+       "Ergänzen Sie die Summen des Angebots in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Nettobetrag",
+         "name": "Nettobetrag in € in €",
          "art": "zahl",
          "loesung": [
           "18860"
@@ -4067,7 +4064,7 @@
          "punkte": 1
         },
         {
-         "name": "Umsatzsteuer",
+         "name": "Umsatzsteuer in € in €",
          "art": "zahl",
          "loesung": [
           "3583,40"
@@ -4075,7 +4072,7 @@
          "punkte": 1
         },
         {
-         "name": "Bruttobetrag",
+         "name": "Bruttobetrag in € in €",
          "art": "zahl",
          "loesung": [
           "22443,40"
@@ -4289,7 +4286,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Weg A-B-C-F-G-H",
+         "name": "Weg A-B-C-F-G-H in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "24"
@@ -4297,7 +4294,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg A-B-E-F-G-H",
+         "name": "Weg A-B-E-F-G-H in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "19"
@@ -4305,7 +4302,7 @@
          "punkte": 1
         },
         {
-         "name": "Weg A-B-D-G-H",
+         "name": "Weg A-B-D-G-H in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "26"
@@ -4368,7 +4365,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Gesamtpuffer C",
+         "name": "Gesamtpuffer C in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4376,7 +4373,7 @@
          "punkte": 2
         },
         {
-         "name": "Gesamtpuffer E",
+         "name": "Gesamtpuffer E in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "7"
@@ -4384,7 +4381,7 @@
          "punkte": 2
         },
         {
-         "name": "Gesamtpuffer F",
+         "name": "Gesamtpuffer F in Arbeitstagen",
          "art": "zahl",
          "loesung": [
           "2"
@@ -4495,14 +4492,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Nutzkapazität in TB und Nutzungsgrad in Prozent (auf zwei Nachkommastellen) jeder Variante."
+       "Ergänzen Sie Nutzkapazität in TB und Nutzungsgrad in Prozent jeder Variante. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 6: Nutzkapazität",
+         "name": "RAID 6: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "160"
@@ -4510,7 +4507,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: Nutzungsgrad",
+         "name": "RAID 6: Nutzungsgrad in % in TB",
          "art": "zahl",
          "loesung": [
           "83,33"
@@ -4518,7 +4515,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 50: Nutzkapazität",
+         "name": "RAID 50: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "160"
@@ -4526,7 +4523,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 50: Nutzungsgrad",
+         "name": "RAID 50: Nutzungsgrad in % in TB",
          "art": "zahl",
          "loesung": [
           "83,33"
@@ -4534,7 +4531,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 60: Nutzkapazität",
+         "name": "RAID 60: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
           "128"
@@ -4542,7 +4539,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 60: Nutzungsgrad",
+         "name": "RAID 60: Nutzungsgrad in % in TB",
          "art": "zahl",
          "loesung": [
           "66,67"
@@ -4684,7 +4681,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "RAID 6: höchste Kapazität (160 TB) bei doppelter Parität; für ein Archiv mit überwiegend Lesezugriffen genügt die Schreibleistung. (Auch RAID 60 ist richtig, wenn Schreibleistung und kürzere Rebuilds in kleineren Gruppen wichtiger sind als 32 TB Kapazität.)"
+       "RAID 6: höchste Kapazität (160 TB) bei doppelter Parität; für ein Archiv mit überwiegend Lesezugriffen genügt die Schreibleistung. (Auch RAID 60 ist richtig, wenn die höhere Ausfallsicherheit mit bis zu zwei Ausfällen je Gruppe wichtiger ist als 32 TB Kapazität.)"
       ],
       "hinweise": [
        {
@@ -4704,7 +4701,7 @@
    "herkunft": 76,
    "firma": "Zahntechnik Petersen",
    "ausgangssituation": [
-    "Das Dentallabor Zahntechnik Petersen speichert Scans und Konstruktionen auf einem NAS. Es arbeitet mit RAID 5 aus fünf Festplatten zu je 18 TB und hat zusätzlich eine Hot-Spare-Platte. Der Controller schafft beim Rebuild ohne Last 150 MB/s, im laufenden Betrieb nur 60 MB/s. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    "Das Dentallabor Zahntechnik Petersen speichert Scans und Konstruktionen auf einem NAS. Es arbeitet mit RAID 5 aus fünf Festplatten zu je 18 TB und hat zusätzlich eine Hot-Spare-Platte. Der Controller schafft beim Rebuild ohne Last 150 MB/s, im laufenden Betrieb nur 60 MB/s. Rechnen Sie mit 1 TB = 1.000.000 MB. Ein Schreibvorgang kostet bei RAID 5 vier und bei RAID 6 sechs Plattenzugriffe (Write Penalty)."
    ],
    "aufgabe": {
     "titel": "Rebuild-Zeit großer Festplatten im NAS abschätzen",
@@ -4835,7 +4832,7 @@
       "nr": "e",
       "operator": "vergleichen",
       "text": [
-       "Vergleichen Sie RAID 5 mit Hot-Spare und RAID 6 aus sechs Platten."
+       "Vergleichen Sie RAID 5 mit Hot-Spare und RAID 6 aus sechs Platten hinsichtlich Ausfallsicherheit, Ersatz einer ausgefallenen Platte und Schreibleistung."
       ],
       "punkte": 6,
       "antwort": {
@@ -4857,7 +4854,7 @@
         "punkte": 2
        },
        {
-        "text": "Kapazität oder Schreibleistung verglichen",
+        "text": "Schreibleistung mit Write Penalty 6 gegen 4 verglichen",
         "punkte": 2
        }
       ]
@@ -4927,7 +4924,7 @@
          "punkte": 1
         },
         {
-         "name": "Plattenlast RAID 10",
+         "name": "Plattenlast RAID 10 in IOPS",
          "art": "zahl",
          "loesung": [
           "7800"
@@ -4935,7 +4932,7 @@
          "punkte": 2
         },
         {
-         "name": "Plattenlast RAID 5",
+         "name": "Plattenlast RAID 5 in IOPS",
          "art": "zahl",
          "loesung": [
           "11400"
@@ -4943,7 +4940,7 @@
          "punkte": 2
         },
         {
-         "name": "Plattenlast RAID 6",
+         "name": "Plattenlast RAID 6 in IOPS",
          "art": "zahl",
          "loesung": [
           "15000"
@@ -5094,14 +5091,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Größen in TB."
+       "Ergänzen Sie die Größen in TB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "heiße Daten",
+         "name": "heiße Daten in TB",
          "art": "zahl",
          "loesung": [
           "4,8"
@@ -5109,7 +5106,7 @@
          "punkte": 1
         },
         {
-         "name": "SSD-Stufe mit Reserve",
+         "name": "SSD-Stufe mit Reserve in TB",
          "art": "zahl",
          "loesung": [
           "6"
@@ -5117,7 +5114,7 @@
          "punkte": 1
         },
         {
-         "name": "HDD-Stufe für die übrigen Daten",
+         "name": "HDD-Stufe für die übrigen Daten in TB",
          "art": "zahl",
          "loesung": [
           "35,2"
@@ -5136,7 +5133,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich."
+       "Ergänzen Sie den Kostenvergleich. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -5167,7 +5164,7 @@
          "punkte": 1
         },
         {
-         "name": "Einsparung in Prozent (zwei Nachkommastellen)",
+         "name": "Einsparung in %",
          "art": "zahl",
          "loesung": [
           "70,33"
@@ -5438,14 +5435,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den nutzbaren Durchsatz je Port für iSCSI in MB/s."
+       "Ergänzen Sie den nutzbaren Durchsatz je Port für iSCSI in MB/s. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "10 GbE",
+         "name": "10 GbE in MB/s",
          "art": "zahl",
          "loesung": [
           "1125"
@@ -5453,7 +5450,7 @@
          "punkte": 2
         },
         {
-         "name": "25 GbE",
+         "name": "25 GbE in MB/s",
          "art": "zahl",
          "loesung": [
           "2812,5"
@@ -5613,14 +5610,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Datenmengen in TB."
+       "Ergänzen Sie die Datenmengen in TB. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "logische Datenmenge aller Sicherungen",
+         "name": "logische Datenmenge aller Sicherungen in TB",
          "art": "zahl",
          "loesung": [
           "92"
@@ -5628,7 +5625,7 @@
          "punkte": 2
         },
         {
-         "name": "physischer Speicher bei 8:1",
+         "name": "physischer Speicher bei 8:1 in TB",
          "art": "zahl",
          "loesung": [
           "11,5"
@@ -6340,7 +6337,7 @@
        "form": "rechnen",
        "einheit": "vCPU je Kern",
        "ergebnis": 2.375,
-       "toleranz": 0.005,
+       "toleranz": 0.0005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6706,14 +6703,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Mindestdauer der ersten Übertragung des Arbeitsspeichers der größten VM in Sekunden."
+       "Ergänzen Sie die Mindestdauer der ersten Übertragung des Arbeitsspeichers der größten VM in Sekunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "bei 10 Gbit/s",
+         "name": "bei 10 Gbit/s in s",
          "art": "zahl",
          "loesung": [
           "51,2"
@@ -6721,7 +6718,7 @@
          "punkte": 2
         },
         {
-         "name": "bei 25 Gbit/s",
+         "name": "bei 25 Gbit/s in s",
          "art": "zahl",
          "loesung": [
           "20,48"
@@ -7646,7 +7643,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Webserver",
+         "name": "Webserver in €",
          "art": "zahl",
          "loesung": [
           "146"
@@ -7654,7 +7651,7 @@
          "punkte": 1
         },
         {
-         "name": "Testserver",
+         "name": "Testserver in €",
          "art": "zahl",
          "loesung": [
           "44"
@@ -7662,7 +7659,7 @@
          "punkte": 1
         },
         {
-         "name": "Build-Server",
+         "name": "Build-Server in €",
          "art": "zahl",
          "loesung": [
           "12"
@@ -8027,14 +8024,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Zeitaufwand in Stunden."
+       "Ergänzen Sie den Zeitaufwand in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Installation von Hand",
+         "name": "Installation von Hand in h",
          "art": "zahl",
          "loesung": [
           "37,5"
@@ -8042,7 +8039,7 @@
          "punkte": 1
         },
         {
-         "name": "mit Vorlage",
+         "name": "mit Vorlage in h",
          "art": "zahl",
          "loesung": [
           "10,25"
@@ -8050,7 +8047,7 @@
          "punkte": 1
         },
         {
-         "name": "Ersparnis",
+         "name": "Ersparnis in h",
          "art": "zahl",
          "loesung": [
           "27,25"
@@ -8227,7 +8224,7 @@
          "punkte": 1
         },
         {
-         "name": "vorher: Energiekosten im Jahr",
+         "name": "vorher: Energiekosten im Jahr in €",
          "art": "zahl",
          "loesung": [
           "26490,24"
@@ -8251,7 +8248,7 @@
          "punkte": 1
         },
         {
-         "name": "nachher: Energiekosten im Jahr",
+         "name": "nachher: Energiekosten im Jahr in €",
          "art": "zahl",
          "loesung": [
           "10596,10"
@@ -8434,7 +8431,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Eigenbetrieb: Abschreibung",
+         "name": "Eigenbetrieb: Abschreibung in €",
          "art": "zahl",
          "loesung": [
           "3600"
@@ -8442,7 +8439,7 @@
          "punkte": 1
         },
         {
-         "name": "Eigenbetrieb: eigener Aufwand",
+         "name": "Eigenbetrieb: eigener Aufwand in €",
          "art": "zahl",
          "loesung": [
           "11960"
@@ -8450,7 +8447,7 @@
          "punkte": 1
         },
         {
-         "name": "Eigenbetrieb: gesamt",
+         "name": "Eigenbetrieb: gesamt in €",
          "art": "zahl",
          "loesung": [
           "17960"
@@ -8458,7 +8455,7 @@
          "punkte": 1
         },
         {
-         "name": "Managed Service: gesamt",
+         "name": "Managed Service: gesamt in €",
          "art": "zahl",
          "loesung": [
           "16800"
@@ -8629,7 +8626,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Fertigstellungswert",
+         "name": "Fertigstellungswert in €",
          "art": "zahl",
          "loesung": [
           "27000"
@@ -8637,7 +8634,7 @@
          "punkte": 2
         },
         {
-         "name": "Kostenabweichung",
+         "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
           "-7000"
@@ -8645,7 +8642,7 @@
          "punkte": 1
         },
         {
-         "name": "Terminabweichung",
+         "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
           "-3000"
@@ -9078,7 +9075,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Materialkosten",
+         "name": "Materialkosten in €",
          "art": "zahl",
          "loesung": [
           "8800"
@@ -9086,7 +9083,7 @@
          "punkte": 1
         },
         {
-         "name": "Fertigungskosten",
+         "name": "Fertigungskosten in €",
          "art": "zahl",
          "loesung": [
           "3960"
@@ -9094,7 +9091,7 @@
          "punkte": 1
         },
         {
-         "name": "Herstellkosten",
+         "name": "Herstellkosten in €",
          "art": "zahl",
          "loesung": [
           "12760"
@@ -9102,7 +9099,7 @@
          "punkte": 1
         },
         {
-         "name": "Selbstkosten",
+         "name": "Selbstkosten in €",
          "art": "zahl",
          "loesung": [
           "14674"
@@ -9125,14 +9122,14 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Verkaufspreise in Euro."
+       "Ergänzen Sie die Verkaufspreise in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Barverkaufspreis",
+         "name": "Barverkaufspreis in €",
          "art": "zahl",
          "loesung": [
           "16434,88"
@@ -9140,7 +9137,7 @@
          "punkte": 1
         },
         {
-         "name": "Zielverkaufspreis",
+         "name": "Zielverkaufspreis in €",
          "art": "zahl",
          "loesung": [
           "16770,29"
@@ -9327,14 +9324,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in Euro."
+       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "eigener Betrieb",
+         "name": "eigener Betrieb in €",
          "art": "zahl",
          "loesung": [
           "79000"
@@ -9342,7 +9339,7 @@
          "punkte": 2
         },
         {
-         "name": "SaaS",
+         "name": "SaaS in €",
          "art": "zahl",
          "loesung": [
           "82995,04"
@@ -9363,14 +9360,14 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro."
+       "Ergänzen Sie die SaaS-Gebühren der Jahre 2 bis 5 in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Jahr 2",
+         "name": "Jahr 2 in €",
          "art": "zahl",
          "loesung": [
           "14976"
@@ -9378,7 +9375,7 @@
          "punkte": 1
         },
         {
-         "name": "Jahr 3",
+         "name": "Jahr 3 in €",
          "art": "zahl",
          "loesung": [
           "15575,04"
@@ -9386,7 +9383,7 @@
          "punkte": 1
         },
         {
-         "name": "Jahr 4",
+         "name": "Jahr 4 in €",
          "art": "zahl",
          "loesung": [
           "16198,04"
@@ -9394,7 +9391,7 @@
          "punkte": 1
         },
         {
-         "name": "Jahr 5",
+         "name": "Jahr 5 in €",
          "art": "zahl",
          "loesung": [
           "16845,96"
@@ -9559,7 +9556,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Kauf",
+         "name": "Kauf in €",
          "art": "zahl",
          "loesung": [
           "36900"
@@ -9567,7 +9564,7 @@
          "punkte": 2
         },
         {
-         "name": "Leasing",
+         "name": "Leasing in €",
          "art": "zahl",
          "loesung": [
           "41652"
@@ -9575,7 +9572,7 @@
          "punkte": 2
         },
         {
-         "name": "Miete",
+         "name": "Miete in €",
          "art": "zahl",
          "loesung": [
           "41040"
@@ -9801,14 +9798,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jede Störung die angerechnete Zeit innerhalb der Servicezeit in Stunden."
+       "Ergänzen Sie für jede Störung die angerechnete Zeit innerhalb der Servicezeit in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "S1",
+         "name": "S1 in h",
          "art": "zahl",
          "loesung": [
           "5,5"
@@ -9816,7 +9813,7 @@
          "punkte": 1
         },
         {
-         "name": "S2",
+         "name": "S2 in h",
          "art": "zahl",
          "loesung": [
           "2,5"
@@ -9824,7 +9821,7 @@
          "punkte": 1
         },
         {
-         "name": "S3",
+         "name": "S3 in h",
          "art": "zahl",
          "loesung": [
           "26"
@@ -9832,7 +9829,7 @@
          "punkte": 1
         },
         {
-         "name": "S4",
+         "name": "S4 in h",
          "art": "zahl",
          "loesung": [
           "7,25"
@@ -9863,7 +9860,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "S1",
+         "name": "S1 in €",
          "art": "zahl",
          "loesung": [
           "300"
@@ -9871,7 +9868,7 @@
          "punkte": 1
         },
         {
-         "name": "S2",
+         "name": "S2 in €",
          "art": "zahl",
          "loesung": [
           "0"
@@ -9879,7 +9876,7 @@
          "punkte": 1
         },
         {
-         "name": "S3",
+         "name": "S3 in €",
          "art": "zahl",
          "loesung": [
           "300"
@@ -9887,7 +9884,7 @@
          "punkte": 1
         },
         {
-         "name": "S4",
+         "name": "S4 in €",
          "art": "zahl",
          "loesung": [
           "600"
@@ -9934,7 +9931,7 @@
         "punkte": 1
        },
        {
-        "text": "Obergrenze 720 € angewendet",
+        "text": "Obergrenze 15 % des Monatsentgelts angewendet",
         "punkte": 1
        }
       ]
