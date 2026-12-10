@@ -666,7 +666,7 @@
          "name": "Server A: Stromkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "5913"
+          "5913,00"
          ],
          "punkte": 1
         },
@@ -674,7 +674,7 @@
          "name": "Server A: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "2400"
+          "2400,00"
          ],
          "punkte": 1
         },
@@ -682,7 +682,7 @@
          "name": "Server A: Gesamtkosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "14313"
+          "14313,00"
          ],
          "punkte": 2
         },
@@ -706,7 +706,7 @@
          "name": "Server B: Wartungskosten in fünf Jahren in €",
          "art": "zahl",
          "loesung": [
-          "0"
+          "0,00"
          ],
          "punkte": 1
         },
@@ -1059,7 +1059,7 @@
          "name": "Risikowert ohne Schulung in €",
          "art": "zahl",
          "loesung": [
-          "4000"
+          "4000,00"
          ],
          "punkte": 1
         },
@@ -1067,7 +1067,7 @@
          "name": "Risikowert mit Schulung in €",
          "art": "zahl",
          "loesung": [
-          "800"
+          "800,00"
          ],
          "punkte": 1
         },
@@ -1075,7 +1075,7 @@
          "name": "Nutzen der Schulung in €",
          "art": "zahl",
          "loesung": [
-          "200"
+          "200,00"
          ],
          "punkte": 1
         }
@@ -2905,7 +2905,7 @@
          "name": "Administratoren in €",
          "art": "zahl",
          "loesung": [
-          "360"
+          "360,00"
          ],
          "punkte": 1
         },
@@ -2913,7 +2913,7 @@
          "name": "übrige Mitarbeiter in €",
          "art": "zahl",
          "loesung": [
-          "2520"
+          "2520,00"
          ],
          "punkte": 1
         },
@@ -2921,7 +2921,7 @@
          "name": "gesamt in €",
          "art": "zahl",
          "loesung": [
-          "2880"
+          "2880,00"
          ],
          "punkte": 1
         },
@@ -2929,7 +2929,7 @@
          "name": "im Mittel je Mitarbeiter in €",
          "art": "zahl",
          "loesung": [
-          "48"
+          "48,00"
          ],
          "punkte": 1
         }
@@ -3791,7 +3791,7 @@
          "name": "eigener Server: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
-          "11400"
+          "11400,00"
          ],
          "punkte": 2
         },
@@ -3799,7 +3799,7 @@
          "name": "Cloud-Dienst: Gesamtkosten in €",
          "art": "zahl",
          "loesung": [
-          "13200"
+          "13200,00"
          ],
          "punkte": 2
         }
@@ -6517,7 +6517,7 @@
          "name": "Hardware (Verkaufspreis beider Firewalls) in €",
          "art": "zahl",
          "loesung": [
-          "10500"
+          "10500,00"
          ],
          "punkte": 2
         },
@@ -6525,7 +6525,7 @@
          "name": "Sicherheitslizenzen für die gesamte Laufzeit in €",
          "art": "zahl",
          "loesung": [
-          "6600"
+          "6600,00"
          ],
          "punkte": 2
         },
@@ -6533,7 +6533,7 @@
          "name": "Dienstleistung in €",
          "art": "zahl",
          "loesung": [
-          "1760"
+          "1760,00"
          ],
          "punkte": 1
         }
@@ -6562,7 +6562,7 @@
          "name": "Nettobetrag in €",
          "art": "zahl",
          "loesung": [
-          "18860"
+          "18860,00"
          ],
          "punkte": 1
         },
@@ -7006,7 +7006,7 @@
          "name": "RAID 6: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "160"
+          "160,00"
          ],
          "punkte": 1
         },
@@ -7022,7 +7022,7 @@
          "name": "RAID 50: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "160"
+          "160,00"
          ],
          "punkte": 1
         },
@@ -7038,7 +7038,7 @@
          "name": "RAID 60: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "128"
+          "128,00"
          ],
          "punkte": 1
         },
@@ -7614,7 +7614,7 @@
          "name": "SSD-Stufe mit Reserve in TB",
          "art": "zahl",
          "loesung": [
-          "6"
+          "6,0"
          ],
          "punkte": 1
         },
@@ -7648,7 +7648,7 @@
          "name": "Kosten Tiering in €",
          "art": "zahl",
          "loesung": [
-          "2136"
+          "2136,00"
          ],
          "punkte": 2
         },
@@ -7656,7 +7656,7 @@
          "name": "Kosten All-Flash in €",
          "art": "zahl",
          "loesung": [
-          "7200"
+          "7200,00"
          ],
          "punkte": 1
         },
@@ -7664,7 +7664,7 @@
          "name": "Einsparung in €",
          "art": "zahl",
          "loesung": [
-          "5064"
+          "5064,00"
          ],
          "punkte": 1
         },
@@ -7952,7 +7952,7 @@
          "name": "10 GbE in MB/s",
          "art": "zahl",
          "loesung": [
-          "1125"
+          "1125,0"
          ],
          "punkte": 2
         },
@@ -8129,7 +8129,7 @@
          "name": "logische Datenmenge aller Sicherungen in TB",
          "art": "zahl",
          "loesung": [
-          "92"
+          "92,0"
          ],
          "punkte": 2
         },
@@ -9232,7 +9232,7 @@
          "name": "bei 10 Gbit/s in s",
          "art": "zahl",
          "loesung": [
-          "51,2"
+          "51,20"
          ],
          "punkte": 2
         },
@@ -10170,7 +10170,7 @@
          "name": "Webserver in €",
          "art": "zahl",
          "loesung": [
-          "146"
+          "146,00"
          ],
          "punkte": 1
         },
@@ -10178,7 +10178,7 @@
          "name": "Testserver in €",
          "art": "zahl",
          "loesung": [
-          "44"
+          "44,00"
          ],
          "punkte": 1
         },
@@ -10186,7 +10186,7 @@
          "name": "Build-Server in €",
          "art": "zahl",
          "loesung": [
-          "12"
+          "12,00"
          ],
          "punkte": 1
         }
@@ -10560,7 +10560,7 @@
          "name": "Installation von Hand in h",
          "art": "zahl",
          "loesung": [
-          "37,5"
+          "37,50"
          ],
          "punkte": 1
         },
@@ -11857,7 +11857,7 @@
          "name": "Eigenbetrieb: Abschreibung in €",
          "art": "zahl",
          "loesung": [
-          "3600"
+          "3600,00"
          ],
          "punkte": 1
         },
@@ -11865,7 +11865,7 @@
          "name": "Eigenbetrieb: eigener Aufwand in €",
          "art": "zahl",
          "loesung": [
-          "11960"
+          "11960,00"
          ],
          "punkte": 1
         },
@@ -11873,7 +11873,7 @@
          "name": "Eigenbetrieb: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "17960"
+          "17960,00"
          ],
          "punkte": 1
         },
@@ -11881,7 +11881,7 @@
          "name": "Managed Service: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "16800"
+          "16800,00"
          ],
          "punkte": 2
         }
@@ -12053,7 +12053,7 @@
          "name": "Fertigstellungswert in €",
          "art": "zahl",
          "loesung": [
-          "27000"
+          "27000,00"
          ],
          "punkte": 2
         },
@@ -12061,7 +12061,7 @@
          "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-7000"
+          "-7000,00"
          ],
          "punkte": 1
         },
@@ -12069,7 +12069,7 @@
          "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-3000"
+          "-3000,00"
          ],
          "punkte": 1
         }
@@ -12505,7 +12505,7 @@
          "name": "Materialkosten in €",
          "art": "zahl",
          "loesung": [
-          "8800"
+          "8800,00"
          ],
          "punkte": 1
         },
@@ -12513,7 +12513,7 @@
          "name": "Fertigungskosten in €",
          "art": "zahl",
          "loesung": [
-          "3960"
+          "3960,00"
          ],
          "punkte": 1
         },
@@ -12521,7 +12521,7 @@
          "name": "Herstellkosten in €",
          "art": "zahl",
          "loesung": [
-          "12760"
+          "12760,00"
          ],
          "punkte": 1
         },
@@ -12529,7 +12529,7 @@
          "name": "Selbstkosten in €",
          "art": "zahl",
          "loesung": [
-          "14674"
+          "14674,00"
          ],
          "punkte": 1
         }
@@ -12767,7 +12767,7 @@
          "name": "SaaS-Gebühr im Jahr 2 in €",
          "art": "zahl",
          "loesung": [
-          "14976"
+          "14976,00"
          ],
          "punkte": 1
         },
@@ -12819,7 +12819,7 @@
          "name": "eigener Betrieb in €",
          "art": "zahl",
          "loesung": [
-          "79000"
+          "79000,00"
          ],
          "punkte": 2
         },
@@ -12993,7 +12993,7 @@
          "name": "Kauf in €",
          "art": "zahl",
          "loesung": [
-          "36900"
+          "36900,00"
          ],
          "punkte": 2
         },
@@ -13001,7 +13001,7 @@
          "name": "Leasing in €",
          "art": "zahl",
          "loesung": [
-          "41652"
+          "41652,00"
          ],
          "punkte": 2
         },
@@ -13009,7 +13009,7 @@
          "name": "Miete in €",
          "art": "zahl",
          "loesung": [
-          "41040"
+          "41040,00"
          ],
          "punkte": 2
         }
@@ -13243,7 +13243,7 @@
          "name": "S1 in h",
          "art": "zahl",
          "loesung": [
-          "5,5"
+          "5,50"
          ],
          "punkte": 1
         },
@@ -13251,7 +13251,7 @@
          "name": "S2 in h",
          "art": "zahl",
          "loesung": [
-          "2,5"
+          "2,50"
          ],
          "punkte": 1
         },
@@ -13259,7 +13259,7 @@
          "name": "S3 in h",
          "art": "zahl",
          "loesung": [
-          "26"
+          "26,00"
          ],
          "punkte": 1
         },
@@ -13298,7 +13298,7 @@
          "name": "S1 in €",
          "art": "zahl",
          "loesung": [
-          "300"
+          "300,00"
          ],
          "punkte": 1
         },
@@ -13306,7 +13306,7 @@
          "name": "S2 in €",
          "art": "zahl",
          "loesung": [
-          "0"
+          "0,00"
          ],
          "punkte": 1
         },
@@ -13314,7 +13314,7 @@
          "name": "S3 in €",
          "art": "zahl",
          "loesung": [
-          "300"
+          "300,00"
          ],
          "punkte": 1
         },
@@ -13322,7 +13322,7 @@
          "name": "S4 in €",
          "art": "zahl",
          "loesung": [
-          "600"
+          "600,00"
          ],
          "punkte": 1
         }
@@ -13481,7 +13481,7 @@
          "name": "nur User-CALs in €",
          "art": "zahl",
          "loesung": [
-          "4950"
+          "4950,00"
          ],
          "punkte": 2
         },
@@ -13489,7 +13489,7 @@
          "name": "nur Device-CALs in €",
          "art": "zahl",
          "loesung": [
-          "2800"
+          "2800,00"
          ],
          "punkte": 2
         },
@@ -13497,7 +13497,7 @@
          "name": "Mischung in €",
          "art": "zahl",
          "loesung": [
-          "2100"
+          "2100,00"
          ],
          "punkte": 2
         }
@@ -13545,7 +13545,7 @@
          "name": "Kosten bei nur Device-CALs in €",
          "art": "zahl",
          "loesung": [
-          "3600"
+          "3600,00"
          ],
          "punkte": 2
         },
@@ -13553,7 +13553,7 @@
          "name": "Mehrkosten der Mischung in €",
          "art": "zahl",
          "loesung": [
-          "0"
+          "0,00"
          ],
          "punkte": 1
         }
@@ -13673,7 +13673,7 @@
          "name": "Variante A in €",
          "art": "zahl",
          "loesung": [
-          "6100"
+          "6100,00"
          ],
          "punkte": 2
         },
@@ -13681,7 +13681,7 @@
          "name": "Variante B in €",
          "art": "zahl",
          "loesung": [
-          "4900"
+          "4900,00"
          ],
          "punkte": 2
         },
@@ -13689,7 +13689,7 @@
          "name": "Variante C in €",
          "art": "zahl",
          "loesung": [
-          "15650"
+          "15650,00"
          ],
          "punkte": 2
         }
@@ -13902,7 +13902,7 @@
          "name": "Desktop-PCs: Strom in €",
          "art": "zahl",
          "loesung": [
-          "9000"
+          "9000,00"
          ],
          "punkte": 1
         },
@@ -13910,7 +13910,7 @@
          "name": "Desktop-PCs: Betreuung in €",
          "art": "zahl",
          "loesung": [
-          "45000"
+          "45000,00"
          ],
          "punkte": 1
         },
@@ -13918,7 +13918,7 @@
          "name": "Desktop-PCs: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "91500"
+          "91500,00"
          ],
          "punkte": 1
         },
@@ -13926,7 +13926,7 @@
          "name": "Thin Clients: Strom in €",
          "art": "zahl",
          "loesung": [
-          "1500"
+          "1500,00"
          ],
          "punkte": 1
         },
@@ -13934,7 +13934,7 @@
          "name": "Thin Clients: Betreuung in €",
          "art": "zahl",
          "loesung": [
-          "15000"
+          "15000,00"
          ],
          "punkte": 1
         },
@@ -13942,7 +13942,7 @@
          "name": "Thin Clients: gesamt in €",
          "art": "zahl",
          "loesung": [
-          "68000"
+          "68000,00"
          ],
          "punkte": 2
         }
@@ -13972,7 +13972,7 @@
          "name": "Desktop-PCs je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
-          "366"
+          "366,00"
          ],
          "punkte": 1
         },
@@ -13980,7 +13980,7 @@
          "name": "Thin Clients je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
-          "272"
+          "272,00"
          ],
          "punkte": 1
         },
@@ -14316,7 +14316,7 @@
          "name": "variable Kosten je Arbeitsplatz und Monat in €",
          "art": "zahl",
          "loesung": [
-          "33"
+          "33,00"
          ],
          "punkte": 1
         },
@@ -14324,7 +14324,7 @@
          "name": "Deckungsbeitrag je Arbeitsplatz und Monat in €",
          "art": "zahl",
          "loesung": [
-          "16"
+          "16,00"
          ],
          "punkte": 1
         },
@@ -14332,7 +14332,7 @@
          "name": "Betriebsergebnis im Monat in €",
          "art": "zahl",
          "loesung": [
-          "1920"
+          "1920,00"
          ],
          "punkte": 2
         }
@@ -14382,7 +14382,7 @@
          "name": "Deckungsbeitrag je Arbeitsplatz beim Neukunden in €",
          "art": "zahl",
          "loesung": [
-          "9"
+          "9,00"
          ],
          "punkte": 1
         },
@@ -14390,7 +14390,7 @@
          "name": "zusätzlicher Deckungsbeitrag im Monat in €",
          "art": "zahl",
          "loesung": [
-          "1080"
+          "1080,00"
          ],
          "punkte": 1
         },
@@ -14398,7 +14398,7 @@
          "name": "neues Betriebsergebnis im Monat in €",
          "art": "zahl",
          "loesung": [
-          "3000"
+          "3000,00"
          ],
          "punkte": 1
         },
@@ -14406,7 +14406,7 @@
          "name": "langfristige Preisuntergrenze je Arbeitsplatz in €",
          "art": "zahl",
          "loesung": [
-          "43"
+          "43,00"
          ],
          "punkte": 2
         }
@@ -14521,7 +14521,7 @@
          "name": "geminderter Preis in €",
          "art": "zahl",
          "loesung": [
-          "1760"
+          "1760,00"
          ],
          "punkte": 2
         },
@@ -14529,7 +14529,7 @@
          "name": "Erstattung an die Praxis in €",
          "art": "zahl",
          "loesung": [
-          "440"
+          "440,00"
          ],
          "punkte": 1
         }
@@ -15074,7 +15074,7 @@
          "name": "Verkürzung von C in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "2"
+          "2,00"
          ],
          "punkte": 1
         },
@@ -15082,7 +15082,7 @@
          "name": "Verkürzung von D in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "0"
+          "0,00"
          ],
          "punkte": 1
         },
@@ -15090,7 +15090,7 @@
          "name": "Verkürzung von F in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "1"
+          "1,00"
          ],
          "punkte": 1
         },
@@ -15098,7 +15098,7 @@
          "name": "Mehrkosten in €",
          "art": "zahl",
          "loesung": [
-          "2700"
+          "2700,00"
          ],
          "punkte": 2
         }
@@ -15227,7 +15227,7 @@
          "name": "Planwert in €",
          "art": "zahl",
          "loesung": [
-          "24000"
+          "24000,00"
          ],
          "punkte": 2
         },
@@ -15235,7 +15235,7 @@
          "name": "Fertigstellungswert in €",
          "art": "zahl",
          "loesung": [
-          "22000"
+          "22000,00"
          ],
          "punkte": 2
         },
@@ -15243,7 +15243,7 @@
          "name": "Istkosten in €",
          "art": "zahl",
          "loesung": [
-          "24500"
+          "24500,00"
          ],
          "punkte": 1
         }
@@ -15272,7 +15272,7 @@
          "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-2500"
+          "-2500,00"
          ],
          "punkte": 1
         },
@@ -15280,7 +15280,7 @@
          "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-2000"
+          "-2000,00"
          ],
          "punkte": 1
         },
@@ -15493,7 +15493,7 @@
          "name": "Risikowert R1 in €",
          "art": "zahl",
          "loesung": [
-          "12000"
+          "12000,00"
          ],
          "punkte": 1
         },
@@ -15501,7 +15501,7 @@
          "name": "Risikowert R2 in €",
          "art": "zahl",
          "loesung": [
-          "5000"
+          "5000,00"
          ],
          "punkte": 1
         },
@@ -15509,7 +15509,7 @@
          "name": "Risikowert R3 in €",
          "art": "zahl",
          "loesung": [
-          "4000"
+          "4000,00"
          ],
          "punkte": 1
         },
@@ -15517,7 +15517,7 @@
          "name": "Risikowert R4 in €",
          "art": "zahl",
          "loesung": [
-          "7500"
+          "7500,00"
          ],
          "punkte": 1
         },
@@ -15525,7 +15525,7 @@
          "name": "Risikoreserve in €",
          "art": "zahl",
          "loesung": [
-          "28500"
+          "28500,00"
          ],
          "punkte": 1
         }
@@ -15556,7 +15556,7 @@
          "name": "Nutzen Maßnahme R1 in €",
          "art": "zahl",
          "loesung": [
-          "2500"
+          "2500,00"
          ],
          "punkte": 1
         },
@@ -15564,7 +15564,7 @@
          "name": "Nutzen Maßnahme R2 in €",
          "art": "zahl",
          "loesung": [
-          "-450"
+          "-450,00"
          ],
          "punkte": 2
         },
@@ -15572,7 +15572,7 @@
          "name": "Nutzen Maßnahme R3 in €",
          "art": "zahl",
          "loesung": [
-          "2500"
+          "2500,00"
          ],
          "punkte": 1
         },
@@ -15580,7 +15580,7 @@
          "name": "Nutzen Maßnahme R4 in €",
          "art": "zahl",
          "loesung": [
-          "1300"
+          "1300,00"
          ],
          "punkte": 1
         }
@@ -15610,7 +15610,7 @@
          "name": "neue Risikoreserve in €",
          "art": "zahl",
          "loesung": [
-          "13000"
+          "13000,00"
          ],
          "punkte": 1
         },
@@ -15618,7 +15618,7 @@
          "name": "Risikoreserve plus Maßnahmenkosten in €",
          "art": "zahl",
          "loesung": [
-          "22200"
+          "22200,00"
          ],
          "punkte": 2
         }
@@ -16435,7 +16435,7 @@
          "name": "Access Points in €",
          "art": "zahl",
          "loesung": [
-          "3024"
+          "3024,00"
          ],
          "punkte": 1
         },
@@ -16443,7 +16443,7 @@
          "name": "Netzwerkdosen in €",
          "art": "zahl",
          "loesung": [
-          "1188"
+          "1188,00"
          ],
          "punkte": 1
         },
@@ -16451,7 +16451,7 @@
          "name": "Arbeit in €",
          "art": "zahl",
          "loesung": [
-          "1900"
+          "1900,00"
          ],
          "punkte": 1
         },
@@ -16459,7 +16459,7 @@
          "name": "Nachtrag in €",
          "art": "zahl",
          "loesung": [
-          "6112"
+          "6112,00"
          ],
          "punkte": 1
         },
@@ -16467,7 +16467,7 @@
          "name": "neuer Auftragswert in €",
          "art": "zahl",
          "loesung": [
-          "44112"
+          "44112,00"
          ],
          "punkte": 1
         }
@@ -16596,7 +16596,7 @@
          "name": "Hardware in €",
          "art": "zahl",
          "loesung": [
-          "2100"
+          "2100,00"
          ],
          "punkte": 1
         },
@@ -16604,7 +16604,7 @@
          "name": "externe Dienstleistung in €",
          "art": "zahl",
          "loesung": [
-          "3600"
+          "3600,00"
          ],
          "punkte": 1
         },
@@ -16612,7 +16612,7 @@
          "name": "interne Arbeitszeit in €",
          "art": "zahl",
          "loesung": [
-          "3000"
+          "3000,00"
          ],
          "punkte": 1
         },
@@ -16620,7 +16620,7 @@
          "name": "Schulung in €",
          "art": "zahl",
          "loesung": [
-          "-800"
+          "-800,00"
          ],
          "punkte": 1
         },
@@ -16628,7 +16628,7 @@
          "name": "Gesamtabweichung in €",
          "art": "zahl",
          "loesung": [
-          "7900"
+          "7900,00"
          ],
          "punkte": 1
         }
@@ -16659,7 +16659,7 @@
          "name": "Hardware in %",
          "art": "zahl",
          "loesung": [
-          "5"
+          "5,00"
          ],
          "punkte": 1
         },
@@ -16667,7 +16667,7 @@
          "name": "externe Dienstleistung in %",
          "art": "zahl",
          "loesung": [
-          "20"
+          "20,00"
          ],
          "punkte": 1
         },
@@ -16683,7 +16683,7 @@
          "name": "Schulung in %",
          "art": "zahl",
          "loesung": [
-          "-25"
+          "-25,00"
          ],
          "punkte": 1
         },
@@ -17746,7 +17746,7 @@
          "name": "Replikation: Bruttobedarf in TB",
          "art": "zahl",
          "loesung": [
-          "1800"
+          "1800,00"
          ],
          "punkte": 2
         },
@@ -17762,7 +17762,7 @@
          "name": "Erasure Coding: Bruttobedarf in TB",
          "art": "zahl",
          "loesung": [
-          "825"
+          "825,00"
          ],
          "punkte": 2
         },
@@ -17795,7 +17795,7 @@
          "name": "Replikation in €",
          "art": "zahl",
          "loesung": [
-          "45000"
+          "45000,00"
          ],
          "punkte": 1
         },
@@ -17803,7 +17803,7 @@
          "name": "Erasure Coding in €",
          "art": "zahl",
          "loesung": [
-          "20625"
+          "20625,00"
          ],
          "punkte": 1
         },
@@ -17811,7 +17811,7 @@
          "name": "Ersparnis durch Erasure Coding in €",
          "art": "zahl",
          "loesung": [
-          "24375"
+          "24375,00"
          ],
          "punkte": 1
         }
@@ -17963,7 +17963,7 @@
          "name": "RAID 10: gesamt in TB",
          "art": "zahl",
          "loesung": [
-          "6"
+          "6,000"
          ],
          "punkte": 1
         },
@@ -17971,7 +17971,7 @@
          "name": "RAID 10: je SSD in TB",
          "art": "zahl",
          "loesung": [
-          "0,75"
+          "0,750"
          ],
          "punkte": 1
         },
@@ -17979,7 +17979,7 @@
          "name": "RAID 6: gesamt in TB",
          "art": "zahl",
          "loesung": [
-          "9"
+          "9,000"
          ],
          "punkte": 1
         },
@@ -18036,7 +18036,7 @@
          "name": "zulässige Schreibmenge einer 1-DWPD-SSD in fünf Jahren in TB",
          "art": "zahl",
          "loesung": [
-          "7008"
+          "7008,00"
          ],
          "punkte": 2
         }
@@ -18228,7 +18228,7 @@
          "name": "Verhältnis vorher in vCPU je Kern",
          "art": "zahl",
          "loesung": [
-          "2,75"
+          "2,750"
          ],
          "punkte": 1
         },
@@ -18806,7 +18806,7 @@
          "name": "Kosten je Jahr bei 100 Tagen in €",
          "art": "zahl",
          "loesung": [
-          "6825"
+          "6825,00"
          ],
          "punkte": 1
         },
@@ -18814,7 +18814,7 @@
          "name": "Kosten je Jahr bei 47 Tagen in €",
          "art": "zahl",
          "loesung": [
-          "13650"
+          "13650,00"
          ],
          "punkte": 1
         }
@@ -19196,7 +19196,7 @@
          "name": "Protokollmenge je Arbeitstag in MB",
          "art": "zahl",
          "loesung": [
-          "262,5"
+          "262,50"
          ],
          "punkte": 1
         },
@@ -19588,7 +19588,7 @@
          "name": "Nutzkapazität heute in TB",
          "art": "zahl",
          "loesung": [
-          "24"
+          "24,00"
          ],
          "punkte": 1
         },
@@ -19604,7 +19604,7 @@
          "name": "Variante A: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "56"
+          "56,00"
          ],
          "punkte": 1
         },
@@ -19612,7 +19612,7 @@
          "name": "Variante B: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "48"
+          "48,00"
          ],
          "punkte": 1
         },
@@ -19620,7 +19620,7 @@
          "name": "Variante C: Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "96"
+          "96,00"
          ],
          "punkte": 1
         }
@@ -19650,7 +19650,7 @@
          "name": "Variante A in €",
          "art": "zahl",
          "loesung": [
-          "760"
+          "760,00"
          ],
          "punkte": 1
         },
@@ -19658,7 +19658,7 @@
          "name": "Variante B in €",
          "art": "zahl",
          "loesung": [
-          "760"
+          "760,00"
          ],
          "punkte": 1
         },
@@ -19666,7 +19666,7 @@
          "name": "Variante C in €",
          "art": "zahl",
          "loesung": [
-          "2640"
+          "2640,00"
          ],
          "punkte": 1
         }
@@ -20051,7 +20051,7 @@
          "name": "Rohdaten je Jahr in GB",
          "art": "zahl",
          "loesung": [
-          "900"
+          "900,00"
          ],
          "punkte": 1
         },
@@ -20059,7 +20059,7 @@
          "name": "nach Einsparung je Jahr in GB",
          "art": "zahl",
          "loesung": [
-          "540"
+          "540,00"
          ],
          "punkte": 1
         },
@@ -20067,7 +20067,7 @@
          "name": "zehn Jahre in TB",
          "art": "zahl",
          "loesung": [
-          "5,4"
+          "5,40"
          ],
          "punkte": 1
         },
@@ -20226,7 +20226,7 @@
          "name": "gelesene Datenmenge in TB",
          "art": "zahl",
          "loesung": [
-          "12"
+          "12,00"
          ],
          "punkte": 1
         },
@@ -20234,7 +20234,7 @@
          "name": "geschriebene Datenmenge in TB",
          "art": "zahl",
          "loesung": [
-          "4"
+          "4,00"
          ],
          "punkte": 1
         },
@@ -20331,7 +20331,7 @@
          "name": "Datenrate aller Kameras in Mbit/s",
          "art": "zahl",
          "loesung": [
-          "288"
+          "288,00"
          ],
          "punkte": 1
         },
@@ -20634,7 +20634,7 @@
          "name": "CPU-Auslastung je VM in %",
          "art": "zahl",
          "loesung": [
-          "75"
+          "75,00"
          ],
          "punkte": 1
         },
@@ -20715,6 +20715,1838 @@
        "Laufwerks- und Zwischenablageumleitung nur wenn nötig",
        "getrennte Sitzungen nach Leerlaufzeit abmelden",
        "Virenschutz für den Mehrbenutzerbetrieb konfigurieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u175",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 175,
+   "firma": "Bücherei Leseratte e. V.",
+   "ausgangssituation": [
+    "Die Bücherei Leseratte e. V. betreibt drei ältere physische Server: Katalogdatenbank (300 GB belegt), Fileserver (1.100 GB belegt) und einen Druck- und Verwaltungsserver (150 GB belegt). Sie sollen mit einem P2V-Werkzeug auf einen neuen Virtualisierungshost übertragen werden.",
+    "Die Übertragung läuft mit effektiv 90 MB/s. Die Bücherei ist von Samstag 14:00 Uhr bis Montag 9:00 Uhr geschlossen. Nach der Übertragung braucht jede VM 2 Stunden für Anpassungen und Tests."
+   ],
+   "aufgabe": {
+    "titel": "Altserver einer Bücherei per P2V übernehmen",
+    "punkte": 22,
+    "einleitung": [
+     "Rechnen Sie mit 1 GB = 1.000 MB. Die Windows-Lizenzen der Server sind OEM-Lizenzen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für das Wochenende (Angaben in GB und Stunden). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datenmenge aller Server in GB",
+         "art": "zahl",
+         "loesung": [
+          "1550,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer der Übertragung in h",
+         "art": "zahl",
+         "loesung": [
+          "4,78"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Dauer mit Anpassungen und Tests in h",
+         "art": "zahl",
+         "loesung": [
+          "10,78"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zeitfenster der Schließung in h",
+         "art": "zahl",
+         "loesung": [
+          "43,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "verbleibender Puffer in h",
+         "art": "zahl",
+         "loesung": [
+          "32,22"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "300 + 1.100 + 150 = 1.550 GB = 1.550.000 MB",
+       "1.550.000 MB / 90 MB/s = 17.222 s = 4,78 h",
+       "Tests 3 · 2 h = 6 h; zusammen 10,78 h",
+       "Samstag 14:00 bis Montag 9:00 = 43 h",
+       "43 h − 10,78 h = 32,22 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte der Migration in sinnvoller Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Vorher: vollständige Sicherung, Zugangsdaten, Dienste und Abhängigkeiten dokumentieren, Probelauf mit dem kleinsten Server.",
+       "Am Wochenende: Dienste stoppen, Server übertragen, VMs mit passenden Ressourcen anlegen.",
+       "Danach: Hardwaretreiber entfernen, Gasttreiber installieren, feste IP-Adressen prüfen, Funktionstest mit einer Mitarbeiterin der Bücherei."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Sicherung und Probelauf vorher",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Dienste stoppen und übertragen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt in passender Reihenfolge, z. B. Treiber anpassen und testen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Rückfallplan."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die physischen Server werden nur ausgeschaltet, nicht gelöscht. Bei Problemen wird die VM abgeschaltet und der unveränderte physische Server wieder eingeschaltet; abgebaut wird erst nach einigen Wochen stabilen Betriebs."
+      ],
+      "hinweise": [
+       {
+        "text": "alte Server unverändert aufbewahren und bei Problemen wieder einschalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Probleme außer der Lizenzierung, die P2V nicht löst."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "altes Betriebssystem mit allen Schwächen bleibt",
+       "Systeme ohne Sicherheitsupdates bleiben ein Risiko",
+       "alle Server hängen an einem Host (Ausfallpunkt)",
+       "alte Anwendungen bleiben unverändert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Lizenzierung der Server neu geplant werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "OEM-Lizenzen sind an die alte Hardware gebunden und dürfen in der Regel nicht in eine VM mitgenommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "OEM-Lizenz an die alte Hardware gebunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Dienste vor der Übertragung gestoppt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Läuft ein Dienst weiter, ändern sich Daten während der Übertragung; die Kopie wäre unvollständig oder widersprüchlich (z. B. bei der Datenbank)."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Datenänderungen während der Übertragung, sonst widersprüchliche Kopie",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u176",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 176,
+   "firma": "Ingenieurbüro Lotlinie GmbH",
+   "ausgangssituation": [
+    "Die Ingenieurbüro Lotlinie GmbH will ihre 40 CAD-Arbeitsplätze als virtuelle Desktops mit virtuellen GPUs (vGPU) bereitstellen. Eine Grafikkarte hat 48 GB Grafikspeicher, jeder Benutzer erhält ein Profil mit 3 GB. Ein Host nimmt 2 Grafikkarten auf. Fällt ein Host aus, sollen alle Benutzer weiterarbeiten können."
+   ],
+   "aufgabe": {
+    "titel": "CAD-Arbeitsplätze mit virtuellen GPUs bereitstellen",
+    "punkte": 20,
+    "einleitung": [
+     "Das Bildübertragungsprotokoll braucht je Benutzer in der Spitze 15 Mbit/s. 25 Mitarbeitende arbeiten zeitweise im Homeoffice. Vereinfacht kostet die vGPU-Lizenz 450 € je Benutzer und Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Ausstattung mit Grafikkarten und Hosts."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Benutzer je Grafikkarte (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Grafikkarten ohne Reserve (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Hosts mit Ausfallreserve (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Plätze nach Ausfall eines Hosts (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "48 GB / 3 GB = 16 Benutzer je Karte",
+       "40 / 16 = 2,5, also 3 Karten in 2 Hosts",
+       "Ausfallreserve: ein dritter Host, 3 Hosts mit 6 Karten",
+       "Ausfall eines Hosts: 4 Karten · 16 = 64 Plätze für 40 Benutzer"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bandbreiten in Mbit/s und die Lizenzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Bildübertragung im Firmennetz in Mbit/s",
+         "art": "zahl",
+         "loesung": [
+          "600,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Upload für das Homeoffice in Mbit/s",
+         "art": "zahl",
+         "loesung": [
+          "375,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Lizenzkosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "18000,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "40 · 15 Mbit/s = 600 Mbit/s",
+       "25 · 15 Mbit/s = 375 Mbit/s im Upload des Firmenanschlusses",
+       "40 · 450 € = 18.000,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Hosts Netzwerkanschlüsse mit 10 Gbit/s erhalten sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Bildübertragung aller Benutzer läuft über die Hosts; zusammen mit Speicher-, Sicherungs- und Verwaltungsverkehr wäre ein 1-Gbit/s-Anschluss in der Spitze ausgelastet."
+      ],
+      "hinweise": [
+       {
+        "text": "Spitzenlast aller Benutzer plus weiterer Verkehr übersteigt 1 Gbit/s",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Sicherheitsvorteile der Lösung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Konstruktionsdaten verlassen das Rechenzentrum nicht",
+       "gestohlenes Notebook enthält keine Pläne",
+       "Sicherung und Updates zentral",
+       "Zugriff von außen mit MFA absicherbar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Risiken, die Sie im Pilotbetrieb prüfen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Latenz und Bildqualität bei schnellen 3D-Bewegungen",
+       "Leistung im Homeoffice",
+       "Unterstützung von 3D-Mäusen",
+       "mehrere Monitore",
+       "Freigabe der CAD-Software für vGPU",
+       "Verhalten unter Volllast",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Pilot mit Konstrukteuren im echten Projektalltag laufen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nur echte Arbeit mit großen Modellen und typischen Bewegungen zeigt, ob Latenz und Bildqualität reichen; Testmuster der IT bilden das nicht ab."
+      ],
+      "hinweise": [
+       {
+        "text": "echte Last und echte Arbeitsweise zeigen die Grenzen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u177",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 177,
+   "firma": "Versandapotheke Pillendose GmbH",
+   "ausgangssituation": [
+    "Ein Datenspeicher (Datastore) im Virtualisierungscluster der Versandapotheke Pillendose GmbH hat 8 TB. Alle VMs nutzen Thin Provisioning; ihre virtuellen Festplatten sind zusammen 13 TB groß."
+   ],
+   "aufgabe": {
+    "titel": "Überbuchten Datenspeicher mit Thin Provisioning überwachen",
+    "punkte": 20,
+    "einleitung": [
+     "Belegt sind aktuell 5,4 TB, der Verbrauch steigt um 180 GB je Monat. Während der nächtlichen Sicherung entstehen Snapshots, die bis zu 300 GB zusätzlich belegen. Die Warnschwelle liegt bei 80 % Belegung. Rechnen Sie mit 1 TB = 1.000 GB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie Thin Provisioning."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine virtuelle Festplatte belegt nur so viel Platz, wie tatsächlich Daten geschrieben wurden; die zugesagte Größe kann deshalb die physische Kapazität übersteigen."
+      ],
+      "hinweise": [
+       {
+        "text": "Belegung nur nach geschriebenen Daten, Zusage größer als Kapazität möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Risiko der Überbuchung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wächst der Verbrauch zu stark, ist der Datenspeicher voll; VMs, die schreiben wollen, werden angehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "voller Datenspeicher hält schreibende VMs an",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Überbuchung als Verhältnis von zugesagter zu vorhandener Kapazität in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 162.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "13 TB / 8 TB = 1,625 = 162,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "zugesagte durch vorhandene Kapazität",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte einschließlich der Snapshot-Spitze (Angaben in GB und Monaten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Warnschwelle in GB",
+         "art": "zahl",
+         "loesung": [
+          "6400,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Belegung heute in der Spitze in GB",
+         "art": "zahl",
+         "loesung": [
+          "5700,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zeit bis zur Warnschwelle in Monaten",
+         "art": "zahl",
+         "loesung": [
+          "3,89"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zeit bis der Datenspeicher voll ist in Monaten",
+         "art": "zahl",
+         "loesung": [
+          "12,78"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "80 % von 8.000 GB = 6.400 GB",
+       "5.400 GB + 300 GB = 5.700 GB",
+       "(6.400 − 5.700) / 180 = 3,89 Monate",
+       "(8.000 − 5.700) / 180 = 12,78 Monate"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Überwachungen, die Sie einrichten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alarm für den Füllstand (z. B. 75 % Warnung, 85 % kritisch)",
+       "Alarm für die Überbuchungsrate",
+       "Snapshots überwachen und nach der Sicherung entfernen lassen",
+       "monatlicher Kapazitätsbericht mit Trend",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen gegen einen vollen Datenspeicher."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Freigewordene Blöcke zurückgeben (UNMAP bzw. Speicherrückgewinnung).",
+       "VMs auf andere Datenspeicher verschieben oder den Datenspeicher rechtzeitig erweitern und die Beschaffung mit Vorlauf planen.",
+       "Für kritische VMs Thick Provisioning, damit ihr Platz sicher reserviert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. freie Blöcke zurückgeben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. rechtzeitig erweitern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u178",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 178,
+   "firma": "Softwarehaus Quelltextgarten GmbH",
+   "ausgangssituation": [
+    "Die Softwarehaus Quelltextgarten GmbH betreibt einen Cluster aus 2 Hosts mit je 2 CPUs zu 16 Kernen und 384 GB RAM. Der Hypervisor braucht je Host 8 GB RAM. Die Produktions-VMs belegen zusammen 72 vCPU und 260 GB RAM.",
+    "Die Entwickler wünschen 12 Test-VMs mit je 4 vCPU und 16 GB RAM auf demselben Cluster."
+   ],
+   "aufgabe": {
+    "titel": "Entwicklungs-VMs sicher neben der Produktion betreiben",
+    "punkte": 20,
+    "einleitung": [
+     "Hausregeln: höchstens 3 vCPU je physischem Kern, kein RAM-Overcommitment, bei Ausfall eines Hosts muss die Produktion vollständig weiterlaufen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte für den Normalbetrieb mit Test-VMs (Angaben in GB und vCPU je Kern). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "physische Kerne (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "vCPU gesamt (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verhältnis in vCPU je Kern",
+         "art": "zahl",
+         "loesung": [
+          "1,88"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "verfügbarer RAM in GB",
+         "art": "zahl",
+         "loesung": [
+          "752,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "RAM-Bedarf mit Test-VMs in GB",
+         "art": "zahl",
+         "loesung": [
+          "452,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "2 · 2 · 16 = 64 Kerne",
+       "72 + 12 · 4 = 120 vCPU",
+       "120 / 64 = 1,88 (zulässig)",
+       "2 · (384 GB − 8 GB) = 752 GB",
+       "260 GB + 12 · 16 GB = 452 GB (passt)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte nach dem Ausfall eines Hosts (Angaben in GB und vCPU je Kern). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "verfügbarer RAM eines Hosts in GB",
+         "art": "zahl",
+         "loesung": [
+          "376,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "fehlender RAM für Produktion und Tests in GB",
+         "art": "zahl",
+         "loesung": [
+          "76,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verhältnis nur der Produktion in vCPU je Kern",
+         "art": "zahl",
+         "loesung": [
+          "2,25"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "384 GB − 8 GB = 376 GB",
+       "452 GB − 376 GB = 76 GB fehlen; die Produktion allein (260 GB) passt",
+       "72 / 32 = 2,25 (zulässig)"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Einstellung für die Test-VMs im HA-Cluster nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Test-VMs erhalten keine Neustartpriorität (deaktiviert): Nach einem Hostausfall passt nur die Produktion auf den verbliebenen Host, sie muss vollständig neu starten können. Zusätzlich ein Ressourcenpool mit niedrigen Anteilen und Limits für die Tests."
+      ],
+      "hinweise": [
+       {
+        "text": "Tests ohne Neustart nach Hostausfall, weil nur die Produktion Platz hat",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für beide Bereiche, Netzwerk und Verwaltung des Clusters, wie Sie Test und Produktion trennen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Netzwerk: Test-VMs in eigene VLANs bzw. Portgruppen, die an der Firewall enden; kein Zugriff auf Produktion und Management-Netz außer freigegebenen Diensten.",
+       "Verwaltung: eigene Rolle, mit der die Entwickler nur ihre VMs im Testordner starten, stoppen und zurücksetzen dürfen; Änderungen werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Netzwerk: eigene VLANs mit Firewall, kein Zugriff auf Produktion und Management",
+        "punkte": 2
+       },
+       {
+        "text": "Verwaltung: eigene Rolle nur für die Test-VMs",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Die Entwickler möchten zum Testen eine Kopie der Kundendatenbank. Begründen Sie, warum Sie davon abraten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Echte Kundendaten sind in der Testumgebung meist schlechter geschützt, und der Zweck der Verarbeitung (Vertragserfüllung) deckt keine Tests ab."
+      ],
+      "hinweise": [
+       {
+        "text": "schwächerer Schutz und Zweckbindung der Kundendaten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Wege zu brauchbaren Testdaten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Testdaten künstlich erzeugen",
+       "Kopie vorher anonymisieren (Namen, Adressen, Bankdaten durch Zufallswerte ersetzen)",
+       "nur die nötigen Felder übernehmen und pseudonymisieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u179",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 179,
+   "firma": "Steuerkanzlei Belegfuchs & Partner",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Belegfuchs & Partner benötigt 3 Switches mit 48 Ports und PoE+. Der Server der Kanzlei ist mit 10 Gbit/s angebunden; die Switches sollen untereinander und zum Server mit 10 Gbit/s verbunden werden. Zwei Angebote liegen vor (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebote für drei Switches",
+     "spalten": [
+      "Angebot",
+      "Listenpreis je Switch",
+      "Rabatt",
+      "Skonto",
+      "Versand",
+      "Uplinks"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "2.150 €",
+       "10 %",
+       "2 % bei Zahlung in 10 Tagen (sonst 30 Tage netto)",
+       "45 €",
+       "10 Gbit/s"
+      ],
+      [
+       "B",
+       "1.980 €",
+       "keiner",
+       "3 %",
+       "frei ab 5.000 € Warenwert",
+       "1 Gbit/s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Switch-Angebote für eine Steuerkanzlei vergleichen",
+    "punkte": 20,
+    "einleitung": [
+     "Für die Skontozahlung bei Angebot A müsste die Kanzlei ihr Kontokorrentkonto für 20 Tage nutzen, vereinfacht zu 9 % Jahreszins. Rechnen Sie mit 360 Tagen im Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bezugspreise bei Zahlung mit Skonto in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Angebot A: Bareinkaufspreis in €",
+         "art": "zahl",
+         "loesung": [
+          "5688,90"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Angebot A: Einstandspreis in €",
+         "art": "zahl",
+         "loesung": [
+          "5733,90"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Angebot B: Einstandspreis in €",
+         "art": "zahl",
+         "loesung": [
+          "5761,80"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: 3 · 2.150 € = 6.450 €; Rabatt 10 % = 645 €; Zieleinkaufspreis 5.805 €; Skonto 2 % = 116,10 €; Bareinkaufspreis 5.688,90 €; plus Versand 45 €: 5.733,90 €",
+       "B: 3 · 1.980 € = 5.940 €; Skonto 3 % = 178,20 €; Bareinkaufspreis 5.761,80 €; versandkostenfrei: 5.761,80 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Angebot Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Angebot A: Es ist etwas günstiger, entscheidend ist aber die Technik. B hat nur 1-Gbit/s-Uplinks; die Verbindungen zum Server und zwischen den Switches würden zum Engpass. B erfüllt die Anforderung nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "A, weil B mit 1-Gbit/s-Uplinks die Anforderung nicht erfüllt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zinskosten für die Skontozahlung bei Angebot A in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 28.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5.688,90 € · 0,09 · 20 / 360 = 28,44 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Bareinkaufspreis mit Zins für 20 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Vorteil der Skontozahlung bei Angebot A nach Abzug der Zinskosten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 87.66,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Skonto 116,10 € − 28,44 € = 87,66 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Skontobetrag minus Zinskosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Jahreszins, der dem Skonto bei Angebot A entspricht, bezogen auf den Bareinkaufspreis in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 36.73,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 / 98 = 0,0204 für 20 Tage",
+       "0,0204 · 360 / 20 = 0,3673 = 36,73 %"
+      ],
+      "hinweise": [
+       {
+        "text": "2 / 98 als Zins für 20 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "auf 360 Tage hochgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum sich das Ziehen von Skonto fast immer lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für einen kleinen Nachlass zahlt man nur wenige Tage früher; auf das Jahr gerechnet entspricht das einem sehr hohen Zins, der fast immer über dem Zins eines Kontokorrentkredits liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "kurzer Zeitraum ergibt hohen Jahreszins, höher als der Kreditzins",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Punkte, die Sie vor der Bestellung vergleichen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Garantie und Austauschservice",
+       "Lieferzeit",
+       "Firmware-Updates und Supportdauer",
+       "Verwaltung (Weboberfläche, zentrale Verwaltung)",
+       "PoE-Budget je Switch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u180",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 180,
+   "firma": "Autozulieferer Kolbenring GmbH",
+   "ausgangssituation": [
+    "Die Autozulieferer Kolbenring GmbH mit 400 Beschäftigten will ihre IT rund um die Uhr auf Angriffe überwachen. Zwei Varianten stehen zur Wahl."
+   ],
+   "aufgabe": {
+    "titel": "Rund-um-die-Uhr-Überwachung selbst leisten oder einkaufen",
+    "punkte": 20,
+    "einleitung": [
+     "Eigenes Security Operations Center (SOC): 8.760 Stunden im Jahr besetzt; eine Vollzeitkraft steht 1.600 Stunden im Jahr zur Verfügung und kostet 72.000 € im Jahr; SIEM-Lizenz 30.000 € im Jahr; Hardware 15.000 € (Nutzung 5 Jahre, lineare Abschreibung).",
+     "Externer Dienst (Managed Detection and Response): 8.500 € je Monat, einmalig 12.000 € Einrichtung; intern wird eine halbe Stelle (Kosten wie eine halbe Vollzeitkraft) für die Koordination benötigt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Anzahl der Vollzeitkräfte, die das eigene SOC mindestens braucht (ganze Personen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Vollzeitkräfte",
+       "ergebnis": 6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8.760 h / 1.600 h = 5,475, also mindestens 6 Vollzeitkräfte"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresstunden durch verfügbare Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Personen aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "eigenes SOC je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "465000,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "externer Dienst im ersten Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "150000,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "externer Dienst in den Folgejahren in €",
+         "art": "zahl",
+         "loesung": [
+          "138000,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "6 · 72.000 € + 30.000 € + 15.000 € / 5 = 432.000 € + 30.000 € + 3.000 € = 465.000,00 €",
+       "8.500 € · 12 = 102.000 €; halbe Stelle 36.000 €; Einrichtung 12.000 €: 150.000,00 €",
+       "102.000 € + 36.000 € = 138.000,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die rechnerische Mindestbesetzung für ein eigenes SOC fachlich kaum ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rund um die Uhr wäre meist nur eine Person im Dienst; sie kann einen größeren Vorfall nicht allein bearbeiten, hat keine Vertretung bei Ausfällen, und Fachwissen für alle Angriffsarten ist bei so wenigen Personen kaum vorhanden."
+      ],
+      "hinweise": [
+       {
+        "text": "meist nur eine Person im Dienst ohne Vertretung und Spezialwissen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die im Vertrag mit dem externen Dienstleister geregelt sein müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Leistungsumfang (Systeme, Datenquellen)",
+       "Reaktionszeiten und Eskalationswege je Schweregrad",
+       "Befugnisse (Systeme isolieren, Konten sperren)",
+       "Berichte und Kennzahlen",
+       "Vertraulichkeit",
+       "Laufzeit, Kündigung, Herausgabe der Daten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum zusätzlich ein Auftragsverarbeitungsvertrag nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Protokolle enthalten personenbezogene Daten der Beschäftigten; der Dienstleister verarbeitet sie im Auftrag. Art. 28 DSGVO verlangt dafür einen Vertrag mit Regeln zu Speicherort, Unterauftragnehmern und Schutzmaßnahmen."
+      ],
+      "hinweise": [
+       {
+        "text": "Verarbeitung personenbezogener Protokolldaten im Auftrag nach Art. 28 DSGVO",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Aufgaben, die auch bei externer Überwachung im Unternehmen bleiben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Entscheidungen im Vorfall (z. B. Produktion stoppen) und Meldungen an Behörden.",
+       "Schwachstellen schließen, Systeme und Konten pflegen.",
+       "Notfallplan, Übungen und Steuerung des Dienstleisters."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Aufgabe mit Beschreibung, z. B. Entscheidungen im Vorfall",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Aufgabe mit Beschreibung, z. B. Schwachstellen schließen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u181",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 181,
+   "firma": "Elektrobetrieb Lötkolben GmbH",
+   "ausgangssituation": [
+    "Die Elektrobetrieb Lötkolben GmbH mit 18 Beschäftigten und 2,4 Mio. € Jahresumsatz schreibt im Jahr etwa 1.500 Ausgangsrechnungen, davon 60 % an Unternehmen und 40 % an Privatkunden. Bisher werden Rechnungen als PDF oder auf Papier verschickt."
+   ],
+   "aufgabe": {
+    "titel": "Handwerksbetrieb auf E-Rechnungen umstellen",
+    "punkte": 20,
+    "einleitung": [
+     "Der Versand kostet heute 6,50 € je Rechnung (Druck, Porto, Arbeitszeit), mit E-Rechnung 1,80 €. Das Zusatzmodul für die Handwerkersoftware kostet 39 € im Monat, Einrichtung und Schulung einmalig 1.400 €. Umgestellt werden nur die Rechnungen an Unternehmen.",
+     "Rechtslage vereinfacht: Seit 1.1.2025 müssen alle Unternehmen E-Rechnungen empfangen können. Papier- und PDF-Rechnungen an Unternehmen sind bis Ende 2026 erlaubt, im Jahr 2027 nur noch bei höchstens 800.000 € Vorjahresumsatz, ab 2028 für niemanden mehr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, ab wann der Betrieb E-Rechnungen an Unternehmen verschicken muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ab dem 1.1.2027: Mit 2,4 Mio. € Vorjahresumsatz liegt der Betrieb über der Grenze von 800.000 €; die Übergangsfrist endet für ihn Ende 2026. Rechnungen an Privatkunden sind nicht betroffen."
+      ],
+      "hinweise": [
+       {
+        "text": "ab 1.1.2027, weil der Umsatz über 800.000 € liegt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was eine E-Rechnung von einer PDF-Rechnung unterscheidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine E-Rechnung ist ein strukturiertes Datenformat nach der europäischen Norm EN 16931, das Software automatisch lesen kann. Ein einfaches PDF ist nur ein Bild der Rechnung und keine E-Rechnung."
+      ],
+      "hinweise": [
+       {
+        "text": "strukturiertes, maschinenlesbares Format nach EN 16931, PDF nur Bild",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei zulässige Formate für E-Rechnungen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "XRechnung (reines XML)",
+       "ZUGFeRD ab Profil EN 16931 (PDF mit eingebetteter XML-Datei)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte der Umstellung (Angaben in Euro und Monaten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rechnungen an Unternehmen je Jahr (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "900"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ersparnis beim Versand je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "4230,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Modulkosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "468,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nettoersparnis je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "3762,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Amortisationszeit in Monaten",
+         "art": "zahl",
+         "loesung": [
+          "4,47"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "1.500 · 0,6 = 900 Rechnungen",
+       "900 · (6,50 € − 1,80 €) = 4.230,00 €",
+       "39 € · 12 = 468,00 €",
+       "4.230 € − 468 € = 3.762,00 €",
+       "1.400 € / 3.762 € = 0,3721 Jahre · 12 = 4,47 Monate"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, die bei E-Rechnungen zu beachten sind: je einen für den Empfang und für die Archivierung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Empfang: zentrales Rechnungspostfach; die XML-Datei mit einem Anzeigeprogramm lesbar machen und Pflichtangaben und Beträge prüfen.",
+       "Archivierung: die XML-Datei als Original unveränderbar für die gesamte Aufbewahrungsfrist nach den GoBD speichern; Ablauf in einer Verfahrensdokumentation festhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Empfang: zentrales Postfach, Anzeige und Prüfung der XML-Datei",
+        "punkte": 2
+       },
+       {
+        "text": "Archivierung: XML-Original unveränderbar nach GoBD",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Ausdruck der E-Rechnung für die Archivierung nicht genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die XML-Datei ist das Original der Rechnung; ein Ausdruck ist nur eine Darstellung. Aufbewahrt werden muss das elektronische Original in unveränderter Form."
+      ],
+      "hinweise": [
+       {
+        "text": "die XML-Datei ist das aufbewahrungspflichtige Original",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u182",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 182,
+   "firma": "Autohaus Zündfunke GmbH",
+   "ausgangssituation": [
+    "Die 12 Jahre alte Telefonanlage der Autohaus Zündfunke GmbH mit 45 Nebenstellen muss ersetzt werden. Betrachtet werden 5 Jahre (Anlage 1). Die vorhandenen IP-Telefone werden weiter genutzt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Varianten für die Telefonie",
+     "spalten": [
+      "Variante",
+      "einmalig",
+      "laufend"
+     ],
+     "zeilen": [
+      [
+       "neue Anlage vor Ort",
+       "9.500 €",
+       "Wartungsvertrag 180 € und SIP-Anschluss 60 € je Monat"
+      ],
+      [
+       "Cloud-Telefonie",
+       "Einrichtung 1.500 €, 6 DECT-Mobilteile für die Werkstatt zu je 140 €",
+       "7,90 € je Nebenstelle und Monat"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Telefonanlage eines Autohauses durch Cloud-Telefonie ersetzen",
+    "punkte": 20,
+    "einleitung": [
+     "In der Spitze führt das Autohaus 15 Gespräche gleichzeitig. Ein Gespräch mit G.711 braucht einschließlich Overhead etwa 100 kbit/s je Richtung. Der Internetanschluss hat 100 Mbit/s Download und 40 Mbit/s Upload. Rechnen Sie mit 1 Mbit/s = 1.000 kbit/s."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kosten beider Varianten über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "neue Anlage vor Ort in €",
+         "art": "zahl",
+         "loesung": [
+          "23900,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Cloud-Telefonie: monatliche Gebühren in €",
+         "art": "zahl",
+         "loesung": [
+          "21330,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Cloud-Telefonie gesamt in €",
+         "art": "zahl",
+         "loesung": [
+          "23670,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "vor Ort: 9.500 € + (180 € + 60 €) · 60 = 9.500 € + 14.400 € = 23.900,00 €",
+       "Cloud: 45 · 7,90 € · 60 = 21.330,00 €",
+       "21.330 € + 1.500 € + 6 · 140 € = 23.670,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kosten allein die Entscheidung nicht tragen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Unterschied über fünf Jahre ist sehr klein; schon kleine Abweichungen bei Preisen oder Laufzeit kehren ihn um. Entscheiden müssen Ausfallsicherheit, Funktionen und Aufwand."
+      ],
+      "hinweise": [
+       {
+        "text": "sehr kleiner Kostenunterschied, andere Kriterien entscheiden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bandbreite für die Telefonie in der Spitze je Richtung in Mbit/s. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 1.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 100 kbit/s = 1.500 kbit/s = 1,5 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Gespräche mal Bandbreite je Gespräch",
+        "punkte": 1
+       },
+       {
+        "text": "in Mbit/s umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier technische Voraussetzungen, die für Cloud-Telefonie trotzdem erfüllt sein müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "QoS mit Vorrang für Sprache",
+       "geringe Latenz und wenig Jitter",
+       "eigenes Sprach-VLAN",
+       "PoE für die Telefone",
+       "zweite Leitung oder Mobilfunk-Backup",
+       "Firewall lässt SIP und RTP zum Anbieter durch (SIP-ALG aus)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Notrufe bei der Umstellung besonders geprüft werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Notrufe (110 und 112) müssen auch über die Cloud mit dem richtigen Standort bei der zuständigen Leitstelle ankommen; ein falsch hinterlegter Standort kann Hilfe verzögern."
+      ],
+      "hinweise": [
+       {
+        "text": "Notruf muss mit richtigem Standort die zuständige Leitstelle erreichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, auf die der Kunde bei Vertrag und Umstellung achten muss."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kündigungsfristen des alten Wartungsvertrags",
+       "Rufnummern portieren",
+       "Umschalttermin mit Rückfallplan",
+       "Verfügbarkeit und Entstörzeiten im SLA",
+       "Auftragsverarbeitungsvertrag",
+       "Fax, Türsprechstelle und Aufzugnotruf gesondert prüfen",
+       "Mitarbeiter schulen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u183",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 183,
+   "firma": "Verlag Eselsohr GmbH",
+   "ausgangssituation": [
+    "Die Klimatisierung des Serverraums der Verlag Eselsohr GmbH verbraucht 26.000 kWh im Jahr. Eine Anlage mit freier Kühlung (Außenluft in der kalten Jahreszeit) würde den Verbrauch auf 8.000 kWh senken und die Wartung um 600 € im Jahr verringern. Sie kostet 24.000 € und wird 5 Jahre genutzt."
+   ],
+   "aufgabe": {
+    "titel": "Freie Kühlung für den Serverraum mit dem Kapitalwert bewerten",
+    "punkte": 20,
+    "einleitung": [
+     "Vereinfacht: Strompreis 0,28 € je kWh, Kalkulationszins 6 %, Rentenbarwertfaktor für 5 Jahre und 6 % = 4,212364. Die IT-Geräte verbrauchen 60.000 kWh im Jahr, Beleuchtung und USV-Verluste 4.000 kWh."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit (Angaben in kWh, Euro und Jahren). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "eingesparter Strom je Jahr in kWh",
+         "art": "zahl",
+         "loesung": [
+          "18000,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Einsparung je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "5640,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "statische Amortisationszeit in Jahren",
+         "art": "zahl",
+         "loesung": [
+          "4,26"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "26.000 kWh − 8.000 kWh = 18.000 kWh",
+       "18.000 · 0,28 € + 600 € = 5.640,00 €",
+       "24.000 € / 5.640 € = 4,26 Jahre"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Kapitalwert über 5 Jahre in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": -242.27,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Barwert: 5.640 € · 4,212364 = 23.757,73 €",
+       "Kapitalwert: 23.757,73 € − 24.000 € = −242,27 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Barwert der Einsparungen mit dem Rentenbarwertfaktor",
+        "punkte": 1
+       },
+       {
+        "text": "Investition abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie Sie das Ergebnis aus b bewerten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Kapitalwert ist knapp negativ: Die Investition erreicht die geforderte Verzinsung von 6 % knapp nicht, obwohl sie sich statisch innerhalb der Nutzungsdauer bezahlt macht. Das Ergebnis liegt nahe null und hängt stark von den Annahmen ab."
+      ],
+      "hinweise": [
+       {
+        "text": "negativer Kapitalwert verfehlt 6 % knapp, trotz statischer Amortisation",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Kapitalwert bei einem Strompreis von 0,30 € je kWh in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1274.18,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18.000 · 0,30 € + 600 € = 6.000 €",
+       "6.000 € · 4,212364 − 24.000 € = 1.274,18 €"
+      ],
+      "hinweise": [
+       {
+        "text": "neue jährliche Einsparung",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Faktor abgezinst, Investition abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gesamtverbräuche in kWh und die Kennzahl PUE vorher und nachher. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Gesamtverbrauch vorher in kWh",
+         "art": "zahl",
+         "loesung": [
+          "90000,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kennzahl PUE vorher",
+         "art": "zahl",
+         "loesung": [
+          "1,5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gesamtverbrauch nachher in kWh",
+         "art": "zahl",
+         "loesung": [
+          "72000,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kennzahl PUE nachher",
+         "art": "zahl",
+         "loesung": [
+          "1,2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "60.000 + 26.000 + 4.000 = 90.000 kWh",
+       "PUE = Gesamtverbrauch / IT-Verbrauch = 90.000 / 60.000 = 1,5",
+       "60.000 + 8.000 + 4.000 = 72.000 kWh",
+       "72.000 / 60.000 = 1,2"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die in die Beratung gehören."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "erwartete Entwicklung der Strompreise",
+       "Förderprogramme",
+       "längere tatsächliche Nutzungsdauer",
+       "geringere CO2-Emissionen",
+       "Redundanz der Kühlung",
+       "Filterung der Außenluft",
+       "Platzbedarf und Genehmigungen für Außengeräte",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -21018,7 +22850,7 @@
          "name": "Kosten des Follow-Me-Printing im ersten Jahr in €",
          "art": "zahl",
          "loesung": [
-          "1080"
+          "1080,00"
          ],
          "punkte": 1
         }
