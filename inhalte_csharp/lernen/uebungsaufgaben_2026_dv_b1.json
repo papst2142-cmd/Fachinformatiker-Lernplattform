@@ -226,7 +226,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht bestanden, weil 11 640 kleiner als 11 760 (es fehlen 120 Flaschen je Stunde)",
+        "text": "nicht bestanden, weil die gemessene Leistung unter der geforderten liegt",
         "punkte": 3
        }
       ]
@@ -919,7 +919,7 @@
         "punkte": 1
        },
        {
-        "text": "0,62 K passt zu +0,6 K, Ursache sehr wahrscheinlich",
+        "text": "der berechnete Wert passt zur beobachteten Abweichung von +0,6 K, Ursache sehr wahrscheinlich",
         "punkte": 2
        }
       ]
@@ -937,7 +937,8 @@
       },
       "loesung": [
        "Fühler in Dreileiter- oder Vierleitertechnik anschließen",
-       "Leitungswiderstand im Messumformer als Abgleichwert eintragen und erneut prüfen"
+       "Leitungswiderstand im Messumformer als Abgleichwert eintragen und erneut prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -955,7 +956,8 @@
        "Fühler gealtert oder durch Feuchtigkeit beschädigt",
        "Fühler sitzt an einer kälteren Stelle, z. B. nahe am Verdampfer",
        "Referenz hatte nicht genug Zeit zum Angleichen",
-       "falsche Parameter im Messumformer"
+       "falsche Parameter im Messumformer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1424,7 +1426,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein, 64,8 % überschreitet die Vorgabe von 50 %; Echtzeitverkehr braucht Reserve",
+        "text": "nein, die Auslastung nach dem Ausbau überschreitet die Vorgabe von 50 %; Echtzeitverkehr braucht Reserve",
         "punkte": 3
        }
       ]
@@ -1443,7 +1445,8 @@
       "loesung": [
        "Kamera in ein eigenes Netz oder VLAN mit eigenem Uplink legen",
        "Controller mit einem zweiten Port anbinden",
-       "Controller mit 1 Gbit/s anbinden"
+       "Controller mit 1 Gbit/s anbinden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1670,7 +1673,7 @@
       ],
       "hinweise": [
        {
-        "text": "SW3 bis SW4: 310 ms über der Überwachungszeit von 160 ms, Geräte melden Ausfall; alle anderen liegen darunter",
+        "text": "nur auf der Strecke SW3 bis SW4 liegt die Umschaltzeit über der Überwachungszeit, Geräte melden Ausfall; alle anderen liegen darunter",
         "punkte": 3
        }
       ]
@@ -1714,7 +1717,8 @@
       "loesung": [
        "Ringport an SW3 oder SW4 nicht als Ringport eingestellt",
        "Switch erkennt den Ausfall verspätet, etwa wegen eines Medienwandlers",
-       "auf dieser Strecke läuft parallel ein anderes Redundanzverfahren"
+       "auf dieser Strecke läuft parallel ein anderes Redundanzverfahren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1761,7 +1765,8 @@
        "Messaufbau und Takt",
        "gemessene Zeiten und Bewertung",
        "gefundene Ursache und Abhilfe",
-       "Nachtest der Leitung SW3 bis SW4"
+       "Nachtest der Leitung SW3 bis SW4",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2078,7 +2083,8 @@
        "Messwerte und Bewertung",
        "Name der befähigten Person",
        "Freigabe",
-       "Nachtest nach Behebung"
+       "Nachtest nach Behebung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2142,7 +2148,8 @@
       "loesung": [
        "Test vor Fertigstellung der Mechanik, kürzere Inbetriebnahme",
        "Fehler wie Staus oder Kollisionen richten keinen Schaden an",
-       "seltene Lagen lassen sich gezielt und beliebig oft wiederholen"
+       "seltene Lagen lassen sich gezielt und beliebig oft wiederholen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2210,7 +2217,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht bestanden: Fehlerquote 1,96 % eingehalten, aber Leistung 40 Pakete je Stunde unter 5 800",
+        "text": "nicht bestanden: Fehlerquote eingehalten, aber Leistung unter 5 800 Paketen je Stunde",
         "punkte": 3
        }
       ]
@@ -2256,7 +2263,8 @@
        "Prüfung der Verdrahtung und Signale",
        "Test der Sicherheitsfunktionen",
        "Leistungsnachweis mit echten Paketen",
-       "Test der Anbindung an Lagerverwaltung und Netz"
+       "Test der Anbindung an Lagerverwaltung und Netz",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2559,7 +2567,7 @@
       ],
       "hinweise": [
        {
-        "text": "Mittelwert 0,60 % liegt im unklaren Bereich und über 0,5 %, nicht sicher innerhalb: P2 nicht bestanden, Hersteller prüft Kalibrierung oder Einbau",
+        "text": "Mittelwert liegt über 0,5 %, nicht sicher innerhalb der Grenze: P2 nicht bestanden, Hersteller prüft Kalibrierung oder Einbau",
         "punkte": 3
        }
       ]
@@ -2605,7 +2613,8 @@
        "Entscheidungsregel vorher im Prüfplan vereinbaren",
        "Referenz mit kleinerer Unsicherheit und gültigem Kalibrierschein",
        "mehrere Wiederholungen, Mittelwert und Streuung angeben",
-       "gerade Einlaufstrecke und stabilen Durchfluss sicherstellen"
+       "gerade Einlaufstrecke und stabilen Durchfluss sicherstellen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2746,7 +2755,8 @@
       "loesung": [
        "T5",
        "T7",
-       "T8"
+       "T8",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3375,11 +3385,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zykluszeit nicht erfüllt: 18,7 ms über 14 ms, nur 6,5 % Reserve",
+        "text": "Zykluszeit nicht erfüllt: der gemessene Wert liegt über der Vorgabe, zu wenig Reserve",
         "punkte": 3
        },
        {
-        "text": "Reaktionszeit nicht erfüllt: 42,4 ms über 40 ms",
+        "text": "Reaktionszeit nicht erfüllt: der berechnete Wert liegt über 40 ms",
         "punkte": 3
        }
       ]
@@ -4004,7 +4014,8 @@
       "loesung": [
        "Durchflusswächter verklemmt",
        "Brücke in der Verdrahtung",
-       "falsche Logik im Programm"
+       "falsche Logik im Programm",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4051,7 +4062,7 @@
    "firma": "Molkerei Weidegrün",
    "ausgangssituation": [
     "Die Molkerei Weidegrün testet vor dem Einbau einen neuen IO-Link-Drucksensor für den Milchtank. Der Sensor liefert ein Prozessdatenwort mit 16 Bit: Bit 15 bis 2 enthalten den Druck als ganze Zahl in 0,01 bar, Bit 0 ist Schaltausgang SSC1, Bit 1 ist Schaltausgang SSC2.",
-    "SSC1 ist mit Schaltpunkt 6,50 bar und Rückschaltpunkt 6,30 bar eingestellt: Bei steigendem Druck schaltet SSC1 ab 6,50 bar ein, bei fallendem Druck ab 6,30 bar wieder aus, dazwischen behält er seinen Zustand. SSC2 ist für eine spätere Nutzung abgeschaltet."
+    "SSC1 ist mit Schaltpunkt 6,50 bar und Rückschaltpunkt 6,30 bar eingestellt: Bei steigendem Druck schaltet SSC1 ab 6,50 bar ein, bei fallendem Druck ab 6,30 bar wieder aus, dazwischen behält er seinen Zustand. SSC2 meldet Überdruck: Er schaltet steigend ab 6,60 bar ein und fallend ab 6,55 bar wieder aus."
    ],
    "anlagen": [
     {
@@ -4060,23 +4071,23 @@
      "titel": "Aufgezeichnete Prozessdaten",
      "spalten": [
       "Schritt",
-      "Prüfdruck",
+      "Druckverlauf am Kalibrator",
       "Prozessdaten"
      ],
      "zeilen": [
       [
        "A",
-       "6,00 bar steigend",
+       "steigend von 0 bar",
        "0x0960"
       ],
       [
        "B",
-       "6,61 bar steigend",
-       "0x0A55"
+       "steigend",
+       "0x0A57"
       ],
       [
        "C",
-       "6,40 bar fallend",
+       "fallend aus 7,00 bar",
        "0x0A00"
       ]
      ]
@@ -4124,7 +4135,8 @@
       },
       "loesung": [
        "Fehler werden gefunden, bevor ein Ausbau Reinigung und Produktionsstopp erfordert",
-       "jeder Druck lässt sich genau einstellen, auch selten vorkommende Grenzwerte"
+       "jeder Druck lässt sich genau einstellen, auch selten vorkommende Grenzwerte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4137,7 +4149,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "dezimal",
-       "ergebnis": 2645,
+       "ergebnis": 2647,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -4145,7 +4157,7 @@
        "1"
       ],
       "loesung": [
-       "0x0A55 = 10 · 256 + 5 · 16 + 5 = 2 645"
+       "0x0A57 = 10 · 256 + 5 · 16 + 7 = 2 647"
       ],
       "hinweise": [
        {
@@ -4215,7 +4227,7 @@
          },
          {
           "loesung": [
-           "aus"
+           "ein"
           ],
           "punkte": 1
          }
@@ -4255,7 +4267,7 @@
       ],
       "loesung": [
        "A: 0x0960 = 2 400, 2 400 >> 2 = 600, also 6,00 bar; Bit 0 und Bit 1 sind 0, SSC1 aus, SSC2 aus.",
-       "B: 2 645 >> 2 = 661, also 6,61 bar; 2 645 AND 3 = 1, SSC1 ein, SSC2 aus.",
+       "B: 2 647 >> 2 = 661, also 6,61 bar; 2 647 AND 3 = 3, SSC1 ein, SSC2 ein.",
        "C: 0x0A00 = 2 560, Druck 640, also 6,40 bar; Bits 0, SSC1 aus, SSC2 aus."
       ]
      },
@@ -4539,7 +4551,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht zulässig, 79,04 % überschreitet 60 % deutlich",
+        "text": "nicht zulässig, die Buslast nach dem Ausbau überschreitet 60 % deutlich",
         "punkte": 3
        }
       ]
@@ -4557,7 +4569,8 @@
       },
       "loesung": [
        "Zykluszeiten verlängern oder Daten zusammenfassen",
-       "einen zweiten Bus nutzen"
+       "einen zweiten Bus nutzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4578,7 +4591,7 @@
       ],
       "hinweise": [
        {
-        "text": "berechnet 58,24 %, gemessen 61 %, gemessen 2,76 Prozentpunkte höher",
+        "text": "gemessene Buslast mit 61 % höher als die berechnete",
         "punkte": 2
        },
        {
@@ -4950,7 +4963,8 @@
       ],
       "loesung": [
        "thermischer Stellantrieb mit langer Laufzeit",
-       "Ventilstellung wird nur in langem Intervall oder erst bei größerer Änderung gemeldet"
+       "Ventilstellung wird nur in langem Intervall oder erst bei größerer Änderung gemeldet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5198,9 +5212,9 @@
        "60,0 Pa"
       ],
       [
-       "20,00 mA",
-       "4 095",
-       "100,0 Pa"
+       "14,00 mA",
+       "2 867",
+       "70,0 Pa"
       ],
       [
        "0,00 mA",
@@ -5260,15 +5274,17 @@
          }
         ],
         [
-         "20,00 mA",
+         "14,00 mA",
          {
           "loesung": [
-           "100",
-           "100 Pa",
-           "100,0 Pa",
-           "100,0",
-           "100.0 Pa",
-           "100.0"
+           "62,5",
+           "62.5",
+           "62,5 Pa",
+           "62.5 Pa",
+           "62,50 Pa",
+           "62,50",
+           "62.50 Pa",
+           "62.50"
           ],
           "punkte": 1
          }
@@ -5289,9 +5305,9 @@
        "1"
       ],
       "loesung": [
-       "4 mA entspricht 0 Pa, 12 mA entspricht (12 − 4) / 16 · 100 = 50 Pa, 20 mA entspricht 100 Pa.",
+       "4 mA entspricht 0 Pa, 12 mA entspricht (12 − 4) / 16 · 100 = 50 Pa, 14 mA entspricht (14 − 4) / 16 · 100 = 62,5 Pa.",
        "Bei 0 mA liegt kein gültiges Signal vor, es muss eine Störung kommen.",
-       "Die Anzeige ist bei 4 mA um 20 Pa und bei 12 mA um 10 Pa zu hoch, nur bei 20 mA stimmt sie."
+       "Die Anzeige ist bei 4 mA um 20 Pa und bei 12 mA um 10 Pa und bei 14 mA um 7,5 Pa zu hoch."
       ]
      },
      {
@@ -5772,7 +5788,8 @@
       },
       "loesung": [
        "zweites Gateway mit Sicht auf die Seitenstraße",
-       "Gateway-Antenne höher oder an günstigerem Ort montieren"
+       "Gateway-Antenne höher oder an günstigerem Ort montieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6429,7 +6446,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht bestanden, 113 min überschreiten 90 min um 23 min",
+        "text": "nicht bestanden, die Dauer überschreitet die Vorgabe von 90 min",
         "punkte": 3
        }
       ]
@@ -7938,7 +7955,7 @@
       ],
       "hinweise": [
        {
-        "text": "Überschwingen nicht erfüllt: 32 % statt höchstens 10 % (1 K)",
+        "text": "Überschwingen nicht erfüllt: mehr als die zulässigen 10 % (1 K)",
         "punkte": 3
        },
        {
@@ -8016,7 +8033,8 @@
        "Stellung des Mischers vor dem Sprung",
        "Reglerparameter",
        "Programmstand",
-       "Messintervall und Messort des Fühlers"
+       "Messintervall und Messort des Fühlers",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8207,7 +8225,7 @@
       ],
       "hinweise": [
        {
-        "text": "Abnahme verweigert: 93,33 % unter 95 % und M1 der Klasse A offen",
+        "text": "Abnahme verweigert: Erfüllungsgrad unter 95 % und M1 der Klasse A offen",
         "punkte": 3
        }
       ]
@@ -8258,7 +8276,7 @@
       ],
       "hinweise": [
        {
-        "text": "Abnahme kann erklärt werden: 98,33 % erreicht mindestens 95 % und kein A-Mangel ist offen",
+        "text": "Abnahme kann erklärt werden: Erfüllungsgrad mindestens 95 % und kein A-Mangel offen",
         "punkte": 3
        }
       ]
@@ -8281,7 +8299,8 @@
        "Liste der Testfälle mit Ergebnis",
        "festgestellte Mängel mit Klasse",
        "Erklärung der Abnahme oder Verweigerung",
-       "Unterschriften"
+       "Unterschriften",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8456,7 +8475,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein, 100 min sind 25 Minuten mehr als die verfügbaren 75 min",
+        "text": "nein, die benötigte Zeit ist länger als die verfügbare Zeit",
         "punkte": 3
        }
       ]
@@ -8758,7 +8777,7 @@
       ],
       "hinweise": [
        {
-        "text": "G1 bestanden: 47 % UEG im zulässigen Bereich, 45 % UEG nach 18 s",
+        "text": "G1 bestanden: Anzeige im zulässigen Bereich und innerhalb der Ansprechzeit",
         "punkte": 3
        },
        {
@@ -8805,7 +8824,8 @@
       },
       "loesung": [
        "falsche Alarmschwelle für G2 in der Auswerteeinheit",
-       "Weitergabe des Hauptalarms von G2 an Steuerung oder Leitwarte falsch zugeordnet"
+       "Weitergabe des Hauptalarms von G2 an Steuerung oder Leitwarte falsch zugeordnet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8928,7 +8948,8 @@
       },
       "loesung": [
        "Fehlerfälle wie Rohrbruch gefahrlos und ohne Wasserverlust auslösen",
-       "Tests wiederholbar und schon vor der Bauzeit möglich"
+       "Tests wiederholbar und schon vor der Bauzeit möglich",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9076,7 +9097,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein, 60 m³ reichen für 72 m³ nicht, es fehlen 12 m³",
+        "text": "nein, 60 m³ reichen für den berechneten Bedarf nicht",
         "punkte": 3
        }
       ]
@@ -9310,11 +9331,11 @@
       ],
       "hinweise": [
        {
-        "text": "gemessen bei 1 500 und 2 000, nicht bei 1 620; bei 1 500 erfüllt, bei 2 000 nicht",
+        "text": "gemessen wurde nur bei 1 500 und 2 000, nicht beim berechneten Wert; bei 1 500 erfüllt, bei 2 000 nicht",
         "punkte": 3
        },
        {
-        "text": "zwischen 61 % und 97 % CPU steigt die Laufzeit stark, Verhalten bei 1 620 offen: Nachweis nicht erbracht",
+        "text": "zwischen 61 % und 97 % CPU steigt die Laufzeit stark, Verhalten beim berechneten Wert offen: Nachweis nicht erbracht",
         "punkte": 3
        }
       ]
@@ -9361,7 +9382,8 @@
        "stärkere Hardware",
        "Broker im Cluster betreiben",
        "Daten am Rand bündeln, z. B. Besucherzähler nur bei Änderung senden",
-       "Spitzenrate begrenzen"
+       "Spitzenrate begrenzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -9490,7 +9512,7 @@
       ],
       "hinweise": [
        {
-        "text": "berechnet 72 %, gemessen 74 %: Differenz durch Kopfdaten der Protokolle und übrigen Verkehr",
+        "text": "gemessene Auslastung etwas höher als berechnet: Differenz durch Kopfdaten der Protokolle und übrigen Verkehr",
         "punkte": 2
        },
        {
@@ -9539,7 +9561,8 @@
       },
       "loesung": [
        "Kameras und Bildrechner in ein eigenes Netz mit eigenem Switch",
-       "Uplink auf 10 Gbit/s erweitern und Profinet priorisieren"
+       "Uplink auf 10 Gbit/s erweitern und Profinet priorisieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9921,7 +9944,7 @@
       ],
       "hinweise": [
        {
-        "text": "ausreichend, 0,45 kg unter 0,5 kg; Waage misst gleichmäßig, aber im mittleren Bereich nicht linear",
+        "text": "ausreichend, die Abweichung liegt unter 0,5 kg; Waage misst gleichmäßig, aber im mittleren Bereich nicht linear",
         "punkte": 3
        }
       ]
@@ -9940,7 +9963,8 @@
       "loesung": [
        "Verspannung durch starre Rohr- oder Kabelanschlüsse am Behälter",
        "eine Wägezelle trägt ungleich",
-       "Linearisierung im Wägeterminal fehlt oder ist falsch eingestellt"
+       "Linearisierung im Wägeterminal fehlt oder ist falsch eingestellt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10228,7 +10252,8 @@
        "Fehlerbild und Messwerte vor und nach der Behebung",
        "Ursache",
        "Maßnahme und geänderter Leitungsweg im Plan",
-       "Datum und Prüfer"
+       "Datum und Prüfer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10614,7 +10639,7 @@
       ],
       "hinweise": [
        {
-        "text": "nicht erfüllt, 93,90 % liegt unter 95 %",
+        "text": "nicht erfüllt, der Anteil liegt unter 95 %",
         "punkte": 3
        }
       ]
@@ -10677,7 +10702,8 @@
       },
       "loesung": [
        "Lüftung erhöht bei steigender Feuchte oder hoher CO2-Konzentration vorausschauend die Leistung",
-       "Gruppen auf mehrere Säle verteilen"
+       "Gruppen auf mehrere Säle verteilen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10901,7 +10927,7 @@
       ],
       "hinweise": [
        {
-        "text": "15 Minuten: 3,80 Jahre, erfüllt; 5 Minuten dauerhaft: 1,39 Jahre, nicht erfüllt",
+        "text": "15 Minuten erfüllt die geforderte Laufzeit, 5 Minuten dauerhaft nicht",
         "punkte": 3
        }
       ]
@@ -10968,7 +10994,8 @@
       },
       "loesung": [
        "Wiederholungen beim Senden bei schlechtem Empfang",
-       "niedrige Temperaturen verringern die nutzbare Kapazität"
+       "niedrige Temperaturen verringern die nutzbare Kapazität",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -11514,7 +11541,7 @@
       ],
       "hinweise": [
        {
-        "text": "Filter lässt nur bis 2 kHz sicher durch, bei 2 560 Hz werden Impulse unterdrückt, Zähler zählt zu wenig; bei langsamer Fahrt (256 Hz) nicht",
+        "text": "Filter lässt nur bis 2 kHz sicher durch, bei Höchstgeschwindigkeit liegt die Signalfrequenz darüber, Impulse werden unterdrückt, Zähler zählt zu wenig; bei langsamer Fahrt nicht",
         "punkte": 3
        }
       ]
@@ -11560,7 +11587,7 @@
       ],
       "hinweise": [
        {
-        "text": "Eingangsfilter deutlich über 2 560 Hz einstellen, zum Beispiel 10 kHz, geschirmte Leitung prüfen",
+        "text": "Eingangsfilter deutlich über die höchste Signalfrequenz einstellen, zum Beispiel 10 kHz, geschirmte Leitung prüfen",
         "punkte": 2
        },
        {
@@ -11842,7 +11869,8 @@
        "Datum, Uhrzeit und Messstelle",
        "Fehlerbild mit Messwerten und gefundene Ursache",
        "getauschte Teile mit Seriennummer",
-       "Ergebnis der Nachmessung und Name der ausführenden Person"
+       "Ergebnis der Nachmessung und Name der ausführenden Person",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12065,7 +12093,8 @@
       },
       "loesung": [
        "falsch eingestellte Bitrate, zum Beispiel 500 kbit/s statt 250 kbit/s",
-       "vertauschte Adern CAN_H und CAN_L oder Wackelkontakt im neuen Stecker"
+       "vertauschte Adern CAN_H und CAN_L oder Wackelkontakt im neuen Stecker",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -12110,7 +12139,8 @@
        "Fahrzeugnummer und Fehlerbild mit Zählerständen",
        "Messwert vorher (120 Ohm) und nachher (60 Ohm)",
        "Ursache und durchgeführte Änderung",
-       "Ergebnis des Funktionstests, Datum und Name"
+       "Ergebnis des Funktionstests, Datum und Name",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12287,7 +12317,8 @@
       },
       "loesung": [
        "MAC-Adresse",
-       "Blinktest oder Anschluss an Port 3 von SW-SUD"
+       "Blinktest oder Anschluss an Port 3 von SW-SUD",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -12406,7 +12437,7 @@
       ],
       "hinweise": [
        {
-        "text": "4 Register ab 101: Adressen 101, 102, 103 und 104",
+        "text": "4 aufeinanderfolgende Register ab der Startadresse",
         "punkte": 2
        }
       ]
@@ -12528,7 +12559,7 @@
       ],
       "hinweise": [
        {
-        "text": "zu knapp: nur wenig über dem Mittelwert von 186,5 ms, die Station antwortet langsam, aber zuverlässig",
+        "text": "zu knapp: nur wenig über dem Mittelwert der Antwortzeit, die Station antwortet langsam, aber zuverlässig",
         "punkte": 3
        }
       ]
@@ -12688,7 +12719,7 @@
       ],
       "hinweise": [
        {
-        "text": "sendet nur alle 120 s ohne PINGREQ, 120 s ist größer als 90 s, der Broker trennt jedes Mal vor dem nächsten Messwert",
+        "text": "sendet nur alle 120 s ohne PINGREQ, das ist länger als die Zeit bis zur Trennung, der Broker trennt jedes Mal vor dem nächsten Messwert",
         "punkte": 3
        }
       ]
@@ -12830,7 +12861,8 @@
       "loesung": [
        "Client-ID",
        "Topic",
-       "Keepalive"
+       "Keepalive",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12952,7 +12984,7 @@
       ],
       "hinweise": [
        {
-        "text": "107,14 s sind knapp 1 Minute 47 Sekunden und passen zu fast zwei Minuten; die Uhr läuft seit dem Ausfall der Synchronisation frei",
+        "text": "die berechnete Abweichung passt zu den beobachteten fast zwei Minuten; die Uhr läuft seit dem Ausfall der Synchronisation frei",
         "punkte": 3
        }
       ]
@@ -13167,13 +13199,10 @@
           "loesung": [
            "0,00",
            "0.00",
-           "0",
            "0,00 %",
            "0,00%",
            "0.00 %",
-           "0.00%",
-           "0 %",
-           "0%"
+           "0.00%"
           ],
           "punkte": 1
          }
@@ -13184,16 +13213,10 @@
           "loesung": [
            "0,50",
            "0.50",
-           "0,5",
-           "0.5",
            "0,50 %",
            "0,50%",
            "0.50 %",
-           "0.50%",
-           "0,5 %",
-           "0,5%",
-           "0.5 %",
-           "0.5%"
+           "0.50%"
           ],
           "punkte": 1
          }
@@ -13204,16 +13227,10 @@
           "loesung": [
            "4,50",
            "4.50",
-           "4,5",
-           "4.5",
            "4,50 %",
            "4,50%",
            "4.50 %",
-           "4.50%",
-           "4,5 %",
-           "4,5%",
-           "4.5 %",
-           "4.5%"
+           "4.50%"
           ],
           "punkte": 1
          }
@@ -13342,7 +13359,7 @@
         "punkte": 2
        },
        {
-        "text": "Nachmessung bei abgeschalteter Anlage 60 Ohm, Schirmauflage und Klemmen am neuen Gerät kontrollieren",
+        "text": "Nachmessung bei abgeschalteter Anlage mit dem Sollwert zweier paralleler Abschlüsse, Schirmauflage und Klemmen am neuen Gerät kontrollieren",
         "punkte": 2
        }
       ]
@@ -13382,7 +13399,8 @@
       },
       "loesung": [
        "Messwerte vorher und nachher",
-       "Hinweis auf die Abschlusseinstellung am Linienende in der Austauschanleitung"
+       "Hinweis auf die Abschlusseinstellung am Linienende in der Austauschanleitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -13617,7 +13635,7 @@
       ],
       "hinweise": [
        {
-        "text": "Leitungslänge wäre mit 125 kbit/s zulässig, aber 60 % Buslast überschreitet 50 %; reine Umstellung reicht nicht",
+        "text": "Leitungslänge wäre mit 125 kbit/s zulässig, aber die Buslast überschreitet dann 50 %; reine Umstellung reicht nicht",
         "punkte": 3
        }
       ]
@@ -13640,7 +13658,7 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Lösung mit Beschreibung, z. B. Bus in zwei Segmente teilen, über CAN-Bridge oder Gateway verbunden; Längengrenze gilt je Segment (ein Repeater hilft nicht), jedes Segment unter 250 m mit 250 kbit/s bei 30 %",
+        "text": "je richtige Lösung mit Beschreibung, z. B. Bus in zwei Segmente teilen, über CAN-Bridge oder Gateway verbunden; Längengrenze gilt je Segment (ein Repeater hilft nicht), jedes Segment unter 250 m mit 250 kbit/s bei geringer Buslast",
         "punkte": 3
        },
        {
@@ -13865,7 +13883,8 @@
        "Signalleitung getrennt von Leistungsleitungen verlegen, mit Abstand oder Trennsteg",
        "geschirmte, paarig verdrillte Signalleitung mit großflächig aufgelegtem Schirm",
        "Motorleitung geschirmt ausführen, Schirm beidseitig auflegen, Netzfilter prüfen",
-       "Potenzialausgleich zwischen Maschine und Schaltschrank herstellen"
+       "Potenzialausgleich zwischen Maschine und Schaltschrank herstellen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14296,7 +14315,7 @@
       ],
       "hinweise": [
        {
-        "text": "Stunden davor und danach haben ebenfalls je 1 760 Impulse (64 980 − 63 220 und 2 964 − 1 204)",
+        "text": "Stunden davor und danach haben ebenfalls dieselbe Impulszahl (64 980 − 63 220 und 2 964 − 1 204)",
         "punkte": 3
        }
       ]
@@ -14623,7 +14642,8 @@
       },
       "loesung": [
        "defekter RS-485-Treiberbaustein, der die Leitung auf Masse zieht",
-       "Kurzschluss zwischen Leitung B und Masse oder Schirm im Stecker oder in der Stichleitung"
+       "Kurzschluss zwischen Leitung B und Masse oder Schirm im Stecker oder in der Stichleitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14667,7 +14687,8 @@
       "loesung": [
        "Fehlerbild und Versuchsreihe mit Ergebnissen",
        "gefundener Teilnehmer, Ursache, getauschtes Teil mit Seriennummer",
-       "Funktionstest und Stillstandszeit"
+       "Funktionstest und Stillstandszeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15201,7 +15222,7 @@
       ],
       "hinweise": [
        {
-        "text": "162 ms passen zum Maximalwert der Statistik und liegen über der Grenze von 150 ms",
+        "text": "die berechnete Zykluszeit passt zum Maximalwert der Statistik und liegt über der Grenze von 150 ms",
         "punkte": 3
        }
       ]
@@ -15337,7 +15358,8 @@
       },
       "loesung": [
        "Auswertung in einen eigenen zeitgesteuerten Programmteil auslagern, der je Aufruf nur kurz rechnet",
-       "Auswertung in ein Edge-Gerät auslagern, das die Rohdaten über OPC UA liest"
+       "Auswertung in ein Edge-Gerät auslagern, das die Rohdaten über OPC UA liest",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -15917,7 +15939,8 @@
       },
       "loesung": [
        "feste Port-Einstellungen im Netzplan",
-       "Alarmschwelle für die Zähler im Monitoring"
+       "Alarmschwelle für die Zähler im Monitoring",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -16127,7 +16150,8 @@
       "loesung": [
        "verbindliche IP-Adressliste mit Bereichen für feste Adressen, DHCP und Reserve",
        "jede Änderung an Router oder DHCP vorher mit der Liste abgleichen",
-       "DHCP Snooping und ARP-Überwachung am Switch melden doppelte Adressen"
+       "DHCP Snooping und ARP-Überwachung am Switch melden doppelte Adressen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -16169,8 +16193,8 @@
       [
        "P-02",
        "870",
-       "1 169",
-       "222",
+       "1 119",
+       "185",
        "−121 dBm",
        "−14 dB"
       ],
@@ -16185,8 +16209,8 @@
       [
        "P-04",
        "2 010",
-       "2 309",
-       "240",
+       "2 249",
+       "192",
        "−101 dBm",
        "5 dB"
       ]
@@ -16227,13 +16251,10 @@
           "loesung": [
            "3,00",
            "3.00",
-           "3",
            "3,00 %",
            "3,00%",
            "3.00 %",
-           "3.00%",
-           "3 %",
-           "3%"
+           "3.00%"
           ],
           "punkte": 1
          }
@@ -16242,7 +16263,7 @@
          "P-02",
          {
           "loesung": [
-           "300"
+           "250"
           ],
           "punkte": 1
          },
@@ -16250,13 +16271,10 @@
           "loesung": [
            "26,00",
            "26.00",
-           "26",
            "26,00 %",
            "26,00%",
            "26.00 %",
-           "26.00%",
-           "26 %",
-           "26%"
+           "26.00%"
           ],
           "punkte": 1
          }
@@ -16273,13 +16291,10 @@
           "loesung": [
            "1,00",
            "1.00",
-           "1",
            "1,00 %",
            "1,00%",
            "1.00 %",
-           "1.00%",
-           "1 %",
-           "1%"
+           "1.00%"
           ],
           "punkte": 1
          }
@@ -16288,7 +16303,7 @@
          "P-04",
          {
           "loesung": [
-           "300"
+           "240"
           ],
           "punkte": 1
          },
@@ -16296,13 +16311,10 @@
           "loesung": [
            "20,00",
            "20.00",
-           "20",
            "20,00 %",
            "20,00%",
            "20.00 %",
-           "20.00%",
-           "20 %",
-           "20%"
+           "20.00%"
           ],
           "punkte": 1
          }
@@ -16314,7 +16326,7 @@
       ],
       "loesung": [
        "Gesendet = letzter FCnt − erster FCnt + 1, Verlustrate = (gesendet − empfangen) / gesendet · 100 %.",
-       "P-01: 300, 9 verloren, 3,00 %. P-02: 300, 78 verloren, 26,00 %. P-03: 300, 3 verloren, 1,00 %. P-04: 300, 60 verloren, 20,00 %."
+       "P-01: 300, 9 verloren, 3,00 %. P-02: 250, 65 verloren, 26,00 %. P-03: 300, 3 verloren, 1,00 %. P-04: 240, 48 verloren, 20,00 %."
       ]
      },
      {
@@ -16590,7 +16602,7 @@
       ],
       "hinweise": [
        {
-        "text": "Antrieb misst das Signal gegen seinen eigenen Bezugsanschluss; der liegt durch den Versorgungsstrom um 0,95 V höher als der Bezug an der Steuerung, das Signal ist um diesen Betrag kleiner",
+        "text": "Antrieb misst das Signal gegen seinen eigenen Bezugsanschluss; der liegt durch den Versorgungsstrom um den Spannungsfall auf der Leitung höher als der Bezug an der Steuerung, das Signal ist um diesen Betrag kleiner",
         "punkte": 3
        }
       ]
@@ -16967,7 +16979,7 @@
       ],
       "hinweise": [
        {
-        "text": "ohne Anzeige 600 Ohm: reicht genau für 20 mA ohne Reserve, aber über 571,43 Ohm; Fehlerstrom 21 mA nicht möglich, Störung nicht sicher erkannt; reicht nicht",
+        "text": "ohne Anzeige reicht die Bürde genau für 20 mA ohne Reserve, aber nicht für den Fehlerstrom 21 mA, Störung nicht sicher erkannt; reicht nicht",
         "punkte": 3
        }
       ]
@@ -17587,7 +17599,8 @@
       "loesung": [
        "Ursache: NAT-Zeitlimit 120 s gegen Heartbeat 300 s",
        "geänderte Parameter je Ladepunkt",
-       "Testergebnis, Datum und Name"
+       "Testergebnis, Datum und Name",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -17880,7 +17893,8 @@
       "loesung": [
        "Portbelegung mit Klassen, Prioritäten und gemessener Leistung",
        "eingestellter Vergabemodus und verbleibende Reserve im Netzplan",
-       "Warnung im Monitoring bei etwa 80 % des Budgets"
+       "Warnung im Monitoring bei etwa 80 % des Budgets",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18172,7 +18186,8 @@
       "loesung": [
        "Empfangsleistung an beiden Enden (Soll etwa −8,4 dBm)",
        "OTDR-Messkurve als Referenz",
-       "Zahl der MRP-Ereignisse über mehrere Tage"
+       "Zahl der MRP-Ereignisse über mehrere Tage",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18441,7 +18456,8 @@
        "Zeitraum und betroffene Anlagen",
        "Messwerte am Port",
        "Ursache und Sofortmaßnahme",
-       "umgesetzte Verbesserungen und Regel: Netzänderungen nur nach Freigabe mit Eintrag im Netzplan"
+       "umgesetzte Verbesserungen und Regel: Netzänderungen nur nach Freigabe mit Eintrag im Netzplan",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18590,7 +18606,7 @@
       ],
       "hinweise": [
        {
-        "text": "Sensor arbeitet mit dem Werkswert 1 200 mm; 803 mm ist kleiner, deshalb wird das Bit gesetzt",
+        "text": "Sensor arbeitet mit dem Werkswert 1 200 mm; der gemessene Abstand ist kleiner, deshalb wird das Bit gesetzt",
         "punkte": 3
        }
       ]
@@ -18640,7 +18656,7 @@
       ],
       "hinweise": [
        {
-        "text": "leeres Band müsste etwa 1 000 mm ergeben, gemessen 803 mm: Sensor tiefer oder schräg montiert oder etwas im Strahl; nur 3 mm über 800 mm, Erkennung auch mit altem Schaltpunkt unsicher",
+        "text": "leeres Band müsste etwa 1 000 mm ergeben, gemessen deutlich weniger: Sensor tiefer oder schräg montiert oder etwas im Strahl; nur knapp über 800 mm, Erkennung auch mit altem Schaltpunkt unsicher",
         "punkte": 3
        }
       ]
@@ -18702,7 +18718,8 @@
       },
       "loesung": [
        "Datenhaltung für alle IO-Link-Ports der Anlage einschalten",
-       "Prüfschritt mit Sollwerten für Abstand und Schaltbits in die Tauschanleitung"
+       "Prüfschritt mit Sollwerten für Abstand und Schaltbits in die Tauschanleitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18866,7 +18883,7 @@
         "punkte": 2
        },
        {
-        "text": "prüfen: WKC wieder 16, alle Klemmen im Betriebszustand, Abfüllung im Handbetrieb",
+        "text": "prüfen: WKC wieder auf dem Sollwert, alle Klemmen im Betriebszustand, Abfüllung im Handbetrieb",
         "punkte": 2
        }
       ]
@@ -18886,7 +18903,8 @@
        "Fehlerbild mit WKC 13 und Auswertung der Abbruchstelle",
        "Ursache und getauschte Teile",
        "Testergebnis und Stillstandszeit",
-       "Hinweis an die Reinigung, dass Leitungen nicht verlegt werden dürfen"
+       "Hinweis an die Reinigung, dass Leitungen nicht verlegt werden dürfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18954,7 +18972,8 @@
        "Sollwert: gewünschte Badtemperatur 55 °C",
        "Istwert: gemessene Temperatur des Bads",
        "Stellgröße: Heizleistung in %",
-       "Störgröße: kalte Werkstücke im Bad oder Raumtemperatur"
+       "Störgröße: kalte Werkstücke im Bad oder Raumtemperatur",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19058,7 +19077,7 @@
       ],
       "hinweise": [
        {
-        "text": "Abweichung mit Kp = 20 %/K",
+        "text": "Abweichung mit dem Kp aus ba)",
         "punkte": 1
        },
        {
@@ -19114,7 +19133,7 @@
       ],
       "hinweise": [
        {
-        "text": "Kp falsch übernommen (2 statt 20 %/K), z. B. durch einen Tippfehler bei der Übertragung der Parameter",
+        "text": "Kp falsch übernommen, um den Faktor 10 zu klein, z. B. durch einen Tippfehler bei der Übertragung der Parameter",
         "punkte": 2
        }
       ]
@@ -19137,7 +19156,7 @@
       ],
       "hinweise": [
        {
-        "text": "Kp wieder auf 20 %/K setzen",
+        "text": "Kp wieder auf den Wert aus ba) setzen",
         "punkte": 2
        },
        {
@@ -19463,7 +19482,7 @@
       ],
       "hinweise": [
        {
-        "text": "kleine Hysterese verzehnfacht die Schaltspiele; 10 000 h sind rund 417 Tage Dauerbetrieb, passt zu gut einem Jahr",
+        "text": "kleine Hysterese verzehnfacht die Schaltspiele; die berechnete Lebensdauer passt zum Ausfall nach gut einem Jahr Dauerbetrieb",
         "punkte": 3
        }
       ]
@@ -19633,7 +19652,12 @@
        "einheit": "Stufe",
        "ergebnis": 30,
        "toleranz": 0,
+       "ersatz_ergebnis": 23,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit einer Auflösung von 0,50 Pa je Stufe."
       },
       "anlagen": [
        "1"
@@ -19660,7 +19684,12 @@
        "einheit": "Stufe",
        "ergebnis": 31,
        "toleranz": 0,
+       "ersatz_ergebnis": 24,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit einer Auflösung von 0,50 Pa je Stufe."
       },
       "anlagen": [
        "1"
@@ -19696,7 +19725,7 @@
       ],
       "hinweise": [
        {
-        "text": "12,1 Pa liegt zwischen Stufe 30 und 31 (12,1 / 0,390625 = 30,98); kleinstes Rauschen lässt den Wandler springen",
+        "text": "12,1 Pa liegt zwischen zwei Stufen; kleinstes Rauschen lässt den Wandler zwischen beiden springen",
         "punkte": 2
        },
        {
@@ -19768,7 +19797,8 @@
       "loesung": [
        "Ergebnis mit Prüfwerten im Qualifizierungsprotokoll",
        "Moduleinstellung (Auflösung, Messbereich)",
-       "Prüfschritt Auflösung und Messbereich in der Tauschanleitung"
+       "Prüfschritt Auflösung und Messbereich in der Tauschanleitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -19855,7 +19885,7 @@
       ],
       "hinweise": [
        {
-        "text": "Außenringschaden erscheint bei 220 Hz; dort gibt es keine Schadensfrequenz, Befund nicht zugeordnet, obwohl der Schaden real ist",
+        "text": "Außenringschaden erscheint als Spiegelfrequenz; dort gibt es keine Schadensfrequenz, Befund nicht zugeordnet, obwohl der Schaden real ist",
         "punkte": 3
        }
       ]
@@ -20027,7 +20057,7 @@
       ],
       "hinweise": [
        {
-        "text": "nach der Umstellung Ausschlag bei 780 Hz sichtbar, bei 220 Hz verschwunden; Vergleich mit dem tragbaren Analysator",
+        "text": "nach der Umstellung Ausschlag bei 780 Hz sichtbar, die Spiegelfrequenz verschwunden; Vergleich mit dem tragbaren Analysator",
         "punkte": 2
        }
       ]
@@ -20046,7 +20076,8 @@
       "loesung": [
        "alte und neue Abtastrate sowie Filtereinstellung",
        "Vergleichsspektren",
-       "Empfehlung, den Lagertausch einzuplanen"
+       "Empfehlung, den Lagertausch einzuplanen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -20244,7 +20275,7 @@
       ],
       "hinweise": [
        {
-        "text": "0x66 vorn: Exponent 1100 1100 = 204, minus 127 = 77; Mantisse etwa 1,80, Wert 1,80 · 2 hoch 77 etwa 2,72 · 10 hoch 23",
+        "text": "0x66 vorn: Exponent 1100 1100 = 204, minus 127 = 77; Wert in der Größenordnung 10 hoch 23",
         "punkte": 2
        },
        {
@@ -20860,7 +20891,8 @@
        "Einstellungen je Access Point",
        "Messwerte vorher und nachher",
        "Freigabe durch die Logistik",
-       "Vorgabe für Fremdfirmen zum Einrichten von Access Points"
+       "Vorgabe für Fremdfirmen zum Einrichten von Access Points",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -21061,7 +21093,7 @@
       ],
       "hinweise": [
        {
-        "text": "15,02 Tage nach der Inbetriebnahme vor 16 Tagen war der Speicher gestern voll: seitdem kann das Gateway keine Werte mehr schreiben und weitergeben",
+        "text": "die berechnete Dauer passt zur Inbetriebnahme vor 16 Tagen, der Speicher lief gestern voll: seitdem kann das Gateway keine Werte mehr schreiben und weitergeben",
         "punkte": 3
        }
       ]
@@ -21163,7 +21195,8 @@
       "loesung": [
        "Protokollstufe auf Info oder Warnung zurücksetzen, alte Debug-Protokolle nach Sicherung löschen",
        "Protokollrotation einrichten, z. B. höchstens 7 Dateien zu je 50 MB",
-       "Aufbewahrungsdauer für Messwerte festlegen und ältere Werte nach der Übertragung automatisch löschen"
+       "Aufbewahrungsdauer für Messwerte festlegen und ältere Werte nach der Übertragung automatisch löschen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21385,7 +21418,8 @@
        "Ursache (fehlende Reservierungen nach Routertausch)",
        "durchgeführte Maßnahmen",
        "Ergebnis der Probe-Rufe",
-       "Name und Datum"
+       "Name und Datum",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21670,7 +21704,8 @@
        "Rückfall mit Uhrzeit",
        "Dauer des Gelbblinkens",
        "verantwortliche Person",
-       "weiteres Vorgehen"
+       "weiteres Vorgehen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -21939,7 +21974,8 @@
       "loesung": [
        "Ursache der höheren Luftfeuchte beseitigen, z. B. Zuluft trocknen oder Kondensation verhindern",
        "Sonde mit Kompensation von Anhaftungen oder berührungsloses Verfahren wie Radar einsetzen",
-       "Leerwert nach jeder Entleerung automatisch mitschreiben, Wartungsmeldung über 8 %"
+       "Leerwert nach jeder Entleerung automatisch mitschreiben, Wartungsmeldung über 8 %",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -22419,7 +22455,7 @@
       ],
       "hinweise": [
        {
-        "text": "geeignet: liegt über dem kleinsten zulässigen Widerstand von 966,67 Ohm und die Anstiegszeit liegt unter 1 000 ns",
+        "text": "geeignet: liegt über dem kleinsten zulässigen Widerstand und die Anstiegszeit liegt unter 1 000 ns",
         "punkte": 3
        }
       ]
@@ -23064,9 +23100,7 @@
          {
           "loesung": [
            "1,30",
-           "1.30",
-           "1,3",
-           "1.3"
+           "1.30"
           ],
           "punkte": 1
          }
@@ -23076,9 +23110,7 @@
          {
           "loesung": [
            "1,20",
-           "1.20",
-           "1,2",
-           "1.2"
+           "1.20"
           ],
           "punkte": 1
          }
@@ -23088,9 +23120,7 @@
          {
           "loesung": [
            "1,10",
-           "1.10",
-           "1,1",
-           "1.1"
+           "1.10"
           ],
           "punkte": 1
          }
@@ -23469,7 +23499,8 @@
        "verschmutzter oder zugesetzter Ölkühler",
        "nachlassender Kühlerlüfter",
        "gealtertes Öl",
-       "beginnender Lager- oder Zahnradschaden mit erhöhter Reibung"
+       "beginnender Lager- oder Zahnradschaden mit erhöhter Reibung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -23854,7 +23885,8 @@
       "loesung": [
        "Fehlercodes oder Störmeldetexte mit Zeitstempel",
        "verwendete Etikettensorte und Charge",
-       "Liniengeschwindigkeit zum Zeitpunkt der Störung"
+       "Liniengeschwindigkeit zum Zeitpunkt der Störung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -24156,7 +24188,7 @@
       ],
       [
        "RBG 3 (Gasse mit Langsamdrehern)",
-       "200"
+       "150"
       ]
      ]
     }
@@ -24206,8 +24238,8 @@
          "RBG 3",
          {
           "loesung": [
-           "15 000",
-           "15000"
+           "11 250",
+           "11250"
           ],
           "punkte": 1
          }
@@ -24218,7 +24250,7 @@
        "1"
       ],
       "loesung": [
-       "Drei Monate sind 75 Betriebstage. RBG 1: 75 · 2 000 = 150 000. RBG 2: 75 · 1 000 = 75 000. RBG 3: 75 · 200 = 15 000."
+       "Drei Monate sind 75 Betriebstage. RBG 1: 75 · 2 000 = 150 000. RBG 2: 75 · 1 000 = 75 000. RBG 3: 75 · 150 = 11 250."
       ]
      },
      {
@@ -24243,7 +24275,7 @@
         "punkte": 3
        },
        {
-        "text": "RBG 3 wird mit 15 000 Doppelspielen viel zu früh gewartet",
+        "text": "RBG 3 wird weit unter 60 000 Doppelspielen und damit viel zu früh gewartet",
         "punkte": 3
        }
       ]
@@ -24252,14 +24284,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jedes Gerät das Wartungsintervall in Betriebstagen nach Herstellervorgabe und die Zahl der Wartungen je Jahr."
+       "Ergänzen Sie für jedes Gerät das Intervall bis 60 000 Doppelspiele in Betriebstagen und die Zahl der Wartungen je Jahr nach Herstellervorgabe."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Gerät",
-        "Intervall in Betriebstagen",
+        "Betriebstage bis 60 000 Doppelspiele",
         "Wartungen je Jahr"
        ],
        "zeilen": [
@@ -24297,7 +24329,7 @@
          "RBG 3",
          {
           "loesung": [
-           "300"
+           "400"
           ],
           "punkte": 1
          },
@@ -24314,7 +24346,7 @@
        "1"
       ],
       "loesung": [
-       "RBG 1: 60 000 / 2 000 = 30 Betriebstage, 300 / 30 = 10 Wartungen. RBG 2: 60 Betriebstage, 5 Wartungen. RBG 3: 300 Betriebstage, das ist genau die Höchstgrenze von 12 Monaten, 1 Wartung."
+       "RBG 1: 60 000 / 2 000 = 30 Betriebstage, 300 / 30 = 10 Wartungen. RBG 2: 60 Betriebstage, 5 Wartungen. RBG 3: 60 000 / 150 = 400 Betriebstage, das liegt über der Höchstgrenze von 12 Monaten (300 Betriebstage), also 1 Wartung je Jahr."
       ]
      },
      {
@@ -26151,7 +26183,8 @@
        "Minuten mit zu geringem Überdruck je Tag ohne Türöffnung",
        "aktueller Filterdifferenzdruck in Prozent der Wechselgrenze",
        "Zuluft-Volumenstrom in Prozent des Sollwerts",
-       "Zahl der Unterschreitungen je Tag"
+       "Zahl der Unterschreitungen je Tag",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -26716,7 +26749,7 @@
       ],
       "hinweise": [
        {
-        "text": "die Stromgrenze nach etwa 1,4 Monaten, also etwa 43 Tagen, deutlich vor der Wartung nach Öffnungszahl in 100 Tagen; wegen des wachsenden Anstiegs eher noch früher",
+        "text": "die Stromgrenze, deutlich vor der Wartung nach Öffnungszahl; wegen des wachsenden Anstiegs eher noch früher",
         "punkte": 3
        }
       ]
@@ -26735,7 +26768,8 @@
       "loesung": [
        "trockenes oder verschlissenes Getriebe",
        "falsch eingestellte Ausgleichsfeder des Schrankenbaums",
-       "beschädigter, schwererer Schrankenbaum oder schwergängige Lager"
+       "beschädigter, schwererer Schrankenbaum oder schwergängige Lager",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -27038,7 +27072,7 @@
       ],
       "hinweise": [
        {
-        "text": "30 Stunden mit 11,33 € je Stunde gegenüber 11,50 €, weil sich die Ausschussquote im letzten Abschnitt verdoppelt; zusätzlich weniger Belastung für Antrieb und Werkstück",
+        "text": "30 Stunden mit den geringeren Kosten je Stunde, weil sich die Ausschussquote im letzten Abschnitt verdoppelt; zusätzlich weniger Belastung für Antrieb und Werkstück",
         "punkte": 3
        }
       ]
@@ -27956,7 +27990,7 @@
       [
        "Januar",
        "92 000",
-       "2 300"
+       "2 000"
       ],
       [
        "Februar",
@@ -27996,7 +28030,7 @@
          "Januar",
          {
           "loesung": [
-           "40"
+           "46"
           ],
           "punkte": 1
          }
@@ -28025,7 +28059,7 @@
        "1"
       ],
       "loesung": [
-       "Januar: 92 000 / 2 300 = 40 kWh. Februar: 84 000 / 2 400 = 35 kWh. März: 70 200 / 2 600 = 27 kWh."
+       "Januar: 92 000 / 2 000 = 46 kWh. Februar: 84 000 / 2 400 = 35 kWh. März: 70 200 / 2 600 = 27 kWh."
       ]
      },
      {
@@ -28101,7 +28135,7 @@
       ],
       "hinweise": [
        {
-        "text": "Nachtverbrauch mal 40 %",
+        "text": "Nachtverbrauch mal Einsparanteil",
         "punkte": 1
        }
       ]
@@ -28733,7 +28767,7 @@
       ],
       "hinweise": [
        {
-        "text": "Bedarf 364 durch neue Kapazität",
+        "text": "Bedarf aus ac) durch neue Kapazität",
         "punkte": 1
        }
       ]
@@ -29015,7 +29049,7 @@
       ],
       "hinweise": [
        {
-        "text": "nein, beide Werte verletzen die Vorgabe: 22 % statt höchstens 5 % Überschwingen und 12 statt höchstens 10 Minuten Ausregelzeit",
+        "text": "nein, beide Werte verletzen die Vorgabe: Überschwingen über 5 % und Ausregelzeit über 10 Minuten",
         "punkte": 3
        }
       ]
@@ -29059,7 +29093,7 @@
       ],
       "hinweise": [
        {
-        "text": "Bleche erhalten bis zu 11 K mehr Hitze und werden zu dunkel; nach dem Unterschwingen auf 225 °C werden andere zu hell, die Qualität schwankt",
+        "text": "Bleche erhalten deutlich mehr Hitze und werden zu dunkel; nach dem Unterschwingen auf 225 °C werden andere zu hell, die Qualität schwankt",
         "punkte": 3
        }
       ]
@@ -30171,7 +30205,7 @@
       ],
       "hinweise": [
        {
-        "text": "Mitte erreicht 86,4 % der Lebensdauer, wegen Streuung fallen einzelne Ventile früher aus oder schalten langsamer; Rand nach 24 Monaten erst bei 14,4 %, zu früh getauscht; Intervall passt für keine Gruppe",
+        "text": "Mitte erreicht einen großen Teil der Lebensdauer, wegen Streuung fallen einzelne Ventile früher aus oder schalten langsamer; Rand nach 24 Monaten erst bei 14,4 %, zu früh getauscht; Intervall passt für keine Gruppe",
         "punkte": 3
        }
       ]
@@ -31021,7 +31055,7 @@
       ],
       "hinweise": [
        {
-        "text": "ab etwa dem 16. Tag misst die Sonde um mehr als 0,10 falsch, die Regelung stellt den pH-Wert falsch ein; in der vierten Woche 0,13 bis 0,18, passt zu sieben von neun Reklamationen",
+        "text": "ab etwa dem 16. Tag misst die Sonde um mehr als 0,10 falsch, die Regelung stellt den pH-Wert falsch ein; in der vierten Woche am größten, passt zu sieben von neun Reklamationen",
         "punkte": 3
        }
       ]
@@ -31043,7 +31077,7 @@
       ],
       "hinweise": [
        {
-        "text": "alle 14 Tage: Abweichung bleibt bei höchstens etwa 0,09 unter der Grenze, mit kleiner Reserve für schneller driftende Sonden",
+        "text": "alle 14 Tage: Abweichung bleibt unter der Grenze von 0,10, mit kleiner Reserve für schneller driftende Sonden",
         "punkte": 3
        }
       ]
@@ -31353,11 +31387,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Mittelwert von 1,62 s liegt weit unter der Grenze und täuscht einen funktionierenden Ablauf vor. Entscheidend ist aber jeder einzelne Koffer, der die Grenze überschreitet."
+       "Der Mittelwert von der Mittelwert liegt weit unter der Grenze und täuscht einen funktionierenden Ablauf vor. Entscheidend ist aber jeder einzelne Koffer, der die Grenze überschreitet."
       ],
       "hinweise": [
        {
-        "text": "1,62 s liegt weit unter der Grenze und täuscht einen funktionierenden Ablauf vor; entscheidend ist jeder einzelne Koffer über der Grenze",
+        "text": "der Mittelwert liegt weit unter der Grenze und täuscht einen funktionierenden Ablauf vor; entscheidend ist jeder einzelne Koffer über der Grenze",
         "punkte": 3
        }
       ]
@@ -31379,7 +31413,7 @@
       ],
       "hinweise": [
        {
-        "text": "Anteil der Antworten über 2,5 s oder ein hohes Quantil, z. B. das 99-%-Quantil, das unter 2,5 s liegen muss",
+        "text": "Anteil der Antworten über der Grenze oder ein hohes Quantil, z. B. das 99-%-Quantil, das unter der Grenze liegen muss",
         "punkte": 2
        }
       ]
@@ -31541,8 +31575,7 @@
          {
           "loesung": [
            "118,0",
-           "118.0",
-           "118"
+           "118.0"
           ],
           "punkte": 1
          }
@@ -31778,7 +31811,8 @@
       "loesung": [
        "Verschattung, z. B. durch Bewuchs",
        "mehrere defekte Module oder Bypassdioden im String",
-       "korrodierter Steckverbinder mit hohem Übergangswiderstand"
+       "korrodierter Steckverbinder mit hohem Übergangswiderstand",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -32466,22 +32500,10 @@
           "loesung": [
            "99,800",
            "99.800",
-           "99,8",
-           "99.8",
            "99,800 %",
            "99,800%",
            "99.800 %",
-           "99.800%",
-           "99,8 %",
-           "99,8%",
-           "99.8 %",
-           "99.8%",
-           "99,80",
-           "99.80",
-           "99,80 %",
-           "99,80%",
-           "99.80 %",
-           "99.80%"
+           "99.800%"
           ],
           "punkte": 1
          }
@@ -32506,22 +32528,10 @@
           "loesung": [
            "99,800",
            "99.800",
-           "99,8",
-           "99.8",
            "99,800 %",
            "99,800%",
            "99.800 %",
-           "99.800%",
-           "99,8 %",
-           "99,8%",
-           "99.8 %",
-           "99.8%",
-           "99,80",
-           "99.80",
-           "99,80 %",
-           "99,80%",
-           "99.80 %",
-           "99.80%"
+           "99.800%"
           ],
           "punkte": 1
          }
@@ -32713,11 +32723,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Sicherheitskette stört am häufigsten, fast sechsmal im Jahr stehen Fahrgäste vor einer stehenden Rolltreppe. Die Stufenkette verursacht mit 26,28 h die meiste Ausfallzeit."
+       "Die Sicherheitskette stört am häufigsten, fast sechsmal im Jahr stehen Fahrgäste vor einer stehenden Rolltreppe. Die Stufenkette verursacht die meiste Ausfallzeit."
       ],
       "hinweise": [
        {
-        "text": "Sicherheitskette stört am häufigsten, fast sechsmal im Jahr; Stufenkette verursacht mit 26,28 h die meiste Ausfallzeit",
+        "text": "Sicherheitskette stört am häufigsten, fast sechsmal im Jahr; Stufenkette verursacht die meiste Ausfallzeit",
         "punkte": 3
        }
       ]
@@ -33316,11 +33326,11 @@
       ],
       "hinweise": [
        {
-        "text": "Station stoppen, V9, V10 und alle seither verschraubten Teile sperren und nachprüfen",
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Station stoppen, V9, V10 und alle seither verschraubten Teile sperren und nachprüfen",
         "punkte": 2
        },
        {
-        "text": "Schrauber prüfen und instand setzen, danach Erstteilprüfung mit dem Prüfschlüssel",
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Schrauber prüfen und instand setzen, danach Erstteilprüfung mit dem Prüfschlüssel",
         "punkte": 2
        }
       ]
@@ -33794,7 +33804,7 @@
       ],
       "hinweise": [
        {
-        "text": "erste Meldung vom Greifer R1, 0,9 s vor dem Druckabfall in der Hauptleitung; Druckverlust zuerst am Greifer spricht für ein Leck am Roboter, z. B. geplatzter Schlauch oder undichtes Ventil",
+        "text": "Greifer R1 meldet zuerst, 0,9 s vor dem Druckabfall in der Hauptleitung; Druckverlust zuerst am Greifer spricht für ein Leck am Roboter, z. B. geplatzter Schlauch oder undichtes Ventil",
         "punkte": 3
        }
       ]
@@ -34090,7 +34100,7 @@
       ],
       "hinweise": [
        {
-        "text": "Server tastet intern ab und muss keine 200 Anfragen je Sekunde einzeln beantworten; unveränderte Werte werden nicht übertragen, CPU- und Netzlast sinken",
+        "text": "Server tastet intern ab und muss nicht jede Anfrage einzeln beantworten; unveränderte Werte werden nicht übertragen, CPU- und Netzlast sinken",
         "punkte": 3
        }
       ]
@@ -34771,9 +34781,7 @@
          {
           "loesung": [
            "2,50",
-           "2.50",
-           "2,5",
-           "2.5"
+           "2.50"
           ],
           "punkte": 1
          }
@@ -34783,9 +34791,7 @@
          {
           "loesung": [
            "2,60",
-           "2.60",
-           "2,6",
-           "2.6"
+           "2.60"
           ],
           "punkte": 1
          }
@@ -34805,8 +34811,7 @@
          {
           "loesung": [
            "4,00",
-           "4.00",
-           "4"
+           "4.00"
           ],
           "punkte": 1
          }
@@ -34816,9 +34821,7 @@
          {
           "loesung": [
            "4,50",
-           "4.50",
-           "4,5",
-           "4.5"
+           "4.50"
           ],
           "punkte": 1
          }
@@ -34852,22 +34855,16 @@
           "loesung": [
            "−20,00",
            "−20.00",
-           "−20",
            "−20,00 %",
            "−20,00%",
            "−20.00 %",
            "−20.00%",
-           "−20 %",
-           "−20%",
            "-20,00",
            "-20.00",
-           "-20",
            "-20,00 %",
            "-20,00%",
            "-20.00 %",
-           "-20.00%",
-           "-20 %",
-           "-20%"
+           "-20.00%"
           ],
           "punkte": 1
          }
@@ -34878,22 +34875,16 @@
           "loesung": [
            "−35,00",
            "−35.00",
-           "−35",
            "−35,00 %",
            "−35,00%",
            "−35.00 %",
            "−35.00%",
-           "−35 %",
-           "−35%",
            "-35,00",
            "-35.00",
-           "-35",
            "-35,00 %",
            "-35,00%",
            "-35.00 %",
-           "-35.00%",
-           "-35 %",
-           "-35%"
+           "-35.00%"
           ],
           "punkte": 1
          }
@@ -35231,6 +35222,1364 @@
        {
         "text": "oder wenn sie außerhalb der üblichen Nutzungszeiten auftritt",
         "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u785",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 785,
+   "firma": "Wasserwerk Moorquelle",
+   "ausgangssituation": [
+    "Im Wasserwerk Moorquelle fragt der Leitstand die SPS der Reinwasserpumpen per Modbus TCP ab. Leitstand (10.40.1.5) und SPS (10.40.1.10) liegen im selben Netz 10.40.1.0/24 hinter einem unverwalteten Switch.",
+    "Ein Mitarbeiter bemerkt, dass Schaltbefehle verzögert ankommen und gelegentlich falsche Drücke angezeigt werden. Für die Analyse wurde der Verkehr mit Netzwerk-TAPs mitgeschnitten (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mitschnitt (Auszug)",
+     "spalten": [
+      "Zeit",
+      "Quelle MAC",
+      "Meldung"
+     ],
+     "zeilen": [
+      [
+       "08:00:01",
+       "00:1b:1b:aa:10:01",
+       "ARP: 10.40.1.10 ist bei 00:1b:1b:aa:10:01"
+      ],
+      [
+       "08:03:12",
+       "3c:52:82:7e:44:09",
+       "ARP: 10.40.1.10 ist bei 3c:52:82:7e:44:09"
+      ],
+      [
+       "08:03:12",
+       "3c:52:82:7e:44:09",
+       "ARP: 10.40.1.5 ist bei 3c:52:82:7e:44:09"
+      ],
+      [
+       "08:03:14",
+       "3c:52:82:7e:44:09",
+       "ARP: 10.40.1.10 ist bei 3c:52:82:7e:44:09"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gefälschte ARP-Antworten zwischen Leitstand und SPS",
+    "punkte": 23,
+    "einleitung": [
+     "Die MAC-Adresse 3c:52:82:7e:44:09 gehört zu einem Messrechner, den ein externer Dienstleister vor zwei Tagen im Schaltschrank angeschlossen hat. Die Pumpen können vor Ort von Hand betrieben werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie anhand von Anlage 1, welches Gerät die gefälschten ARP-Antworten sendet und welche beiden IP-Adressen es für sich beansprucht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Angabe",
+        "Eintrag"
+       ],
+       "zeilen": [
+        [
+         "sendendes Gerät",
+         {
+          "loesung": [
+           "Messrechner",
+           "Messrechner des Dienstleisters",
+           "der Messrechner"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "beanspruchte Adresse der SPS",
+         {
+          "loesung": [
+           "10.40.1.10"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "beanspruchte Adresse des Leitstands",
+         {
+          "loesung": [
+           "10.40.1.5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Messrechner (3c:52:82:7e:44:09) behauptet ab 08:03:12, sowohl 10.40.1.10 (SPS) als auch 10.40.1.5 (Leitstand) zu besitzen."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welcher Angriff stattfindet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es findet ein Man-in-the-Middle-Angriff durch ARP-Spoofing statt. Der Messrechner sendet unaufgeforderte ARP-Antworten. Danach schicken Leitstand und SPS ihren gesamten Modbus-Verkehr an ihn, und er leitet ihn weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "ARP-Spoofing als Man-in-the-Middle-Angriff: Leitstand und SPS schicken ihren Verkehr an den Messrechner, der ihn weiterleitet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Angreifer bei Modbus TCP Messwerte und Schaltbefehle verändern kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Modbus TCP ist weder verschlüsselt noch authentifiziert. Der Angreifer kann Werte mitlesen und verändern, Befehle verzögern, verwerfen oder selbst erzeugen, ohne dass Leitstand oder SPS das bemerken. Das passt zu den verzögerten Befehlen und falschen Drücken."
+      ],
+      "hinweise": [
+       {
+        "text": "Modbus TCP ist weder verschlüsselt noch authentifiziert: mitlesen, verändern, verzögern oder eigene Befehle erzeugen fällt nicht auf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Sofortmaßnahmen, ohne die Wasserversorgung zu gefährden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Den Messrechner vom Netz trennen, aber nicht ausschalten.",
+       "Die Pumpen bis zur Klärung vor Ort überwachen, bei Bedarf im Handbetrieb, und die angezeigten Drücke mit den Manometern vergleichen.",
+       "Die ARP-Tabellen von Leitstand und SPS prüfen und bei Bedarf leeren, den Mitschnitt sichern und den Vorfall an den Sicherheitsbeauftragten melden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Messrechner vom Netz trennen, aber nicht ausschalten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Pumpen bis zur Klärung vor Ort überwachen, angezeigte Drücke mit den Manometern vergleichen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. ARP-Tabellen von Leitstand und SPS prüfen und leeren, Mitschnitt sichern, Vorfall dem Sicherheitsbeauftragten melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Messrechner nur vom Netz getrennt und nicht ausgeschaltet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im laufenden Rechner bleiben Spuren erhalten, etwa laufende Prozesse, offene Verbindungen und der Inhalt des Arbeitsspeichers. Sie gehen beim Ausschalten verloren und werden für die Analyse des Vorfalls gebraucht."
+      ],
+      "hinweise": [
+       {
+        "text": "im laufenden Rechner bleiben Spuren wie Prozesse, Verbindungen und Arbeitsspeicher erhalten, die für die Analyse des Vorfalls gebraucht werden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei dauerhafte Schutzmaßnahmen auf Netzebene."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Den unverwalteten Switch durch einen verwalteten Industrial Switch ersetzen und Dynamic ARP Inspection mit festen Zuordnungen sowie Port Security einschalten. Gefälschte ARP-Antworten werden dann verworfen.",
+       "Freie Ports abschalten und Fremdgeräte nur nach Freigabe in einem eigenen Servicesegment anschließen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Schutzmaßnahme mit Beschreibung, z. B. verwalteter Industrial Switch mit Dynamic ARP Inspection und Port Security, gefälschte ARP-Antworten werden verworfen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Schutzmaßnahme mit Beschreibung, z. B. freie Ports abschalten, Fremdgeräte nur nach Freigabe in einem eigenen Servicesegment anschließen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, die Kommunikation zwischen Leitstand und SPS auf Protokollebene abzusichern."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "OPC UA mit Signieren und Verschlüsseln (SignAndEncrypt)",
+       "Modbus über TLS (Modbus Security)",
+       "verschlüsselter Tunnel, z. B. VPN zwischen Leitstand und SPS",
+       "Überwachung, die Änderungen der ARP-Zuordnung meldet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u786",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 786,
+   "firma": "Nudelfabrik Hartweizen Süd",
+   "ausgangssituation": [
+    "In der Nudelfabrik Hartweizen Süd steht die Verpackungslinie still. Alle Profinet-Geräte melden Kommunikationsfehler, die SPS ist in den sicheren Zustand gegangen. Die Linie hängt an einem Switch mit 100-Mbit/s-Ports.",
+    "An Port 5 hatte ein Dienstleister sein Notebook für eine Messung angeschlossen. Anlage 1 zeigt die Portstatistik des Switches für ein Zeitfenster von 10 Sekunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Portstatistik für 10 Sekunden",
+     "spalten": [
+      "Port",
+      "gesendete Frames",
+      "Framegröße",
+      "Art"
+     ],
+     "zeilen": [
+      [
+       "Port 5",
+       "1 487 500",
+       "64 Byte",
+       "Broadcast"
+      ],
+      [
+       "Port 1 (SPS)",
+       "2 500",
+       "128 Byte",
+       "Unicast"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Paketflut eines Dienstleister-Notebooks stoppt die Profinet-Linie",
+    "punkte": 20,
+    "einleitung": [
+     "Je Frame kommen auf der Leitung 20 Byte für Präambel, Start-Begrenzer und Pausenabstand hinzu. Die Profinet-Geräte arbeiten mit einer Aktualisierungszeit von 4 ms und einem Watchdog-Faktor von 3. 1 Mbit/s = 1 000 000 bit/s."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Frames, die Port 5 je Sekunde sendet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Frames je s",
+       "ergebnis": 148750,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 487 500 Frames / 10 s = 148 750 Frames je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Frames durch das Zeitfenster",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bits, die ein 64-Byte-Frame auf der Leitung belegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "bit",
+       "ergebnis": 672,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(64 Byte + 20 Byte) · 8 = 672 bit"
+      ],
+      "hinweise": [
+       {
+        "text": "20 Byte Zuschlag addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung, die Port 5 auf dem 100-Mbit/s-Link erzeugt, in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.96,
+       "toleranz": 0,
+       "ersatz_ergebnis": 94.08,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 140 000 Frames je Sekunde."
+      },
+      "loesung": [
+       "148 750 · 672 bit/s = 99 960 000 bit/s",
+       "99 960 000 / 100 000 000 · 100 % = 99,96 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenrate auf 100 Mbit/s bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Profinet-Geräte in den sicheren Zustand gehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Switch verteilt Broadcasts an alle Ports, also auch an die Profinet-Geräte. Deren Empfangspuffer und Prozessoren sind überlastet, zyklische Echtzeit-Frames gehen verloren oder kommen zu spät. Der Watchdog bricht die Verbindung ab, das Gerät schaltet seine Ausgänge in den sicheren Zustand."
+      ],
+      "hinweise": [
+       {
+        "text": "der Switch verteilt die Broadcasts an alle Ports; Puffer und Prozessoren der Geräte sind überlastet, zyklische Echtzeit-Frames gehen verloren oder kommen zu spät, der Watchdog bricht die Verbindung ab",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach welcher Zeit ohne gültige Daten ein Gerät in den sicheren Zustand geht, in ms."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 ms · 3 = 12 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualisierungszeit mal Watchdog-Faktor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele 64-Byte-Frames je Sekunde eine Broadcast-Begrenzung von 1 % der Linkkapazität noch durchlässt. Runden Sie auf ganze Frames ab."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Frames je s",
+       "ergebnis": 1488,
+       "toleranz": 0,
+       "ersatz_ergebnis": 1666,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 600 bit je Frame."
+      },
+      "loesung": [
+       "1 % von 100 Mbit/s = 1 000 000 bit/s",
+       "1 000 000 / 672 = 1 488,1, also 1 488 Frames je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "1 % der Linkkapazität ermittelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Maßnahmen gegen solche Paketfluten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Fremdgeräte nur an einem eigenen Serviceport in einem getrennten VLAN anschließen und Port Security einschalten.",
+       "Profinet-Verkehr mit VLAN-Priorität bevorzugen und die Portauslastung überwachen, damit eine Flut sofort gemeldet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Fremdgeräte nur an einem eigenen Serviceport in einem getrennten VLAN anschließen, Port Security einschalten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Profinet-Verkehr priorisieren und die Portauslastung überwachen, damit eine Flut sofort gemeldet wird",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Storm Control die Linie schützt, obwohl das Notebook weiter sendet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Switch verwirft Broadcasts oberhalb der Grenze schon am Eingangsport 5. Die Profinet-Geräte erhalten nur noch eine geringe Broadcast-Last, ihre zyklischen Daten kommen rechtzeitig an, und der Watchdog spricht nicht an."
+      ],
+      "hinweise": [
+       {
+        "text": "der Switch verwirft Broadcasts oberhalb der Grenze am Eingangsport, die Profinet-Geräte erhalten nur noch eine geringe Last und ihre zyklischen Daten kommen rechtzeitig an",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u787",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 787,
+   "firma": "Druckerei Nordblatt",
+   "ausgangssituation": [
+    "Die Druckerei Nordblatt druckt nachts drei Regionalzeitungen. Die Rotationsdruckmaschine wird über vier Bedienrechner mit einem älteren Windows-Betriebssystem gesteuert, die keine Sicherheitsupdates mehr erhalten.",
+    "Ein Servicetechniker des Maschinenlieferanten spielt neue Farbprofile regelmäßig mit seinem eigenen USB-Stick ein. Nach dem letzten Besuch melden zwei Bedienrechner ungewöhnlich hohe Prozessorlast, und im Netz der Druckmaschine tauchen Verbindungsversuche auf Port 445 zu allen Adressen auf."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Aktuelle Regeln an den Bedienrechnern",
+     "zeilen": [
+      "USB-Anschlüsse an den Bedienrechnern sind offen.",
+      "Ein Virenschutz ist installiert, die Signaturen sind 14 Monate alt.",
+      "Das Druckmaschinennetz ist mit dem Büronetz über einen einfachen Router verbunden."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "USB-Stick eines Servicetechnikers an der Druckmaschine",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die aktuellen Regeln an den Bedienrechnern. Die Druckmaschine kann vorübergehend mit zwei Bedienrechnern betrieben werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den wahrscheinlichen Infektionsweg."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Schadsoftware ist vermutlich über den USB-Stick des Technikers auf die Bedienrechner gelangt, zum Beispiel weil der Stick vorher an einem infizierten Rechner steckte. Veraltete Signaturen und fehlende Updates haben die Ausführung nicht verhindert."
+      ],
+      "hinweise": [
+       {
+        "text": "Schadsoftware über den USB-Stick des Technikers, der vorher an einem infizierten Rechner steckte; veraltete Signaturen und fehlende Updates verhinderten die Ausführung nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Verbindungsversuche auf Port 445 besonders gefährlich sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Port 445 gehört zu SMB (Dateifreigaben). Die Verbindungsversuche zu allen Adressen zeigen, dass sich die Schadsoftware weiterverbreiten will.",
+       "Die alten Systeme haben bekannte Lücken in SMB, und das Netz ist mit dem Büronetz verbunden. So kann sich die Schadsoftware auf alle Bedienrechner und in die Verwaltung ausbreiten."
+      ],
+      "hinweise": [
+       {
+        "text": "Port 445 ist SMB: die Schadsoftware versucht sich über Dateifreigaben weiterzuverbreiten",
+        "punkte": 2
+       },
+       {
+        "text": "alte Systeme mit bekannten SMB-Lücken und die Verbindung zum Büronetz erlauben die Ausbreitung auf alle Bedienrechner und die Verwaltung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Regeln aus Anlage 1, die die Infektion begünstigt haben."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "USB-Anschlüsse sind offen",
+       "Virensignaturen sind 14 Monate alt",
+       "Druckmaschinennetz und Büronetz sind nur über einen einfachen Router verbunden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Erstmaßnahmen in der laufenden Nacht, damit die Zeitungen möglichst noch erscheinen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Die beiden auffälligen Bedienrechner vom Netz trennen, aber eingeschaltet lassen, und die Meldungen dokumentieren.",
+       "Die Verbindung zwischen Druckmaschinennetz und Büronetz am Router unterbrechen.",
+       "Prüfen, ob die verbleibenden Bedienrechner unauffällig sind, und den Druck mit ihnen fortsetzen. Den Vorfall an die IT-Leitung und den Maschinenlieferanten melden, damit Stick und Herkunft geprüft werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Erstmaßnahme mit Beschreibung, z. B. die beiden auffälligen Bedienrechner vom Netz trennen, eingeschaltet lassen und Meldungen dokumentieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Erstmaßnahme mit Beschreibung, z. B. Verbindung zwischen Druckmaschinennetz und Büronetz am Router unterbrechen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Erstmaßnahme mit Beschreibung, z. B. verbleibende Bedienrechner prüfen und den Druck mit ihnen fortsetzen, Vorfall an IT-Leitung und Maschinenlieferanten melden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Regeln für den künftigen Umgang mit Wechseldatenträgern im Produktionsbereich."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "USB-Anschlüsse der Bedienrechner technisch sperren, nur freigegebene und registrierte Datenträger zulassen.",
+       "Fremde Datenträger zuerst an einer Prüfstation (Datenschleuse) außerhalb des Produktionsnetzes mit aktuellen Virenscannern prüfen und die Dateien auf einen eigenen, freigegebenen Datenträger übertragen.",
+       "Jede Übertragung mit Datum, Person, Datei und Prüfergebnis protokollieren und die Regel vertraglich mit dem Lieferanten vereinbaren."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. USB-Anschlüsse technisch sperren, nur freigegebene und registrierte Datenträger zulassen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. fremde Datenträger zuerst an einer Datenschleuse außerhalb des Produktionsnetzes prüfen und Dateien auf einen eigenen Datenträger übertragen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Regel mit Beschreibung, z. B. jede Übertragung protokollieren und die Regel vertraglich mit dem Lieferanten vereinbaren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Druckmaschinennetz künftig durch eine Firewall statt eines einfachen Routers vom Büronetz getrennt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Firewall lässt nur ausdrücklich freigegebene Verbindungen zu, zum Beispiel kein SMB zwischen den Netzen. Eine Infektion bleibt so auf ein Netz begrenzt und kann sich nicht in die Verwaltung oder zurück in die Produktion ausbreiten."
+      ],
+      "hinweise": [
+       {
+        "text": "die Firewall lässt nur ausdrücklich freigegebene Verbindungen zu, z. B. kein SMB zwischen den Netzen; eine Infektion bleibt auf ein Netz begrenzt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u788",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 788,
+   "firma": "Windpark Heidewind",
+   "ausgangssituation": [
+    "Die Windpark Heidewind GmbH betreibt 18 Anlagen. Neue Firmware für die Umrichtersteuerung lädt der Betreiber von einem Download-Server eines Zwischenhändlers. Ein Mitarbeiter hat ein Python-Programm geschrieben, das die Datei vor dem Aufspielen gegen den SHA-256-Wert aus der Versionsliste prüft (Anlage 1).",
+    "Die Versionsliste liegt als einfache Textdatei auf demselben Server wie die Firmware. Ein Sicherheitsbericht warnt, dass Angreifer Download-Server von Zwischenhändlern übernommen haben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Prüfprogramm (Python)",
+     "zeilen": [
+      "import hashlib",
+      "def pruefe(datei, soll):",
+      "    ist = hashlib.sha256(open(datei, \"rb\").read()).hexdigest()",
+      "    return ist[:8] == soll[:8]"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kurze Prüfsumme lässt manipulierte Firmware zu",
+    "punkte": 22,
+    "einleitung": [
+     "Ein Hex-Zeichen steht für 4 Bit. Ein Angreifer berechnet 10 Millionen Hashwerte je Sekunde. Er braucht im Mittel 2 hoch n Versuche, um n geprüfte Bit zu treffen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Schwachstelle in der Vergleichszeile des Programms."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Programm vergleicht nur die ersten 8 Hex-Zeichen des Hashwerts. Eine veränderte Datei, deren Hashwert in diesen Zeichen übereinstimmt, lässt sich durch Ausprobieren erzeugen."
+      ],
+      "hinweise": [
+       {
+        "text": "es werden nur die ersten 8 Hex-Zeichen verglichen, eine passende Fälschung lässt sich durch Ausprobieren erzeugen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Schwachstelle, die sich aus dem Ablageort der Versionsliste ergibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Hashwert und Firmware liegen auf demselben Server. Wer den Server übernommen hat, kann beide austauschen. Ein Hashwert schützt nur vor Übertragungsfehlern, er beweist nicht, dass die Datei vom Hersteller stammt."
+      ],
+      "hinweise": [
+       {
+        "text": "Hashwert und Firmware liegen auf demselben Server: wer ihn übernimmt, tauscht beide aus; ein Hashwert beweist nicht, dass die Datei vom Hersteller stammt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Bit, die das Programm prüft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "bit",
+       "ergebnis": 32,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 Hex-Zeichen · 4 Bit = 32 Bit"
+      ],
+      "hinweise": [
+       {
+        "text": "Hex-Zeichen mal 4 Bit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Versuche ein Angreifer im Mittel braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Versuche",
+       "ergebnis": 4294967296,
+       "toleranz": 0,
+       "ersatz_ergebnis": 16777216,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 24 Bit."
+      },
+      "loesung": [
+       "2 hoch 32 = 4 294 967 296 Versuche"
+      ],
+      "hinweise": [
+       {
+        "text": "2 hoch Bitzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer dieser Versuche in Minuten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 7.16,
+       "toleranz": 0,
+       "ersatz_ergebnis": 6.67,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 4 000 000 000 Versuchen."
+      },
+      "loesung": [
+       "4 294 967 296 / 10 000 000 = 429,4967 s",
+       "429,4967 s / 60 = 7,16 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Versuche durch Hashwerte je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihrem Ergebnis, ob die Prüfung vor einem gezielten Angriff schützt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Eine passende Fälschung lässt sich in wenigen Minuten auf einem gewöhnlichen Rechner erzeugen. Die Prüfung bietet gegen einen gezielten Angriff praktisch keinen Schutz."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: eine passende Fälschung entsteht in wenigen Minuten auf einem gewöhnlichen Rechner, die Prüfung bietet praktisch keinen Schutz",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen für ein sicheres Beschaffen und Einspielen der Firmware."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Firmware nur direkt vom Hersteller oder über einen vertraglich gebundenen, geprüften Weg beziehen.",
+       "Die Firmware muss vom Hersteller digital signiert sein. Vor dem Aufspielen wird die Signatur mit dem öffentlichen Schlüssel des Herstellers geprüft, der auf einem getrennten Weg beschafft wurde. Der Hashwert wird vollständig verglichen.",
+       "Die neue Version zuerst an einer Anlage oder in einer Testumgebung prüfen, dann schrittweise verteilen. Die alte Version bleibt für ein Rollback gesichert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Firmware nur direkt vom Hersteller oder über einen geprüften, vertraglich gebundenen Weg beziehen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. digitale Signatur des Herstellers mit dessen öffentlichem Schlüssel prüfen, Schlüssel auf getrenntem Weg beschafft, Hashwert vollständig vergleichen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. neue Version zuerst an einer Anlage oder Testumgebung prüfen, dann schrittweise verteilen, alte Version für ein Rollback sichern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die beim Einspielen je Anlage dokumentiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anlage und Datum",
+       "alte und neue Firmware-Version",
+       "Ergebnis der Signaturprüfung",
+       "ausführende Person",
+       "Ergebnis des Funktionstests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u789",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 789,
+   "firma": "Kühlhaus Reifkante",
+   "ausgangssituation": [
+    "Das Kühlhaus Reifkante lagert Lebensmittel bei −24 °C. Der Kälteanlagenbauer hat für die Fernwartung einen VPN-Router im Schaltschrank eingebaut, der rund um die Uhr einen Tunnel zu seinem Servicenetz offen hält.",
+    "Alle Servicetechniker teilen sich ein Benutzerkonto. Über den Tunnel erreichen sie direkt die Steuerung der Verdichter und das Bedienpanel. Ein Prüfbericht hat das bemängelt."
+   ],
+   "aufgabe": {
+    "titel": "Dauerhafter VPN-Tunnel des Kälteanlagenbauers",
+    "punkte": 21,
+    "einleitung": [
+     "Aus dem Servicebericht des letzten Jahres: im Mittel 6 Fernwartungen im Monat mit jeweils 2 Stunden. Rechnen Sie mit 365 Tagen je Jahr.",
+     "Die Geschäftsführung wünscht eine Lösung, bei der die Fernwartung weiter möglich ist, das Kühlhaus aber selbst bestimmt, wann der Zugang offen ist."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Gefahren der jetzigen Lösung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Wer das Servicenetz des Dienstleisters übernimmt, gelangt rund um die Uhr unbemerkt direkt bis an die Verdichtersteuerung.",
+       "Das gemeinsame Konto erlaubt keine Zuordnung, wer wann welche Änderung gemacht hat. Ein ausgeschiedener Techniker kennt das Passwort weiter.",
+       "Es gibt keine Trennung zwischen Fernwartung und Steuerungsnetz und keine Protokollierung im Kühlhaus. Eine Fehlbedienung oder ein Angriff kann die Kühlung stoppen und die Ware verderben lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. wer das Servicenetz des Dienstleisters übernimmt, gelangt rund um die Uhr unbemerkt bis an die Verdichtersteuerung",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. das gemeinsame Konto erlaubt keine Zuordnung von Änderungen, ausgeschiedene Techniker kennen das Passwort weiter",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Gefahr mit Erläuterung, z. B. keine Trennung vom Steuerungsnetz und keine Protokollierung im Kühlhaus: Fehlbedienung oder Angriff kann die Kühlung stoppen und Ware verderben lassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Stunden im Jahr der Zugang heute offen ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 8760,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "365 · 24 h = 8 760 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage mal 24 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Stunden im Jahr der Zugang bei einer Freigabe nur für die tatsächlichen Wartungen offen wäre."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 144,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 2 h · 12 = 144 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Wartungen je Monat mal Dauer mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verringerung der offenen Zeit in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.36,
+       "toleranz": 0,
+       "ersatz_ergebnis": 98.63,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 120 h."
+      },
+      "loesung": [
+       "(8 760 h − 144 h) / 8 760 h · 100 % = 98,36 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz auf die heutige Zeit bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Bestandteile einer sicheren Fernwartung für das Kühlhaus."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Der Tunnel endet nicht im Steuerungsnetz, sondern in einer Fernwartungs-DMZ auf einem Sprungserver des Kühlhauses. Von dort ist nur die Verdichtersteuerung über die nötigen Ports erreichbar.",
+       "Jeder Techniker erhält ein persönliches Konto mit Mehr-Faktor-Authentifizierung und Rechten nur für die Kälteanlage.",
+       "Der Zugang ist standardmäßig gesperrt. Ein Verantwortlicher im Kühlhaus schaltet ihn für ein Zeitfenster frei, zum Beispiel per Schlüsselschalter oder in der Firewall, danach schließt er automatisch. Die Sitzungen werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Tunnel endet in einer Fernwartungs-DMZ auf einem Sprungserver des Kühlhauses, von dort nur die Verdichtersteuerung über die nötigen Ports erreichbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. persönliches Konto je Techniker mit Mehr-Faktor-Authentifizierung und Rechten nur für die Kälteanlage",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Beschreibung, z. B. Zugang standardmäßig gesperrt, Freigabe durch das Kühlhaus nur für ein Zeitfenster, Sitzungen protokolliert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Regeln zusätzlich in einem Fernwartungsvertrag festgehalten werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Vertrag verpflichtet sich der Dienstleister verbindlich zu Ablauf, persönlichen Konten und Meldepflichten. Verstöße sind nachweisbar, und die Verantwortung im Schadensfall ist geklärt."
+      ],
+      "hinweise": [
+       {
+        "text": "der Dienstleister verpflichtet sich verbindlich zu Ablauf, Konten und Meldepflichten; Verstöße sind nachweisbar und Verantwortung ist geklärt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u790",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "IT-Sicherheit im Gesamtsystem",
+   "herkunft": 790,
+   "firma": "Bürohaus Kanalufer",
+   "ausgangssituation": [
+    "Im Bürohaus Kanalufer mit sieben Etagen steuern Raumcontroller, Lüftungsregler, Jalousieaktoren und eine Zentrale über BACnet/IP die Gebäudetechnik. Die Hausverwaltung lässt eine Bestandsaufnahme der Zugänge machen (Anlage 1).",
+    "Das Netz der Gebäudeautomation ist über ein Firmen-WLAN erreichbar, das auch Mieter nutzen. Viele Werkspasswörter stehen in frei verfügbaren Handbüchern."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestandsaufnahme der Zugänge",
+     "spalten": [
+      "Gerätegruppe",
+      "Anzahl",
+      "davon mit Werkspasswort",
+      "Weboberfläche"
+     ],
+     "zeilen": [
+      [
+       "Raumcontroller",
+       "28",
+       "12",
+       "HTTP"
+      ],
+      [
+       "Lüftungsregler",
+       "6",
+       "4",
+       "HTTP"
+      ],
+      [
+       "Jalousie-Gateways",
+       "10",
+       "2",
+       "HTTPS"
+      ],
+      [
+       "Zentrale",
+       "1",
+       "0",
+       "HTTPS"
+      ],
+      [
+       "Zählerdatensammler",
+       "3",
+       "3",
+       "HTTP"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Werkspasswörter in der Gebäudeautomation aufspüren",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt das Ergebnis der Bestandsaufnahme."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Summen aus Anlage 1."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Summe",
+        "Anzahl"
+       ],
+       "zeilen": [
+        [
+         "Geräte insgesamt",
+         {
+          "loesung": [
+           "48"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Geräte mit Werkspasswort",
+         {
+          "loesung": [
+           "21"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Geräte mit Weboberfläche über HTTP",
+         {
+          "loesung": [
+           "37"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Geräte: 28 + 6 + 10 + 1 + 3 = 48. Mit Werkspasswort: 12 + 4 + 2 + 0 + 3 = 21. Über HTTP: 28 + 6 + 3 = 37."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Geräte mit Werkspasswort in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 43.8,
+       "toleranz": 0,
+       "ersatz_ergebnis": 40,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 50 Geräten, davon 20 mit Werkspasswort."
+      },
+      "loesung": [
+       "21 / 48 · 100 % = 43,75 %, gerundet 43,8 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte mit Werkspasswort durch alle Geräte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Angriffsszenarien, die sich aus der Bestandsaufnahme ergeben."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Mieter oder Besucher im WLAN sucht die Weboberflächen, meldet sich mit dem Werkspasswort aus dem Handbuch an und verstellt Sollwerte, Lüftung oder Jalousien. Das kann Räume unbenutzbar machen oder Energie verschwenden.",
+       "Ein Angreifer übernimmt einen Lüftungsregler oder Zählerdatensammler und nutzt ihn als Ausgangspunkt für weitere Angriffe. Weil die Oberflächen nur HTTP nutzen, kann er zudem Zugangsdaten anderer Benutzer im Klartext mitlesen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Angriffsszenario mit Erläuterung, z. B. Mieter oder Besucher im WLAN meldet sich mit dem Werkspasswort aus dem Handbuch an und verstellt Sollwerte, Lüftung oder Jalousien",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Angriffsszenario mit Erläuterung, z. B. Angreifer übernimmt ein Gerät als Ausgangspunkt für weitere Angriffe und liest über HTTP Zugangsdaten anderer Benutzer im Klartext mit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, um die Zugänge zu härten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Sofort alle Werkspasswörter durch lange, gerätespezifische Passwörter ersetzen und sie in einem Passwortmanager mit Zugriffsrechten ablegen.",
+       "Wo möglich HTTPS einschalten, HTTP und nicht benötigte Dienste abschalten und die Firmware aktualisieren.",
+       "Die Gebäudeautomation in ein eigenes Netz verlegen, das vom Mieter-WLAN getrennt ist. Zugriff nur von der Leitzentrale und über eine Firewall."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. alle Werkspasswörter durch lange, gerätespezifische Passwörter ersetzen und in einem Passwortmanager ablegen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. HTTPS einschalten, HTTP und nicht benötigte Dienste abschalten, Firmware aktualisieren",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Gebäudeautomation in ein eigenes, vom Mieter-WLAN getrenntes Netz verlegen, Zugriff nur von der Leitzentrale über eine Firewall",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Bestandsaufnahme regelmäßig wiederholt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei jedem Gerätetausch oder Umbau kommen neue Geräte mit Werkseinstellungen hinzu. Nur eine wiederholte Prüfung, jährlich und bei jeder Inbetriebnahme mit dem Punkt „Werkspasswort geändert“, hält den Zustand dauerhaft."
+      ],
+      "hinweise": [
+       {
+        "text": "bei jedem Gerätetausch oder Umbau kommen Geräte mit Werkseinstellung hinzu; nur eine wiederholte Prüfung, z. B. jährlich und bei jeder Inbetriebnahme, hält den Zustand dauerhaft",
+        "punkte": 3
        }
       ]
      }
