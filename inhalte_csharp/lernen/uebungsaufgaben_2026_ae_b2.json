@@ -1098,7 +1098,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1.56,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -1611,7 +1611,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 8.02,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1635,7 +1635,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 41.22,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2341,7 +2341,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 45.55,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4537,7 +4537,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 196.0,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4564,7 +4564,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 195.51,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4595,7 +4595,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 327.75,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4626,7 +4626,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 84.0,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4836,7 +4836,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 16.36,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4860,7 +4860,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 13.98,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4884,7 +4884,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 16.4,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5083,7 +5083,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 12.2,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7469,7 +7469,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 280.1,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -9325,7 +9325,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1.75,
-       "toleranz": 0.001,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -34860,7 +34860,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Die Anweisung S6 legt eine Probe ohne pH-Wert an und wird angenommen. Erläutern Sie, warum der CHECK auf ph sie nicht ablehnt."
+       "Die Anweisung S6 legt eine Probe ohne pH-Wert an; die Datenbank speichert sie. Erläutern Sie, warum der CHECK auf ph sie nicht ablehnt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34947,35 +34947,33 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die für jeden Auftraggeber aus Anlage 2 den Namen und die Zahl seiner Proben ausgibt, auch für Auftraggeber ohne Probe."
+       "Erstellen Sie eine SQL-Abfrage, die für den Datenbestand aus Anlage 2 alle noch nicht fertigen Proben ohne pH-Wert mit Probennummer und Name des Auftraggebers ausgibt."
       ],
       "punkte": 5,
       "antwort": {
        "form": "sql",
        "datenbank": "2",
-       "muster": "SELECT a.name, COUNT(p.probe_id) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
+       "muster": "SELECT p.probe_id, a.name FROM probe p JOIN auftraggeber a ON a.ag_id = p.ag_id WHERE p.ph IS NULL AND p.status <> 'fertig'",
        "reihenfolge": false,
        "punkte_ergebnis": 2,
        "gegenproben": [
-        "SELECT a.name, COUNT(*) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
-        "SELECT a.name, COUNT(p.probe_id) FROM auftraggeber a JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name",
-        "SELECT a.name, COUNT(p.ph) FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id GROUP BY a.ag_id, a.name"
+        "SELECT p.probe_id, a.name FROM probe p JOIN auftraggeber a ON a.ag_id = p.ag_id WHERE p.ph = NULL AND p.status <> 'fertig'",
+        "SELECT p.probe_id, a.name FROM probe p JOIN auftraggeber a ON a.ag_id = p.ag_id WHERE p.status <> 'fertig'"
        ]
       },
       "loesung": [
-       "SELECT a.name, COUNT(p.probe_id) AS proben",
-       "FROM auftraggeber a LEFT JOIN probe p ON p.ag_id = a.ag_id",
-       "GROUP BY a.ag_id, a.name;",
-       "Ergebnis: Gemeinde Musterstadt 1, Fischzucht Rauscher 2, Brunnenverband Nord 0.",
-       "Fallen der Testdaten: Brunnenverband Nord ohne Probe (COUNT(*) ergäbe 1), Probe 3 ohne pH-Wert (COUNT(ph) ergäbe zu wenig)."
+       "SELECT p.probe_id, a.name FROM probe p JOIN auftraggeber a ON a.ag_id = p.ag_id",
+       "WHERE p.ph IS NULL AND p.status <> 'fertig';",
+       "Ergebnis: Probe 3 der Fischzucht Rauscher.",
+       "Fallen der Testdaten: ph = NULL ist nie wahr; Probe 2 ist in Arbeit, hat aber einen pH-Wert."
       ],
       "hinweise": [
        {
-        "text": "LEFT JOIN von auftraggeber auf probe",
+        "text": "Verknüpfung von probe und auftraggeber",
         "punkte": 1
        },
        {
-        "text": "COUNT über eine Spalte von probe (nicht COUNT(*)), gruppiert je Auftraggeber",
+        "text": "Bedingung ph IS NULL (nicht = NULL) und Status ungleich fertig",
         "punkte": 2
        }
       ],
@@ -35119,7 +35117,7 @@
       ],
       "hinweise": [
        {
-        "text": "erstes UPDATE senkt den Bestand auf A-01, zweites findet keine Zeile für A-03 und ändert ohne Fehler nichts, commit schreibt den halben Vorgang fest; 25 Stück verschwinden",
+        "text": "das UPDATE für A-01 senkt den Bestand, das UPDATE für A-03 findet keine Zeile und ändert ohne Fehler nichts, commit schreibt den halben Vorgang fest; 25 Stück verschwinden",
         "punkte": 3
        }
       ],
@@ -36123,6 +36121,4895 @@
       ],
       "anlagen": [
        "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u300",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 300,
+   "firma": "Eventagentur Festwerk",
+   "ausgangssituation": [
+    "Die Eventagentur Festwerk speichert Anmeldungen als JSON-Dokumente in einer Dokumentdatenbank (ähnlich MongoDB, Sammlung anmeldungen). Für Auswertungen werden die Dokumente nachts in eine SQLite-Tabelle kopiert, die das Dokument als Text enthält (Anlage 1).",
+    "Das Anmeldeformular hatte bis September kein Feld für die Personenzahl; die Agentur geht bei fehlender Angabe von 1 Person aus. SQLite liest Werte mit json_extract(dokument, '$.feld') und löst Listen mit json_each(dokument, '$.feld') in Zeilen auf."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kopie der Anmeldungen",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "anmeldung",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "dokument",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "{\"name\": \"Jana Roth\", \"event\": \"Sommerfest\", \"personen\": 2, \"essen\": [\"vegan\"], \"ort\": \"Musterstadt\"}"
+        ],
+        [
+         2,
+         "{\"name\": \"Malte Brix\", \"event\": \"Sommerfest\", \"personen\": 4, \"essen\": [\"vegetarisch\", \"vegan\"], \"ort\": \"Beispielhausen\"}"
+        ],
+        [
+         3,
+         "{\"name\": \"Sara Ilić\", \"event\": \"Weinprobe\", \"personen\": 1, \"essen\": [], \"ort\": \"Musterstadt\"}"
+        ],
+        [
+         4,
+         "{\"name\": \"Tom Weidner\", \"event\": \"Sommerfest\", \"essen\": [\"fleisch\"], \"ort\": \"Musterdorf\"}"
+        ],
+        [
+         5,
+         "{\"name\": \"Ines Falk\", \"event\": \"Weinprobe\", \"personen\": 3, \"essen\": [\"vegan\"], \"ort\": \"Musterstadt\"}"
+        ],
+        [
+         6,
+         "{\"name\": \"Ole Brandt\", \"event\": \"Weinprobe\", \"personen\": 2, \"essen\": [\"vegetarisch\"], \"notiz\": \"Begleitung isst vegan\"}"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anmeldungen einer Eventagentur als JSON-Dokumente abfragen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Dokumentdatenbank eine Abfrage, die die Namen aller Anmeldungen zum Sommerfest mit mindestens 2 Personen liefert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "db.anmeldungen.find({ event: \"Sommerfest\", personen: { $gte: 2 } }, { name: 1, _id: 0 })",
+       "Ergebnis: Jana Roth und Malte Brix."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf event Sommerfest und personen mit $gte: 2",
+        "punkte": 2
+       },
+       {
+        "text": "Projektion nur auf das Feld name",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Abfrage aus Teil a das Dokument 4 behandelt und warum das fachlich ein Problem ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dokument 4 hat kein Feld personen, der Vergleich mit $gte trifft deshalb nicht zu und das Dokument fehlt im Ergebnis.",
+       "Fachlich gehört es zum Sommerfest und zählt als 1 Person; Auswertungen über die Personenzahl müssen fehlende Felder ausdrücklich behandeln."
+      ],
+      "hinweise": [
+       {
+        "text": "Dokument 4 hat kein Feld personen, der Vergleich trifft nicht zu und das Dokument fehlt; fachlich zählt es als 1 Person und gehört zum Sommerfest",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQLite-Abfrage, die je Veranstaltung die Zahl der Anmeldungen und die Summe der Personen ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT json_extract(dokument, '$.event') AS ev, COUNT(*), SUM(COALESCE(json_extract(dokument, '$.personen'), 1)) FROM anmeldung GROUP BY ev",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT json_extract(dokument, '$.event') AS ev, COUNT(*), SUM(json_extract(dokument, '$.personen')) FROM anmeldung GROUP BY ev",
+        "SELECT json_extract(dokument, '$.event') AS ev, COUNT(json_extract(dokument, '$.personen')), SUM(COALESCE(json_extract(dokument, '$.personen'), 1)) FROM anmeldung GROUP BY ev"
+       ]
+      },
+      "loesung": [
+       "SELECT json_extract(dokument, '$.event') AS event, COUNT(*) AS anmeldungen,",
+       "  SUM(COALESCE(json_extract(dokument, '$.personen'), 1)) AS personen",
+       "FROM anmeldung GROUP BY event;",
+       "Ergebnis: Sommerfest 3 Anmeldungen mit 7 Personen, Weinprobe 3 Anmeldungen mit 6 Personen.",
+       "Falle der Testdaten: Ohne COALESCE überspringt SUM das fehlende Feld von Dokument 4."
+      ],
+      "hinweise": [
+       {
+        "text": "Werte mit json_extract über den Pfad lesen, gruppiert nach Veranstaltung",
+        "punkte": 2
+       },
+       {
+        "text": "fehlende Personenzahl mit COALESCE als 1 zählen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQLite-Abfrage, die die Namen aller Anmeldungen mit dem Essenswunsch vegan in der Liste essen ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT json_extract(a.dokument, '$.name') FROM anmeldung a, json_each(a.dokument, '$.essen') e WHERE e.value = 'vegan'",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT json_extract(dokument, '$.name') FROM anmeldung WHERE dokument LIKE '%vegan%'",
+        "SELECT json_extract(a.dokument, '$.name') FROM anmeldung a, json_each(a.dokument, '$.essen') e WHERE e.value LIKE 'veg%'"
+       ]
+      },
+      "loesung": [
+       "SELECT json_extract(a.dokument, '$.name') AS name",
+       "FROM anmeldung a, json_each(a.dokument, '$.essen') e",
+       "WHERE e.value = 'vegan';",
+       "Ergebnis: Jana Roth, Malte Brix und Ines Falk.",
+       "Falle der Testdaten: Dokument 6 enthält vegan nur in der Notiz, eine Textsuche im ganzen Dokument findet es fälschlich."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste essen mit json_each in Zeilen auflösen",
+        "punkte": 2
+       },
+       {
+        "text": "Filter auf den Wert vegan",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Maßnahmen, die die Datenintegrität der Anmeldungen verbessern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Dokumentdatenbank prüft neue Dokumente gegen ein JSON-Schema mit Pflichtfeldern und Typen, etwa personen als ganze Zahl ab 1.",
+       "Alte Dokumente werden einmalig nachgezogen und erhalten personen = 1; die Annahme steht dann in den Daten und nicht in jeder Abfrage.",
+       "Gleichwertig: feste Auswertungsdaten zusätzlich in einer relationalen Tabelle mit Constraints halten."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. neue Dokumente gegen ein JSON-Schema mit Pflichtfeldern und Typen prüfen, z. B. personen als ganze Zahl ab 1",
+        "punkte": 2
+       },
+       {
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. alte Dokumente einmalig nachziehen und personen = 1 eintragen, damit die Annahme in den Daten steht",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u301",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 301,
+   "firma": "Physiotherapie Gelenkwerk Musterstadt",
+   "ausgangssituation": [
+    "Die Physiotherapie Gelenkwerk Musterstadt nutzt ein Terminprogramm und eine getrennte Abrechnungssoftware. Für den Monatsabschluss werden beide Bestände in eine SQLite-Datenbank exportiert (Anlage 1, SQLite ab Version 3.39 mit FULL OUTER JOIN).",
+    "KG steht für Krankengymnastik, MT für Manuelle Therapie. Abgesagte Termine (erschienen = nein) dürfen nicht abgerechnet werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Export Termine und Abrechnung",
+     "heute": "2026-10-31",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "termin",
+       "spalten": [
+        {
+         "name": "termin_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "patient",
+         "typ": "TEXT"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "leistung",
+         "typ": "TEXT",
+         "fk": "preis.leistung"
+        },
+        {
+         "name": "erschienen",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "T1",
+         "Kuhn",
+         "2026-10-05",
+         "KG",
+         "ja"
+        ],
+        [
+         "T2",
+         "Lorenz",
+         "2026-10-05",
+         "MT",
+         "ja"
+        ],
+        [
+         "T3",
+         "Kuhn",
+         "2026-10-12",
+         "KG",
+         "nein"
+        ],
+        [
+         "T4",
+         "Sander",
+         "2026-10-14",
+         "KG",
+         "ja"
+        ],
+        [
+         "T5",
+         "Lorenz",
+         "2026-10-19",
+         "MT",
+         "ja"
+        ],
+        [
+         "T6",
+         "Sander",
+         "2026-10-21",
+         "KG",
+         "nein"
+        ]
+       ]
+      },
+      {
+       "name": "abrechnung",
+       "spalten": [
+        {
+         "name": "beleg",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "termin_id",
+         "typ": "TEXT"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "R-1",
+         "T1",
+         28.5
+        ],
+        [
+         "R-2",
+         "T2",
+         34.0
+        ],
+        [
+         "R-3",
+         "T3",
+         28.5
+        ],
+        [
+         "R-4",
+         "T9",
+         28.5
+        ]
+       ]
+      },
+      {
+       "name": "preis",
+       "spalten": [
+        {
+         "name": "leistung",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "KG",
+         28.5
+        ],
+        [
+         "MT",
+         34.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Termine und Abrechnung einer Physiotherapiepraxis zu einem Bericht zusammenführen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Unstimmigkeiten zwischen beiden Quellen mit Terminnummer, Beleg und einem Befund ausgibt: nicht abgerechnet (erschienen, ohne Beleg), nicht erschienen (abgesagt, mit Beleg) und ohne Termin (Beleg ohne passenden Termin)."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COALESCE(t.termin_id, a.termin_id), a.beleg, CASE WHEN t.termin_id IS NULL THEN 'ohne Termin' WHEN a.beleg IS NULL THEN 'nicht abgerechnet' ELSE 'nicht erschienen' END FROM termin t FULL OUTER JOIN abrechnung a ON a.termin_id = t.termin_id WHERE t.termin_id IS NULL OR (a.beleg IS NULL AND t.erschienen = 'ja') OR (a.beleg IS NOT NULL AND t.erschienen = 'nein')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT t.termin_id, a.beleg, CASE WHEN a.beleg IS NULL THEN 'nicht abgerechnet' ELSE 'nicht erschienen' END FROM termin t LEFT JOIN abrechnung a ON a.termin_id = t.termin_id WHERE (a.beleg IS NULL AND t.erschienen = 'ja') OR (a.beleg IS NOT NULL AND t.erschienen = 'nein')",
+        "SELECT COALESCE(t.termin_id, a.termin_id), a.beleg, CASE WHEN t.termin_id IS NULL THEN 'ohne Termin' WHEN a.beleg IS NULL THEN 'nicht abgerechnet' ELSE 'nicht erschienen' END FROM termin t FULL OUTER JOIN abrechnung a ON a.termin_id = t.termin_id WHERE t.termin_id IS NULL OR a.beleg IS NULL OR t.erschienen = 'nein'"
+       ]
+      },
+      "loesung": [
+       "SELECT COALESCE(t.termin_id, a.termin_id) AS termin, a.beleg,",
+       "  CASE WHEN t.termin_id IS NULL THEN 'ohne Termin'",
+       "       WHEN a.beleg IS NULL THEN 'nicht abgerechnet'",
+       "       ELSE 'nicht erschienen' END AS befund",
+       "FROM termin t FULL OUTER JOIN abrechnung a ON a.termin_id = t.termin_id",
+       "WHERE t.termin_id IS NULL OR (a.beleg IS NULL AND t.erschienen = 'ja') OR (a.beleg IS NOT NULL AND t.erschienen = 'nein');",
+       "Ergebnis: T3 R-3 nicht erschienen, T4 nicht abgerechnet, T5 nicht abgerechnet, T9 R-4 ohne Termin.",
+       "Fallen der Testdaten: T6 ist abgesagt und nicht abgerechnet, also in Ordnung; R-4 hat keinen Termin und fehlt beim LEFT JOIN. Gleichwertig: zwei LEFT JOIN mit UNION ALL."
+      ],
+      "hinweise": [
+       {
+        "text": "FULL OUTER JOIN über termin_id, damit Zeilen beider Seiten ohne Partner erhalten bleiben",
+        "punkte": 2
+       },
+       {
+        "text": "Befund mit CASE für die drei Fälle, nur Unstimmigkeiten ausgeben",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die den Umsatz in Euro berechnet, der durch erschienene, aber nicht abgerechnete Termine fehlt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT SUM(p.betrag) FROM termin t JOIN preis p ON p.leistung = t.leistung WHERE t.erschienen = 'ja' AND NOT EXISTS (SELECT 1 FROM abrechnung a WHERE a.termin_id = t.termin_id)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT SUM(p.betrag) FROM termin t JOIN preis p ON p.leistung = t.leistung WHERE NOT EXISTS (SELECT 1 FROM abrechnung a WHERE a.termin_id = t.termin_id)",
+        "SELECT COUNT(*) FROM termin t WHERE t.erschienen = 'ja' AND NOT EXISTS (SELECT 1 FROM abrechnung a WHERE a.termin_id = t.termin_id)"
+       ]
+      },
+      "loesung": [
+       "SELECT SUM(p.betrag) AS fehlend FROM termin t JOIN preis p ON p.leistung = t.leistung",
+       "WHERE t.erschienen = 'ja'",
+       "  AND NOT EXISTS (SELECT 1 FROM abrechnung a WHERE a.termin_id = t.termin_id);",
+       "Ergebnis: 28,50 Euro (T4) + 34,00 Euro (T5) = 62,50 Euro.",
+       "Falle der Testdaten: T6 ist abgesagt und nicht abgerechnet, er gehört nicht dazu."
+      ],
+      "hinweise": [
+       {
+        "text": "Preis über die Leistung aus der Tabelle preis, nur erschienene Termine ohne Abrechnung",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der erschienenen Termine, zu denen ein Beleg vorliegt (Ergebnis in Prozent)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Erschienen: T1, T2, T4, T5, also 4 Termine",
+       "Mit Beleg: T1 und T2, also 2",
+       "2 / 4 · 100 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "erschienene Termine zählen",
+        "punkte": 1
+       },
+       {
+        "text": "davon Termine mit Beleg / erschienene Termine · 100",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die vor dem Zusammenführen zweier Quellen geklärt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gemeinsamer Schlüssel, in beiden Quellen gleich geschrieben",
+       "gleicher Stichtag beider Exporte",
+       "gleiche Formate für Datum und Beträge",
+       "Umgang mit Stornos und Korrekturbelegen",
+       "Zeichenkodierung der Exporte",
+       "welche Quelle bei Widersprüchen führend ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Beleg zum abgesagten Termin T3 vor dem Monatsabschluss storniert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Abgerechnet werden darf nur eine erbrachte Leistung. T3 wurde abgesagt, der Beleg R-3 ist gegenüber Patient oder Krankenkasse falsch.",
+       "Bleibt er stehen, drohen Rückforderungen und der Verdacht auf Abrechnungsbetrug; ein Stornobeleg macht die Korrektur nachvollziehbar."
+      ],
+      "hinweise": [
+       {
+        "text": "abgerechnet werden darf nur eine erbrachte Leistung; die Abrechnung eines abgesagten Termins ist falsch gegenüber Patient oder Kasse und kann als Abrechnungsbetrug gelten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u302",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 302,
+   "firma": "Programmkino Lichtburg Musterstadt",
+   "ausgangssituation": [
+    "Das Programmkino Lichtburg Musterstadt will Filme mit schwacher Auslastung früher absetzen. Für die Entwicklung der Auswertung gibt es eine verkleinerte Testdatenbank (Anlage 1, SQLite). Freikarten werden ohne Preis (NULL) gespeichert.",
+    "Ein Kollege hat für den Kassenbericht die Abfrage aus Anlage 2 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdatenbank des Kinos",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "saal",
+       "spalten": [
+        {
+         "name": "saal_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "plaetze",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         10
+        ],
+        [
+         2,
+         8
+        ]
+       ]
+      },
+      {
+       "name": "film",
+       "spalten": [
+        {
+         "name": "film_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "titel",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Nebelküste"
+        ],
+        [
+         2,
+         "Der Kartograf"
+        ],
+        [
+         3,
+         "Mitternachtsbus"
+        ]
+       ]
+      },
+      {
+       "name": "vorstellung",
+       "spalten": [
+        {
+         "name": "vorst_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "film_id",
+         "typ": "INTEGER",
+         "fk": "film.film_id"
+        },
+        {
+         "name": "saal_id",
+         "typ": "INTEGER",
+         "fk": "saal.saal_id"
+        },
+        {
+         "name": "beginn",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         1,
+         "2026-10-23 20:00"
+        ],
+        [
+         2,
+         2,
+         2,
+         "2026-10-23 17:00"
+        ],
+        [
+         3,
+         1,
+         1,
+         "2026-10-24 20:00"
+        ],
+        [
+         4,
+         3,
+         2,
+         "2026-10-24 22:00"
+        ],
+        [
+         5,
+         1,
+         2,
+         "2026-10-25 15:00"
+        ]
+       ]
+      },
+      {
+       "name": "ticket",
+       "spalten": [
+        {
+         "name": "ticket_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "vorst_id",
+         "typ": "INTEGER",
+         "fk": "vorstellung.vorst_id"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         9.5,
+         "normal"
+        ],
+        [
+         2,
+         1,
+         9.5,
+         "normal"
+        ],
+        [
+         3,
+         1,
+         7.0,
+         "ermäßigt"
+        ],
+        [
+         4,
+         1,
+         null,
+         "frei"
+        ],
+        [
+         5,
+         1,
+         9.5,
+         "normal"
+        ],
+        [
+         6,
+         1,
+         7.0,
+         "ermäßigt"
+        ],
+        [
+         7,
+         2,
+         7.0,
+         "ermäßigt"
+        ],
+        [
+         8,
+         2,
+         9.5,
+         "normal"
+        ],
+        [
+         9,
+         3,
+         9.5,
+         "normal"
+        ],
+        [
+         10,
+         3,
+         null,
+         "frei"
+        ],
+        [
+         11,
+         3,
+         7.0,
+         "ermäßigt"
+        ],
+        [
+         12,
+         3,
+         9.5,
+         "normal"
+        ],
+        [
+         13,
+         5,
+         9.5,
+         "normal"
+        ],
+        [
+         14,
+         5,
+         7.0,
+         "ermäßigt"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Abfrage des Kollegen",
+     "zeilen": [
+      "SELECT COUNT(*), COUNT(preis), SUM(preis), AVG(preis) FROM ticket;"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Auslastung der Vorstellungen eines Programmkinos per SQL bewerten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für jede Vorstellung Nummer, Filmtitel, Zahl der Tickets und Auslastung in Prozent (eine Nachkommastelle) ausgibt, auch für Vorstellungen ohne Ticket. Freikarten zählen als Ticket."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT v.vorst_id, f.titel, COUNT(t.ticket_id), ROUND(100.0 * COUNT(t.ticket_id) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT v.vorst_id, f.titel, COUNT(*), ROUND(100.0 * COUNT(*) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
+        "SELECT v.vorst_id, f.titel, COUNT(t.ticket_id), ROUND(100.0 * COUNT(t.ticket_id) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
+        "SELECT v.vorst_id, f.titel, COUNT(t.preis), ROUND(100.0 * COUNT(t.preis) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze"
+       ]
+      },
+      "loesung": [
+       "SELECT v.vorst_id, f.titel, COUNT(t.ticket_id) AS tickets, ROUND(100.0 * COUNT(t.ticket_id) / s.plaetze, 1) AS auslastung",
+       "FROM vorstellung v JOIN film f ON f.film_id = v.film_id",
+       "JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id",
+       "GROUP BY v.vorst_id, f.titel, s.plaetze;",
+       "Ergebnis: 1 Nebelküste 6 / 60,0; 2 Der Kartograf 2 / 25,0; 3 Nebelküste 4 / 40,0; 4 Mitternachtsbus 0 / 0,0; 5 Nebelküste 2 / 25,0.",
+       "Fallen der Testdaten: Vorstellung 4 ohne Ticket (COUNT(*) ergäbe 1), Freikarten ohne Preis (COUNT(preis) ergäbe zu wenig)."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung mit film und saal, LEFT JOIN auf ticket",
+        "punkte": 1
+       },
+       {
+        "text": "COUNT über ticket_id, Auslastung 100.0 · Tickets / Plätze gerundet",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Filme mit Titel ausgibt, deren durchschnittliche Auslastung je Vorstellung unter 30 Prozent liegt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT titel FROM (SELECT f.titel, 100.0 * COUNT(t.ticket_id) / s.plaetze AS ausl FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze) GROUP BY titel HAVING AVG(ausl) < 30",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT titel FROM (SELECT f.titel, 100.0 * COUNT(t.ticket_id) / s.plaetze AS ausl FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze) GROUP BY titel HAVING AVG(ausl) < 30",
+        "SELECT titel FROM (SELECT f.titel, 100.0 * COUNT(t.ticket_id) / s.plaetze AS ausl FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze) GROUP BY titel HAVING MIN(ausl) < 30"
+       ]
+      },
+      "loesung": [
+       "SELECT titel FROM (",
+       "  SELECT f.titel, 100.0 * COUNT(t.ticket_id) / s.plaetze AS ausl",
+       "  FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id",
+       "  LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze)",
+       "GROUP BY titel HAVING AVG(ausl) < 30;",
+       "Ergebnis: Der Kartograf und Mitternachtsbus. Nebelküste liegt mit (60 + 40 + 25) / 3 = 41,67 Prozent darüber, obwohl eine Vorstellung unter 30 Prozent liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Auslastung je Vorstellung in einer Unterabfrage oder CTE",
+        "punkte": 1
+       },
+       {
+        "text": "Mittelwert je Film mit HAVING AVG(...) < 30",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Ergebnis der Abfrage des Kollegen aus Anlage 2."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ausdruck",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "COUNT(*)",
+         {
+          "loesung": [
+           "14"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "COUNT(preis)",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SUM(preis) in Euro",
+         {
+          "loesung": [
+           "101,50",
+           "101.50",
+           "101,5",
+           "101.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "AVG(preis) in Euro (zwei Nachkommastellen)",
+         {
+          "loesung": [
+           "8,46",
+           "8.46"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "COUNT(*) zählt alle Zeilen: 14",
+       "COUNT(preis) zählt nur Zeilen mit Preis, die 2 Freikarten fehlen: 12",
+       "SUM überspringt NULL: 101,50 Euro",
+       "AVG überspringt NULL: 101,50 / 12 = 8,46 Euro"
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Freikarten sollen mit 0 Euro in den Durchschnitt eingehen. Berechnen Sie den durchschnittlichen Erlös je Ticket in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 7.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "101,50 € / 14 = 7,25 €",
+       "Passende Abfrage: SELECT AVG(COALESCE(preis, 0)) FROM ticket;"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Preise geteilt durch die Zahl aller Tickets einschließlich Freikarten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher der beiden Durchschnitte zur Frage „Erlös je Besucher“ passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zur Frage „Erlös je Besucher“ passt der Durchschnitt mit Freikarten als 0 Euro, weil auch Besucher mit Freikarte einen Platz belegen.",
+       "Der Durchschnitt nur über bezahlte Tickets beantwortet die Frage nach dem Erlös je verkaufter Karte."
+      ],
+      "hinweise": [
+       {
+        "text": "der Durchschnitt mit Freikarten als 0 Euro, weil auch Besucher mit Freikarte im Saal sitzen; der Durchschnitt ohne Freikarten beantwortet den Erlös je bezahlter Karte",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u303",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 303,
+   "firma": "Autovermietung Fuchs Musterstadt",
+   "ausgangssituation": [
+    "Die Autovermietung Fuchs in Musterstadt berechnet den Mietpreis bisher von Hand. Es gilt: Tagespreis mal Zahl der Tage zwischen Abholung und Rückgabe, mindestens 1 Tag. Je Miete sind 300 km frei, jeder weitere Kilometer kostet 0,25 Euro.",
+    "Die Daten zeigt Anlage 1 (SQLite). Abholung und Rückgabe am selben Tag gelten als 1 Tag; ein Fahrzeug kann am Rückgabetag wieder vermietet werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Mietdatenbank",
+     "heute": "2026-10-31",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "fahrzeug",
+       "spalten": [
+        {
+         "name": "kennz",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "klasse",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tagespreis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "AB-FX 101",
+         "Kleinwagen",
+         39.0
+        ],
+        [
+         "AB-FX 202",
+         "Kombi",
+         59.0
+        ],
+        [
+         "AB-FX 303",
+         "Transporter",
+         89.0
+        ],
+        [
+         "AB-FX 404",
+         "Kombi",
+         59.0
+        ]
+       ]
+      },
+      {
+       "name": "miete",
+       "spalten": [
+        {
+         "name": "miete_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kennz",
+         "typ": "TEXT",
+         "fk": "fahrzeug.kennz"
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "von",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bis",
+         "typ": "TEXT"
+        },
+        {
+         "name": "km_start",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "km_ende",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "AB-FX 101",
+         "Rausch",
+         "2026-10-01",
+         "2026-10-05",
+         12000,
+         12410
+        ],
+        [
+         2,
+         "AB-FX 202",
+         "Gül",
+         "2026-10-03",
+         "2026-10-04",
+         30500,
+         30650
+        ],
+        [
+         3,
+         "AB-FX 303",
+         "Nowak",
+         "2026-10-10",
+         "2026-10-12",
+         8800,
+         9500
+        ],
+        [
+         4,
+         "AB-FX 202",
+         "Schenk",
+         "2026-10-03",
+         "2026-10-06",
+         30600,
+         30900
+        ],
+        [
+         5,
+         "AB-FX 404",
+         "Haug",
+         "2026-09-28",
+         "2026-10-01",
+         5000,
+         5190
+        ],
+        [
+         6,
+         "AB-FX 101",
+         "Petri",
+         "2026-09-29",
+         "2026-10-01",
+         11700,
+         11990
+        ],
+        [
+         7,
+         "AB-FX 303",
+         "Wendt",
+         "2026-09-20",
+         "2026-09-20",
+         8600,
+         8720
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mietpreise und Doppelvermietungen einer Autovermietung ermitteln",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Miete Nummer, Tage, gefahrene Kilometer und den Mietpreis in Euro ausgibt. Verwenden Sie CASE für die Mehrkilometer."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.miete_id, MAX(julianday(m.bis) - julianday(m.von), 1), m.km_ende - m.km_start, MAX(julianday(m.bis) - julianday(m.von), 1) * f.tagespreis + CASE WHEN m.km_ende - m.km_start > 300 THEN (m.km_ende - m.km_start - 300) * 0.25 ELSE 0 END FROM miete m JOIN fahrzeug f ON f.kennz = m.kennz",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.miete_id, julianday(m.bis) - julianday(m.von), m.km_ende - m.km_start, (julianday(m.bis) - julianday(m.von)) * f.tagespreis + CASE WHEN m.km_ende - m.km_start > 300 THEN (m.km_ende - m.km_start - 300) * 0.25 ELSE 0 END FROM miete m JOIN fahrzeug f ON f.kennz = m.kennz",
+        "SELECT m.miete_id, MAX(julianday(m.bis) - julianday(m.von), 1), m.km_ende - m.km_start, MAX(julianday(m.bis) - julianday(m.von), 1) * f.tagespreis + (m.km_ende - m.km_start) * 0.25 FROM miete m JOIN fahrzeug f ON f.kennz = m.kennz"
+       ]
+      },
+      "loesung": [
+       "SELECT m.miete_id, MAX(julianday(m.bis) - julianday(m.von), 1) AS tage, m.km_ende - m.km_start AS km,",
+       "  MAX(julianday(m.bis) - julianday(m.von), 1) * f.tagespreis",
+       "  + CASE WHEN m.km_ende - m.km_start > 300 THEN (m.km_ende - m.km_start - 300) * 0.25 ELSE 0 END AS preis",
+       "FROM miete m JOIN fahrzeug f ON f.kennz = m.kennz;",
+       "Ergebnis: 1: 4 Tage 410 km 183,50 €; 2: 1 / 150 / 59,00 €; 3: 2 / 700 / 278,00 €; 4: 3 / 300 / 177,00 €; 5: 3 / 190 / 177,00 €; 6: 2 / 290 / 78,00 €; 7: 1 / 120 / 89,00 €.",
+       "Fallen der Testdaten: Miete 7 am selben Tag (0 Tage wäre falsch), Miete 4 mit genau 300 km. MAX mit zwei Werten heißt in anderen Systemen GREATEST."
+      ],
+      "hinweise": [
+       {
+        "text": "Tage mit julianday, mindestens 1 Tag",
+        "punkte": 1
+       },
+       {
+        "text": "Mehrkilometer mit CASE erst über 300 km, je km 0,25 Euro, dazu Tage · Tagespreis",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Fahrzeuge mit Kennzeichen und Klasse ausgibt, bei denen im Oktober 2026 keine Miete begonnen hat."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz AND m.von >= '2026-10-01' AND m.von < '2026-11-01')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz)",
+        "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz AND m.bis >= '2026-10-01' AND m.von < '2026-11-01')"
+       ]
+      },
+      "loesung": [
+       "SELECT f.kennz, f.klasse FROM fahrzeug f",
+       "WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz",
+       "  AND m.von >= '2026-10-01' AND m.von < '2026-11-01');",
+       "Ergebnis: AB-FX 404 (Kombi).",
+       "Falle der Testdaten: Miete 5 von AB-FX 404 begann im September und endete erst am 01.10.; sie zählt nicht als Beginn im Oktober."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterabfrage je Fahrzeug auf Mieten mit Beginn im Oktober 2026, Fahrzeuge ohne Treffer ausgeben",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit einem Self-Join, die alle Paare sich überschneidender Mieten desselben Fahrzeugs mit beiden Mietnummern und dem Kennzeichen ausgibt, jedes Paar nur einmal."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m1.miete_id, m2.miete_id, m1.kennz FROM miete m1 JOIN miete m2 ON m2.kennz = m1.kennz AND m1.miete_id < m2.miete_id WHERE m1.von < m2.bis AND m2.von < m1.bis",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m1.miete_id, m2.miete_id, m1.kennz FROM miete m1 JOIN miete m2 ON m2.kennz = m1.kennz AND m1.miete_id <> m2.miete_id WHERE m1.von < m2.bis AND m2.von < m1.bis",
+        "SELECT m1.miete_id, m2.miete_id, m1.kennz FROM miete m1 JOIN miete m2 ON m2.kennz = m1.kennz AND m1.miete_id < m2.miete_id WHERE m1.von <= m2.bis AND m2.von <= m1.bis"
+       ]
+      },
+      "loesung": [
+       "SELECT m1.miete_id, m2.miete_id, m1.kennz FROM miete m1",
+       "JOIN miete m2 ON m2.kennz = m1.kennz AND m1.miete_id < m2.miete_id",
+       "WHERE m1.von < m2.bis AND m2.von < m1.bis;",
+       "Ergebnis: das Paar 2 und 4 für AB-FX 202.",
+       "Fallen der Testdaten: Miete 6 endet am 01.10., Miete 1 beginnt am 01.10. (Übergabe am selben Tag ist erlaubt); mit <> erschiene jedes Paar zweimal."
+      ],
+      "hinweise": [
+       {
+        "text": "Tabelle miete zweimal mit Alias über dasselbe Kennzeichen verbunden, jedes Paar nur einmal (Nummer kleiner)",
+        "punkte": 2
+       },
+       {
+        "text": "Bedingung für überschneidende Zeiträume",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen zweiten Hinweis in den Daten aus Anlage 1, der die Doppelvermietung bestätigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Miete 4 beginnt bei 30 600 km, Miete 2 endet aber erst bei 30 650 km.",
+       "Die Kilometerstände desselben Fahrzeugs überschneiden sich, das Fahrzeug kann nicht zugleich bei zwei Kunden gewesen sein."
+      ],
+      "hinweise": [
+       {
+        "text": "Miete 4 beginnt bei 30 600 km, Miete 2 endet erst bei 30 650 km; die Kilometerstände desselben Fahrzeugs überschneiden sich",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Software eine Doppelvermietung beim Speichern einer neuen Miete verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vor dem Speichern prüft das Programm in derselben Transaktion mit der Überschneidungsbedingung, ob das Fahrzeug im Zeitraum frei ist, und lehnt sonst ab.",
+       "Gleichwertig: ein Trigger BEFORE INSERT, der die Überschneidung in der Datenbank abweist."
+      ],
+      "hinweise": [
+       {
+        "text": "vor dem Speichern in derselben Transaktion mit der Überschneidungsbedingung prüfen, ob das Fahrzeug frei ist, sonst ablehnen; gleichwertig ein Trigger, der die Überschneidung abweist",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u304",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 304,
+   "firma": "Pflegedienst Lebensbaum Musterstadt",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Lebensbaum in Musterstadt erfasst Einsätze mit einer App auf dem Diensthandy. Beginn und Ende stehen als Text im Format JJJJ-MM-TT HH:MM (Ortszeit) in einer SQLite-Datenbank (Anlage 1).",
+    "Für eine Testwoche sollen Auswertungen entwickelt werden. Je Einsatzminute werden vereinfacht 0,80 Euro abgerechnet. Zwischen dem Ende der Arbeit an einem Tag und dem Beginn am nächsten Arbeitstag müssen mindestens 11 Stunden Ruhezeit liegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Einsatzdatenbank der Testwoche",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kraft",
+       "spalten": [
+        {
+         "name": "kraft_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "qualifikation",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Schulte",
+         "Pflegefachkraft"
+        ],
+        [
+         2,
+         "Marković",
+         "Pflegehilfskraft"
+        ]
+       ]
+      },
+      {
+       "name": "einsatz",
+       "spalten": [
+        {
+         "name": "einsatz_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kraft_id",
+         "typ": "INTEGER",
+         "fk": "kraft.kraft_id"
+        },
+        {
+         "name": "patient",
+         "typ": "TEXT"
+        },
+        {
+         "name": "beginn",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ende",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "Albrecht",
+         "2026-10-19 06:30",
+         "2026-10-19 07:15"
+        ],
+        [
+         2,
+         1,
+         "Busch",
+         "2026-10-19 07:30",
+         "2026-10-19 08:30"
+        ],
+        [
+         3,
+         1,
+         "Albrecht",
+         "2026-10-19 21:00",
+         "2026-10-19 21:45"
+        ],
+        [
+         4,
+         1,
+         "Busch",
+         "2026-10-20 06:00",
+         "2026-10-20 07:00"
+        ],
+        [
+         5,
+         2,
+         "Cetin",
+         "2026-10-19 08:00",
+         "2026-10-19 10:30"
+        ],
+        [
+         6,
+         2,
+         "Dorn",
+         "2026-10-21 14:00",
+         "2026-10-21 18:00"
+        ],
+        [
+         7,
+         2,
+         "Cetin",
+         "2026-10-22 05:00",
+         "2026-10-22 07:00"
+        ],
+        [
+         8,
+         2,
+         "Dorn",
+         "2026-10-22 22:30",
+         "2026-10-23 00:12"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einsatzzeiten und Ruhezeiten eines ambulanten Pflegedienstes auswerten",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Pflegekraft den Namen und die Einsatzminuten der Testwoche ausgibt. Rechnen Sie über strftime('%s', ...) in Sekunden."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.name, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 FROM einsatz e JOIN kraft k ON k.kraft_id = e.kraft_id GROUP BY k.kraft_id, k.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.name, SUM((strftime('%H', e.ende) - strftime('%H', e.beginn)) * 3600 + (strftime('%M', e.ende) - strftime('%M', e.beginn)) * 60) / 60 FROM einsatz e JOIN kraft k ON k.kraft_id = e.kraft_id GROUP BY k.kraft_id, k.name",
+        "SELECT k.name, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 3600 FROM einsatz e JOIN kraft k ON k.kraft_id = e.kraft_id GROUP BY k.kraft_id, k.name"
+       ]
+      },
+      "loesung": [
+       "SELECT k.name, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 AS minuten",
+       "FROM einsatz e JOIN kraft k ON k.kraft_id = e.kraft_id",
+       "GROUP BY k.kraft_id, k.name;",
+       "Ergebnis: Schulte 210 Minuten, Marković 612 Minuten.",
+       "Falle der Testdaten: Einsatz 8 geht über Mitternacht. Wer nur Stunden und Minuten der Uhrzeit abzieht, erhält dort -1 338 statt 102 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung mit kraft und Gruppierung je Pflegekraft",
+        "punkte": 1
+       },
+       {
+        "text": "Summe der Differenzen aus strftime('%s', ...) geteilt durch 60",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Patient den Namen, die Einsatzminuten und den Abrechnungsbetrag in Euro ausgibt, absteigend nach Betrag sortiert."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT e.patient, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60, ROUND(SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 * 0.80, 2) AS betrag FROM einsatz e GROUP BY e.patient ORDER BY betrag DESC",
+       "reihenfolge": true,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT e.patient, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60, ROUND(SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 * 0.80, 2) AS betrag FROM einsatz e GROUP BY e.patient ORDER BY betrag",
+        "SELECT e.patient, SUM((strftime('%H', e.ende) - strftime('%H', e.beginn)) * 3600 + (strftime('%M', e.ende) - strftime('%M', e.beginn)) * 60) / 60, ROUND(SUM((strftime('%H', e.ende) - strftime('%H', e.beginn)) * 3600 + (strftime('%M', e.ende) - strftime('%M', e.beginn)) * 60) / 60 * 0.80, 2) AS betrag FROM einsatz e GROUP BY e.patient ORDER BY betrag DESC"
+       ]
+      },
+      "loesung": [
+       "SELECT e.patient, SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 AS minuten,",
+       "  ROUND(SUM(strftime('%s', e.ende) - strftime('%s', e.beginn)) / 60 * 0.80, 2) AS betrag",
+       "FROM einsatz e GROUP BY e.patient ORDER BY betrag DESC;",
+       "Ergebnis: Dorn 342 Minuten 273,60 €; Cetin 270 Minuten 216,00 €; Busch 120 Minuten 96,00 €; Albrecht 90 Minuten 72,00 €."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung je Patient, Betrag = Minuten · 0,80",
+        "punkte": 1
+       },
+       {
+        "text": "Sortierung absteigend nach Betrag",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die Name und Datum aller Arbeitstage ausgibt, an denen die Ruhezeit seit dem letzten Arbeitstag derselben Pflegekraft unter 11 Stunden lag. Ein Arbeitstag ist der Tag, an dem ein Einsatz beginnt."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH tag AS (SELECT kraft_id, date(beginn) AS tag, MIN(beginn) AS erster, MAX(ende) AS letzter FROM einsatz GROUP BY kraft_id, date(beginn)), r AS (SELECT kraft_id, tag, (strftime('%s', erster) - strftime('%s', LAG(letzter) OVER (PARTITION BY kraft_id ORDER BY tag))) / 3600.0 AS ruhe FROM tag) SELECT k.name, r.tag FROM r JOIN kraft k ON k.kraft_id = r.kraft_id WHERE r.ruhe < 11",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "WITH tag AS (SELECT kraft_id, date(beginn) AS tag, MIN(beginn) AS erster, MAX(ende) AS letzter FROM einsatz GROUP BY kraft_id, date(beginn)), r AS (SELECT kraft_id, tag, (strftime('%s', erster) - strftime('%s', LAG(letzter) OVER (PARTITION BY kraft_id ORDER BY tag))) / 3600.0 AS ruhe FROM tag) SELECT k.name, r.tag FROM r JOIN kraft k ON k.kraft_id = r.kraft_id WHERE r.ruhe <= 11",
+        "WITH r AS (SELECT kraft_id, date(beginn) AS tag, (strftime('%s', beginn) - strftime('%s', LAG(ende) OVER (PARTITION BY kraft_id ORDER BY beginn))) / 3600.0 AS ruhe FROM einsatz) SELECT k.name, r.tag FROM r JOIN kraft k ON k.kraft_id = r.kraft_id WHERE r.ruhe < 11"
+       ]
+      },
+      "loesung": [
+       "WITH tag AS (SELECT kraft_id, date(beginn) AS tag, MIN(beginn) AS erster, MAX(ende) AS letzter",
+       "  FROM einsatz GROUP BY kraft_id, date(beginn)),",
+       "r AS (SELECT kraft_id, tag, (strftime('%s', erster)",
+       "  - strftime('%s', LAG(letzter) OVER (PARTITION BY kraft_id ORDER BY tag))) / 3600.0 AS ruhe FROM tag)",
+       "SELECT k.name, r.tag FROM r JOIN kraft k ON k.kraft_id = r.kraft_id WHERE r.ruhe < 11;",
+       "Ergebnis: Schulte am 2026-10-20 (Ende 19.10. 21:45 Uhr, Beginn 20.10. 06:00 Uhr, 8,25 Stunden).",
+       "Fallen der Testdaten: Marković hat vor dem 22.10. genau 11 Stunden Ruhe (zulässig, mit <= 11 falsch gemeldet). LAG über einzelne Einsätze statt über Arbeitstage meldet auch kurze Pausen am selben Tag.",
+       "Der erste Arbeitstag jeder Kraft hat keinen Vorgänger; ruhe ist dort NULL und fällt aus der Bedingung heraus."
+      ],
+      "hinweise": [
+       {
+        "text": "je Pflegekraft und Tag erster Beginn und letztes Ende bestimmen",
+        "punkte": 2
+       },
+       {
+        "text": "Ende des vorherigen Arbeitstages mit LAG ... OVER (PARTITION BY kraft_id ORDER BY tag)",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz in Stunden mit Bedingung unter 11",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Der Dienst rechnet jeden Einsatz in angefangenen 5-Minuten-Takten ab, je Minute 0,80 Euro. Berechnen Sie den Betrag für Einsatz 8 in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 84.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "22:30 Uhr bis 00:12 Uhr = 102 Minuten",
+       "102 / 5 = 20,4, angefangen also 21 Takte = 105 Minuten",
+       "105 · 0,80 € = 84,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer 102 Minuten, aufgerundet auf 21 Takte zu 5 Minuten = 105 Minuten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "In der Nacht zum 25.10.2026 endet die Sommerzeit. Erläutern Sie das Problem, das ein Einsatz von 01:30 bis 03:30 Uhr in dieser Nacht bei der Speicherung als Ortszeit-Text verursacht, mit einer Abhilfe."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Um 03:00 Uhr Sommerzeit wird die Uhr auf 02:00 Uhr zurückgestellt, die Stunde von 02:00 bis 03:00 Uhr kommt zweimal vor.",
+       "Die Differenz der Ortszeit-Texte ergibt 2 Stunden, tatsächlich wurden 3 Stunden gearbeitet; die Zeit ist zudem nicht eindeutig.",
+       "Abhilfe: Zeitpunkte in UTC speichern oder mit dem Abstand zur UTC (2026-10-25T01:30+02:00) und erst für die Anzeige in Ortszeit umrechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Uhr wird von 03:00 auf 02:00 Uhr zurückgestellt, die Stunde von 02:00 bis 03:00 Uhr gibt es zweimal; der Text ergibt 2 Stunden, gearbeitet wurden 3 Stunden",
+        "punkte": 2
+       },
+       {
+        "text": "Abhilfe: Zeitpunkte in UTC oder mit Abstand zur UTC speichern",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u305",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 305,
+   "firma": "Gärtnerei Blütenhang Musterstadt",
+   "ausgangssituation": [
+    "Die Gärtnerei Blütenhang in Musterstadt hat die Kundendaten ihres Ladens und ihres Onlineshops in eine gemeinsame SQLite-Datenbank übernommen (Anlage 1). Dabei sind Kunden doppelt angelegt worden.",
+    "Als eindeutiges Merkmal gilt die E-Mail-Adresse ohne Unterschied von Groß- und Kleinschreibung und ohne Leerzeichen am Rand. Beim Zusammenführen bleibt jeweils der Datensatz mit der kleinsten kunde_id erhalten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kundendatenbank nach der Übernahme",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "email",
+         "typ": "TEXT"
+        },
+        {
+         "name": "plz",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Hanna Seidel",
+         "hanna.seidel@example.org",
+         "12345"
+        ],
+        [
+         2,
+         "Paul Engel",
+         "p.engel@example.net",
+         "12347"
+        ],
+        [
+         3,
+         "Hanna Seidel",
+         "HANNA.SEIDEL@example.org",
+         "12345"
+        ],
+        [
+         4,
+         "Rita Brenner",
+         "rita@example.com",
+         "12345"
+        ],
+        [
+         5,
+         "Paul Engel",
+         "p.engel@example.net",
+         "12347"
+        ],
+        [
+         6,
+         "Jens Weiß",
+         null,
+         "12349"
+        ],
+        [
+         7,
+         "Jens Weiss",
+         null,
+         "12349"
+        ],
+        [
+         8,
+         "Rita Brenner",
+         "RITA@example.com",
+         "12345"
+        ]
+       ]
+      },
+      {
+       "name": "bestellung",
+       "spalten": [
+        {
+         "name": "best_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "fk": "kunde.kunde_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-04-02",
+         45.9
+        ],
+        [
+         2,
+         3,
+         "2026-05-10",
+         12.5
+        ],
+        [
+         3,
+         2,
+         "2026-05-11",
+         89.0
+        ],
+        [
+         4,
+         5,
+         "2026-06-01",
+         23.4
+        ],
+        [
+         5,
+         4,
+         "2026-06-03",
+         8.8
+        ],
+        [
+         6,
+         8,
+         "2026-06-20",
+         31.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Doppelte Kundendatensätze einer Gärtnerei finden und zusammenführen",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die jede mehrfach vorkommende E-Mail-Adresse in vereinheitlichter Form mit Anzahl und der zu behaltenden kunde_id ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT lower(trim(email)), COUNT(*), MIN(kunde_id) FROM kunde WHERE email IS NOT NULL GROUP BY lower(trim(email)) HAVING COUNT(*) > 1",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT email, COUNT(*), MIN(kunde_id) FROM kunde WHERE email IS NOT NULL GROUP BY email HAVING COUNT(*) > 1",
+        "SELECT lower(trim(email)), COUNT(*), MIN(kunde_id) FROM kunde GROUP BY lower(trim(email)) HAVING COUNT(*) > 1"
+       ]
+      },
+      "loesung": [
+       "SELECT lower(trim(email)) AS mail, COUNT(*) AS anzahl, MIN(kunde_id) AS behalten",
+       "FROM kunde WHERE email IS NOT NULL",
+       "GROUP BY lower(trim(email)) HAVING COUNT(*) > 1;",
+       "Ergebnis: hanna.seidel@example.org 2 / 1; p.engel@example.net 2 / 2; rita@example.com 2 / 4.",
+       "Fallen der Testdaten: die Kunden 3 und 8 schreiben die Adresse mit Großbuchstaben, die Kunden 6 und 7 keine E-Mail (ohne Bedingung erschiene eine Gruppe NULL)."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach lower(trim(email)) mit HAVING COUNT(*) > 1",
+        "punkte": 1
+       },
+       {
+        "text": "kleinste kunde_id mit MIN, Zeilen ohne E-Mail ausgeschlossen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Kunden 6 und 7 trotz gleicher Person mit der Abfrage nicht als Dublette gefunden werden und wie sie zu behandeln sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beide haben keine E-Mail-Adresse. NULL wird ausgeschlossen und gilt auch untereinander nie als gleich, das Merkmal fehlt also.",
+       "Die Namen unterscheiden sich zudem in ß und ss. Solche Fälle brauchen eine manuelle Prüfung, etwa über Name und Postleitzahl."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne E-Mail fehlt das Merkmal (NULL wird ausgeschlossen und ist nie gleich NULL); dazu unterscheiden sich die Namen in ß und ss, daher manuelle Prüfung, etwa über Name und Postleitzahl",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine UPDATE-Anweisung, die alle Bestellungen von Dubletten auf den zu behaltenden Kunden umhängt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "UPDATE bestellung SET kunde_id = (SELECT MIN(k2.kunde_id) FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) WHERE k1.kunde_id = bestellung.kunde_id) WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id < k1.kunde_id)",
+       "pruefe": [
+        "bestellung"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "UPDATE bestellung SET kunde_id = (SELECT MIN(k2.kunde_id) FROM kunde k1 JOIN kunde k2 ON k2.email = k1.email WHERE k1.kunde_id = bestellung.kunde_id) WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON k2.email = k1.email AND k2.kunde_id < k1.kunde_id)",
+        "UPDATE bestellung SET kunde_id = (SELECT MAX(k2.kunde_id) FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) WHERE k1.kunde_id = bestellung.kunde_id) WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id < k1.kunde_id)"
+       ]
+      },
+      "loesung": [
+       "UPDATE bestellung SET kunde_id = (SELECT MIN(k2.kunde_id) FROM kunde k1",
+       "  JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) WHERE k1.kunde_id = bestellung.kunde_id)",
+       "WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1",
+       "  JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id < k1.kunde_id);",
+       "Ergebnis: 3 Bestellungen geändert (2 an Kunde 1, 4 an Kunde 2, 6 an Kunde 4)."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterabfrage liefert je Bestellung die kleinste kunde_id mit gleicher vereinheitlichter Adresse",
+        "punkte": 2
+       },
+       {
+        "text": "WHERE beschränkt auf Bestellungen von Dubletten",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine DELETE-Anweisung, die danach alle Dubletten löscht und den jeweils zu behaltenden Kunden stehen lässt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "DELETE FROM kunde WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id < k1.kunde_id)",
+       "pruefe": [
+        "kunde"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "DELETE FROM kunde WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id <> k1.kunde_id)",
+        "DELETE FROM kunde WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1 JOIN kunde k2 ON k2.email = k1.email AND k2.kunde_id < k1.kunde_id)"
+       ]
+      },
+      "loesung": [
+       "DELETE FROM kunde WHERE kunde_id IN (SELECT k1.kunde_id FROM kunde k1",
+       "  JOIN kunde k2 ON lower(trim(k2.email)) = lower(trim(k1.email)) AND k2.kunde_id < k1.kunde_id);",
+       "Ergebnis: die Kunden 3, 5 und 8 werden gelöscht, 5 Kunden bleiben.",
+       "Falle: Mit <> statt < würden auch die zu behaltenden Kunden 1, 2 und 4 gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterabfrage findet jeden Kunden, zu dem es einen mit gleicher Adresse und kleinerer Nummer gibt",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die UPDATE-Anweisung vor der DELETE-Anweisung und beide in einer Transaktion laufen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Würde zuerst gelöscht, verwiesen die Bestellungen auf nicht mehr vorhandene Kunden; ein Fremdschlüssel würde das Löschen ablehnen.",
+       "In einer Transaktion bleibt bei einem Fehler kein halber Stand zurück (umgehängt, aber nicht gelöscht oder umgekehrt)."
+      ],
+      "hinweise": [
+       {
+        "text": "erst löschen verliert die Zuordnung der Bestellungen (ein Fremdschlüssel lehnt das Löschen ab); die Transaktion verhindert einen halben Stand bei einem Fehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Anweisung, die neue Dubletten dieser Art in der Datenbank verhindert. Mehrere Kunden ohne E-Mail sollen weiter möglich sein."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "CREATE UNIQUE INDEX ux_kunde_email ON kunde (lower(trim(email)));",
+       "Ein neuer Kunde mit P.Engel@example.net wird danach mit einem UNIQUE-Fehler abgelehnt.",
+       "Mehrere Kunden ohne E-Mail bleiben erlaubt, weil NULL-Werte in einem UNIQUE-Index nicht als gleich gelten."
+      ],
+      "hinweise": [
+       {
+        "text": "eindeutiger Index auf dem Ausdruck lower(trim(email))",
+        "punkte": 2
+       },
+       {
+        "text": "NULL-Werte gelten im eindeutigen Index nicht als gleich, Kunden ohne E-Mail bleiben erlaubt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u306",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 306,
+   "firma": "Maklerbüro Sternkamp Musterstadt",
+   "ausgangssituation": [
+    "Das Maklerbüro Sternkamp in Musterstadt betreut private Versicherungsverträge. Ein Versicherer liefert monatlich eine XML-Datei mit allen Verträgen, die das Büro vermittelt hat (Anlage 1).",
+    "Die Courtage (Provision) ist ein Prozentsatz vom Jahresbeitrag je Sparte. Ein Programm liest die Datei in die Tabelle import_vertrag (Anlage 2, SQLite); bezahlt wird nur für Verträge im eigenen Bestand."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "XML-Datei vom Oktober",
+     "zeilen": [
+      "<vertraege stand=\"2026-10-01\">",
+      "  <vertrag nr=\"HV-1001\"><kunde>Arnold</kunde><sparte>Hausrat</sparte><beitrag>96.00</beitrag></vertrag>",
+      "  <vertrag nr=\"HV-1002\"><kunde>Becker</kunde><sparte>Hausrat</sparte><beitrag>120.00</beitrag></vertrag>",
+      "  <vertrag nr=\"PH-2001\"><kunde>Arnold</kunde><sparte>Haftpflicht</sparte><beitrag>64.00</beitrag></vertrag>",
+      "  <vertrag nr=\"PH-2002\"><kunde>Demir</kunde><sparte>Haftpflicht</sparte><beitrag>58.00</beitrag></vertrag>",
+      "  <vertrag nr=\"WG-3001\"><kunde>Becker</kunde><sparte>Wohngebäude</sparte><beitrag>410.00</beitrag></vertrag>",
+      "</vertraege>"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Datenbank des Maklerbüros nach dem Import",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "import_vertrag",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "sparte",
+         "typ": "TEXT"
+        },
+        {
+         "name": "beitrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "HV-1001",
+         "Arnold",
+         "Hausrat",
+         96.0
+        ],
+        [
+         "HV-1002",
+         "Becker",
+         "Hausrat",
+         120.0
+        ],
+        [
+         "PH-2001",
+         "Arnold",
+         "Haftpflicht",
+         64.0
+        ],
+        [
+         "PH-2002",
+         "Demir",
+         "Haftpflicht",
+         58.0
+        ],
+        [
+         "WG-3001",
+         "Becker",
+         "Wohngebäude",
+         410.0
+        ]
+       ]
+      },
+      {
+       "name": "bestand",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "HV-1001",
+         "Arnold"
+        ],
+        [
+         "HV-1002",
+         "Becker"
+        ],
+        [
+         "PH-2001",
+         "Arnold"
+        ],
+        [
+         "WG-3001",
+         "Becker"
+        ]
+       ]
+      },
+      {
+       "name": "satz",
+       "spalten": [
+        {
+         "name": "sparte",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "prozent",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "Hausrat",
+         15
+        ],
+        [
+         "Haftpflicht",
+         12
+        ],
+        [
+         "Wohngebäude",
+         10
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vertragsdaten eines Versicherers als XML importieren und Courtage berechnen",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen XPath-Ausdruck, der die Vertragsnummern aller Hausratverträge aus Anlage 1 liefert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "/vertraege/vertrag[sparte='Hausrat']/@nr",
+       "Ergebnis: HV-1001 und HV-1002.",
+       "Die eckigen Klammern sind eine Bedingung auf ein Kindelement, das @ wählt ein Attribut."
+      ],
+      "hinweise": [
+       {
+        "text": "Pfad auf vertrag mit Bedingung [sparte='Hausrat']",
+        "punkte": 2
+       },
+       {
+        "text": "Attribut nr mit @nr ausgewählt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Wert, den der Ausdruck sum(/vertraege/vertrag[kunde='Becker']/beitrag) für Anlage 1 liefert, in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 530.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "120,00 € + 410,00 € = 530,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "nur die Verträge von Becker: HV-1002 und WG-3001",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Python-Funktion importieren(con, pfad), die die Datei mit xml.etree.ElementTree liest, die Tabelle import_vertrag leert und alle Verträge in einer Transaktion einfügt. Die Funktion gibt die Zahl der Verträge zurück."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 14
+      },
+      "loesung": [
+       "def importieren(con, pfad):",
+       "    import xml.etree.ElementTree as ET",
+       "    wurzel = ET.parse(pfad).getroot()",
+       "    zeilen = []",
+       "    for v in wurzel.findall('vertrag'):",
+       "        zeilen.append((v.get('nr'), v.findtext('kunde'), v.findtext('sparte'), float(v.findtext('beitrag'))))",
+       "    with con:",
+       "        con.execute('DELETE FROM import_vertrag')",
+       "        con.executemany('INSERT INTO import_vertrag (nr, kunde, sparte, beitrag) VALUES (?, ?, ?, ?)', zeilen)",
+       "    return len(zeilen)",
+       "Für die Datei vom Oktober liefert die Funktion 5."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei mit ET.parse lesen und über alle Elemente vertrag laufen",
+        "punkte": 2
+       },
+       {
+        "text": "nr mit get, Kindelemente mit findtext, Beitrag als Zahl",
+        "punkte": 2
+       },
+       {
+        "text": "Leeren und Einfügen in einer Transaktion mit Platzhaltern, Rückgabe der Anzahl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen, die vor dem Import der Datei sinnvoll sind."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prüfung gegen das XML-Schema (XSD) des Versicherers",
+       "Attribut stand mit dem erwarteten Monat vergleichen (keine alte Datei doppelt einlesen)",
+       "Vertragsnummern in der Datei eindeutig",
+       "Beitrag ist eine Zahl größer 0",
+       "Sparte ist in der Tabelle satz bekannt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Sparte die Summe der Beiträge und die Courtage in Euro (zwei Nachkommastellen) ausgibt, nur für Verträge aus dem eigenen Bestand."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT i.sparte, SUM(i.beitrag), ROUND(SUM(i.beitrag * s.prozent / 100.0), 2) FROM import_vertrag i JOIN bestand b ON b.nr = i.nr JOIN satz s ON s.sparte = i.sparte GROUP BY i.sparte",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT i.sparte, SUM(i.beitrag), ROUND(SUM(i.beitrag * s.prozent / 100.0), 2) FROM import_vertrag i JOIN satz s ON s.sparte = i.sparte GROUP BY i.sparte",
+        "SELECT i.sparte, SUM(i.beitrag), ROUND(SUM(i.beitrag * (s.prozent / 100)), 2) FROM import_vertrag i JOIN bestand b ON b.nr = i.nr JOIN satz s ON s.sparte = i.sparte GROUP BY i.sparte"
+       ]
+      },
+      "loesung": [
+       "SELECT i.sparte, SUM(i.beitrag) AS beitraege, ROUND(SUM(i.beitrag * s.prozent / 100.0), 2) AS courtage",
+       "FROM import_vertrag i JOIN bestand b ON b.nr = i.nr JOIN satz s ON s.sparte = i.sparte GROUP BY i.sparte;",
+       "Ergebnis: Haftpflicht 64,00 € / 7,68 €; Hausrat 216,00 € / 32,40 €; Wohngebäude 410,00 € / 41,00 €.",
+       "Fallen der Testdaten: PH-2002 steht nicht im Bestand; prozent / 100 ohne Kommastelle ergibt als Ganzzahldivision 0."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung mit bestand und satz",
+        "punkte": 1
+       },
+       {
+        "text": "Courtage = Beitrag · Prozent / 100.0, gruppiert je Sparte",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Im November liefert der Versicherer einen Beitrag als 1.234,50. Erläutern Sie, wie die Funktion darauf reagiert und wie das Programm damit umgehen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "float('1.234,50') löst einen ValueError aus; die Funktion bricht ab, bevor die Transaktion beginnt, der alte Stand bleibt erhalten.",
+       "Das Programm soll die Datei vorher gegen das Schema (xs:decimal) prüfen, den Fehler mit Vertragsnummer melden und den Versicherer um das vereinbarte Format bitten, statt das Format still umzudeuten."
+      ],
+      "hinweise": [
+       {
+        "text": "float('1.234,50') löst einen ValueError aus, der Import bricht ab; dank Transaktion bleibt der alte Stand",
+        "punkte": 2
+       },
+       {
+        "text": "Datei vorher gegen das Schema prüfen und den Fehler mit Vertragsnummer melden, den Versicherer um das vereinbarte Format bitten",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u307",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 307,
+   "firma": "Spedition Weitblick Musterstadt",
+   "ausgangssituation": [
+    "Die Spedition Weitblick in Musterstadt mit den Standorten Nord und Süd speichert ihre Belegschaft in einer Tabelle mit Verweis auf die direkte Führungskraft (Anlage 1, SQLite).",
+    "Für ein neues Freigabesystem für Urlaubsanträge sollen Abfragen entwickelt werden. Greta Holm ist Geschäftsführerin, Lars Peters leitet die Disposition, Nina Abel das Lager. Ein Urlaubsantrag darf von jeder Führungskraft oberhalb der Person genehmigt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Belegschaft der Spedition",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mitarbeiter",
+       "spalten": [
+        {
+         "name": "ma_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "vorgesetzter_id",
+         "typ": "INTEGER",
+         "fk": "mitarbeiter.ma_id"
+        },
+        {
+         "name": "standort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Greta Holm",
+         null,
+         "Nord"
+        ],
+        [
+         2,
+         "Lars Peters",
+         1,
+         "Nord"
+        ],
+        [
+         3,
+         "Nina Abel",
+         1,
+         "Nord"
+        ],
+        [
+         4,
+         "Omar Said",
+         2,
+         "Nord"
+        ],
+        [
+         5,
+         "Pia Kunz",
+         2,
+         "Süd"
+        ],
+        [
+         6,
+         "Rolf Wendt",
+         4,
+         "Süd"
+        ],
+        [
+         7,
+         "Sina Brock",
+         3,
+         "Nord"
+        ],
+        [
+         8,
+         "Udo Franke",
+         4,
+         "Nord"
+        ],
+        [
+         9,
+         "Vera Lind",
+         6,
+         "Süd"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Hierarchie der Belegschaft einer Spedition mit rekursiver Abfrage auswerten",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die jede Person mit dem Namen ihrer direkten Führungskraft ausgibt. Hat eine Person keine Führungskraft, soll (keine) erscheinen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.name, COALESCE(v.name, '(keine)') FROM mitarbeiter m LEFT JOIN mitarbeiter v ON v.ma_id = m.vorgesetzter_id",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.name, COALESCE(v.name, '(keine)') FROM mitarbeiter m JOIN mitarbeiter v ON v.ma_id = m.vorgesetzter_id",
+        "SELECT m.name, COALESCE(v.name, '(keine)') FROM mitarbeiter m LEFT JOIN mitarbeiter v ON v.vorgesetzter_id = m.ma_id"
+       ]
+      },
+      "loesung": [
+       "SELECT m.name, COALESCE(v.name, '(keine)') AS fuehrungskraft",
+       "FROM mitarbeiter m LEFT JOIN mitarbeiter v ON v.ma_id = m.vorgesetzter_id;",
+       "Ergebnis: 9 Zeilen, zum Beispiel Greta Holm (keine), Lars Peters bei Greta Holm, Vera Lind bei Rolf Wendt.",
+       "Falle: Mit JOIN fehlt Greta Holm; vertauschte Bedingung liefert die Unterstellten statt der Führungskraft."
+      ],
+      "hinweise": [
+       {
+        "text": "Tabelle zweimal mit Aliasen (Person und Führungskraft) über vorgesetzter_id = ma_id verbunden",
+        "punkte": 1
+       },
+       {
+        "text": "LEFT JOIN mit COALESCE für (keine)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine rekursive SQL-Abfrage, die alle direkt und indirekt unterstellten Personen von Lars Peters (ma_id 2) mit Name und Ebene ausgibt. Direkt Unterstellte haben Ebene 1."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH RECURSIVE team(ma_id, name, ebene) AS (SELECT ma_id, name, 1 FROM mitarbeiter WHERE vorgesetzter_id = 2 UNION ALL SELECT m.ma_id, m.name, t.ebene + 1 FROM mitarbeiter m JOIN team t ON m.vorgesetzter_id = t.ma_id WHERE t.ebene < 10) SELECT name, ebene FROM team",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.name, 1 FROM mitarbeiter m WHERE m.vorgesetzter_id = 2 UNION ALL SELECT m.name, 2 FROM mitarbeiter m JOIN mitarbeiter v ON v.ma_id = m.vorgesetzter_id WHERE v.vorgesetzter_id = 2",
+        "WITH RECURSIVE team(ma_id, name, ebene) AS (SELECT ma_id, name, 0 FROM mitarbeiter WHERE ma_id = 2 UNION ALL SELECT m.ma_id, m.name, t.ebene + 1 FROM mitarbeiter m JOIN team t ON m.vorgesetzter_id = t.ma_id WHERE t.ebene < 10) SELECT name, ebene FROM team"
+       ]
+      },
+      "loesung": [
+       "WITH RECURSIVE team(ma_id, name, ebene) AS (",
+       "  SELECT ma_id, name, 1 FROM mitarbeiter WHERE vorgesetzter_id = 2",
+       "  UNION ALL",
+       "  SELECT m.ma_id, m.name, t.ebene + 1 FROM mitarbeiter m JOIN team t ON m.vorgesetzter_id = t.ma_id",
+       "  WHERE t.ebene < 10)",
+       "SELECT name, ebene FROM team;",
+       "Ergebnis: Omar Said 1, Pia Kunz 1, Rolf Wendt 2, Udo Franke 2, Vera Lind 3.",
+       "Falle der Testdaten: Vera Lind steht auf Ebene 3; eine Abfrage mit fest zwei Ebenen findet sie nicht. Lars Peters selbst gehört nicht ins Ergebnis."
+      ],
+      "hinweise": [
+       {
+        "text": "WITH RECURSIVE mit Startteil der direkt Unterstellten auf Ebene 1",
+        "punkte": 1
+       },
+       {
+        "text": "rekursiver Teil über vorgesetzter_id = ma_id der gefundenen Personen, Ebene + 1",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgabe der Bedingung WHERE t.ebene < 10 im rekursiven Teil."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Bedingung begrenzt die Tiefe der Rekursion.",
+       "Enthalten die Daten durch einen Fehler einen Kreis (A ist Führungskraft von B und B von A), endet die Abfrage trotzdem, statt endlos neue Zeilen zu erzeugen."
+      ],
+      "hinweise": [
+       {
+        "text": "begrenzt die Tiefe; enthalten die Daten einen Kreis (A über B, B über A), endet die Rekursion trotzdem statt endlos zu laufen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für jede Führungskraft den Namen und die Zahl der direkt unterstellten Personen ausgibt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT v.name, COUNT(*) FROM mitarbeiter v JOIN mitarbeiter m ON m.vorgesetzter_id = v.ma_id GROUP BY v.ma_id, v.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT v.name, COUNT(m.ma_id) FROM mitarbeiter v LEFT JOIN mitarbeiter m ON m.vorgesetzter_id = v.ma_id GROUP BY v.ma_id, v.name",
+        "SELECT v.name, COUNT(*) FROM mitarbeiter v JOIN mitarbeiter m ON m.ma_id = v.vorgesetzter_id GROUP BY v.ma_id, v.name"
+       ]
+      },
+      "loesung": [
+       "SELECT v.name, COUNT(*) AS spanne FROM mitarbeiter v",
+       "JOIN mitarbeiter m ON m.vorgesetzter_id = v.ma_id GROUP BY v.ma_id, v.name;",
+       "Ergebnis: Greta Holm 2, Lars Peters 2, Nina Abel 1, Omar Said 2, Rolf Wendt 1.",
+       "Personen ohne Unterstellte sind keine Führungskraft und erscheinen nicht (mit LEFT JOIN kämen sie mit 0 dazu)."
+      ],
+      "hinweise": [
+       {
+        "text": "Self-Join auf die Unterstellten und Zählung je Führungskraft",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln, die die Integrität dieser Hierarchie sichern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Regel 1: vorgesetzter_id ist ein Fremdschlüssel auf ma_id derselben Tabelle; niemand kann auf eine nicht vorhandene Führungskraft verweisen.",
+       "Regel 2: CHECK (vorgesetzter_id <> ma_id) verbietet den Verweis auf sich selbst; längere Kreise prüft das Programm vor dem Speichern mit der rekursiven Abfrage.",
+       "Gleichwertig: genau eine Person ohne Führungskraft (Geschäftsführung) zulassen."
+      ],
+      "hinweise": [
+       {
+        "text": "vorgesetzter_id als Fremdschlüssel auf ma_id derselben Tabelle, kein Verweis auf eine nicht vorhandene Person",
+        "punkte": 2
+       },
+       {
+        "text": "CHECK (vorgesetzter_id <> ma_id) gegen Selbstverweis; längere Kreise prüft das Programm vor dem Speichern mit der rekursiven Abfrage",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u308",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 308,
+   "firma": "Musikschule Klangraum Musterstadt",
+   "ausgangssituation": [
+    "Die Musikschule Klangraum in Musterstadt bietet Gruppenkurse an. Ein Kurs findet nur statt, wenn die Mindestzahl an Teilnehmenden erreicht ist.",
+    "Die Belegung ist eine n:m-Beziehung zwischen Schülern und Kursen (Anlage 1, SQLite). Beim Import aus dem alten Anmeldeformular wurde eine Belegung doppelt eingetragen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kursdatenbank der Musikschule",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "schueler",
+       "spalten": [
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Lea Brandl"
+        ],
+        [
+         2,
+         "Finn Ott"
+        ],
+        [
+         3,
+         "Noah Reiter"
+        ],
+        [
+         4,
+         "Emma Sauer"
+        ],
+        [
+         5,
+         "Ida Lutz"
+        ]
+       ]
+      },
+      {
+       "name": "kurs",
+       "spalten": [
+        {
+         "name": "kurs_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "titel",
+         "typ": "TEXT"
+        },
+        {
+         "name": "lehrkraft",
+         "typ": "TEXT"
+        },
+        {
+         "name": "min_teilnehmer",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Gitarre Anfänger",
+         "Moser",
+         4
+        ],
+        [
+         2,
+         "Gitarre Fortgeschritten",
+         "Moser",
+         3
+        ],
+        [
+         3,
+         "Chor",
+         "Yıldız",
+         5
+        ],
+        [
+         4,
+         "Musiktheorie",
+         "Moser",
+         2
+        ],
+        [
+         5,
+         "Ukulele",
+         "Yıldız",
+         3
+        ]
+       ]
+      },
+      {
+       "name": "belegung",
+       "spalten": [
+        {
+         "name": "beleg_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "fk": "schueler.schueler_id"
+        },
+        {
+         "name": "kurs_id",
+         "typ": "INTEGER",
+         "fk": "kurs.kurs_id"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         1
+        ],
+        [
+         2,
+         1,
+         2
+        ],
+        [
+         3,
+         1,
+         4
+        ],
+        [
+         4,
+         2,
+         1
+        ],
+        [
+         5,
+         2,
+         3
+        ],
+        [
+         6,
+         3,
+         1
+        ],
+        [
+         7,
+         3,
+         2
+        ],
+        [
+         8,
+         3,
+         4
+        ],
+        [
+         9,
+         4,
+         3
+        ],
+        [
+         10,
+         5,
+         3
+        ],
+        [
+         11,
+         5,
+         2
+        ],
+        [
+         12,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kursbelegung einer Musikschule mit Mindestteilnehmern und Division abfragen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Herr Moser möchte wissen, wer alle seine Kurse belegt hat. Erstellen Sie die SQL-Abfrage (relationale Division), die die Namen dieser Schüler ausgibt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.name FROM schueler s WHERE NOT EXISTS (SELECT 1 FROM kurs k WHERE k.lehrkraft = 'Moser' AND NOT EXISTS (SELECT 1 FROM belegung b WHERE b.schueler_id = s.schueler_id AND b.kurs_id = k.kurs_id))",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT s.name FROM schueler s JOIN belegung b ON b.schueler_id = s.schueler_id JOIN kurs k ON k.kurs_id = b.kurs_id WHERE k.lehrkraft = 'Moser' GROUP BY s.schueler_id, s.name HAVING COUNT(*) = (SELECT COUNT(*) FROM kurs WHERE lehrkraft = 'Moser')",
+        "SELECT DISTINCT s.name FROM schueler s JOIN belegung b ON b.schueler_id = s.schueler_id JOIN kurs k ON k.kurs_id = b.kurs_id WHERE k.lehrkraft = 'Moser'"
+       ]
+      },
+      "loesung": [
+       "SELECT s.name FROM schueler s WHERE NOT EXISTS (",
+       "  SELECT 1 FROM kurs k WHERE k.lehrkraft = 'Moser'",
+       "  AND NOT EXISTS (SELECT 1 FROM belegung b WHERE b.schueler_id = s.schueler_id AND b.kurs_id = k.kurs_id));",
+       "Ergebnis: Lea Brandl und Noah Reiter.",
+       "Falle der Testdaten: Lea Brandl hat Kurs 1 doppelt belegt (Belegung 1 und 12). Ein Vergleich mit COUNT(*) statt COUNT(DISTINCT b.kurs_id) ergibt 4 statt 3 und verliert sie."
+      ],
+      "hinweise": [
+       {
+        "text": "doppeltes NOT EXISTS: kein Moser-Kurs, den der Schüler nicht belegt hat",
+        "punkte": 2
+       },
+       {
+        "text": "gleichwertig: Zahl der verschiedenen belegten Moser-Kurse = Zahl aller Moser-Kurse",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die den Titel aller Kurse ausgibt, die stattfinden. Jede Person zählt je Kurs nur einmal."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(DISTINCT b.schueler_id) >= k.min_teilnehmer",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(*) >= k.min_teilnehmer",
+        "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(DISTINCT b.schueler_id) > k.min_teilnehmer"
+       ]
+      },
+      "loesung": [
+       "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id",
+       "GROUP BY k.kurs_id, k.titel, k.min_teilnehmer",
+       "HAVING COUNT(DISTINCT b.schueler_id) >= k.min_teilnehmer;",
+       "Ergebnis: Gitarre Fortgeschritten und Musiktheorie.",
+       "Fallen der Testdaten: Gitarre Anfänger hat 4 Zeilen, aber nur 3 Personen bei Mindestzahl 4; Musiktheorie erreicht die Mindestzahl genau."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung je Kurs mit HAVING COUNT(DISTINCT schueler_id) >= min_teilnehmer",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine CREATE-TABLE-Anweisung für eine neue Tabelle belegung_neu, die doppelte Belegungen verhindert und beide Verweise als Fremdschlüssel sichert."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "CREATE TABLE belegung_neu (",
+       "  schueler_id INTEGER NOT NULL REFERENCES schueler(schueler_id) ON DELETE CASCADE,",
+       "  kurs_id INTEGER NOT NULL REFERENCES kurs(kurs_id) ON DELETE RESTRICT,",
+       "  PRIMARY KEY (schueler_id, kurs_id));",
+       "Ein zweites Einfügen von (1, 1) wird mit einem Fehler zum Primärschlüssel abgelehnt."
+      ],
+      "hinweise": [
+       {
+        "text": "zusammengesetzter Primärschlüssel (schueler_id, kurs_id) oder UNIQUE auf beiden Spalten",
+        "punkte": 2
+       },
+       {
+        "text": "Fremdschlüssel auf schueler und kurs, beide Spalten NOT NULL",
+        "punkte": 2
+       },
+       {
+        "text": "passendes Löschverhalten angegeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie das Löschverhalten CASCADE für den Verweis auf schueler und RESTRICT für den Verweis auf kurs."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wird ein Schüler gelöscht, hat seine Belegung keine Bedeutung mehr und darf mitgelöscht werden (CASCADE).",
+       "Ein Kurs mit Belegungen soll nicht still verschwinden (RESTRICT); die Teilnehmenden müssen erst informiert und umgebucht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Belegung ohne Schüler hat keine Bedeutung und darf mit gelöscht werden; ein Kurs mit Teilnehmenden soll nicht still verschwinden, sie müssen erst informiert und umgebucht werden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der Import aus dem alten Anmeldeformular mit der neuen Tabelle umgehen soll, damit er an doppelten Belegungen nicht abbricht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Import nutzt INSERT OR IGNORE oder INSERT ... ON CONFLICT DO NOTHING; doppelte Belegungen werden übersprungen statt den Import abzubrechen.",
+       "Die übersprungenen Zeilen werden gezählt und im Importprotokoll gemeldet, damit die Ursache im alten Formular geklärt werden kann."
+      ],
+      "hinweise": [
+       {
+        "text": "INSERT OR IGNORE (oder ON CONFLICT DO NOTHING) überspringt Doppel; übersprungene Zeilen zählen und im Protokoll melden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u309",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 309,
+   "firma": "Kfz-Werkstatt Zündfunke Musterstadt",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Zündfunke in Musterstadt führt ihr Ersatzteillager in einer SQLite-Datenbank (Anlage 1). Eingehende Lieferungen werden zunächst mit gebucht = 0 erfasst und abends in den Bestand übernommen.",
+    "Bestellregel: Liegt der Bestand unter dem Mindestbestand, wird bis zum doppelten Mindestbestand aufgefüllt. Ein Teil mit Bestand 0 gilt als dringend."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Lagerdatenbank der Werkstatt",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "teil",
+       "spalten": [
+        {
+         "name": "teil_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "kategorie",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bestand",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "mindest",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "ek_preis",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "T-100",
+         "Ölfilter",
+         "Filter",
+         4,
+         10,
+         6.2
+        ],
+        [
+         "T-101",
+         "Luftfilter",
+         "Filter",
+         12,
+         8,
+         9.8
+        ],
+        [
+         "T-102",
+         "Innenraumfilter",
+         "Filter",
+         5,
+         5,
+         7.5
+        ],
+        [
+         "T-200",
+         "Bremsbelag-Satz",
+         "Bremse",
+         0,
+         4,
+         38.5
+        ],
+        [
+         "T-201",
+         "Bremsscheibe",
+         "Bremse",
+         6,
+         4,
+         54.0
+        ],
+        [
+         "T-300",
+         "Zündkerze",
+         "Motor",
+         15,
+         20,
+         4.1
+        ]
+       ]
+      },
+      {
+       "name": "lieferung",
+       "spalten": [
+        {
+         "name": "lief_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "teil_nr",
+         "typ": "TEXT",
+         "fk": "teil.teil_nr"
+        },
+        {
+         "name": "menge",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "gebucht",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "T-100",
+         10,
+         0
+        ],
+        [
+         2,
+         "T-200",
+         4,
+         0
+        ],
+        [
+         3,
+         "T-200",
+         4,
+         0
+        ],
+        [
+         4,
+         "T-101",
+         5,
+         1
+        ],
+        [
+         5,
+         "T-100",
+         6,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ersatzteillager einer Kfz-Werkstatt mit Bestellvorschlag und Lagerwert",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Teile unter Mindestbestand mit Teilenummer, Bestellmenge und Stufe ausgibt. Die Stufe lautet dringend oder nachbestellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT teil_nr, 2 * mindest - bestand, CASE WHEN bestand = 0 THEN 'dringend' ELSE 'nachbestellen' END FROM teil WHERE bestand < mindest",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT teil_nr, 2 * mindest - bestand, CASE WHEN bestand = 0 THEN 'dringend' ELSE 'nachbestellen' END FROM teil WHERE bestand <= mindest",
+        "SELECT teil_nr, 2 * mindest, CASE WHEN bestand = 0 THEN 'dringend' ELSE 'nachbestellen' END FROM teil WHERE bestand < mindest"
+       ]
+      },
+      "loesung": [
+       "SELECT teil_nr, 2 * mindest - bestand AS bestellmenge,",
+       "  CASE WHEN bestand = 0 THEN 'dringend' ELSE 'nachbestellen' END AS stufe",
+       "FROM teil WHERE bestand < mindest;",
+       "Ergebnis: T-100 16 nachbestellen; T-200 8 dringend; T-300 25 nachbestellen.",
+       "Falle der Testdaten: T-102 liegt genau auf dem Mindestbestand und wird nicht bestellt."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung bestand < mindest",
+        "punkte": 1
+       },
+       {
+        "text": "Bestellmenge 2 · mindest - bestand, Stufe mit CASE",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine UPDATE-Anweisung, die die Mengen aller ungebuchten Lieferungen auf den Bestand der Teile aufschlägt. Nur Teile mit ungebuchter Lieferung dürfen sich ändern."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "UPDATE teil SET bestand = bestand + (SELECT SUM(l.menge) FROM lieferung l WHERE l.teil_nr = teil.teil_nr AND l.gebucht = 0) WHERE teil_nr IN (SELECT teil_nr FROM lieferung WHERE gebucht = 0)",
+       "pruefe": [
+        "teil"
+       ],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "UPDATE teil SET bestand = bestand + (SELECT SUM(l.menge) FROM lieferung l WHERE l.teil_nr = teil.teil_nr AND l.gebucht = 0)",
+        "UPDATE teil SET bestand = bestand + (SELECT SUM(l.menge) FROM lieferung l WHERE l.teil_nr = teil.teil_nr) WHERE teil_nr IN (SELECT teil_nr FROM lieferung WHERE gebucht = 0)"
+       ]
+      },
+      "loesung": [
+       "UPDATE teil SET bestand = bestand + (SELECT SUM(l.menge) FROM lieferung l",
+       "  WHERE l.teil_nr = teil.teil_nr AND l.gebucht = 0)",
+       "WHERE teil_nr IN (SELECT teil_nr FROM lieferung WHERE gebucht = 0);",
+       "Ergebnis: T-100 hat danach 14 Stück, T-200 8 Stück; die übrigen Teile bleiben gleich.",
+       "Fallen der Testdaten: Lieferung 5 für T-100 ist schon gebucht. Ohne die äußere Bedingung liefert die Unterabfrage für Teile ohne Lieferung NULL, und bestand + NULL löscht deren Bestand."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterabfrage summiert je Teil nur die ungebuchten Lieferungen",
+        "punkte": 1
+       },
+       {
+        "text": "äußere Bedingung auf Teile mit ungebuchter Lieferung",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Markieren der Lieferungen als gebucht in derselben Transaktion wie die Bestandsbuchung laufen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bricht der Vorgang zwischen den beiden Anweisungen ab, wären die Mengen im Bestand, die Lieferungen aber nicht markiert; der nächste Lauf würde sie doppelt buchen.",
+       "In der umgekehrten Reihenfolge gingen Mengen verloren. Die Transaktion führt beide Änderungen ganz oder gar nicht aus."
+      ],
+      "hinweise": [
+       {
+        "text": "bricht der Vorgang dazwischen ab, wären Mengen gebucht, aber nicht markiert (beim nächsten Lauf doppelt) oder umgekehrt verloren; die Transaktion macht beides ganz oder gar nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die den Lagerwert zum Einkaufspreis je Kategorie in Euro und in einer weiteren Zeile mit der Bezeichnung gesamt für alle Teile ausgibt (heutiger Bestand)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT kategorie, ROUND(SUM(bestand * ek_preis), 2) FROM teil GROUP BY kategorie UNION ALL SELECT 'gesamt', ROUND(SUM(bestand * ek_preis), 2) FROM teil",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT kategorie, ROUND(SUM(bestand * ek_preis), 2) FROM teil GROUP BY kategorie",
+        "SELECT kategorie, ROUND(SUM(bestand) * SUM(ek_preis), 2) FROM teil GROUP BY kategorie UNION ALL SELECT 'gesamt', ROUND(SUM(bestand) * SUM(ek_preis), 2) FROM teil"
+       ]
+      },
+      "loesung": [
+       "SELECT kategorie, ROUND(SUM(bestand * ek_preis), 2) AS lagerwert FROM teil GROUP BY kategorie",
+       "UNION ALL",
+       "SELECT 'gesamt', ROUND(SUM(bestand * ek_preis), 2) FROM teil;",
+       "Ergebnis: Bremse 324,00 €; Filter 179,90 €; Motor 61,50 €; gesamt 565,40 €.",
+       "SQLite kennt kein ROLLUP, deshalb UNION ALL."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aus bestand · ek_preis je Kategorie",
+        "punkte": 1
+       },
+       {
+        "text": "Gesamtzeile mit UNION ALL (gleichwertig GROUP BY ROLLUP in anderen Systemen)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Einkaufswert der beiden ungebuchten Lieferungen für T-200 in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 308.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "(4 + 4) · 38,50 € = 308,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Menge 4 + 4 = 8 Stück mal Einkaufspreis 38,50 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u310",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 310,
+   "firma": "Brauerei Gerstenkorn Musterstadt",
+   "ausgangssituation": [
+    "Die Brauerei Gerstenkorn in Musterstadt misst bei jeder Charge im Gärtank einmal täglich Temperatur (Grad Celsius) und Restextrakt (Grad Plato). Die Werte kommen von einem Sensor und stehen in einer SQLite-Datenbank (Anlage 1).",
+    "Die Temperatur soll 13,5 Grad nicht überschreiten. Eine Gärung gilt als abgeschlossen, wenn der Extrakt bei der neuesten Messung gegenüber der vorherigen um weniger als 0,1 Grad Plato gesunken ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Messwerte der Gärtanks",
+     "heute": "2026-10-26",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "messung",
+       "spalten": [
+        {
+         "name": "charge",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "tag",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "temperatur",
+         "typ": "REAL"
+        },
+        {
+         "name": "extrakt",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "C-41",
+         1,
+         12.0,
+         12.5
+        ],
+        [
+         "C-41",
+         2,
+         12.5,
+         9.8
+        ],
+        [
+         "C-41",
+         3,
+         13.0,
+         6.1
+        ],
+        [
+         "C-41",
+         4,
+         12.5,
+         3.9
+        ],
+        [
+         "C-41",
+         5,
+         12.0,
+         3.9
+        ],
+        [
+         "C-42",
+         1,
+         11.5,
+         13.0
+        ],
+        [
+         "C-42",
+         2,
+         11.5,
+         13.0
+        ],
+        [
+         "C-42",
+         3,
+         12.5,
+         11.2
+        ],
+        [
+         "C-42",
+         4,
+         14.0,
+         8.4
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gärverlauf in einer Brauerei mit Fensterfunktionen überwachen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit ROW_NUMBER, die je Charge nur die neueste Messung mit Charge, Tag, Temperatur und Extrakt ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung m) WHERE nr = 1",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag) AS nr FROM messung m) WHERE nr = 1",
+        "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (ORDER BY tag DESC) AS nr FROM messung m) WHERE nr = 1"
+       ]
+      },
+      "loesung": [
+       "SELECT charge, tag, temperatur, extrakt FROM (",
+       "  SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung m)",
+       "WHERE nr = 1;",
+       "Ergebnis: C-41 Tag 5 12,0 Grad 3,9 °P; C-42 Tag 4 14,0 Grad 8,4 °P.",
+       "Der Filter steht außen, weil Fensterfunktionen erst nach WHERE berechnet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC)",
+        "punkte": 1
+       },
+       {
+        "text": "Filter nr = 1 in der äußeren Abfrage",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Messung Charge, Tag und den gleitenden Durchschnitt der Temperatur über die aktuelle und die zwei vorherigen Messungen derselben Charge ausgibt (zwei Nachkommastellen)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT charge, tag, ROUND(AVG(temperatur) OVER (PARTITION BY charge ORDER BY tag ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) FROM messung",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT charge, tag, ROUND(AVG(temperatur) OVER (ORDER BY charge, tag ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) FROM messung",
+        "SELECT charge, tag, ROUND(AVG(temperatur) OVER (PARTITION BY charge ORDER BY tag), 2) FROM messung"
+       ]
+      },
+      "loesung": [
+       "SELECT charge, tag, ROUND(AVG(temperatur) OVER (PARTITION BY charge ORDER BY tag",
+       "  ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS gleitend FROM messung;",
+       "Ergebnis C-41: 12,00; 12,25; 12,50; 12,67; 12,50. C-42: 11,50; 11,50; 11,83; 12,67.",
+       "Fallen: Ohne PARTITION mischt der Rahmen am Anfang von C-42 Werte von C-41; ohne Rahmen entsteht ein laufender Durchschnitt über alle bisherigen Tage."
+      ],
+      "hinweise": [
+       {
+        "text": "AVG als Fensterfunktion je Charge nach Tag",
+        "punkte": 1
+       },
+       {
+        "text": "Rahmen ROWS BETWEEN 2 PRECEDING AND CURRENT ROW",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Warnung bei mehr als 13,5 Grad den Einzelwert und nicht den gleitenden Durchschnitt prüfen soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der gleitende Durchschnitt glättet Ausreißer, verzögert aber auch echte Änderungen.",
+       "Eine echte Überschreitung an einem einzelnen Tag läge im Durchschnitt mit den kühleren Vortagen unter 13,5 Grad und bliebe unbemerkt, obwohl sie der Hefe schon schadet."
+      ],
+      "hinweise": [
+       {
+        "text": "der Durchschnitt glättet und verzögert; eine echte Überschreitung an einem einzelnen Tag bliebe im Durchschnitt unter der Grenze und damit unbemerkt, obwohl sie der Hefe schon schadet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Chargen mit abgeschlossener Gärung ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE nr = 1 AND vorher - extrakt < 0.1",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT DISTINCT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE vorher - extrakt < 0.1",
+        "SELECT charge FROM (SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung) WHERE nr = 1 AND extrakt - vorher < 0.1"
+       ]
+      },
+      "loesung": [
+       "SELECT charge FROM (",
+       "  SELECT charge, tag, extrakt, LAG(extrakt) OVER (PARTITION BY charge ORDER BY tag) AS vorher,",
+       "    ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung)",
+       "WHERE nr = 1 AND vorher - extrakt < 0.1;",
+       "Ergebnis: C-41.",
+       "Falle der Testdaten: C-42 hatte am Tag 2 noch keinen Abfall (Anlaufphase) und gärt am Tag 4 weiter; wer jede Messung prüft statt der neuesten, meldet sie falsch. Vertauschte Differenz (extrakt - vorher) meldet jede sinkende Charge."
+      ],
+      "hinweise": [
+       {
+        "text": "vorherigen Extrakt mit LAG ... OVER (PARTITION BY charge ORDER BY tag) bestimmen",
+        "punkte": 1
+       },
+       {
+        "text": "nur die neueste Messung je Charge prüfen, Abfall unter 0,1",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Der scheinbare Vergärungsgrad ist (Anfangsextrakt - aktueller Extrakt) / Anfangsextrakt. Berechnen Sie ihn für C-42 am Tag 4 in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 35.38,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "(13,0 - 8,4) / 13,0 = 4,6 / 13,0 = 0,35385",
+       "35,38 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anfangsextrakt 13,0 °P vom Tag 1, aktueller Extrakt 8,4 °P",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u311",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 311,
+   "firma": "Zahnarztpraxis am Rosenhain Musterstadt",
+   "ausgangssituation": [
+    "Die Zahnarztpraxis am Rosenhain in Musterstadt erinnert Patienten an die halbjährliche Kontrolle (Recall), wenn sie eingewilligt haben (recall_ok = 1). Die Praxissoftware nutzt SQLite (Anlage 1). Stichtag ist der 30.10.2026.",
+    "Für den Recall zählt nur die Besuchsart Kontrolle. Patienten ohne jede Kontrolle sollen ebenfalls erinnert werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Praxisdatenbank",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "patient",
+       "spalten": [
+        {
+         "name": "pat_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "recall_ok",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Alma Bauer",
+         1
+        ],
+        [
+         2,
+         "Bernd Cramer",
+         1
+        ],
+        [
+         3,
+         "Cem Duman",
+         0
+        ],
+        [
+         4,
+         "Dora Engel",
+         1
+        ],
+        [
+         5,
+         "Eli Fromm",
+         1
+        ]
+       ]
+      },
+      {
+       "name": "besuch",
+       "spalten": [
+        {
+         "name": "besuch_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "pat_id",
+         "typ": "INTEGER",
+         "fk": "patient.pat_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-03-12",
+         "Kontrolle"
+        ],
+        [
+         2,
+         1,
+         "2026-03-26",
+         "Füllung"
+        ],
+        [
+         3,
+         2,
+         "2026-06-02",
+         "Kontrolle"
+        ],
+        [
+         4,
+         3,
+         "2025-11-20",
+         "Kontrolle"
+        ],
+        [
+         5,
+         4,
+         "2025-09-15",
+         "Kontrolle"
+        ],
+        [
+         6,
+         4,
+         "2026-05-04",
+         "Prophylaxe"
+        ],
+        [
+         7,
+         2,
+         "2026-08-18",
+         "Prophylaxe"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Recall-Liste einer Zahnarztpraxis mit Datumsfunktionen erstellen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage für die Recall-Liste: Namen aller Patienten mit Einwilligung, deren letzte Kontrolle mehr als 6 Monate vor dem Stichtag liegt oder die noch nie zur Kontrolle waren."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id AND b.art = 'Kontrolle' WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id WHERE p.recall_ok = 1 AND b.art = 'Kontrolle' GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')",
+        "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')"
+       ]
+      },
+      "loesung": [
+       "SELECT p.name FROM patient p",
+       "LEFT JOIN besuch b ON b.pat_id = p.pat_id AND b.art = 'Kontrolle'",
+       "WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name",
+       "HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months');",
+       "Ergebnis: Alma Bauer, Dora Engel und Eli Fromm.",
+       "Fallen der Testdaten: Dora Engel war im Mai nur zur Prophylaxe; steht art = 'Kontrolle' im WHERE, fällt Eli Fromm ohne Besuch heraus. Cem Duman hat nicht eingewilligt."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN mit der Besuchsart in der JOIN-Bedingung, nur recall_ok = 1",
+        "punkte": 1
+       },
+       {
+        "text": "letzte Kontrolle mit MAX, Vergleich mit date('2026-10-30', '-6 months') oder NULL",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die für das Jahr 2026 die Zahl der Besuche je Quartal und Besuchsart ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT (CAST(strftime('%m', datum) AS INTEGER) + 2) / 3, art, COUNT(*) FROM besuch WHERE datum >= '2026-01-01' AND datum < '2027-01-01' GROUP BY 1, art",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT (CAST(strftime('%m', datum) AS INTEGER) + 2) / 3, art, COUNT(*) FROM besuch GROUP BY 1, art",
+        "SELECT CAST(strftime('%m', datum) AS INTEGER) / 3, art, COUNT(*) FROM besuch WHERE datum >= '2026-01-01' AND datum < '2027-01-01' GROUP BY 1, art"
+       ]
+      },
+      "loesung": [
+       "SELECT (CAST(strftime('%m', datum) AS INTEGER) + 2) / 3 AS quartal, art, COUNT(*) AS anzahl",
+       "FROM besuch WHERE datum >= '2026-01-01' AND datum < '2027-01-01'",
+       "GROUP BY quartal, art;",
+       "Ergebnis: Quartal 1 Füllung 1, Kontrolle 1; Quartal 2 Kontrolle 1, Prophylaxe 1; Quartal 3 Prophylaxe 1.",
+       "Fallen: Die beiden Besuche aus 2025 fallen heraus; Monat / 3 ordnet zum Beispiel März dem Quartal 1 und Juni dem Quartal 2 falsch zu."
+      ],
+      "hinweise": [
+       {
+        "text": "Quartal aus dem Monat: (Monat + 2) / 3 als Ganzzahl",
+        "punkte": 1
+       },
+       {
+        "text": "Datumsbereich 2026, Gruppierung nach Quartal und Art",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine View rezeption_recall, die der Rezeption je Patient nur den Namen und das Datum der letzten Kontrolle zeigt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "CREATE VIEW rezeption_recall AS",
+       "SELECT p.name, MAX(b.datum) AS letzte_kontrolle FROM patient p",
+       "LEFT JOIN besuch b ON b.pat_id = p.pat_id AND b.art = 'Kontrolle'",
+       "GROUP BY p.pat_id, p.name;"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE VIEW mit Name und MAX(datum) der Kontrollen",
+        "punkte": 2
+       },
+       {
+        "text": "Gruppierung je Patient, keine weiteren Spalten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die View keine Besuchsarten wie Füllung zeigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Behandlungsarten sind Gesundheitsdaten und gehören zu den besonders geschützten Daten (Art. 9 DSGVO).",
+       "Für die Erinnerung an die Kontrolle braucht die Rezeption sie nicht; nach dem Grundsatz der Datensparsamkeit zeigt die View sie daher nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Behandlungen sind Gesundheitsdaten (besondere Kategorie nach Art. 9 DSGVO); für die Erinnerung nicht nötig, Datensparsamkeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Die Praxis will auch Fristen am Monatsende rechnen. Ermitteln Sie das Ergebnis von date('2026-08-31', '-6 months') in SQLite."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "datum (JJJJ-MM-TT)",
+         "art": "text",
+         "loesung": [
+          "2026-03-03"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Zuerst entsteht der 31.02.2026, den SQLite in den März überträgt: 2026-03-03."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge dieses Verhaltens für eine Frist, die am Monatsende liegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Frist rutscht um einige Tage in den Folgemonat (03.03. statt 28.02.); andere Systeme nehmen den letzten Tag des Monats.",
+       "Für Fristen am Monatsende muss die Regel deshalb festgelegt und mit Testfällen geprüft werden, etwa mit 'start of month' und Rückrechnung."
+      ],
+      "hinweise": [
+       {
+        "text": "die Frist verschiebt sich um einige Tage in den Folgemonat; andere Systeme setzen auf den letzten Tag des Monats (28.02.), daher Regel festlegen und testen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u312",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 312,
+   "firma": "Hausverwaltung Uferblick Musterstadt",
+   "ausgangssituation": [
+    "Die Hausverwaltung Uferblick in Musterstadt betreut ein Mehrfamilienhaus mit vier Wohnungen. Mietzahlungen werden aus dem Kontoauszug in die Tabelle zahlung übernommen, je Zahlung mit dem Monat, für den sie gilt (Anlage 1, SQLite).",
+    "Ausgewertet wird der Zeitraum Juli bis Oktober 2026 (4 Monate); die Tabelle monat enthält genau diese Monate. Frau Ivanova ist im Juli eingezogen und hat noch nichts überwiesen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Mietdatenbank des Hauses",
+     "heute": "2026-10-31",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mieter",
+       "spalten": [
+        {
+         "name": "mieter_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "wohnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "miete",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Grün",
+         "EG links",
+         650.0
+        ],
+        [
+         2,
+         "Hartmann",
+         "EG rechts",
+         720.0
+        ],
+        [
+         3,
+         "Ivanova",
+         "OG links",
+         690.0
+        ],
+        [
+         4,
+         "Jost",
+         "OG rechts",
+         580.0
+        ]
+       ]
+      },
+      {
+       "name": "zahlung",
+       "spalten": [
+        {
+         "name": "zahl_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "mieter_id",
+         "typ": "INTEGER",
+         "fk": "mieter.mieter_id"
+        },
+        {
+         "name": "monat",
+         "typ": "TEXT"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-06",
+         650.0
+        ],
+        [
+         2,
+         1,
+         "2026-07",
+         650.0
+        ],
+        [
+         3,
+         1,
+         "2026-08",
+         650.0
+        ],
+        [
+         4,
+         1,
+         "2026-09",
+         650.0
+        ],
+        [
+         5,
+         1,
+         "2026-10",
+         650.0
+        ],
+        [
+         6,
+         2,
+         "2026-07",
+         720.0
+        ],
+        [
+         7,
+         2,
+         "2026-08",
+         500.0
+        ],
+        [
+         8,
+         2,
+         "2026-10",
+         720.0
+        ],
+        [
+         9,
+         4,
+         "2026-07",
+         580.0
+        ],
+        [
+         10,
+         4,
+         "2026-08",
+         580.0
+        ]
+       ]
+      },
+      {
+       "name": "monat",
+       "spalten": [
+        {
+         "name": "monat",
+         "typ": "TEXT",
+         "pk": true
+        }
+       ],
+       "zeilen": [
+        [
+         "2026-07"
+        ],
+        [
+         "2026-08"
+        ],
+        [
+         "2026-09"
+        ],
+        [
+         "2026-10"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mietrückstände einer Hausverwaltung mit Monatskalender und Mahnliste ermitteln",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Mieter Name, Soll, Ist und Rückstand in Euro für die vier Monate ausgibt. Mieter ohne Zahlung müssen erscheinen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10' GROUP BY m.mieter_id, m.name, m.miete",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id WHERE z.monat BETWEEN '2026-07' AND '2026-10' GROUP BY m.mieter_id, m.name, m.miete",
+        "SELECT m.name, 4 * m.miete, COALESCE(SUM(z.betrag), 0), 4 * m.miete - COALESCE(SUM(z.betrag), 0) FROM mieter m LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id GROUP BY m.mieter_id, m.name, m.miete"
+       ]
+      },
+      "loesung": [
+       "SELECT m.name, 4 * m.miete AS soll, COALESCE(SUM(z.betrag), 0) AS ist,",
+       "  4 * m.miete - COALESCE(SUM(z.betrag), 0) AS rueckstand FROM mieter m",
+       "LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10'",
+       "GROUP BY m.mieter_id, m.name, m.miete;",
+       "Ergebnis: Grün 2 600,00 / 2 600,00 / 0,00; Hartmann 2 880,00 / 1 940,00 / 940,00; Ivanova 2 760,00 / 0,00 / 2 760,00; Jost 2 320,00 / 1 160,00 / 1 160,00 €.",
+       "Fallen der Testdaten: Grün hat auch für Juni gezahlt (außerhalb des Zeitraums); steht der Zeitraum im WHERE, fällt Frau Ivanova heraus."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN mit dem Zeitraum in der JOIN-Bedingung",
+        "punkte": 1
+       },
+       {
+        "text": "Soll 4 · miete, Ist mit COALESCE(SUM(...), 0), Rückstand als Differenz",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die mit der Tabelle monat alle Paare aus Mietername und Monat ausgibt, für die keine Zahlung vorliegt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.name, k.monat FROM mieter m CROSS JOIN monat k LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat = k.monat WHERE z.zahl_id IS NULL",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.name, k.monat FROM mieter m CROSS JOIN monat k LEFT JOIN zahlung z ON z.monat = k.monat WHERE z.zahl_id IS NULL",
+        "SELECT m.name, z.monat FROM mieter m JOIN zahlung z ON z.mieter_id = m.mieter_id WHERE z.betrag < m.miete"
+       ]
+      },
+      "loesung": [
+       "SELECT m.name, k.monat FROM mieter m CROSS JOIN monat k",
+       "LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat = k.monat",
+       "WHERE z.zahl_id IS NULL;",
+       "Ergebnis: 7 Zeilen: Hartmann 2026-09; Ivanova 2026-07 bis 2026-10; Jost 2026-09 und 2026-10.",
+       "Die Teilzahlung von Hartmann im August erscheint nicht, weil eine Zahlung vorliegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Kreuzprodukt aus Mietern und Monaten als Soll-Paare",
+        "punkte": 1
+       },
+       {
+        "text": "LEFT JOIN auf zahlung über Mieter und Monat, nur Paare ohne Treffer",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für diese Auswertung eine Tabelle mit allen Monaten nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Fehlende Zahlungen sind nirgends gespeichert; eine Abfrage kann nur vorhandene Zeilen liefern, aber keine, die es nicht gibt.",
+       "Die Monatstabelle erzeugt mit den Mietern alle Soll-Paare; erst gegen diese lassen sich Lücken finden. Gleichwertig: Kalender mit einer rekursiven CTE erzeugen."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlende Monate stehen in keiner Tabelle; eine Abfrage liefert nur vorhandene Zeilen, der Kalender erzeugt die Soll-Paare, gegen die geprüft wird",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine View mahnliste mit Name und Stufe: ab einem Rückstand von zwei Monatsmieten Kündigung prüfen, bei einem kleineren Rückstand über 0 Mahnung, sonst ok."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "CREATE VIEW mahnliste AS",
+       "SELECT name, CASE WHEN rueckstand >= 2 * miete THEN 'Kündigung prüfen'",
+       "  WHEN rueckstand > 0 THEN 'Mahnung' ELSE 'ok' END AS stufe",
+       "FROM (SELECT m.name, m.miete, 4 * m.miete - COALESCE(SUM(z.betrag), 0) AS rueckstand FROM mieter m",
+       "  LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat BETWEEN '2026-07' AND '2026-10'",
+       "  GROUP BY m.mieter_id, m.name, m.miete);",
+       "Die Stufe ist nur ein Hinweis; ob eine Kündigung rechtlich möglich ist, prüft die Sachbearbeitung im Einzelfall."
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE VIEW auf Grundlage der Saldo-Abfrage (Soll, Ist, Rückstand)",
+        "punkte": 2
+       },
+       {
+        "text": "CASE mit Rückstand >= 2 · miete, > 0 und sonst",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rückstand von Herrn Hartmann aus Teil a in Monatsmieten (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 1.31,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 1.39,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgefehler: Wer in Teil a für Herrn Hartmann einen Rückstand von 1 000,00 € ermittelt hat, erhält 1 000 / 720 = 1,39 Monatsmieten."
+      },
+      "loesung": [
+       "940 € / 720 € = 1,3056, also 1,31 Monatsmieten"
+      ],
+      "hinweise": [
+       {
+        "text": "Rückstand geteilt durch die Monatsmiete von 720 €",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u313",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 313,
+   "firma": "Fitnessstudio Muskelwerk Musterstadt",
+   "ausgangssituation": [
+    "Das Fitnessstudio Muskelwerk in Musterstadt erfasst jeden Besuch beim Einchecken mit der Mitgliedskarte (Anlage 1, SQLite). Die Studioleitung möchte die Personalplanung an den Stoßzeiten ausrichten und Mitglieder ansprechen, die länger nicht da waren.",
+    "Stichtag ist Freitag, der 30.10.2026. In SQLite liefert strftime('%w', zeit) den Wochentag als Text von 0 (Sonntag) bis 6 (Samstag)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Check-in-Datenbank des Studios",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "mitglied",
+       "spalten": [
+        {
+         "name": "mitglied_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tarif",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Arne Kolb",
+         "Flex"
+        ],
+        [
+         2,
+         "Bea Lang",
+         "Premium"
+        ],
+        [
+         3,
+         "Carlo Merz",
+         "Basis"
+        ],
+        [
+         4,
+         "Dana Noll",
+         "Basis"
+        ]
+       ]
+      },
+      {
+       "name": "checkin",
+       "spalten": [
+        {
+         "name": "checkin_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "mitglied_id",
+         "typ": "INTEGER",
+         "fk": "mitglied.mitglied_id"
+        },
+        {
+         "name": "zeit",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2026-10-05 07:10"
+        ],
+        [
+         2,
+         2,
+         "2026-10-05 18:20"
+        ],
+        [
+         3,
+         1,
+         "2026-10-07 18:05"
+        ],
+        [
+         4,
+         2,
+         "2026-10-12 18:40"
+        ],
+        [
+         5,
+         3,
+         "2026-09-20 10:15"
+        ],
+        [
+         6,
+         2,
+         "2026-10-14 19:05"
+        ],
+        [
+         7,
+         1,
+         "2026-10-19 18:30"
+        ],
+        [
+         8,
+         2,
+         "2026-10-24 11:00"
+        ],
+        [
+         9,
+         1,
+         "2026-10-26 07:05"
+        ],
+        [
+         10,
+         2,
+         "2026-10-27 18:15"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Besuchszeiten und inaktive Mitglieder eines Fitnessstudios auswerten",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Zahl der Besuche je Wochentag mit ausgeschriebenem Namen des Wochentags ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT CASE strftime('%w', zeit) WHEN '0' THEN 'Sonntag' WHEN '1' THEN 'Montag' WHEN '2' THEN 'Dienstag' WHEN '3' THEN 'Mittwoch' WHEN '4' THEN 'Donnerstag' WHEN '5' THEN 'Freitag' ELSE 'Samstag' END, COUNT(*) FROM checkin GROUP BY strftime('%w', zeit)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT CASE strftime('%w', zeit) WHEN '0' THEN 'Montag' WHEN '1' THEN 'Dienstag' WHEN '2' THEN 'Mittwoch' WHEN '3' THEN 'Donnerstag' WHEN '4' THEN 'Freitag' WHEN '5' THEN 'Samstag' ELSE 'Sonntag' END, COUNT(*) FROM checkin GROUP BY strftime('%w', zeit)",
+        "SELECT CASE strftime('%w', zeit) WHEN '0' THEN 'Sonntag' WHEN '1' THEN 'Montag' WHEN '2' THEN 'Dienstag' WHEN '3' THEN 'Mittwoch' WHEN '4' THEN 'Donnerstag' WHEN '5' THEN 'Freitag' ELSE 'Samstag' END, COUNT(*) FROM checkin GROUP BY strftime('%d', zeit)"
+       ]
+      },
+      "loesung": [
+       "SELECT CASE strftime('%w', zeit) WHEN '0' THEN 'Sonntag' WHEN '1' THEN 'Montag' WHEN '2' THEN 'Dienstag'",
+       "  WHEN '3' THEN 'Mittwoch' WHEN '4' THEN 'Donnerstag' WHEN '5' THEN 'Freitag' ELSE 'Samstag' END AS tag,",
+       "  COUNT(*) AS besuche FROM checkin GROUP BY strftime('%w', zeit);",
+       "Ergebnis: Montag 5, Mittwoch 2, Dienstag 1, Samstag 1, Sonntag 1.",
+       "Falle: Die Woche beginnt in SQLite mit 0 = Sonntag, nicht mit Montag."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach strftime('%w', zeit)",
+        "punkte": 1
+       },
+       {
+        "text": "CASE übersetzt 0 in Sonntag bis 6 in Samstag",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Stunden des Tages mit mindestens zwei Besuchen und der Zahl der Besuche ausgibt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT strftime('%H', zeit), COUNT(*) FROM checkin GROUP BY strftime('%H', zeit) HAVING COUNT(*) >= 2",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT strftime('%H', zeit), COUNT(*) FROM checkin GROUP BY strftime('%H', zeit) HAVING COUNT(*) > 2",
+        "SELECT strftime('%M', zeit), COUNT(*) FROM checkin GROUP BY strftime('%M', zeit) HAVING COUNT(*) >= 2"
+       ]
+      },
+      "loesung": [
+       "SELECT strftime('%H', zeit) AS stunde, COUNT(*) AS besuche FROM checkin",
+       "GROUP BY strftime('%H', zeit) HAVING COUNT(*) >= 2;",
+       "Ergebnis: 07 Uhr 2 Besuche, 18 Uhr 5 Besuche."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach strftime('%H', zeit) mit HAVING COUNT(*) >= 2",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für alle Mitglieder, die in den 30 Tagen vor dem Stichtag nicht eingecheckt haben, mit Name, letztem Besuch (Datum) und Zahl der Tage seit dem letzten Besuch."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name HAVING MAX(c.zeit) IS NULL OR MAX(c.zeit) < date('2026-10-30', '-30 days')",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name HAVING MAX(c.zeit) < date('2026-10-30', '-30 days')",
+        "SELECT m.name, date(MAX(c.zeit)), CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id WHERE c.zeit < date('2026-10-30', '-30 days') GROUP BY m.mitglied_id, m.name"
+       ]
+      },
+      "loesung": [
+       "SELECT m.name, date(MAX(c.zeit)) AS letzter, CAST(julianday('2026-10-30') - julianday(date(MAX(c.zeit))) AS INTEGER) AS tage",
+       "FROM mitglied m LEFT JOIN checkin c ON c.mitglied_id = m.mitglied_id GROUP BY m.mitglied_id, m.name",
+       "HAVING MAX(c.zeit) IS NULL OR MAX(c.zeit) < date('2026-10-30', '-30 days');",
+       "Ergebnis: Carlo Merz, letzter Besuch 2026-09-20, vor 40 Tagen; Dana Noll ohne Besuch (beide Werte NULL).",
+       "Fallen der Testdaten: Dana Noll hat nie eingecheckt; mit JOIN oder einer Bedingung im WHERE fehlt sie."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN, letzter Besuch mit MAX in HAVING verglichen, auch ohne Besuch (NULL)",
+        "punkte": 1
+       },
+       {
+        "text": "Tage mit julianday-Differenz zum Stichtag",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine datenschutzrechtliche Anforderung an die Auswertung der Besuchszeiten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Besuchszeiten mit Mitgliedskarte sind personenbezogene Daten; die Auswertung braucht einen festgelegten Zweck und eine Rechtsgrundlage (Art. 5 und 6 DSGVO).",
+       "Für die Personalplanung genügen Auswertungen ohne Namen; nur die Ansprache inaktiver Mitglieder braucht den Personenbezug."
+      ],
+      "hinweise": [
+       {
+        "text": "Besuchszeiten sind personenbezogen: fester Zweck und Rechtsgrundlage nötig; für die Personalplanung genügen Auswertungen ohne Namen (Datenminimierung)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Die Studioleitung möchte in der Liste je Wochentag auch Tage ohne Besuch mit 0 sehen. Erläutern Sie, wie die Abfrage dafür erweitert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Tabelle oder CTE mit den Nummern 0 bis 6 und den Namen der Wochentage liefert alle Tage.",
+       "Darauf folgt ein LEFT JOIN auf checkin über strftime('%w', zeit); gezählt wird checkin_id, damit Tage ohne Besuch 0 statt 1 erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Tabelle (oder CTE) mit allen sieben Wochentagen und LEFT JOIN auf die Besuche, Zählung einer Spalte der Besuche statt COUNT(*)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u314",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Datenabfragen",
+   "herkunft": 314,
+   "firma": "Betriebskantine Stanzwerk Musterstadt",
+   "ausgangssituation": [
+    "Die Betriebskantine eines Stanzwerks in Musterstadt bietet täglich zwei Gerichte aus den Linien veggie und klassik an. Der Küchenchef plant den Einkauf mit einer Wochenübersicht, die bisher von Hand in einer Tabellenkalkulation entsteht.",
+    "Künftig soll sie direkt aus der Kassendatenbank kommen (Anlage 1, SQLite). Die Daten zeigen die Woche vom 26. bis 30.10.2026 (Montag bis Freitag)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kassendatenbank der Kantine",
+     "heute": "2026-10-30",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "gericht",
+       "spalten": [
+        {
+         "name": "gericht_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL"
+        },
+        {
+         "name": "linie",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Linsencurry",
+         4.2,
+         "veggie"
+        ],
+        [
+         2,
+         "Schnitzel",
+         5.8,
+         "klassik"
+        ],
+        [
+         3,
+         "Gemüselasagne",
+         4.9,
+         "veggie"
+        ],
+        [
+         4,
+         "Hähnchenbrust",
+         5.5,
+         "klassik"
+        ]
+       ]
+      },
+      {
+       "name": "verkauf",
+       "spalten": [
+        {
+         "name": "verkauf_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "gericht_id",
+         "typ": "INTEGER",
+         "fk": "gericht.gericht_id"
+        },
+        {
+         "name": "portionen",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-10-26",
+         1,
+         30
+        ],
+        [
+         2,
+         "2026-10-26",
+         2,
+         55
+        ],
+        [
+         3,
+         "2026-10-27",
+         3,
+         42
+        ],
+        [
+         4,
+         "2026-10-27",
+         4,
+         38
+        ],
+        [
+         5,
+         "2026-10-28",
+         1,
+         25
+        ],
+        [
+         6,
+         "2026-10-28",
+         2,
+         60
+        ],
+        [
+         7,
+         "2026-10-29",
+         3,
+         35
+        ],
+        [
+         8,
+         "2026-10-29",
+         4,
+         35
+        ],
+        [
+         9,
+         "2026-10-30",
+         1,
+         48
+        ],
+        [
+         10,
+         "2026-10-30",
+         2,
+         40
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wochenübersicht der Betriebskantine als Kreuztabelle mit Umsatzanteilen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für eine Kreuztabelle: je Gericht eine Zeile mit Namen, je Wochentag Montag bis Freitag eine Spalte mit den Portionen (0, wenn nichts verkauft wurde) und eine Spalte mit der Wochensumme."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT g.name, SUM(CASE WHEN strftime('%w', v.datum) = '1' THEN v.portionen ELSE 0 END) AS mo, SUM(CASE WHEN strftime('%w', v.datum) = '2' THEN v.portionen ELSE 0 END) AS di, SUM(CASE WHEN strftime('%w', v.datum) = '3' THEN v.portionen ELSE 0 END) AS mi, SUM(CASE WHEN strftime('%w', v.datum) = '4' THEN v.portionen ELSE 0 END) AS do_, SUM(CASE WHEN strftime('%w', v.datum) = '5' THEN v.portionen ELSE 0 END) AS fr, SUM(v.portionen) AS woche FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.gericht_id, g.name",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT g.name, SUM(CASE WHEN strftime('%w', v.datum) = '1' THEN v.portionen END) AS mo, SUM(CASE WHEN strftime('%w', v.datum) = '2' THEN v.portionen END) AS di, SUM(CASE WHEN strftime('%w', v.datum) = '3' THEN v.portionen END) AS mi, SUM(CASE WHEN strftime('%w', v.datum) = '4' THEN v.portionen END) AS do_, SUM(CASE WHEN strftime('%w', v.datum) = '5' THEN v.portionen END) AS fr, SUM(v.portionen) AS woche FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.gericht_id, g.name",
+        "SELECT g.name, COUNT(CASE WHEN strftime('%w', v.datum) = '1' THEN v.portionen ELSE 0 END) AS mo, COUNT(CASE WHEN strftime('%w', v.datum) = '2' THEN v.portionen ELSE 0 END) AS di, COUNT(CASE WHEN strftime('%w', v.datum) = '3' THEN v.portionen ELSE 0 END) AS mi, COUNT(CASE WHEN strftime('%w', v.datum) = '4' THEN v.portionen ELSE 0 END) AS do_, COUNT(CASE WHEN strftime('%w', v.datum) = '5' THEN v.portionen ELSE 0 END) AS fr, SUM(v.portionen) AS woche FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.gericht_id, g.name"
+       ]
+      },
+      "loesung": [
+       "SELECT g.name,",
+       "  SUM(CASE WHEN strftime('%w', v.datum) = '1' THEN v.portionen ELSE 0 END) AS mo,",
+       "  ... gleich für '2' di, '3' mi, '4' do_, '5' fr ...,",
+       "  SUM(v.portionen) AS woche",
+       "FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.gericht_id, g.name;",
+       "Ergebnis: Linsencurry 30, 0, 25, 0, 48, Woche 103; Schnitzel 55, 0, 60, 0, 40, Woche 155; Gemüselasagne 0, 42, 0, 35, 0, Woche 77; Hähnchenbrust 0, 38, 0, 35, 0, Woche 73.",
+       "Fallen: Ohne ELSE 0 entsteht NULL statt 0; COUNT statt SUM zählt Zeilen statt Portionen. Die Spalte heißt do_, weil DO in manchen Systemen ein Schlüsselwort ist."
+      ],
+      "hinweise": [
+       {
+        "text": "bedingte Summe SUM(CASE WHEN Wochentag ... THEN portionen ELSE 0 END) je Tag",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung je Gericht mit Wochensumme",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Linie den Umsatz in Euro und den Anteil am Gesamtumsatz in Prozent (zwei Nachkommastellen) ausgibt. Verwenden Sie für den Gesamtumsatz eine Fensterfunktion."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT g.linie, ROUND(SUM(v.portionen * g.preis), 2), ROUND(100.0 * SUM(v.portionen * g.preis) / SUM(SUM(v.portionen * g.preis)) OVER (), 2) FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.linie",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT g.linie, ROUND(SUM(v.portionen * g.preis), 2), ROUND(100.0 * SUM(v.portionen * g.preis) / SUM(SUM(v.portionen * g.preis)) OVER (PARTITION BY g.linie), 2) FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.linie",
+        "SELECT g.linie, ROUND(SUM(v.portionen * g.preis), 2), ROUND(100.0 * SUM(v.portionen) / SUM(SUM(v.portionen)) OVER (), 2) FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.linie"
+       ]
+      },
+      "loesung": [
+       "SELECT g.linie, ROUND(SUM(v.portionen * g.preis), 2) AS umsatz,",
+       "  ROUND(100.0 * SUM(v.portionen * g.preis) / SUM(SUM(v.portionen * g.preis)) OVER (), 2) AS anteil",
+       "FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.linie;",
+       "Ergebnis: klassik 1 300,50 € mit 61,62 %; veggie 809,90 € mit 38,38 %.",
+       "OVER () ohne Partition bildet ein Fenster über das ganze gruppierte Ergebnis; Anteile nach Portionen statt Umsatz wären falsch."
+      ],
+      "hinweise": [
+       {
+        "text": "Umsatz je Linie als SUM(portionen · preis)",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil mit SUM(SUM(...)) OVER () über das ganze Ergebnis",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Tag Datum, Name und Portionen des meistverkauften Gerichts ausgibt. Bei Gleichstand sollen alle Gerichte mit dem Höchstwert erscheinen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT v.datum, g.name, v.portionen FROM verkauf v JOIN gericht g ON g.gericht_id = v.gericht_id WHERE v.portionen = (SELECT MAX(v2.portionen) FROM verkauf v2 WHERE v2.datum = v.datum)",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT datum, name, portionen FROM (SELECT v.datum, g.name, v.portionen, ROW_NUMBER() OVER (PARTITION BY v.datum ORDER BY v.portionen DESC) AS nr FROM verkauf v JOIN gericht g ON g.gericht_id = v.gericht_id) WHERE nr = 1",
+        "SELECT v.datum, g.name, v.portionen FROM verkauf v JOIN gericht g ON g.gericht_id = v.gericht_id WHERE v.portionen = (SELECT MAX(v2.portionen) FROM verkauf v2)"
+       ]
+      },
+      "loesung": [
+       "SELECT v.datum, g.name, v.portionen FROM verkauf v JOIN gericht g ON g.gericht_id = v.gericht_id",
+       "WHERE v.portionen = (SELECT MAX(v2.portionen) FROM verkauf v2 WHERE v2.datum = v.datum);",
+       "Ergebnis: 26.10. Schnitzel 55; 27.10. Gemüselasagne 42; 28.10. Schnitzel 60; 29.10. Gemüselasagne und Hähnchenbrust je 35; 30.10. Linsencurry 48.",
+       "Falle der Testdaten: Gleichstand am 29.10.; mit ROW_NUMBER oder LIMIT 1 ginge eines der beiden Gerichte verloren. Gleichwertig: RANK() = 1."
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstwert je Tag über eine korrelierte Unterabfrage (oder RANK)",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich auf Gleichheit, damit Gleichstände erhalten bleiben",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Umsatz der Kantine am Freitag, 30.10.2026, in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 433.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "48 · 4,20 € = 201,60 €",
+       "40 · 5,80 € = 232,00 €",
+       "zusammen 433,60 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Linsencurry 48 · 4,20 € plus Schnitzel 40 · 5,80 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Spalten der Kreuztabelle über den Wochentag (strftime('%w', ...)) und nicht über feste Datumswerte gebildet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit festen Datumswerten müsste die Abfrage jede Woche geändert werden.",
+       "Der Wochentag wiederholt sich; die Abfrage bleibt gleich, und die Woche wird über eine Bedingung im WHERE ausgewählt."
+      ],
+      "hinweise": [
+       {
+        "text": "die Abfrage soll jede Woche ohne Änderung laufen; feste Datumswerte gelten nur für eine Woche, der Wochentag wiederholt sich; der Zeitraum wird dann über WHERE gewählt",
+        "punkte": 3
+       }
       ]
      }
     ]
