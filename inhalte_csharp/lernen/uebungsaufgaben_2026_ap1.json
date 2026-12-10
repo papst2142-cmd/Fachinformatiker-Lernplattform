@@ -42723,8 +42723,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent der tatsächliche Fortschritt hinter dem geplanten Fortschritt zurückliegt (zwei Nachkommastellen).",
-       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Fortschritt von 40 %."
+       "Berechnen Sie, um wie viel Prozent die Zahl der fertigen PCs hinter der geplanten Zahl nach 6 Arbeitstagen zurückliegt (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -42732,21 +42731,15 @@
        "einheit": "%",
        "ergebnis": 20.83,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 20.00
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Wer mit dem Vorgabewert (einem Fortschritt von 40 %) rechnet, erhält bei richtigem Weg volle Punkte."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "geplant nach 6 von 12 Tagen: 50 %",
-       "(50 % − 39,58 %) / 50 % · 100 % = 20,83 %",
-       "Mit dem Vorgabewert (einem Fortschritt von 40 %): (50 % − 40 %) / 50 % · 100 % = 20 %"
+       "geplant nach 6 Arbeitstagen: 6 · 4 = 24 PCs",
+       "(24 − 19) / 24 · 100 % = 20,83 %"
       ],
       "hinweise": [
        {
-        "text": "geplanter Fortschritt",
+        "text": "geplante Zahl der PCs",
         "punkte": 1
        },
        {
@@ -42942,6 +42935,2610 @@
        "Datenübernahme vorab automatisieren",
        "zusätzlichen Techniker einsetzen",
        "Termine mit den Beschäftigten fest vereinbaren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u150",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 150,
+   "firma": "Notebookshop Tastenreich",
+   "ausgangssituation": [
+    "Eine Studentin fragt im Chat des Onlineshops Tastenreich nach einem Notebook: „Ich brauche es für Office, Videokonferenzen und Recherche, bin viel mit der Bahn unterwegs und habe höchstens 900,00 €.“",
+    "Sie bestellt am Sonntag, 04.10.2026, ein Notebook für 899,00 €; es wird ihr am Donnerstag, 08.10.2026, zugestellt. Die Widerrufsfrist beträgt 14 Tage, die Widerrufsbelehrung war korrekt. Für die Rücksendung nennt der Shop in der Belehrung keine Kostenübernahme."
+   ],
+   "aufgabe": {
+    "titel": "Notebookkauf einer Studentin im Onlineshop",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Studentin."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei technische Merkmale, die Sie der Studentin empfehlen, jeweils mit kurzer Begründung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Geringes Gewicht unter 1,5 kg, weil sie es täglich mitträgt. Akku mit langer Laufzeit, weil in der Bahn oft keine Steckdose frei ist. Gute Webcam und Mikrofon für Videokonferenzen. Eine SSD, damit das System schnell startet."
+      ],
+      "hinweise": [
+       {
+        "text": "je ein richtiges Merkmal mit Beschreibung, z. B. geringes Gewicht unter 1,5 kg für die Bahnfahrten",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiges Merkmal mit Beschreibung, z. B. Akku mit langer Laufzeit für Arbeit ohne Steckdose",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie der Studentin trotz des knappen Budgets kein Gerät mit nur 8 GB Arbeitsspeicher empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Videokonferenzen, Office und viele Browser-Tabs brauchen gleichzeitig viel Arbeitsspeicher; mit 8 GB lagert das System aus und wird langsam. Bei vielen dünnen Notebooks ist der Arbeitsspeicher fest verlötet und lässt sich nicht nachrüsten. Das Gerät soll aber mehrere Jahre im Studium halten; 16 GB sind deshalb sinnvoll."
+      ],
+      "hinweise": [
+       {
+        "text": "Videokonferenzen und viele Browser-Tabs brauchen gleichzeitig viel Arbeitsspeicher",
+        "punkte": 1
+       },
+       {
+        "text": "der Arbeitsspeicher ist bei vielen dünnen Notebooks fest verlötet und nicht nachrüstbar",
+        "punkte": 1
+       },
+       {
+        "text": "das Gerät soll mehrere Jahre im Studium halten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den letzten Tag, an dem die Studentin den Vertrag widerrufen kann."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "22.10.2026",
+          "22.10.26",
+          "Donnerstag, 22.10.2026"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Die Frist beginnt mit Erhalt der Ware am 08.10.2026; der Tag der Zustellung zählt nicht mit.",
+       "08.10.2026 + 14 Tage = 22.10.2026"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den letzten Tag, an dem sie hätte widerrufen können, wenn die Widerrufsbelehrung gefehlt hätte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "22.10.2027",
+          "22.10.27",
+          "Freitag, 22.10.2027"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Ohne Belehrung erlischt das Widerrufsrecht spätestens 12 Monate und 14 Tage nach Erhalt der Ware.",
+       "08.10.2026 + 12 Monate = 08.10.2027; + 14 Tage = 22.10.2027"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Folge es hat, wenn sie das Notebook vor dem Widerruf wochenlang intensiv nutzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Widerruf bleibt möglich. Für den Wertverlust, der über das Prüfen wie in einem Laden hinausgeht, muss sie aber Wertersatz leisten, weil sie darüber belehrt wurde."
+      ],
+      "hinweise": [
+       {
+        "text": "der Widerruf bleibt möglich",
+        "punkte": 1
+       },
+       {
+        "text": "sie muss Wertersatz für den Wertverlust leisten, der über das Prüfen wie im Laden hinausgeht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Studentin bei diesem Kauf ein Widerrufsrecht hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Vertrag kommt über Onlineshop und Chat zustande, ohne dass Käuferin und Verkäufer gleichzeitig anwesend sind; es ist ein Fernabsatzvertrag. Er wird zwischen einer Verbraucherin und einem Unternehmer geschlossen. Dafür sieht das Gesetz ein Widerrufsrecht von 14 Tagen vor, weil sie die Ware vorher nicht prüfen konnte."
+      ],
+      "hinweise": [
+       {
+        "text": "es ist ein Fernabsatzvertrag: Bestellung über Onlineshop und Chat, ohne dass beide gleichzeitig anwesend sind",
+        "punkte": 2
+       },
+       {
+        "text": "er wird zwischen einer Verbraucherin und einem Unternehmer geschlossen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wer bei einem Widerruf die Kosten der Rücksendung trägt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei einem Widerruf trägt die Verbraucherin die unmittelbaren Kosten der Rücksendung, wenn der Unternehmer sie darüber belehrt hat. Der Shop hat in der korrekten Belehrung keine Kostenübernahme zugesagt. Die Studentin trägt die Rücksendekosten deshalb selbst."
+      ],
+      "hinweise": [
+       {
+        "text": "die Verbraucherin trägt die Rücksendekosten, wenn der Shop sie darüber belehrt hat",
+        "punkte": 1
+       },
+       {
+        "text": "der Shop hat in der Belehrung keine Übernahme der Kosten zugesagt",
+        "punkte": 1
+       },
+       {
+        "text": "also trägt hier die Studentin die Rücksendekosten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Beträge bzw. Kosten, die der Shop nach dem Widerruf zurückzahlen muss."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "den Kaufpreis von 899,00 €",
+       "die Kosten der Hinsendung in Höhe der Standardlieferung",
+       "bezahlte Gebühren für die gewählte Zahlungsart",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Wege, wie die Studentin den Widerruf erklären kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "E-Mail an den Shop",
+       "Brief",
+       "Muster-Widerrufsformular",
+       "Widerrufsformular im Kundenkonto des Shops",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u151",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 151,
+   "firma": "Systemhaus Ostwall",
+   "ausgangssituation": [
+    "Herr Özdemir ist Netzwerkadministrator beim Systemhaus Ostwall und verdient 4.500,00 € brutto im Monat (12 Gehälter). Er möchte kündigen und selbstständig arbeiten. Sein Chef schlägt vor: „Machen Sie doch dieselbe Arbeit wie bisher als Freelancer. Sie sitzen weiter an Ihrem Platz, halten sich an unsere Arbeitszeiten und bekommen Ihre Aufträge vom Teamleiter.“",
+    "Vereinfachte Annahmen: Herr Özdemir will vor Steuern wieder 54.000,00 € im Jahr verdienen. Dazu kommen 16.200,00 € im Jahr für Kranken- und Pflegeversicherung und Altersvorsorge sowie 7.800,00 € Betriebskosten (Notebook, Software, Versicherungen, Weiterbildung). Er rechnet mit 200 abrechenbaren Tagen zu je 8 Stunden."
+   ],
+   "aufgabe": {
+    "titel": "Vom Administrator zum Freelancer",
+    "punkte": 25,
+    "einleitung": [
+     "Sie beraten Herrn Özdemir."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Umsatz, den Herr Özdemir im Jahr ohne Umsatzsteuer erzielen muss, in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 78000.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "54.000,00 € + 16.200,00 € + 7.800,00 € = 78.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Einkommen, Vorsorge und Betriebskosten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den nötigen Tagessatz in € (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Jahresumsatz von 80.000,00 €."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 390.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 400.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einem Jahresumsatz von 80.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "78.000,00 € / 200 Tage = 390,00 €",
+       "Mit dem Vorgabewert (einem Jahresumsatz von 80.000,00 €): 80.000,00 € / 200 = 400,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresumsatz durch abrechenbare Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das nötige Honorar je Stunde in € (zwei Nachkommastellen).",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem Tagessatz von 400,00 €."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 48.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (einem Tagessatz von 400,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "390,00 € / 8 h = 48,75 €",
+       "Mit dem Vorgabewert (einem Tagessatz von 400,00 €): 400,00 € / 8 = 50,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagessatz durch 8 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gründe, warum nur etwa 200 Tage im Jahr abrechenbar sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wochenenden und Feiertage",
+       "Urlaub",
+       "Krankheit",
+       "Akquise, Angebote und Buchhaltung",
+       "Weiterbildung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent der nötige Jahresumsatz über dem bisherigen Bruttojahresgehalt liegt (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Jahresumsatz von 80.000,00 €."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 44.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 48.15
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einem Jahresumsatz von 80.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "bisher: 12 · 4.500,00 € = 54.000,00 €",
+       "(78.000,00 € − 54.000,00 €) / 54.000,00 € · 100 % = 44,44 %",
+       "Mit dem Vorgabewert (einem Jahresumsatz von 80.000,00 €): (80.000,00 € − 54.000,00 €) / 54.000,00 € · 100 % = 48,15 %"
+      ],
+      "hinweise": [
+       {
+        "text": "bisheriges Jahresgehalt",
+        "punkte": 1
+       },
+       {
+        "text": "Mehrbetrag darauf bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vorschlag des Chefs zu einer Scheinselbstständigkeit führen würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Herr Özdemir wäre weisungsgebunden, denn die Aufträge kommen vom Teamleiter. Er wäre mit eigenem Platz und festen Arbeitszeiten in den Betrieb eingegliedert. Mit nur einem Auftraggeber und ohne unternehmerisches Risiko läge rechtlich weiter ein Arbeitsverhältnis vor."
+      ],
+      "hinweise": [
+       {
+        "text": "Herr Özdemir wäre weisungsgebunden, die Aufträge kommen vom Teamleiter",
+        "punkte": 1
+       },
+       {
+        "text": "er wäre in den Betrieb eingegliedert: eigener Platz, feste Arbeitszeiten",
+        "punkte": 1
+       },
+       {
+        "text": "er hätte nur einen Auftraggeber und kein unternehmerisches Risiko, rechtlich läge ein Arbeitsverhältnis vor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folgen, wenn später eine Scheinselbstständigkeit festgestellt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Systemhaus muss als Arbeitgeber die Sozialversicherungsbeiträge rückwirkend nachzahlen, meist für bis zu vier Jahre, bei Vorsatz länger. Herr Özdemir gilt als Arbeitnehmer und hat dessen Rechte, z. B. bezahlten Urlaub und Kündigungsschutz."
+      ],
+      "hinweise": [
+       {
+        "text": "das Systemhaus muss die Sozialversicherungsbeiträge für die vergangenen Jahre nachzahlen",
+        "punkte": 2
+       },
+       {
+        "text": "Herr Özdemir hat die Rechte eines Arbeitnehmers, z. B. Urlaub und Kündigungsschutz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Merkmale einer echten Selbstständigkeit."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mehrere Auftraggeber",
+       "freie Einteilung von Arbeitszeit und Arbeitsort",
+       "eigene Arbeitsmittel",
+       "unternehmerisches Risiko",
+       "eigene Werbung um Kunden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Risiken der Selbstständigkeit für Herrn Özdemir."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Aufträge bleiben aus",
+       "kein Einkommen bei Krankheit oder Urlaub",
+       "Haftung für Fehler bei Kunden",
+       "Kunden zahlen spät oder gar nicht",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Herr Özdemir für Krankenversicherung und Altersvorsorge mehr Geld einplanen muss als bisher."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Als Angestellter trägt der Arbeitgeber etwa die Hälfte der Beiträge zur Kranken-, Pflege- und Rentenversicherung. Als Selbstständiger zahlt Herr Özdemir die ganzen Beiträge bzw. seine private Vorsorge allein."
+      ],
+      "hinweise": [
+       {
+        "text": "als Angestellter zahlt der Arbeitgeber etwa die Hälfte der Beiträge",
+        "punkte": 2
+       },
+       {
+        "text": "als Selbstständiger trägt er die ganzen Beiträge allein",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u152",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 152,
+   "firma": "Systemhaus Nordufer",
+   "ausgangssituation": [
+    "Kevin ist 19 Jahre alt und im 2. Ausbildungsjahr zum Fachinformatiker beim Systemhaus Nordufer, das in derselben Stadt ein eigenes Ladengeschäft für PCs und Smartphones betreibt. Er arbeitet montags bis freitags je 8 Stunden im Betrieb bzw. in der Berufsschule.",
+    "Ab Oktober 2026 möchte er samstags in einem Elektronikmarkt Kunden bei der Einrichtung von PCs und Smartphones helfen. Vereinfachte, angenommene Werte: Minijob-Grenze 603,00 € im Monat, Stundenlohn 14,60 €. Rentenversicherungsbeitrag im Minijob 18,6 %, davon trägt der Arbeitgeber 15 %, den Rest der Minijobber.",
+    "Nach dem Arbeitszeitgesetz darf die Arbeitszeit an Werktagen (Montag bis Samstag) im Durchschnitt 8 Stunden betragen; Arbeitszeiten bei mehreren Arbeitgebern werden zusammengerechnet."
+   ],
+   "aufgabe": {
+    "titel": "Azubi möchte samstags jobben",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten Kevin."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, ob Kevin den Nebenjob ohne Weiteres annehmen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Nebenjob ist grundsätzlich erlaubt, solange er die Ausbildung nicht gefährdet. Hier bietet der Elektronikmarkt dieselben Leistungen wie das Ladengeschäft des Ausbildungsbetriebs in derselben Stadt; das ist Wettbewerb. Kevin muss den Betrieb deshalb vorher informieren und seine Zustimmung einholen."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Nebenjob ist grundsätzlich erlaubt, darf aber die Ausbildung nicht gefährden, der Elektronikmarkt bietet dieselben Leistungen wie das Ladengeschäft des Betriebs",
+        "punkte": 2
+       },
+       {
+        "text": "Kevin muss den Betrieb informieren und dessen Zustimmung einholen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stunden, die Kevin im Monat höchstens arbeiten darf, um unter der Minijob-Grenze zu bleiben, auf ganze Stunden abgerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 41,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "603,00 € / 14,60 € = 41,3, abgerundet 41 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze durch den Stundenlohn geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie Kevins eigenen Rentenversicherungsbeitrag bei einem Monatsverdienst von genau 603,00 € (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 21.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Anteil Kevin: 18,6 % − 15 % = 3,6 %",
+       "603,00 € · 3,6 % = 21,71 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Anteil des Minijobbers",
+        "punkte": 1
+       },
+       {
+        "text": "auf den Verdienst angewendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stunden, die Kevin samstags nach dem Arbeitszeitgesetz höchstens arbeiten darf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 Werktage · 8 h = 48 h je Woche",
+       "48 h − 5 · 8 h = 8 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstarbeitszeit der Woche mit der Arbeitszeit montags bis freitags verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Kevin beim Nebenjob beachten muss."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zustimmung des Ausbildungsbetriebs",
+       "Arbeitszeiten beider Stellen zusammenrechnen",
+       "Ruhezeit von 11 Stunden einhalten",
+       "Berufsschule und Lernen dürfen nicht leiden",
+       "keine Betriebsgeheimnisse weitergeben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was es für Kevin bedeutet, wenn er sich im Minijob von der Rentenversicherungspflicht befreien lässt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Lässt Kevin sich befreien, zahlt er seinen Eigenanteil nicht und hat etwas mehr Geld. Dafür erwirbt er aus dem Minijob keine vollen Rentenansprüche; es fehlen ihm Beitragszeiten und z. B. Ansprüche auf Reha-Leistungen."
+      ],
+      "hinweise": [
+       {
+        "text": "er zahlt seinen Eigenanteil nicht und hat etwas mehr Geld, dafür erwirbt er aus dem Minijob keine vollen Rentenansprüche",
+        "punkte": 2
+       },
+       {
+        "text": "es fehlen ihm z. B. Ansprüche auf Reha-Leistungen und Beitragszeiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Ausbildungsbetrieb seine Zustimmung verweigern könnte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kevin würde für einen Wettbewerber in derselben Stadt dieselben Leistungen anbieten. Er kennt Preise, Kunden und Abläufe seines Ausbildungsbetriebs. Außerdem kann die Arbeit am sechsten Tag Erholung und Ausbildungserfolg gefährden."
+      ],
+      "hinweise": [
+       {
+        "text": "Kevin würde für einen Wettbewerber in derselben Stadt arbeiten",
+        "punkte": 1
+       },
+       {
+        "text": "er kennt Preise, Kunden und Abläufe des Betriebs",
+        "punkte": 1
+       },
+       {
+        "text": "die Arbeit am Samstag kann Erholung und Ausbildungserfolg gefährden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Rechte, die Kevin auch im Minijob hat."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mindestlohn",
+       "Lohnfortzahlung an Feiertagen",
+       "Lohnfortzahlung bei Krankheit",
+       "schriftlicher Nachweis der Arbeitsbedingungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Der gesetzliche Urlaub beträgt 24 Werktage bei 6 Werktagen je Woche. Berechnen Sie Kevins Urlaubsanspruch im Minijob bei einem Arbeitstag je Woche."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 Werktage / 6 · 1 = 4 Urlaubstage"
+      ],
+      "hinweise": [
+       {
+        "text": "auf einen Arbeitstag je Woche umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u153",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 153,
+   "firma": "Hörakustik Klangwelle",
+   "ausgangssituation": [
+    "Ein Systemhaus soll für die Hörakustik Klangwelle GmbH 6 Arbeitsplätze liefern, einrichten und betriebsbereit übergeben, einschließlich der Anbindung der Anpasssoftware an die Messgeräte.",
+    "Die Rechnung enthält netto: 6 PCs mit Monitor nach Rabatt 6.726,00 €, Arbeitszeit 1.870,00 € und Anfahrtspauschale 60,00 €, zusammen 8.656,00 €; dazu kommen 19 % Umsatzsteuer.",
+    "Zwei Wochen nach der Abnahme meldet die Kundin, dass an einem Arbeitsplatz die Messgeräte nicht erkannt werden."
+   ],
+   "aufgabe": {
+    "titel": "Sechs Arbeitsplätze für ein Hörakustikgeschäft",
+    "punkte": 25,
+    "einleitung": [
+     "Sie begleiten den Auftrag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum es sich um einen Werkvertrag handelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Systemhaus schuldet einen Erfolg: sechs betriebsbereite Arbeitsplätze, an denen die Anpasssoftware mit den Messgeräten arbeitet. Geschuldet ist nicht nur ein Tätigwerden wie beim Dienstvertrag und nicht nur die Lieferung von Geräten wie beim Kaufvertrag."
+      ],
+      "hinweise": [
+       {
+        "text": "geschuldet ist ein Erfolg: betriebsbereite Arbeitsplätze mit funktionierender Anbindung der Messgeräte",
+        "punkte": 2
+       },
+       {
+        "text": "nicht nur das Tätigwerden oder die bloße Lieferung von Geräten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil von Arbeitszeit und Anfahrt am Nettobetrag in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 22.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.870,00 € + 60,00 € = 1.930,00 €",
+       "1.930,00 € / 8.656,00 € · 100 % = 22,30 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitszeit und Anfahrt addiert",
+        "punkte": 1
+       },
+       {
+        "text": "auf den Nettobetrag bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bruttobetrag der Rechnung in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 10300.64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8.656,00 € · 1,19 = 10.300,64 €"
+      ],
+      "hinweise": [
+       {
+        "text": "19 % Umsatzsteuer aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Folgen der Abnahme."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "die Vergütung wird fällig",
+       "die Gefahr geht auf die Kundin über",
+       "die Verjährung der Mängelansprüche beginnt",
+       "die Kundin muss nun Mängel beweisen, die sie nicht vorbehalten hat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Rechte der Kundin wegen der nicht erkannten Messgeräte in der richtigen Reihenfolge."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst verlangt die Kundin Nacherfüllung und setzt eine angemessene Frist; beim Werkvertrag wählt das Systemhaus, ob es nachbessert oder neu herstellt. Läuft die Frist erfolglos ab, kann sie den Mangel selbst beseitigen lassen und die Kosten verlangen, zurücktreten oder die Vergütung mindern; bei Verschulden kommt Schadensersatz dazu."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst Nacherfüllung mit angemessener Frist, das Systemhaus wählt Nachbesserung oder Neuherstellung",
+        "punkte": 2
+       },
+       {
+        "text": "nach erfolglosem Fristablauf Selbstvornahme, Rücktritt oder Minderung, bei Verschulden Schadensersatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum bei der Abnahme die Anbindung der Messgeräte an jedem Arbeitsplatz getestet und protokolliert werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Anbindung der Messgeräte ist der eigentlich geschuldete Erfolg. Ein Test an jedem Platz deckt Fehler vor der Abnahme auf, sodass sie gleich behoben werden. Das Protokoll belegt später, was bei der Abnahme funktioniert hat."
+      ],
+      "hinweise": [
+       {
+        "text": "die Anbindung ist der eigentlich geschuldete Erfolg",
+        "punkte": 1
+       },
+       {
+        "text": "Fehler werden vor der Abnahme erkannt und gleich behoben",
+        "punkte": 1
+       },
+       {
+        "text": "das Protokoll belegt später, was bei der Abnahme funktioniert hat",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schritte, mit denen Sie die Ursache für die nicht erkannten Messgeräte eingrenzen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Messgerät an einem anderen Arbeitsplatz testen",
+       "Geräte-Manager auf Treiberfehler prüfen",
+       "anderen USB-Anschluss bzw. anderes Kabel verwenden",
+       "Protokoll der Anpasssoftware auswerten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Werkvertrag und Dienstvertrag am Beispiel der Arbeitszeit des Systemhauses."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim Dienstvertrag wird die Arbeitszeit bezahlt, auch wenn kein bestimmter Erfolg eintritt, z. B. bei einer stundenweisen Beratung. Beim Werkvertrag zahlt die Kundin für das fertige, abgenommene Werk; die Arbeitszeit ist nur ein Teil der Vergütung."
+      ],
+      "hinweise": [
+       {
+        "text": "beim Dienstvertrag wird die Arbeitszeit bezahlt, auch ohne bestimmten Erfolg",
+        "punkte": 2
+       },
+       {
+        "text": "beim Werkvertrag wird für das fertige, abgenommene Werk gezahlt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Pflichten des Systemhauses aus diesem Vertrag."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Arbeitsplätze mangelfrei herstellen",
+       "Termin einhalten",
+       "Messgeräte anbinden und testen",
+       "Einweisung und Dokumentation übergeben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u154",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 154,
+   "firma": "Zahntechnik Weißgold",
+   "ausgangssituation": [
+    "Anna Weber ist die einzige Systemadministratorin der Zahntechnik Weißgold mit 35 Beschäftigten und kennt alle Admin-Passwörter. Am 12.10.2026 teilt sie mit, dass sie schwanger ist; der voraussichtliche Entbindungstermin ist Montag, 15.03.2027.",
+    "Die Schutzfrist beginnt 6 Wochen vor und endet 8 Wochen nach der Entbindung. Direkt danach möchte Frau Weber Elternzeit nehmen; diese muss sie spätestens 7 Wochen vor Beginn schriftlich verlangen. Für die Vertretung wird ein Administrator befristet eingestellt."
+   ],
+   "aufgabe": {
+    "titel": "Administratorin im Mutterschutz vertreten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten die Vertretung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie Beginn und Ende der Schutzfrist bei einer Geburt am errechneten Termin."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Beginn",
+         "art": "text",
+         "loesung": [
+          "01.02.2027",
+          "1.2.2027",
+          "01.02.27",
+          "1.2.27"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ende",
+         "art": "text",
+         "loesung": [
+          "10.05.2027",
+          "10.5.2027",
+          "10.05.27",
+          "10.5.27"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "15.03.2027 − 6 Wochen = 01.02.2027",
+       "15.03.2027 + 8 Wochen = 10.05.2027"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Tag, bis zu dem Frau Weber die Elternzeit spätestens schriftlich verlangen muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "23.03.2027",
+          "23.3.2027",
+          "23.03.27",
+          "23.3.27"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Beginn der Elternzeit: 11.05.2027",
+       "11.05.2027 − 7 Wochen = 23.03.2027"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie lange Frau Weber Kündigungsschutz hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Frau Weber ist ab Beginn der Schwangerschaft bis vier Monate nach der Entbindung vor Kündigung geschützt. Während der Elternzeit besteht ebenfalls Kündigungsschutz, ab dem Verlangen der Elternzeit."
+      ],
+      "hinweise": [
+       {
+        "text": "ab der Schwangerschaft bis vier Monate nach der Entbindung",
+        "punkte": 2
+       },
+       {
+        "text": "danach bzw. zusätzlich während der Elternzeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Vertrag der Vertretung rechtssicher gestaltet wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Vertrag wird mit dem Sachgrund Vertretung von Frau Weber befristet. Er wird schriftlich abgeschlossen und vor Arbeitsbeginn von beiden unterschrieben. Das Ende wird an die Rückkehr von Frau Weber oder an ein festes Datum gekoppelt."
+      ],
+      "hinweise": [
+       {
+        "text": "Befristung mit dem Sachgrund Vertretung von Frau Weber, schriftlich und vor Arbeitsbeginn unterschrieben",
+        "punkte": 2
+       },
+       {
+        "text": "Ende an die Rückkehr von Frau Weber oder an ein festes Datum gekoppelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Befristung vor Arbeitsbeginn schriftlich vereinbart sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Befristung eines Arbeitsvertrags ist nur schriftlich wirksam. Fehlt die unterschriebene Vereinbarung bei Arbeitsbeginn, gilt der Vertrag als unbefristet. Die Zahntechnik hätte dann nach der Rückkehr von Frau Weber zwei Administratoren."
+      ],
+      "hinweise": [
+       {
+        "text": "die Befristung braucht die Schriftform",
+        "punkte": 1
+       },
+       {
+        "text": "fehlt sie bei Arbeitsbeginn, gilt der Vertrag als unbefristet",
+        "punkte": 1
+       },
+       {
+        "text": "die Zahntechnik hätte dann nach der Rückkehr zwei Administratoren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Administratorrechte sicher übergeben werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Vertretung erhält ein eigenes, persönliches Admin-Konto mit genau den Rechten, die sie für die Aufgaben braucht. Das Admin-Konto von Frau Weber wird für die Zeit ihrer Abwesenheit deaktiviert, und die Übergabe wird dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "die Vertretung erhält ein eigenes, persönliches Admin-Konto mit genau den nötigen Rechten",
+        "punkte": 2
+       },
+       {
+        "text": "das Admin-Konto von Frau Weber wird für die Abwesenheit deaktiviert und die Übergabe dokumentiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Vertretung nicht einfach das Konto von Frau Weber weiterbenutzen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Änderungen wären nicht mehr einer Person zuzuordnen, und Frau Weber stünde für Handlungen in den Protokollen, die sie nicht getan hat. Außerdem dürfen Passwörter persönlicher Konten nicht weitergegeben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungen wären nicht mehr einer Person zuzuordnen",
+        "punkte": 1
+       },
+       {
+        "text": "Frau Weber würde für Handlungen verantwortlich gemacht, die sie nicht getan hat",
+        "punkte": 1
+       },
+       {
+        "text": "Passwörter persönlicher Konten dürfen nicht weitergegeben werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Regeln für das Postfach von Frau Weber während ihrer Abwesenheit."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abwesenheitsnotiz mit Hinweis auf die Vertretung",
+       "keine Einsicht in das Postfach ohne klare Regelung oder ihre Zustimmung",
+       "dienstliche Anfragen über ein Funktionspostfach umleiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Unterlagen, die die Vertretung für die Einarbeitung braucht."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzplan und Dokumentation der Systeme",
+       "Liste der Dienstleister und Verträge",
+       "Zugang zum Passwortmanager",
+       "Liste laufender Aufgaben und Projekte",
+       "Notfallplan",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u155",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 155,
+   "firma": "Netzwerkmontage Deckenhaken",
+   "ausgangssituation": [
+    "Der Auszubildende Emre (18 Jahre) der Netzwerkmontage Deckenhaken montiert am Dienstag, 10.11.2026, gegen 10:30 Uhr bei einem Kunden einen Access Point an der Decke. Er steigt dafür auf einen Bürostuhl mit Rollen, weil die Leiter im Firmenwagen liegt. Er stürzt und bricht sich das Handgelenk; der Betrieb erfährt noch am selben Tag davon.",
+    "Der Arzt schreibt ihn ab dem 11.11.2026 für 4 Wochen arbeitsunfähig. Ein Unfall muss dem Unfallversicherungsträger angezeigt werden, wenn er zu mehr als 3 Tagen Arbeitsunfähigkeit führt, und zwar binnen 3 Tagen, nachdem der Betrieb davon erfahren hat. Auszubildende erhalten bei Arbeitsunfähigkeit ihre Vergütung bis zu 6 Wochen weiter.",
+    "Im letzten Jahr gab es im Betrieb mit 60 Beschäftigten 3 meldepflichtige Unfälle."
+   ],
+   "aufgabe": {
+    "titel": "Sturz vom Bürostuhl bei einer Montage",
+    "punkte": 25,
+    "einleitung": [
+     "Sie unterstützen die Ausbilderin."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was direkt nach dem Unfall zu tun ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst wird Erste Hilfe geleistet, das Handgelenk ruhiggestellt und Emre zu einem Durchgangsarzt gebracht, weil es ein Arbeitsunfall ist. Der Unfall wird im Verbandbuch bzw. Meldeblock eingetragen und der Betrieb informiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Erste Hilfe leisten und Emre zu einem Durchgangsarzt bringen bzw. bringen lassen",
+        "punkte": 2
+       },
+       {
+        "text": "den Unfall im Verbandbuch eintragen und den Betrieb informieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Tag, bis zu dem der Betrieb die Unfallanzeige spätestens abgeben muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "13.11.2026",
+          "13.11.26",
+          "Freitag, 13.11.2026"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Der Betrieb erfährt am 10.11.2026 davon; binnen 3 Tagen: 10.11.2026 + 3 Tage = 13.11.2026"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den letzten Tag der Arbeitsunfähigkeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "08.12.2026",
+          "8.12.2026",
+          "08.12.26",
+          "8.12.26"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "4 Wochen ab Mittwoch, 11.11.2026, enden am Dienstag, 08.12.2026"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Tag, bis zu dem der Betrieb die Vergütung höchstens weiterzahlen müsste."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "22.12.2026",
+          "22.12.26",
+          "Dienstag, 22.12.2026"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "6 Wochen ab Mittwoch, 11.11.2026, enden am Dienstag, 22.12.2026; die Arbeitsunfähigkeit endet vorher"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Emre den Schutz der Unfallversicherung verliert, weil er verbotswidrig auf den Stuhl gestiegen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Emre hat bei einer betrieblichen Tätigkeit beim Kunden einen Unfall erlitten; es ist ein Arbeitsunfall. Verbotswidriges Handeln schließt den Versicherungsschutz der gesetzlichen Unfallversicherung nicht aus. Emre bleibt versichert."
+      ],
+      "hinweise": [
+       {
+        "text": "er war bei einer betrieblichen Tätigkeit, es ist ein Arbeitsunfall",
+        "punkte": 1
+       },
+       {
+        "text": "verbotswidriges Handeln schließt den Versicherungsschutz nicht aus",
+        "punkte": 1
+       },
+       {
+        "text": "Emre bleibt versichert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wer die Behandlung bezahlt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Behandlung eines Arbeitsunfalls bezahlt die gesetzliche Unfallversicherung, hier die Berufsgenossenschaft, nicht die Krankenkasse. Ihre Beiträge zahlt allein der Arbeitgeber; dafür haftet er bei Arbeitsunfällen in der Regel nicht selbst."
+      ],
+      "hinweise": [
+       {
+        "text": "die gesetzliche Unfallversicherung (Berufsgenossenschaft) trägt die Behandlung eines Arbeitsunfalls, nicht die Krankenkasse",
+        "punkte": 2
+       },
+       {
+        "text": "die Beiträge zahlt allein der Arbeitgeber",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Pflichten des Ausbildungsbetriebs im Arbeitsschutz."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Gefährdungen beurteilen",
+       "Auszubildende unterweisen",
+       "geeignete Arbeitsmittel wie Leitern bereitstellen",
+       "Auszubildende angemessen beaufsichtigen",
+       "Erste Hilfe organisieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, die den Unfall verhindert hätten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Leiter aus dem Firmenwagen holen",
+       "Unterweisung zum Arbeiten in der Höhe",
+       "Montage zu zweit planen",
+       "keinen Zeitdruck aufbauen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der meldepflichtigen Unfälle je 1.000 Beschäftigte im letzten Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Unfälle",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 / 60 · 1.000 = 50 Unfälle je 1.000 Beschäftigte"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 1.000 Beschäftigte hochgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum auch ein kleiner Unfall im Verbandbuch eingetragen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Treten später Folgen auf, belegt der Eintrag, dass es ein Arbeitsunfall war; die Unfallversicherung kann dann leisten. Außerdem erkennt der Betrieb aus den Einträgen Unfallschwerpunkte und kann Gefährdungen beseitigen."
+      ],
+      "hinweise": [
+       {
+        "text": "der Eintrag belegt später, dass ein Arbeitsunfall vorlag, falls Folgen auftreten",
+        "punkte": 2
+       },
+       {
+        "text": "der Betrieb kann Unfallschwerpunkte erkennen und Gefährdungen beseitigen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u156",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 156,
+   "firma": "Werbetechnik Planenmeister",
+   "ausgangssituation": [
+    "Die Werbetechnik Planenmeister druckt Banner, Planen und Fahrzeugbeschriftungen. Die neue Grafikerin braucht einen Arbeitsplatz für Bildbearbeitung und Layout. Eine typische Bannerdatei im Farbmodus CMYK ist unkomprimiert 450 MB groß (1 GB = 1.000 MB).",
+    "Die Grafikerin hat oft 3 solche Dateien gleichzeitig geöffnet. Nach einer Faustregel des Softwareherstellers braucht jede geöffnete Datei etwa das 5-Fache ihrer Dateigröße an Arbeitsspeicher. Für Windows, Browser, E-Mail und das Layoutprogramm werden zusätzlich 8 GB angesetzt. Angeboten werden PCs mit 16 GB oder 32 GB.",
+    "Ein Kunde liefert für ein Banner von 254 cm Breite (1 Zoll = 2,54 cm) ein Foto mit 6.000 Pixel Breite. Die Druckerei empfiehlt für Banner, die aus mehreren Metern Abstand betrachtet werden, mindestens 50 dpi."
+   ],
+   "aufgabe": {
+    "titel": "Arbeitsplatz für die Grafikerin",
+    "punkte": 26,
+    "einleitung": [
+     "Sie stellen den Arbeitsplatz zusammen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Arbeitsspeicher, der gebraucht wird, in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 14.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 5 · 450 MB = 6.750 MB = 6,75 GB",
+       "6,75 GB + 8 GB = 14,75 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf der drei Dateien",
+        "punkte": 1
+       },
+       {
+        "text": "Grundbedarf addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Ausstattung mit Arbeitsspeicher Sie empfehlen.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Bedarf von 12,50 GB."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Bedarf aus a liegt mit 14,75 GB nur knapp unter 16 GB. Größere Motive oder ein weiteres Programm würden zum Auslagern führen und die Arbeit bremsen. Empfohlen werden deshalb 32 GB.",
+       "Mit dem Vorgabewert (einem Bedarf von 12,50 GB): 12,50 GB lassen in 16 GB noch 3,5 GB Reserve; 16 GB würden dann reichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf aus a mit 16 GB verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "Reserve für größere Dateien und weitere Programme berücksichtigt",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zum Ergebnis aus a (mit dem Ergebnis aus a: 32 GB, weil 16 GB kaum Reserve lassen)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auflösung, mit der das Foto des Kunden auf dem Banner gedruckt wird, in dpi."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "dpi",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "254 cm / 2,54 = 100 Zoll",
+       "6.000 Pixel / 100 Zoll = 60 dpi"
+      ],
+      "hinweise": [
+       {
+        "text": "Breite in Zoll",
+        "punkte": 1
+       },
+       {
+        "text": "Pixel durch Zoll geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Foto für das Banner ausreicht.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit einer Auflösung von 40 dpi."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Auflösung aus c liegt mit 60 dpi über der Empfehlung von 50 dpi. Aus mehreren Metern Abstand fallen einzelne Pixel nicht auf. Das Foto reicht für das Banner.",
+       "Mit dem Vorgabewert (einer Auflösung von 40 dpi): 40 dpi liegen unter der Empfehlung von 50 dpi; das Foto reicht dann nicht, der Kunde sollte ein größeres liefern."
+      ],
+      "hinweise": [
+       {
+        "text": "Auflösung aus c mit der Empfehlung von 50 dpi verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "Banner werden aus mehreren Metern Abstand betrachtet, einzelne Pixel fallen dort nicht auf",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zum Ergebnis aus c (mit dem Ergebnis aus c: reicht)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Druckdaten im Farbmodus CMYK statt RGB angelegt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Drucker mischt die Farben subtraktiv aus Cyan, Magenta, Gelb und Schwarz. Manche leuchtenden RGB-Farben des Bildschirms lassen sich damit nicht drucken; wer gleich in CMYK arbeitet, sieht die Abweichung vorher und erlebt beim Druck keine Überraschung."
+      ],
+      "hinweise": [
+       {
+        "text": "der Druck mischt die Farben aus Cyan, Magenta, Gelb und Schwarz",
+        "punkte": 2
+       },
+       {
+        "text": "manche RGB-Farben des Bildschirms lassen sich nicht drucken, Farben weichen sonst ab",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an den Monitor der Grafikerin."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "großer Farbraum, z. B. nahezu Adobe RGB",
+       "Hardware-Kalibrierung",
+       "blickwinkelstabiles Panel (IPS)",
+       "matte Oberfläche",
+       "Bildschirmdiagonale ab 27 Zoll",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Monitor regelmäßig kalibriert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Monitore verändern ihre Farbdarstellung mit der Zeit. Kalibriert entsprechen die Farben am Bildschirm dem späteren Druck. Fehldrucke großer Banner kosten Material und Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "die Farben am Bildschirm sollen dem späteren Druck entsprechen",
+        "punkte": 2
+       },
+       {
+        "text": "Fehldrucke großer Banner sind teuer und kosten Zeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Ausstattungsmerkmale für den Arbeitsplatz."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Grafiktablett mit Stift",
+       "schneller Datenträger für Zwischendateien des Bildprogramms",
+       "leistungsfähige Grafikkarte",
+       "zweiter Monitor für Werkzeugleisten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Bannerdateien auf dem NAS der Firma statt nur lokal gespeichert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das NAS wird zentral gesichert; geht der PC kaputt, sind die Dateien nicht verloren. Die Druckvorstufe greift direkt auf die fertigen Dateien zu. Außerdem gibt es einen eindeutigen aktuellen Stand statt mehrerer Kopien auf verschiedenen Rechnern."
+      ],
+      "hinweise": [
+       {
+        "text": "das NAS wird zentral gesichert",
+        "punkte": 1
+       },
+       {
+        "text": "die Druckvorstufe greift direkt auf die fertigen Dateien zu",
+        "punkte": 1
+       },
+       {
+        "text": "es gibt einen eindeutigen aktuellen Stand statt mehrerer Kopien",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u157",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 157,
+   "firma": "Baustoffprüfung Betonwürfel",
+   "ausgangssituation": [
+    "In der Baustoffprüfung Betonwürfel laufen Belastungsversuche bis zu 6 Stunden. Die Messdaten erfasst ein PC mit Messverstärker. Wegen einer Baustelle nebenan gibt es häufig kurze Stromausfälle und Spannungseinbrüche; dann bricht der Versuch ab und muss mit einem neuen Prüfkörper für 85,00 € wiederholt werden. Im Jahr laufen 180 Versuche, davon brechen 15 % ab.",
+    "Die Geräte am Messplatz nehmen mit Reserve 300 W auf. Angebote: A) 600 VA / 360 W, Offline (VFD), Umschaltzeit 8 ms; B) 1.000 VA / 600 W, Line-Interactive (VI), Umschaltzeit 4 ms; C) 1.000 VA / 900 W, Online-Doppelwandler (VFI), keine Umschaltzeit. Die USV kann den PC über USB benachrichtigen, wenn der Akku zur Neige geht."
+   ],
+   "aufgabe": {
+    "titel": "USV für einen Messplatz im Baustofflabor",
+    "punkte": 25,
+    "einleitung": [
+     "Sie wählen die USV aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der abgebrochenen Versuche im Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Versuche",
+       "ergebnis": 27,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 · 15 % = 27 Versuche"
+      ],
+      "hinweise": [
+       {
+        "text": "15 % der Versuche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Prüfkörper für die abgebrochenen Versuche im Jahr in € (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 30 abgebrochenen Versuchen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2295.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2550.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (30 abgebrochenen Versuchen) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "27 · 85,00 € = 2.295,00 €",
+       "Mit dem Vorgabewert (30 abgebrochenen Versuchen): 30 · 85,00 € = 2.550,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl mal Preis je Prüfkörper",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die USV, die für den Messplatz am besten geeignet ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A",
+        "B",
+        "C"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "C: Der Online-Doppelwandler versorgt die Geräte ständig über den Wechselrichter, ohne Umschaltzeit, und gleicht Spannungseinbrüche aus."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer Offline-USV und einer Online-USV."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Offline-USV leitet den Netzstrom im Normalbetrieb direkt durch und schaltet erst bei einem Ausfall auf den Akku um; dabei entsteht eine Lücke von einigen Millisekunden. Die Online-USV wandelt den Strom ständig in Gleichstrom und wieder in Wechselstrom um; Einbrüche und Störungen des Netzes kommen bei den Geräten nicht an."
+      ],
+      "hinweise": [
+       {
+        "text": "die Offline-USV leitet den Netzstrom durch und schaltet erst bei einem Ausfall auf den Akku um, dabei entsteht eine kurze Lücke",
+        "punkte": 2
+       },
+       {
+        "text": "die Online-USV erzeugt die Spannung ständig neu über Gleich- und Wechselrichter, Einbrüche kommen nicht an",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum am Messplatz schon eine Umschaltzeit von wenigen Millisekunden stören kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Empfindliche Messverstärker oder ein PC können schon bei einer kurzen Lücke neu starten oder Messwerte verlieren. Spannungseinbrüche treten wegen der Baustelle häufig auf, und jede Lücke kann einen Versuch abbrechen. Jeder Abbruch kostet einen Prüfkörper und bis zu 6 Stunden Versuchszeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Messverstärker oder PC können bei einer kurzen Lücke neu starten oder Messwerte verlieren",
+        "punkte": 1
+       },
+       {
+        "text": "Spannungseinbrüche treten hier häufig auf, jede Lücke kann einen Versuch abbrechen",
+        "punkte": 1
+       },
+       {
+        "text": "ein Abbruch kostet einen Prüfkörper und bis zu 6 Stunden Versuchszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung der Wirkleistung von USV C durch den Messplatz in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 33.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "300 W / 900 W · 100 % = 33,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung des Messplatzes durch die Wirkleistung der USV",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu die USV den PC über USB benachrichtigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Dauert der Ausfall länger, meldet die USV über USB, dass der Akku zur Neige geht. Die Messsoftware speichert dann die Daten, und der PC fährt sauber herunter, bevor der Akku leer ist. Die bis dahin erfassten Messwerte gehen nicht verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "bei einem langen Ausfall kann der PC die Messdaten speichern und sauber herunterfahren, bevor der Akku leer ist",
+        "punkte": 2
+       },
+       {
+        "text": "so gehen die bis dahin erfassten Messwerte nicht verloren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte der Wartung einer USV."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "regelmäßiger Selbsttest des Akkus",
+       "Akkus nach Herstellerangabe, meist nach 3 bis 5 Jahren, tauschen",
+       "Raumtemperatur im Blick behalten",
+       "Benachrichtigung bei Störungen einrichten",
+       "Firmware aktuell halten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile einer Online-USV."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "höherer Preis",
+       "höherer Eigenverbrauch und mehr Abwärme",
+       "Lüftergeräusch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie nach dem Einbau prüfen, ob die USV einen Ausfall am Messplatz überbrückt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Während einer Probemessung wird der Netzstecker der USV gezogen; die Messung muss ohne Unterbrechung weiterlaufen. Anschließend wird getestet, ob die Benachrichtigung über USB ankommt und die Software die Daten speichert. Das Ergebnis wird dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "während einer Probemessung den Netzstecker der USV ziehen und prüfen, ob die Messung ohne Unterbrechung weiterläuft",
+        "punkte": 2
+       },
+       {
+        "text": "die Benachrichtigung über USB und das Herunterfahren testen und das Ergebnis dokumentieren",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u158",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 158,
+   "firma": "Energieversorger Netzfrequenz",
+   "ausgangssituation": [
+    "Das Callcenter des Energieversorgers Netzfrequenz hat 40 Arbeitsplätze, die im Zwei-Schicht-Betrieb 10 Stunden an 250 Tagen im Jahr laufen, also 2.500 Stunden. Die 7 Jahre alten Tower-PCs nehmen im Betrieb durchschnittlich 68 W auf; sie erhalten keine Sicherheitsupdates mehr und müssen ersetzt werden.",
+    "Angebote (netto): Mini-PC, der mit einem VESA-Halter hinter den Monitor geschraubt wird, 560,00 €, durchschnittlich 16 W; kompakter Büro-Tower 540,00 €, durchschnittlich 45 W. Beide Geräte reichen für die Callcenter-Software. Strompreis 0,30 € je kWh.",
+    "Die Beschäftigten telefonieren über ein Softphone mit USB-Headset."
+   ],
+   "aufgabe": {
+    "titel": "Tower-PCs im Callcenter durch Mini-PCs ersetzen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten den Austausch vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele kWh 40 Mini-PCs im Jahr gegenüber den alten Towern einsparen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh",
+       "ergebnis": 5200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Unterschied je Gerät: 68 W − 16 W = 52 W",
+       "40 · 52 W · 2.500 h = 5.200.000 Wh = 5.200 kWh"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistungsunterschied je Gerät",
+        "punkte": 1
+       },
+       {
+        "text": "mal 40 Geräte und 2.500 Stunden, in kWh",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent ein Mini-PC weniger Leistung aufnimmt als ein alter Tower (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 76.47,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(68 W − 16 W) / 68 W · 100 % = 76,47 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterschied auf den alten Tower bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die alten Tower-PCs unabhängig von den Stromkosten ersetzt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Sicherheitsupdates bleiben bekannte Lücken offen, über die Schadsoftware eindringen kann. Das Callcenter verarbeitet Kundendaten des Energieversorgers; ein Angriff hätte schwere Folgen für Kunden und Betrieb."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Sicherheitsupdates bleiben bekannte Lücken offen",
+        "punkte": 2
+       },
+       {
+        "text": "das Callcenter verarbeitet Kundendaten, ein Angriff hätte schwere Folgen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Vorteile eines Mini-PCs hinter dem Monitor."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Platz unter dem Tisch wird frei, Reinigung einfacher",
+       "leiser",
+       "weniger Abwärme im Raum",
+       "weniger Kabel am Boden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile eines Mini-PCs."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "kaum erweiterbar",
+       "bei Defekt wird meist das ganze Gerät getauscht",
+       "externes Netzteil",
+       "wenige Anschlüsse",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Mini-PC trotz des höheren Preises dem Büro-Tower vorgezogen wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Mini-PC kostet nur 20,00 € mehr. Er nimmt 29 W weniger auf und spart in 2.500 Stunden 72,5 kWh, also 21,75 € im Jahr. Der Mehrpreis ist damit nach etwa einem Jahr ausgeglichen; dazu kommen der freie Platz und weniger Lärm im Großraum."
+      ],
+      "hinweise": [
+       {
+        "text": "der Mehrpreis beträgt nur 20,00 € je Gerät",
+        "punkte": 1
+       },
+       {
+        "text": "29 W weniger sparen in 2.500 Stunden 72,5 kWh, also 21,75 € im Jahr",
+        "punkte": 1
+       },
+       {
+        "text": "der Mehrpreis ist damit nach etwa einem Jahr ausgeglichen, dazu kommen Platz und Ruhe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Austausch im Zwei-Schicht-Betrieb ohne Störung der Telefonie abläuft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Getauscht wird außerhalb der Schichten oder platzweise in ruhigen Zeiten. Die Mini-PCs werden vorher mit Image und Softphone vorbereitet. An jedem Platz werden danach Anmeldung, Softphone und Headset getestet, bevor die Schicht beginnt."
+      ],
+      "hinweise": [
+       {
+        "text": "Austausch außerhalb der Schichten oder platzweise in ruhigen Zeiten, mini-PCs vorher mit Image und Softphone vorbereiten",
+        "punkte": 2
+       },
+       {
+        "text": "an jedem Platz Anmeldung, Softphone und Headset testen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Headset und Softphone nach dem Tausch an jedem Platz getestet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Headset ist das wichtigste Arbeitsmittel im Callcenter; funktioniert der Ton nicht, gehen Kundengespräche verloren. Auf neuer Hardware werden Audiogeräte oder Treiber oft anders erkannt, sodass das Softphone das falsche Gerät nutzt."
+      ],
+      "hinweise": [
+       {
+        "text": "das Headset ist das wichtigste Arbeitsmittel im Callcenter, ohne Ton gehen Gespräche verloren",
+        "punkte": 2
+       },
+       {
+        "text": "auf neuer Hardware können Audiogeräte oder Treiber anders erkannt werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Gesamtpreis der 40 Mini-PCs einschließlich 19 % Umsatzsteuer in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 26656.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 560,00 € = 22.400,00 €",
+       "22.400,00 € · 1,19 = 26.656,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Nettopreis aller Geräte",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u159",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 159,
+   "firma": "Kfz-Sachverständiger Unfallblick",
+   "ausgangssituation": [
+    "Der Kfz-Sachverständige Unfallblick fotografiert Unfallschäden mit einem Tablet. Gespeichert wird als JPEG, im Mittel 4,5 MB je Foto (1 GB = 1.000 MB, 1 TB = 1.000 GB). Je Gutachten entstehen 40 Fotos; er erstellt 6 Gutachten am Tag an 230 Arbeitstagen im Jahr.",
+    "Das Tablet hat 128 GB Speicher, davon sind 40 GB durch System und Apps belegt. Die Fotos werden täglich über Mobilfunk ins Büro übertragen; der Mobilfunktarif hat 20 GB je Monat, im Monat gibt es 21 Arbeitstage. Im Büro werden sie 5 Jahre aufbewahrt.",
+    "Auf vielen Fotos sind Kennzeichen, Fahrzeug-Identnummern und manchmal Personen zu sehen."
+   ],
+   "aufgabe": {
+    "titel": "Schadenfotos eines Kfz-Sachverständigen speichern",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die Speicherung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge der Fotos je Arbeitstag in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 40 · 4,5 MB = 1.080 MB = 1,08 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Fotos je Tag mal Größe, in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Platz, den die Fotos von 5 Jahren im Büro brauchen, in TB (drei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 1,2 GB je Arbeitstag."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 1.242,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.380
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (1,2 GB je Arbeitstag) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "1,08 GB · 230 = 248,4 GB je Jahr",
+       "248,4 GB · 5 = 1.242 GB = 1,242 TB",
+       "Mit dem Vorgabewert (1,2 GB je Arbeitstag): 1,2 GB · 230 · 5 = 1.380 GB = 1,380 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge eines Jahres",
+        "punkte": 1
+       },
+       {
+        "text": "mal 5 Jahre, in TB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Arbeitstage, für die der freie Platz auf dem Tablet ohne Löschen ausreicht, auf ganze Tage abgerundet.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 1,2 GB je Arbeitstag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 81,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 73
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (1,2 GB je Arbeitstag) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "frei: 128 GB − 40 GB = 88 GB",
+       "88 GB / 1,08 GB = 81,48, abgerundet 81 Arbeitstage",
+       "Mit dem Vorgabewert (1,2 GB je Arbeitstag): 88 GB / 1,2 GB = 73,3, abgerundet 73 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "freier Platz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Mobilfunktarif für die tägliche Übertragung ausreicht.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 0,9 GB je Arbeitstag."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "1,08 GB · 21 = 22,68 GB im Monat liegen über den 20 GB des Tarifs. Dazu kommt Volumen für E-Mail und Updates. Der Tarif reicht nicht; ein größerer Tarif oder die Übertragung im WLAN des Büros ist nötig.",
+       "Mit dem Vorgabewert (0,9 GB je Arbeitstag): 0,9 GB · 21 = 18,9 GB liegen knapp unter 20 GB; der Tarif reicht dann gerade, lässt aber kaum Luft."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge aus a mal 21 Arbeitstage mit 20 GB verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "andere Nutzung des Tablets braucht zusätzlich Volumen",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zum Ergebnis aus a (mit dem Ergebnis aus a: 22,68 GB, reicht nicht)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Kennzeichen und Fahrzeug-Identnummern personenbezogene Daten sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Über eine Halterabfrage lassen sich Kennzeichen und Fahrzeug-Identnummern einer bestimmten Person zuordnen. Die Person ist damit bestimmbar, auch wenn ihr Name nicht auf dem Foto steht."
+      ],
+      "hinweise": [
+       {
+        "text": "über eine Halterabfrage lassen sie sich einer bestimmten Person zuordnen",
+        "punkte": 2
+       },
+       {
+        "text": "die Person ist damit bestimmbar, auch wenn ihr Name nicht auf dem Foto steht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Fotos nach der Übertragung vom Tablet gelöscht werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Geht das Tablet verloren oder wird es gestohlen, sind nur die Fotos des Tages betroffen. Die Fotos liegen dann nur an einem gesicherten Ort im Büro, der gesichert wird. Außerdem bleibt der Speicher des Tablets frei."
+      ],
+      "hinweise": [
+       {
+        "text": "bei Verlust oder Diebstahl des Tablets sind weniger Daten betroffen",
+        "punkte": 1
+       },
+       {
+        "text": "die Fotos liegen dann nur an einem gesicherten Ort im Büro",
+        "punkte": 1
+       },
+       {
+        "text": "der Speicher des Tablets bleibt frei",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an den Speicherort der Fotos im Büro."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ablage je Gutachten unter dem Aktenzeichen",
+       "Zugriff nur für den Sachverständigen und berechtigtes Büropersonal",
+       "automatische Löschung nach 5 Jahren",
+       "Zugriffe protokollieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie mit unbeteiligten Personen auf den Fotos umzugehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Unbeteiligte Personen sind für das Gutachten meist nicht nötig. Nach dem Grundsatz der Datenminimierung werden sie gar nicht erst fotografiert oder vor der Weitergabe unkenntlich gemacht."
+      ],
+      "hinweise": [
+       {
+        "text": "sie sind für das Gutachten meist nicht nötig",
+        "punkte": 1
+       },
+       {
+        "text": "nach dem Grundsatz der Datenminimierung werden sie unkenntlich gemacht oder gar nicht erst fotografiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Angaben, die in den Metadaten eines Fotos gespeichert sein können."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Aufnahmezeitpunkt",
+       "GPS-Position",
+       "Gerätemodell",
+       "Belichtungswerte",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
