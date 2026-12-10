@@ -43989,6 +43989,592 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u315",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 315,
+   "firma": "Campingpark Seewiesen",
+   "ausgangssituation": [
+    "Der Campingpark Seewiesen stellt jedes Jahr im Frühjahr Sommerkräfte für Rezeption, Kiosk und Bootsverleih ein. Bisher hat der Administrator jedes Konto im Active Directory von Hand angelegt und im Herbst vergessen, die Konten zu deaktivieren. Die Personalabteilung liefert die neuen Kräfte künftig als CSV-Datei (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausschnitt aus sommer.csv",
+     "zeilen": [
+      "Vorname;Nachname;Bereich;Ende;Startkennwort",
+      "Lena;Schmidt;Rezeption;2027-09-30;Seewiesen!2027",
+      "Jürgen;Weiß;Kiosk;2027-09-30;Seewiesen!2027",
+      "Lukas;Schmidt;Bootsverleih;2027-09-30;Seewiesen!2027"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Konten für Sommerkräfte per PowerShell aus einer CSV-Datei anlegen",
+    "punkte": 22,
+    "einleitung": [
+     "Für den Sommer sind 48 Sommerkräfte eingeplant. Jede braucht für die Dienstpläne eine Microsoft-365-Lizenz zu 7,50 € im Monat. Der Sommerbetrieb dauert 5 Monate. Bisher liefen die Lizenzen der Sommerkräfte das ganze Jahr weiter.",
+     "Regel für Anmeldenamen: erster Buchstabe des Vornamens und Nachname, alles klein, Umlaute als ae, oe, ue, ß als ss, höchstens 20 Zeichen. Die Konten gehören in die OU Sommer und sollen am letzten Tag des Sommerbetriebs um Mitternacht ablaufen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, die alle Zeilen der Datei einlesen und je Zeile ein Konto nach den Vorgaben anlegen. Den fertigen Anmeldenamen liefert eine vorhandene Funktion Get-Anmeldename."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "$liste = Import-Csv -Path .\\sommer.csv -Delimiter ';' -Encoding UTF8",
+       "foreach ($p in $liste) { $sam = Get-Anmeldename $p.Vorname $p.Nachname",
+       "New-ADUser -Name \"$($p.Vorname) $($p.Nachname)\" -GivenName $p.Vorname -Surname $p.Nachname -SamAccountName $sam -UserPrincipalName \"$sam@seewiesen.example\" -Path \"OU=Sommer,DC=seewiesen,DC=example\" -AccountPassword (ConvertTo-SecureString $p.Startkennwort -AsPlainText -Force) -ChangePasswordAtLogon $true -Enabled $true -AccountExpirationDate ([datetime]$p.Ende).AddDays(1) }"
+      ],
+      "hinweise": [
+       {
+        "text": "Einlesen mit Trennzeichen und UTF-8",
+        "punkte": 1
+       },
+       {
+        "text": "Schleife über alle Zeilen",
+        "punkte": 1
+       },
+       {
+        "text": "New-ADUser mit Namen, Anmeldename und OU",
+        "punkte": 1
+       },
+       {
+        "text": "Startkennwort und Wechsel bei erster Anmeldung",
+        "punkte": 1
+       },
+       {
+        "text": "Ablaufdatum aus der Spalte Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Probleme, die die Zeilen aus Anlage 1 beim Anlegen verursachen, und wie das Skript sie abfängt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zeile 2 und Zeile 4 ergeben beide den Anmeldenamen lschmidt; New-ADUser bricht für die zweite Zeile mit einem Fehler ab. Vorher mit Get-ADUser -Filter prüfen und eine Ziffer anhängen (lschmidt2).",
+       "Jürgen Weiß ergibt ohne Ersetzung Umlaute im Anmeldenamen, die manche Anwendungen nicht verarbeiten; die Funktion ersetzt ü durch ue und ß durch ss (jweiss). Wird die Datei nicht als UTF-8 eingelesen, entstehen sogar falsche Zeichen."
+      ],
+      "hinweise": [
+       {
+        "text": "doppelter Anmeldename, prüfen und Ziffer anhängen",
+        "punkte": 2
+       },
+       {
+        "text": "Umlaute und ß ersetzen, Kodierung UTF-8",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Euro der Campingpark in einem Jahr an Lizenzen spart, wenn die Lizenzen der Sommerkräfte nur noch während des Sommerbetriebs laufen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2520.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "bisher: 48 · 7,50 € · 12 = 4.320,00 €",
+       "künftig: 48 · 7,50 € · 5 = 1.800,00 €",
+       "Ersparnis: 4.320,00 € − 1.800,00 € = 2.520,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten bisher und künftig",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie das Skript zuerst mit dem Parameter -WhatIf ausführen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit -WhatIf zeigt PowerShell nur an, welche Konten es anlegen würde, ohne etwas zu ändern. So fallen falsche Spalten, doppelte Namen oder eine falsche OU auf, bevor 48 fehlerhafte Konten im Verzeichnis stehen und einzeln korrigiert werden müssen."
+      ],
+      "hinweise": [
+       {
+        "text": "Probelauf ohne Änderung, Fehler vor dem Anlegen sichtbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schwächen beim Umgang mit dem Startkennwort und eine bessere Lösung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Startkennwörter stehen im Klartext in der CSV-Datei, die per Mail zwischen Personal und IT verschickt und abgelegt wird; jeder mit Zugriff auf die Datei kann sich vor der Sommerkraft anmelden.",
+       "Besser erzeugt das Skript ein zufälliges Kennwort, die CSV-Datei enthält keine Kennwörter und wird nach dem Lauf gelöscht; die Sommerkraft erhält das Kennwort persönlich am ersten Arbeitstag und muss es sofort ändern."
+      ],
+      "hinweise": [
+       {
+        "text": "Klartext in Datei und Mail",
+        "punkte": 2
+       },
+       {
+        "text": "Zufallskennwort, persönliche Übergabe, Datei löschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Prüfungen, mit denen Sie nach dem Lauf das Ergebnis kontrollieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anzahl der Konten in der OU Sommer mit Get-ADUser -Filter * -SearchBase \"OU=Sommer,DC=seewiesen,DC=example\" mit der Zeilenzahl der Datei vergleichen",
+       "Ablaufdatum mit Get-ADUser -Properties AccountExpirationDate prüfen",
+       "Fehlerausgabe oder Protokolldatei des Skripts durchsehen",
+       "Probeanmeldung mit einem Konto",
+       "Gruppenmitgliedschaften und Lizenzzuweisung prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u316",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 316,
+   "firma": "Freilichtmuseum Hagedorn",
+   "ausgangssituation": [
+    "Das Freilichtmuseum Hagedorn hat 6 Kassensysteme an Eingängen, Café und Museumsladen. Jede Kasse schreibt ihr Protokoll täglich in eine eigene Datei auf den Linux-Server LOG01 nach /var/log/kasse/. Die Dateien werden nie gelöscht; das Dateisystem /var ist inzwischen zu 94 % belegt."
+   ],
+   "aufgabe": {
+    "titel": "Protokolle der Kassensysteme komprimieren und archivieren",
+    "punkte": 21,
+    "einleitung": [
+     "Jede Kasse erzeugt täglich 150 MB Protokoll. gzip verkleinert eine Protokolldatei auf 12 % ihrer Größe. Die Prüfung der Kassen verlangt: die letzten 7 Tage unkomprimiert auf LOG01, die Tage 8 bis 90 komprimiert auf LOG01, ältere Dateien komprimiert im Archiv auf einem NFS-Speicher, der unter /mnt/archiv eingehängt ist."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Speicherbedarf der Kassenprotokolle auf LOG01 nach der neuen Regel. Alle Werte werden in MB angegeben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Unkomprimierte Protokolle der letzten 7 Tage in MB",
+         "art": "zahl",
+         "loesung": [
+          "6300"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Komprimierte Protokolle der Tage 8 bis 90 in MB",
+         "art": "zahl",
+         "loesung": [
+          "8964"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "6 · 150 MB · 7 = 6.300 MB",
+       "6 · 150 MB · 0,12 · 83 = 8.964 MB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei find-Befehle, die den Altbestand einmalig nach der neuen Regel bereinigen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "find /var/log/kasse -name '*.log' -mtime +7 -exec gzip {} \\;",
+       "find /var/log/kasse -name '*.log.gz' -mtime +90 -exec mv -t /mnt/archiv/ {} +"
+      ],
+      "hinweise": [
+       {
+        "text": "Dateien älter als 7 Tage auswählen",
+        "punkte": 1
+       },
+       {
+        "text": "mit gzip komprimieren",
+        "punkte": 1
+       },
+       {
+        "text": "komprimierte Dateien älter als 90 Tage auswählen",
+        "punkte": 1
+       },
+       {
+        "text": "ins Archiv verschieben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Gefahr beim Verschieben besteht, wenn der NFS-Speicher nicht eingehängt ist, und wie Sie sie verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dann ist /mnt/archiv nur ein leeres Verzeichnis auf der lokalen Platte; mv verschiebt die Dateien dorthin, das lokale Dateisystem läuft voll und die Dateien liegen nicht im Archiv. Vorher mit mountpoint -q /mnt/archiv || exit 1 prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dateien landen lokal im Verzeichnis, Prüfung mit mountpoint",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Konfiguration für logrotate, die die neue Regel künftig täglich umsetzt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "/var/log/kasse/*.log {",
+       "daily",
+       "rotate 90",
+       "dateext",
+       "compress",
+       "delaycompress",
+       "missingok",
+       "notifempty",
+       "olddir /var/log/kasse/alt",
+       "}",
+       "Ältere Dateien als 7 Tage komprimiert ein täglicher Zusatzlauf; was älter als 90 Tage ist, verschiebt das Skript aus b) ins Archiv, bevor logrotate es löscht."
+      ],
+      "hinweise": [
+       {
+        "text": "täglich mit Datum im Dateinamen",
+        "punkte": 1
+       },
+       {
+        "text": "90 Generationen aufbewahren",
+        "punkte": 1
+       },
+       {
+        "text": "komprimieren",
+        "punkte": 1
+       },
+       {
+        "text": "fehlende und leere Dateien ohne Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum in der Konfiguration delaycompress stehen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Kassensoftware hält die Datei des Vortags noch offen und schreibt nach der Rotation weiter hinein, bis sie neu startet. Würde diese Datei sofort komprimiert, gingen die letzten Einträge verloren; mit delaycompress wird sie erst beim nächsten Lauf komprimiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Datei noch offen, sonst gehen Einträge verloren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Prüfungen, mit denen Sie die neue Konfiguration testen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "logrotate -d /etc/logrotate.d/kasse (Probelauf ohne Änderung)",
+       "logrotate -f /etc/logrotate.d/kasse (erzwungene Rotation)",
+       "systemctl status logrotate.timer",
+       "ls -l /var/log/kasse nach dem Lauf",
+       "df -h /var beobachten",
+       "Archiv auf /mnt/archiv kontrollieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u317",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Automatisierung & Skripte",
+   "herkunft": 317,
+   "firma": "Landtechnik Ackerstolz GmbH",
+   "ausgangssituation": [
+    "Die Landtechnik Ackerstolz GmbH betreibt vier Windows-Server. Ein Mitarbeiter hat ein PowerShell-Skript geschrieben, das über die Aufgabenplanung zu jeder vollen Viertelstunde läuft. Fällt auf einem Volume der freie Platz unter 15 %, schickt es eine Mail an die IT. Die Aufgabe läuft unter dem Konto eines Domänen-Admins."
+   ],
+   "aufgabe": {
+    "titel": "Warnungen bei knappem Plattenplatz auf den Windows-Servern verbessern",
+    "punkte": 22,
+    "einleitung": [
+     "Am Wochenende waren auf FS01 und SQL01 je ein Volume unter 15 %. Die erste Mail kam am Freitag um 18:00 Uhr, die letzte vor Dienstbeginn am Montag um 06:45 Uhr. Am Montag hatte niemand die Mails gelesen; die Datenbank auf SQL01 stand still.",
+     "Der Server SQL01 hat ein Systemvolume C: mit 80 GB und ein Datenvolume D: mit 8 TB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Warnmails das Skript am Wochenende verschickt hat."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mails",
+       "ergebnis": 488,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Freitag 18:00 Uhr bis Montag 06:45 Uhr: 60 Stunden und 45 Minuten, also 60 · 4 + 3 = 243 Abstände und damit 244 Läufe je Volume",
+       "2 Volumes · 244 = 488 Mails"
+      ],
+      "hinweise": [
+       {
+        "text": "Läufe je Volume",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Volumes",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum so viele Mails die Störung eher verdecken und wie das Skript besser meldet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei Hunderten gleicher Mails stumpfen die Empfänger ab (Alarmmüdigkeit), Regeln verschieben die Mails in einen Ordner, und eine neue, wichtige Meldung geht in der Menge unter.",
+       "Das Skript merkt sich den Zustand je Volume und meldet nur beim Wechsel von normal auf knapp und zurück, dazu höchstens eine Erinnerung am Tag; kritische Werte gehen zusätzlich an die Rufbereitschaft."
+      ],
+      "hinweise": [
+       {
+        "text": "Alarmmüdigkeit, wichtige Meldung geht unter",
+        "punkte": 2
+       },
+       {
+        "text": "nur Zustandswechsel und Erinnerung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die PowerShell-Befehle, die für alle lokalen Festplatten-Volumes den freien Platz in Prozent ermitteln und jedes Volume unter 15 % als Warnung in das Ereignisprotokoll schreiben."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "$volumes = Get-CimInstance -ClassName Win32_LogicalDisk -Filter \"DriveType=3\"",
+       "foreach ($v in $volumes) { $frei = [math]::Round($v.FreeSpace / $v.Size * 100, 1)",
+       "if ($frei -lt 15) { Write-EventLog -LogName Application -Source Plattenwarnung -EventId 501 -EntryType Warning -Message \"$($v.DeviceID) nur noch $frei % frei\" } }",
+       "Die Quelle einmalig mit New-EventLog -LogName Application -Source Plattenwarnung anlegen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur lokale Festplatten abfragen",
+        "punkte": 1
+       },
+       {
+        "text": "Schleife über die Volumes",
+        "punkte": 1
+       },
+       {
+        "text": "freien Anteil in Prozent berechnen",
+        "punkte": 1
+       },
+       {
+        "text": "Vergleich mit 15 %",
+        "punkte": 1
+       },
+       {
+        "text": "Eintrag als Warnung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine feste Prozentgrenze für beide Volumes von SQL01 nicht passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "15 % von 8 TB sind noch 1,2 TB frei, die Warnung kommt also viel zu früh; 15 % von 80 GB sind nur 12 GB, ein Update oder eine Auslagerungsdatei füllt das in kurzer Zeit. Besser eine Grenze je Volume oder Prozent und feste Größe in GB kombinieren."
+      ],
+      "hinweise": [
+       {
+        "text": "großes Volume zu früh, kleines zu spät, Grenze je Volume",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Mängel beim Ausführungskonto und beim Skript selbst sowie deren Behebung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Konto eines Domänen-Admins hat viel mehr Rechte als nötig; wird das Skript verändert, läuft fremder Code mit vollen Rechten. Besser ein gruppenverwaltetes Dienstkonto (gMSA) mit nur lokalen Leserechten.",
+       "Das Skript liegt wahrscheinlich ungeschützt in einem Ordner, den andere ändern können. Es gehört in einen Ordner mit Schreibrecht nur für Administratoren, wird signiert und mit der Ausführungsrichtlinie AllSigned gestartet."
+      ],
+      "hinweise": [
+       {
+        "text": "überberechtigtes Konto, gMSA mit wenig Rechten",
+        "punkte": 2
+       },
+       {
+        "text": "Skript schützen und signieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Maßnahmen, damit ein volles Volume den Betrieb nicht mehr unbemerkt stoppt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zentrale Überwachung mit Dashboard und Eskalation",
+       "Trend des Belegungszuwachses auswerten und rechtzeitig erweitern",
+       "regelmäßige Aufräumaufgaben wie Datenträgerbereinigung und Löschen alter Protokolle",
+       "Datenbankdateien und Transaktionsprotokolle mit Wachstumsgrenzen und Sicherung der Protokolle",
+       "Speicherberichte des Ressourcen-Managers für Dateiserver",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
