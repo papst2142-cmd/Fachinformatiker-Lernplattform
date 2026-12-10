@@ -3648,7 +3648,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Zwei Wege haben dieselben niedrigsten Gesamtkosten und werden von OSPF gemeinsam genutzt. Beschreiben Sie, was beim Ausfall eines dieser Wege geschieht."
+       "Zwei Wege haben dieselben Gesamtkosten; der eine führt über 10-Gbit/s-Leitungen, der andere über 40-Gbit/s-Leitungen. Beschreiben Sie, wie OSPF die Last auf diese Wege verteilt und warum die Kosten angepasst werden sollten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3657,11 +3657,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Router erkennen den Ausfall (Schnittstelle down oder Nachbar antwortet nicht mehr), verbreiten die Änderung und berechnen die Wege neu. Der ausgefallene Weg verschwindet aus der Routingtabelle, der gesamte Verkehr läuft über den verbleibenden Weg. Dessen Kapazität muss nun für den ganzen Verkehr reichen, sonst entsteht ein Engpass."
+       "Bei gleichen Kosten verteilt OSPF die Verbindungen gleichmäßig auf beide Wege. Der 10-Gbit/s-Weg ist dann zuerst ausgelastet, obwohl der 40-Gbit/s-Weg noch viel Reserve hat.",
+       "Die Kosten sollten die unterschiedliche Bandbreite abbilden, z. B. über eine höhere Referenzbandbreite. Dann ist der 40-Gbit/s-Weg günstiger und wird bevorzugt."
       ],
       "hinweise": [
        {
-        "text": "die Router erkennen den Ausfall, verbreiten die Änderung und berechnen die Wege neu; der ausgefallene Weg wird entfernt, der gesamte Verkehr läuft über den verbleibenden Weg, dessen Kapazität nun für alles reichen muss",
+        "text": "bei gleichen Kosten verteilt OSPF die Verbindungen gleichmäßig auf beide Wege, der 10-Gbit/s-Weg ist dann zuerst ausgelastet, während der 40-Gbit/s-Weg noch Reserve hat; die Kosten sollten die Bandbreite abbilden, damit der schnellere Weg bevorzugt wird",
         "punkte": 3
        }
       ]
@@ -7660,7 +7661,7 @@
        "Nah an der Quelle wird der gesperrte Verkehr schon beim Eintritt in den Router verworfen und belastet keine weiteren Leitungen und Router. Weil der erweiterte Eintrag Quelle und Ziel genau nennt, trifft er dort keinen anderen Verkehr.",
        "In eingehender Richtung werden die Pakete vor der Routingentscheidung geprüft; verworfene Pakete kosten den Router keine weitere Arbeit.",
        "Die eigene Liste am Eingang von 172.16.8.0/22 braucht nach dem deny-Eintrag ein permit ip any any, sonst sperrt das implizite deny am Ende auch den übrigen Verkehr dieses Netzes.",
-       "Die Einträge zum Server 10.50.1.10 (Freigabe aus 10.20.32.0 0.0.15.255 und Sperre mit Quelle any) bleiben in einer Liste nah am Ziel, weil nur dort der Verkehr aller Quellen zum Server vorbeikommt."
+       "Die Einträge zum Server 10.50.1.10 (Freigabe aus 10.20.32.0 0.0.15.255 und Sperre mit Quelle any) bleiben in einer Liste nah am Ziel, weil nur dort der Verkehr aller Quellen zum Server vorbeikommt. Auch diese Liste endet mit permit ip any any, sonst sperrt das implizite deny den übrigen Verkehr an dieser Schnittstelle."
       ],
       "hinweise": [
        {
@@ -10966,7 +10967,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "254 - 1 - 180 = 73"
+       "254 − 1 − 180 = 73"
       ],
       "hinweise": [
        {
@@ -10990,7 +10991,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62 - 1 - 40 = 21"
+       "62 − 1 − 40 = 21"
       ],
       "hinweise": [
        {
@@ -12633,7 +12634,7 @@
        "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit der gerundeten Verfügbarkeit 99,20 %."
       },
       "loesung": [
-       "8.760 · (1 - 0,993011) = 61,2 h"
+       "8.760 · (1 − 0,993011) = 61,2 h"
       ],
       "hinweise": [
        {
@@ -12657,7 +12658,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "zwei Cores parallel: 1 - 0,005² = 0,999975",
+       "zwei Cores parallel: 1 − 0,005² = 0,999975",
        "0,999 · 0,999975 · 0,999 = 0,997976, also 99,80 %"
       ],
       "hinweise": [
@@ -12682,7 +12683,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Access und RZ je 1 - 0,001² = 0,999999",
+       "Access und RZ je 1 − 0,001² = 0,999999",
        "0,999999 · 0,999975 · 0,999999 = 0,999973, also 99,997 %"
       ],
       "hinweise": [
@@ -12712,7 +12713,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer Verfügbarkeit von 99,990 %."
       },
       "loesung": [
-       "8.760 · 60 · (1 - 0,999973) = 14 min"
+       "8.760 · 60 · (1 − 0,999973) = 14 min"
       ],
       "hinweise": [
        {
@@ -12849,7 +12850,7 @@
       },
       "loesung": [
        "50 Geräte plus Gateway: /26 mit 62 Hostadressen (ein /27 hätte nur 30)",
-       "2^(26 - 21) = 32 Netze, 24 vergeben, 8 Reserve"
+       "2^(26 − 21) = 32 Netze, 24 vergeben, 8 Reserve"
       ]
      },
      {
@@ -12938,7 +12939,7 @@
       },
       "loesung": [
        "für Mandanten nutzbar 1.000 Mbit/s · 0,8 = 800 Mbit/s",
-       "(800 - 600) / 25 = 8 weitere Mandanten"
+       "(800 − 600) / 25 = 8 weitere Mandanten"
       ],
       "hinweise": [
        {
@@ -13333,7 +13334,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.024 - 2 - 1 (Gateway) = 1.021"
+       "1.024 − 2 − 1 (Gateway) = 1.021"
       ],
       "hinweise": [
        {
@@ -13586,7 +13587,7 @@
       },
       "loesung": [
        "22 + 1 = 23 Adressen, /28 hat nur 14 Hostadressen, also /27 (30)",
-       "2^(27 - 20) = 128 Netze"
+       "2^(27 − 20) = 128 Netze"
       ]
      },
      {
@@ -14272,7 +14273,7 @@
       },
       "loesung": [
        "Jeder Router verringert die TTL um 1; nach 128 Bearbeitungen ist sie 0",
-       "dazwischen 128 - 1 = 127 Durchläufe"
+       "dazwischen 128 − 1 = 127 Durchläufe"
       ],
       "hinweise": [
        {
@@ -16006,7 +16007,7 @@
       },
       "loesung": [
        "10.12.8.0/22: Broadcast 10.12.11.255, Hosts 10.12.8.1 bis 10.12.11.254",
-       "2^10 - 2 = 1.022 Hostadressen"
+       "2^10 − 2 = 1.022 Hostadressen"
       ]
      },
      {
@@ -16095,7 +16096,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.024 - 256 = 768 Adressen"
+       "1.024 − 256 = 768 Adressen"
       ],
       "hinweise": [
        {
@@ -16864,7 +16865,7 @@
    "firma": "Ferienpark Wellenkamm",
    "ausgangssituation": [
     "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5500 MHz.",
-    "Geräte: Sendeleistung 17 dBm, Antennengewinn je Seite 23 dBi, Kabelverlust je Seite 1 dB. Die Empfängerempfindlichkeit für die höchste Datenrate beträgt -65 dBm, als Reserve (Fading Margin) sind mindestens 10 dB gefordert.",
+    "Geräte: Sendeleistung 17 dBm, Antennengewinn je Seite 23 dBi, Kabelverlust je Seite 1 dB. Die Empfängerempfindlichkeit für die höchste Datenrate beträgt −65 dBm, als Reserve (Fading Margin) sind mindestens 10 dB gefordert.",
     "Vereinfacht gilt: höchstens 30 dBm EIRP in diesem Band. Freiraumdämpfung in dB = 20 · log10(d in km) + 20 · log10(f in MHz) + 32,44. Radius der ersten Fresnelzone in der Mitte in m = 17,32 · Wurzel(d in km / (4 · f in GHz))."
    ],
    "aufgabe": {
@@ -16889,7 +16890,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "EIRP = 17 - 1 + 23 = 39 dBm"
+       "EIRP = 17 − 1 + 23 = 39 dBm"
       ],
       "hinweise": [
        {
@@ -16935,7 +16936,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "30 - 23 + 1 = 8 dBm"
+       "30 − 23 + 1 = 8 dBm"
       ],
       "hinweise": [
        {
@@ -16959,7 +16960,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "20 · log10(0,8) + 20 · log10(5500) + 32,44 = -1,94 + 74,81 + 32,44 = 105,3 dB"
+       "20 · log10(0,8) + 20 · log10(5500) + 32,44 = −1,94 + 74,81 + 32,44 = 105,3 dB"
       ],
       "hinweise": [
        {
@@ -16988,7 +16989,7 @@
        "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 105 dB."
       },
       "loesung": [
-       "30 dBm - 105,3 dB + 23 dBi - 1 dB = -53,3 dBm"
+       "30 dBm - 105,3 dB + 23 dBi - 1 dB = −53,3 dBm"
       ],
       "hinweise": [
        {
@@ -17010,11 +17011,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "-53,3 dBm liegen 11,7 dB über der Empfindlichkeit von -65 dBm. Die geforderten 10 dB werden knapp eingehalten."
+       "−53,3 dBm liegen 11,7 dB über der Empfindlichkeit von −65 dBm. Die geforderten 10 dB werden knapp eingehalten."
       ],
       "hinweise": [
        {
-        "text": "Empfangspegel aus Teil db mit der Empfindlichkeit von -65 dBm verglichen: der Abstand liegt knapp über den geforderten 10 dB, die Reserve wird eingehalten, aber ohne viel Luft",
+        "text": "Empfangspegel aus Teil db mit der Empfindlichkeit von −65 dBm verglichen: der Abstand liegt knapp über den geforderten 10 dB, die Reserve wird eingehalten, aber ohne viel Luft",
         "punkte": 3
        }
       ]
@@ -18387,7 +18388,7 @@
        "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 47 Mbit/s."
       },
       "loesung": [
-       "47,5 - 24 - 8 = 15,5 Mbit/s"
+       "47,5 − 24 − 8 = 15,5 Mbit/s"
       ],
       "hinweise": [
        {
@@ -18858,8 +18859,8 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "/27: 32 - 2 = 30 Hostadressen",
-       "30 - 1 (Gateway) - 2 (Geräte) = 27"
+       "/27: 32 − 2 = 30 Hostadressen",
+       "30 − 1 (Gateway) − 2 (Geräte) = 27"
       ],
       "hinweise": [
        {
@@ -18883,7 +18884,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "900 - 500 = 400 Mbit/s"
+       "900 − 500 = 400 Mbit/s"
       ],
       "hinweise": [
        {
