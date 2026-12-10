@@ -18962,7 +18962,7 @@
        "1"
       ],
       "loesung": [
-       "Ein Double enthält keine Währung, 1250 kann € oder Franken bedeuten. Das führt zu falschen Rechnungen, sobald mehrere Währungen vorkommen.",
+       "Ein Double enthält keine Währung, 1.250 kann € oder Franken bedeuten. Das führt zu falschen Rechnungen, sobald mehrere Währungen vorkommen.",
        "Double ist eine binäre Gleitkommazahl und kann viele Dezimalbeträge nicht exakt darstellen. Für Geldbeträge ist ein Dezimaltyp nötig, sonst entstehen Rundungsfehler."
       ],
       "hinweise": [
@@ -27266,7 +27266,7 @@
       "loesung": [
        "Männer: 700 · 0,08 = 56",
        "Frauen: 700 · 0,005 = 3,5",
-       "Zusammen 59,5, also etwa 60 Nutzer"
+       "Zusammen 59,5 Nutzer"
       ],
       "hinweise": [
        {
@@ -34537,7 +34537,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 · 8 h · 70,00 € = 1.680,00 €"
+       "3 · 8 h · 70,00 € je Stunde = 1.680,00 €"
       ],
       "hinweise": [
        {
@@ -35969,7 +35969,7 @@
        "1"
       ],
       "loesung": [
-       "Nein: mit 1000 liefert der Mutant 90 und mit 4000 liefert er 120, genau wie das Original; beide Tests bestehen, der Mutant überlebt."
+       "Nein: mit 1.000 kWh liefert der Mutant 90 und mit 4.000 kWh liefert er 120, genau wie das Original; beide Tests bestehen, der Mutant überlebt."
       ],
       "hinweise": [
        {
@@ -35998,7 +35998,7 @@
       ],
       "hinweise": [
        {
-        "text": "Testwert genau an der Grenze 2500",
+        "text": "Testwert genau an der Grenze 2.500 kWh",
         "punkte": 2
        },
        {
