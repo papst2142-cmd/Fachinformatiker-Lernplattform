@@ -14229,6 +14229,7017 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ap1_u50",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 50,
+   "firma": "Netzwerkservice Ahrens",
+   "ausgangssituation": [
+    "Beim Netzwerkservice Ahrens versteht ein neuer Kollege nicht, warum eine Subnetzmaske einmal in Dezimalschreibweise und einmal als Präfixlänge angegeben wird. Sie erklären ihm die Schreibweisen."
+   ],
+   "aufgabe": {
+    "titel": "Subnetzmasken binär und hexadezimal lesen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie rechnen die Masken gemeinsam um."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Binärschreibweise der Oktette."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "192",
+         "art": "text",
+         "loesung": [
+          "11000000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "240",
+         "art": "text",
+         "loesung": [
+          "11110000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "224",
+         "art": "text",
+         "loesung": [
+          "11100000"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "248",
+         "art": "text",
+         "loesung": [
+          "11111000"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "192 = 11000000, 240 = 11110000, 224 = 11100000, 248 = 11111000"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Präfixlänge der Maske 255.255.255.192."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 26,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11111111.11111111.11111111.11000000: 8 + 8 + 8 + 2 = 26 Einsen, also /26"
+      ],
+      "hinweise": [
+       {
+        "text": "Einsen der Binärschreibweise gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Präfixlänge der Maske 255.255.240.0."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 20,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 = 11110000: 8 + 8 + 4 = 20 Einsen, also /20"
+      ],
+      "hinweise": [
+       {
+        "text": "Einsen der Binärschreibweise gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Oktette als Hexadezimalzahl."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "192",
+         "art": "text",
+         "loesung": [
+          "C0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "240",
+         "art": "text",
+         "loesung": [
+          "F0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "255",
+         "art": "text",
+         "loesung": [
+          "FF"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "128",
+         "art": "text",
+         "loesung": [
+          "80"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "192 = 1100 0000 = C0, 240 = 1111 0000 = F0, 255 = 1111 1111 = FF, 128 = 1000 0000 = 80"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum vier Bit genau einer Hexadezimalziffer entsprechen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vier Bit ergeben 2^4 = 16 Werte (0 bis 15). Eine Hexadezimalziffer hat ebenfalls 16 Werte (0 bis F). Deshalb entspricht jedes Halbbyte genau einer Hexziffer."
+      ],
+      "hinweise": [
+       {
+        "text": "mit vier Bit lassen sich 16 Werte (0 bis 15) darstellen, genau so viele wie eine Hexziffer (0 bis F)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Präfix",
+        "Maske dezimal",
+        "nutzbare Hosts"
+       ],
+       "zeilen": [
+        [
+         "/24",
+         "255.255.255.0",
+         "254"
+        ],
+        [
+         "/25",
+         {
+          "loesung": [
+           "255.255.255.128"
+          ],
+          "punkte": 1
+         },
+         "126"
+        ],
+        [
+         "/26",
+         "255.255.255.192",
+         {
+          "loesung": [
+           "62"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "/27",
+         {
+          "loesung": [
+           "255.255.255.224"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "30"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "/25 = 255.255.255.128; /26 hat 2^6 − 2 = 62 Hosts; /27 = 255.255.255.224 mit 2^5 − 2 = 30 Hosts"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie man aus einer Präfixlänge die dezimale Maske bildet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Man schreibt so viele Einsen von links, wie das Präfix angibt, füllt mit Nullen auf 32 Bit auf und rechnet jede Gruppe aus acht Bit in eine Dezimalzahl um."
+      ],
+      "hinweise": [
+       {
+        "text": "so viele Einsen von links schreiben, wie das Präfix angibt, Rest mit Nullen auf 32 Bit auffüllen und je acht Bit in eine Dezimalzahl umrechnen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Subnetzmaske nur aus führenden Einsen und folgenden Nullen besteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Einsen kennzeichnen den Netzanteil, die Nullen den Hostanteil. Beide Anteile sind zusammenhängend: Der Netzanteil steht vorn, der Hostanteil hinten. Eine Maske wie 255.0.255.0 ist deshalb ungültig."
+      ],
+      "hinweise": [
+       {
+        "text": "die Einsen kennzeichnen den Netzanteil, die Nullen den Hostanteil",
+        "punkte": 1
+       },
+       {
+        "text": "Netzanteil und Hostanteil müssen jeweils zusammenhängend sein, sonst ist die Maske ungültig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schreibweisen, in denen die Maske 255.255.255.192 außer der dezimalen angegeben werden kann."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Präfix /26",
+       "binär 11111111.11111111.11111111.11000000",
+       "hexadezimal FF.FF.FF.C0"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u51",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 51,
+   "firma": "Notariat Steinbach",
+   "ausgangssituation": [
+    "Im Serverschrank des Notariats Steinbach laufen ein Server mit 350 W, ein NAS mit 60 W, ein Switch mit 40 W und ein Router mit 20 W. Eine USV soll bei einem Stromausfall mindestens 20 Minuten überbrücken. Der Leistungsfaktor beträgt 0,9, als Reserve werden 25 % eingeplant. Die Akkus der USV liefern nutzbar 250 Wh. Der Händler bietet USV-Geräte mit 500 VA, 650 VA, 750 VA und 1000 VA an."
+   ],
+   "aufgabe": {
+    "titel": "USV für den Serverschrank auswählen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie wählen die USV aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtleistung der Geräte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 470,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 W + 60 W + 40 W + 20 W = 470 W"
+      ],
+      "hinweise": [
+       {
+        "text": "alle vier Geräte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die benötigte Scheinleistung ohne Reserve (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "VA",
+       "ergebnis": 522.22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "470 W / 0,9 = 522,22 VA"
+      ],
+      "hinweise": [
+       {
+        "text": "Wirkleistung durch Leistungsfaktor geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Scheinleistung mit 25 % Reserve mit dem ungerundeten Wert aus b (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "VA",
+       "ergebnis": 652.78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "522,2222 VA · 1,25 = 652,78 VA (mit dem gerundeten Wert 522,22 ergibt sich 652,775, also ebenfalls 652,78)"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 1,25 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kleinste passende USV aus dem Angebot des Händlers."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "500 VA",
+        "650 VA",
+        "750 VA",
+        "1000 VA"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "750 VA, weil 650 VA unter den benötigten 652,78 VA liegen"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die rechnerische Überbrückungszeit in Minuten (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 31.91,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "250 Wh / 470 W = 0,5319 h; 0,5319 h · 60 = 31,91 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Wh durch W ergibt Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die USV die geforderte Überbrückungszeit erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Rechnerisch überbrückt die USV rund 31,91 Minuten und damit mehr als die geforderten 20 Minuten. Es bleiben knapp 12 Minuten Reserve, etwa für das geordnete Herunterfahren."
+      ],
+      "hinweise": [
+       {
+        "text": "ja",
+        "punkte": 1
+       },
+       {
+        "text": "rund 31,91 Minuten liegen über den geforderten 20 Minuten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Überbrückungszeit in Minuten, wenn nur Server und NAS an der USV hängen (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 36.59,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 W + 60 W = 410 W; 250 Wh / 410 W · 60 = 36,59 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Last von Server und NAS addiert (410 W)",
+        "punkte": 1
+       },
+       {
+        "text": "in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Funktionen der USV, damit der Server bei einem langen Stromausfall sauber herunterfährt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die USV ist über USB oder das Netzwerk mit dem Server verbunden; auf dem Server läuft die Steuersoftware des Herstellers.",
+       "Bei niedrigem Akkustand löst die Software das geordnete Herunterfahren aus und meldet den Stromausfall per E-Mail."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine richtige Funktion mit Beschreibung, z. B. Verbindung zum Server über USB oder Netzwerk mit Steuersoftware",
+        "punkte": 2
+       },
+       {
+        "text": "je eine richtige Funktion mit Beschreibung, z. B. Software löst bei niedrigem Akkustand das geordnete Herunterfahren aus und verschickt Meldungen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Gründe, warum die Akkus in der Praxis kürzer überbrücken als berechnet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alterung der Akkus",
+       "Wirkungsgrad bzw. Verluste des Wechselrichters",
+       "hohe oder niedrige Temperatur",
+       "Last höher als angenommen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u52",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 52,
+   "firma": "Fotostudio Lichtblick",
+   "ausgangssituation": [
+    "Das Fotostudio Lichtblick braucht schnellen Speicher für die Bildbearbeitung und ein Archiv mit 40 TB. Der Händler bietet eine SSD mit 4 TB für 280 Euro und eine HDD mit 16 TB für 320 Euro an. Für das Archiv wird zunächst ohne RAID gerechnet."
+   ],
+   "aufgabe": {
+    "titel": "SSD oder HDD für Arbeit und Archiv",
+    "punkte": 24,
+    "einleitung": [
+     "Sie vergleichen die Angebote."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis der SSD pro TB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 70,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "280 Euro / 4 TB = 70 Euro pro TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Preis durch Kapazität geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis der HDD pro TB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 20,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "320 Euro / 16 TB = 20 Euro pro TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Preis durch Kapazität geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der HDDs für das Archiv."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "HDDs",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 TB / 16 TB = 2,5, aufgerundet 3 HDDs (48 TB)"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Laufwerke aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten für ein Archiv aus SSDs (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2800,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 TB / 4 TB = 10 SSDs; 10 · 280 Euro = 2.800 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl der SSDs (10) mit dem Stückpreis multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten für ein Archiv aus HDDs (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 960,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 320 Euro = 960 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl mit dem Stückpreis von 320 Euro multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum SSDs für die Arbeitsdaten besser geeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "SSDs haben deutlich höhere IOPS und Datenraten als HDDs. Große Bilddateien laden schneller und die Bearbeitung läuft flüssiger."
+      ],
+      "hinweise": [
+       {
+        "text": "SSDs haben viel höhere IOPS und Datenraten",
+        "punkte": 2
+       },
+       {
+        "text": "große Bilddateien laden schneller, die Bearbeitung läuft flüssiger",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum HDDs für das Archiv besser geeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "HDDs kosten pro TB nur 20 statt 70 Euro. Auf das Archiv wird selten zugegriffen, die Geschwindigkeit ist dort weniger wichtig."
+      ],
+      "hinweise": [
+       {
+        "text": "HDDs sind pro TB deutlich günstiger (20 statt 70 Euro)",
+        "punkte": 2
+       },
+       {
+        "text": "im Archiv ist die Geschwindigkeit weniger wichtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff IOPS."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "IOPS (Input/Output Operations per Second) gibt an, wie viele Lese- und Schreibzugriffe ein Laufwerk pro Sekunde schafft. Das ist besonders bei vielen kleinen Zugriffen wichtig; SSDs schaffen ein Vielfaches einer HDD."
+      ],
+      "hinweise": [
+       {
+        "text": "Input/Output Operations per Second: Anzahl der Lese- und Schreibzugriffe pro Sekunde; wichtig bei vielen kleinen Zugriffen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, die das Archiv zusätzlich gegen Datenverlust schützen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "RAID",
+       "regelmäßiges Backup",
+       "Kopie an einem anderen Ort",
+       "Überwachung der Laufwerke (SMART)",
+       "USV"
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein RAID im Archiv kein Backup ersetzt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein RAID schützt nur gegen den Ausfall einzelner Laufwerke. Versehentliches Löschen, Verschlüsselung durch Schadsoftware oder ein Brand treffen alle Laufwerke zugleich; dagegen hilft nur ein getrenntes Backup."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID schützt nur gegen den Ausfall einzelner Laufwerke; versehentliches Löschen, Verschlüsselung durch Schadsoftware oder Brand treffen alle Laufwerke zugleich",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u53",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 53,
+   "firma": "Grafikstudio Farbwerk",
+   "ausgangssituation": [
+    "Ein Grafiker im Grafikstudio Farbwerk erhält einen 4K-Monitor mit 3840 x 2160 Pixeln, 60 Hz und 24 Bit Farbtiefe. Er arbeitet an einem Notebook. Für die Rechnung gilt 1 Gbit = 10^9 Bit, Austastlücken werden nicht berücksichtigt. Anlage 1 zeigt Datenraten von Bildschnittstellen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenraten von Bildschnittstellen",
+     "spalten": [
+      "Schnittstelle",
+      "maximale Datenrate"
+     ],
+     "zeilen": [
+      [
+       "HDMI 1.4",
+       "10,2 Gbit/s"
+      ],
+      [
+       "HDMI 2.0",
+       "18 Gbit/s"
+      ],
+      [
+       "DisplayPort 1.2",
+       "21,6 Gbit/s"
+      ],
+      [
+       "DVI Single Link",
+       "3,96 Gbit/s"
+      ],
+      [
+       "DVI Dual Link",
+       "7,92 Gbit/s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Monitor und Anschluss für 4K auswählen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen den Anschluss."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Pixel eines Bildes."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pixel",
+       "ergebnis": 8294400,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3840 · 2160 = 8.294.400 Pixel"
+      ],
+      "hinweise": [
+       {
+        "text": "Breite mal Höhe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge eines Bildes in Bit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bit",
+       "ergebnis": 199065600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8.294.400 · 24 Bit = 199.065.600 Bit"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 24 Bit Farbtiefe multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die unkomprimierte Datenrate in Gbit/s (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 11.94,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "199.065.600 Bit · 60 = 11.943.936.000 Bit/s = 11,94 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 60 Bildern pro Sekunde multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "durch 10^9 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate in GByte/s mit dem ungerundeten Wert aus c (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GByte/s",
+       "ergebnis": 1.49,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11,943936 Gbit/s / 8 = 1,49 GByte/s"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 8 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, ob HDMI 1.4 für den Monitor mit 60 Hz ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein. Benötigt werden 11,94 Gbit/s, HDMI 1.4 schafft nur 10,2 Gbit/s. In der Praxis zeigt HDMI 1.4 4K nur mit 30 Hz an."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, 11,94 Gbit/s liegen über den 10,2 Gbit/s von HDMI 1.4",
+        "punkte": 2
+       },
+       {
+        "text": "4K ist mit HDMI 1.4 nur mit 30 Hz möglich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Schnittstellen, die für 4K mit 60 Hz ausreichen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "HDMI 2.0",
+        "DisplayPort 1.2",
+        "DVI Single Link",
+        "DVI Dual Link"
+       ],
+       "richtig": [
+        0,
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "HDMI 2.0 (18 Gbit/s) und DisplayPort 1.2 (21,6 Gbit/s)"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate in Gbit/s bei 30 Hz (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Gbit/s",
+       "ergebnis": 5.97,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "199.065.600 Bit · 30 = 5.971.968.000 Bit/s = 5,97 Gbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 30 Bildern pro Sekunde gerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "durch 10^9 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Dinge, die ein USB-C-Kabel zwischen Notebook und Monitor gleichzeitig übertragen kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Bildsignal",
+       "USB-Daten (Tastatur, Maus)",
+       "Netzwerk",
+       "Strom zum Laden des Notebooks"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Monitor mit USB-C den Notebook-Arbeitsplatz vereinfacht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Über ein einziges Kabel laufen Bild, Daten für Tastatur, Maus und Netzwerk sowie der Ladestrom. Das Notebook ist mit einem Handgriff angedockt, der Schreibtisch bleibt aufgeräumt."
+      ],
+      "hinweise": [
+       {
+        "text": "ein einziges Kabel genügt für Bild, Zubehör und Laden; das Notebook ist mit einem Handgriff angedockt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die tatsächlich nötige Datenrate höher liegt als berechnet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zur reinen Bildinformation kommen Austastlücken sowie die Kodierung und der Protokoll-Overhead der Schnittstelle hinzu. Deshalb liegt die tatsächliche Datenrate über dem berechneten Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "Austastlücken und Kodierung bzw. Protokoll-Overhead der Schnittstelle kommen hinzu",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u54",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 54,
+   "firma": "Augenarztpraxis am Schlossberg",
+   "ausgangssituation": [
+    "Das Netzwerk der Augenarztpraxis am Schlossberg wird an einem Samstag umgebaut. Der Umbau beginnt um 8:00 Uhr. Die Vorgänge stehen in Anlage 1. Am Montag muss die Praxis wieder arbeiten können."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorgänge des Umbaus",
+     "spalten": [
+      "Vorgang",
+      "Beschreibung",
+      "Dauer",
+      "Vorgänger"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Planung vor Ort",
+       "2 h",
+       "–"
+      ],
+      [
+       "B",
+       "Hardware einbauen",
+       "3 h",
+       "A"
+      ],
+      [
+       "C",
+       "neue Kabel verlegen",
+       "4 h",
+       "A"
+      ],
+      [
+       "D",
+       "Konfiguration",
+       "3 h",
+       "B"
+      ],
+      [
+       "E",
+       "Test und Abnahme",
+       "2 h",
+       "C und D"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkumbau am Wochenende planen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen den Ablauf."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie mit Anlage 1 die frühesten Anfangs- und Endzeitpunkte in Stunden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorgang",
+        "frühester Anfang",
+        "frühestes Ende"
+       ],
+       "zeilen": [
+        [
+         "A",
+         "0",
+         "2"
+        ],
+        [
+         "B",
+         "2",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         "2",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B endet nach 2 + 3 = 5 h; C endet nach 2 + 4 = 6 h; D beginnt nach B bei 5 h und endet nach 8 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gesamtdauer des Umbaus."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 10,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "E beginnt nach C (6 h) und D (8 h), also bei 8 h, und endet nach 10 h",
+       "Weg A-B-D-E: 2 + 3 + 3 + 2 = 10 h"
+      ],
+      "hinweise": [
+       {
+        "text": "späteres Ende der Vorgänger C und D als Anfang von E",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den kritischen Pfad."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A-B-D-E",
+        "A-C-E",
+        "A-B-C-E",
+        "A-C-D-E"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A-B-D-E mit 10 h; A-C-E dauert nur 8 h"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Puffer von Vorgang C."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "C endet frühestens nach 6 h, E beginnt erst nach 8 h; Puffer 8 h − 6 h = 2 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz zwischen frühestem Anfang von E und frühestem Ende von C gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Uhrzeit, zu der der Umbau planmäßig endet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Uhr",
+       "ergebnis": 18,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8:00 Uhr + 10 h = 18:00 Uhr"
+      ],
+      "hinweise": [
+       {
+        "text": "Gesamtdauer zur Startzeit addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gesamtdauer, wenn Vorgang B eine Stunde länger dauert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 11,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A-B-D-E: 2 + 4 + 3 + 2 = 11 h; B liegt auf dem kritischen Pfad"
+      ],
+      "hinweise": [
+       {
+        "text": "B liegt auf dem kritischen Pfad",
+        "punkte": 1
+       },
+       {
+        "text": "kritischer Pfad bleibt A-B-D-E",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff kritischer Pfad."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der kritische Pfad ist die Folge von Vorgängen ohne Puffer, die die Gesamtdauer bestimmt. Jede Verzögerung auf diesem Pfad verschiebt das Projektende."
+      ],
+      "hinweise": [
+       {
+        "text": "Folge von Vorgängen ohne Puffer, die die Gesamtdauer bestimmt",
+        "punkte": 2
+       },
+       {
+        "text": "jede Verzögerung darauf verschiebt das Projektende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum vorab ein Rückfallplan festgelegt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Praxis muss am Montag arbeiten können. Scheitert der Umbau, muss vorher feststehen, wann und wie der alte Zustand wiederhergestellt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "die Praxis muss am Montag arbeiten können",
+        "punkte": 1
+       },
+       {
+        "text": "scheitert der Umbau, muss klar sein, wann und wie der alte Zustand wiederhergestellt wird",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte eines Rückfallplans."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alte Hardware bereithalten",
+       "Sicherung der alten Konfiguration",
+       "Zeitpunkt für die Entscheidung zum Rückbau",
+       "Verantwortliche und Erreichbarkeit",
+       "Ablauf des Rückbaus"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u55",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 55,
+   "firma": "Spedition Falkenried",
+   "ausgangssituation": [
+    "Die Spedition Falkenried stellt ihre Telefonanlage auf VoIP um. Sie haben die Risiken in Anlage 1 gesammelt und mit Wahrscheinlichkeit und Auswirkung von 1 (gering) bis 3 (hoch) eingeschätzt. Der Risikowert ist Wahrscheinlichkeit mal Auswirkung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Risiken der VoIP-Umstellung",
+     "spalten": [
+      "Risiko",
+      "Beschreibung",
+      "Wahrscheinlichkeit",
+      "Auswirkung"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "Lieferverzug der Telefone",
+       "3",
+       "2"
+      ],
+      [
+       "R2",
+       "Internetleitung zu schwach",
+       "2",
+       "3"
+      ],
+      [
+       "R3",
+       "Beschäftigte kommen mit der Bedienung nicht zurecht",
+       "1",
+       "2"
+      ],
+      [
+       "R4",
+       "Stromausfall legt den PoE-Switch lahm",
+       "1",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Risiken in einem IT-Projekt bewerten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bewerten die Risiken."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Risikowerte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Risiko",
+        "Risikowert"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R4",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1: 3 · 2 = 6; R2: 2 · 3 = 6; R3: 1 · 2 = 2; R4: 1 · 3 = 3"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Risiken mit dem höchsten Risikowert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+       ],
+       "richtig": [
+        0,
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 und R2 mit je 6"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches der beiden gleich bewerteten Risiken zuerst behandelt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R2 wird zuerst behandelt. Eine zu schwache Internetleitung stört das Telefonieren im ganzen Betrieb; die Auswirkung ist höher als bei verspäteten Telefonen."
+      ],
+      "hinweise": [
+       {
+        "text": "R2 zuerst",
+        "punkte": 1
+       },
+       {
+        "text": "eine zu schwache Internetleitung stört das Telefonieren im ganzen Betrieb, die Auswirkung ist höher",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Gegenmaßnahme zu R1."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Telefone früh bestellen, den Liefertermin vertraglich festlegen und einen Ersatzlieferanten vorsehen."
+      ],
+      "hinweise": [
+       {
+        "text": "früh bestellen, Liefertermin vertraglich festlegen oder Ersatzlieferanten vorsehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Gegenmaßnahme zu R2."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vorher die Bandbreite messen und den Bedarf berechnen; bei Bedarf die Leitung aufrüsten und QoS für Sprache einrichten."
+      ],
+      "hinweise": [
+       {
+        "text": "Bandbreite vorher messen und berechnen, Leitung bei Bedarf aufrüsten oder QoS einrichten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Gegenmaßnahme zu R3."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kurze Schulung und Kurzanleitung am Arbeitsplatz, dazu ein Ansprechpartner in der ersten Woche."
+      ],
+      "hinweise": [
+       {
+        "text": "Schulung, Kurzanleitung oder Ansprechpartner in der ersten Woche",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Nach Ihrer Gegenmaßnahme sinkt die Wahrscheinlichkeit von R2 auf 1. Berechnen Sie den neuen Risikowert von R2."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 · 3 = 3"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Wahrscheinlichkeit 1 eingesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Auswirkung 3 unverändert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Risikoliste während des Projekts regelmäßig aktualisiert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Projekt kommen neue Risiken hinzu, bekannte ändern sich oder fallen weg. Nur mit einer aktuellen Liste kann man rechtzeitig gegensteuern."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Risiken kommen hinzu, bekannte ändern sich oder fallen weg",
+        "punkte": 2
+       },
+       {
+        "text": "nur eine aktuelle Liste erlaubt rechtzeitiges Gegensteuern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die eine Risikoliste je Risiko enthält."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beschreibung",
+       "Wahrscheinlichkeit",
+       "Auswirkung",
+       "Risikowert",
+       "Gegenmaßnahme",
+       "Verantwortlicher"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u56",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 56,
+   "firma": "Landhotel Birkenhof",
+   "ausgangssituation": [
+    "Das Landhotel Birkenhof möchte ein neues WLAN für Gäste und Personal. Es bittet mehrere Systemhäuser um Angebote. Sie unterstützen das Hotel bei der Vorbereitung."
+   ],
+   "aufgabe": {
+    "titel": "Lastenheft für ein WLAN-Projekt",
+    "punkte": 24,
+    "einleitung": [
+     "Sie erklären Lastenheft und Pflichtenheft."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wer das Lastenheft erstellt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "das Hotel als Auftraggeber",
+        "das Systemhaus als Auftragnehmer",
+        "der Hersteller der Access Points",
+        "der Internetanbieter"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Der Auftraggeber, also das Hotel"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Inhalt eines Lastenhefts."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Lastenheft beschreibt, was gefordert ist und wofür, also die Anforderungen aus Sicht des Kunden, nicht die technische Umsetzung."
+      ],
+      "hinweise": [
+       {
+        "text": "was gefordert ist und wofür, also die Anforderungen aus Sicht des Kunden",
+        "punkte": 2
+       },
+       {
+        "text": "nicht die technische Umsetzung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an das WLAN, die im Lastenheft des Hotels stehen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abdeckung aller Zimmer, Flure, Lobby und Terrasse",
+       "Anzahl gleichzeitiger Nutzer",
+       "getrennte Netze für Gäste und Personal",
+       "einfache Anmeldung der Gäste",
+       "Mindestgeschwindigkeit je Gast"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Rahmenbedingungen, die im Lastenheft stehen sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Budget",
+       "Zeitrahmen",
+       "Wartung und Support",
+       "zentrale Verwaltung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was das Systemhaus im Pflichtenheft festlegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Pflichtenheft beschreibt der Auftragnehmer, wie und womit er die Anforderungen umsetzt: Hardware, Anzahl und Standorte der Access Points, Konfiguration und Zeitplan."
+      ],
+      "hinweise": [
+       {
+        "text": "wie und womit es die Anforderungen umsetzt",
+        "punkte": 2
+       },
+       {
+        "text": "z. B. Hardware, Anzahl und Standorte der Access Points, Konfiguration, Zeitplan",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung des Pflichtenhefts für die Abnahme."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Pflichtenheft wird Grundlage des Vertrags. Bei der Abnahme prüft das Hotel, ob alles wie im Pflichtenheft beschrieben umgesetzt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "es wird Grundlage des Vertrags; bei der Abnahme wird gegen das Pflichtenheft geprüft",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, ob die Aussage in das Lastenheft oder in das Pflichtenheft gehört."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aussage",
+        "Dokument"
+       ],
+       "zeilen": [
+        [
+         "Alle Zimmer sollen WLAN haben.",
+         {
+          "loesung": [
+           "Lastenheft"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "18 Access Points an den Standorten laut Plan",
+         {
+          "loesung": [
+           "Pflichtenheft"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gäste melden sich mit einem Gutschein an.",
+         {
+          "loesung": [
+           "Lastenheft"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gastnetz als VLAN 20 mit Anmeldeseite",
+         {
+          "loesung": [
+           "Pflichtenheft"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Anforderungen (alle Zimmer, Anmeldung mit Gutschein) gehören ins Lastenheft, die technische Umsetzung (18 Access Points, VLAN 20) ins Pflichtenheft."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Gäste- und Personalnetz getrennt sein sollen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gäste bringen fremde, ungeprüfte Geräte mit. Sie dürfen keinen Zugriff auf interne Systeme wie Buchungssystem und Kasse haben."
+      ],
+      "hinweise": [
+       {
+        "text": "Gäste bringen fremde, ungeprüfte Geräte mit",
+        "punkte": 1
+       },
+       {
+        "text": "sie dürfen nicht auf interne Systeme wie Buchung und Kasse zugreifen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Hotel mehrere Angebote einholt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Weil alle Systemhäuser dasselbe Lastenheft erhalten, lassen sich die Angebote nach Preis und Leistung vergleichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Angebote lassen sich auf Basis desselben Lastenhefts nach Preis und Leistung vergleichen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u57",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 57,
+   "firma": "Amt für Bürgerdienste Eichenstadt",
+   "ausgangssituation": [
+    "Im Amt für Bürgerdienste Eichenstadt werden 60 PCs ausgetauscht. Je Arbeitsplatz rechnen Sie mit 1,5 Stunden für Aufbau, Datenübernahme und Test. Für Unvorhergesehenes planen Sie 10 % Puffer ein. Zwei Techniker arbeiten je 7,5 Stunden am Tag."
+   ],
+   "aufgabe": {
+    "titel": "Aufwand für einen PC-Austausch berechnen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen den Aufwand."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand ohne Puffer in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 90,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 · 1,5 h = 90 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl PCs mal Zeit je PC",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand mit Puffer in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 99,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 h · 1,1 = 99 h"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 1,1 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Tagesleistung beider Techniker zusammen in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 15,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 7,5 h = 15 h"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Techniker addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Arbeitstage, aufgerundet auf ganze Tage."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "99 h / 15 h = 6,6, aufgerundet 7 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand durch Tagesleistung geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Tage aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu der Puffer dient."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Puffer fängt Unvorhergesehenes auf, etwa defekte Geräte, fehlende Software oder Wartezeiten, ohne dass der Zeitplan platzt."
+      ],
+      "hinweise": [
+       {
+        "text": "er fängt Unvorhergesehenes wie defekte Geräte oder fehlende Software auf, ohne dass der Zeitplan platzt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum vor dem Austausch ein Pilot mit wenigen Arbeitsplätzen sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Pilot fallen Probleme früh auf. Danach kann der Zeitplan realistischer werden, und der eigentliche Austausch läuft reibungsloser."
+      ],
+      "hinweise": [
+       {
+        "text": "Probleme fallen früh auf",
+        "punkte": 1
+       },
+       {
+        "text": "der Zeitplan wird realistischer und der eigentliche Austausch läuft reibungsloser",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Probleme, die ein Pilot aufdecken kann."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "fehlende Software",
+       "fehlende Druckertreiber",
+       "zu knapp geschätzter Zeitbedarf",
+       "fehlende Berechtigungen",
+       "Daten werden nicht vollständig übernommen"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Der Pilot zeigt 1,8 Stunden je Arbeitsplatz. Berechnen Sie den neuen Aufwand mit Puffer in Stunden (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 118.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 · 1,8 h = 108 h",
+       "108 h · 1,1 = 118,8 h"
+      ],
+      "hinweise": [
+       {
+        "text": "neuer Grundaufwand 108 h",
+        "punkte": 1
+       },
+       {
+        "text": "Puffer von 10 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Arbeitstage mit dem neuen Aufwand, aufgerundet auf ganze Tage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "118,8 h / 15 h = 7,92, aufgerundet 8 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Tage aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Techniker den Austausch mit dem laufenden Betrieb abstimmen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie legen die Termine je Abteilung vorab mit den Beschäftigten fest und tauschen gestaffelt, damit die Bürgerdienste weiterlaufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Termine je Abteilung vorab mit den Beschäftigten absprechen, damit die Bürgerdienste weiterlaufen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u58",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 58,
+   "firma": "IT-Dienstleister Kernpunkt",
+   "ausgangssituation": [
+    "Ein 24-jähriger Techniker des IT-Dienstleisters Kernpunkt soll an einem Samstag von 8:00 bis 20:00 Uhr ein Rechenzentrum umziehen und dabei insgesamt 45 Minuten Pause machen. Der Samstag ist ein Werktag. Anlage 1 enthält einen Auszug aus dem Arbeitszeitgesetz."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Arbeitszeitgesetz (ArbZG)",
+     "spalten": [
+      "Paragraf",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "§ 5 Ruhezeit",
+       "Nach Ende der täglichen Arbeitszeit ist eine ununterbrochene Ruhezeit von mindestens elf Stunden einzuhalten."
+      ],
+      [
+       "§ 9 Sonn- und Feiertagsruhe",
+       "Arbeitnehmer dürfen an Sonn- und gesetzlichen Feiertagen von 0 bis 24 Uhr nicht beschäftigt werden."
+      ],
+      [
+       "§ 10 Ausnahmen",
+       "Für bestimmte Tätigkeiten, z. B. Notdienste oder zur Verhütung des Verderbens von Rohstoffen, sind Ausnahmen zulässig."
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Arbeitszeit bei einem Wartungseinsatz",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen den Einsatzplan."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Arbeitszeit ohne Pause in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 11.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8:00 bis 20:00 Uhr = 12 h",
+       "12 h − 0,75 h = 11,25 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Anwesenheit von 12 h",
+        "punkte": 1
+       },
+       {
+        "text": "Pause von 0,75 h abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob diese Arbeitszeit nach dem Arbeitszeitgesetz erlaubt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Die werktägliche Arbeitszeit beträgt 8 Stunden und darf höchstens auf 10 Stunden verlängert werden. 11,25 Stunden liegen darüber."
+      ],
+      "hinweise": [
+       {
+        "text": "nein",
+        "punkte": 1
+       },
+       {
+        "text": "werktäglich sind höchstens 10 Stunden erlaubt, 11,25 Stunden liegen darüber",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stunden über der gesetzlichen Höchstgrenze (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 1.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11,25 h − 10 h = 1,25 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstgrenze von 10 h angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, den Umzug gesetzeskonform zu planen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Einsatz auf zwei Tage teilen",
+       "zweiten Techniker einplanen",
+       "Schichtwechsel während des Umzugs"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die gesetzlichen Mindestpausen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Pause bei mehr als 6 bis 9 Stunden (Minuten)",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Pause bei mehr als 9 Stunden (Minuten)",
+         "art": "zahl",
+         "loesung": [
+          "45"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "kürzester anrechenbarer Pausenabschnitt (Minuten)",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "längste Arbeit ohne Pause (Stunden)",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Mehr als 6 bis 9 Stunden: 30 Minuten; mehr als 9 Stunden: 45 Minuten; Abschnitte von mindestens 15 Minuten; höchstens 6 Stunden ohne Pause (§ 4 ArbZG)"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, unter welcher Bedingung die werktägliche Arbeitszeit auf 10 Stunden verlängert werden darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Verlängerung auf 10 Stunden ist nur erlaubt, wenn innerhalb von sechs Kalendermonaten oder 24 Wochen im Durchschnitt 8 Stunden je Werktag nicht überschritten werden (§ 3 ArbZG)."
+      ],
+      "hinweise": [
+       {
+        "text": "innerhalb von sechs Kalendermonaten bzw. 24 Wochen",
+        "punkte": 1
+       },
+       {
+        "text": "muss im Durchschnitt wieder auf 8 Stunden je Werktag ausgeglichen werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Anlage 1 die Uhrzeit, zu der der Techniker nach Arbeitsende um 20:00 Uhr frühestens wieder arbeiten darf, wenn nur die Ruhezeit gilt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Uhr",
+       "ergebnis": 7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20:00 Uhr + 11 h = 7:00 Uhr am nächsten Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Ruhezeit von 11 h angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "über Mitternacht weitergezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, ob der Techniker am folgenden Tag um 7:00 Uhr arbeiten darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein, grundsätzlich nicht: Der folgende Tag ist ein Sonntag, an dem Beschäftigte nicht arbeiten dürfen (§ 9). Nur wenn eine Ausnahme nach § 10 greift, ist das erlaubt; sonst darf er erst am Montag wieder arbeiten."
+      ],
+      "hinweise": [
+       {
+        "text": "der folgende Tag ist ein Sonntag, an dem grundsätzlich nicht beschäftigt werden darf",
+        "punkte": 2
+       },
+       {
+        "text": "nur wenn eine Ausnahme greift, sonst erst am Montag",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u59",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 59,
+   "firma": "Kundencenter Hellmund",
+   "ausgangssituation": [
+    "Die Geschäftsleitung des Kundencenters Hellmund will eine Software einführen, die protokolliert, welche Programme die Beschäftigten wie lange nutzen. Im Betrieb gibt es einen Betriebsrat."
+   ],
+   "aufgabe": {
+    "titel": "Betriebsrat und Überwachungssoftware",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Geschäftsleitung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Recht, das der Betriebsrat bei der Einführung dieser Software hat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Informationsrecht",
+        "Anhörungsrecht",
+        "echtes Mitbestimmungsrecht",
+        "Widerspruchsrecht"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Echtes Mitbestimmungsrecht nach § 87 Abs. 1 Nr. 6 BetrVG"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Software der Mitbestimmung unterliegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Software ist eine technische Einrichtung, die geeignet ist, Verhalten oder Leistung der Beschäftigten zu überwachen. Solche Einrichtungen dürfen nur mit Zustimmung des Betriebsrats eingeführt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "sie ist eine technische Einrichtung, die geeignet ist, Verhalten oder Leistung zu überwachen",
+        "punkte": 2
+       },
+       {
+        "text": "solche Einrichtungen dürfen nur mit Zustimmung des Betriebsrats eingeführt werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, in welcher Form die Einigung üblicherweise festgehalten wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In einer schriftlichen Betriebsvereinbarung zwischen Geschäftsleitung und Betriebsrat."
+      ],
+      "hinweise": [
+       {
+        "text": "in einer schriftlichen Betriebsvereinbarung zwischen Geschäftsleitung und Betriebsrat",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Stelle, die entscheidet, wenn sich Betriebsrat und Geschäftsleitung nicht einigen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Arbeitsgericht",
+        "Einigungsstelle",
+        "Gewerkschaft",
+        "Geschäftsleitung allein"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "Die Einigungsstelle"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Wirkung des Spruchs der Einigungsstelle."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Spruch der Einigungsstelle ersetzt die fehlende Einigung zwischen Geschäftsleitung und Betriebsrat und ist für beide verbindlich."
+      ],
+      "hinweise": [
+       {
+        "text": "der Spruch ersetzt die fehlende Einigung und ist für beide Seiten verbindlich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte, die eine Betriebsvereinbarung zu dieser Software regeln sollte."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zweck der Software",
+       "Umfang der erfassten Daten",
+       "Speicherdauer",
+       "Zugriffsrechte",
+       "Ausschluss von Leistungs- und Verhaltenskontrolle",
+       "Auswertung nur zusammengefasst"
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei datenschutzrechtliche Fragen, die außerdem geklärt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Rechtsgrundlage und Zweck",
+       "Erforderlichkeit und Verhältnismäßigkeit",
+       "Speicherdauer",
+       "Zugriffsrechte",
+       "Information der Beschäftigten",
+       "Datenschutz-Folgenabschätzung"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Datenminimierung am Beispiel der Software."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es dürfen nur Daten erfasst werden, die für den Zweck nötig sind. Geht es z. B. um Lizenzen, reicht die Zahl der Nutzungen je Programm, nicht die Nutzungsdauer je Person."
+      ],
+      "hinweise": [
+       {
+        "text": "es dürfen nur die Daten erfasst werden, die für den Zweck nötig sind, z. B. nur Lizenznutzung statt Nutzungsdauer je Person",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine Datenschutz-Folgenabschätzung nötig sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die systematische Überwachung von Beschäftigten birgt ein hohes Risiko für ihre Rechte und Freiheiten. Bei hohem Risiko verlangt die DSGVO vorab eine Datenschutz-Folgenabschätzung."
+      ],
+      "hinweise": [
+       {
+        "text": "die systematische Überwachung von Beschäftigten birgt ein hohes Risiko für deren Rechte",
+        "punkte": 2
+       },
+       {
+        "text": "bei hohem Risiko verlangt die DSGVO eine Folgenabschätzung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, worüber die Beschäftigten vor dem Einsatz informiert werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Über Zweck, Umfang und Speicherdauer der Erfassung, über die Empfänger der Daten und über ihre Rechte, z. B. Auskunft und Widerspruch."
+      ],
+      "hinweise": [
+       {
+        "text": "Zweck, Umfang und Speicherdauer der Erfassung sowie ihre Rechte, z. B. Auskunft",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u60",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Wirtschafts- und Sozialkunde",
+   "herkunft": 60,
+   "firma": "Systemhaus Weidenfeld GmbH",
+   "ausgangssituation": [
+    "Die Systemhaus Weidenfeld GmbH kauft beim Großhändler Netzhandel Brandauer GmbH 10 Switches. Bei der Eingangsprüfung stellen Sie fest, dass bei zwei Geräten mehrere Ports defekt sind."
+   ],
+   "aufgabe": {
+    "titel": "Mangelhafte Lieferung von Switches",
+    "punkte": 26,
+    "einleitung": [
+     "Sie kümmern sich um die Reklamation."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Pflicht, die das Systemhaus nach § 377 HGB beim zweiseitigen Handelskauf hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beim zweiseitigen Handelskauf muss der Käufer die Ware unverzüglich prüfen und einen offenen Mangel unverzüglich rügen, am besten schriftlich und mit genauer Beschreibung."
+      ],
+      "hinweise": [
+       {
+        "text": "die Ware unverzüglich prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "einen offenen Mangel unverzüglich rügen, mit genauer Beschreibung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum hier ein zweiseitiger Handelskauf vorliegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beide Vertragspartner sind Kaufleute: Systemhaus und Großhändler sind GmbHs und damit Kaufleute kraft Rechtsform."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Vertragspartner sind Kaufleute",
+        "punkte": 2
+       },
+       {
+        "text": "eine GmbH ist als Handelsgesellschaft Kaufmann kraft Rechtsform",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge, wenn das Systemhaus den Mangel zu spät rügt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ware gilt als genehmigt. Das Systemhaus verliert seine Rechte wegen dieses Mangels."
+      ],
+      "hinweise": [
+       {
+        "text": "die Ware gilt als genehmigt, die Rechte aus dem Mangel gehen verloren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die in die Mängelrüge gehören."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "genaue Beschreibung des Mangels",
+       "betroffene Geräte bzw. Seriennummern",
+       "Liefer- oder Rechnungsnummer",
+       "gewünschte Nacherfüllung",
+       "Frist für die Nacherfüllung"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Recht, das das Systemhaus zunächst geltend machen muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Nacherfüllung",
+        "Rücktritt vom Vertrag",
+        "Minderung",
+        "Schadensersatz"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "Nacherfüllung; Rücktritt, Minderung und Schadensersatz erst, wenn sie fehlschlägt"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden Formen der Nacherfüllung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Nachbesserung: Der Verkäufer repariert die defekten Geräte.",
+       "Ersatzlieferung: Der Verkäufer liefert mangelfreie neue Geräte. Die Wahl hat der Käufer."
+      ],
+      "hinweise": [
+       {
+        "text": "Nachbesserung: der Verkäufer repariert die defekten Geräte",
+        "punkte": 2
+       },
+       {
+        "text": "Ersatzlieferung: der Verkäufer liefert mangelfreie Geräte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann die Nacherfüllung als fehlgeschlagen gilt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Nacherfüllung gilt als fehlgeschlagen, wenn eine angemessene Frist erfolglos verstrichen ist oder die Nachbesserung in der Regel nach dem zweiten erfolglosen Versuch."
+      ],
+      "hinweise": [
+       {
+        "text": "wenn eine angemessene Frist erfolglos verstrichen ist oder die Nachbesserung nach dem zweiten Versuch nicht gelingt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Recht, das nach fehlgeschlagener Nacherfüllung zur Situation passt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Situation",
+        "Recht"
+       ],
+       "zeilen": [
+        [
+         "Das Systemhaus will die Switches behalten, aber weniger zahlen.",
+         {
+          "loesung": [
+           "Minderung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Das Systemhaus will den Kauf rückgängig machen.",
+         {
+          "loesung": [
+           "Rücktritt",
+           "Rücktritt vom Vertrag"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Durch die defekten Ports entstand ein Ausfall beim Kunden, den der Händler verschuldet hat.",
+         {
+          "loesung": [
+           "Schadensersatz"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ein Techniker kam umsonst zur Installation der defekten Switches.",
+         {
+          "loesung": [
+           "Ersatz vergeblicher Aufwendungen",
+           "Aufwendungsersatz"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Minderung; Rücktritt vom Vertrag; Schadensersatz (bei Verschulden); Ersatz vergeblicher Aufwendungen"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Form der Nacherfüllung Sie bei den defekten Switches wählen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ersatzlieferung: Neue Switches sind schnell wieder einsatzbereit, eine Reparatur einzelner Ports ist aufwendig und dauert lange."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Form gewählt, z. B. Ersatzlieferung",
+        "punkte": 1
+       },
+       {
+        "text": "passender Grund, z. B. Geräte schnell wieder einsatzbereit, Reparatur einzelner Ports aufwendig",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u61",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 61,
+   "firma": "Gebäudereinigung Blitzblank",
+   "ausgangssituation": [
+    "Ein Büro-PC der Gebäudereinigung Blitzblank hat vier DIMM-Steckplätze (A1, A2, B1, B2). Eingebaut ist ein einzelnes Modul mit 8 GB DDR4-3200 in A2. Die Anwenderin klagt über lange Wartezeiten, wenn Browser, Videokonferenz und Warenwirtschaft gleichzeitig laufen.",
+    "Variante A: ein zusätzliches 16-GB-Modul einsetzen. Variante B: zwei neue 16-GB-Module als Kit, das alte Modul wird ausgebaut. DDR4-3200 überträgt 3 200 Millionen Mal je Sekunde 64 Bit je Kanal (1 GB = 10⁹ Byte)."
+   ],
+   "aufgabe": {
+    "titel": "Arbeitsspeicher eines Büro-PCs aufrüsten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten die Anwenderin."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Speicherbandbreite im Single-Channel-Betrieb in GB/s (eine Nachkommastelle)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB/s",
+       "ergebnis": 25.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "64 Bit = 8 Byte",
+       "3 200 · 10⁶ /s · 8 Byte = 25,6 GB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "64 Bit in 8 Byte umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Übertragungen je Sekunde mit 8 Byte multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "in GB/s umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Speicherbandbreite im Dual-Channel-Betrieb in GB/s (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB/s",
+       "ergebnis": 51.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 25,6 GB/s = 51,2 GB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Kanäle gleichzeitig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Arbeitsspeicher von Variante A."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 GB + 16 GB = 24 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "altes und neues Modul addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Teil des Arbeitsspeichers von Variante A, der im Dual-Channel läuft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 16,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 8 GB = 16 GB im Dual-Channel (Flex-Modus), die restlichen 8 GB nur im Single-Channel"
+      ],
+      "hinweise": [
+       {
+        "text": "zweimal die Größe des kleineren Moduls",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Arbeitsspeicher von Variante B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 16 GB = 32 GB, vollständig im Dual-Channel"
+      ],
+      "hinweise": [
+       {
+        "text": "beide neuen Module addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Variante B: Sie bietet mehr Speicher (32 statt 24 GB) und läuft vollständig im Dual-Channel. Bei Variante A laufen 8 GB nur im Single-Channel."
+      ],
+      "hinweise": [
+       {
+        "text": "Variante B",
+        "punkte": 1
+       },
+       {
+        "text": "mehr Speicher (32 GB) und vollständig im Dual-Channel, bei A laufen 8 GB nur im Single-Channel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Dual-Channel die Speicherbandbreite erhöht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zwei Module an getrennten Kanälen werden gleichzeitig angesprochen. Dadurch verdoppelt sich die Busbreite auf 128 Bit und damit die theoretische Bandbreite."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Module an getrennten Kanälen werden gleichzeitig angesprochen, die Busbreite verdoppelt sich auf 128 Bit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Eigenschaften, die neue Module erfüllen müssen, damit sie im PC funktionieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "gleiche Speichergeneration (DDR4)",
+       "passende Bauform (DIMM)",
+       "passende Taktrate",
+       "maximale Kapazität je Steckplatz laut Mainboard",
+       "am besten Kit aus identischen Modulen"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was passiert, wenn Module mit 2666 MT/s und 3200 MT/s gemischt werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Alle Module laufen dann mit dem Takt des langsamsten Moduls, also mit 2666 MT/s."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Module laufen mit dem Takt des langsamsten Moduls",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie prüfen, ob ein Modul zum Mainboard passt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Handbuch des Mainboards bzw. in der Kompatibilitätsliste (QVL) des Herstellers nachsehen, welche Module, Größen und Takte unterstützt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "im Handbuch des Mainboards bzw. in der Kompatibilitätsliste (QVL) des Herstellers nachsehen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u62",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 62,
+   "firma": "Werbeagentur Funkenflug",
+   "ausgangssituation": [
+    "Die Werbeagentur Funkenflug kauft für den Videoschnitt eine NVMe-SSD mit 2 TB. Laut Datenblatt verträgt sie 1 200 TBW (Terabytes Written) bei 5 Jahren Garantie; die Garantie endet, wenn eine der beiden Grenzen erreicht ist. Die Workstation schreibt je Arbeitstag etwa 350 GB auf die SSD, gearbeitet wird an 220 Tagen im Jahr (1 TB = 1 000 GB).",
+    "Nach zwei Jahren zeigt S.M.A.R.T. 160 TB geschriebene Daten an."
+   ],
+   "aufgabe": {
+    "titel": "Lebensdauer einer SSD im Videoschnitt abschätzen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie schätzen die Lebensdauer ab."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge, die je Jahr auf die SSD geschrieben wird, in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 77,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 GB · 220 = 77 000 GB = 77 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagesmenge mit 220 Tagen multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Jahre, nach denen die TBW-Grenze erreicht wäre (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 15.58,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 TB / 77 TB je Jahr = 15,58 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "TBW durch Jahresmenge geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Grenze der Garantie zuerst erreicht wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst endet die Garantiezeit nach 5 Jahren. Die TBW-Grenze würde erst nach rund 15,6 Jahren erreicht."
+      ],
+      "hinweise": [
+       {
+        "text": "die Garantiezeit von 5 Jahren",
+        "punkte": 1
+       },
+       {
+        "text": "die TBW-Grenze würde erst nach rund 15,6 Jahren erreicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Angabe TBW."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "TBW gibt an, wie viele Terabyte laut Hersteller insgesamt auf die SSD geschrieben werden können. Sie ist eine Garantiegrenze, weil die Speicherzellen nur begrenzt oft beschrieben werden können."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge, die laut Hersteller insgesamt auf die SSD geschrieben werden kann, bevor die Garantie endet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der verbrauchten TBW nach zwei Jahren in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 13.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "160 TB / 1 200 TB · 100 % = 13,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "geschriebene Menge durch TBW geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die geschätzte Schreibmenge nach zwei Jahren in TB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 154,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 77 TB = 154 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresmenge verdoppelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der gemessene Wert zu Ihrer Schätzung passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Gemessen wurden 160 TB, geschätzt 154 TB. Die Abweichung von 6 TB ist bei einer Schätzung gering."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, 160 TB liegen nur leicht über den geschätzten 154 TB",
+        "punkte": 2
+       },
+       {
+        "text": "die Abweichung von 6 TB ist bei einer Schätzung gering",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die restlichen Jahre bis zur TBW-Grenze, wenn ab jetzt 77 TB je Jahr geschrieben werden (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 13.51,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 TB − 160 TB = 1 040 TB",
+       "1 040 TB / 77 TB je Jahr = 13,51 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Rest-TBW von 1 040 TB",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Jahresmenge geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie man die geschriebene Datenmenge der SSD auslesen kann."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Man fragt die S.M.A.R.T.-Werte mit dem Werkzeug des Herstellers oder z. B. mit smartctl ab; dort steht die geschriebene Datenmenge."
+      ],
+      "hinweise": [
+       {
+        "text": "die S.M.A.R.T.-Werte mit dem Herstellertool oder z. B. smartctl abfragen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, damit ein SSD-Ausfall keine Projektdaten kostet."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "regelmäßige Datensicherung",
+       "S.M.A.R.T.-Werte regelmäßig überwachen",
+       "fertige Projekte auf ein NAS archivieren",
+       "RAID 1 mit zweiter SSD"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u63",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 63,
+   "firma": "Architektenpartner Steinmetz & Rau",
+   "ausgangssituation": [
+    "Bei Architektenpartner Steinmetz & Rau wird täglich ein Projektordner mit 90 GB lokal kopiert. Anlage 1 zeigt die sequenziellen Übertragungsraten von drei Laufwerken (1 GB = 1 000 MB). SATA III überträgt 6 Gbit/s mit 8b/10b-Kodierung. Manchmal kommen die Daten vom NAS über eine 1-Gbit/s-Verbindung, die praktisch etwa 118 MB/s liefert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Sequenzielle Übertragungsraten",
+     "spalten": [
+      "Laufwerk",
+      "Übertragungsrate"
+     ],
+     "zeilen": [
+      [
+       "HDD",
+       "200 MB/s"
+      ],
+      [
+       "SATA-SSD",
+       "540 MB/s"
+      ],
+      [
+       "NVMe-SSD (PCIe 4.0 x4)",
+       "7 000 MB/s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Projektdaten von HDD, SATA-SSD oder NVMe kopieren",
+    "punkte": 24,
+    "einleitung": [
+     "Sie vergleichen die Laufwerke."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mindestdauer des Kopierens mit der HDD in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 450,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "90 000 MB / 200 MB/s = 450 s"
+      ],
+      "hinweise": [
+       {
+        "text": "GB in MB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mindestdauer des Kopierens mit der SATA-SSD in Sekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 166.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "90 000 MB / 540 MB/s = 166,67 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch Übertragungsrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Mindestdauer des Kopierens mit der NVMe-SSD in Sekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 12.86,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "90 000 MB / 7 000 MB/s = 12,86 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch Übertragungsrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer mit der HDD in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 7.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "450 s / 60 = 7,5 min"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 60 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nutzdatenrate von SATA III nach der 8b/10b-Kodierung in MB/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB/s",
+       "ergebnis": 600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 000 Mbit/s · 8/10 = 4 800 Mbit/s",
+       "4 800 Mbit/s / 8 = 600 MB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "8 von 10 Bit als Nutzdaten",
+        "punkte": 1
+       },
+       {
+        "text": "Bit in Byte umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum SATA-SSDs in der Praxis nur etwa 550 MB/s erreichen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Von den 600 MB/s nach der Kodierung geht noch der Protokoll-Overhead von SATA ab; übrig bleiben etwa 550 MB/s."
+      ],
+      "hinweise": [
+       {
+        "text": "vom Rest nach der Kodierung geht noch Protokoll-Overhead ab",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die NVMe-SSD viel schneller ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die NVMe-SSD hängt direkt an PCIe-Lanes (PCIe 4.0 x4 liefert etwa 7,9 GB/s). Die Grenze der SATA-Schnittstelle gilt für sie nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "sie hängt direkt an PCIe-Lanes",
+        "punkte": 2
+       },
+       {
+        "text": "die Grenze der SATA-Schnittstelle gilt für sie nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie vor dem Einbau einer M.2-NVMe-SSD in einen vorhandenen PC prüfen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "M.2-Steckplatz unterstützt PCIe/NVMe",
+       "passende Baulänge, z. B. 2280",
+       "PCIe-Generation des Steckplatzes",
+       "ob SATA-Anschlüsse abgeschaltet werden",
+       "Kühlung"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer des Kopierens vom NAS in Sekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 762.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "90 000 MB / 118 MB/s = 762,71 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Übertragungsrate des Netzes verwendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich die NVMe-SSD für Kopien vom NAS lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nein. Das Netz liefert nur etwa 118 MB/s und bremst; schon die HDD mit 200 MB/s ist schneller als das Netz."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, das Netz liefert nur etwa 118 MB/s",
+        "punkte": 2
+       },
+       {
+        "text": "das Netz bremst, nicht das Laufwerk; schon die HDD ist fast so schnell",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u64",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 64,
+   "firma": "Konstruktionsbüro Achterberg",
+   "ausgangssituation": [
+    "Für eine CAD-Workstation des Konstruktionsbüros Achterberg sind die maximalen Leistungsaufnahmen in Anlage 1 bekannt. Es sollen 30 % Reserve eingeplant werden. Lieferbar sind Netzteile mit 550 W, 650 W, 750 W und 850 W.",
+    "Im Alltag zieht der PC 350 W auf der Gleichstromseite. Netzteil A hat dabei 85 % Wirkungsgrad, Netzteil B 90 %. Der PC läuft 1 760 Stunden im Jahr, 1 kWh kostet 0,30 €."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Maximale Leistungsaufnahme der Bauteile",
+     "spalten": [
+      "Bauteil",
+      "Anzahl",
+      "Leistung je Stück"
+     ],
+     "zeilen": [
+      [
+       "CPU",
+       "1",
+       "125 W"
+      ],
+      [
+       "Grafikkarte",
+       "1",
+       "285 W"
+      ],
+      [
+       "Mainboard",
+       "1",
+       "50 W"
+      ],
+      [
+       "RAM-Modul",
+       "4",
+       "4 W"
+      ],
+      [
+       "NVMe-SSD",
+       "2",
+       "8 W"
+      ],
+      [
+       "Lüfter",
+       "5",
+       "3 W"
+      ],
+      [
+       "USB-Geräte",
+       "1",
+       "20 W"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Netzteil für eine CAD-Workstation dimensionieren",
+    "punkte": 24,
+    "einleitung": [
+     "Sie wählen das Netzteil aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die maximale Leistungsaufnahme aller Bauteile."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 527,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "125 + 285 + 50 + 4 · 4 + 2 · 8 + 5 · 3 + 20 = 527 W"
+      ],
+      "hinweise": [
+       {
+        "text": "mehrfach vorhandene Bauteile multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "alle Bauteile addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung mit 30 % Reserve (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 685.1,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "527 W · 1,3 = 685,1 W"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 1,3 multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das kleinste passende Netzteil."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "550 W",
+        "650 W",
+        "750 W",
+        "850 W"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "750 W, weil 650 W unter 685,1 W liegen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistungsaufnahme von Netzteil A aus der Steckdose (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 411.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 W / 0,85 = 411,76 W"
+      ],
+      "hinweise": [
+       {
+        "text": "durch den Wirkungsgrad geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistungsaufnahme von Netzteil B aus der Steckdose (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 388.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 W / 0,90 = 388,89 W"
+      ],
+      "hinweise": [
+       {
+        "text": "durch den Wirkungsgrad geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Unterschied der Leistungsaufnahme mit den ungerundeten Werten aus d und e (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 22.88,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 22.87,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1d",
+       "text": "Rechnen Sie, falls Sie in Teil d oder e kein Ergebnis haben, mit 411,76 W und 388,89 W."
+      },
+      "loesung": [
+       "411,7647 W − 388,8889 W = 22,88 W (mit den gerundeten Werten 22,87 W, ebenfalls richtig)"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis mit Netzteil B mit dem ungerundeten Wert aus f (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "22,8758 W · 1 760 h = 40,26 kWh",
+       "40,26 kWh · 0,30 € = 12,08 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Wh in kWh umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Preis je kWh multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Punkte, die Sie bei der Auswahl des Netzteils prüfen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "passende Anschlüsse für Grafikkarte und Laufwerke",
+       "Schutzschaltungen gegen Überspannung, Überstrom und Kurzschluss",
+       "Formfaktor passend zum Gehäuse",
+       "modulare Kabel",
+       "leiser Lüfter"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen Vorteil des höheren Wirkungsgrads außer der Kostenersparnis."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Weniger Verlustleistung bedeutet weniger Wärme im Gehäuse; die Lüfter laufen leiser."
+      ],
+      "hinweise": [
+       {
+        "text": "weniger Verlust bedeutet weniger Wärme, die Lüfter laufen leiser",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum beim Netzteil eine Reserve eingeplant wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Reserve deckt Lastspitzen der Grafikkarte, die Alterung des Netzteils und spätere Erweiterungen ab. Das Netzteil arbeitet nicht dauerhaft an seiner Grenze."
+      ],
+      "hinweise": [
+       {
+        "text": "Lastspitzen, Alterung des Netzteils und spätere Erweiterungen werden abgedeckt; das Netzteil arbeitet nicht dauerhaft an der Grenze",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u65",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 65,
+   "firma": "Versicherungsagentur Kampmann",
+   "ausgangssituation": [
+    "Die Versicherungsagentur Kampmann hat 30 Arbeitsplätze. Im Betrieb braucht ein PC durchschnittlich 45 W, ein Monitor 20 W. Gearbeitet wird 9 Stunden an 220 Tagen im Jahr. Außerhalb der Arbeitszeit bleiben bisher alle PCs eingeschaltet: PC im Leerlauf 30 W, Monitor im Standby 0,5 W. Ein Jahr hat 8 760 Stunden, 1 kWh kostet 0,30 €.",
+    "Künftig sollen die PCs außerhalb der Arbeitszeit in den Energiesparmodus mit 2 W gehen, der Monitor bleibt bei 0,5 W."
+   ],
+   "aufgabe": {
+    "titel": "Stromkosten der Büroarbeitsplätze berechnen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie berechnen die Stromkosten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Betriebsstunden je Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 1980,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 h · 220 = 1 980 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden je Tag mal Arbeitstage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Leistung aller Arbeitsplätze während der Arbeitszeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 1950,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · (45 W + 20 W) = 1 950 W"
+      ],
+      "hinweise": [
+       {
+        "text": "PC und Monitor je Platz addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stromkosten während der Arbeitszeit je Jahr (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1158.3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 950 W · 1 980 h = 3 861 kWh",
+       "3 861 kWh · 0,30 € = 1 158,30 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Verbrauch in kWh",
+        "punkte": 1
+       },
+       {
+        "text": "mit dem Preis je kWh multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stunden außerhalb der Arbeitszeit je Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 6780,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 760 h − 1 980 h = 6 780 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebsstunden vom Jahr abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Stromkosten außerhalb der Arbeitszeit je Jahr (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1861.11,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · (30 W + 0,5 W) = 915 W",
+       "915 W · 6 780 h = 6 203,7 kWh",
+       "6 203,7 kWh · 0,30 € = 1 861,11 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Leistung im Leerlauf 915 W",
+        "punkte": 1
+       },
+       {
+        "text": "Verbrauch in kWh",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis durch den Energiesparmodus (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1708.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · (2 W + 0,5 W) = 75 W",
+       "(915 W − 75 W) · 6 780 h = 5 695,2 kWh",
+       "5 695,2 kWh · 0,30 € = 1 708,56 €"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Leistung 75 W",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz der Leistungen oder Kosten gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kosten außerhalb der Arbeitszeit höher sind als während der Arbeitszeit."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Außerhalb der Arbeitszeit liegen viel mehr Stunden (6 780 statt 1 980 h). Das gleicht die kleinere Leistung im Leerlauf mehr als aus."
+      ],
+      "hinweise": [
+       {
+        "text": "außerhalb der Arbeitszeit liegen viel mehr Stunden (6 780 statt 1 980 h)",
+        "punkte": 2
+       },
+       {
+        "text": "das gleicht die kleinere Leistung im Leerlauf mehr als aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Energiesparmodus auf allen PCs zentral einstellen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Energieoptionen werden zentral per Gruppenrichtlinie gesetzt, z. B. Energiesparmodus nach 30 Minuten ohne Eingabe."
+      ],
+      "hinweise": [
+       {
+        "text": "Energieoptionen zentral per Gruppenrichtlinie setzen, z. B. Energiesparmodus nach 30 Minuten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie nächtliche Updates trotz Energiesparmodus eingespielt werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mit Wake-on-LAN weckt ein Server die PCs über das Netz. Die Updates laufen, danach gehen die PCs wieder in den Energiesparmodus."
+      ],
+      "hinweise": [
+       {
+        "text": "mit Wake-on-LAN werden die PCs über das Netz geweckt, die Updates laufen und die PCs gehen wieder schlafen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Maßnahmen, um Strom an den Arbeitsplätzen zu sparen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "schaltbare Steckdosenleisten",
+       "Monitore ganz ausschalten",
+       "energieeffiziente Geräte beschaffen",
+       "Bildschirmhelligkeit anpassen",
+       "Beschäftigte informieren"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u66",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 66,
+   "firma": "Hausverwaltung Grundstein",
+   "ausgangssituation": [
+    "Die Hausverwaltung Grundstein druckt 2 500 Schwarzweißseiten im Monat, also 30 000 Seiten im Jahr. Zwei Geräte stehen zur Wahl, die Daten stehen in Anlage 1. Papier ist bei beiden gleich und wird nicht betrachtet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kosten der Drucker",
+     "spalten": [
+      "Kosten",
+      "Drucker A (Laser)",
+      "Drucker B (Business-Tinte)"
+     ],
+     "zeilen": [
+      [
+       "Kaufpreis",
+       "420 €",
+       "190 €"
+      ],
+      [
+       "Toner bzw. Tintenpatrone",
+       "110 € für 7 500 Seiten",
+       "38 € für 2 000 Seiten"
+      ],
+      [
+       "Trommel bzw. Wartungsbox",
+       "85 € für 50 000 Seiten",
+       "15 € für 30 000 Seiten"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Seitenpreis zweier Arbeitsgruppendrucker vergleichen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie vergleichen die Kosten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verbrauchskosten je Seite für Drucker A in Cent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ct",
+       "ergebnis": 1.64,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Toner: 110 € / 7 500 = 1,4667 ct",
+       "Trommel: 85 € / 50 000 = 0,17 ct",
+       "zusammen 1,6367 ct, gerundet 1,64 ct"
+      ],
+      "hinweise": [
+       {
+        "text": "Tonerkosten je Seite",
+        "punkte": 1
+       },
+       {
+        "text": "Trommelkosten je Seite",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verbrauchskosten je Seite für Drucker B in Cent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ct",
+       "ergebnis": 1.95,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Tinte: 38 € / 2 000 = 1,90 ct",
+       "Wartungsbox: 15 € / 30 000 = 0,05 ct",
+       "zusammen 1,95 ct"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Verbrauchsteile addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von Drucker A nach einem Jahr mit dem ungerundeten Seitenpreis aus a (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 911,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 912,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 1,64 ct je Seite."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "420 € + 30 000 · 1,6367 ct = 420 € + 491 € = 911,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kaufpreis und Verbrauchskosten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von Drucker B nach einem Jahr (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 775,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "190 € + 30 000 · 1,95 ct = 190 € + 585 € = 775,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Kaufpreis und Verbrauchskosten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von Drucker A nach drei Jahren mit dem ungerundeten Seitenpreis aus a (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1893,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 1896,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 1,64 ct je Seite."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "420 € + 90 000 · 1,6367 ct = 420 € + 1 473 € = 1 893,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Verbrauch für 90 000 Seiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von Drucker B nach drei Jahren (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1945,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "190 € + 90 000 · 1,95 ct = 190 € + 1 755 € = 1 945,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Verbrauch für 90 000 Seiten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Seitenzahl, ab der Drucker A günstiger ist, mit dem ungerundeten Seitenpreis aus a, auf ganze Seiten aufgerundet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Seiten",
+       "ergebnis": 73405,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 74194,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 1,64 ct je Seite."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mehrpreis von A: 420 € − 190 € = 230 €",
+       "Ersparnis je Seite: 1,95 ct − 1,6367 ct = 0,3133 ct",
+       "230 € / 0,0031333 € = 73 404,3, also ab 73 405 Seiten"
+      ],
+      "hinweise": [
+       {
+        "text": "Mehrpreis von 230 €",
+        "punkte": 1
+       },
+       {
+        "text": "Ersparnis je Seite",
+        "punkte": 1
+       },
+       {
+        "text": "Mehrpreis durch Ersparnis je Seite geteilt und aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Drucker Sie bei einer Nutzung von drei Jahren empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Drucker A: Nach drei Jahren ist er günstiger, weil die niedrigeren Verbrauchskosten den höheren Kaufpreis nach rund 73 400 Seiten ausgleichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Drucker A",
+        "punkte": 1
+       },
+       {
+        "text": "nach drei Jahren ist A günstiger, weil die Verbrauchskosten den höheren Kaufpreis ausgleichen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Kaufpreis allein kein gutes Auswahlkriterium ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Über die Nutzungsdauer überwiegen meist die Verbrauchskosten; ein billiger Drucker kann dadurch insgesamt teurer werden."
+      ],
+      "hinweise": [
+       {
+        "text": "über die Nutzungsdauer überwiegen meist die Verbrauchskosten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Auswahlkriterien für den Drucker."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Druckgeschwindigkeit",
+       "Duplexdruck",
+       "Netzwerkanschluss",
+       "Papierfächer",
+       "Energieverbrauch",
+       "Garantie und Service"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u67",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 67,
+   "firma": "Kosmetikstudio Perlmutt",
+   "ausgangssituation": [
+    "Die Firmenfarbe des Kosmetikstudios Perlmutt ist als Hexcode #2A7F62 festgelegt. Ein Programm für Flyer nimmt nur RGB-Dezimalwerte an. Für die Webseite soll eine hellere Variante mit R = 200, G = 230 und B = 215 als Hexcode angegeben werden."
+   ],
+   "aufgabe": {
+    "titel": "Farbwerte für das Firmenlayout umrechnen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie rechnen die Farbwerte um."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte der Firmenfarbe."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rot dezimal",
+         "art": "zahl",
+         "loesung": [
+          "42"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Grün dezimal",
+         "art": "zahl",
+         "loesung": [
+          "127"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Blau dezimal",
+         "art": "zahl",
+         "loesung": [
+          "98"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rot als 8-Bit-Binärzahl",
+         "art": "text",
+         "loesung": [
+          "00101010"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "2A = 2 · 16 + 10 = 42; 7F = 7 · 16 + 15 = 127; 62 = 6 · 16 + 2 = 98; 42 = 32 + 8 + 2 = 00101010"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Rechenweg für die Komponente 7F."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die erste Ziffer zählt 16-fach, die zweite einfach: 7 · 16 + 15 = 127 (F steht für 15)."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Hexziffer mal 16 plus zweite Hexziffer, dabei F = 15",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Hexadezimalwerte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "200",
+         "art": "text",
+         "loesung": [
+          "C8"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "230",
+         "art": "text",
+         "loesung": [
+          "E6"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "215",
+         "art": "text",
+         "loesung": [
+          "D7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "255",
+         "art": "text",
+         "loesung": [
+          "FF"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "200 = 12 · 16 + 8 = C8; 230 = 14 · 16 + 6 = E6; 215 = 13 · 16 + 7 = D7; 255 = FF; Hexcode der hellen Variante #C8E6D7"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Farben, die mit 24 Bit darstellbar sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Farben",
+       "ergebnis": 16777216,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2²⁴ = 16 777 216 Farben"
+      ],
+      "hinweise": [
+       {
+        "text": "Ansatz 2 hoch 24",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Stufen je Farbkanal."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stufen",
+       "ergebnis": 256,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 Bit je Kanal: 2⁸ = 256 Stufen (0 bis 255)"
+      ],
+      "hinweise": [
+       {
+        "text": "8 Bit je Kanal",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum jede Farbkomponente genau zwei Hexziffern hat."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jede Komponente hat 8 Bit. Eine Hexziffer steht für 4 Bit, also braucht eine Komponente genau zwei Hexziffern."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Komponente hat 8 Bit, eine Hexziffer steht für 4 Bit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Hexcode für reines Rot."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "#FF0000",
+        "#00FF00",
+        "#0000FF",
+        "#FFFFFF"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "#FF0000: Rot voll, Grün und Blau 0"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rotanteil der Firmenfarbe in Prozent des Höchstwerts 255 (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 16.47,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "42 / 255 · 100 % = 16,47 %"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 255 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Hexcodes auf Webseiten gern verwendet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Hexcodes sind kurz und fest aufgebaut: Jedes Byte hat genau zwei Ziffern. CSS und HTML verstehen sie direkt."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze, feste Schreibweise: jedes Byte genau zwei Ziffern",
+        "punkte": 2
+       },
+       {
+        "text": "CSS versteht sie direkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Schreibweisen für Farben in CSS."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "rgb()",
+       "hsl()",
+       "Farbname wie red",
+       "rgba() mit Transparenz",
+       "kurzer Hexcode mit drei Ziffern"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u68",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 68,
+   "firma": "Ingenieurgesellschaft Dammann",
+   "ausgangssituation": [
+    "Auf dem Linux-Fileserver der Ingenieurgesellschaft Dammann sollen Rechte gesetzt werden:",
+    "Verzeichnis /srv/projekte: Besitzer und Gruppe „projekt“ dürfen alles, andere nichts. Verzeichnis /srv/vorlagen: Besitzer darf alles, Gruppe und andere dürfen lesen und hineinwechseln. Skript backup.sh: Besitzer darf alles, Gruppe und andere dürfen lesen und ausführen. Datei db.conf mit einem Passwort: nur der Besitzer darf lesen und schreiben.",
+    "Die umask des Servers ist auf 027 gesetzt."
+   ],
+   "aufgabe": {
+    "titel": "Dateirechte unter Linux oktal vergeben",
+    "punkte": 24,
+    "einleitung": [
+     "Sie vergeben die Rechte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Oktalwerte für chmod."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "/srv/projekte",
+         "art": "text",
+         "loesung": [
+          "770",
+          "0770"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "/srv/vorlagen",
+         "art": "text",
+         "loesung": [
+          "755",
+          "0755"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "backup.sh",
+         "art": "text",
+         "loesung": [
+          "755",
+          "0755"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "db.conf",
+         "art": "text",
+         "loesung": [
+          "600",
+          "0600"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "chmod 770 /srv/projekte; chmod 755 /srv/vorlagen; chmod 755 backup.sh; chmod 600 db.conf"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie eine Oktalziffer der Rechte gebildet wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "r = 4, w = 2 und x = 1 werden je Stelle addiert; die drei Stellen gelten für Besitzer, Gruppe und andere (7 = rwx, 5 = r-x, 6 = rw-)."
+      ],
+      "hinweise": [
+       {
+        "text": "r = 4, w = 2, x = 1 werden je Stelle für Besitzer, Gruppe und andere addiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Oktalwerte der Rechte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "-rw-r-----",
+         "art": "text",
+         "loesung": [
+          "640",
+          "0640"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "drwxr-x--x",
+         "art": "text",
+         "loesung": [
+          "751",
+          "0751"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "-rw-r----- = 640; drwxr-x--x = 751"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Rechte drwxr-x--x in Worten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Besitzer: alles. Gruppe: Inhalt lesen und hineinwechseln. Andere: nur hineinwechseln, den Inhalt aber nicht auflisten."
+      ],
+      "hinweise": [
+       {
+        "text": "Besitzer darf alles, Gruppe darf den Inhalt lesen und hineinwechseln",
+        "punkte": 2
+       },
+       {
+        "text": "andere dürfen nur hineinwechseln, aber den Inhalt nicht auflisten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Wirkung des Rechts x bei einem Verzeichnis."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei Verzeichnissen erlaubt x, in das Verzeichnis zu wechseln und auf Dateien darin zuzugreifen, deren Namen man kennt."
+      ],
+      "hinweise": [
+       {
+        "text": "es erlaubt, in das Verzeichnis zu wechseln und auf Dateien darin zuzugreifen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Rechte neu angelegter Objekte bei der umask 027."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datei oktal",
+         "art": "text",
+         "loesung": [
+          "640",
+          "0640"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Datei symbolisch",
+         "art": "text",
+         "loesung": [
+          "rw-r-----",
+          "-rw-r-----"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verzeichnis oktal",
+         "art": "text",
+         "loesung": [
+          "750",
+          "0750"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Verzeichnis symbolisch",
+         "art": "text",
+         "loesung": [
+          "rwxr-x---",
+          "drwxr-x---"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Dateien starten bei 666: ohne 027 ergibt 640 (rw-r-----). Verzeichnisse starten bei 777: ohne 027 ergibt 750 (rwxr-x---)."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Wirkung der umask."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die umask entfernt Rechte: Die in ihr gesetzten Bits werden von den Startrechten 666 (Dateien) bzw. 777 (Verzeichnisse) weggenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "sie entfernt die gesetzten Bits von den Startrechten 666 für Dateien bzw. 777 für Verzeichnisse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Rechte 600 für db.conf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Datei enthält ein Passwort. Nur der Besitzer, z. B. der Datenbankdienst, braucht Zugriff; mit weiteren Leserechten könnten andere das Passwort lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Datei enthält ein Passwort",
+        "punkte": 1
+       },
+       {
+        "text": "nur der Besitzer braucht Zugriff, sonst könnten andere das Passwort lesen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Befehle, mit denen Besitzer oder Gruppe einer Datei geändert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "chown",
+       "chgrp"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u69",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 69,
+   "firma": "Lebensmittelhandel Frischekontor",
+   "ausgangssituation": [
+    "Ein Sensor im Kühlraum des Lebensmittelhandels Frischekontor meldet die Temperatur als 8-Bit-Wert im Zweierkomplement in Schritten von 1 °C. Die Überwachungssoftware zeigt die Rohwerte hexadezimal an. Der Händler plant zusätzlich einen Tiefkühlraum mit −24 °C."
+   ],
+   "aufgabe": {
+    "titel": "Messwerte eines Temperatursensors im Zweierkomplement",
+    "punkte": 24,
+    "einleitung": [
+     "Sie werten die Messwerte aus."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Temperatur zum Rohwert 0xF6."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": -10,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0xF6 = 11110110, höchstes Bit 1, also negativ",
+       "invertieren: 00001001, plus 1: 00001010 = 10",
+       "Wert −10 °C (Kontrolle: 246 − 256 = −10)"
+      ],
+      "hinweise": [
+       {
+        "text": "in Binärschreibweise 11110110",
+        "punkte": 1
+       },
+       {
+        "text": "höchstes Bit als Vorzeichen erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Betrag durch Invertieren und Addieren von 1 gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die 8-Bit-Werte im Zweierkomplement."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "−25 °C binär",
+         "art": "text",
+         "loesung": [
+          "11100111"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "−25 °C hexadezimal",
+         "art": "text",
+         "loesung": [
+          "E7",
+          "0xE7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "−1 °C binär",
+         "art": "text",
+         "loesung": [
+          "11111111"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "−1 °C hexadezimal",
+         "art": "text",
+         "loesung": [
+          "FF",
+          "0xFF"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "+25 = 00011001, invertiert 11100110, plus 1 = 11100111 = 0xE7",
+       "+1 = 00000001, invertiert 11111110, plus 1 = 11111111 = 0xFF"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Wertebereich im 8-Bit-Zweierkomplement."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "kleinster Wert",
+         "art": "zahl",
+         "loesung": [
+          "-128"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "größter Wert",
+         "art": "zahl",
+         "loesung": [
+          "127"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Von −128 bis +127, zusammen 256 Werte"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Temperatur zum Rohwert 0x1E."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": 30,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0x1E = 00011110, höchstes Bit 0, also positiv: 16 + 8 + 4 + 2 = 30 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "höchstes Bit 0 als positiv erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Temperatur zum Rohwert 0x80."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "°C",
+       "ergebnis": -128,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0x80 = 10000000 = 128 vorzeichenlos; 128 − 256 = −128 °C"
+      ],
+      "hinweise": [
+       {
+        "text": "höchstes Bit als negativer Stellenwert −128",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, woran Sie im Zweierkomplement eine negative Zahl erkennen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Zweierkomplement ist bei negativen Zahlen das höchstwertige Bit 1, bei positiven Zahlen und der Null 0."
+      ],
+      "hinweise": [
+       {
+        "text": "das höchstwertige Bit ist 1",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Temperaturunterschied zwischen den Rohwerten 0x1E und 0xF6."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "K",
+       "ergebnis": 40,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 °C − (−10 °C) = 40 K"
+      ],
+      "hinweise": [
+       {
+        "text": "Vorzeichen beim Abziehen beachtet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Sensor auch für den Tiefkühlraum geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. −24 °C liegt im Bereich des 8-Bit-Zweierkomplements, der bis −128 °C reicht."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, −24 °C liegt im darstellbaren Bereich",
+        "punkte": 2
+       },
+       {
+        "text": "der Bereich reicht bis −128 °C",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen Vorteil des Zweierkomplements."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Addition und Subtraktion funktionieren mit demselben Rechenwerk ohne Sonderbehandlung des Vorzeichens; außerdem gibt es nur eine Darstellung der Null."
+      ],
+      "hinweise": [
+       {
+        "text": "Addition und Subtraktion funktionieren mit demselben Rechenwerk ohne Sonderfall; es gibt nur eine Null",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u70",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 70,
+   "firma": "Pflegedienst Sonnenweg",
+   "ausgangssituation": [
+    "Beim Pflegedienst Sonnenweg sollen beim PC-Tausch 240 GB Benutzerdaten übertragen werden (1 GB = 1 000 MB). Der alte PC hat nur USB 2.0 (brutto 480 Mbit/s), real werden dort 35 MB/s erreicht. Am neuen PC schafft eine externe SSD über USB 3.2 Gen 1 real 400 MB/s. Beide PCs hängen außerdem mit 1 Gbit/s am Netzwerk, dort sind real 100 MB/s möglich."
+   ],
+   "aufgabe": {
+    "titel": "Benutzerdaten per USB auf den neuen Rechner übertragen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie wählen den Weg für die Datenübernahme."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Kopie vom alten PC auf die SSD in Sekunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 6857.14,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 000 MB / 35 MB/s = 6 857,14 s"
+      ],
+      "hinweise": [
+       {
+        "text": "GB in MB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie diese Dauer in Minuten mit dem ungerundeten Wert aus a (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 114.29,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 857,1429 s / 60 = 114,29 min"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 60 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Kopie von der SSD auf den neuen PC in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 000 MB / 400 MB/s = 600 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch Übertragungsrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtdauer über die SSD in Minuten mit dem ungerundeten Wert aus b (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 124.29,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "114,2857 min + 10 min = 124,29 min"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Kopiervorgänge addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Datenrate von USB 2.0 in MB/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB/s",
+       "ergebnis": 60,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "480 Mbit/s / 8 = 60 MB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Bit in Byte umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum USB 2.0 real nur etwa 35 MB/s erreicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "USB 2.0 arbeitet halbduplex: Senden und Empfangen teilen sich die Leitung.",
+       "Protokoll-Overhead (Paketköpfe, Bestätigungen, regelmäßige Abfrage durch den Host) kostet Bandbreite."
+      ],
+      "hinweise": [
+       {
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. USB 2.0 arbeitet halbduplex",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. Protokoll-Overhead wie Paketköpfe, Bestätigungen und Abfragen durch den Host kostet Bandbreite",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der direkten Übertragung über das Netzwerk in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 40,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "240 000 MB / 100 MB/s = 2 400 s",
+       "2 400 s / 60 = 40 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge durch 100 MB/s geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welchen Weg Sie empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Den Netzwerkweg: Er ist rund dreimal schneller als der Weg über die SSD, und die Daten werden nur einmal kopiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Netzwerk",
+        "punkte": 1
+       },
+       {
+        "text": "rund dreimal schneller und die Daten werden nur einmal kopiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Werkzeuge oder Befehle, mit denen Sie die Daten über das Netzwerk kopieren."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "robocopy",
+       "Explorer über eine Freigabe",
+       "xcopy",
+       "rsync",
+       "Migrationswerkzeug wie USMT"
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen nach der Kopie."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Stichproben öffnen",
+       "Anzahl und Größe der Dateien vergleichen",
+       "Protokoll des Kopierwerkzeugs auf Fehler prüfen",
+       "Anwender kontrollieren lassen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u71",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 71,
+   "firma": "Fensterbau Lichtkante",
+   "ausgangssituation": [
+    "Ein Controller der Fensterbau Lichtkante arbeitet an zwei 24-Zoll-Monitoren mit Full HD (1920 x 1080). Geplant sind zwei 27-Zoll-Monitore mit WQHD (2560 x 1440). Er befürchtet, dass die Schrift dann zu klein wird. Ein Bildpunkt wird mit 32 Bit gespeichert (1 MiB = 2²⁰ Byte). Sein Notebook hat nur einen USB-C-Anschluss mit DisplayPort-Alt-Mode."
+   ],
+   "aufgabe": {
+    "titel": "Pixeldichte und Bildspeicher am Mehrschirm-Arbeitsplatz",
+    "punkte": 24,
+    "einleitung": [
+     "Sie beraten den Controller."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Diagonale des Full-HD-Monitors in Pixeln (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pixel",
+       "ergebnis": 2202.91,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "√(1920² + 1080²) = 2 202,91 Pixel"
+      ],
+      "hinweise": [
+       {
+        "text": "Satz des Pythagoras angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Pixeldichte des Full-HD-Monitors in ppi mit dem ungerundeten Wert aus a (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ppi",
+       "ergebnis": 91.79,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 202,907 / 24 Zoll = 91,79 ppi"
+      ],
+      "hinweise": [
+       {
+        "text": "durch die Diagonale in Zoll geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Pixeldichte des WQHD-Monitors in ppi (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ppi",
+       "ergebnis": 108.79,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "√(2560² + 1440²) = 2 937,21 Pixel",
+       "2 937,21 / 27 Zoll = 108,79 ppi"
+      ],
+      "hinweise": [
+       {
+        "text": "Diagonale in Pixeln mit Pythagoras",
+        "punkte": 1
+       },
+       {
+        "text": "durch 27 Zoll geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Schrift am neuen Monitor zu klein wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei rund 109 statt 92 ppi wird die Schrift etwas kleiner. Bei 27 Zoll ist sie ohne Skalierung meist gut lesbar; sonst hilft eine Skalierung von 125 %."
+      ],
+      "hinweise": [
+       {
+        "text": "die Schrift wird bei höherer Pixeldichte etwas kleiner",
+        "punkte": 1
+       },
+       {
+        "text": "bei 27 Zoll ist sie ohne Skalierung noch gut lesbar, sonst hilft eine Skalierung von 125 %",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe eines Einzelbilds des WQHD-Monitors in Byte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 14745600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2560 · 1440 · 4 Byte = 14 745 600 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "32 Bit als 4 Byte gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe eines Einzelbilds in MiB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MiB",
+       "ergebnis": 14.06,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 745 600 / 1 048 576 = 14,0625 MiB, gerundet 14,06 MiB"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 2²⁰ geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicher für die Bilder beider Monitore in MiB mit dem ungerundeten Wert aus f (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MiB",
+       "ergebnis": 28.13,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 28.12,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1f",
+       "text": "Rechnen Sie, falls Sie in Teil f kein Ergebnis haben, mit 14,06 MiB."
+      },
+      "loesung": [
+       "2 · 14,0625 MiB = 28,125 MiB, gerundet 28,13 MiB"
+      ],
+      "hinweise": [
+       {
+        "text": "Bildgröße verdoppelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie beide Monitore an den einen USB-C-Anschluss anschließen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Über eine USB-C-Dockingstation mit zwei Bildausgängen (DisplayPort MST oder DisplayLink) oder per Daisy-Chain, wenn die Monitore einen DisplayPort-Ausgang haben. Für MST muss das Notebook MST unterstützen."
+      ],
+      "hinweise": [
+       {
+        "text": "über eine USB-C-Dockingstation mit zwei Bildausgängen (DisplayPort MST oder DisplayLink) oder per Daisy-Chain zwischen den Monitoren; das Notebook muss MST unterstützen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen weiteren Vorteil der Dockingstation."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Dockingstation lädt das Notebook per USB Power Delivery. Ein einziges Kabel genügt für Bild, Zubehör und Strom."
+      ],
+      "hinweise": [
+       {
+        "text": "sie kann das Notebook per USB Power Delivery laden, ein Kabel genügt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anschlüsse, die eine Dockingstation häufig zusätzlich bietet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "HDMI",
+       "DisplayPort",
+       "Netzwerk (LAN)",
+       "USB-A",
+       "Audio",
+       "Kartenleser"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u72",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnertechnik & Zahlensysteme",
+   "herkunft": 72,
+   "firma": "Medizinbedarf Albers",
+   "ausgangssituation": [
+    "Ein Außendienstmitarbeiter von Medizinbedarf Albers beschwert sich, dass sein zwei Jahre altes Notebook keinen Arbeitstag mehr durchhält. Der Akku hat 60 Wh Nennkapazität, die Akkudiagnose zeigt 85 % Restkapazität. Im Mittel nimmt das Notebook 9 W auf. Ein Arbeitstag dauert 8 Stunden.",
+    "Zur Wahl steht eine Powerbank mit 10 000 mAh bei 3,7 V und 80 % Wirkungsgrad. Der Mitarbeiter fliegt oft."
+   ],
+   "aufgabe": {
+    "titel": "Akkulaufzeit eines Außendienst-Notebooks",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen die Akkulaufzeit."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit mit neuem Akku in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 6.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 Wh / 9 W = 6,67 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität durch Leistung geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Kapazität des Akkus."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wh",
+       "ergebnis": 51,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 Wh · 0,85 = 51 Wh"
+      ],
+      "hinweise": [
+       {
+        "text": "85 % der Nennkapazität",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die heutige Laufzeit in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 5.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "51 Wh / 9 W = 5,67 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Restkapazität durch Leistung geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Energiebedarf für einen Arbeitstag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wh",
+       "ergebnis": 72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 h · 9 W = 72 Wh"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden mal Leistung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Energie, die für einen Arbeitstag fehlt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wh",
+       "ergebnis": 21,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "72 Wh − 51 Wh = 21 Wh"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf minus heutige Kapazität",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nutzbare Energie der Powerbank (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wh",
+       "ergebnis": 29.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 Ah · 3,7 V = 37 Wh",
+       "37 Wh · 0,8 = 29,6 Wh"
+      ],
+      "hinweise": [
+       {
+        "text": "mAh in Ah umgerechnet und mit der Spannung multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "Wirkungsgrad von 80 % berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Powerbank für einen Arbeitstag reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Die Powerbank liefert nutzbar 29,6 Wh, es fehlen nur 21 Wh."
+      ],
+      "hinweise": [
+       {
+        "text": "ja",
+        "punkte": 1
+       },
+       {
+        "text": "29,6 Wh nutzbar liegen über den fehlenden 21 Wh",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Regeln für Powerbanks im Flugzeug."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur im Handgepäck, nicht im aufgegebenen Koffer",
+       "bis 100 Wh ohne Genehmigung erlaubt",
+       "gegen Kurzschluss geschützt verpacken",
+       "im Flug nicht laden, wenn die Fluggesellschaft es verbietet"
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was die Powerbank können muss, um das Notebook zu laden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie braucht USB-C mit Power Delivery und genügend Leistung, z. B. 45 W oder mehr."
+      ],
+      "hinweise": [
+       {
+        "text": "USB-C Power Delivery mit ausreichender Leistung, z. B. 45 W oder mehr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum langfristig ein Akkutausch sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Akku altert weiter, die Laufzeit sinkt weiter. Ein neuer Akku bringt wieder rund 6,7 Stunden ohne zusätzliches Gerät und Kabel."
+      ],
+      "hinweise": [
+       {
+        "text": "der Akku altert weiter, die Laufzeit sinkt weiter; ein neuer Akku bringt wieder die volle Laufzeit ohne zusätzliches Gerät",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u73",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 73,
+   "firma": "Notarkanzlei Pfeiffer & Lang",
+   "ausgangssituation": [
+    "Die Notarkanzlei Pfeiffer & Lang nutzt das Netz 192.168.50.0/24, der Router hat 192.168.50.1. Es gibt 60 Clients, in den nächsten Jahren wird mit 30 % Wachstum gerechnet. Server, Drucker, Access Points und Switches, zusammen 12 Geräte, sollen feste Adressen erhalten.",
+    "Geplant sind feste Adressen von 192.168.50.2 bis 192.168.50.49 und ein DHCP-Bereich von 192.168.50.100 bis 192.168.50.199."
+   ],
+   "aufgabe": {
+    "titel": "Adressbereiche für DHCP und feste Geräte aufteilen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen die Adressplanung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der nutzbaren Hostadressen im Netz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 254,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "/24: 8 Hostbits, 2⁸ − 2 = 254"
+      ],
+      "hinweise": [
+       {
+        "text": "Netz- und Broadcastadresse abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Adressen des Netzes."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Netzadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erste nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "letzte nutzbare Adresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.254"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcastadresse",
+         "art": "ip",
+         "loesung": [
+          "192.168.50.255"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Netzadresse 192.168.50.0, nutzbar 192.168.50.1 bis 192.168.50.254, Broadcast 192.168.50.255"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Adressen im Bereich für feste Adressen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 48,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "49 − 2 + 1 = 48 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "erste und letzte Adresse mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Adressen im DHCP-Bereich."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 100,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "199 − 100 + 1 = 100 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "erste und letzte Adresse mitgezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Clients nach dem Wachstum."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Clients",
+       "ergebnis": 78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "60 · 1,3 = 78 Clients"
+      ],
+      "hinweise": [
+       {
+        "text": "30 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Adressen, die im DHCP-Bereich nach dem Wachstum frei bleiben."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 22,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "100 − 78 = 22 Adressen"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf vom DHCP-Bereich abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob beide Bereiche ausreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja. Für 12 feste Geräte stehen 48 Adressen bereit, für 78 Clients 100 DHCP-Adressen. Die Bereiche überschneiden sich nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "ja: 48 feste Adressen für 12 Geräte und 100 DHCP-Adressen für 78 Clients",
+        "punkte": 2
+       },
+       {
+        "text": "die Bereiche überschneiden sich nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Varianten DHCP-Reservierung und statisch eingetragene Adresse."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Reservierung: Der DHCP-Server vergibt einer bestimmten MAC-Adresse immer dieselbe IP-Adresse; die Verwaltung bleibt zentral.",
+       "Statisch: Die Adresse wird direkt am Gerät eingetragen; der DHCP-Server weiß davon nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "Reservierung: der DHCP-Server vergibt einer MAC-Adresse immer dieselbe Adresse, die Verwaltung bleibt zentral",
+        "punkte": 2
+       },
+       {
+        "text": "statisch: die Adresse wird direkt am Gerät eingetragen, der DHCP-Server weiß davon nichts",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Sie für den Netzwerkdrucker empfehlen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beides ist möglich. Eine statische Adresse außerhalb des DHCP-Bereichs funktioniert auch, wenn der DHCP-Server ausfällt. Eine Reservierung hält die Verwaltung zentral. Wichtig ist, jede Adresse zu dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Variante gewählt, z. B. statische Adresse außerhalb des DHCP-Bereichs",
+        "punkte": 1
+       },
+       {
+        "text": "passender Grund, z. B. funktioniert auch bei Ausfall des DHCP-Servers bzw. bei Reservierung zentrale Verwaltung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u74",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 74,
+   "firma": "Immobilienbüro Hafenblick",
+   "ausgangssituation": [
+    "Eine Mitarbeiterin des Immobilienbüros Hafenblick kopiert eine 4-GB-Datei vom NAS (1 GB = 10⁹ Byte). Bei ihr dauert das viel länger als bei den Kollegen. In den Adaptereinstellungen steht: Verbindungsgeschwindigkeit 100 Mbit/s Vollduplex. Switch und Netzwerkkarte unterstützen 1 Gbit/s."
+   ],
+   "aufgabe": {
+    "titel": "Netzwerkkarte verbindet nur mit 100 Mbit/s",
+    "punkte": 24,
+    "einleitung": [
+     "Sie suchen den Fehler."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe der Datei in Mbit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit",
+       "ergebnis": 32000,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 GB · 8 = 32 Gbit = 32 000 Mbit"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in Bit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Mindestdauer bei 100 Mbit/s in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 320,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 000 Mbit / 100 Mbit/s = 320 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Dateigröße durch Datenrate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die theoretische Mindestdauer bei 1 Gbit/s in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "32 000 Mbit / 1 000 Mbit/s = 32 s"
+      ],
+      "hinweise": [
+       {
+        "text": "1 Gbit/s als 1 000 Mbit/s angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein unterbrochenes Adernpaar die Karte auf 100 Mbit/s zurückfallen lässt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "1000BASE-T nutzt alle vier Adernpaare, 100BASE-TX nur zwei. Fehlt ein Paar, handeln die Geräte nur noch 100 Mbit/s aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Gigabit-Ethernet braucht alle vier Adernpaare, 100BASE-TX nur zwei",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen, warum nur 100 Mbit/s ausgehandelt werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Adernpaar im Patchkabel, in der Dose oder im Patchfeld unterbrochen",
+       "altes Kabel mit nur vier Adern bzw. Cat 5",
+       "Netzwerkkarte fest auf 100 Mbit/s eingestellt",
+       "Switchport auf 100 Mbit/s begrenzt"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte der Fehlersuche."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Erst das Patchkabel gegen ein geprüftes Cat-6-Kabel tauschen.",
+       "Dann am Switch den Port-Status prüfen bzw. einen anderen Port testen und in den Treibereinstellungen „Geschwindigkeit und Duplex“ auf Automatisch stellen. Zum Schluss die fest verlegte Strecke mit einem Kabeltester prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Patchkabel gegen ein geprüftes Cat-6-Kabel tauschen",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Port-Status am Switch prüfen oder anderen Port testen, Treibereinstellung auf automatische Aushandlung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie zuerst das Patchkabel tauschen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Patchkabel ist die häufigste Ursache, und der Tausch ist in einer Minute ohne Werkzeug erledigt."
+      ],
+      "hinweise": [
+       {
+        "text": "es ist die häufigste Ursache",
+        "punkte": 1
+       },
+       {
+        "text": "der Tausch ist schnell und ohne Werkzeug erledigt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die automatische Aushandlung (Autonegotiation)."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei der automatischen Aushandlung einigen sich Netzwerkkarte und Switch auf die höchste Geschwindigkeit und den Duplexmodus, die beide und das Kabel unterstützen."
+      ],
+      "hinweise": [
+       {
+        "text": "Netzwerkkarte und Switch einigen sich selbst auf die höchste gemeinsame Geschwindigkeit und den Duplexmodus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Kabelkategorie, die für Gigabit-Ethernet mindestens nötig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Cat 3",
+        "Cat 5",
+        "Cat 5e",
+        "Cat 6"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "loesung": [
+       "Cat 5e"
+      ]
+     },
+     {
+      "nr": "j",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Hilfsmittel für die Fehlersuche."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kabeltester",
+       "geprüftes Ersatzkabel",
+       "Verwaltungsoberfläche des Switches",
+       "Treibereinstellungen der Netzwerkkarte"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
