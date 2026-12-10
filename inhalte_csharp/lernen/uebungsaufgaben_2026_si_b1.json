@@ -814,7 +814,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte der Cloud-Kopie. Die Werte werden in GB, TB und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte der Cloud-Kopie. Die Werte werden in GB, TB und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -3341,7 +3341,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit dem Wert aus a) die Nutzkapazität in TB, die das System mindestens haben muss. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Nutzkapazität in TB, die das System nach vier Jahren mindestens haben muss. Falls Sie a) nicht lösen konnten, rechnen Sie mit 15 TB Datenmenge. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3349,10 +3349,16 @@
        "einheit": "TB",
        "ergebnis": 18.31,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 18.75
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "14,648 TB / 0,8 = 18,31 TB"
+       "14,648 TB / 0,8 = 18,31 TB",
+       "mit dem Vorgabewert: 15 TB / 0,8 = 18,75 TB"
       ],
       "hinweise": [
        {
@@ -3396,7 +3402,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Füllgrad des Systems aus ca) nach vier Jahren in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie den Füllgrad des Systems aus ca) nach vier Jahren in Prozent. Falls Sie a) oder ca) nicht lösen konnten, rechnen Sie mit 16 TB Datenmenge und 32 TB Nutzkapazität. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3404,10 +3410,16 @@
        "einheit": "%",
        "ergebnis": 61.04,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50.00
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "14,648 TB / 24 TB = 0,6104 = 61,04 %"
+       "14,648 TB / 24 TB = 0,6104 = 61,04 %",
+       "mit den Vorgabewerten: 16 TB / 32 TB = 50,00 %"
       ],
       "hinweise": [
        {
@@ -5468,7 +5480,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in €. Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 45.000,00 € ohne und 12.000,00 € mit Maßnahmen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in €. Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 45.000,00 € ohne und 11.000,00 € mit Maßnahmen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5477,7 +5489,7 @@
        "ergebnis": 12000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 15000.00
+       "ersatz_ergebnis": 16000.00
       },
       "ersatzwert": {
        "bezug": "1aa",
@@ -5486,7 +5498,7 @@
       "loesung": [
        "Senkung des erwarteten Schadens: 40.000,00 € − 10.000,00 € = 30.000,00 €",
        "30.000,00 € − 18.000,00 € = 12.000,00 €",
-       "mit den Vorgabewerten: 45.000,00 € − 12.000,00 € = 33.000,00 €; 33.000,00 € − 18.000,00 € = 15.000,00 €"
+       "mit den Vorgabewerten: 45.000,00 € − 11.000,00 € = 34.000,00 €; 34.000,00 € − 18.000,00 € = 16.000,00 €"
       ],
       "hinweise": [
        {
@@ -6659,7 +6671,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in €. Runden Sie auf zwei Nachkommastellen."
+       "Der Kunde erhält 5 % Nachlass auf den Nettobetrag. Berechnen Sie den neuen Bruttobetrag in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 19.000,00 € netto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6667,11 +6679,17 @@
        "einheit": "€",
        "ergebnis": 21321.23,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 21479.50
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "18.860,00 € · 0,95 = 17.917,00 €",
-       "17.917,00 € · 1,19 = 21.321,23 €"
+       "17.917,00 € · 1,19 = 21.321,23 €",
+       "mit dem Vorgabewert: 19.000,00 € · 0,95 · 1,19 = 21.479,50 €"
       ],
       "hinweise": [
        {
@@ -7685,10 +7703,10 @@
           "2.136,00",
           "2.136",
           "2136",
-          "2400,00",
-          "2.400,00",
-          "2.400",
-          "2400"
+          "2448,00",
+          "2.448,00",
+          "2.448",
+          "2448"
          ],
          "punkte": 2
         },
@@ -7708,7 +7726,7 @@
          "art": "zahl",
          "loesung": [
           "70,33",
-          "66,67"
+          "66,00"
          ],
          "punkte": 2
         }
@@ -7718,7 +7736,7 @@
        "Tiering: HDD-Stufe 40 TB − 4,8 TB = 35,2 TB; 6 · 180,00 € + 35,2 · 30,00 € = 1.080,00 € + 1.056,00 € = 2.136,00 €",
        "All-Flash: 40 · 180,00 € = 7.200,00 €",
        "Einsparung 5.064,00 €; 5.064 / 7.200 = 70,33 %",
-       "mit den Vorgabewerten: 8 · 180,00 € + 32 · 30,00 € = 2.400,00 €; (7.200 − 2.400) / 7.200 = 66,67 %"
+       "mit den Vorgabewerten: HDD-Stufe 40 TB − 6,4 TB = 33,6 TB; 8 · 180,00 € + 33,6 · 30,00 € = 1.440,00 € + 1.008,00 € = 2.448,00 €; (7.200 − 2.448) / 7.200 = 66,00 %"
       ]
      },
      {
@@ -8018,7 +8036,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.250 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
+       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.300 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
       ],
       "punkte": 4,
       "antwort": {
@@ -8055,7 +8073,7 @@
        "10 GbE: ein Port reicht nicht (1.125 < 1.200), zwei für die Leistung, ein dritter als Reserve: 3",
        "25 GbE: einer reicht, einer Reserve: 2",
        "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2",
-       "mit den Vorgabewerten: 10 GbE: ein Port reicht (1.250 ≥ 1.200), einer Reserve: 2; 25 GbE: 2"
+       "mit den Vorgabewerten: 10 GbE: ein Port reicht (1.300 ≥ 1.200), einer Reserve: 2; 25 GbE: 2"
       ]
      },
      {
@@ -11737,7 +11755,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und Euro. Runden Sie Geldbeträge auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und €. Runden Sie Geldbeträge auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -12992,7 +13010,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in €. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkosten beider Varianten für fünf Jahre in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 62.000,00 € SaaS-Gebühren für die Jahre 2 bis 5. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -13014,7 +13032,11 @@
          "art": "zahl",
          "loesung": [
           "82995,04",
-          "82.995,04"
+          "82.995,04",
+          "81400,00",
+          "81.400,00",
+          "81.400",
+          "81400"
          ],
          "punkte": 2
         }
@@ -13025,7 +13047,8 @@
       ],
       "loesung": [
        "eigen: 16.000 + 24.000 = 40.000,00 € sofort; je Jahr 24.000 · 0,2 = 4.800,00 € Pflege + 3.000,00 € Betrieb = 7.800,00 €; 40.000 + 5 · 7.800 = 79.000,00 €",
-       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe a), plus 5.000,00 € Einrichtung = 82.995,04 €"
+       "SaaS: Gebühren 77.995,04 € (Jahr 1 bis 5, siehe a), plus 5.000,00 € Einrichtung = 82.995,04 €",
+       "mit dem Vorgabewert: 14.400,00 € + 62.000,00 € + 5.000,00 € = 81.400,00 €"
       ]
      },
      {
@@ -14348,7 +14371,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Die Werte werden in Stunden und Euro angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Die Werte werden in Stunden und € angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14921,7 +14944,7 @@
    "herkunft": 124,
    "firma": "Stadtverwaltung Tannwiesel",
    "ausgangssituation": [
-    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
+    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend €. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
    ],
    "anlagen": [
     {
@@ -19132,7 +19155,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für die Erneuerung von Hand. Die Werte werden in Stunden und Euro angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte für die Erneuerung von Hand. Die Werte werden in Stunden und € angegeben, Anzahlen ohne Einheit. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -22344,7 +22367,7 @@
    "herkunft": 181,
    "firma": "Elektrobetrieb Lötkolben GmbH",
    "ausgangssituation": [
-    "Die Elektrobetrieb Lötkolben GmbH mit 18 Beschäftigten und 2,4 Mio. € Jahresumsatz schreibt im Jahr etwa 1.500 Ausgangsrechnungen, davon 60 % an Unternehmen und 40 % an Privatkunden. Bisher werden Rechnungen als PDF oder auf Papier verschickt."
+    "Die Elektrobetrieb Lötkolben GmbH mit 18 Beschäftigten und 2.400.000,00 € Jahresumsatz schreibt im Jahr etwa 1.500 Ausgangsrechnungen, davon 60 % an Unternehmen und 40 % an Privatkunden. Bisher werden Rechnungen als PDF oder auf Papier verschickt."
    ],
    "aufgabe": {
     "titel": "Handwerksbetrieb auf E-Rechnungen umstellen",
@@ -22367,7 +22390,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ab dem 1.1.2027: Mit 2,4 Mio. € Vorjahresumsatz liegt der Betrieb über der Grenze von 800.000,00 €; die Übergangsfrist endet für ihn Ende 2026. Rechnungen an Privatkunden sind nicht betroffen."
+       "Ab dem 1.1.2027: Mit 2.400.000,00 € Vorjahresumsatz liegt der Betrieb über der Grenze von 800.000,00 €; die Übergangsfrist endet für ihn Ende 2026. Rechnungen an Privatkunden sind nicht betroffen."
       ],
       "hinweise": [
        {
@@ -22751,7 +22774,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Die Werte werden in kWh, Euro und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die jährliche Einsparung und die statische Amortisationszeit. Die Werte werden in kWh, € und Jahren angegeben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -25520,7 +25543,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Die Werte werden in W, kWh und Euro angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby. Die Werte werden in W, kWh und € angegeben. Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -26155,7 +26178,7 @@
       },
       "loesung": [
        "28.735,20 € − 9.600,00 € − 3.600,00 € = 15.535,20 € für Strom",
-       "15.535,20 € / 39.420 kWh = 0,3941 € = 39,41 Cent"
+       "15.535,20 € / 39.420 kWh = 39,41 Cent"
       ],
       "hinweise": [
        {
@@ -29944,36 +29967,36 @@
      },
      {
       "nr": "c",
-      "operator": "ergaenzen",
+      "operator": "ermitteln",
       "text": [
-       "Die Leitung lässt die Schichten gestaffelt beginnen; die 110 Anmeldungen verteilen sich dann gleichmäßig auf 5 Minuten. Ergänzen Sie die Zahl der Desktops in der Anmeldung und die Last in IOPS."
+       "Die Leitung lässt die Schichten gestaffelt beginnen. Ermitteln Sie, wie viele Desktops höchstens gleichzeitig in der Anmeldung sein dürfen, damit dem Speichersystem eine Reserve von 1.000 IOPS bleibt."
       ],
       "punkte": 4,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Desktops gleichzeitig in der Anmeldung bei gestaffeltem Beginn (Anzahl)",
-         "art": "zahl",
-         "loesung": [
-          "33"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "Last des Speichersystems bei gestaffeltem Beginn in IOPS",
-         "art": "zahl",
-         "loesung": [
-          "4044"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "Desktops",
+       "ergebnis": 47,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "110 Anmeldungen / 300 s · 90 s = 33 Desktops gleichzeitig",
-       "33 · 80 IOPS = 2.640 IOPS; übrige 150 − 33 = 117 Desktops · 12 IOPS = 1.404 IOPS",
-       "zusammen 4.044 IOPS, etwa 67 % der Leistung"
+       "zulässige Last 6.000 IOPS − 1.000 IOPS = 5.000 IOPS",
+       "n · 80 IOPS + (150 − n) · 12 IOPS ≤ 5.000 IOPS, also 68 · n ≤ 3.200 und n ≤ 47,06",
+       "höchstens 47 Desktops gleichzeitig in der Anmeldung"
+      ],
+      "hinweise": [
+       {
+        "text": "zulässige Last aus Leistung und Reserve",
+        "punkte": 1
+       },
+       {
+        "text": "Last aus Anmeldungen und übrigen Desktops angesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Desktops abgerundet",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -31308,10 +31331,10 @@
          "punkte": 3
         },
         {
-         "name": "kritische Menge je Jahr in Audiominuten (Anzahl)",
+         "name": "kritische Menge je Jahr in Audiominuten",
          "art": "zahl",
          "loesung": [
-          "300000"
+          "300000,00"
          ],
          "punkte": 3
         }
@@ -32791,7 +32814,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die atypische, wenn die Ursache wirklich einmalig war (Kabeltrassen der ersten drei Märkte) und die Begehung stimmt; das am nächsten Markt prüfen. Unsicher bleibt, ob auch die Arbeitsweise zu teuer ist."
+       "Die atypische Prognose passt, wenn die Ursache wirklich einmalig war (Kabeltrassen der ersten drei Märkte) und die Begehung stimmt; das am nächsten Markt prüfen. Unsicher bleibt, ob auch die Arbeitsweise zu teuer ist."
       ],
       "hinweise": [
        {
@@ -34556,7 +34579,7 @@
          "punkte": 2
         },
         {
-         "name": "Überlast in Techniker-Tagen (Anzahl)",
+         "name": "Überlast in Techniker-Tagen",
          "art": "zahl",
          "loesung": [
           "4"
@@ -35188,7 +35211,7 @@
    ],
    "aufgabe": {
     "titel": "Meilensteintrend vor der Rübenkampagne",
-    "punkte": 22,
+    "punkte": 25,
     "einleitung": [
      "Jede Woche, die der Go-Live nach KW 37 liegt, kostet 3.400,00 € für Aushilfen, die Zeitfenster per Telefon vergeben."
     ],
@@ -35260,36 +35283,27 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Der Abstand zwischen Testbetrieb und Go-Live bleibt wie im letzten Bericht. Berechnen Sie die Kosten für die Aushilfen in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit KW 35 für den Testbetrieb. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten für die Aushilfen in €, wenn der Go-Live erst nach der Kampagne in KW 51 liegt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 13600.00,
+       "ergebnis": 47600.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10200.00
-      },
-      "anlagen": [
-       "1"
-      ],
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Abstand im letzten Bericht: 34 − 29 = 5 Wochen; Go-Live KW 36 + 5 = KW 41",
-       "4 Wochen nach KW 37: 4 · 3.400,00 € = 13.600,00 €",
-       "mit dem Vorgabewert: Go-Live KW 40, 3 Wochen, 10.200,00 €"
+       "KW 51 − KW 37 = 14 Wochen",
+       "14 · 3.400,00 € = 47.600,00 €"
       ],
       "hinweise": [
        {
-        "text": "Abstand Testbetrieb–Go-Live übertragen",
+        "text": "Wochen nach KW 37 gezählt",
         "punkte": 1
        },
        {
-        "text": "Wochen nach KW 37 bewertet",
+        "text": "mit den Kosten je Woche multipliziert",
         "punkte": 1
        }
       ]
@@ -35348,20 +35362,25 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Sie der Fabrikleitung einen festen Entscheidungstermin vorschlagen, an dem über einen Go-Live erst nach der Kampagne entschieden wird."
+       "Begründen Sie zwei Punkte: ob Sie einen Go-Live während der Kampagne in KW 41 oder nach der Kampagne in KW 51 empfehlen und unter welcher Bedingung. Falls Sie c) nicht lösen konnten, rechnen Sie mit 45.000,00 € für die Aushilfen bis KW 51."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 6,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 7
       },
       "loesung": [
-       "Ein Go-Live mitten in der Kampagne ist riskant, weil dann rund um die Uhr Lkw kommen. Mit einem festen Termin (z. B. Testbetrieb nicht bis KW 30 gestartet) lässt sich die telefonische Vergabe rechtzeitig planen, statt im letzten Moment zu improvisieren."
+       "KW 41 kostet 4 · 3.400,00 € = 13.600,00 €, KW 51 dagegen 47.600,00 €; ein Go-Live in der Kampagne spart über 30.000,00 €.",
+       "Bedingung: Der Testbetrieb an Entladestation 2 ist erfolgreich abgeschlossen, und die telefonische Vergabe bleibt in den ersten Tagen als Rückfallebene bereit; sonst ist ein Ausfall mitten im Lkw-Betrieb rund um die Uhr zu riskant und KW 51 die bessere Wahl."
       ],
       "hinweise": [
        {
-        "text": "Umstellung während der Kampagne riskant, Ersatzlösung rechtzeitig planbar",
+        "text": "Kosten beider Termine verglichen (folgerichtig)",
+        "punkte": 3
+       },
+       {
+        "text": "Bedingung: Testbetrieb abgeschlossen und Rückfallebene bereit",
         "punkte": 3
        }
       ]
@@ -36198,7 +36217,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie zwei Punkte: ob die Bibliothek EU-weit ausschreiben muss und ob sie den Auftrag in Einzelaufträge aufteilen darf, um unter dem Schwellenwert zu bleiben."
+       "Begründen Sie zwei Punkte: ob die Bibliothek EU-weit ausschreiben muss und ob sie den Auftrag in Einzelaufträge aufteilen darf, um unter dem Schwellenwert zu bleiben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 205.000,00 € Auftragswert."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -36208,7 +36227,8 @@
       },
       "loesung": [
        "Der Auftragswert liegt unter dem Schwellenwert; eine nationale Vergabe nach Unterschwellenvergabeordnung bzw. Landesrecht genügt.",
-       "Eine künstliche Aufteilung, um den Schwellenwert zu unterschreiten, ist verboten; maßgeblich ist der gesamte zusammengehörende Bedarf."
+       "Eine künstliche Aufteilung, um den Schwellenwert zu unterschreiten, ist verboten; maßgeblich ist der gesamte zusammengehörende Bedarf.",
+       "mit dem Vorgabewert: 205.000,00 € liegt ebenfalls unter 216.000,00 €; eine nationale Vergabe genügt"
       ],
       "hinweise": [
        {
@@ -36325,23 +36345,37 @@
      },
      {
       "nr": "f",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie, welches Angebot den Zuschlag erhält, obwohl es nicht das günstigste ist."
+       "Berechnen Sie den Angebotspreis von Angebot B in €, unter dem B bei sonst gleichen Angeboten den Zuschlag erhalten hätte. Falls Sie e) nicht lösen konnten, rechnen Sie mit 75,00 Gesamtpunkten für Angebot B. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
-      "angaben": 1,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 115500.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 116550.00
+      },
+      "ersatzwert": {
+       "bezug": "1e",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Angebot C hat die höchste Gesamtpunktzahl. Die Leistung zählt 60 %, der Preis nur 40 %; der Leistungsvorsprung von C wiegt den höheren Preis auf. Die Wertung wird im Vergabevermerk dokumentiert."
+       "B bleibt das günstigste Angebot und behält 100 Preispunkte und 74,80 Gesamtpunkte; sinkt sein Preis p, sinken die Preispunkte von A und C.",
+       "C: 0,4 · 100 · p / 210.000,00 € + 0,6 · 88 = 74,80, also 40 · p / 210.000,00 € = 22,00 und p = 115.500,00 €",
+       "A liegt bei diesem Preis mit 0,4 · 100 · 115.500,00 € / 196.000,00 € + 43,20 = 66,77 Punkten darunter.",
+       "mit dem Vorgabewert: 40 · p / 210.000,00 € = 22,20, p = 116.550,00 €"
       ],
       "hinweise": [
        {
-        "text": "Angebot mit der höchsten Gesamtpunktzahl aus e), Leistung wiegt schwerer als der Preis (folgerichtig)",
-        "punkte": 3
+        "text": "Preispunkte von C hängen vom Preis von B ab",
+        "punkte": 1
+       },
+       {
+        "text": "Gesamtpunkte von C gleich denen von B gesetzt",
+        "punkte": 1
        }
       ]
      }
@@ -36493,7 +36527,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Punkte zur Lizenz GPL: was Copyleft bedeutet und ob es die Frühförderstelle betrifft."
+       "Erläutern Sie zwei Punkte zur Copyleft-Lizenz der Nextcloud (AGPL-3.0): was Copyleft bedeutet und ob es die Frühförderstelle betrifft."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -36502,8 +36536,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Copyleft: Wer geänderte Software weitergibt, muss sie unter derselben Lizenz mit Quellcode weitergeben.",
-       "Die Frühförderstelle nutzt die Software nur selbst und gibt nichts weiter; das Copyleft spielt für sie keine Rolle."
+       "Copyleft: Wer geänderte Software weitergibt, muss sie unter derselben Lizenz mit Quellcode weitergeben; die AGPL zählt auch das Bereitstellen über ein Netzwerk als Weitergabe (LibreOffice steht dagegen unter der MPL-2.0).",
+       "Die Frühförderstelle nutzt die Nextcloud unverändert nur für ihre eigenen Mitarbeiterinnen und gibt nichts weiter; das Copyleft spielt für sie keine Rolle."
       ],
       "hinweise": [
        {
@@ -36607,46 +36641,41 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Der Einkauf vergleicht nur die Ausgaben beim Kauf der ersten Geräte. Ergänzen Sie die Beträge, die er sieht, in €. Runden Sie auf zwei Nachkommastellen."
+       "Der Einkauf vergleicht nur den Gerätepreis je Jahr der Nutzungsdauer. Ergänzen Sie diese Werte in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Ausgaben beim Kauf für Variante A mit Garantie in €",
+         "name": "Gerätepreis je Jahr Variante A in €",
          "art": "zahl",
          "loesung": [
-          "42480,00",
-          "42.480,00",
-          "42.480",
-          "42480"
+          "275,00",
+          "275"
          ],
          "punkte": 2
         },
         {
-         "name": "Ausgaben beim Kauf für Variante B (erste Generation) in €",
+         "name": "Gerätepreis je Jahr Variante B in €",
          "art": "zahl",
          "loesung": [
-          "13200,00",
-          "13.200,00",
-          "13.200",
-          "13200"
+          "183,33"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "A: 39.600,00 € + 2.880,00 € = 42.480,00 €",
-       "B: 24 · 550,00 € = 13.200,00 €; B wirkt um mehr als zwei Drittel billiger"
+       "A: 1.650,00 € / 6 Jahre = 275,00 €",
+       "B: 550,00 € / 3 Jahre = 183,33 €; B wirkt je Jahr um ein Drittel billiger"
       ]
      },
      {
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, bei welcher jährlichen Ausfallrate von Variante B beide Varianten über 6 Jahre gleich teuer wären, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 44.000,00 € TCO für Variante A. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, bei welcher jährlichen Ausfallrate von Variante B beide Varianten über 6 Jahre gleich teuer wären, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 44.500,00 € TCO für Variante A. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -36655,7 +36684,7 @@
        "ergebnis": 9.98,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10.06
+       "ersatz_ergebnis": 10.41
       },
       "ersatzwert": {
        "bezug": "1a",
@@ -36665,7 +36694,7 @@
        "B ohne Ausfälle: 26.400,00 € + 1.920,00 € + 1.560,00 € = 29.880,00 €",
        "Spielraum für Ausfälle: 43.891,20 € − 29.880,00 € = 14.011,20 €; 14.011,20 € / 975,00 € = 14,37 Ausfälle in 6 Jahren",
        "24 · 6 = 144 Gerätejahre; 14,37 / 144 · 100 = 9,98 % je Jahr",
-       "mit dem Vorgabewert: (44.000,00 € − 29.880,00 €) / 975,00 € / 144 · 100 = 10,06 %"
+       "mit dem Vorgabewert: (44.500,00 € − 29.880,00 €) / 975,00 € / 144 · 100 = 10,41 %"
       ],
       "hinweise": [
        {
@@ -36686,7 +36715,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Vergleich des Einkaufs zu einer falschen Entscheidung führen kann."
+       "Mit einer besseren Schutzhülle sinkt die Ausfallrate von B auf 12 % je Jahr. Begründen Sie, welche Variante Sie dann empfehlen. Falls Sie c) nicht lösen konnten, rechnen Sie mit einer Grenze von 11 %."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36695,11 +36724,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Einkauf sieht nur die Anschaffung; Ausfälle, Arbeitszeit, Ersatzgeräte und der Neukauf nach 3 Jahren fehlen. B wirkt viel billiger, ist über 6 Jahre aber deutlich teurer, weil die tatsächliche Ausfallrate weit über der Grenze aus c) liegt."
+       "12 % liegt über der Grenze von 9,98 % aus c); B bleibt über 6 Jahre teurer, A wird empfohlen. Dazu kommen Vorteile von A, die nicht in der Rechnung stehen, z. B. der Vorabaustausch.",
+       "mit dem Vorgabewert: 12 % liegt auch über 11 %, die Empfehlung bleibt A"
       ],
       "hinweise": [
        {
-        "text": "Folgekosten fehlen, deshalb ist B trotz niedrigem Kaufpreis teurer, weil die Ausfallrate über der Grenze aus c) liegt (folgerichtig)",
+        "text": "Ausfallrate mit der Grenze aus c) verglichen, A empfohlen (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -36946,7 +36976,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Eine Filialleiterin sagt: \"Meine Leute haben keine Zeit für Schulungen.\" Begründen Sie Ihre Antwort."
+       "Eine Filialleiterin sagt: \"Meine Leute haben keine Zeit für Schulungen.\" Begründen Sie, wie Sie auf den Einwand antworten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37153,7 +37183,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob Wagnis- und Gewinnzuschlag die zusätzlichen Selbstkosten aus e) auffangen."
+       "Begründen Sie, ob Wagnis- und Gewinnzuschlag die zusätzlichen Selbstkosten aus e) auffangen. Falls Sie b) oder e) nicht lösen konnten, rechnen Sie mit 2.000,00 € für Wagnis und Gewinn zusammen und 2.500,00 € zusätzlichen Selbstkosten."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37162,7 +37192,8 @@
        "zeilen": 4
       },
       "loesung": [
-       "Wagnis und Gewinn ergeben zusammen 877,80 € + 1.158,70 € = 2.036,50 €; die zusätzlichen Selbstkosten sind höher, der Vertrag bringt im ersten Jahr einen Verlust. Im Vertrag sollte ein Kontingent an Störungen stehen, darüber wird nach Aufwand abgerechnet."
+       "Wagnis und Gewinn ergeben zusammen 877,80 € + 1.158,70 € = 2.036,50 €; die zusätzlichen Selbstkosten sind höher, der Vertrag bringt im ersten Jahr einen Verlust. Im Vertrag sollte ein Kontingent an Störungen stehen, darüber wird nach Aufwand abgerechnet.",
+       "mit den Vorgabewerten: 2.000,00 € liegen unter 2.500,00 €; der Zuschlag reicht ebenfalls nicht"
       ],
       "hinweise": [
        {
@@ -37182,8 +37213,8 @@
    "herkunft": 274,
    "firma": "Konditorei Zuckerhut",
    "ausgangssituation": [
-    "Ihr Systemhaus beschäftigt 4 Techniker. Im Januar und Februar sind wie jedes Jahr etwa 180 Technikerstunden nicht verplant. Die Löhne sind fix und fallen auch ohne Aufträge an.",
-    "Die Konditoreikette Zuckerhut mit 16 Filialen möchte 32 neue Kassen aufbauen, einrichten und das Personal einweisen lassen. Die Hardware kauft sie selbst. Sie bietet 240,00 € netto je Kasse."
+    "Ihr Systemhaus beschäftigt 4 Techniker. Im Januar und Februar sind wie jedes Jahr genau 180 Technikerstunden nicht verplant. Die Löhne sind fix und fallen auch ohne Aufträge an.",
+    "Die Konditoreikette Zuckerhut mit 16 Filialen möchte 32 neue Kassen aufbauen, einrichten und das Personal einweisen lassen. Die Hardware kauft sie selbst. Sie bietet 240,00 € netto je Kasse und vergibt die 32 Kassen nur zusammen."
    ],
    "aufgabe": {
     "titel": "Kassentausch als Zusatzauftrag bewerten",
@@ -37268,9 +37299,9 @@
      },
      {
       "nr": "c",
-      "operator": "begruenden",
+      "operator": "beschreiben",
       "text": [
-       "Begründen Sie zwei Punkte: warum der Kassenauftrag trotz des Verlusts auf Vollkostenbasis sinnvoll ist, solange kein anderer Auftrag die Zeit braucht, und warum dieser Preis keine Dauerlösung ist."
+       "Beschreiben Sie zwei Punkte, die Sie im Auftrag mit der Konditorei regeln, weil sie die Hardware selbst kauft und die Montage in die freien Wochen fallen muss."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -37279,16 +37310,16 @@
        "zeilen": 7
       },
       "loesung": [
-       "Die Löhne fallen ohnehin an und die 160 benötigten Stunden passen in die 180 freien Stunden; jeder Preis über 50,00 € je Kasse bringt einen Deckungsbeitrag, der Fixkosten deckt.",
-       "Dauerhaft muss der Preis die Vollkosten decken, sonst entsteht ein Verlust, sobald die Techniker ausgelastet sind."
+       "Liefertermin der Kassen festlegen, z. B. bis Mitte Januar; kommen sie später, fällt die Montage in die ausgelastete Zeit und verdrängt besser bezahlte Arbeit.",
+       "Mehraufwand durch defekte oder fehlende Hardware wird nach Aufwand berechnet; Gewährleistung und Austausch der Geräte laufen über den Lieferanten der Konditorei."
       ],
       "hinweise": [
        {
-        "text": "freie Stunden und fixe Löhne: positiver Deckungsbeitrag deckt Fixkosten",
+        "text": "je richtiger Punkt, z. B. Liefertermin der Kassen vor der Montage in den freien Wochen",
         "punkte": 3
        },
        {
-        "text": "dauerhaft müssen die Vollkosten gedeckt sein",
+        "text": "je richtiger Punkt, z. B. Mehraufwand durch Hardwaremängel nach Aufwand",
         "punkte": 3
        }
       ]
@@ -37297,7 +37328,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Stammkunde aus b) meldet den Serverumzug im Februar mit 60 Stunden an. Der Umzug lässt sich nicht teilen, und beide Aufträge passen nicht zusammen in die freie Zeit. Berechnen Sie die neue Preisuntergrenze je Kasse in €. Runden Sie auf zwei Nachkommastellen."
+       "Der Stammkunde aus b) meldet den Serverumzug im Februar mit 60 Stunden an. Der Umzug lässt sich nicht teilen, und beide Aufträge passen nicht zusammen in die 180 freien Stunden. Berechnen Sie die neue Preisuntergrenze je Kasse in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -37309,7 +37340,8 @@
       },
       "loesung": [
        "Deckungsbeitrag Serverumzug: 60 · (95,00 € − 5,00 €) = 5.400,00 €; er entfällt bei Annahme des Kassenauftrags",
-       "je Kasse 5.400,00 € / 32 = 168,75 €; Preisuntergrenze 36,00 € + 14,00 € + 168,75 € = 218,75 €; der Preis von 240,00 € liegt darüber, der Kassenauftrag bleibt besser"
+       "je Kasse 5.400,00 € / 32 = 168,75 €; Preisuntergrenze 36,00 € + 14,00 € + 168,75 € = 218,75 €; der Preis von 240,00 € liegt darüber, der Kassenauftrag bleibt besser",
+       "Entweder-oder: Die Konditorei vergibt die 32 Kassen nur zusammen, und 160 h + 60 h = 220 h passen nicht in die 180 freien Stunden. Deshalb zählt der gesamte Deckungsbeitrag je Auftrag (Kassen 6.080,00 €, Umzug 5.400,00 €), nicht der Deckungsbeitrag je Stunde aus b)."
       ],
       "hinweise": [
        {
@@ -37330,7 +37362,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, welcher Anteil der Personalkosten für die Kassenmontage durch den Deckungsbeitrag gedeckt wird, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 6.000,00 € Deckungsbeitrag. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, welcher Anteil der Kosten der Technikerstunden zum Vollkostensatz für die Kassenmontage durch den Deckungsbeitrag gedeckt wird, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 6.000,00 € Deckungsbeitrag. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -37346,17 +37378,17 @@
        "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Personalkosten 32 · 5 h · 74,00 € = 11.840,00 €",
+       "Kosten der Technikerstunden 32 · 5 h · 74,00 € = 11.840,00 €",
        "6.080,00 € / 11.840,00 € = 51,35 %",
        "mit dem Vorgabewert: 6.000,00 € / 11.840,00 € = 50,68 %"
       ],
       "hinweise": [
        {
-        "text": "Personalkosten der 160 Stunden",
+        "text": "Kosten der 160 Technikerstunden zum Vollkostensatz",
         "punkte": 1
        },
        {
-        "text": "Deckungsbeitrag auf die Personalkosten bezogen",
+        "text": "Deckungsbeitrag auf diese Kosten bezogen",
         "punkte": 1
        }
       ]
@@ -37365,7 +37397,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Risiken, wenn Sie Aufträge unter den Vollkosten annehmen."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Montage in den 16 Filialen ohne Störung des Verkaufs planen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -37374,16 +37406,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Kunde erwartet den niedrigen Preis auch künftig; spätere Preiserhöhungen sind schwer durchzusetzen.",
-       "Werden die Techniker durch andere Aufträge ausgelastet, verdrängt der billige Auftrag besser bezahlte Arbeit; auf Dauer entstehen Verluste."
+       "Montage vor Ladenöffnung oder an Ruhetagen; je Filiale zuerst eine Kasse tauschen, die zweite verkauft weiter.",
+       "Die alte Kasse bleibt bis nach dem Test der neuen betriebsbereit; das Personal wird direkt bei der Inbetriebnahme eingewiesen."
       ],
       "hinweise": [
        {
-        "text": "je richtiges Risiko, z. B. Kunde erwartet den niedrigen Preis auch künftig",
+        "text": "je richtige Maßnahme, z. B. Montage vor Ladenöffnung und Kassen nacheinander tauschen",
         "punkte": 2
        },
        {
-        "text": "je richtiges Risiko, z. B. verdrängt später besser bezahlte Aufträge",
+        "text": "je richtige Maßnahme, z. B. alte Kasse bis zum erfolgreichen Test bereithalten",
         "punkte": 2
        }
       ]
