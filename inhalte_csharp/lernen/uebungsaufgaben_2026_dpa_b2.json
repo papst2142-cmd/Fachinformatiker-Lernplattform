@@ -31504,6 +31504,1145 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u600",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 600,
+   "firma": "Veterinärlabor Sander",
+   "ausgangssituation": [
+    "Das Veterinärlabor Sander möchte seine Analysedaten zusätzlich außer Haus in einem Cloud-Speicher in Deutschland sichern. Der Datenbestand beträgt 2 TB; täglich kommen etwa 15 GB an neuen und geänderten Daten hinzu."
+   ],
+   "aufgabe": {
+    "titel": "Erstsicherung und tägliche Übertragung eines Labors in einen Cloud-Speicher über eine schmale Leitung planen",
+    "punkte": 20,
+    "einleitung": [
+     "Der Internetanschluss hat 40 Mbit/s im Upload und 100 Mbit/s im Download. Tagsüber wird die Leitung für den Versand von Befunden gebraucht; die Sicherung darf nur zwischen 20:00 und 6:00 Uhr laufen. Rechnen Sie mit 1 TB = 10^12 Byte und 1 GB = 10^9 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Vorteil einer Sicherung in einen Cloud-Speicher für das Labor."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Cloud-Sicherung liegt räumlich getrennt und ist vor Brand, Wasser oder Diebstahl im Labor geschützt. Sie erfüllt die Anforderung „eine Kopie außer Haus“ der 3-2-1-Regel ohne Transport von Datenträgern."
+      ],
+      "hinweise": [
+       {
+        "text": "räumlich getrennt, Schutz bei Brand oder Diebstahl, Kopie außer Haus ohne Transport",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen, die das Labor an den Anbieter stellen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Rechenzentrum in der EU mit Vertrag zur Auftragsverarbeitung",
+       "Verschlüsselung vor der Übertragung, Schlüssel nur beim Labor",
+       "Versionierung oder unveränderbare Sicherungen gegen Schadsoftware",
+       "zugesicherte Verfügbarkeit und Wiederherstellungswege"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der ersten Vollsicherung über die Leitung in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 111.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 10^12 Byte · 8 = 16 · 10^12 Bit; 16 · 10^12 / 40 · 10^6 Bit/s = 400 000 Sekunden = rund 111,1 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in Bit (mal 8), Upload 40 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Nächte, die die erste Vollsicherung braucht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nächte",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Das Fenster hat 10 Stunden je Nacht; 111,1 / 10 = 11,1, also 12 Nächte"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Stunden je Nacht, auf ganze Nächte aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der täglichen Übertragung von 15 GB in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 · 10^9 · 8 = 120 · 10^9 Bit; 120 · 10^9 / 40 · 10^6 = 3 000 Sekunden = 50 Minuten; das passt deutlich in das Fenster von 10 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnung mit Upload",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Vorgehen für die Erstsicherung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein verschlüsselter Datenträger wird per Kurier an den Anbieter geschickt und dort eingespielt (Seeding). Danach werden nur noch die täglichen Änderungen übertragen."
+      ],
+      "hinweise": [
+       {
+        "text": "verschlüsselter Datenträger per Kurier einspielen, danach nur Änderungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer vollständigen Wiederherstellung über den Download in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 44.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16 · 10^12 Bit / 100 · 10^6 Bit/s = 160 000 Sekunden = rund 44,4 Stunden, also fast zwei Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Download 100 Mbit/s verwendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Sicherung das Labor zusätzlich zur Cloud-Sicherung braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Wiederherstellung über die Leitung dauert fast zwei Tage. Für schnelle Wiederherstellungen im Alltag braucht das Labor zusätzlich eine lokale Sicherung, z. B. auf einem Sicherungsserver in einem anderen Brandabschnitt; die Cloud dient als Kopie für den Katastrophenfall."
+      ],
+      "hinweise": [
+       {
+        "text": "lokale Sicherung, weil Wiederherstellung über die Leitung zu lange dauert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u601",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 601,
+   "firma": "Wohnungsgenossenschaft Efeuhaus",
+   "ausgangssituation": [
+    "In der Wohnungsgenossenschaft Efeuhaus werden Zugriffsrechte bisher per Zuruf an die IT vergeben. Niemand weiß, wer wann welches Recht erhalten hat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Künftiges Verfahren",
+     "zeilen": [
+      "Eine Mitarbeiterin stellt im Ticketsystem einen Antrag mit Datenbestand, Zweck und Dauer. Die Führungskraft prüft den Antrag.",
+      "Lehnt sie ab, wird die Mitarbeiterin informiert und das Verfahren endet. Stimmt sie zu, prüft das System die Klassifizierung des Datenbestands.",
+      "Ist er „vertraulich“, muss zusätzlich der Data Owner zustimmen. Lehnt er ab, endet das Verfahren ebenfalls mit einer Information.",
+      "Nach allen Zustimmungen richtet die IT das Recht befristet ein und informiert die Mitarbeiterin.",
+      "Erfahrungswerte: Führungskraft entscheidet im Mittel nach 1 Tag, Data Owner nach 2 Tagen, die IT braucht 0,5 Tage. 40 % der Anträge betreffen vertrauliche Daten."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Antragsverfahren für Zugriffe auf Mieterdaten einer Wohnungsgenossenschaft in BPMN modellieren",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 beschreibt das künftige Verfahren und die Erfahrungswerte. Ablehnungen bleiben bei der Rechnung unberücksichtigt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Verfahren als BPMN-Prozess in Textform mit Start- und Endereignissen, Aufgaben, Gateways und Lanes für die Rollen."
+      ],
+      "punkte": 8,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Zugriff benötigt) -> [Antrag mit Datenbestand, Zweck und Dauer stellen] -> [Antrag prüfen (Führungskraft)] -> <XOR: zugestimmt?>",
+       "nein -> [Mitarbeiterin über Ablehnung informieren] -> (Ende: Antrag abgelehnt)",
+       "ja -> <XOR: Datenbestand vertraulich?> ja -> [Antrag prüfen (Data Owner)] -> <XOR: zugestimmt?> nein -> [informieren] -> (Ende: abgelehnt); ja bzw. nicht vertraulich -> <XOR: Zusammenführen>",
+       "<XOR: Zusammenführen> -> [Recht befristet einrichten (IT)] -> [Mitarbeiterin informieren] -> (Ende: Zugriff eingerichtet)",
+       "Lanes: Mitarbeiterin, Führungskraft, Data Owner, IT."
+      ],
+      "hinweise": [
+       {
+        "text": "Startereignis und Aufgabe Antrag stellen",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung Führungskraft mit XOR-Gateway",
+        "punkte": 1
+       },
+       {
+        "text": "Ablehnung: informieren und Endereignis",
+        "punkte": 1
+       },
+       {
+        "text": "XOR-Gateway vertraulich",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung Data Owner mit XOR und Ablehnungsende",
+        "punkte": 1
+       },
+       {
+        "text": "Zusammenführung der Wege",
+        "punkte": 1
+       },
+       {
+        "text": "IT richtet befristet ein, informiert, Endereignis",
+        "punkte": 1
+       },
+       {
+        "text": "Lanes für die vier Rollen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Durchlaufzeit eines genehmigten Antrags für interne Daten in Tagen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 1.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 + 0,5 = 1,5 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Führungskraft plus IT",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Durchlaufzeit eines genehmigten Antrags für vertrauliche Daten in Tagen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 3.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 + 2 + 0,5 = 3,5 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzlich Data Owner",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gewichteten Mittelwert der Durchlaufzeit in Tagen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 2.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,6 · 1,5 + 0,4 · 3,5 = 0,9 + 1,4 = 2,3 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichte 0,6 und 0,4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Verfahren den Grundsatz der Datensparsamkeit unterstützt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Im Antrag müssen Zweck und Dauer angegeben werden; jede Person erhält nur die Daten, die sie für eine bestimmte Aufgabe braucht, und nur so lange wie nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "Zweck und Dauer im Antrag, nur nötige Daten und befristet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Verfahren die Nachvollziehbarkeit unterstützt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jedes Recht hat ein Ticket mit Antragstellerin, Zustimmungen und Datum; damit lässt sich jederzeit belegen, wer warum Zugriff hatte."
+      ],
+      "hinweise": [
+       {
+        "text": "Ticket mit Antrag, Zustimmungen und Datum belegt jeden Zugriff",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Ergänzung, damit befristete Rechte nicht vergessen werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das System entzieht befristete Rechte am Ablaufdatum automatisch und erinnert eine Woche vorher an eine mögliche Verlängerung, die wieder genehmigt werden muss."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Ergänzung mit Beschreibung, z. B. automatischer Entzug am Ablaufdatum, Erinnerung und neue Genehmigung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u602",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 602,
+   "firma": "Weinbauverband Mittelhang",
+   "ausgangssituation": [
+    "Der Weinbauverband Mittelhang betreibt 8 Wetterstationen in den Weinbergen. Jede Station misst alle 10 Minuten Temperatur, Luftfeuchte, Niederschlag und Blattnässe. Winzer, ein Beratungsdienst für Pflanzenschutz und eine Hochschule sollen die Daten nutzen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Beschreibung",
+     "zeilen": [
+      "{",
+      "  \"name\": \"wetter_2026.csv\",",
+      "  \"stand\": \"Okt\",",
+      "  \"spalten\": [\"st\", \"ts\", \"t\", \"rf\", \"n\", \"bn\"]",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Metadaten für die Wetterstationen eines Weinbauverbands als JSON-Beschreibung ergänzen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die bisherige Beschreibung einer Datei. Nutzer fragen regelmäßig nach, in welcher Einheit der Niederschlag angegeben ist und wo die Station „st 5“ steht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum aussagekräftige Metadaten für die zwei FAIR-Prinzipien Auffindbarkeit und Wiederverwendbarkeit entscheidend sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auffindbarkeit: Erst Titel, Beschreibung und Schlagworte machen einen Datensatz über eine Suche auffindbar.",
+       "Wiederverwendbarkeit: Ohne Einheiten, Zeitbezug und Lizenz kann niemand die Werte ohne Rückfrage richtig verstehen und weiterverwenden."
+      ],
+      "hinweise": [
+       {
+        "text": "Auffindbarkeit über Titel und Beschreibung in der Suche",
+        "punkte": 2
+       },
+       {
+        "text": "Wiederverwendbarkeit braucht Einheiten, Zeitbezug und Lizenz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Mängel der bisherigen Beschreibung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Name sagt nichts über den Inhalt.",
+       "„Okt“ ist kein eindeutiges Datum.",
+       "Die Spaltenkürzel sind unverständlich und ohne Einheiten.",
+       "Es fehlen Herausgeber, Kontakt, Lizenz, Zeitzone und Angaben zu den Stationen."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Mangel mit Beschreibung, z. B. Name ohne Inhalt",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Mangel mit Beschreibung, z. B. „Okt“ kein eindeutiges Datum",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Mangel mit Beschreibung, z. B. Spaltenkürzel ohne Bedeutung und Einheit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen vollständigen Metadatensatz in JSON mit Titel, Beschreibung, Herausgeber, Kontakt, Lizenz, Zeitraum, Aktualisierung, räumlichem Bezug und einer Beschreibung jeder Spalte mit Einheit."
+      ],
+      "punkte": 9,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 14
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "{",
+       "  \"titel\": \"Wetterdaten der Stationen des Weinbauverbands Mittelhang 2026\",",
+       "  \"beschreibung\": \"Messwerte im 10-Minuten-Takt von 8 Stationen in den Weinbergen\",",
+       "  \"herausgeber\": \"Weinbauverband Mittelhang\", \"kontakt\": \"daten@weinbau-mittelhang.example\",",
+       "  \"lizenz\": \"CC BY 4.0\",",
+       "  \"zeitraum\": {\"von\": \"2026-01-01\", \"bis\": \"2026-12-31\"}, \"aktualisierung\": \"täglich\", \"stand\": \"2026-10-29\",",
+       "  \"raeumlicher_bezug\": \"siehe stationen.csv\",",
+       "  \"spalten\": [",
+       "    {\"name\": \"station_id\", \"beschreibung\": \"Kennung der Station\"},",
+       "    {\"name\": \"zeitpunkt\", \"beschreibung\": \"Messzeitpunkt nach ISO 8601 in UTC\"},",
+       "    {\"name\": \"temperatur_c\", \"einheit\": \"°C\"}, {\"name\": \"luftfeuchte_prozent\", \"einheit\": \"%\"},",
+       "    {\"name\": \"niederschlag_mm\", \"einheit\": \"mm je 10 Minuten\"}, {\"name\": \"blattnaesse_min\", \"einheit\": \"Minuten nass je 10 Minuten\"}",
+       "  ]",
+       "}"
+      ],
+      "hinweise": [
+       {
+        "text": "Titel und Beschreibung",
+        "punkte": 1
+       },
+       {
+        "text": "Herausgeber und Kontakt",
+        "punkte": 1
+       },
+       {
+        "text": "Lizenz",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitraum als eindeutige Datumsangaben",
+        "punkte": 1
+       },
+       {
+        "text": "Aktualisierung",
+        "punkte": 1
+       },
+       {
+        "text": "räumlicher Bezug",
+        "punkte": 1
+       },
+       {
+        "text": "verständliche Spaltennamen mit Beschreibung",
+        "punkte": 1
+       },
+       {
+        "text": "Einheit je Messspalte",
+        "punkte": 1
+       },
+       {
+        "text": "gültiges JSON",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Datensätze (Zeilen) je Jahr für alle Stationen bei 365 Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Datensätze",
+       "ergebnis": 420480,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 60 / 10 = 144 Messungen je Station und Tag; 8 · 144 · 365 = 420 480 Datensätze"
+      ],
+      "hinweise": [
+       {
+        "text": "144 Messungen je Station und Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Stationsdaten (Lage, Höhe) bereitgestellt werden, ohne sie in jeder Zeile zu wiederholen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Stationsdaten stehen in einer eigenen Datei stationen.csv mit station_id, Name, Breite, Länge, Höhe über NN und Inbetriebnahme. Die Messdaten verweisen nur über station_id darauf; eine Änderung erfolgt nur an einer Stelle."
+      ],
+      "hinweise": [
+       {
+        "text": "eigene Stationsdatei, Verweis über station_id, keine Redundanz",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u603",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 603,
+   "firma": "Getränkehersteller Quellbrunn",
+   "ausgangssituation": [
+    "Der Getränkehersteller Quellbrunn dokumentiert die Abhängigkeiten seiner Datenobjekte in einer Tabelle. Jede Zeile bedeutet: Das Objekt liest Daten aus der Quelle. Im ERP-System soll die Tabelle, aus der stg_erp geladen wird, umgebaut werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle abhaengigkeit",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "abhaengigkeit",
+       "spalten": [
+        {
+         "name": "objekt",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "quelle",
+         "typ": "TEXT",
+         "pk": true
+        }
+       ],
+       "zeilen": [
+        [
+         "bericht_umsatz",
+         "v_umsatz_monat"
+        ],
+        [
+         "v_umsatz_monat",
+         "fakt_verkauf"
+        ],
+        [
+         "v_umsatz_monat",
+         "dim_zeit"
+        ],
+        [
+         "fakt_verkauf",
+         "stg_kasse"
+        ],
+        [
+         "fakt_verkauf",
+         "stg_online"
+        ],
+        [
+         "dim_produkt",
+         "stg_erp"
+        ],
+        [
+         "bericht_lager",
+         "dim_produkt"
+        ],
+        [
+         "bericht_lager",
+         "fakt_bestand"
+        ],
+        [
+         "fakt_bestand",
+         "stg_erp"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Herkunft und Wirkung von Tabellen eines Getränkeherstellers mit rekursiver Abfrage ermitteln",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabelle abhaengigkeit. Die Datenbank unterstützt WITH RECURSIVE."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Tabelle die Data Lineage abbildet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jede Zeile ist eine Kante in einem gerichteten Graphen von der Quelle zum lesenden Objekt. Alle Kanten zusammen zeigen den Weg der Daten vom Vorsystem bis zum Bericht."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilen als Kanten eines gerichteten Graphen, Weg vom Vorsystem zum Bericht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Analysearten Herkunftsanalyse und Auswirkungsanalyse."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Herkunftsanalyse: von einem Bericht rückwärts zu allen Quellen, z. B. um einen falschen Wert zu erklären.",
+       "Auswirkungsanalyse: von einer Quelle vorwärts zu allen abhängigen Objekten, z. B. vor einer Änderung."
+      ],
+      "hinweise": [
+       {
+        "text": "Herkunft: rückwärts vom Bericht zu den Quellen",
+        "punkte": 2
+       },
+       {
+        "text": "Auswirkung: vorwärts von der Quelle zu abhängigen Objekten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine rekursive SQL-Abfrage, die alle Quellen von bericht_umsatz mit ihrer Stufe liefert (Spalten objekt, stufe; direkte Quelle = Stufe 1)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH RECURSIVE herkunft(objekt, stufe) AS (SELECT quelle, 1 FROM abhaengigkeit WHERE objekt = 'bericht_umsatz' UNION ALL SELECT a.quelle, h.stufe + 1 FROM abhaengigkeit a JOIN herkunft h ON a.objekt = h.objekt) SELECT objekt, stufe FROM herkunft",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 4,
+       "gegenproben": [
+        "SELECT quelle AS objekt, 1 AS stufe FROM abhaengigkeit WHERE objekt = 'bericht_umsatz'",
+        "WITH RECURSIVE herkunft(objekt, stufe) AS (SELECT quelle, 1 FROM abhaengigkeit WHERE objekt = 'bericht_umsatz' UNION ALL SELECT a.quelle, h.stufe FROM abhaengigkeit a JOIN herkunft h ON a.objekt = h.objekt) SELECT objekt, stufe FROM herkunft"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WITH RECURSIVE herkunft(objekt, stufe) AS (",
+       "  SELECT quelle, 1 FROM abhaengigkeit WHERE objekt = 'bericht_umsatz'",
+       "  UNION ALL",
+       "  SELECT a.quelle, h.stufe + 1",
+       "  FROM abhaengigkeit a JOIN herkunft h ON a.objekt = h.objekt",
+       ")",
+       "SELECT objekt, stufe FROM herkunft ORDER BY stufe, objekt;",
+       "Ergebnis: v_umsatz_monat (1), dim_zeit (2), fakt_verkauf (2), stg_kasse (3), stg_online (3)."
+      ],
+      "hinweise": [
+       {
+        "text": "Startteil mit objekt = 'bericht_umsatz' und Stufe 1",
+        "punkte": 1
+       },
+       {
+        "text": "rekursiver Teil mit stufe + 1 über a.objekt = h.objekt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine rekursive SQL-Abfrage, die alle Objekte liefert, die vom Umbau von stg_erp betroffen sind, jedes nur einmal (Spalte objekt)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH RECURSIVE wirkung(objekt) AS (SELECT objekt FROM abhaengigkeit WHERE quelle = 'stg_erp' UNION SELECT a.objekt FROM abhaengigkeit a JOIN wirkung w ON a.quelle = w.objekt) SELECT objekt FROM wirkung",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT objekt FROM abhaengigkeit WHERE quelle = 'stg_erp'",
+        "WITH RECURSIVE wirkung(objekt) AS (SELECT quelle FROM abhaengigkeit WHERE objekt = 'stg_erp' UNION SELECT a.quelle FROM abhaengigkeit a JOIN wirkung w ON a.objekt = w.objekt) SELECT objekt FROM wirkung"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WITH RECURSIVE wirkung(objekt) AS (",
+       "  SELECT objekt FROM abhaengigkeit WHERE quelle = 'stg_erp'",
+       "  UNION",
+       "  SELECT a.objekt FROM abhaengigkeit a JOIN wirkung w ON a.quelle = w.objekt",
+       ")",
+       "SELECT objekt FROM wirkung ORDER BY objekt;",
+       "Ergebnis: bericht_lager, dim_produkt, fakt_bestand. UNION statt UNION ALL sorgt dafür, dass bericht_lager trotz zweier Wege nur einmal erscheint."
+      ],
+      "hinweise": [
+       {
+        "text": "UNION statt UNION ALL, damit jedes Objekt nur einmal erscheint",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Grenzen einer von Hand gepflegten Abhängigkeitstabelle."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur so aktuell wie ihre Pflege, neue Views fehlen leicht",
+       "keine Abhängigkeiten zwischen einzelnen Spalten",
+       "Art der Transformation fehlt",
+       "Fehler beim Eintragen fallen nicht auf"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u604",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 604,
+   "firma": "Wasserverband Unterlauf",
+   "ausgangssituation": [
+    "Der Wasserverband Unterlauf stellt Pegelstände über eine Schnittstelle für Feuerwehr und Hochwasserdienst bereit. Ein Überwachungsdienst ruft die Schnittstelle alle 5 Minuten auf und speichert das Ergebnis."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle pruefung",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "pruefung",
+       "spalten": [
+        {
+         "name": "zeitpunkt",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "status_code",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "antwort_ms",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "2026-10-05 08:00",
+         200,
+         180
+        ],
+        [
+         "2026-10-05 08:05",
+         200,
+         240
+        ],
+        [
+         "2026-10-05 08:10",
+         503,
+         95
+        ],
+        [
+         "2026-10-05 08:15",
+         200,
+         2600
+        ],
+        [
+         "2026-10-05 08:20",
+         200,
+         200
+        ],
+        [
+         "2026-10-06 08:00",
+         200,
+         170
+        ],
+        [
+         "2026-10-06 08:05",
+         200,
+         1900
+        ],
+        [
+         "2026-10-06 08:10",
+         null,
+         null
+        ],
+        [
+         "2026-10-06 08:15",
+         200,
+         165
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verfügbarkeit der Pegeldaten-Schnittstelle eines Wasserverbands aus Prüfprotokollen berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Eine Prüfung gilt als erfolgreich, wenn Status 200 zurückkommt und die Antwortzeit höchstens 2 000 ms beträgt. Bei Zeitüberschreitung sind status_code und antwort_ms NULL. Anlage 1 zeigt einen Auszug."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Antwortzeit in die Verfügbarkeit einfließt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für Feuerwehr und Hochwasserdienst ist eine Schnittstelle, die erst nach mehreren Sekunden antwortet, praktisch nicht nutzbar, etwa weil ihre Programme vorher abbrechen. Deshalb zählt eine zu langsame Antwort wie ein Ausfall."
+      ],
+      "hinweise": [
+       {
+        "text": "zu langsame Antwort praktisch nicht nutzbar, zählt wie ein Ausfall",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: einen Vorteil und einen Nachteil der Messung durch regelmäßige Prüfaufrufe von außen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vorteil: Die Prüfaufrufe messen die Sicht der Nutzer einschließlich Netz und Firewall und laufen automatisch.",
+       "Nachteil: Ausfälle zwischen zwei Aufrufen werden nicht oder nur ungenau erfasst; ein Ausfall des Überwachungsdienstes kann als Ausfall der Schnittstelle erscheinen."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. Vorteil: Sicht der Nutzer mit Netz und Firewall, automatisch",
+        "punkte": 3
+       },
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. Nachteil: Ausfälle zwischen den Aufrufen ungenau oder Ausfall der Überwachung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Tag die Zahl der Prüfungen, die Zahl der erfolgreichen Prüfungen und die Quote in Prozent mit einer Nachkommastelle liefert (Spalten tag, pruefungen, erfolgreich, quote)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT date(zeitpunkt) AS tag, COUNT(*) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 4,
+       "gegenproben": [
+        "SELECT date(zeitpunkt) AS tag, COUNT(*) AS pruefungen, SUM(CASE WHEN status_code = 200 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)",
+        "SELECT date(zeitpunkt) AS tag, COUNT(status_code) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(status_code), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT date(zeitpunkt) AS tag,",
+       "  COUNT(*) AS pruefungen,",
+       "  SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich,",
+       "  ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote",
+       "FROM pruefung",
+       "GROUP BY date(zeitpunkt);",
+       "Ergebnis: 2026-10-05 | 5 | 3 | 60.0 und 2026-10-06 | 4 | 3 | 75.0. Zeilen mit NULL ergeben in der CASE-Bedingung nicht wahr und zählen als nicht erfolgreich."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitüberschreitung (NULL) zählt als Prüfung, aber nicht als erfolgreich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "An einem vollständigen Tag wurden 288 Prüfungen durchgeführt, davon 6 nicht erfolgreich (Angabe in Prozent). Berechnen Sie die Verfügbarkeit. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 97.92,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 - 6 / 288 = 282 / 288 = 0,979167, also rund 97,92 %"
+      ],
+      "hinweise": [
+       {
+        "text": "erfolgreiche geteilt durch alle Prüfungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die geschätzte Ausfallzeit an diesem Tag in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jede Prüfung steht für 5 Minuten: 6 · 5 = 30 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "je Prüfung 5 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Genauigkeit dieser Schätzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Beginn und Ende eines Ausfalls liegen zwischen zwei Prüfungen; die Schätzung ist je Ausfallereignis um etwa plus oder minus 5 Minuten ungenau. Kurze Ausfälle unter 5 Minuten können ganz übersehen werden; genauer wird es mit kürzerem Intervall oder mit den Zugriffsprotokollen."
+      ],
+      "hinweise": [
+       {
+        "text": "Ungenauigkeit etwa ein Prüfintervall je Ausfall, kurze Ausfälle übersehen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
