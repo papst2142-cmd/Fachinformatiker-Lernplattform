@@ -336,7 +336,7 @@
        "Erläutern Sie für jedes der drei Geräte, welche Fassung von wartungskosten() aufgerufen wird."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -2797,7 +2797,7 @@
        "Beschreiben Sie drei weitere Maßnahmen, die den Schaden bei einer Schwachstelle begrenzen oder sie verhindern."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -2864,7 +2864,7 @@
        "Beschreiben Sie drei Schwächen der bestehenden Lösung."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -4401,7 +4401,7 @@
        "Erläutern Sie drei Schwächen (Code Smells) der Methode mit ihrem jeweiligen Risiko."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -5154,7 +5154,7 @@
        "Erläutern Sie die drei Merkmale, die Konfig zu einem Singleton machen."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -6000,7 +6000,7 @@
        "Beschreiben Sie drei weitere Schutzmaßnahmen auf Ebene von Cookie, Browser und Eingabe."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -6066,7 +6066,7 @@
        "Beschreiben Sie drei Risiken des Codes."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
@@ -7490,7 +7490,7 @@
        "Erläutern Sie drei Nachteile der bisherigen Lösung mit einer Ganzzahl."
       ],
       "punkte": 6,
-      "angaben": 2,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
