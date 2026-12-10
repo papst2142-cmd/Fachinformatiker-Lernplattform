@@ -22554,6 +22554,775 @@
    }
   },
   {
+   "kennung": "si_b1_u184",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 184,
+   "firma": "Landmaschinenhandel Pflugschar GmbH",
+   "ausgangssituation": [
+    "Ihr Systemhaus ersetzt die Firewall der Landmaschinenhandel Pflugschar GmbH durch einen Hochverfügbarkeitscluster. Für die Vorgänge liegen Schätzungen in Stunden vor (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schätzungen der Vorgänge in Stunden",
+     "spalten": [
+      "Vorgang",
+      "optimistisch",
+      "wahrscheinlich",
+      "pessimistisch"
+     ],
+     "zeilen": [
+      [
+       "A Regelwerk analysieren und bereinigen",
+       "14",
+       "16",
+       "24"
+      ],
+      [
+       "B neue Firewalls grundkonfigurieren",
+       "6",
+       "8",
+       "16"
+      ],
+      [
+       "C Regeln und VPN-Verbindungen übertragen",
+       "16",
+       "20",
+       "36"
+      ],
+      [
+       "D Test im Labor",
+       "8",
+       "11",
+       "20"
+      ],
+      [
+       "E Umschaltung vor Ort",
+       "3",
+       "4",
+       "11"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Firewall-Umstellung mit der Drei-Punkt-Schätzung planen",
+    "punkte": 20,
+    "einleitung": [
+     "Nach der Drei-Punkt-Schätzung (PERT) gilt: erwartete Dauer = (optimistisch + 4 · wahrscheinlich + pessimistisch) / 6. Der Stundensatz beträgt 95 €. Der Kunde bietet für die Umschaltung ein Wartungsfenster von Samstag 23:00 Uhr bis Sonntag 3:00 Uhr an."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die erwartete Dauer jedes Vorgangs nach der Drei-Punkt-Schätzung und den Gesamtaufwand (Angaben in Stunden)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Vorgang A in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "17"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vorgang B in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vorgang C in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "22"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vorgang D in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vorgang E in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Gesamtaufwand in Stunden",
+         "art": "zahl",
+         "loesung": [
+          "65"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: (14 + 4 · 16 + 24) / 6 = 102 / 6 = 17 h",
+       "B: (6 + 32 + 16) / 6 = 9 h",
+       "C: (16 + 80 + 36) / 6 = 22 h",
+       "D: (8 + 44 + 20) / 6 = 12 h",
+       "E: (3 + 16 + 11) / 6 = 5 h",
+       "17 + 9 + 22 + 12 + 5 = 65 h"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die Kosten nach der Drei-Punkt-Schätzung über den Kosten einer Planung liegen, die nur die wahrscheinlichen Werte nutzt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 570,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "wahrscheinliche Werte: 16 + 8 + 20 + 11 + 4 = 59 h",
+       "(65 h − 59 h) · 95 € = 570,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der wahrscheinlichen Werte",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz der Stunden mal Stundensatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, ob das angebotene Wartungsfenster für Vorgang E ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Fenster dauert 4 Stunden. Die erwartete Dauer von Vorgang E liegt darüber, der pessimistische Wert mit 11 Stunden weit darüber. Das Fenster reicht nicht: Ein längeres Fenster vereinbaren oder vorab so viel vorbereiten, dass vor Ort weniger Arbeit anfällt."
+      ],
+      "hinweise": [
+       {
+        "text": "Fenster von 4 Stunden kürzer als erwartete Dauer, reicht nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Inhalte des Umschaltplans."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Einzelschritte mit Uhrzeiten",
+       "fester Entscheidungszeitpunkt für den Rückfall auf die alte Firewall",
+       "Testfälle nach der Umschaltung (VPN, Mail, Webzugriff, Anwendungen)",
+       "Ansprechpartner und Erreichbarkeit",
+       "Sicherung der Konfigurationen beider Systeme",
+       "Verantwortliche je Schritt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, mit denen Sie das Risiko der Umschaltung senken."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alte Firewall nur abstecken, nicht abbauen",
+       "Regelwerk vorher im Labor mit echten Verbindungen testen",
+       "Checkliste und Vier-Augen-Prinzip",
+       "Kabel und Anschlüsse vorab beschriften",
+       "Nutzer mit Fernzugriff und VPN-Partner vorher informieren",
+       "Änderung über den Change-Prozess genehmigen lassen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u185",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 185,
+   "firma": "Großbäckerei Krustenglück GmbH",
+   "ausgangssituation": [
+    "Die Großbäckerei Krustenglück GmbH mit 600 Beschäftigten führt für alle Konten die Mehrfaktor-Anmeldung mit einer Authenticator-App ein. Je Arbeitstag wird eine Welle von Beschäftigten umgestellt."
+   ],
+   "aufgabe": {
+    "titel": "Einführung der Mehrfaktor-Anmeldung in Wellen planen",
+    "punkte": 23,
+    "einleitung": [
+     "Aus einem Pilot ist bekannt: 25 % der Beschäftigten rufen bei der Einrichtung beim Helpdesk an, ein Anruf dauert im Mittel 15 Minuten. Zwei Helpdesk-Mitarbeiter können dafür je 3 Stunden pro Arbeitstag einplanen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kapazität des Helpdesks je Arbeitstag (Angaben in Minuten und als Anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Helpdesk-Zeit je Arbeitstag in Minuten",
+         "art": "zahl",
+         "loesung": [
+          "360"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Anrufe je Arbeitstag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "umstellbare Beschäftigte je Arbeitstag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "96"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "2 · 3 h · 60 = 360 Minuten",
+       "360 / 15 = 24 Anrufe",
+       "24 / 0,25 = 96 Beschäftigte"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Mindestzahl der Wellen (Anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Wellen",
+       "ergebnis": 7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 / 96 = 6,25",
+       "aufgerundet: 7 Wellen"
+      ],
+      "hinweise": [
+       {
+        "text": "Beschäftigte durch Beschäftigte je Welle",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Wellen aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Helpdesk-Zeit für die Einführung in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 37.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "600 · 0,25 = 150 Anrufe",
+       "150 · 15 min = 2.250 min / 60 = 37,5 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Anrufe",
+        "punkte": 1
+       },
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Stakeholder, die Sie in die Einführung einbeziehen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geschäftsführung als Auftraggeber",
+       "Betriebsrat (Mitbestimmung, private Smartphones)",
+       "Datenschutzbeauftragter",
+       "Abteilungsleitungen für die Wellenplanung",
+       "Helpdesk",
+       "Key-User in den Abteilungen",
+       "Schichtleitungen der Produktion",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Beschäftigten auf ihre Welle vorbereiten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ankündigung durch die Geschäftsführung mit Begründung und dem Termin der eigenen Welle rechtzeitig vorher.",
+       "Anleitung mit Bildern oder kurzem Video und Antworten auf häufige Fragen im Intranet; Key-User zuerst umstellen, damit sie vor Ort helfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Ankündigung mit Termin der eigenen Welle",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Anleitung mit Bildern oder Video",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die zwei wichtigsten Schritte, wenn ein Beschäftigter sein Smartphone verloren hat und sich nicht mehr anmelden kann."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Identität sicher prüfen, z. B. persönlich mit Dienstausweis oder Rückruf über die hinterlegte Nummer der Führungskraft; eine Bitte per Mail oder Anruf allein reicht nicht (Social Engineering).",
+       "Alte Registrierung löschen, damit das verlorene Gerät nicht mehr nutzbar ist; zeitlich begrenzten Einmalcode ausgeben, mit dem ein neues Gerät registriert wird; Vorgang protokollieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Identität sicher prüfen, nicht nur per Mail oder Anruf",
+        "punkte": 3
+       },
+       {
+        "text": "alte Registrierung löschen, Einmalcode für neues Gerät",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u186",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 186,
+   "firma": "Netzwerkbau Kabelkanal GmbH",
+   "ausgangssituation": [
+    "Die Netzwerkbau Kabelkanal GmbH hat in einer Gesamtschule die Netzwerkverkabelung erneuert (Werkvertrag, Auftragssumme 64.000 € netto). Fertigstellung war für Freitag, 31.07.2026, vereinbart; abnahmebereit war die Anlage erst am Freitag, 14.08.2026. Dieser Tag zählt als Verzugstag mit."
+   ],
+   "aufgabe": {
+    "titel": "Vertragsstrafe nach verspäteter Schulverkabelung prüfen",
+    "punkte": 20,
+    "einleitung": [
+     "Für jeden Werktag Verzug (Montag bis Samstag) gilt eine Vertragsstrafe von 0,2 % der Auftragssumme, höchstens 5 %. Die Schule hat zwei Klassentrakte 4 Werktage später als vereinbart freigegeben, weil dort noch Möbel standen. Das wurde damals nur mündlich mit dem Hausmeister besprochen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Vertragsstrafe, wie die Schule sie fordert (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Werktage im Verzug (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Vertragsstrafe je Werktag in €",
+         "art": "zahl",
+         "loesung": [
+          "128,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "geforderte Vertragsstrafe in €",
+         "art": "zahl",
+         "loesung": [
+          "1536,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Sa 01.08. (1) + Mo 03.08. bis Sa 08.08. (6) + Mo 10.08. bis Fr 14.08. (5) = 12 Werktage",
+       "0,2 % von 64.000 € = 128,00 €",
+       "12 · 128 € = 1.536,00 € (unter der Obergrenze von 3.200,00 €)"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die Schule bei der Abnahme tun muss, damit sie die Vertragsstrafe verlangen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schule muss sich die Vertragsstrafe bei der Abnahme ausdrücklich vorbehalten und das im Abnahmeprotokoll festhalten; sonst verliert sie den Anspruch (§ 341 Abs. 3 BGB)."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorbehalt bei der Abnahme, im Protokoll festgehalten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: die Wirkung der verspäteten Freigabe auf die Vertragsstrafe und was der Projektleiter hätte tun müssen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Für die Tage ohne Zugang zu den Räumen trifft die Netzwerkbau Kabelkanal GmbH kein Verschulden; insoweit liegt kein Verzug vor (§ 286 Abs. 4 BGB) und die Vertragsstrafe sinkt. Die Firma muss die Behinderung aber beweisen.",
+       "Der Projektleiter hätte die Behinderung sofort schriftlich beim Auftraggeber (Schulträger) anzeigen müssen; eine mündliche Absprache mit dem Hausmeister lässt sich kaum beweisen."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Verzug ohne Verschulden, Strafe sinkt, Beweislast bei der Firma",
+        "punkte": 3
+       },
+       {
+        "text": "Behinderung sofort schriftlich beim Auftraggeber anzeigen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die Vertragsstrafe sinkt, wenn die 4 Werktage anerkannt werden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 512,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 0,2 % von 64.000 € = 4 · 128 € = 512,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der anerkannten Werktage",
+        "punkte": 1
+       },
+       {
+        "text": "mal 0,2 % der Auftragssumme",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Schritte, die auf Seiten der Netzwerkbau Kabelkanal GmbH zum Abschluss des Projekts gehören."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Abnahmeprotokoll mit Restpunkten unterschreiben lassen",
+       "Dokumentation übergeben (Pläne, Belegung, Messprotokolle)",
+       "Schlussrechnung stellen und Vertragsstrafe klären",
+       "Abschlussbericht mit Soll-Ist-Vergleich und Nachkalkulation",
+       "Lessons Learned im Team",
+       "Ansprechpartner für die Gewährleistung benennen",
+       "Projekt formal schließen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u187",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Projektmanagement",
+   "herkunft": 187,
+   "firma": "Systemhaus Taktgeber GmbH",
+   "ausgangssituation": [
+    "Das Support-Team der Systemhaus Taktgeber GmbH (vier Personen) arbeitet mit einem Kanban-Board (Neu, In Arbeit, Warten auf Kunde, Erledigt). Kunden beschweren sich über lange Bearbeitungszeiten."
+   ],
+   "aufgabe": {
+    "titel": "Rückstau im Support-Team mit Kanban abbauen",
+    "punkte": 20,
+    "einleitung": [
+     "Im Mittel befinden sich 48 Tickets gleichzeitig in Bearbeitung (In Arbeit und Warten auf Kunde). Das Team schließt 16 Tickets je Arbeitstag ab, es kommen aber 18 neue hinzu. Eine Woche hat fünf Arbeitstage. Nach dem Gesetz von Little gilt: Durchlaufzeit = Bestand / Durchsatz."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen des Teams (Angaben in Arbeitstagen und als Anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "durchschnittliche Durchlaufzeit in Arbeitstagen",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zulässiger Bestand für 1,5 Arbeitstage Durchlaufzeit (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "24"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zuwachs des Rückstaus je Woche (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "10"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "48 / 16 = 3 Arbeitstage",
+       "1,5 · 16 = 24 Tickets",
+       "(18 − 16) · 5 = 10 Tickets"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Kanban-Regeln, mit denen das Team die Durchlaufzeit senkt."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "WIP-Limit je Spalte bzw. je Person",
+       "Pull-Prinzip: erst fertigstellen, dann neues Ticket ziehen",
+       "Tickets in Warten auf Kunde begrenzen und nach fester Frist nachfassen",
+       "Expressspur für Störungen mit Priorität 1",
+       "tägliches kurzes Treffen am Board zu blockierten Tickets",
+       "klare Regeln, wann ein Ticket erledigt ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum weniger gleichzeitige Arbeit die Durchlaufzeit senkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei gleichem Durchsatz sinkt nach dem Gesetz von Little mit dem Bestand auch die Durchlaufzeit. Zudem wechseln die Mitarbeiter seltener zwischen Aufgaben und erledigen das einzelne Ticket schneller."
+      ],
+      "hinweise": [
+       {
+        "text": "kleinerer Bestand bei gleichem Durchsatz, weniger Aufgabenwechsel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Durch Self-Service sinkt der Zufluss auf 13 Tickets je Arbeitstag. Berechnen Sie, in wie vielen Arbeitstagen das Team einen Rückstau von 33 Tickets abbaut."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 11,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16 − 13 = 3 Tickets je Arbeitstag Abbau",
+       "33 / 3 = 11 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "täglicher Abbau aus Durchsatz minus Zufluss",
+        "punkte": 1
+       },
+       {
+        "text": "Rückstau durch täglichen Abbau",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, mit denen dauerhaft weniger Tickets entstehen oder Tickets schneller erledigt werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ursachen auswerten und häufige Probleme dauerhaft beheben (Problem Management)",
+       "Self-Service für Standardfälle wie Passwort zurücksetzen",
+       "Anleitungen und Wissensdatenbank",
+       "Textbausteine und Automatisierung",
+       "First-Level-Support ausbauen",
+       "befristete Verstärkung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Kennzahlen, mit denen Sie den Erfolg messen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Durchlaufzeit",
+       "Durchsatz",
+       "Zahl offener Tickets",
+       "Einhaltung der SLA",
+       "Kundenzufriedenheit",
+       "Quote der Lösung beim ersten Kontakt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u198",
    "fachrichtung": "si",
    "bereich": "b1",
@@ -23122,6 +23891,581 @@
        "MFA für das Cloud-Konto",
        "Budgetwarnung auf das Bereitschaftshandy",
        "Schulung der Entwickler",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u202",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 202,
+   "firma": "Radiologische Praxis Durchblick",
+   "ausgangssituation": [
+    "Die Radiologische Praxis Durchblick speichert alle Aufnahmen in einem Bildarchiv (PACS). Je Arbeitstag entstehen 60 MRT-Untersuchungen zu je 300 MB, 40 CT-Untersuchungen zu je 500 MB und 120 Röntgenbilder zu je 30 MB. Die Praxis arbeitet an 250 Tagen im Jahr."
+   ],
+   "aufgabe": {
+    "titel": "Bildarchiv einer Radiologiepraxis für zehn Jahre planen",
+    "punkte": 20,
+    "einleitung": [
+     "Für alle Bilder gilt vereinfacht eine Aufbewahrungspflicht von zehn Jahren. Eine verlustfreie Kompression spart 40 %. Für das Archiv sind Festplatten mit 20 TB im RAID 6 vorgesehen; die Nutzkapazität soll 20 % Reserve enthalten. Rechnen Sie mit 1 TB = 1.000.000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Datenmengen (Angaben in MB und TB). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Daten je Arbeitstag in MB",
+         "art": "zahl",
+         "loesung": [
+          "41600,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Daten je Jahr in TB",
+         "art": "zahl",
+         "loesung": [
+          "10,4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Daten nach zehn Jahren unkomprimiert in TB",
+         "art": "zahl",
+         "loesung": [
+          "104,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Daten nach zehn Jahren komprimiert in TB",
+         "art": "zahl",
+         "loesung": [
+          "62,4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "60 · 300 + 40 · 500 + 120 · 30 = 18.000 + 20.000 + 3.600 = 41.600 MB",
+       "41.600 MB · 250 = 10.400.000 MB = 10,4 TB",
+       "10,4 TB · 10 = 104 TB",
+       "104 TB · 0,6 = 62,4 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die benötigte Nutzkapazität einschließlich Reserve in TB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 74.88,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62,4 TB · 1,2 = 74,88 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "komprimierte Datenmenge mal 1,2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Festplatten für das RAID 6 (Anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Festplatten",
+       "ergebnis": 6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "74,88 TB / 20 TB = 3,74, aufgerundet 4 Datenplatten",
+       "4 + 2 Platten für die Paritäten = 6 Festplatten"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenplatten aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "zwei Platten für die Paritäten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das RAID 6 allein die Bilder nicht sicher aufbewahrt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RAID schützt nur gegen Plattenausfälle, nicht gegen Löschen, Schadsoftware, Brand oder einen Defekt des Controllers. Nötig ist mindestens eine zweite Kopie an einem anderen Ort."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID schützt nur vor Plattenausfall, zweite Kopie an anderem Ort nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf weitere Anforderungen an ein Archiv mit Gesundheitsdaten."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zweite Kopie in anderem Brandabschnitt oder bei einem Dienstleister",
+       "Auftragsverarbeitungsvertrag mit dem Dienstleister",
+       "mindestens eine unveränderbare Kopie (WORM)",
+       "Verschlüsselung",
+       "Protokollierung der Zugriffe",
+       "rollenbasierte Zugriffsrechte",
+       "regelmäßige Wiederherstellungstests",
+       "Löschung nach Ablauf der Frist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum innerhalb der Aufbewahrungsfrist eine Migration eingeplant werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Festplatten und Speichersysteme halten meist nur fünf bis sieben Jahre und fallen aus der Wartung. Die Bilder müssen vorher vollständig und prüfbar auf neue Hardware übertragen werden, damit sie die ganze Frist lesbar bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Hardware hält kürzer als die Frist, Daten rechtzeitig prüfbar übertragen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u203",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 203,
+   "firma": "Institut Wetterfahne e. V.",
+   "ausgangssituation": [
+    "Das Institut Wetterfahne e. V. speichert Klimadaten auf 480 Festplatten, aufgeteilt in 40 RAID-6-Gruppen zu je 12 Platten. Das Monitoring zeigt bei fünf Platten seit Wochen steigende Werte für umgelagerte Sektoren (S.M.A.R.T.)."
+   ],
+   "aufgabe": {
+    "titel": "Ersatzplatten für ein Klimadatenarchiv vorhalten",
+    "punkte": 20,
+    "einleitung": [
+     "Der Hersteller gibt eine jährliche Ausfallrate (AFR) von 1,4 % an; nach fünf Betriebsjahren rechnet das Institut mit 4 %. Ersatzplatten haben drei Wochen Lieferzeit, ein Rebuild dauert 30 Stunden. Rechnen Sie mit 52 Wochen und 8.760 Stunden je Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die erwarteten Ausfälle (Angaben in Platten). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "erwartete Ausfälle je Jahr heute in Platten",
+         "art": "zahl",
+         "loesung": [
+          "6,72"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erwartete Ausfälle während einer Lieferzeit heute in Platten",
+         "art": "zahl",
+         "loesung": [
+          "0,39"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erwartete Ausfälle je Jahr nach fünf Jahren in Platten",
+         "art": "zahl",
+         "loesung": [
+          "19,20"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erwartete Ausfälle während einer Lieferzeit nach fünf Jahren in Platten",
+         "art": "zahl",
+         "loesung": [
+          "1,11"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "480 · 0,014 = 6,72",
+       "6,72 · 3 / 52 = 0,39",
+       "480 · 0,04 = 19,20",
+       "19,2 · 3 / 52 = 1,11"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass heute während eines Rebuilds eine weitere Platte derselben Gruppe ausfällt. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.0527,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "In der Gruppe bleiben 11 Platten.",
+       "11 · 0,014 · 30 h / 8.760 h = 0,000527 = 0,0527 %"
+      ],
+      "hinweise": [
+       {
+        "text": "verbleibende Platten der Gruppe",
+        "punkte": 1
+       },
+       {
+        "text": "Ausfallrate auf die Rebuild-Dauer umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Risiko aus b in der Praxis höher ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Platten einer Gruppe stammen oft aus derselben Charge, sind gleich alt und werden beim Rebuild stark belastet; dazu kommen Lesefehler auf den verbleibenden Platten."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Charge und Alter, Last beim Rebuild, Lesefehler",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Sie mehr Ersatzplatten vorhalten, als die Rechnung aus a ergibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ausfälle treten zufällig und gehäuft auf; der Mittelwert sagt nichts über eine ungünstige Woche. Zudem kommen die auffälligen Platten hinzu, die vorbeugend getauscht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfälle zufällig gehäuft, auffällige Platten kommen hinzu",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte im Umgang mit den auffälligen Platten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die auffälligen Platten vorbeugend tauschen, bevor sie ausfallen.",
+       "Den Tausch nacheinander durchführen, damit nie zwei Rebuilds in einer Gruppe gleichzeitig laufen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. vorbeugend tauschen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. nacheinander tauschen, nie zwei Rebuilds je Gruppe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, mit denen Sie ab dem fünften Betriebsjahr auf die höhere Ausfallrate reagieren."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Vorrat an Ersatzplatten erhöhen",
+       "Austausch der Platten planen und budgetieren",
+       "Hot-Spare-Platten ergänzen",
+       "Wartungsvertrag oder Garantie verlängern",
+       "Warnschwellen im Monitoring verschärfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u204",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 204,
+   "firma": "Fachhochschule Zirkelschlag",
+   "ausgangssituation": [
+    "Die Fachhochschule Zirkelschlag stellt Home-Laufwerke auf einem Speichersystem mit 40 TB Nutzkapazität bereit. 6.000 Studierende erhalten ein Kontingent (Quota) von je 10 GB, 800 Beschäftigte je 50 GB."
+   ],
+   "aufgabe": {
+    "titel": "Kontingente für die Home-Laufwerke einer Hochschule einrichten",
+    "punkte": 20,
+    "einleitung": [
+     "Die Auswertung zeigt: Studierende belegen im Mittel 2,3 GB, Beschäftigte 35 % ihres Kontingents. Snapshots benötigen zusätzlich 20 % der belegten Daten. Die Datenmenge wächst jährlich um 15 %. Ab 85 % Belegung soll erweitert werden. Rechnen Sie mit 1 TB = 1.000 GB."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte des Speichersystems (Angaben in TB). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "zugesagte Kontingente in TB",
+         "art": "zahl",
+         "loesung": [
+          "100,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "belegt durch Studierende in TB",
+         "art": "zahl",
+         "loesung": [
+          "13,80"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "belegt durch Beschäftigte in TB",
+         "art": "zahl",
+         "loesung": [
+          "14,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "belegt einschließlich Snapshots in TB",
+         "art": "zahl",
+         "loesung": [
+          "33,36"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "6.000 · 10 GB + 800 · 50 GB = 60 TB + 40 TB = 100 TB",
+       "6.000 · 2,3 GB = 13,8 TB",
+       "800 · 50 GB · 0,35 = 14 TB",
+       "(13,8 + 14) TB · 1,2 = 33,36 TB"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Belegung des Speichersystems heute in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 83.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "33,36 TB / 40 TB = 83,4 %"
+      ],
+      "hinweise": [
+       {
+        "text": "belegte durch vorhandene Kapazität",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Belegung des Speichersystems in einem Jahr in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 95.91,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "33,36 TB · 1,15 = 38,364 TB",
+       "38,364 TB / 40 TB = 95,91 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Wachstum um 15 %",
+        "punkte": 1
+       },
+       {
+        "text": "durch vorhandene Kapazität",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Erweiterung schon jetzt geplant werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schwelle von 85 % wird schon nach wenigen Wochen des Jahres überschritten; Planung, Beschaffung und Einbau dauern länger. Zudem sind mehr Kontingente zugesagt als Kapazität vorhanden ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Schwelle bald überschritten, Beschaffung dauert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die zwei Grenzen eines Kontingents: Soft-Limit und Hard-Limit."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Soft-Limit: Warnschwelle, z. B. bei 90 % des Kontingents; der Nutzer erhält eine Warnung, kann aber weiter speichern.",
+       "Hard-Limit: feste Grenze bei 100 %; darüber kann nichts mehr gespeichert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Soft-Limit: Warnung, Speichern weiter möglich",
+        "punkte": 2
+       },
+       {
+        "text": "Hard-Limit: Speichern darüber gesperrt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, die den Speicher entlasten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Konten Exmatrikulierter nach angekündigter Frist löschen",
+       "Nutzer auf das Löschen alter Daten hinweisen",
+       "große Forschungsdaten auf ein eigenes System verlagern",
+       "Aufbewahrung der Snapshots prüfen",
+       "Deduplizierung und Kompression einschalten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
