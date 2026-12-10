@@ -45467,6 +45467,1106 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u655",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 655,
+   "firma": "Technikmuseum Silberach",
+   "ausgangssituation": [
+    "Das Technikmuseum Silberach möchte die Auslastung der Ausstellung je Viertelstunde auswerten, um Führungen und Personal besser zu planen. Zwei Angebote liegen vor: A) Eine Kamera filmt den Eingang, die Videos werden gespeichert und später von einer Software ausgewertet. B) Ein Sensor mit eigener Recheneinheit zählt Personen direkt im Gerät, speichert keine Bilder und sendet je Viertelstunde nur zwei Zähler (hinein, hinaus)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zähler des Probetags",
+     "spalten": [
+      "Viertelstunde",
+      "hinein",
+      "hinaus"
+     ],
+     "zeilen": [
+      [
+       "10:00-10:15",
+       "25",
+       "3"
+      ],
+      [
+       "10:15-10:30",
+       "40",
+       "8"
+      ],
+      [
+       "10:30-10:45",
+       "35",
+       "20"
+      ],
+      [
+       "10:45-11:00",
+       "18",
+       "30"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Besucherzählung im Eingang eines Technikmuseums ohne Videoaufzeichnung planen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt die Zähler eines Probetags mit Angebot B. Das Museum öffnet um 10:00 Uhr, vorher ist niemand in der Ausstellung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Angebot A den Grundsätzen der DSGVO widerspricht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Angebot A speichert Bilder aller Besucher und Beschäftigten, obwohl nur Zahlen gebraucht werden. Das widerspricht Datenminimierung und Speicherbegrenzung; aus den Videos lassen sich Personen, Begleitungen und Verhalten erkennen."
+      ],
+      "hinweise": [
+       {
+        "text": "Bilder aller Personen gespeichert, nur Zahlen nötig, Datenminimierung/Speicherbegrenzung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welches Angebot vorzuziehen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Angebot B: Es verarbeitet Bilder nur flüchtig im Gerät und liefert reine Zählwerte. Damit erreicht es den Zweck vollständig und setzt Datenschutz durch Technikgestaltung nach Art. 25 DSGVO um."
+      ],
+      "hinweise": [
+       {
+        "text": "B, nur flüchtig im Gerät, reine Zählwerte, Zweck vollständig erreicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Besucher, die sich um 11:00 Uhr in der Ausstellung befinden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Besucher",
+       "ergebnis": 57,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Hinein: 25 + 40 + 35 + 18 = 118; hinaus: 3 + 8 + 20 + 30 = 61; 118 - 61 = 57 Besucher"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe hinein",
+        "punkte": 1
+       },
+       {
+        "text": "minus Summe hinaus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste Zahl an Besuchern am Ende einer Viertelstunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Besucher",
+       "ergebnis": 69,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Stand nach 10:15: 22; nach 10:30: 54; nach 10:45: 69; danach sinkt der Stand, weil mehr Besucher gehen als kommen. Höchster Stand: 69 Besucher um 10:45 Uhr."
+      ],
+      "hinweise": [
+       {
+        "text": "Stand je Viertelstunde fortgeschrieben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die gesendeten Zählwerte keinen Personenbezug haben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Zähler enthalten nur Anzahlen je Viertelstunde. Kein Wert gehört zu einer bestimmten Person, und auch mit Zusatzwissen lässt sich aus einer Zahl keine Person erkennen."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Anzahlen, keiner Person zuordenbar, auch nicht mit Zusatzwissen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die das Museum bei Angebot B noch treffen muss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Besucher werden mit einem Hinweisschild am Eingang über die Zählung informiert; das Verfahren wird mit der Datenschutzbeauftragten abgestimmt und dokumentiert.",
+       "Vertraglich und technisch wird festgelegt, dass das Gerät keine Bilder speichert oder überträgt; der Zugang zur Konfiguration wird geschützt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Hinweisschild und Abstimmung mit der Datenschutzbeauftragten",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. keine Bildspeicherung vertraglich und technisch festgelegt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Sensor keine Gesichtserkennung nutzen darf."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Gesichtserkennung erzeugt biometrische Daten zur eindeutigen Identifizierung. Diese gehören zu den besonderen Kategorien nach Art. 9 DSGVO; für eine Besucherzählung gibt es dafür keine Ausnahme, und der Zweck ist ohne sie erreichbar."
+      ],
+      "hinweise": [
+       {
+        "text": "biometrische Daten, besondere Kategorie Art. 9, für Zählung nicht nötig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u656",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 656,
+   "firma": "Mobilfunk Kranzberg GmbH",
+   "ausgangssituation": [
+    "Die Mobilfunk Kranzberg GmbH mit 320 Beschäftigten startet eine neue Analyse: Aus Vertragsdaten, Rechnungsbeträgen und Kontakten mit der Hotline wird monatlich für jeden Kunden eine Kündigungswahrscheinlichkeit berechnet. Kunden mit hohem Wert erhalten ein Angebot des Kundenservice."
+   ],
+   "aufgabe": {
+    "titel": "Eintrag im Verarbeitungsverzeichnis für die Kündigeranalyse eines Mobilfunkanbieters",
+    "punkte": 21,
+    "einleitung": [
+     "Die Rechenplattform betreibt ein externer Dienstleister in Irland. Ein Teammitglied schlägt vor, auch Verbindungsdaten (wer telefoniert wann mit wem) einzubeziehen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck des Verzeichnisses von Verarbeitungstätigkeiten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Verzeichnis nach Art. 30 DSGVO dokumentiert alle Verarbeitungen personenbezogener Daten im Unternehmen. Es dient als Übersicht und Nachweis und wird der Aufsichtsbehörde auf Anfrage vorgelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Art. 30, Übersicht aller Verarbeitungen, Nachweis gegenüber der Aufsichtsbehörde",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Unternehmen das Verzeichnis führen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Die Ausnahme für Unternehmen unter 250 Beschäftigten greift schon wegen der 320 Beschäftigten nicht. Außerdem wird regelmäßig und mit Profiling verarbeitet, was die Ausnahme ebenfalls ausschließt."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, über 250 Beschäftigte, regelmäßige Verarbeitung mit Profiling",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Angaben, die der Eintrag eines Verantwortlichen enthalten muss."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Zwecke der Verarbeitung",
+        "Kategorien betroffener Personen und personenbezogener Daten",
+        "Kategorien von Empfängern",
+        "vorgesehene Löschfristen",
+        "Kosten der Rechenplattform",
+        "Namen der Mitglieder des Analyseteams",
+        "Quellcode des Modells",
+        "allgemeine Beschreibung der technischen und organisatorischen Maßnahmen"
+       ],
+       "richtig": [
+        0,
+        1,
+        2,
+        3,
+        7
+       ]
+      },
+      "loesung": [
+       "Pflichtangaben nach Art. 30 Abs. 1 DSGVO: Name und Kontakt, Zwecke, Kategorien der Personen und Daten, Empfänger, Drittlandübermittlungen, Löschfristen und eine allgemeine Beschreibung der technischen und organisatorischen Maßnahmen. Kosten, Teammitglieder und Quellcode gehören nicht dazu."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wer die Daten der Kündigeranalyse erhält und ob sie die EU verlassen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Empfänger sind der Kundenservice und der Dienstleister der Rechenplattform als Auftragsverarbeiter. Eine Drittlandübermittlung liegt nicht vor, weil Irland zur EU gehört."
+      ],
+      "hinweise": [
+       {
+        "text": "Kundenservice und Auftragsverarbeiter als Empfänger, kein Drittland, Irland in der EU",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Verbindungsdaten in die Analyse einbezogen werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein, nicht ohne Einwilligung: Verbindungsdaten sind Verkehrsdaten und unterliegen dem Fernmeldegeheimnis; das TDDDG erlaubt ihre Nutzung für Vermarktung nur mit Einwilligung. Sie verraten außerdem Beziehungen zu Dritten, die selbst nicht Kunde sind."
+      ],
+      "hinweise": [
+       {
+        "text": "nein ohne Einwilligung, Fernmeldegeheimnis/TDDDG, Dritte betroffen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schutzmaßnahmen für die Daten im Analysebereich."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Kundennummern werden im Analysebereich durch Pseudonyme ersetzt; nur der Kundenservice kann sie zurückführen.",
+       "Die berechneten Kündigungswerte werden nach 12 Monaten gelöscht, die Analysedatensätze nach jedem Modelllauf.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Pseudonymisierung im Analysebereich",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. feste Löschfristen für Werte und Analysedaten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u657",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 657,
+   "firma": "Klinikum Wiesenhang",
+   "ausgangssituation": [
+    "Im Klinikum Wiesenhang wurde ein bekannter Lokalpolitiker (Patient 777, Station S3) behandelt. Die Datenschutzbeauftragte möchte prüfen, ob Beschäftigte ohne Behandlungsbezug in seine Akte geschaut haben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Zugriffsprotokoll",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "zugriffe",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "benutzer",
+         "typ": "TEXT"
+        },
+        {
+         "name": "rolle",
+         "typ": "TEXT"
+        },
+        {
+         "name": "station_benutzer",
+         "typ": "TEXT"
+        },
+        {
+         "name": "patient_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "station_patient",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "u01",
+         "Pflege",
+         "S1",
+         501,
+         "S1"
+        ],
+        [
+         2,
+         "u01",
+         "Pflege",
+         "S1",
+         777,
+         "S3"
+        ],
+        [
+         3,
+         "u02",
+         "Arzt",
+         "S2",
+         502,
+         "S2"
+        ],
+        [
+         4,
+         "u03",
+         "Notaufnahme",
+         "NA",
+         777,
+         "S3"
+        ],
+        [
+         5,
+         "u04",
+         "Pflege",
+         "S2",
+         777,
+         "S3"
+        ],
+        [
+         6,
+         "u04",
+         "Pflege",
+         "S2",
+         503,
+         "S2"
+        ],
+        [
+         7,
+         "u01",
+         "Pflege",
+         "S1",
+         777,
+         "S3"
+        ],
+        [
+         8,
+         "u05",
+         "Verwaltung",
+         "VW",
+         777,
+         "S3"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zugriffsprotokolle auf Patientenakten in einem Krankenhaus per SQL auswerten",
+    "punkte": 20,
+    "einleitung": [
+     "Die Zugriffe stehen in der Tabelle zugriffe (Anlage 1). Die Notaufnahme darf auf alle Akten zugreifen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Zugriffe auf Patientenakten protokolliert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Protokollierung macht nachvollziehbar, wer wann welche Akte gelesen oder geändert hat. Sie ist eine technische Maßnahme nach Art. 32 DSGVO, schreckt vor Neugierzugriffen ab und ermöglicht die Aufklärung von Verstößen."
+      ],
+      "hinweise": [
+       {
+        "text": "nachvollziehbar wer wann, Art. 32, Abschreckung und Aufklärung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Regeln für den Umgang mit den Protokollen selbst."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "nur für Datenschutzkontrolle und Sicherheit nutzen, nicht zur Leistungskontrolle",
+       "gegen Veränderung geschützt speichern",
+       "nur wenigen berechtigten Personen zugänglich",
+       "nach festgelegter Frist löschen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Benutzer die Zahl der Zugriffe auf Patienten fremder Stationen ausgibt (Spalten benutzer, anzahl). Die Notaufnahme wird nicht berücksichtigt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT benutzer, COUNT(*) AS anzahl FROM zugriffe WHERE station_benutzer <> station_patient AND rolle <> 'Notaufnahme' GROUP BY benutzer",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT benutzer, COUNT(*) AS anzahl FROM zugriffe WHERE station_benutzer <> station_patient GROUP BY benutzer",
+        "SELECT benutzer, COUNT(*) AS anzahl FROM zugriffe WHERE rolle <> 'Notaufnahme' GROUP BY benutzer",
+        "SELECT benutzer, COUNT(*) AS anzahl FROM zugriffe WHERE station_benutzer = station_patient AND rolle <> 'Notaufnahme' GROUP BY benutzer"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT benutzer, COUNT(*) AS anzahl FROM zugriffe",
+       "WHERE station_benutzer <> station_patient AND rolle <> 'Notaufnahme'",
+       "GROUP BY benutzer;",
+       "Ergebnis: u01 mit 2, u04 mit 1, u05 mit 1 Zugriff; alle Treffer betreffen Patient 777."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich der beiden Stationsspalten",
+        "punkte": 1
+       },
+       {
+        "text": "Ausschluss der Notaufnahme und Gruppierung je Benutzer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die ausgibt, wie viele verschiedene Benutzer auf Patient 777 zugegriffen haben (Spalte benutzer_zahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT COUNT(DISTINCT benutzer) AS benutzer_zahl FROM zugriffe WHERE patient_id = 777",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT COUNT(*) AS benutzer_zahl FROM zugriffe WHERE patient_id = 777",
+        "SELECT COUNT(DISTINCT benutzer) AS benutzer_zahl FROM zugriffe",
+        "SELECT COUNT(benutzer) AS benutzer_zahl FROM zugriffe WHERE patient_id = 777"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(DISTINCT benutzer) AS benutzer_zahl",
+       "FROM zugriffe WHERE patient_id = 777;",
+       "Ergebnis: 4 (u01, u03, u04, u05); u01 hat zweimal zugegriffen."
+      ],
+      "hinweise": [
+       {
+        "text": "COUNT(DISTINCT benutzer)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Treffer aus ba noch kein Beweis für einen Verstoß ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Es kann einen berechtigten Grund geben: Die Verwaltung braucht die Akte z. B. für die Abrechnung, eine Pflegekraft kann auf S3 vertreten oder ein Konsil begleitet haben. Erst der Abgleich mit Dienstplan und Aufgabe zeigt, ob der Zugriff unbefugt war."
+      ],
+      "hinweise": [
+       {
+        "text": "berechtigte Gründe möglich (Abrechnung, Vertretung, Konsil), Abgleich nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das weitere Vorgehen der Datenschutzbeauftragten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie fordert Stellungnahmen über die Vorgesetzten an, beteiligt bei Beschäftigten den Betriebsrat und dokumentiert das Ergebnis. Bei unbefugtem Zugriff folgen arbeitsrechtliche Schritte, und es wird geprüft, ob eine Datenpanne an die Aufsichtsbehörde zu melden ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Stellungnahmen, Betriebsrat, Dokumentation, ggf. Meldung an Aufsichtsbehörde",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u658",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 658,
+   "firma": "Autoleasing Brunnwiese GmbH",
+   "ausgangssituation": [
+    "Die Autoleasing Brunnwiese GmbH prüft Leasinganträge mit einem Modell, das einen Betrugswert zwischen 0 und 1 berechnet. Geplant ist, Anträge mit einem Wert über 0,8 automatisch und ohne Prüfung durch einen Menschen abzulehnen."
+   ],
+   "aufgabe": {
+    "titel": "Automatische Ablehnung durch ein Betrugserkennungsmodell bei einem Autoleasing-Anbieter prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "In einem Testlauf mit 10 000 vergangenen Anträgen, darunter 50 nachgewiesene Betrugsfälle, lagen 300 Anträge über 0,8. Davon waren 40 tatsächlich Betrug."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was die DSGVO zu ausschließlich automatisierten Entscheidungen regelt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nach Art. 22 DSGVO muss sich niemand einer ausschließlich automatisierten Entscheidung unterwerfen, die rechtliche Wirkung hat oder ihn ähnlich erheblich beeinträchtigt, wie die Ablehnung eines Leasingvertrags. Erlaubt ist sie nur, wenn sie für den Vertrag erforderlich ist, ein Gesetz sie zulässt oder eine ausdrückliche Einwilligung vorliegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Art. 22, Recht auf keine rein automatische Entscheidung mit erheblicher Wirkung, nur mit Vertrag/Gesetz/Einwilligung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schutzmaßnahmen, die in zulässigen Fällen vorgeschrieben sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Recht auf Eingreifen einer Person",
+       "Recht auf Darlegung des eigenen Standpunkts",
+       "Recht auf Anfechtung der Entscheidung",
+       "Information über die Logik der Entscheidung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Präzision des Modells beim Schwellenwert 0,8 (Anteil echter Betrugsfälle unter den Treffern, Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 13.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 / 300 = 0,1333, also 13,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Betrugsfälle unter den Treffern durch alle Treffer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Sensitivität des Modells (Anteil der gefundenen Betrugsfälle an allen Betrugsfällen, Angabe in Prozent)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 80,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 / 50 = 0,8, also 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "gefundene durch alle Betrugsfälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl ehrlicher Antragsteller, die automatisch abgelehnt würden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Antragsteller",
+       "ergebnis": 260,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "300 - 40 = 260 ehrliche Antragsteller"
+      ],
+      "hinweise": [
+       {
+        "text": "Treffer minus echte Betrugsfälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die automatische Ablehnung nach diesem Testlauf vertretbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Das Modell findet zwar die meisten Betrugsfälle, lehnt aber ein Vielfaches an ehrlichen Kunden ab. Die automatische Ablehnung wäre unverhältnismäßig und würde vielen Personen ohne Grund schaden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, viel mehr ehrliche als betrügerische Antragsteller abgelehnt, unverhältnismäßig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Ablauf für Anträge über dem Schwellenwert, der Betrug erkennt und die Rechte der Antragsteller wahrt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Anträge über 0,8 werden nicht abgelehnt, sondern einer Sachbearbeiterin vorgelegt. Sie fordert z. B. Ausweis und Gehaltsnachweis an und entscheidet selbst; die Antragsteller werden in den Datenschutzhinweisen über die Betrugsprüfung informiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorlage an einen Menschen, Nachweise anfordern, menschliche Entscheidung, Information",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Modell im Betrieb auf Verzerrungen geprüft wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Trefferquoten und Fehlerquoten werden regelmäßig getrennt nach Gruppen wie Alter oder Wohnort verglichen. Weicht eine Gruppe deutlich ab, werden Merkmale und Trainingsdaten überprüft und das Modell neu trainiert."
+      ],
+      "hinweise": [
+       {
+        "text": "regelmäßiger Vergleich der Fehlerquoten nach Gruppen, bei Abweichung Merkmale prüfen und neu trainieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u659",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 659,
+   "firma": "Backhaus Kornblume",
+   "ausgangssituation": [
+    "Das Backhaus Kornblume in Mittelaue mit 12 Filialen möchte ein Prognosemodell für den Tagesbedarf an Backwaren aufbauen, damit weniger Ware übrig bleibt."
+   ],
+   "aufgabe": {
+    "titel": "Personenbezug der Daten für die Absatzprognose einer Bäckereikette prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Im letzten Jahr gab es 2 628 000 Kassenbons, 35 % davon mit gescannter Bonuskarte. Zur Verfügung stehen Kassenbons (Artikel, Menge, Filiale, Uhrzeit, Zahlart), bei Kartenzahlung die gekürzte Kartennummer mit Transaktionskennzeichen, die Bonuskarten-Nummer mit Name und E-Mail, Wetterdaten je Filialort und Aufnahmen einer Kamera über der Theke."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle, ob die Daten personenbezogen sind (ja oder nein)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Daten",
+        "personenbezogen"
+       ],
+       "zeilen": [
+        [
+         "Wetterdaten je Filialort (Beispiel)",
+         "nein"
+        ],
+        [
+         "gekürzte Kartennummer mit Transaktionskennzeichen",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Bonuskarten-Nummer mit Name und E-Mail",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kamerabilder über der Theke",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "verkaufte Menge je Filiale und Tag",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Kartendaten sind über den Zahlungsdienstleister zuordenbar, die Bonuskarte ist mit Name und E-Mail verbunden, Kamerabilder zeigen erkennbare Personen. Zusammengefasste Verkaufsmengen und Wetterdaten beziehen sich auf keine Person."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die gekürzte Kartennummer personenbezogen ist, obwohl kein Name gespeichert ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Über den Zahlungsdienstleister lassen sich Kartennummer und Transaktionskennzeichen einer Person zuordnen. Für den Personenbezug zählen alle Mittel, die vernünftigerweise zur Identifizierung genutzt werden können (Erwägungsgrund 26 DSGVO)."
+      ],
+      "hinweise": [
+       {
+        "text": "über Zahlungsdienstleister zuordenbar, Mittel nach Erwägungsgrund 26 genügen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Bons mit Bonuskarte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bons",
+       "ergebnis": 919800,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 628 000 · 0,35 = 919 800 Bons"
+      ],
+      "hinweise": [
+       {
+        "text": "Bons mal 35 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Analysedatensatz für die Prognose, der ohne Personenbezug auskommt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Verkaufte Menge je Filiale, Artikel, Tag und Stunde, ergänzt um Wochentag, Feiertag, Ferien und Wetter. Bonuskarten-Nummer, Kartendaten und Kamerabilder werden nicht übernommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mengen je Filiale, Artikel und Zeit mit Kalender und Wetter, ohne Karten- und Bilddaten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Datensatz aus bb für die Prognose genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für den Tagesbedarf zählt nur, wie viel wann wo verkauft wurde, nicht wer gekauft hat. Wer die Backwaren kauft, ändert die Menge nicht; die Prognose verliert ohne Personenbezug nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "es zählt wie viel wann wo verkauft wurde, nicht wer kauft",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Das Marketing möchte die Bonuskarten-Daten zusätzlich für persönliche Angebote per E-Mail nutzen. Erläutern Sie zwei Voraussetzungen dafür."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Rechtsgrundlage: Persönliche Angebote auf Grund des Kaufverhaltens sind Profiling für Direktwerbung; für E-Mail-Werbung ist in der Regel eine Einwilligung der Kunden nötig.",
+       "Information und Widerruf: Die Kunden werden vor der Einwilligung über Zweck und Umfang informiert und können jederzeit widerrufen oder widersprechen."
+      ],
+      "hinweise": [
+       {
+        "text": "Einwilligung für Profiling und E-Mail-Werbung",
+        "punkte": 2
+       },
+       {
+        "text": "Information vorab, jederzeitiger Widerruf oder Widerspruch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Kamerabilder über der Theke nicht für die Prognose verwendet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Bilder zeigen erkennbare Kunden und Beschäftigte, für die Prognose der Mengen werden sie nicht gebraucht. Nach dem Grundsatz der Datenminimierung bleiben sie außen vor; zudem wäre eine Auswertung eine Überwachung der Beschäftigten."
+      ],
+      "hinweise": [
+       {
+        "text": "erkennbare Personen, für Mengen nicht nötig, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
