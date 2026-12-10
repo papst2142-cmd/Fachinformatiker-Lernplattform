@@ -609,7 +609,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die Versandkosten einer Sendung von 24 kg als Paket. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die Versandkosten einer Sendung von 24 kg als Paket. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -636,7 +636,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg als Express. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die Versandkosten der Sendung von 24 kg als Express. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -663,7 +663,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg per Spedition. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die Versandkosten der Sendung von 24 kg per Spedition. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -690,7 +690,7 @@
       "nr": "dd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die Versandkosten der Sendung von 24 kg über die Abholstation. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die Versandkosten der Sendung von 24 kg über die Abholstation. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -705,7 +705,7 @@
       ],
       "hinweise": [
        {
-        "text": "nur die 4 kg über 20 kg kosten 1,00 € je kg",
+        "text": "nur das Gewicht über 20 kg mit 1,00 € je kg berechnet",
         "punkte": 1
        }
       ]
@@ -1125,8 +1125,8 @@
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "Bestellbetrag in Euro",
-        "Gebühr in Euro"
+        "Bestellbetrag in €",
+        "Gebühr in €"
        ],
        "zeilen": [
         [
@@ -1719,12 +1719,18 @@
        "einheit": "min",
        "ergebnis": 35.79,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 33.33,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit einem größten Wert von 2 000 000 000."
       },
       "loesung": [
        "2 147 483 647 µs = 2 147,483647 s = 35,79 min",
        "35 Minuten und 0,79 · 60 s, also etwa 35 min 47 s",
-       "Nach knapp 36 Minuten springt der Zähler auf den kleinsten negativen Wert."
+       "Nach knapp 36 Minuten springt der Zähler auf den kleinsten negativen Wert.",
+       "Mit dem Vorgabewert: 2 000 000 000 µs = 2 000 s = 33,33 min."
       ],
       "hinweise": [
        {
@@ -2334,7 +2340,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie in Euro die Rückgabe Ihrer Funktion für die gezeigte Antwort. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie in € die Rückgabe Ihrer Funktion für die gezeigte Antwort. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4531,7 +4537,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Sollwert des Regressionstests PKW mit 20 AW (Grenze). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Sollwert des Regressionstests PKW mit 20 AW (Grenze). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4558,7 +4564,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Sollwert für PKW mit 21 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Sollwert für PKW mit 21 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4589,7 +4595,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Sollwert für TRANSPORTER mit 30 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Sollwert für TRANSPORTER mit 30 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -4620,7 +4626,7 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Sollwert für MOTORRAD mit 10 AW. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Sollwert für MOTORRAD mit 10 AW. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4830,7 +4836,7 @@
       "nr": "ea",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4854,7 +4860,7 @@
       "nr": "eb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Preis derselben Fahrt mit dem Elektroauto. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Preis derselben Fahrt mit dem Elektroauto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4878,7 +4884,7 @@
       "nr": "ec",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5077,7 +5083,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Preis dieses Gerichts. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Preis dieses Gerichts. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6131,7 +6137,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Schaden in Euro, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Schaden in €, wenn ein Fremder den Schlüssel 30 Tage lang mit 50 Anfragen pro Sekunde nutzt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6142,7 +6148,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "50 Anfragen/s · 86 400 s · 30 Tage = 129 600 000 Anfragen, · 0,002 € = 259 200 €"
+       "50 Anfragen/s · 86 400 s · 30 Tage = 129 600 000 Anfragen, · 0,002 € = 259.200,00 €"
       ],
       "hinweise": [
        {
@@ -6931,7 +6937,7 @@
       ],
       "hinweise": [
        {
-        "text": "0,5 · 2 hoch (4 - 1)",
+        "text": "Formel 0,5 · 2 hoch (Versuch - 1) für den vierten Versuch angewendet",
         "punkte": 1
        }
       ]
@@ -6940,7 +6946,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit nach Anlage 1, wenn der Dienst immer 503 ohne Retry-After liefert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Sekunden die gesamte Wartezeit nach Anlage 1, wenn der Dienst immer 503 ohne Retry-After liefert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7017,7 +7023,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gesamte Wartezeit Ihrer Umsetzung bei fünfmal 503 ohne Retry-After. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in Sekunden die gesamte Wartezeit Ihrer Umsetzung bei fünfmal 503 ohne Retry-After. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -7463,7 +7469,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Bestellwert. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Bestellwert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -8234,8 +8240,8 @@
        "form": "tabelle",
        "spalten": [
         "Patient",
-        "alter Code",
-        "korrigierter Code"
+        "alter Code in €",
+        "korrigierter Code in €"
        ],
        "zeilen": [
         [
@@ -8661,7 +8667,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden. Zählen Sie dabei im k-ten Durchlauf die 10 · k Zeichen des neuen Gesamttexts."
+       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden. Im k-ten Durchlauf werden dabei die 10 · k Zeichen des neuen Gesamttexts gezählt."
       ],
       "punkte": 4,
       "antwort": {
@@ -9711,8 +9717,8 @@
        "form": "tabelle",
        "spalten": [
         "Umbuchung",
-        "Saldo A",
-        "Saldo B"
+        "Saldo A in €",
+        "Saldo B in €"
        ],
        "zeilen": [
         [
@@ -10156,10 +10162,10 @@
      "art": "text",
      "titel": "Regeln des Vertriebs",
      "zeilen": [
-      "Bestellwert unter 500 Euro: kein Rabatt",
-      "ab 500 Euro: 3 Prozent, ab 1000 Euro: 5 Prozent, ab 2500 Euro: 8 Prozent",
+      "Bestellwert unter 500 €: kein Rabatt",
+      "ab 500 €: 3 Prozent, ab 1.000,00 €: 5 Prozent, ab 2.500,00 €: 8 Prozent",
       "Stammkunden erhalten immer 2 Prozentpunkte mehr, auch ohne Staffelrabatt, höchstens aber 9 Prozent insgesamt",
-      "Liegt der rabattierte Wert unter 150 Euro, kommen 6,90 Euro Versand hinzu, sonst ist der Versand frei"
+      "Liegt der rabattierte Wert unter 150 €, kommen 6,90 € Versand hinzu, sonst ist der Versand frei"
      ]
     },
     {
@@ -10235,10 +10241,10 @@
        "form": "tabelle",
        "spalten": [
         "Bestellung",
-        "Wert in Euro",
+        "Wert in €",
         "Stammkunde",
         "Prozentsatz",
-        "Endpreis in Euro"
+        "Endpreis in €"
        ],
        "zeilen": [
         [
@@ -10326,10 +10332,10 @@
          },
          {
           "loesung": [
+           "2.366,00",
            "2366,00",
            "2366.00",
            "2366",
-           "2.366,00",
            "2366,00 €",
            "2366,00€",
            "2366.00 €",
@@ -10387,10 +10393,10 @@
        ]
       },
       "loesung": [
-       "A: 480 Euro liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 Euro, kein Versand",
-       "B: 1000 Euro ergibt 5 Prozent, 1000 * 0,95 = 950,00 Euro, kein Versand",
-       "C: 2600 Euro ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2600 * 0,91 = 2366,00 Euro",
-       "D: 120 Euro ergibt 0 Prozent, 120 Euro liegt unter 150, also 120 + 6,90 = 126,90 Euro"
+       "A: 480 € liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 €, kein Versand",
+       "B: 1.000,00 € ergibt 5 Prozent, 1000 * 0,95 = 950,00 €, kein Versand",
+       "C: 2.600,00 € ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2600 * 0,91 = 2.366,00 €",
+       "D: 120 € ergibt 0 Prozent, 120 € liegt unter 150, also 120 + 6,90 = 126,90 €"
       ],
       "anlagen": [
        "1"
@@ -10409,7 +10415,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die Bedingung wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500 Euro wahr.",
+       "Die Bedingung wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500 € wahr.",
        "Die Zweige für 5 und 8 Prozent werden deshalb nie erreicht.",
        "Abhilfe ist die absteigende Reihenfolge der Grenzen oder Bereichsbedingungen wie wert >= 500 UND wert < 1000."
       ],
@@ -10449,7 +10455,7 @@
       },
       "loesung": [
        "Bestellung B erhält 3 statt 5 Prozent und Bestellung C 3 statt 8 Prozent Grundrabatt, beide sind falsch.",
-       "Bestellungen A und D liegen unter 500 Euro und werden zufällig richtig berechnet."
+       "Bestellungen A und D liegen unter 500 € und werden zufällig richtig berechnet."
       ],
       "anlagen": [
        "2"
@@ -10510,7 +10516,7 @@
       ],
       "hinweise": [
        {
-        "text": "verdoppelt werden 6, 7, 1, 2 (von rechts erste Ziffer ohne Prüfziffer), 12 wird 3, 14 wird 5",
+        "text": "jede zweite Ziffer von rechts verdoppelt (beginnend mit der ersten), zweistellige Werte durch ihre Quersumme ersetzt",
         "punkte": 1
        },
        {
@@ -10844,11 +10850,11 @@
       ],
       "hinweise": [
        {
-        "text": "Summe ändert sich um 10, Rest modulo 10 und damit Prüfziffer bleiben gleich",
+        "text": "Änderung der Summe ist ein Vielfaches des Moduls, Rest modulo 10 und damit Prüfziffer bleiben gleich",
         "punkte": 2
        },
        {
-        "text": "allgemein unerkannt, wenn sich benachbarte Ziffern a und b um genau 5 unterscheiden (Änderung 2 · 5 = 10)",
+        "text": "allgemein unerkannt, wenn sich benachbarte Ziffern a und b um genau 5 unterscheiden (die Summe ändert sich dann um 2 · 5)",
         "punkte": 2
        },
        {
@@ -12113,7 +12119,7 @@
    "firma": "Stadthotel Zinnoberhof",
    "ausgangssituation": [
     "Das Stadthotel Zinnoberhof zeigt auf seiner Buchungsseite die freien Zimmer nach Preis sortiert. Die Sortierung im Hintergrund nutzt Quicksort mit dem letzten Element als Pivot und der Partitionierung aus Anlage 1.",
-    "Preise der freien Zimmer in Euro: [74, 129, 59, 98, 145, 62, 89]"
+    "Preise der freien Zimmer in €: [74, 129, 59, 98, 145, 62, 89]"
    ],
    "anlagen": [
     {
@@ -13437,7 +13443,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie für n = 6 die Zahl der Schleifendurchläufe Ihrer iterativen Lösung und die Zahl der Aufrufe bei einer Lösung mit Memoisierung. Zählen Sie jeden Aufruf von wege mit, auch Aufrufe für die Startwerte und Aufrufe, die den Wert aus der Tabelle holen."
+       "Ermitteln Sie für n = 6 die Zahl der Schleifendurchläufe Ihrer iterativen Lösung und die Zahl der Aufrufe bei einer Lösung mit Memoisierung. Jeder Aufruf von wege zählt mit, auch Aufrufe für die Startwerte und Aufrufe, die den Wert aus der Tabelle holen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13880,7 +13886,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie oft der Vergleich in B bei n = 10 000 ausgeführt wird."
+       "Ermitteln Sie die Zahl der Vergleiche, die B bei n = 10 000 ausführt."
       ],
       "punkte": 2,
       "antwort": {
@@ -15372,10 +15378,16 @@
        "einheit": "",
        "ergebnis": 2.14,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 2.00,
        "punkte_ergebnis": 1
       },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Rechnen Sie, falls Sie in Teil b kein Ergebnis haben, mit 14 geprüften Plätzen beim Einfügen."
+      },
       "loesung": [
-       "Im Schnitt 15 / 7, also etwa 2,14 Prüfungen je Eintrag."
+       "Im Schnitt 15 / 7, also etwa 2,14 Prüfungen je Eintrag.",
+       "Mit dem Vorgabewert: 14 / 7 = 2,00 Prüfungen je Eintrag."
       ],
       "hinweise": [
        {
@@ -16036,7 +16048,7 @@
      "art": "text",
      "titel": "Regeln (vereinfacht angenommen) und Schichten von Frau Kowalczyk",
      "zeilen": [
-      "Grundlohn 18,40 Euro je Stunde",
+      "Grundlohn 18,40 € je Stunde",
       "Nachtarbeit (22 bis 6 Uhr): 25 Prozent Zuschlag",
       "Sonntag: 50 Prozent Zuschlag",
       "Feiertag: 125 Prozent Zuschlag, er ersetzt den Sonntagszuschlag",
@@ -16134,7 +16146,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem berechneten Stundensatz und dem Lohn je Schichtteil (in Euro)."
+       "Ergänzen Sie die Tabelle mit dem berechneten Stundensatz und dem Lohn je Schichtteil (in €)."
       ],
       "punkte": 10,
       "antwort": {
@@ -16142,8 +16154,8 @@
        "spalten": [
         "Schichtteil",
         "Stunden",
-        "Stundensatz",
-        "Lohn"
+        "Stundensatz in €",
+        "Lohn in €"
        ],
        "zeilen": [
         [
@@ -16409,10 +16421,10 @@
        ]
       },
       "loesung": [
-       "Montag: 8 * 18,40 = 147,20 Euro",
-       "Mittwoch: 7 * 18,40 * 2,25 = 289,80 Euro",
-       "Samstag: 6 * 18,40 * 1,25 = 138,00 Euro",
-       "Sonntag: 6 * 18,40 * 1,50 = 165,60 Euro und 2 * 18,40 * 1,75 = 64,40 Euro, zusammen 230,00 Euro"
+       "Montag: 8 * 18,40 = 147,20 €",
+       "Mittwoch: 7 * 18,40 * 2,25 = 289,80 €",
+       "Samstag: 6 * 18,40 * 1,25 = 138,00 €",
+       "Sonntag: 6 * 18,40 * 1,50 = 165,60 € und 2 * 18,40 * 1,75 = 64,40 €, zusammen 230,00 €"
       ],
       "anlagen": [
        "1"
@@ -16422,7 +16434,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Wochenlohn von Frau Kowalczyk. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den Wochenlohn von Frau Kowalczyk. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -16433,7 +16445,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Der Wochenlohn beträgt 147,20 + 289,80 + 138,00 + 230,00 = 805,00 Euro brutto."
+       "Der Wochenlohn beträgt 147,20 + 289,80 + 138,00 + 230,00 = 805,00 € brutto."
       ],
       "hinweise": [
        {
@@ -17375,14 +17387,14 @@
    "herkunft": 232,
    "firma": "Eismanufaktur Fiorella",
    "ausgangssituation": [
-    "Die Eismanufaktur Fiorella hat drei Filialen. Die Quartalsumsätze in Tausend Euro liegen in der Matrix umsatz[filiale][quartal], beide Indizes beginnen bei 0 (Anlage 1).",
+    "Die Eismanufaktur Fiorella hat drei Filialen. Die Quartalsumsätze in Tausend € liegen in der Matrix umsatz[filiale][quartal], beide Indizes beginnen bei 0 (Anlage 1).",
     "Die Matrix liegt zeilenweise im Speicher, jeder Wert belegt 4 Byte, die Startadresse ist 1000."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Matrix umsatz in Tausend Euro",
+     "titel": "Matrix umsatz in Tausend €",
      "spalten": [
       "Filiale",
       "Q1",
@@ -17465,7 +17477,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit allen Summen (in Tausend Euro)."
+       "Ergänzen Sie die Tabelle mit allen Summen (in Tausend €)."
       ],
       "punkte": 7,
       "antwort": {
@@ -18372,8 +18384,8 @@
    "herkunft": 236,
    "firma": "Parkhausbetrieb Hafenkante",
    "ausgangssituation": [
-    "Der Parkhausbetrieb Hafenkante lässt die Software seiner Parkscheinautomaten erneuern. Der Automat gibt Rückgeld mit möglichst wenigen Münzen aus. Vorhandene Münzwerte: 2 Euro, 1 Euro, 50 Cent, 20 Cent, 10 Cent. Alle Preise sind Vielfache von 10 Cent.",
-    "Im Test hing der Automat bei einem Rückgeld von 3,70 Euro fest. Den bisherigen Code zeigt Anlage 1."
+    "Der Parkhausbetrieb Hafenkante lässt die Software seiner Parkscheinautomaten erneuern. Der Automat gibt Rückgeld mit möglichst wenigen Münzen aus. Vorhandene Münzwerte: 2 €, 1 €, 50 Cent, 20 Cent, 10 Cent. Alle Preise sind Vielfache von 10 Cent.",
+    "Im Test hing der Automat bei einem Rückgeld von 3,70 € fest. Den bisherigen Code zeigt Anlage 1."
    ],
    "anlagen": [
     {
@@ -18424,19 +18436,19 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Anzahl je Münze, die das Greedy-Verfahren für 3,70 Euro und für 1,90 Euro ausgibt."
+       "Ergänzen Sie die Tabelle mit der Anzahl je Münze, die das Greedy-Verfahren für 3,70 € und für 1,90 € ausgibt."
       ],
       "punkte": 10,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Münze",
-        "Anzahl bei 3,70 Euro",
-        "Anzahl bei 1,90 Euro"
+        "Anzahl bei 3,70 €",
+        "Anzahl bei 1,90 €"
        ],
        "zeilen": [
         [
-         "2 Euro",
+         "2 €",
          {
           "loesung": [
            "1"
@@ -18451,7 +18463,7 @@
          }
         ],
         [
-         "1 Euro",
+         "1 €",
          {
           "loesung": [
            "1"
@@ -18513,8 +18525,8 @@
        ]
       },
       "loesung": [
-       "3,70 Euro: 2 Euro, 1 Euro, 50 Cent, 20 Cent, also 4 Münzen",
-       "1,90 Euro: 1 Euro, 50 Cent, 20 Cent, 20 Cent, also 4 Münzen",
+       "3,70 €: 2 €, 1 €, 50 Cent, 20 Cent, also 4 Münzen",
+       "1,90 €: 1 €, 50 Cent, 20 Cent, 20 Cent, also 4 Münzen",
        "10-Cent-Münzen werden in beiden Fällen nicht gebraucht."
       ]
      },
@@ -18522,7 +18534,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten die Ursache dafür, dass der Automat bei 3,70 Euro hängt."
+       "Erläutern Sie in zwei Punkten die Ursache dafür, dass der Automat bei 3,70 € hängt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -19230,8 +19242,8 @@
      "titel": "Gebührenregeln",
      "zeilen": [
       "bis einschließlich 30 Minuten kostenlos",
-      "danach je angefangene Stunde 1,50 Euro, gerechnet ab der ersten Minute",
-      "höchstens 12,00 Euro je Tag",
+      "danach je angefangene Stunde 1,50 €, gerechnet ab der ersten Minute",
+      "höchstens 12,00 € je Tag",
       "Angehörige mit Besucherausweis zahlen die Hälfte des berechneten Betrags (nach der Obergrenze)"
      ]
     }
@@ -19313,14 +19325,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Gebühr für die Testfälle in Euro mit zwei Nachkommastellen."
+       "Ergänzen Sie die Tabelle mit der Gebühr für die Testfälle in € mit zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Testfall",
-        "Gebühr in Euro"
+        "Gebühr in €"
        ],
        "zeilen": [
         [
@@ -19454,12 +19466,12 @@
        ]
       },
       "loesung": [
-       "30 Minuten: kostenlos, 0,00 Euro",
-       "31 Minuten: 1 angefangene Stunde, 1,50 Euro",
-       "61 Minuten: 2 angefangene Stunden, 3,00 Euro",
-       "95 Minuten mit Ausweis: 2 Stunden, 3,00 Euro, halbiert 1,50 Euro",
-       "470 Minuten: 8 Stunden, 12,00 Euro, die Obergrenze wird genau erreicht",
-       "600 Minuten mit Ausweis: 10 Stunden, 15,00 Euro, gekappt auf 12,00 Euro, halbiert 6,00 Euro"
+       "30 Minuten: kostenlos, 0,00 €",
+       "31 Minuten: 1 angefangene Stunde, 1,50 €",
+       "61 Minuten: 2 angefangene Stunden, 3,00 €",
+       "95 Minuten mit Ausweis: 2 Stunden, 3,00 €, halbiert 1,50 €",
+       "470 Minuten: 8 Stunden, 12,00 €, die Obergrenze wird genau erreicht",
+       "600 Minuten mit Ausweis: 10 Stunden, 15,00 €, gekappt auf 12,00 €, halbiert 6,00 €"
       ],
       "anlagen": [
        "1"
@@ -19510,7 +19522,7 @@
       "Das Paket wird angenommen und die Ware geprüft.",
       "Unbeschädigte Ware: bis 14 Tage nach Lieferung volle Erstattung auf das Konto, 15 bis 30 Tage Erstattung als Gutschein, danach Ablehnung.",
       "Beschädigte Ware: bis 30 Tage Erstattung von 50 Prozent auf das Konto, danach Ablehnung.",
-      "Bei Erstattung als Gutschein werden 4,95 Euro Rücksendekosten abgezogen.",
+      "Bei Erstattung als Gutschein werden 4,95 € Rücksendekosten abgezogen.",
       "Nach jeder Erstattung laufen gleichzeitig zwei Schritte: Kunde per E-Mail informieren und Ware im Lager einbuchen. Danach wird der Vorgang abgeschlossen.",
       "Bei Ablehnung wird die Ware an den Kunden zurückgeschickt."
      ]
@@ -19610,11 +19622,11 @@
        "spalten": [
         "Rücksendung",
         "Art",
-        "Betrag in Euro"
+        "Betrag in €"
        ],
        "zeilen": [
         [
-         "R1: 79,90 Euro, 10 Tage, unbeschädigt",
+         "R1: 79,90 €, 10 Tage, unbeschädigt",
          {
           "loesung": [
            "Konto",
@@ -19650,7 +19662,7 @@
          }
         ],
         [
-         "R2: 39,90 Euro, 21 Tage, unbeschädigt",
+         "R2: 39,90 €, 21 Tage, unbeschädigt",
          {
           "loesung": [
            "Gutschein"
@@ -19674,7 +19686,7 @@
          }
         ],
         [
-         "R3: 120,00 Euro, 5 Tage, beschädigt",
+         "R3: 120,00 €, 5 Tage, beschädigt",
          {
           "loesung": [
            "Konto",
@@ -19705,7 +19717,7 @@
          }
         ],
         [
-         "R4: 25,00 Euro, 35 Tage, unbeschädigt",
+         "R4: 25,00 €, 35 Tage, unbeschädigt",
          {
           "loesung": [
            "Ablehnung"
@@ -19739,9 +19751,9 @@
        ]
       },
       "loesung": [
-       "R1: volle Erstattung von 79,90 Euro auf das Konto",
-       "R2: Gutschein über 39,90 - 4,95 = 34,95 Euro",
-       "R3: Erstattung von 120,00 · 0,5 = 60,00 Euro auf das Konto",
+       "R1: volle Erstattung von 79,90 € auf das Konto",
+       "R2: Gutschein über 39,90 - 4,95 = 34,95 €",
+       "R3: Erstattung von 120,00 · 0,5 = 60,00 € auf das Konto",
        "R4: 35 Tage, Ablehnung, die Ware geht zurück"
       ],
       "anlagen": [
@@ -20302,11 +20314,12 @@
          },
          {
           "loesung": [
+           "-5",
            "-5,0",
            "-5.0",
-           "-5",
            "−5",
-           "−5,0"
+           "−5,0",
+           "−5.0"
           ],
           "punkte": 1
          }
@@ -21281,7 +21294,7 @@
    "herkunft": 247,
    "firma": "Gartenversand Blattgrün",
    "ausgangssituation": [
-    "Der Gartenversand Blattgrün gewährt auf jede Bestellung einen Rabatt. Der Bestellwert b wird in Euro mit zwei Nachkommastellen (Cent) übergeben.",
+    "Der Gartenversand Blattgrün gewährt auf jede Bestellung einen Rabatt. Der Bestellwert b wird in € mit zwei Nachkommastellen (Cent) übergeben.",
     "Regeln und Pseudocode des Entwicklers stehen in Anlage 1."
    ],
    "anlagen": [
@@ -21338,7 +21351,7 @@
        ]
       },
       "loesung": [
-       "Es gibt fünf Äquivalenzklassen: ungültig unter 0,00; 0,00 bis 49,99; 50,00 bis 199,99; 200,00 bis 5 000,00; ungültig über 5 000,00.",
+       "Es gibt fünf Äquivalenzklassen: ungültig unter 0,00; 0,00 bis 49,99; 50,00 bis 199,99; 200,00 bis 5.000,00; ungültig über 5.000,00.",
        "Ungültig sind die beiden äußeren Klassen."
       ],
       "anlagen": [
@@ -21349,15 +21362,15 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle nach der Grenzwertanalyse mit dem letzten Wert vor und dem ersten Wert nach jeder Grenze (in Euro)."
+       "Ergänzen Sie die Tabelle nach der Grenzwertanalyse mit dem letzten Wert vor und dem ersten Wert nach jeder Grenze (in €)."
       ],
       "punkte": 8,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Grenze",
-        "letzter Wert davor",
-        "erster Wert danach"
+        "letzter Wert davor in €",
+        "erster Wert danach in €"
        ],
        "zeilen": [
         [
@@ -21374,7 +21387,16 @@
            "-0,01 Euro",
            "-0,01Euro",
            "-0.01 Euro",
-           "-0.01Euro"
+           "-0.01Euro",
+           "−0.01",
+           "−0,01 €",
+           "−0,01€",
+           "−0.01 €",
+           "−0.01€",
+           "−0,01 Euro",
+           "−0,01Euro",
+           "−0.01 Euro",
+           "−0.01Euro"
           ],
           "punkte": 1
          },
@@ -21479,11 +21501,11 @@
          "10 % / ungültig",
          {
           "loesung": [
+           "5.000,00",
            "5000,00",
            "5000.00",
            "5000",
            "5 000,00",
-           "5.000,00",
            "5 000",
            "5.000",
            "5000,00 €",
@@ -21507,10 +21529,10 @@
          },
          {
           "loesung": [
+           "5.000,01",
            "5000,01",
            "5000.01",
            "5 000,01",
-           "5.000,01",
            "5000,01 €",
            "5000,01€",
            "5000.01 €",
@@ -21529,7 +21551,7 @@
        "T1: -0,01 Fehler, T2: 0,00 kein Rabatt",
        "T3: 49,99 kein Rabatt, T4: 50,00 5 %",
        "T5: 199,99 5 %, T6: 200,00 10 %",
-       "T7: 5 000,00 10 %, T8: 5 000,01 Fehler",
+       "T7: 5.000,00 10 %, T8: 5.000,01 Fehler",
        "Die Schrittweite ist ein Cent, weil der Bestellwert in Cent genau übergeben wird."
       ],
       "anlagen": [
@@ -21540,7 +21562,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Testfälle aus Teil b und den Bestellwert in Euro des Testfalls, der den Fehler im Pseudocode aufdeckt."
+       "Ermitteln Sie die Zahl der Testfälle aus Teil b und den Bestellwert in € des Testfalls, der den Fehler im Pseudocode aufdeckt."
       ],
       "punkte": 3,
       "antwort": {
@@ -21555,7 +21577,7 @@
          "punkte": 1
         },
         {
-         "name": "Bestellwert in Euro",
+         "name": "Bestellwert in €",
          "art": "text",
          "loesung": [
           "50,00",
@@ -21580,7 +21602,7 @@
       },
       "loesung": [
        "Vier Grenzen mit je zwei Werten ergeben 8 Testfälle.",
-       "Der Testfall mit 50,00 Euro deckt den Fehler auf."
+       "Der Testfall mit 50,00 € deckt den Fehler auf."
       ],
       "anlagen": [
        "1"
@@ -21620,7 +21642,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den erwarteten Endpreis für diesen Testfall. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € den erwarteten Endpreis für diesen Testfall. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21685,10 +21707,10 @@
      "art": "text",
      "titel": "Beitragsgruppen",
      "zeilen": [
-      "Kinder unter 6 Jahren: 0 Euro",
-      "Jugend ab 6 Jahren: 45 Euro",
-      "Erwachsene ab 18 Jahren: 96 Euro",
-      "Senioren ab 65 Jahren bis einschließlich 120 Jahre: 70 Euro",
+      "Kinder unter 6 Jahren: 0 €",
+      "Jugend ab 6 Jahren: 45 €",
+      "Erwachsene ab 18 Jahren: 96 €",
+      "Senioren ab 65 Jahren bis einschließlich 120 Jahre: 70 €",
       "negatives Alter oder über 120 Jahre: ungültig, Fehlermeldung"
      ]
     }
@@ -21843,14 +21865,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis von beitrag (Beitrag in Euro mit zwei Nachkommastellen, bei ungültigem Alter Fehler)."
+       "Ergänzen Sie die Tabelle mit dem erwarteten Ergebnis von beitrag (Beitrag in € mit zwei Nachkommastellen, bei ungültigem Alter Fehler)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "alter",
-        "erwarteter Beitrag in Euro"
+        "erwarteter Beitrag in €"
        ],
        "zeilen": [
         [
@@ -21936,9 +21958,9 @@
        ]
       },
       "loesung": [
-       "7: Jugend, 45,00 Euro",
-       "30: Erwachsene, 96,00 Euro",
-       "80: Senioren, 70,00 Euro",
+       "7: Jugend, 45,00 €",
+       "30: Erwachsene, 96,00 €",
+       "80: Senioren, 70,00 €",
        "125: ungültig, Fehlermeldung"
       ],
       "anlagen": [
@@ -22039,10 +22061,10 @@
       "B1: Der Kunde ist Premiumkunde.",
       "B2: Das Paket wiegt mehr als 30 kg.",
       "B3: Das Ziel liegt im Inland.",
-      "Jedes Paket ins Ausland erhält den Auslandstarif A (19,90 Euro), egal wie schwer es ist und wer es schickt.",
-      "Inlandspakete über 30 kg erhalten den Sperrguttarif S (24,90 Euro), auch für Premiumkunden.",
-      "Inlandspakete bis 30 kg sind für Premiumkunden kostenlos (Tarif K, 0,00 Euro).",
-      "Alle übrigen Pakete erhalten den Normaltarif N (5,90 Euro)."
+      "Jedes Paket ins Ausland erhält den Auslandstarif A (19,90 €), egal wie schwer es ist und wer es schickt.",
+      "Inlandspakete über 30 kg erhalten den Sperrguttarif S (24,90 €), auch für Premiumkunden.",
+      "Inlandspakete bis 30 kg sind für Premiumkunden kostenlos (Tarif K, 0,00 €).",
+      "Alle übrigen Pakete erhalten den Normaltarif N (5,90 €)."
      ]
     }
    ],
@@ -22335,7 +22357,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die erwartete Summe des Testlaufs. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die erwartete Summe des Testlaufs. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -22466,14 +22488,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem erwarteten Preis in Euro."
+       "Ergänzen Sie die Tabelle mit dem erwarteten Preis in €."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Aufruf",
-        "erwarteter Preis in Euro"
+        "erwarteter Preis in €"
        ],
        "zeilen": [
         [
@@ -22716,7 +22738,7 @@
      "art": "text",
      "titel": "Regeln der Kalkulation",
      "zeilen": [
-      "Lohn: stunden · 58,00 Euro",
+      "Lohn: stunden · 58,00 €",
       "Material mit 15 % Aufschlag: material · 1,15",
       "Netto = Lohn + Material mit Aufschlag",
       "Brutto = Netto · 1,19, kaufmännisch auf Cent gerundet",
@@ -22765,7 +22787,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Bruttobetrag für 12 Stunden und 400,00 Euro Material. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Bruttobetrag für 12 Stunden und 400,00 € Material. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22776,12 +22798,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Lohn 12 · 58 = 696,00 €, Material 400 · 1,15 = 460,00 €, Netto 1 156,00 €",
-       "Brutto 1 156,00 · 1,19 = 1 375,64 €"
+       "Lohn 12 · 58 = 696,00 €, Material 400 · 1,15 = 460,00 €, Netto 1.156,00 €",
+       "Brutto 1.156,00 · 1,19 = 1.375,64 €"
       ],
       "hinweise": [
        {
-        "text": "Lohn 696,00 € + Material 460,00 € = 1 156,00 € netto",
+        "text": "Lohn 696,00 € + Material 460,00 € = 1.156,00 € netto",
         "punkte": 1
        },
        {
@@ -22797,7 +22819,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie einen JUnit-5-Test für 12 Stunden und 400,00 Euro Material nach dem Muster Arrange-Act-Assert."
+       "Erstellen Sie einen JUnit-5-Test für 12 Stunden und 400,00 € Material nach dem Muster Arrange-Act-Assert."
       ],
       "punkte": 4,
       "antwort": {
@@ -22864,7 +22886,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Bruttobetrag für 7,5 Stunden und 123,40 Euro Material. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Bruttobetrag für 7,5 Stunden und 123,40 € Material. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23004,7 +23026,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 Euro beim Kurs 0,94. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 € beim Kurs 0,94. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23028,7 +23050,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie einen xUnit-Test mit einem Stub, der den Kurs 0,94 liefert, für einen Preis von 49,90 Euro."
+       "Erstellen Sie einen xUnit-Test mit einem Stub, der den Kurs 0,94 liefert, für einen Preis von 49,90 €."
       ],
       "punkte": 4,
       "antwort": {
@@ -23068,7 +23090,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 Euro, wenn der Webdienst ausfällt und der ErsatzKurs 0,96 beträgt. Runden Sie kaufmännisch auf zwei Nachkommastellen."
+       "Berechnen Sie den erwarteten Frankenbetrag in CHF für 49,90 €, wenn der Webdienst ausfällt und der ErsatzKurs 0,96 beträgt. Runden Sie kaufmännisch auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24135,7 +24157,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Der Grundpreis beträgt 0,42 Euro je Tag. Berechnen Sie den Grundpreis für diesen Zeitraum. Runden Sie auf zwei Nachkommastellen."
+       "Der Grundpreis beträgt 0,42 € je Tag. Berechnen Sie den Grundpreis für diesen Zeitraum. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24985,7 +25007,7 @@
      "art": "text",
      "titel": "Eingaben und Klassen",
      "zeilen": [
-      "einkommen (Euro netto im Monat): unter 0 ungültig; 0 bis 1 999 gültig mit Ergebnis „Bürge nötig“; ab 2 000 gültig mit Ergebnis „genehmigt“",
+      "einkommen (€ netto im Monat): unter 0 ungültig; 0 bis 1 999 gültig mit Ergebnis „Bürge nötig“; ab 2 000 gültig mit Ergebnis „genehmigt“",
       "laufzeit (Monate): unter 12 ungültig; 12 bis 84 gültig; über 84 ungültig",
       "alter (Jahre): unter 18 ungültig; 18 bis 75 gültig; über 75 ungültig"
      ]
@@ -26100,8 +26122,8 @@
      "art": "text",
      "titel": "Testprotokoll",
      "zeilen": [
-      "T1: 0,250 kg zu 0,50 Euro/kg, erwartet 0,13 Euro, tatsächlich 0,12 Euro",
-      "T2: zwei Positionen zu je 0,250 kg Kräutern zu 0,50 Euro/kg auf einem Bon, erwartet Bonsumme 0,26 Euro, tatsächlich 0,24 Euro"
+      "T1: 0,250 kg zu 0,50 €/kg, erwartet 0,13 €, tatsächlich 0,12 €",
+      "T2: zwei Positionen zu je 0,250 kg Kräutern zu 0,50 €/kg auf einem Bon, erwartet Bonsumme 0,26 €, tatsächlich 0,24 €"
      ]
     }
    ],
@@ -26124,8 +26146,8 @@
       },
       "loesung": [
        "T1: Math.Round rundet in C# ohne weitere Angabe auf die gerade Ziffer (MidpointRounding.ToEven), aus 0,125 wird deshalb 0,12.",
-       "T2: Jede Position wird ebenso auf 0,12 Euro gerundet, die Bonsumme ist deshalb 0,24 statt 2 · 0,13 = 0,26 Euro.",
-       "Würde man erst die Summe 0,25 Euro runden, ergäbe sich 0,25 Euro; der Test zeigt also auch, dass die Rundung je Position gefordert ist."
+       "T2: Jede Position wird ebenso auf 0,12 € gerundet, die Bonsumme ist deshalb 0,24 statt 2 · 0,13 = 0,26 €.",
+       "Würde man erst die Summe 0,25 € runden, ergäbe sich 0,25 €; der Test zeigt also auch, dass die Rundung je Position gefordert ist."
       ],
       "hinweise": [
        {
@@ -26157,7 +26179,7 @@
        "decimal preis = gewichtKg * kiloPreis;",
        "return Math.Round(preis, 2, MidpointRounding.AwayFromZero);",
        "Auch gewichtKg und kiloPreis werden als decimal übergeben, sonst ist das Produkt wieder double.",
-       "Die Bonsumme wird aus den bereits gerundeten Positionen gebildet, so ergibt T2 0,13 + 0,13 = 0,26 Euro."
+       "Die Bonsumme wird aus den bereits gerundeten Positionen gebildet, so ergibt T2 0,13 + 0,13 = 0,26 €."
       ],
       "hinweise": [
        {
@@ -26200,13 +26222,13 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit den gerundeten Beträgen in Euro."
+       "Ergänzen Sie die Tabelle mit den gerundeten Beträgen in €."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "ungerundeter Betrag in Euro",
+        "ungerundeter Betrag in €",
         "Ergebnis des Codes aus Anlage 1",
         "von der Fachabteilung verlangtes Ergebnis"
        ],
@@ -27092,7 +27114,7 @@
       ],
       "hinweise": [
        {
-        "text": "Ergebnisse ändern sich jeden Tag, der Test ist nicht reproduzierbar; Datum als Parameter übergeben oder feste Testuhr einsetzen",
+        "text": "Ergebnisse ändern sich jeden Tag, der Test ist nicht reproduzierbar und kann an einem anderen Tag ohne Codeänderung rot werden",
         "punkte": 3
        }
       ]
@@ -27109,7 +27131,7 @@
    "firma": "Stadtbücherei Musterstadt Ost",
    "ausgangssituation": [
     "Die Stadtbücherei Musterstadt Ost berechnet Mahngebühren in Java. Die Klasse MahnService bekommt im Konstruktor ein LeihRepository (Anlage 1).",
-    "Regeln: je Medium 0,50 Euro für jeden Tag nach dem Fälligkeitsdatum, höchstens 10,00 Euro je Medium. Die Methode mahne(leserId, heute) summiert die Gebühren, speichert genau eine Mahnung, wenn der Betrag größer als 0 ist, und gibt den Betrag zurück.",
+    "Regeln: je Medium 0,50 € für jeden Tag nach dem Fälligkeitsdatum, höchstens 10,00 € je Medium. Die Methode mahne(leserId, heute) summiert die Gebühren, speichert genau eine Mahnung, wenn der Betrag größer als 0 ist, und gibt den Betrag zurück.",
     "Testdaten für Leser 42 am 20.10.2026: Medium 1 fällig am 15.10.2026, Medium 2 fällig am 01.09.2026, Medium 3 fällig am 25.10.2026."
    ],
    "anlagen": [
@@ -27134,14 +27156,14 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Mahngebühr je Medium in Euro."
+       "Ergänzen Sie die Tabelle mit der Mahngebühr je Medium in €."
       ],
       "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Medium",
-        "Gebühr in Euro"
+        "Gebühr in €"
        ],
        "zeilen": [
         [
@@ -27221,16 +27243,16 @@
        ]
       },
       "loesung": [
-       "Medium 1: 5 Tage überfällig, 5 · 0,50 = 2,50 Euro",
-       "Medium 2: 49 Tage überfällig, 49 · 0,50 = 24,50 Euro, begrenzt auf 10,00 Euro",
-       "Medium 3: noch nicht fällig, 0,00 Euro"
+       "Medium 1: 5 Tage überfällig, 5 · 0,50 = 2,50 €",
+       "Medium 2: 49 Tage überfällig, 49 · 0,50 = 24,50 €, begrenzt auf 10,00 €",
+       "Medium 3: noch nicht fällig, 0,00 €"
       ]
      },
      {
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro die Mahngebühr für ein weiteres Medium, das 17 Tage überfällig ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie in € die Mahngebühr für ein weiteres Medium, das 17 Tage überfällig ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -27350,7 +27372,7 @@
        "zeilen": 3
       },
       "loesung": [
-       "Alle Medien des Lesers sind erst nach dem 20.10.2026 fällig, erwartet Betrag 0,00 Euro.",
+       "Alle Medien des Lesers sind erst nach dem 20.10.2026 fällig, erwartet Betrag 0,00 €.",
        "verify(repo, never()).speichereMahnung(anyInt(), any());"
       ],
       "hinweise": [
@@ -28048,14 +28070,14 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der erwarteten Gebühr bei einem Reisepreis von 1 200,00 Euro."
+       "Ergänzen Sie die Tabelle mit der erwarteten Gebühr bei einem Reisepreis von 1.200,00 €."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Testfall",
-        "Gebühr in Euro"
+        "Gebühr in €"
        ],
        "zeilen": [
         [
@@ -28153,10 +28175,10 @@
        ]
       },
       "loesung": [
-       "F1: 60 % von 1 200,00 Euro = 720,00 Euro",
-       "F2: 50 % von 1 200,00 Euro = 600,00 Euro",
-       "F3: 0,00 Euro wegen der Versicherung",
-       "F4: mehr als 30 Tage vorher, Stammkunde: 0,00 Euro"
+       "F1: 60 % von 1.200,00 € = 720,00 €",
+       "F2: 50 % von 1.200,00 € = 600,00 €",
+       "F3: 0,00 € wegen der Versicherung",
+       "F4: mehr als 30 Tage vorher, Stammkunde: 0,00 €"
       ],
       "anlagen": [
        "1"
@@ -28200,7 +28222,7 @@
    "firma": "Schuhversand Sohlenwerk",
    "ausgangssituation": [
     "Der Schuhversand Sohlenwerk verwaltet den Status jeder Bestellung als Zustandsautomat (Anlage 1). Eine Retoure ist nur bis einschließlich 14 Tage nach der Zustellung möglich.",
-    "Erstattet wird bei einer Retoure der Warenwert ohne die Versandkosten von 4,95 Euro. Die Methode für die Retoure zeigt Anlage 2, tageZwischen(von, bis) liefert die Zahl der Tage zwischen zwei Daten (zum Beispiel vom 02.11. bis 03.11.: 1)."
+    "Erstattet wird bei einer Retoure der Warenwert ohne die Versandkosten von 4,95 €. Die Methode für die Retoure zeigt Anlage 2, tageZwischen(von, bis) liefert die Zahl der Tage zwischen zwei Daten (zum Beispiel vom 02.11. bis 03.11.: 1)."
    ],
    "anlagen": [
     {
@@ -28407,7 +28429,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Retourniert werden 2 Paar Schuhe zu je 59,90 Euro, bestellt mit Versandkosten. Berechnen Sie die Erstattung. Runden Sie auf zwei Nachkommastellen."
+       "Retourniert werden 2 Paar Schuhe zu je 59,90 €, bestellt mit Versandkosten. Berechnen Sie die Erstattung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28780,7 +28802,9 @@
            "-40,0",
            "-40.0",
            "-40",
-           "−40,0"
+           "−40,0",
+           "−40.0",
+           "−40"
           ],
           "punkte": 1
          }
@@ -28942,7 +28966,7 @@
       "nr": "f",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Rückgabe der korrigierten Methode in °C und dem Ergebnis von GaerAlarm für diesen Wert (Alarm ja oder nein)."
+       "Ergänzen Sie die Tabelle mit der Rückgabe der korrigierten Methode in °C (eine Nachkommastelle) und dem Ergebnis von GaerAlarm für diesen Wert (Alarm ja oder nein)."
       ],
       "punkte": 8,
       "antwort": {
@@ -29084,7 +29108,7 @@
      "art": "text",
      "titel": "Meldungen",
      "zeilen": [
-      "PreisTest: expected: <1212.30> but was: <1032.70>. Der Test bucht 2 Erwachsene zu je 449,00 Euro und 1 Kind mit 30 % Ermäßigung.",
+      "PreisTest: expected: <1212.30> but was: <1032.70>. Der Test bucht 2 Erwachsene zu je 449,00 € und 1 Kind mit 30 % Ermäßigung.",
       "BuchungTest: java.sql.SQLException: Connection refused"
      ]
     }
@@ -29143,28 +29167,28 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Prozent die Quote der bestandenen Tests bezogen auf die ausgeführten Tests. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Prozent den Anteil der Tests mit Failure oder Error an den ausgeführten Tests. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 98.7,
+       "ergebnis": 1.3,
        "toleranz": 0.05,
-       "ersatz_ergebnis": 95.8,
+       "ersatz_ergebnis": 1.5,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 230 bestandenen und 240 ausgeführten Tests."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 200 ausgeführten Tests."
       },
       "loesung": [
-       "234 / 237 · 100 = 98,7 %",
-       "Mit dem Vorgabewert: 230 / 240 · 100 = 95,8 %."
+       "(2 + 1) / 237 · 100 = 1,3 %",
+       "Mit dem Vorgabewert: 3 / 200 · 100 = 1,5 %."
       ],
       "hinweise": [
        {
-        "text": "bestandene Tests / ausgeführte Tests aus Teil a · 100",
+        "text": "Failures und Errors (2 + 1) / ausgeführte Tests aus Teil a · 100",
         "punkte": 1
        }
       ],
@@ -29270,7 +29294,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welcher Fehler im Code den Wert 1 032,70 Euro erklärt."
+       "Erläutern Sie, welcher Fehler im Code den Wert 1.032,70 € erklärt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29279,12 +29303,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Erwartet: Kind 449,00 · 0,7 = 314,30 Euro, gesamt 898,00 + 314,30 = 1 212,30 Euro.",
-       "Der Wert 1 032,70 Euro ergibt sich aus 898,00 + 134,70 Euro, also aus 449,00 · 0,3: Der Code berechnet die Ermäßigung statt des verbleibenden Preises, richtig ist preis · (1 - 0,3)."
+       "Erwartet: Kind 449,00 · 0,7 = 314,30 €, gesamt 898,00 + 314,30 = 1.212,30 €.",
+       "Der Wert 1.032,70 € ergibt sich aus 898,00 + 134,70 €, also aus 449,00 · 0,3: Der Code berechnet die Ermäßigung statt des verbleibenden Preises, richtig ist preis · (1 - 0,3)."
       ],
       "hinweise": [
        {
-        "text": "1 032,70 = 898,00 + 134,70: für das Kind wird 449,00 · 0,3 berechnet, also die Ermäßigung statt des Restpreises; richtig ist preis · (1 - 0,3)",
+        "text": "1.032,70 = 898,00 + 134,70: für das Kind wird 449,00 · 0,3 berechnet, also die Ermäßigung statt des Restpreises; richtig ist preis · (1 - 0,3)",
         "punkte": 3
        }
       ],
@@ -30063,7 +30087,7 @@
       "A2: Der Sammelbehälter ist voll, der Automat zeigt „Bitte Personal rufen“ und nimmt nichts mehr an.",
       "A3: Der Kunde drückt „Spenden“, der Betrag geht an eine Hilfsorganisation, es wird ein Spendenbeleg gedruckt.",
       "A4: Nach 60 Sekunden ohne Eingabe druckt der Automat den Bon automatisch.",
-      "Pfand: Einweg 0,25 Euro, Mehrweg Glas 0,08 Euro, Mehrweg mit Bügelverschluss 0,15 Euro, leerer Kasten 1,50 Euro (Flaschen im Kasten werden einzeln gezählt)."
+      "Pfand: Einweg 0,25 €, Mehrweg Glas 0,08 €, Mehrweg mit Bügelverschluss 0,15 €, leerer Kasten 1,50 € (Flaschen im Kasten werden einzeln gezählt)."
      ]
     }
    ],
@@ -30140,7 +30164,7 @@
        "form": "tabelle",
        "spalten": [
         "Position",
-        "Pfand in Euro"
+        "Pfand in €"
        ],
        "zeilen": [
         [
@@ -30243,10 +30267,10 @@
        ]
       },
       "loesung": [
-       "Einweg: 5 · 0,25 = 1,25 Euro",
-       "Kasten: 1,50 Euro + 20 · 0,08 = 1,60 Euro, zusammen 3,10 Euro",
-       "Bügelflaschen: 2 · 0,15 = 0,30 Euro",
-       "Dose: kein Pfand, 0,00 Euro"
+       "Einweg: 5 · 0,25 = 1,25 €",
+       "Kasten: 1,50 € + 20 · 0,08 = 1,60 €, zusammen 3,10 €",
+       "Bügelflaschen: 2 · 0,15 = 0,30 €",
+       "Dose: kein Pfand, 0,00 €"
       ],
       "anlagen": [
        "1"
@@ -30290,7 +30314,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Kunde drückt „Bon“, ohne einen Behälter eingelegt zu haben: Offen ist, ob ein Bon über 0,00 Euro gedruckt wird.",
+       "Der Kunde drückt „Bon“, ohne einen Behälter eingelegt zu haben: Offen ist, ob ein Bon über 0,00 € gedruckt wird.",
        "Der Sammelbehälter wird mitten in einer Rückgabe voll: Offen ist, ob der bisherige Betrag automatisch ausgegeben wird."
       ],
       "hinweise": [
@@ -30342,7 +30366,7 @@
    "firma": "Reitschule Hufeisenhof",
    "ausgangssituation": [
     "Die Reitschule Hufeisenhof lässt eine App zur Buchung von Reitstunden entwickeln. User Story: „Als Reitschüler möchte ich Reitstunden selbst buchen und stornieren, damit ich nicht im Büro anrufen muss.“",
-    "Akzeptanzkriterien: Ein Reitschüler darf höchstens 2 Reitstunden am selben Tag buchen. Eine Stornierung mindestens 24 Stunden vor Beginn ist kostenlos. Bei einer späteren Stornierung werden 45,00 Euro berechnet."
+    "Akzeptanzkriterien: Ein Reitschüler darf höchstens 2 Reitstunden am selben Tag buchen. Eine Stornierung mindestens 24 Stunden vor Beginn ist kostenlos. Bei einer späteren Stornierung werden 45,00 € berechnet."
    ],
    "aufgabe": {
     "titel": "Akzeptanztests einer Buchungs-App in Given-When-Then",
@@ -30408,7 +30432,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Unklarheit mit Erläuterung, z. B. ob die 45,00 Euro auch fällig werden, wenn die Reitschule die Stunde absagt",
+        "text": "je richtige Unklarheit mit Erläuterung, z. B. ob die 45,00 € auch fällig werden, wenn die Reitschule die Stunde absagt",
         "punkte": 2
        }
       ]
@@ -30417,7 +30441,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Im Oktober wurden 64 Reitstunden storniert, 15 davon weniger als 24 Stunden vor Beginn. Berechnen Sie die Stornogebühren für Oktober in Euro (zwei Nachkommastellen)."
+       "Im Oktober wurden 64 Reitstunden storniert, 15 davon weniger als 24 Stunden vor Beginn. Berechnen Sie die Stornogebühren für Oktober in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -30433,7 +30457,7 @@
       ],
       "hinweise": [
        {
-        "text": "gebührenpflichtige Stornierungen · 45,00 Euro",
+        "text": "gebührenpflichtige Stornierungen · 45,00 €",
         "punkte": 1
        }
       ]
@@ -30456,8 +30480,8 @@
        "  Then beträgt die Gebühr <gebuehr>",
        "  Examples:",
        "    | zeitpunkt | gebuehr |",
-       "    | 07.11.2026 18:00 | 0,00 Euro |",
-       "    | 09.11.2026 08:00 | 45,00 Euro |"
+       "    | 07.11.2026 18:00 | 0,00 € |",
+       "    | 09.11.2026 08:00 | 45,00 € |"
       ],
       "hinweise": [
        {
@@ -30771,7 +30795,7 @@
    "herkunft": 282,
    "firma": "Versicherungsverein Speichenschutz",
    "ausgangssituation": [
-    "Der Versicherungsverein Speichenschutz berechnet die Jahresprämie einer Fahrradversicherung in Euro mit der Funktion aus Anlage 1.",
+    "Der Versicherungsverein Speichenschutz berechnet die Jahresprämie einer Fahrradversicherung in € mit der Funktion aus Anlage 1.",
     "Vorhandene Testfälle und die vier Mutanten eines Werkzeugs für Mutationstests stehen in Anlage 2."
    ],
    "anlagen": [
@@ -30997,7 +31021,7 @@
        "form": "tabelle",
        "spalten": [
         "Testfall",
-        "erwartet in Euro",
+        "erwartet in €",
         "getötete Mutanten"
        ],
        "zeilen": [
@@ -31068,8 +31092,8 @@
        ]
       },
       "loesung": [
-       "T5: erwartet 300 · 1,5 = 450,00 Euro; M1 rechnet (300 + 150) · 1,5 = 675,00 Euro, M4 rechnet 300 · 1,0 = 300,00 Euro, beide werden getötet; M2 und M3 liefern 450,00 Euro.",
-       "T6: erwartet 300,00 Euro; nur M2 rechnet 300 · 1,5 = 450,00 Euro und wird getötet.",
+       "T5: erwartet 300 · 1,5 = 450,00 €; M1 rechnet (300 + 150) · 1,5 = 675,00 €, M4 rechnet 300 · 1,0 = 300,00 €, beide werden getötet; M2 und M3 liefern 450,00 €.",
+       "T6: erwartet 300,00 €; nur M2 rechnet 300 · 1,5 = 450,00 € und wird getötet.",
        "Zusammen mit T1 bis T4 sind damit alle vier Mutanten getötet."
       ],
       "anlagen": [
@@ -32369,7 +32393,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -32592,7 +32617,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die den Umsatz und die Zahl der Behandlungen je Tierart ausgibt, aber nur für Tierarten mit mehr als 50 Euro Umsatz."
+       "Erstellen Sie eine SQL-Abfrage, die den Umsatz und die Zahl der Behandlungen je Tierart ausgibt, aber nur für Tierarten mit mehr als 50 € Umsatz."
       ],
       "punkte": 5,
       "antwort": {
@@ -32612,8 +32637,8 @@
        "JOIN tier t ON t.tier_id = b.tier_id",
        "GROUP BY t.art",
        "HAVING SUM(b.betrag) > 50;",
-       "Ergebnis: Hund 305,00 Euro aus 4 Behandlungen, Katze 60,50 Euro aus 2 Behandlungen.",
-       "Falle der Testdaten: Wellensittich hat genau 50,00 Euro und fällt bei >= fälschlich hinein; mit WHERE statt HAVING fehlt die Katze."
+       "Ergebnis: Hund 305,00 € aus 4 Behandlungen, Katze 60,50 € aus 2 Behandlungen.",
+       "Falle der Testdaten: Wellensittich hat genau 50,00 € und fällt bei >= fälschlich hinein; mit WHERE statt HAVING fehlt die Katze."
       ],
       "hinweise": [
        {
@@ -32803,7 +32828,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -32881,7 +32907,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT a.auftrag_id, k.name, ROUND(SUM(p.menge * p.preis), 2) FROM auftrag a JOIN kunde k ON k.kunde_id = a.kunde_id JOIN position p ON p.auftrag_id = a.auftrag_id GROUP BY a.auftrag_id, k.name",
-        "SELECT a.auftrag_id, k.name, COALESCE(ROUND(SUM(p.preis), 2), 0) FROM auftrag a JOIN kunde k ON k.kunde_id = a.kunde_id LEFT JOIN position p ON p.auftrag_id = a.auftrag_id GROUP BY a.auftrag_id, k.name"
+        "SELECT a.auftrag_id, k.name, COALESCE(ROUND(SUM(p.preis), 2), 0) FROM auftrag a JOIN kunde k ON k.kunde_id = a.kunde_id LEFT JOIN position p ON p.auftrag_id = a.auftrag_id GROUP BY a.auftrag_id, k.name",
+        "SELECT a.auftrag_id, k.name, COALESCE(ROUND(SUM(p.menge * p.preis), 2), 0) FROM auftrag a JOIN kunde k ON k.kunde_id = a.kunde_id JOIN position p ON p.auftrag_id = a.auftrag_id GROUP BY a.auftrag_id, k.name"
        ]
       },
       "loesung": [
@@ -33158,7 +33185,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "bezahlt_am",
@@ -33414,7 +33442,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -33610,7 +33639,7 @@
        "SELECT z.kategorie, SUM(julianday(b.abreise) - julianday(b.anreise)) AS naechte,",
        "  SUM((julianday(b.abreise) - julianday(b.anreise)) * z.preis) AS umsatz",
        "FROM buchung b JOIN zimmer z ON z.zimmer_nr = b.zimmer_nr GROUP BY z.kategorie;",
-       "Ergebnis: DZ 8 Nächte 892,00 Euro, EZ 4 Nächte 316,00 Euro, Suite 2 Nächte 378,00 Euro.",
+       "Ergebnis: DZ 8 Nächte 892,00 €, EZ 4 Nächte 316,00 €, Suite 2 Nächte 378,00 €.",
        "Falle: Der Abreisetag ist keine Nacht, + 1 wäre falsch."
       ],
       "hinweise": [
@@ -33803,7 +33832,8 @@
         },
         {
          "name": "einzelpreis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -33904,7 +33934,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ein weiteres schwarzes Produkt Ceylon hätte einen Umsatz von 12,00 Euro. Ergänzen Sie die Tabelle mit dem Rang von Ceylon in der Kategorie schwarz."
+       "Ein weiteres schwarzes Produkt Ceylon hätte einen Umsatz von 12,00 €. Ergänzen Sie die Tabelle mit dem Rang von Ceylon in der Kategorie schwarz."
       ],
       "punkte": 3,
       "antwort": {
@@ -33997,7 +34027,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der 03.10. im Ergebnis von Teil c fehlt und wie er mit 0 Euro erscheinen würde."
+       "Erläutern Sie, warum der 03.10. im Ergebnis von Teil c fehlt und wie er mit 0 € erscheinen würde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -35254,7 +35284,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT a.bezeichnung, a.soll, SUM(b.menge), SUM(b.menge) - a.soll FROM artikel a JOIN bestand b ON b.bezeichnung = a.bezeichnung GROUP BY a.bezeichnung, a.soll HAVING SUM(b.menge) <> a.soll",
-        "SELECT a.bezeichnung, a.soll, COALESCE(b.menge, 0), COALESCE(b.menge, 0) - a.soll FROM artikel a LEFT JOIN bestand b ON b.bezeichnung = a.bezeichnung WHERE COALESCE(b.menge, 0) <> a.soll"
+        "SELECT a.bezeichnung, a.soll, COALESCE(b.menge, 0), COALESCE(b.menge, 0) - a.soll FROM artikel a LEFT JOIN bestand b ON b.bezeichnung = a.bezeichnung WHERE COALESCE(b.menge, 0) <> a.soll",
+        "SELECT a.bezeichnung, a.soll, COALESCE(SUM(b.menge), 0), COALESCE(SUM(b.menge), 0) - a.soll FROM artikel a JOIN bestand b ON b.bezeichnung = a.bezeichnung GROUP BY a.bezeichnung, a.soll HAVING COALESCE(SUM(b.menge), 0) <> a.soll"
        ]
       },
       "loesung": [
@@ -35326,7 +35357,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "aktiv",
@@ -35374,7 +35406,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -35469,7 +35502,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT a.artnr, 'entfallen' FROM artikel a WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = a.artnr) UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis",
-        "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung"
+        "SELECT i.artnr, 'neu' FROM import_artikel i LEFT JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung",
+        "SELECT i.artnr, 'neu' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE a.artnr IS NULL UNION ALL SELECT a.artnr, 'entfallen' FROM artikel a WHERE NOT EXISTS (SELECT 1 FROM import_artikel i WHERE i.artnr = a.artnr) UNION ALL SELECT i.artnr, 'geändert' FROM import_artikel i JOIN artikel a ON a.artnr = i.artnr WHERE i.preis <> a.preis OR i.bezeichnung <> a.bezeichnung"
        ]
       },
       "loesung": [
@@ -36376,7 +36410,7 @@
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. neue Dokumente gegen ein JSON-Schema mit Pflichtfeldern und Typen prüfen, z. B. personen als ganze Zahl ab 1",
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. neue Dokumente gegen ein JSON-Schema mit Pflichtfeldern und Typen prüfen (etwa personen als ganze Zahl ab 1)",
         "punkte": 2
        },
        {
@@ -36492,7 +36526,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -36528,7 +36563,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -36596,7 +36632,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die den Umsatz in Euro berechnet, der durch erschienene, aber nicht abgerechnete Termine fehlt."
+       "Erstellen Sie eine SQL-Abfrage, die den Umsatz in € berechnet, der durch erschienene, aber nicht abgerechnete Termine fehlt."
       ],
       "punkte": 4,
       "antwort": {
@@ -36614,7 +36650,7 @@
        "SELECT SUM(p.betrag) AS fehlend FROM termin t JOIN preis p ON p.leistung = t.leistung",
        "WHERE t.erschienen = 'ja'",
        "  AND NOT EXISTS (SELECT 1 FROM abrechnung a WHERE a.termin_id = t.termin_id);",
-       "Ergebnis: 28,50 Euro (T4) + 34,00 Euro (T5) = 62,50 Euro.",
+       "Ergebnis: 28,50 € (T4) + 34,00 € (T5) = 62,50 €.",
        "Falle der Testdaten: T6 ist abgesagt und nicht abgerechnet, er gehört nicht dazu."
       ],
       "hinweise": [
@@ -36742,7 +36778,7 @@
        "zeilen": [
         [
          1,
-         10
+         12
         ],
         [
          2,
@@ -36849,7 +36885,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "art",
@@ -36975,7 +37012,8 @@
        "gegenproben": [
         "SELECT v.vorst_id, f.titel, COUNT(*), ROUND(100.0 * COUNT(*) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
         "SELECT v.vorst_id, f.titel, COUNT(t.ticket_id), ROUND(100.0 * COUNT(t.ticket_id) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
-        "SELECT v.vorst_id, f.titel, COUNT(t.preis), ROUND(100.0 * COUNT(t.preis) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze"
+        "SELECT v.vorst_id, f.titel, COUNT(t.preis), ROUND(100.0 * COUNT(t.preis) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze",
+        "SELECT v.vorst_id, f.titel, COUNT(t.ticket_id), ROUND(100 * COUNT(t.ticket_id) / s.plaetze, 1) FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze"
        ]
       },
       "loesung": [
@@ -36983,8 +37021,8 @@
        "FROM vorstellung v JOIN film f ON f.film_id = v.film_id",
        "JOIN saal s ON s.saal_id = v.saal_id LEFT JOIN ticket t ON t.vorst_id = v.vorst_id",
        "GROUP BY v.vorst_id, f.titel, s.plaetze;",
-       "Ergebnis: 1 Nebelküste 6 / 60,0; 2 Der Kartograf 2 / 25,0; 3 Nebelküste 4 / 40,0; 4 Mitternachtsbus 0 / 0,0; 5 Nebelküste 2 / 25,0.",
-       "Fallen der Testdaten: Vorstellung 4 ohne Ticket (COUNT(*) ergäbe 1), Freikarten ohne Preis (COUNT(preis) ergäbe zu wenig)."
+       "Ergebnis: 1 Nebelküste 6 / 50,0; 2 Der Kartograf 2 / 25,0; 3 Nebelküste 4 / 33,3; 4 Mitternachtsbus 0 / 0,0; 5 Nebelküste 2 / 25,0.",
+       "Fallen der Testdaten: Vorstellung 4 ohne Ticket (COUNT(*) ergäbe 1), Freikarten ohne Preis (COUNT(preis) ergäbe zu wenig), Vorstellung 3 mit 4 von 12 Plätzen (100 statt 100.0 teilt ganzzahlig: 33 statt 33,3)."
       ],
       "hinweise": [
        {
@@ -37024,7 +37062,7 @@
        "  FROM vorstellung v JOIN film f ON f.film_id = v.film_id JOIN saal s ON s.saal_id = v.saal_id",
        "  LEFT JOIN ticket t ON t.vorst_id = v.vorst_id GROUP BY v.vorst_id, f.titel, s.plaetze)",
        "GROUP BY titel HAVING AVG(ausl) < 30;",
-       "Ergebnis: Der Kartograf und Mitternachtsbus. Nebelküste liegt mit (60 + 40 + 25) / 3 = 41,67 Prozent darüber, obwohl eine Vorstellung unter 30 Prozent liegt."
+       "Ergebnis: Der Kartograf und Mitternachtsbus. Nebelküste liegt mit (50 + 33,33 + 25) / 3 = 36,11 Prozent darüber, obwohl eine Vorstellung unter 30 Prozent liegt."
       ],
       "hinweise": [
        {
@@ -37073,7 +37111,7 @@
          }
         ],
         [
-         "SUM(preis) in Euro",
+         "SUM(preis) in €",
          {
           "loesung": [
            "101,50",
@@ -37085,7 +37123,7 @@
          }
         ],
         [
-         "AVG(preis) in Euro (zwei Nachkommastellen)",
+         "AVG(preis) in € (zwei Nachkommastellen)",
          {
           "loesung": [
            "8,46",
@@ -37099,8 +37137,8 @@
       "loesung": [
        "COUNT(*) zählt alle Zeilen: 14",
        "COUNT(preis) zählt nur Zeilen mit Preis, die 2 Freikarten fehlen: 12",
-       "SUM überspringt NULL: 101,50 Euro",
-       "AVG überspringt NULL: 101,50 / 12 = 8,46 Euro"
+       "SUM überspringt NULL: 101,50 €",
+       "AVG überspringt NULL: 101,50 / 12 = 8,46 €"
       ],
       "anlagen": [
        "1",
@@ -37111,7 +37149,7 @@
       "nr": "d",
       "operator": "korrigieren",
       "text": [
-       "Freikarten sollen mit 0 Euro in den Durchschnitt eingehen. Korrigieren Sie den Ausdruck AVG(preis) aus Anlage 2 entsprechend."
+       "Freikarten sollen mit 0 € in den Durchschnitt eingehen. Korrigieren Sie den Ausdruck AVG(preis) aus Anlage 2 entsprechend."
       ],
       "punkte": 2,
       "antwort": {
@@ -37145,12 +37183,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Zur Frage „Erlös je Besucher“ passt der Durchschnitt mit Freikarten als 0 Euro, weil auch Besucher mit Freikarte einen Platz belegen.",
+       "Zur Frage „Erlös je Besucher“ passt der Durchschnitt mit Freikarten als 0 €, weil auch Besucher mit Freikarte einen Platz belegen.",
        "Der Durchschnitt nur über bezahlte Tickets beantwortet die Frage nach dem Erlös je verkaufter Karte."
       ],
       "hinweise": [
        {
-        "text": "der Durchschnitt mit Freikarten als 0 Euro, weil auch Besucher mit Freikarte im Saal sitzen; der Durchschnitt ohne Freikarten beantwortet den Erlös je bezahlter Karte",
+        "text": "der Durchschnitt mit Freikarten als 0 €, weil auch Besucher mit Freikarte im Saal sitzen; der Durchschnitt ohne Freikarten beantwortet den Erlös je bezahlter Karte",
         "punkte": 3
        }
       ]
@@ -37166,7 +37204,7 @@
    "herkunft": 303,
    "firma": "Autovermietung Fuchs Musterstadt",
    "ausgangssituation": [
-    "Die Autovermietung Fuchs in Musterstadt berechnet den Mietpreis bisher von Hand. Es gilt: Tagespreis mal Zahl der Tage zwischen Abholung und Rückgabe, mindestens 1 Tag. Je Miete sind 300 km frei, jeder weitere Kilometer kostet 0,25 Euro.",
+    "Die Autovermietung Fuchs in Musterstadt berechnet den Mietpreis bisher von Hand. Es gilt: Tagespreis mal Zahl der Tage zwischen Abholung und Rückgabe, mindestens 1 Tag. Je Miete sind 300 km frei, jeder weitere Kilometer kostet 0,25 €.",
     "Die Daten zeigt Anlage 1 (SQLite). Abholung und Rückgabe am selben Tag gelten als 1 Tag; ein Fahrzeug kann am Rückgabetag wieder vermietet werden."
    ],
    "anlagen": [
@@ -37191,7 +37229,8 @@
         },
         {
          "name": "tagespreis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -37329,7 +37368,7 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die je Miete Nummer, Tage, gefahrene Kilometer und den Mietpreis in Euro ausgibt. Verwenden Sie CASE für die Mehrkilometer."
+       "Erstellen Sie eine SQL-Abfrage, die je Miete Nummer, Tage, gefahrene Kilometer und den Mietpreis in € ausgibt. Verwenden Sie CASE für die Mehrkilometer."
       ],
       "punkte": 6,
       "antwort": {
@@ -37357,7 +37396,7 @@
         "punkte": 1
        },
        {
-        "text": "Mehrkilometer mit CASE erst über 300 km, je km 0,25 Euro, dazu Tage · Tagespreis",
+        "text": "Mehrkilometer mit CASE erst über 300 km, je km 0,25 €, dazu Tage · Tagespreis",
         "punkte": 2
        }
       ],
@@ -37380,7 +37419,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz)",
-        "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz AND m.bis >= '2026-10-01' AND m.von < '2026-11-01')"
+        "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz AND m.bis >= '2026-10-01' AND m.von < '2026-11-01')",
+        "SELECT f.kennz, f.klasse FROM fahrzeug f WHERE NOT EXISTS (SELECT 1 FROM miete m WHERE m.kennz = f.kennz AND m.von > '2026-10-01' AND m.von < '2026-11-01')"
        ]
       },
       "loesung": [
@@ -37500,7 +37540,7 @@
    "firma": "Pflegedienst Lebensbaum Musterstadt",
    "ausgangssituation": [
     "Der ambulante Pflegedienst Lebensbaum in Musterstadt erfasst Einsätze mit einer App auf dem Diensthandy. Beginn und Ende stehen als Text im Format JJJJ-MM-TT HH:MM (Ortszeit) in einer SQLite-Datenbank (Anlage 1).",
-    "Für eine Testwoche sollen Auswertungen entwickelt werden. Je Einsatzminute werden vereinfacht 0,80 Euro abgerechnet. Zwischen dem Ende der Arbeit an einem Tag und dem Beginn am nächsten Arbeitstag müssen mindestens 11 Stunden Ruhezeit liegen."
+    "Für eine Testwoche sollen Auswertungen entwickelt werden. Je Einsatzminute werden vereinfacht 0,80 € abgerechnet. Zwischen dem Ende der Arbeit an einem Tag und dem Beginn am nächsten Arbeitstag müssen mindestens 11 Stunden Ruhezeit liegen."
    ],
    "anlagen": [
     {
@@ -37676,7 +37716,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die je Patient den Namen, die Einsatzminuten und den Abrechnungsbetrag in Euro ausgibt, absteigend nach Betrag sortiert."
+       "Erstellen Sie eine SQL-Abfrage, die je Patient den Namen, die Einsatzminuten und den Abrechnungsbetrag in € ausgibt, absteigend nach Betrag sortiert."
       ],
       "punkte": 5,
       "antwort": {
@@ -37760,7 +37800,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Der Dienst rechnet jeden Einsatz in angefangenen 5-Minuten-Takten ab, je Minute 0,80 Euro. Berechnen Sie den Betrag für Einsatz 8 in Euro (zwei Nachkommastellen)."
+       "Der Dienst rechnet jeden Einsatz in angefangenen 5-Minuten-Takten ab, je Minute 0,80 €. Berechnen Sie den Betrag für Einsatz 8 in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -37926,7 +37966,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -38357,7 +38398,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Wert, den der Ausdruck sum(/vertraege/vertrag[kunde='Becker']/beitrag) für Anlage 1 liefert, in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie den Wert, den der Ausdruck sum(/vertraege/vertrag[kunde='Becker']/beitrag) für Anlage 1 liefert, in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -38443,7 +38484,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die je Sparte die Summe der Beiträge und die Courtage in Euro (zwei Nachkommastellen) ausgibt, nur für Verträge aus dem eigenen Bestand."
+       "Erstellen Sie eine SQL-Abfrage, die je Sparte die Summe der Beiträge und die Courtage in € (zwei Nachkommastellen) ausgibt, nur für Verträge aus dem eigenen Bestand."
       ],
       "punkte": 6,
       "antwort": {
@@ -39034,7 +39075,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(*) >= k.min_teilnehmer",
-        "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(DISTINCT b.schueler_id) > k.min_teilnehmer"
+        "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(DISTINCT b.schueler_id) > k.min_teilnehmer",
+        "SELECT k.titel FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.titel, k.min_teilnehmer HAVING COUNT(b.schueler_id) >= k.min_teilnehmer"
        ]
       },
       "loesung": [
@@ -39070,7 +39112,8 @@
        "gegenproben": [
         "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(DISTINCT b.schueler_id) FROM kurs k JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
         "SELECT k.lehrkraft, COUNT(k.kurs_id), COUNT(DISTINCT b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
-        "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft"
+        "SELECT k.lehrkraft, COUNT(DISTINCT k.kurs_id), COUNT(b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft",
+        "SELECT k.lehrkraft, COUNT(k.kurs_id), COUNT(b.schueler_id) FROM kurs k LEFT JOIN belegung b ON b.kurs_id = k.kurs_id GROUP BY k.lehrkraft"
        ]
       },
       "loesung": [
@@ -39193,7 +39236,8 @@
         },
         {
          "name": "ek_preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -39417,7 +39461,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die den Lagerwert zum Einkaufspreis je Kategorie in Euro und in einer weiteren Zeile mit der Bezeichnung gesamt für alle Teile ausgibt (heutiger Bestand)."
+       "Erstellen Sie eine SQL-Abfrage, die den Lagerwert zum Einkaufspreis je Kategorie in € und in einer weiteren Zeile mit der Bezeichnung gesamt für alle Teile ausgibt (heutiger Bestand)."
       ],
       "punkte": 5,
       "antwort": {
@@ -39456,7 +39500,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Einkaufswert der beiden ungebuchten Lieferungen für T-200 in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie den Einkaufswert der beiden ungebuchten Lieferungen für T-200 in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -39913,7 +39957,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id WHERE p.recall_ok = 1 AND b.art = 'Kontrolle' GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')",
-        "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')"
+        "SELECT p.name FROM patient p LEFT JOIN besuch b ON b.pat_id = p.pat_id WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')",
+        "SELECT p.name FROM patient p JOIN besuch b ON b.pat_id = p.pat_id AND b.art = 'Kontrolle' WHERE p.recall_ok = 1 GROUP BY p.pat_id, p.name HAVING MAX(b.datum) IS NULL OR MAX(b.datum) < date('2026-10-30', '-6 months')"
        ]
       },
       "loesung": [
@@ -40115,7 +40160,8 @@
         },
         {
          "name": "miete",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -40164,7 +40210,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -40260,7 +40307,7 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die je Mieter Name, Soll, Ist und Rückstand in Euro für die vier Monate ausgibt. Mieter ohne Zahlung müssen erscheinen."
+       "Erstellen Sie eine SQL-Abfrage, die je Mieter Name, Soll, Ist und Rückstand in € für die vier Monate ausgibt. Mieter ohne Zahlung müssen erscheinen."
       ],
       "punkte": 5,
       "antwort": {
@@ -40279,7 +40326,7 @@
        "  4 * m.miete - COALESCE(SUM(z.betrag), 0) AS rueckstand FROM mieter m",
        "LEFT JOIN zahlung z ON z.mieter_id = m.mieter_id",
        "GROUP BY m.mieter_id, m.name, m.miete;",
-       "Ergebnis: Grün 2 600,00 / 2 600,00 / 0,00; Hartmann 2 880,00 / 1 940,00 / 940,00; Ivanova 2 760,00 / 0,00 / 2 760,00; Jost 2 320,00 / 1 160,00 / 1 160,00 €.",
+       "Ergebnis: Grün 2.600,00 / 2.600,00 / 0,00; Hartmann 2.880,00 / 1.940,00 / 940,00; Ivanova 2.760,00 / 0,00 / 2.760,00; Jost 2.320,00 / 1.160,00 / 1.160,00 €.",
        "Falle der Testdaten: Frau Ivanova hat keine Zahlung; mit JOIN fehlt sie, ohne COALESCE stehen bei ihr NULL statt 0,00 € und kein Rückstand."
       ],
       "hinweise": [
@@ -40311,7 +40358,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT m.name, k.monat FROM mieter m CROSS JOIN monat k LEFT JOIN zahlung z ON z.monat = k.monat WHERE z.zahl_id IS NULL",
-        "SELECT m.name, z.monat FROM mieter m JOIN zahlung z ON z.mieter_id = m.mieter_id WHERE z.betrag < m.miete"
+        "SELECT m.name, z.monat FROM mieter m JOIN zahlung z ON z.mieter_id = m.mieter_id WHERE z.betrag < m.miete",
+        "SELECT m.name, k.monat FROM mieter m CROSS JOIN monat k JOIN zahlung z ON z.mieter_id = m.mieter_id AND z.monat = k.monat WHERE z.zahl_id IS NULL"
        ]
       },
       "loesung": [
@@ -40406,11 +40454,11 @@
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit einem Rückstand von 1 000,00 €."
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit einem Rückstand von 1.000,00 €."
       },
       "loesung": [
        "940 € / 720 € = 1,3056, also 1,31 Monatsmieten",
-       "Mit dem Vorgabewert: 1 000 € / 720 € = 1,39 Monatsmieten."
+       "Mit dem Vorgabewert: 1.000,00 € / 720 € = 1,39 Monatsmieten."
       ],
       "hinweise": [
        {
@@ -40795,7 +40843,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "linie",
@@ -40967,7 +41016,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die je Linie den Umsatz in Euro und den Anteil am Gesamtumsatz in Prozent (zwei Nachkommastellen) ausgibt. Verwenden Sie für den Gesamtumsatz eine Fensterfunktion."
+       "Erstellen Sie eine SQL-Abfrage, die je Linie den Umsatz in € und den Anteil am Gesamtumsatz in Prozent (zwei Nachkommastellen) ausgibt. Verwenden Sie für den Gesamtumsatz eine Fensterfunktion."
       ],
       "punkte": 5,
       "antwort": {
@@ -40985,7 +41034,7 @@
        "SELECT g.linie, ROUND(SUM(v.portionen * g.preis), 2) AS umsatz,",
        "  ROUND(100.0 * SUM(v.portionen * g.preis) / SUM(SUM(v.portionen * g.preis)) OVER (), 2) AS anteil",
        "FROM gericht g JOIN verkauf v ON v.gericht_id = g.gericht_id GROUP BY g.linie;",
-       "Ergebnis: klassik 1 300,50 € mit 61,62 %; veggie 809,90 € mit 38,38 %.",
+       "Ergebnis: klassik 1.300,50 € mit 61,62 %; veggie 809,90 € mit 38,38 %.",
        "OVER () ohne Partition bildet ein Fenster über das ganze gruppierte Ergebnis; Anteile nach Portionen statt Umsatz wären falsch."
       ],
       "hinweise": [
@@ -41044,7 +41093,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Umsatz der Kantine am Freitag, 30.10.2026, in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie den Umsatz der Kantine am Freitag, 30.10.2026, in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -41642,7 +41691,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio GROUP BY t.prio",
-        "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL GROUP BY t.prio"
+        "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(t.geloest) - julianday(t.eroeffnet)) * 24, 2) <= s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio WHERE t.geloest IS NOT NULL GROUP BY t.prio",
+        "SELECT t.prio, COUNT(*), ROUND(100.0 * AVG(CASE WHEN ROUND((julianday(COALESCE(t.geloest, '2026-10-30 12:00')) - julianday(t.eroeffnet)) * 24, 2) < s.stunden THEN 1 ELSE 0 END), 1) FROM ticket t JOIN sla s ON s.prio = t.prio GROUP BY t.prio"
        ]
       },
       "loesung": [
@@ -42120,7 +42170,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Jede noch fehlende Sonderfahrstunde kostet 65 Euro. Ein neuer Fahrschüler hat 3 Überland-, 4 Autobahn- und 1 Nachtfahrstunde absolviert. Berechnen Sie in Euro, was er bis zur Zulassung noch für Sonderfahrten zahlt (zwei Nachkommastellen)."
+       "Jede noch fehlende Sonderfahrstunde kostet 65 €. Ein neuer Fahrschüler hat 3 Überland-, 4 Autobahn- und 1 Nachtfahrstunde absolviert. Berechnen Sie in €, was er bis zur Zulassung noch für Sonderfahrten zahlt (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -42230,7 +42280,8 @@
         },
         {
          "name": "betrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "bezahlt",
@@ -42381,7 +42432,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine einzige SQL-Abfrage, die für den Ortsteil Nordviertel je Kunde Namen und offenen Betrag in Euro ausgibt; Kunden ohne offene Bestellung erscheinen mit 0."
+       "Erstellen Sie eine einzige SQL-Abfrage, die für den Ortsteil Nordviertel je Kunde Namen und offenen Betrag in € ausgibt; Kunden ohne offene Bestellung erscheinen mit 0."
       ],
       "punkte": 5,
       "antwort": {
@@ -42653,7 +42704,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT station, date(zeit), ROUND(AVG(no2), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(*) >= 3",
-        "SELECT station, date(zeit), ROUND(AVG(COALESCE(no2, 0)), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) >= 3"
+        "SELECT station, date(zeit), ROUND(AVG(COALESCE(no2, 0)), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) >= 3",
+        "SELECT station, date(zeit), ROUND(AVG(no2), 2) FROM messwert GROUP BY station, date(zeit) HAVING COUNT(no2) > 3"
        ]
       },
       "loesung": [
@@ -44322,7 +44374,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge <> COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'",
-        "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'"
+        "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap LEFT JOIN geliefert g ON g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'",
+        "UPDATE auftrag SET status = CASE WHEN EXISTS (WITH geliefert AS (SELECT json_extract(a.json, '$.auftrag') AS auftrag, json_extract(p.value, '$.artikel') AS artikel, json_extract(p.value, '$.menge') AS menge FROM api_antwort a, json_each(a.json, '$.positionen') p) SELECT 1 FROM auftragsposition ap JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel WHERE ap.auftrag = auftrag.auftrag AND ap.menge > COALESCE(g.menge, 0)) THEN 'teilgeliefert' ELSE 'geliefert' END WHERE status = 'in_lieferung'"
        ]
       },
       "loesung": [
@@ -44404,7 +44457,7 @@
    "firma": "Campingplatz Seewiese Musterstadt",
    "ausgangssituation": [
     "Der Campingplatz Seewiese in Musterstadt berechnet den Stellplatzpreis je Nacht nach Saison (Anlage 1, SQLite). Eine Buchung kann über eine Saisongrenze gehen; dann gilt für jede Nacht der Preis der Saison, in der die Nacht beginnt. Der Abreisetag ist keine Nacht.",
-    "Dazu kommt eine Kurtaxe von 2,00 Euro je Person und Nacht. Ein Kollege hat den Stellplatzpreis bisher mit der Abfrage in Anlage 2 berechnet."
+    "Dazu kommt eine Kurtaxe von 2,00 € je Person und Nacht. Ein Kollege hat den Stellplatzpreis bisher mit der Abfrage in Anlage 2 berechnet."
    ],
    "anlagen": [
     {
@@ -44432,7 +44485,8 @@
         },
         {
          "name": "preis",
-         "typ": "INTEGER"
+         "typ": "INTEGER",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -44515,6 +44569,13 @@
          "2026-06-10",
          "2026-06-15",
          2
+        ],
+        [
+         5,
+         "Fink",
+         "2026-09-06",
+         "2026-09-08",
+         2
         ]
        ]
       }
@@ -44538,7 +44599,7 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie in Euro das Ergebnis der Abfrage aus Anlage 2 für die Buchungen 1 und 2."
+       "Ermitteln Sie in € das Ergebnis der Abfrage aus Anlage 2 für die Buchungen 1 und 2."
       ],
       "punkte": 4,
       "antwort": {
@@ -44563,8 +44624,8 @@
        ]
       },
       "loesung": [
-       "Buchung 1: Anreise in der Vorsaison, 5 Nächte · 22 Euro = 110 Euro.",
-       "Buchung 2: Anreise in der Hauptsaison, 5 Nächte · 31 Euro = 155 Euro."
+       "Buchung 1: Anreise in der Vorsaison, 5 Nächte · 22 € = 110 €.",
+       "Buchung 2: Anreise in der Hauptsaison, 5 Nächte · 31 € = 155 €."
       ],
       "anlagen": [
        "1",
@@ -44614,15 +44675,16 @@
        "gegenproben": [
         "SELECT b.bid, s.name, julianday(MIN(b.abreise, s.bis)) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis >= b.anreise",
         "SELECT b.bid, s.name, julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von <= b.abreise AND s.bis >= b.anreise",
-        "SELECT b.bid, s.name, julianday(b.abreise) - julianday(b.anreise) FROM buchung b JOIN saison s ON b.anreise BETWEEN s.von AND s.bis"
+        "SELECT b.bid, s.name, julianday(b.abreise) - julianday(b.anreise) FROM buchung b JOIN saison s ON b.anreise BETWEEN s.von AND s.bis",
+        "SELECT b.bid, s.name, julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis > b.anreise"
        ]
       },
       "loesung": [
        "SELECT b.bid, s.name,",
        "  julianday(MIN(b.abreise, date(s.bis, '+1 day'))) - julianday(MAX(b.anreise, s.von)) AS naechte",
        "FROM buchung b JOIN saison s ON s.von < b.abreise AND s.bis >= b.anreise;",
-       "Ergebnis: 1 Vorsaison 3, 1 Hauptsaison 2, 2 Hauptsaison 3, 2 Nachsaison 2, 3 Hauptsaison 4, 4 Vorsaison 5.",
-       "Fallen der Testdaten: Buchung 4 reist genau am ersten Tag der Hauptsaison ab (mit <= erschiene eine Zeile mit 0 Nächten); ohne '+1 day' fehlt jeweils die letzte Nacht einer Saison."
+       "Ergebnis: 1 Vorsaison 3, 1 Hauptsaison 2, 2 Hauptsaison 3, 2 Nachsaison 2, 3 Hauptsaison 4, 4 Vorsaison 5, 5 Hauptsaison 1, 5 Nachsaison 1.",
+       "Fallen der Testdaten: Buchung 4 reist genau am ersten Tag der Hauptsaison ab (mit <= erschiene eine Zeile mit 0 Nächten); Buchung 5 reist am letzten Tag der Hauptsaison an (mit > statt >= fehlt ihre Hauptsaison-Nacht); ohne '+1 day' fehlt jeweils die letzte Nacht einer Saison."
       ],
       "hinweise": [
        {
@@ -44642,7 +44704,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Euro den Gesamtpreis der Buchung 2 aus Stellplatz und Kurtaxe (zwei Nachkommastellen)."
+       "Berechnen Sie in € den Gesamtpreis der Buchung 2 aus Stellplatz und Kurtaxe (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -44653,9 +44715,9 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "Stellplatz: 3 · 31 Euro + 2 · 20 Euro = 133,00 Euro",
-       "Kurtaxe: 5 Nächte · 4 Personen · 2,00 Euro = 40,00 Euro",
-       "Gesamt: 173,00 Euro"
+       "Stellplatz: 3 · 31 € + 2 · 20 € = 133,00 €",
+       "Kurtaxe: 5 Nächte · 4 Personen · 2,00 € = 40,00 €",
+       "Gesamt: 173,00 €"
       ],
       "hinweise": [
        {
@@ -44663,7 +44725,7 @@
         "punkte": 1
        },
        {
-        "text": "Kurtaxe Nächte mal Personen mal 2,00 Euro",
+        "text": "Kurtaxe Nächte mal Personen mal 2,00 €",
         "punkte": 1
        }
       ]
@@ -44999,7 +45061,8 @@
        "gegenproben": [
         "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe ) WHERE rang <= frei)",
         "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)",
-        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)"
+        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang <= frei)",
+        "UPDATE antrag SET status = 'Zusage' WHERE antrag_id IN (SELECT antrag_id FROM (SELECT a.antrag_id, g.plaetze - g.belegt AS frei, ROW_NUMBER() OVER (PARTITION BY a.gruppe ORDER BY a.geschwister DESC, a.eingang, a.los) AS rang FROM antrag a JOIN gruppe g ON g.gruppe = a.gruppe WHERE a.status = 'offen') WHERE rang < frei)"
        ]
       },
       "loesung": [
@@ -45198,7 +45261,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT artikel, COUNT(*) FROM bestellposition GROUP BY artikel",
-        "SELECT artikel, COUNT(DISTINCT pos_id) FROM bestellposition GROUP BY artikel"
+        "SELECT artikel, COUNT(DISTINCT pos_id) FROM bestellposition GROUP BY artikel",
+        "SELECT artikel, COUNT(bestell_id) FROM bestellposition GROUP BY artikel"
        ]
       },
       "loesung": [
@@ -45236,7 +45300,8 @@
        "gegenproben": [
         "SELECT b.artikel, COUNT(*) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
         "SELECT b.artikel, COUNT(DISTINCT a.bestell_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
-        "SELECT b.artikel, COUNT(DISTINCT b.pos_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel"
+        "SELECT b.artikel, COUNT(DISTINCT b.pos_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel",
+        "SELECT b.artikel, COUNT(a.bestell_id) AS gemeinsam FROM bestellposition a JOIN bestellposition b ON b.bestell_id = a.bestell_id AND b.artikel <> a.artikel WHERE a.artikel = 'Schlafsack' GROUP BY b.artikel ORDER BY gemeinsam DESC, b.artikel"
        ]
       },
       "loesung": [
@@ -45632,7 +45697,9 @@
        "gegenproben": [
         "SELECT g.bezeichnung, COUNT(s.matrikel) AS anzahl FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id WHERE s.semester >= 3 GROUP BY g.bezeichnung ORDER BY g.bezeichnung",
         "SELECT g.bezeichnung, COUNT(*) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id AND s.semester >= 3 GROUP BY g.bezeichnung",
-        "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id GROUP BY g.bezeichnung"
+        "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id GROUP BY g.bezeichnung",
+        "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g JOIN studierende s ON s.studiengang_id = g.id AND s.semester >= 3 GROUP BY g.bezeichnung",
+        "SELECT g.bezeichnung, COUNT(s.matrikel) FROM studiengang g LEFT JOIN studierende s ON s.studiengang_id = g.id AND s.semester > 3 GROUP BY g.bezeichnung"
        ]
       },
       "loesung": [
@@ -46004,7 +46071,8 @@
        "gegenproben": [
         "SELECT s.sendung_nr, CASE WHEN d.depot_id IS NULL THEN 'Kunde fehlt' WHEN k.kunde_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht <= 0",
         "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht < 0",
-        "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR s.depot_id NOT IN (SELECT depot_id FROM depot) OR s.gewicht <= 0"
+        "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR s.depot_id NOT IN (SELECT depot_id FROM depot) OR s.gewicht <= 0",
+        "SELECT s.sendung_nr, CASE WHEN k.kunde_id IS NULL THEN 'Kunde fehlt' WHEN d.depot_id IS NULL THEN 'Depot fehlt' ELSE 'Gewicht ungültig' END FROM sendung s JOIN kunde k ON k.kunde_id = s.kunde_id JOIN depot d ON d.depot_id = s.depot_id WHERE k.kunde_id IS NULL OR d.depot_id IS NULL OR s.gewicht <= 0"
        ]
       },
       "loesung": [
@@ -46348,9 +46416,9 @@
    "herkunft": 1041,
    "firma": "Bäckerei Krume Musterstadt",
    "ausgangssituation": [
-    "Die Bäckerei Krume in Musterstadt vergibt in ihrer Kunden-App Bonuspunkte: je volle Euro einen Punkt, und jeder dritte Einkauf in Folge ab 10,00 Euro zählt doppelt. Ein Kollege hat die Berechnung in Pseudocode entworfen (Anlage 1).",
+    "Die Bäckerei Krume in Musterstadt vergibt in ihrer Kunden-App Bonuspunkte: je volle € einen Punkt, und jeder dritte Einkauf in Folge ab 10,00 € zählt doppelt. Ein Kollege hat die Berechnung in Pseudocode entworfen (Anlage 1).",
     "Die Beträge werden in Cent übergeben, div ist die ganzzahlige Division (der Rest wird abgeschnitten). Testliste L1 = [1250, 480, 1000, 2399, 1500, 990], Testliste L2 = [1000, 1000, 1000, 1000, 1000, 1000].",
-    "Die Fachabteilung ändert später die Regel: In einer Folge von Einkäufen ab 10,00 Euro soll jeder Einkauf ab dem dritten doppelt zählen, bis die Folge abreißt."
+    "Die Fachabteilung ändert später die Regel: In einer Folge von Einkäufen ab 10,00 € soll jeder Einkauf ab dem dritten doppelt zählen, bis die Folge abreißt."
    ],
    "anlagen": [
     {
@@ -46501,7 +46569,7 @@
         "punkte": 2
        },
        {
-        "text": "serie wird nach dem Verdoppeln nicht mehr zurückgesetzt, nur bei einem Einkauf unter 10,00 Euro",
+        "text": "serie wird nach dem Verdoppeln nicht mehr zurückgesetzt, nur bei einem Einkauf unter 10,00 €",
         "punkte": 2
        }
       ],
@@ -46555,12 +46623,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "In L1 folgt auf den dritten Einkauf ab 10,00 Euro ein Einkauf unter 10,00 Euro; die Folge reißt ab.",
+       "In L1 folgt auf den dritten Einkauf ab 10,00 € ein Einkauf unter 10,00 €; die Folge reißt ab.",
        "Alte und neue Regel unterscheiden sich erst ab dem vierten Einkauf in Folge; ein Test der Änderung braucht deshalb Daten wie L2."
       ],
       "hinweise": [
        {
-        "text": "in L1 gibt es keine Folge von mehr als drei Einkäufen ab 10,00 Euro; der Unterschied zeigt sich erst ab vier Einkäufen in Folge, wie in L2",
+        "text": "in L1 gibt es keine Folge von mehr als drei Einkäufen ab 10,00 €; der Unterschied zeigt sich erst ab vier Einkäufen in Folge, wie in L2",
         "punkte": 3
        }
       ]
@@ -47143,7 +47211,7 @@
    "firma": "Freibad Musterstadt",
    "ausgangssituation": [
     "Die Stadtwerke Musterstadt lassen für ihr Freibad eine Kassensoftware entwickeln. Sie testen die Funktion eintritt(alter, minuten) aus Anlage 1. alter ist eine ganze Zahl in Jahren, minuten die Uhrzeit des Einlasses in Minuten seit Mitternacht (ganze Zahl).",
-    "Fachliche Regeln: Einlass ist von 9:00 Uhr (540) bis einschließlich 19:30 Uhr (1170) möglich, sonst Fehler. Gültiges Alter: 0 bis 120 Jahre, sonst Fehler. Preise: 0 bis 5 Jahre 0,00 Euro; 6 bis 17 Jahre 2,00 Euro; 18 bis 64 Jahre 4,50 Euro; ab 65 Jahre 3,00 Euro. Feierabendtarif: Bei Einlass ab 18:00 Uhr (1080) gilt der halbe Preis."
+    "Fachliche Regeln: Einlass ist von 9:00 Uhr (540) bis einschließlich 19:30 Uhr (1170) möglich, sonst Fehler. Gültiges Alter: 0 bis 120 Jahre, sonst Fehler. Preise: 0 bis 5 Jahre 0,00 €; 6 bis 17 Jahre 2,00 €; 18 bis 64 Jahre 4,50 €; ab 65 Jahre 3,00 €. Feierabendtarif: Bei Einlass ab 18:00 Uhr (1080) gilt der halbe Preis."
    ],
    "anlagen": [
     {
@@ -47171,7 +47239,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem fachlich erwarteten Ergebnis in Euro oder Fehler."
+       "Ergänzen Sie die Tabelle mit dem fachlich erwarteten Ergebnis in € oder Fehler."
       ],
       "punkte": 6,
       "antwort": {
@@ -47179,7 +47247,7 @@
        "spalten": [
         "alter",
         "minuten",
-        "erwartetes Ergebnis"
+        "erwartetes Ergebnis in €"
        ],
        "zeilen": [
         [
@@ -47189,7 +47257,19 @@
           "loesung": [
            "0,00",
            "0.00",
-           "0"
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0 €",
+           "0€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
           ],
           "punkte": 1
          }
@@ -47201,7 +47281,19 @@
           "loesung": [
            "1,00",
            "1.00",
-           "1"
+           "1",
+           "1,00 €",
+           "1,00€",
+           "1.00 €",
+           "1.00€",
+           "1 €",
+           "1€",
+           "1,00 Euro",
+           "1,00Euro",
+           "1.00 Euro",
+           "1.00Euro",
+           "1 Euro",
+           "1Euro"
           ],
           "punkte": 1
          }
@@ -47212,7 +47304,15 @@
          {
           "loesung": [
            "2,25",
-           "2.25"
+           "2.25",
+           "2,25 €",
+           "2,25€",
+           "2.25 €",
+           "2.25€",
+           "2,25 Euro",
+           "2,25Euro",
+           "2.25 Euro",
+           "2.25Euro"
           ],
           "punkte": 1
          }
@@ -47224,7 +47324,19 @@
           "loesung": [
            "3,00",
            "3.00",
-           "3"
+           "3",
+           "3,00 €",
+           "3,00€",
+           "3.00 €",
+           "3.00€",
+           "3 €",
+           "3€",
+           "3,00 Euro",
+           "3,00Euro",
+           "3.00 Euro",
+           "3.00Euro",
+           "3 Euro",
+           "3Euro"
           ],
           "punkte": 1
          }
@@ -47237,7 +47349,23 @@
            "1,50",
            "1.50",
            "1,5",
-           "1.5"
+           "1.5",
+           "1,50 €",
+           "1,50€",
+           "1.50 €",
+           "1.50€",
+           "1,5 €",
+           "1,5€",
+           "1.5 €",
+           "1.5€",
+           "1,50 Euro",
+           "1,50Euro",
+           "1.50 Euro",
+           "1.50Euro",
+           "1,5 Euro",
+           "1,5Euro",
+           "1.5 Euro",
+           "1.5Euro"
           ],
           "punkte": 1
          }
@@ -47255,11 +47383,11 @@
        ]
       },
       "loesung": [
-       "3 Jahre um 10:00 Uhr: 0,00 Euro",
-       "10 Jahre ab 18:00 Uhr: 2,00 / 2 = 1,00 Euro",
-       "64 Jahre genau um 18:00 Uhr: 4,50 / 2 = 2,25 Euro",
-       "65 Jahre um 17:59 Uhr: 3,00 Euro",
-       "70 Jahre um 19:30 Uhr (letzter Einlass): 3,00 / 2 = 1,50 Euro",
+       "3 Jahre um 10:00 Uhr: 0,00 €",
+       "10 Jahre ab 18:00 Uhr: 2,00 / 2 = 1,00 €",
+       "64 Jahre genau um 18:00 Uhr: 4,50 / 2 = 2,25 €",
+       "65 Jahre um 17:59 Uhr: 3,00 €",
+       "70 Jahre um 19:30 Uhr (letzter Einlass): 3,00 / 2 = 1,50 €",
        "Einlass um 19:31 Uhr: Fehler"
       ]
      },
@@ -47267,7 +47395,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Ergebnis, das die Funktion aus Anlage 1 in Euro liefert."
+       "Ergänzen Sie die Tabelle mit dem Ergebnis, das die Funktion aus Anlage 1 in € liefert."
       ],
       "punkte": 5,
       "antwort": {
@@ -47275,7 +47403,7 @@
        "spalten": [
         "alter",
         "minuten",
-        "Ergebnis der Funktion"
+        "Ergebnis der Funktion in €"
        ],
        "zeilen": [
         [
@@ -47285,7 +47413,19 @@
           "loesung": [
            "0,00",
            "0.00",
-           "0"
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0 €",
+           "0€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 Euro",
+           "0Euro"
           ],
           "punkte": 1
          }
@@ -47298,7 +47438,23 @@
            "4,50",
            "4.50",
            "4,5",
-           "4.5"
+           "4.5",
+           "4,50 €",
+           "4,50€",
+           "4.50 €",
+           "4.50€",
+           "4,5 €",
+           "4,5€",
+           "4.5 €",
+           "4.5€",
+           "4,50 Euro",
+           "4,50Euro",
+           "4.50 Euro",
+           "4.50Euro",
+           "4,5 Euro",
+           "4,5Euro",
+           "4.5 Euro",
+           "4.5Euro"
           ],
           "punkte": 1
          }
@@ -47311,7 +47467,23 @@
            "4,50",
            "4.50",
            "4,5",
-           "4.5"
+           "4.5",
+           "4,50 €",
+           "4,50€",
+           "4.50 €",
+           "4.50€",
+           "4,5 €",
+           "4,5€",
+           "4.5 €",
+           "4.5€",
+           "4,50 Euro",
+           "4,50Euro",
+           "4.50 Euro",
+           "4.50Euro",
+           "4,5 Euro",
+           "4,5Euro",
+           "4.5 Euro",
+           "4.5Euro"
           ],
           "punkte": 1
          }
@@ -47323,7 +47495,19 @@
           "loesung": [
            "1,00",
            "1.00",
-           "1"
+           "1",
+           "1,00 €",
+           "1,00€",
+           "1.00 €",
+           "1.00€",
+           "1 €",
+           "1€",
+           "1,00 Euro",
+           "1,00Euro",
+           "1.00 Euro",
+           "1.00Euro",
+           "1 Euro",
+           "1Euro"
           ],
           "punkte": 1
          }
@@ -47336,7 +47520,23 @@
            "1,50",
            "1.50",
            "1,5",
-           "1.5"
+           "1.5",
+           "1,50 €",
+           "1,50€",
+           "1.50 €",
+           "1.50€",
+           "1,5 €",
+           "1,5€",
+           "1.5 €",
+           "1.5€",
+           "1,50 Euro",
+           "1,50Euro",
+           "1.50 Euro",
+           "1.50Euro",
+           "1,5 Euro",
+           "1,5Euro",
+           "1.5 Euro",
+           "1.5Euro"
           ],
           "punkte": 1
          }
@@ -47344,11 +47544,11 @@
        ]
       },
       "loesung": [
-       "5 Jahre: alter <= 5, 0,00 Euro",
-       "17 Jahre: alter < 17 ist falsch, alter < 65 wahr, also 4,50 Euro",
-       "18 Jahre um genau 1080: minuten > 1080 ist falsch, kein halber Preis, 4,50 Euro",
-       "12 Jahre um 1100: 2,00 / 2 = 1,00 Euro",
-       "120 Jahre um 1170: 3,00 / 2 = 1,50 Euro"
+       "5 Jahre: alter <= 5, 0,00 €",
+       "17 Jahre: alter < 17 ist falsch, alter < 65 wahr, also 4,50 €",
+       "18 Jahre um genau 1080: minuten > 1080 ist falsch, kein halber Preis, 4,50 €",
+       "12 Jahre um 1100: 2,00 / 2 = 1,00 €",
+       "120 Jahre um 1170: 3,00 / 2 = 1,50 €"
       ],
       "anlagen": [
        "1"
@@ -47367,7 +47567,7 @@
        "zeilen": 7
       },
       "loesung": [
-       "Fehler 1: alter < 17 schließt das Alter 17 aus; 17-Jährige zahlen 4,50 statt 2,00 Euro. Richtig ist alter <= 17 (oder alter < 18).",
+       "Fehler 1: alter < 17 schließt das Alter 17 aus; 17-Jährige zahlen 4,50 statt 2,00 €. Richtig ist alter <= 17 (oder alter < 18).",
        "Fehler 2: minuten > 1080 gewährt den halben Preis erst ab 18:01 Uhr. Richtig ist minuten >= 1080."
       ],
       "hinweise": [
@@ -48255,7 +48455,8 @@
         },
         {
          "name": "preis",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         },
         {
          "name": "max_plaetze",
@@ -48503,7 +48704,8 @@
        "gegenproben": [
         "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, k.bezeichnung",
         "SELECT k.bezeichnung, COUNT(*), SUM(k.preis) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC, k.bezeichnung",
-        "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY k.bezeichnung"
+        "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) >= 2 ORDER BY k.bezeichnung",
+        "SELECT k.bezeichnung, COUNT(*), SUM(CASE WHEN b.status = 'bezahlt' THEN k.preis ELSE 0 END) FROM kurs k JOIN buchung b ON b.kurs_id = k.kurs_id WHERE b.status <> 'storniert' GROUP BY k.kurs_id, k.bezeichnung HAVING COUNT(*) > 2 ORDER BY COUNT(*) DESC, k.bezeichnung"
        ]
       },
       "loesung": [
@@ -48955,7 +49157,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING date(MAX(w.datum), '+12 months') < '2026-12-01'",
-        "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') <= '2026-12-01'"
+        "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a LEFT JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') <= '2026-12-01'",
+        "INSERT INTO auftrag (aufzug_id, faellig_am, art) SELECT a.aufzug_id, '2026-12-01', CASE WHEN MAX(w.datum) IS NULL THEN 'Erstwartung' ELSE 'Nachholwartung' END FROM aufzug a JOIN wartung w ON w.aufzug_id = a.aufzug_id GROUP BY a.aufzug_id HAVING MAX(w.datum) IS NULL OR date(MAX(w.datum), '+12 months') < '2026-12-01'"
        ]
       },
       "loesung": [
