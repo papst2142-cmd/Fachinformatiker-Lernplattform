@@ -38007,6 +38007,1097 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u625",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 625,
+   "firma": "Spedition Kranichzug",
+   "ausgangssituation": [
+    "Die Spedition Kranichzug beschäftigt im Lager 85 Kommissioniererinnen und Kommissionierer. Jeder Scan eines Handscanners wird mit Mitarbeiter-ID und Zeitstempel gespeichert. Die Lagerleitung möchte daraus wöchentlich ein Ranking der Pickleistung je Person am Schwarzen Brett aushängen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Risikobewertung",
+     "spalten": [
+      "Risiko",
+      "Eintritt",
+      "Schwere"
+     ],
+     "zeilen": [
+      [
+       "R1 Leistungsdruck und Bloßstellung durch Aushang",
+       "3",
+       "4"
+      ],
+      [
+       "R2 Fehlbewertung bei Teilzeit oder Schonarbeitsplatz",
+       "2",
+       "3"
+      ],
+      [
+       "R3 Zugriff unbefugter Personen auf Scandaten",
+       "4",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenschutz-Folgenabschätzung für ein Leistungsranking im Kommissionierlager durchführen",
+    "punkte": 22,
+    "einleitung": [
+     "Das Projektteam hat drei Risiken bewertet (Anlage 1). Eintrittswahrscheinlichkeit und Schwere reichen jeweils von 1 bis 4, der Risikowert ist ihr Produkt; ab 9 gilt ein Risiko als hoch."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob für das Vorhaben eine Datenschutz-Folgenabschätzung nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Eine Folgenabschätzung ist nötig, wenn eine Verarbeitung voraussichtlich ein hohes Risiko hat (Art. 35 DSGVO). Hier werden Beschäftigte systematisch überwacht und ihre Leistung bewertet, und sie sind vom Arbeitgeber abhängig; mehrere Kriterien für ein hohes Risiko treffen zusammen."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, systematische Überwachung und Bewertung abhängiger Beschäftigter, hohes Risiko",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Mindestinhalte einer Datenschutz-Folgenabschätzung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beschreibung der Verarbeitung und ihrer Zwecke",
+       "Bewertung von Notwendigkeit und Verhältnismäßigkeit",
+       "Bewertung der Risiken für die Betroffenen",
+       "geplante Abhilfemaßnahmen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle des Datenschutzbeauftragten bei der Folgenabschätzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Verantwortliche führt die Abschätzung durch und holt dabei den Rat des Datenschutzbeauftragten ein; dieser berät und überwacht die Durchführung, entscheidet aber nicht selbst über das Vorhaben."
+      ],
+      "hinweise": [
+       {
+        "text": "berät und überwacht, Verantwortlicher führt durch und entscheidet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Risikowert und ob das Risiko hoch ist (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Risiko",
+        "Risikowert",
+        "hoch"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1: 3 · 4 = 12, hoch. R2: 2 · 3 = 6, nicht hoch. R3: 4 · 2 = 8, nicht hoch."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme für das hohe Risiko und wie sich der Risikowert dadurch nach Ihrer Einschätzung ändert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Kein Aushang mit Namen und keine Rangliste einzelner Personen, sondern Auswertung nur für Schichten oder Teams ab fünf Personen; jede Person sieht nur ihre eigenen Werte. Eintritt sinkt z. B. auf 1, Schwere auf 2, der Risikowert also auf 2.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. keine Rangliste mit Namen, nur Teams, eigene Werte; Risikowert sinkt deutlich unter 9",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Spedition vor dem Start die Aufsichtsbehörde konsultieren muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nur wenn trotz der Maßnahmen ein hohes Risiko bleibt, muss die Aufsichtsbehörde vorher konsultiert werden. Mit der Auswertung nur für Teams liegt kein Risiko mehr bei 9 oder darüber, eine Konsultation ist dann nicht nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "nur bei verbleibendem hohem Risiko, nach Maßnahme nicht nötig",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u626",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 626,
+   "firma": "Hotelgruppe Brandungsweg",
+   "ausgangssituation": [
+    "Die Hotelgruppe Brandungsweg betreibt sechs Häuser. Buchungs- und Gästedaten aller Häuser sollen künftig in einer Business-Intelligence-Lösung als Software-as-a-Service ausgewertet werden."
+   ],
+   "aufgabe": {
+    "titel": "Auftragsverarbeitung für eine Cloud-BI-Lösung einer Hotelgruppe gestalten",
+    "punkte": 20,
+    "einleitung": [
+     "Der Anbieter Auswertewolke GmbH betreibt sein Rechenzentrum in Deutschland. Laut Angebot übernimmt ein Partnerunternehmen in Indien den technischen Support und kann dabei auf die Daten zugreifen. Die Hotelgruppe legt fest, welche Daten hochgeladen und welche Auswertungen erstellt werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Rollen der Hotelgruppe und des Anbieters nach der DSGVO."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Hotelgruppe ist Verantwortlicher, weil sie über Zweck und Mittel der Verarbeitung entscheidet.",
+       "Die Auswertewolke GmbH ist Auftragsverarbeiter, weil sie die Daten nur nach Weisung der Hotelgruppe verarbeitet."
+      ],
+      "hinweise": [
+       {
+        "text": "Hotelgruppe Verantwortlicher, entscheidet über Zweck und Mittel",
+        "punkte": 2
+       },
+       {
+        "text": "Anbieter Auftragsverarbeiter, handelt nach Weisung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Vertrag zur Auftragsverarbeitung nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Verarbeitung durch einen Auftragsverarbeiter muss nach Art. 28 Abs. 3 DSGVO auf einem Vertrag beruhen, der seine Pflichten verbindlich festlegt. Die Hotelgruppe bleibt für die Rechtmäßigkeit verantwortlich und muss den Anbieter wirksam steuern und kontrollieren können."
+      ],
+      "hinweise": [
+       {
+        "text": "gesetzlich verlangt, Pflichten verbindlich, Hotelgruppe bleibt verantwortlich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Inhalte, die der Vertrag zur Auftragsverarbeitung mindestens regeln muss."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Gegenstand, Dauer, Art und Zweck der Verarbeitung",
+       "Art der Daten und Kategorien der Betroffenen",
+       "Verarbeitung nur auf dokumentierte Weisung",
+       "Vertraulichkeit der Beschäftigten",
+       "technische und organisatorische Maßnahmen",
+       "Unterauftragsverarbeiter nur mit Genehmigung",
+       "Unterstützung bei Betroffenenrechten und Meldepflichten",
+       "Löschung oder Rückgabe nach Vertragsende",
+       "Kontrollrechte des Verantwortlichen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Zugriff des Supportpartners besondere Regeln braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Supportpartner ist ein Unterauftragsverarbeiter, und ein Zugriff aus Indien ist eine Übermittlung in ein Drittland. Für Indien gibt es keinen Angemessenheitsbeschluss der EU-Kommission, das Schutzniveau ist also nicht von selbst gesichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Unterauftrag und Drittlandübermittlung ohne Angemessenheitsbeschluss",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Voraussetzungen, die für diesen Zugriff erfüllt sein müssen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Hotelgruppe muss dem Unterauftrag zustimmen.",
+       "Zwischen den Beteiligten werden Standardvertragsklauseln der EU abgeschlossen, und es wird geprüft und dokumentiert, ob das Recht in Indien ihren Schutz untergräbt; nötigenfalls kommen Zusatzmaßnahmen wie Verschlüsselung hinzu."
+      ],
+      "hinweise": [
+       {
+        "text": "Zustimmung der Hotelgruppe zum Unterauftrag",
+        "punkte": 2
+       },
+       {
+        "text": "Standardvertragsklauseln mit Prüfung oder Zusatzmaßnahmen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u627",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 627,
+   "firma": "Stadt Hohenquell",
+   "ausgangssituation": [
+    "Die Stadt Hohenquell vergibt Termine für Pass, Meldewesen und Kfz-Zulassung über ein Online-System. Im letzten Jahr wurden an drei Standorten 38 000 Termine gebucht. Jeder Datensatz enthält Name, Geburtsdatum, Anliegen, Standort, Termin und Sachbearbeiter-ID."
+   ],
+   "aufgabe": {
+    "titel": "Datenschutzbeauftragten bei der Auswertung der Bürgerservice-Termine einbinden",
+    "punkte": 22,
+    "einleitung": [
+     "Die Organisationsabteilung möchte die Daten auswerten, um das Personal besser auf die Tageszeiten zu verteilen. Geöffnet ist an 5 Tagen je Woche mit 9 Stundenfenstern je Tag. Der Datenschutzbeauftragte empfiehlt, die Termine vor der Auswertung je Standort, Woche, Wochentag, Stundenfenster und Anliegen zu zählen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Aufgaben des Datenschutzbeauftragten einer Behörde."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Er unterrichtet und berät die Behörde und ihre Beschäftigten zu ihren Datenschutzpflichten.",
+       "Er überwacht die Einhaltung der DSGVO und interner Regeln, berät bei Folgenabschätzungen und arbeitet mit der Aufsichtsbehörde zusammen."
+      ],
+      "hinweise": [
+       {
+        "text": "unterrichten und beraten",
+        "punkte": 2
+       },
+       {
+        "text": "überwachen, Folgenabschätzung oder Zusammenarbeit mit Aufsicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Stellung des Datenschutzbeauftragten in der Behörde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Er ist bei seiner Aufgabe weisungsfrei, darf wegen seiner Tätigkeit nicht benachteiligt werden und berichtet direkt der Behördenleitung. Eine Behörde muss immer einen Datenschutzbeauftragten benennen."
+      ],
+      "hinweise": [
+       {
+        "text": "weisungsfrei, nicht benachteiligt, berichtet der Leitung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann die Organisationsabteilung den Datenschutzbeauftragten einbinden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Frühzeitig, schon in der Planungsphase vor der ersten Auswertung; so fließen seine Hinweise in die Gestaltung ein und müssen nicht nachträglich teuer umgesetzt werden. Bei wesentlichen Änderungen wird er erneut beteiligt."
+      ],
+      "hinweise": [
+       {
+        "text": "frühzeitig in der Planung, vor der ersten Auswertung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Unterlagen, die sie ihm dabei vorlegt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beschreibung von Zweck und Ablauf",
+       "Liste der benötigten Datenfelder",
+       "Rechtsgrundlage",
+       "Empfänger und Löschfristen",
+       "vorgesehene Schutzmaßnahmen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Zeitfenster je Standort für 52 Wochen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeitfenster",
+       "ergebnis": 2340,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "52 · 5 · 9 = 2 340 Zeitfenster je Standort"
+      ],
+      "hinweise": [
+       {
+        "text": "Wochen mal Tage mal Stundenfenster",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Zeitfenster aller Standorte zusammen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeitfenster",
+       "ergebnis": 7020,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 340 · 3 = 7 020 Zeitfenster"
+      ],
+      "hinweise": [
+       {
+        "text": "mal drei Standorte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die durchschnittliche Zahl der Termine je Zeitfenster aller Standorte. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 5.41,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "38 000 / 7 020 = 5,41 Termine je Zeitfenster"
+      ],
+      "hinweise": [
+       {
+        "text": "Termine durch alle Zeitfenster",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Organisationsabteilung der Empfehlung folgen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ja: Statt 38 000 Einzelterminen mit Namen und Geburtsdatum enthält der Analysedatensatz nur Zählwerte ohne Personenbezug. Für die Personalplanung reichen diese vollständig, denn es geht um Auslastung, nicht um einzelne Bürger; das setzt Datenminimierung um."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, Zählwerte ohne Personenbezug reichen für die Planung, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u628",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 628,
+   "firma": "Labor Probenhaus",
+   "ausgangssituation": [
+    "Das Labor Probenhaus untersucht Proben für Arztpraxen. Für ein neues Speicher- und Berechtigungskonzept sollen alle Datenbestände einer von vier Schutzstufen zugeordnet werden: öffentlich, intern, vertraulich, streng vertraulich."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenbestände",
+     "spalten": [
+      "Nr.",
+      "Bestand",
+      "Umfang in GB"
+     ],
+     "zeilen": [
+      [
+       "B1",
+       "Preisliste der Untersuchungen auf der Webseite",
+       "0,1"
+      ],
+      [
+       "B2",
+       "Dienstpläne des Laborpersonals",
+       "0,5"
+      ],
+      [
+       "B3",
+       "interne Telefonliste",
+       "0,1"
+      ],
+      [
+       "B4",
+       "Aufträge mit Patientennamen und Befunden",
+       "1 800"
+      ],
+      [
+       "B5",
+       "Verträge und Preiskonditionen mit Einsendern",
+       "4"
+      ],
+      [
+       "B6",
+       "Validierungsberichte der Messgeräte",
+       "25"
+      ],
+      [
+       "B7",
+       "Ergebnisse genetischer Analysen",
+       "600"
+      ],
+      [
+       "B8",
+       "anonyme Jahresstatistik der Untersuchungszahlen, zur Veröffentlichung freigegeben",
+       "0,3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenbestände eines medizinischen Labors nach Schutzstufen klassifizieren",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt die Bestandsaufnahme."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie das Kriterium, nach dem ein Bestand eingestuft wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Kriterium ist der mögliche Schaden bei Verlust der Vertraulichkeit, also wenn Unbefugte die Daten sehen: je größer der Schaden für das Labor oder für Betroffene, desto höher die Stufe."
+      ],
+      "hinweise": [
+       {
+        "text": "möglicher Schaden bei Offenlegung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die zwei Stufen vertraulich und streng vertraulich."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vertraulich: nur für einen begrenzten Personenkreis, eine Offenlegung schadet dem Labor oder Betroffenen deutlich.",
+       "Streng vertraulich: nur für sehr wenige Berechtigte, eine Offenlegung hätte schwere, oft nicht wieder gutzumachende Folgen."
+      ],
+      "hinweise": [
+       {
+        "text": "vertraulich: begrenzter Kreis, deutlicher Schaden",
+        "punkte": 2
+       },
+       {
+        "text": "streng vertraulich: sehr wenige, schwere Folgen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Schutzstufe jedes Bestands."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Nr.",
+        "Schutzstufe"
+       ],
+       "zeilen": [
+        [
+         "B1",
+         {
+          "loesung": [
+           "öffentlich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B2",
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B3",
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B4",
+         {
+          "loesung": [
+           "streng vertraulich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B5",
+         {
+          "loesung": [
+           "vertraulich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B6",
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B7",
+         {
+          "loesung": [
+           "streng vertraulich"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B8",
+         {
+          "loesung": [
+           "öffentlich"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Öffentlich: B1 und B8. Intern: B2, B3 und B6. Vertraulich: B5, weil Konditionen Geschäftsgeheimnisse sind. Streng vertraulich: B4 und B7, Gesundheitsdaten und genetische Daten nach Art. 9 DSGVO."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gesamten Datenumfang in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 2430,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,1 + 0,5 + 0,1 + 1 800 + 4 + 25 + 600 + 0,3 = 2 430 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "alle acht Bestände addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil des streng vertraulichen Umfangs in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 800 + 600 = 2 400 GB; 2 400 / 2 430 = 0,9877, also 98,8 %"
+      ],
+      "hinweise": [
+       {
+        "text": "B4 und B7 als streng vertraulich summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Folge dieses Anteils für das Speicherkonzept."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Fast der gesamte Speicher braucht die höchste Schutzstufe. Das Konzept muss deshalb für die Hauptspeicher von vornherein auf streng vertrauliche Daten ausgelegt sein; die wenigen anderen Bestände können getrennt einfacher gespeichert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "fast alles höchste Stufe, Hauptspeicher darauf auslegen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln für die Stufe streng vertraulich."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zugriff nur für namentlich festgelegte Rollen mit Zwei-Faktor-Anmeldung, jeder Zugriff wird protokolliert.",
+       "Speicherung verschlüsselt mit getrennter Schlüsselverwaltung; Weitergabe nur verschlüsselt an berechtigte Empfänger mit Freigabe der Laborleitung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. enger Zugriff mit zwei Faktoren und Protokoll",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. verschlüsselte Speicherung oder Weitergabe nur mit Freigabe",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u629",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 629,
+   "firma": "Ingenieurbüro Brückenblick",
+   "ausgangssituation": [
+    "Das Ingenieurbüro Brückenblick überwacht Brücken mit Sensoren und schickt jede Woche ein Archiv mit Messdaten an ein Partnerbüro. Das Archiv ist vereinfacht 2 000 000 000 Byte groß und enthält auch Namen und Telefonnummern der Prüfer."
+   ],
+   "aufgabe": {
+    "titel": "Wöchentliche Messdaten eines Ingenieurbüros hybrid verschlüsselt übermitteln",
+    "punkte": 22,
+    "einleitung": [
+     "Bisher wird es mit einem Passwort verschlüsselt, das per E-Mail hinterhergeschickt wird. Vereinfacht gilt: AES-256 verschlüsselt 1 000 000 000 Byte je Sekunde; RSA-4096 mit OAEP verschlüsselt höchstens 446 Byte je Operation und schafft 2 000 Operationen je Sekunde."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die zwei Verfahren symmetrische und asymmetrische Verschlüsselung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Symmetrisch (z. B. AES): Sender und Empfänger nutzen denselben geheimen Schlüssel; sehr schnell, aber der Schlüssel muss sicher ausgetauscht werden.",
+       "Asymmetrisch (z. B. RSA): Jeder hat ein Schlüsselpaar; verschlüsselt wird mit dem öffentlichen Schlüssel des Empfängers, nur dessen privater Schlüssel entschlüsselt. Das löst den Schlüsselaustausch, ist aber langsam."
+      ],
+      "hinweise": [
+       {
+        "text": "symmetrisch: ein gemeinsamer Schlüssel, schnell, Austausch schwierig",
+        "punkte": 2
+       },
+       {
+        "text": "asymmetrisch: Schlüsselpaar, kein geheimer Austausch, langsam",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das bisherige Vorgehen sicher ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Archiv und Passwort laufen über denselben Weg. Wer die E-Mails mitliest oder ein Postfach übernimmt, hat beides und kann das Archiv öffnen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Passwort und Archiv auf demselben Weg",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Verschlüsselung des Archivs nur mit AES-256 in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 000 000 000 / 1 000 000 000 = 2 Sekunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Archivgröße durch Durchsatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der RSA-Operationen, die nur mit RSA-4096 für das Archiv nötig wären."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Operationen",
+       "ergebnis": 4484305,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 000 000 000 / 446 = 4 484 304,9, aufgerundet 4 484 305 Operationen"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Operationen aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer von 4 500 000 RSA-Operationen in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 37.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 500 000 / 2 000 = 2 250 Sekunden = 37,5 Minuten; reines RSA ist für große Datenmengen ungeeignet"
+      ],
+      "hinweise": [
+       {
+        "text": "Operationen durch 2 000 je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte einer hybriden Verschlüsselung für die wöchentliche Übermittlung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Das Partnerbüro erzeugt ein Schlüsselpaar und übergibt dem Ingenieurbüro seinen öffentlichen Schlüssel.",
+       "Das Ingenieurbüro erzeugt für jede Übermittlung einen neuen zufälligen AES-256-Sitzungsschlüssel und verschlüsselt damit das Archiv.",
+       "Nur der Sitzungsschlüssel (32 Byte) wird mit dem öffentlichen RSA-Schlüssel des Partners verschlüsselt und zusammen mit dem Archiv übertragen; der Partner entschlüsselt ihn mit seinem privaten Schlüssel.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. öffentlichen Schlüssel des Partners bereitstellen",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. neuer AES-Sitzungsschlüssel verschlüsselt das Archiv",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Schritt mit Beschreibung, z. B. Sitzungsschlüssel mit RSA verschlüsselt mitgeschickt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Fingerabdruck des öffentlichen Schlüssels auf einem zweiten Weg bestätigt wird, z. B. telefonisch."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Angreifer könnte bei der Übergabe einen eigenen öffentlichen Schlüssel unterschieben und die Archive dann selbst entschlüsseln (Man-in-the-Middle). Der Vergleich des Fingerabdrucks über einen zweiten Weg stellt sicher, dass der Schlüssel wirklich vom Partnerbüro stammt."
+      ],
+      "hinweise": [
+       {
+        "text": "untergeschobener Schlüssel (Man-in-the-Middle) wird erkannt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
