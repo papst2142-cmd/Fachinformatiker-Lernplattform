@@ -27546,6 +27546,2397 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b1_u115",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 115,
+   "firma": "Großwäscherei Weißfluss",
+   "ausgangssituation": [
+    "Die Großwäscherei Weißfluss reinigt Wäsche für Hotels und Kliniken. Die Waschstraßen werden über eine Bedienoberfläche auf einem Industrie-PC programmiert.",
+    "Die Oberfläche zeigt nur Symbole ohne Text: ein Thermometer, eine Uhr, einen Tropfen, eine Flasche und drei verschiedene Pfeile. Ob gerade ein Programm läuft oder nur angezeigt wird, ist nicht erkennbar. Vor dem Start erscheint keine Zusammenfassung.",
+    "Viele neue Mitarbeitende stammen aus anderen Ländern und sprechen unterschiedliche Sprachen.",
+    "Im Monat werden 1 500 Chargen gewaschen. Bei 2 % der Chargen wird ein falsches Programm gestartet, z. B. 90 °C statt 60 °C für Mischgewebe. Eine falsch gewaschene Charge verursacht im Mittel 35 Euro Kosten."
+   ],
+   "aufgabe": {
+    "titel": "Bedienoberfläche einer Waschstraße selbstbeschreibend gestalten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie verbessern die Bedienoberfläche."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz der Selbstbeschreibungsfähigkeit nach DIN EN ISO 9241-110."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nutzer erkennen jederzeit, wo sie sich befinden, in welchem Zustand das System ist, was sie tun können und wie sie es tun. Dazu dienen klare Beschriftungen, Statusanzeigen und Hinweise."
+      ],
+      "hinweise": [
+       {
+        "text": "Zustand, Ort und mögliche Handlungen jederzeit erkennbar, z. B. durch Beschriftung und Statusanzeige",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Mängel der Oberfläche in Bezug auf diesen Grundsatz."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Symbole ohne Text sind mehrdeutig; drei verschiedene Pfeile können Start, Weiter, Zurück oder Schleudern bedeuten.",
+       "Der Zustand fehlt: Es ist nicht erkennbar, ob ein Programm läuft oder nur angezeigt wird.",
+       "Vor dem Start wird nicht zusammengefasst, welches Programm mit welcher Temperatur für welche Wäsche gestartet wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Mangel mit Beschreibung, z. B. mehrdeutige Symbole ohne Text (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Mangel mit Beschreibung, z. B. fehlende Zustandsanzeige (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Mangel mit Beschreibung, z. B. keine Zusammenfassung vor dem Start (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der falsch gewaschenen Chargen in einem Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Chargen",
+       "ergebnis": 360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 500 · 0,02 = 30 Fehlchargen je Monat",
+       "30 · 12 = 360 Fehlchargen je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlchargen je Monat mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Kosten der Fehlprogrammierungen in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 12600,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "360 · 35 Euro = 12 600,00 Euro je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlchargen mal 35 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährliche Ersparnis in Euro, wenn die Fehlerrate auf 0,5 % sinkt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 9450,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 500 · 0,005 · 12 = 90 Fehlchargen je Jahr",
+       "90 · 35 Euro = 3 150,00 Euro",
+       "12 600 Euro - 3 150 Euro = 9 450,00 Euro Ersparnis je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten bei 0,5 % ermittelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Verbesserungen der Oberfläche, die auch Mitarbeitende mit unterschiedlichen Sprachen unterstützen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Jedes Symbol bekommt einen kurzen Text, z. B. „Temperatur“ und „Start“; die Sprache ist je Mitarbeiterin oder Mitarbeiter einstellbar.",
+       "Eine Statusleiste zeigt groß mit Text und Farbe den Zustand, z. B. „Läuft, Kochwäsche 60 °C, noch 24 min“ oder „Bereit“.",
+       "Programme werden nach Wäscheart mit einem Bild der Wäsche gewählt, z. B. „Bettwäsche Hotel“, statt Temperatur und Zeit einzeln einzustellen.",
+       "Vor dem Start zeigt eine Zusammenfassung Programm, Temperatur und Wäscheart; ungewöhnliche Werte wie 90 °C bei Mischgewebe werden hervorgehoben und müssen bestätigt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Symbol mit Text in wählbarer Sprache (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Statusleiste mit Text (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Wahl nach Wäscheart mit Bild oder Zusammenfassung vor dem Start (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit einem Argument, warum Symbole allein trotz der vielen Sprachen nicht ausreichen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Symbole sind nicht eindeutig und werden je nach Herkunft unterschiedlich verstanden; erst Text in der eigenen Sprache macht die Bedeutung sicher, die Symbole helfen beim schnellen Wiederfinden."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Symbole mehrdeutig und kulturell verschieden verstanden (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u116",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 116,
+   "firma": "Landmaschinenhändler Feldmann",
+   "ausgangssituation": [
+    "Der Landmaschinenhändler Feldmann bietet 250 Werkstätten einen Ersatzteilkatalog im Web an. Das Suchfeld soll beim Tippen passende Teile vorschlagen. In der ersten Version sendet der Browser nach jedem getippten Zeichen eine Anfrage an den Server.",
+    "Die Werkstätten suchen meist mit Teilenummern wie „AL-204 778“ oder mit Begriffen wie „Zapfwellenschutz“.",
+    "Messwerte: Jede Werkstatt sucht täglich im Mittel 16-mal. Ein Suchbegriff hat im Mittel 12 Zeichen. Zwischen zwei Zeichen liegen im Mittel 200 Millisekunden.",
+    "Geplant ist eine Verzögerung (Debounce): Die Anfrage wird erst gesendet, wenn 300 Millisekunden lang kein Zeichen getippt wurde, und erst ab 3 Zeichen."
+   ],
+   "aufgabe": {
+    "titel": "Suchfeld mit Vorschlägen im Ersatzteilkatalog",
+    "punkte": 22,
+    "einleitung": [
+     "Sie verbessern das Suchfeld. Nehmen Sie an, dass jeder Begriff ohne Pause eingetippt wird."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Anfragen pro Tag in der ersten Version."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 48000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "250 · 16 = 4 000 Suchen je Tag",
+       "4 000 · 12 = 48 000 Anfragen je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Suchen je Tag mal Zeichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Anfragen pro Tag mit Verzögerung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 4000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Zwischen den Zeichen liegen nur 200 ms, die 300 ms werden erst nach dem letzten Zeichen erreicht.",
+       "Je Suche eine Anfrage: 250 · 16 = 4 000 Anfragen je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "eine Anfrage je Suche erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Einsparung in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 91.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(48 000 - 4 000) / 48 000 = 0,91666...",
+       "Einsparung 91,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz durch Ausgangswert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum im echten Betrieb etwas mehr Anfragen entstehen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nutzer machen beim Tippen Pausen über 300 ms, z. B. beim Ablesen der Teilenummer; jede solche Pause löst eine weitere Anfrage aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Pausen über 300 ms lösen zusätzliche Anfragen aus",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Anforderungen an die Bedienung der Vorschlagsliste per Tastatur und mit Screenreader."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mit Pfeil nach unten und oben wird ein Vorschlag markiert, Enter übernimmt ihn, Esc schließt die Liste.",
+       "Der Fokus bleibt im Suchfeld, der markierte Vorschlag wird deutlich hervorgehoben und vom Screenreader angesagt.",
+       "Die Zahl der Vorschläge wird angesagt, z. B. „5 Vorschläge verfügbar“.",
+       "Die Suche funktioniert auch ohne Vorschläge über Enter und eine Trefferseite."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Pfeiltasten, Enter, Esc (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. markierter Vorschlag angesagt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Zahl der Vorschläge angesagt (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei WAI-ARIA-Angaben, mit denen das Suchfeld für Screenreader ausgezeichnet wird."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "role=\"combobox\"",
+       "aria-expanded",
+       "aria-activedescendant",
+       "aria-controls",
+       "aria-autocomplete",
+       "role=\"listbox\" für die Liste"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Anforderungen an die Suche selbst, damit Werkstätten auch mit ungenauen Eingaben das richtige Teil finden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Teilenummern werden ohne Leerzeichen, Bindestriche und Groß- und Kleinschreibung verglichen, damit „al204778“ das Teil „AL-204 778“ findet.",
+       "Kleine Tippfehler werden toleriert, z. B. „Zapfwelenschutz“.",
+       "Synonyme und alte Teilenummern führen zum aktuellen Teil, z. B. „Gelenkwellenschutz“.",
+       "Die Vorschläge zeigen Teilenummer, Name, passende Maschinen und ein kleines Bild."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Vergleich ohne Leerzeichen und Bindestriche (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Tippfehlertoleranz (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Synonyme und alte Nummern (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u117",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 117,
+   "firma": "Fitnessclub Pulsschlag",
+   "ausgangssituation": [
+    "Der Fitnessclub Pulsschlag lässt das Kundenkonto seiner Webseite nach WCAG 2.2 Stufe AA prüfen. Die Mängel der Sichtung stehen in Anlage 1.",
+    "Für kleine Ziele gilt nach WCAG 2.2 eine Ausnahme: Ein Kreis mit 24 px Durchmesser um die Mitte jedes Ziels darf kein anderes Ziel und keinen anderen solchen Kreis schneiden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Mängel aus der Sichtung",
+     "zeilen": [
+      "M1: Eine fest stehende Fußleiste mit Cookie-Hinweis ist 120 px hoch. Springt man mit der Tabulatortaste nach unten, liegt das fokussierte Feld hinter der Leiste.",
+      "M2: Die Kursdauer wird nur über einen Schieberegler eingestellt, den man mit der Maus ziehen muss.",
+      "M3: Die Symbole „Bearbeiten“, „Pausieren“ und „Kündigen“ in der Vertragsliste sind 18 x 18 px groß und stehen mit 4 px Abstand nebeneinander.",
+      "M4: Beim Buchen eines Kurses muss man Name und Mitgliedsnummer eingeben, obwohl man angemeldet ist und sie zwei Schritte vorher schon eingegeben hat.",
+      "M5: Im Passwortfeld der Anmeldung ist das Einfügen aus der Zwischenablage gesperrt.",
+      "M6: Der Link zum Kontakt steht auf jeder Seite an einer anderen Stelle."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kundenkonto gegen die neuen Erfolgskriterien der WCAG 2.2 prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie werten die Sichtung aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem passenden Thema der WCAG 2.2 zu jedem Mangel."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mangel",
+        "Thema der WCAG 2.2"
+       ],
+       "zeilen": [
+        [
+         "M1 Fußleiste",
+         {
+          "loesung": [
+           "Fokus nicht verdeckt",
+           "Fokus verdeckt",
+           "Focus Not Obscured",
+           "2.4.11"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M2 Schieberegler",
+         {
+          "loesung": [
+           "Ziehbewegungen",
+           "Ziehbewegung",
+           "Dragging Movements",
+           "2.5.7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M3 Symbole",
+         {
+          "loesung": [
+           "Zielgröße",
+           "Mindestgröße von Zielen",
+           "Target Size",
+           "2.5.8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M4 erneute Eingabe",
+         {
+          "loesung": [
+           "Redundante Eingabe",
+           "Redundant Entry",
+           "3.3.7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M5 Passwortfeld",
+         {
+          "loesung": [
+           "Barrierefreie Authentifizierung",
+           "Zugängliche Authentifizierung",
+           "Accessible Authentication",
+           "3.3.8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M6 Kontakt-Link",
+         {
+          "loesung": [
+           "Einheitliche Hilfe",
+           "Konsistente Hilfe",
+           "Consistent Help",
+           "3.2.6"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1 Fokus nicht verdeckt, M2 Ziehbewegungen, M3 Zielgröße (Minimum), M4 Redundante Eingabe, M5 Barrierefreie Authentifizierung, M6 Einheitliche Hilfe"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für zwei Mängel, welche Nutzergruppen besonders betroffen sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1: Menschen, die nur mit Tastatur arbeiten, und Nutzer von Vergrößerung sehen nicht, wo sie sind.",
+       "M2: Menschen mit Zittern oder eingeschränkter Feinmotorik können nicht sicher ziehen.",
+       "M3: Menschen mit motorischen Einschränkungen und alle, die am Smartphone tippen, treffen das falsche Symbol.",
+       "M4: Menschen mit kognitiven Einschränkungen oder Gedächtnisproblemen.",
+       "M5: Nutzer von Passwortmanagern und Menschen, die sich lange Passwörter nicht merken können.",
+       "M6: Menschen mit kognitiven Einschränkungen, die Hilfe suchen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M2 Menschen mit Zittern (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Mangel mit betroffener Gruppe und Grund, z. B. M5 Nutzer von Passwortmanagern (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Abstand der Mittelpunkte zweier benachbarter Symbole in px."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "px",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "halbe Breite + Abstand + halbe Breite: 9 px + 4 px + 9 px = 22 px"
+      ],
+      "hinweise": [
+       {
+        "text": "halbe Breiten und Abstand addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Ausnahme für kleine Ziele erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zwei Kreise mit 24 px Durchmesser schneiden sich, wenn ihre Mittelpunkte weniger als 24 px auseinanderliegen. 22 px sind weniger als 24 px, die Ausnahme ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Mittelpunktabstand unter 24 px, Kreise schneiden sich (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mindestabstand zwischen den Symbolen in px, damit die Ausnahme erfüllt ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "px",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mittelpunktabstand mindestens 24 px",
+       "24 px - 18 px = 6 px Abstand zwischen den Symbolen"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelpunktabstand 24 px angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die drei Mängel M1, M2 und M5 je eine Lösung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1: Der Hinweis verschwindet nach der Entscheidung; solange er da ist, sorgt scroll-padding-bottom: 120px dafür, dass das fokussierte Feld sichtbar bleibt.",
+       "M2: Neben dem Regler gibt es Knöpfe „minus“ und „plus“ oder eine Auswahlliste mit 30, 45 und 60 Minuten; der Regler ist auch mit den Pfeiltasten bedienbar.",
+       "M5: Das Einfügen wird erlaubt und das Feld erhält autocomplete=\"current-password\"; zusätzlich ist eine Anmeldung per Passkey möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "M1: Fokus bleibt sichtbar, z. B. scroll-padding oder Hinweis ausblenden",
+        "punkte": 2
+       },
+       {
+        "text": "M2: Alternative ohne Ziehen, z. B. Knöpfe oder Auswahlliste",
+        "punkte": 2
+       },
+       {
+        "text": "M5: Einfügen erlauben, Passwortmanager unterstützen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u118",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 118,
+   "firma": "Umzugsunternehmen Kistenweg",
+   "ausgangssituation": [
+    "Das Umzugsunternehmen Kistenweg verwaltet seine Aufträge in einer Webanwendung. Die Auftragsliste lädt alle 2 350 Aufträge der letzten Jahre auf einmal und zeigt 14 Spalten. Das Laden dauert über 20 Sekunden.",
+    "Die Disponenten suchen fast immer offene Aufträge der nächsten zwei Wochen. Offene Aufträge machen 18 % des Bestands aus. Sortieren ist nur über die Spalte Auftragsnummer möglich.",
+    "Die Packer im Außendienst öffnen die Liste am Smartphone und müssen seitlich scrollen.",
+    "Geplant ist eine Anzeige von 25 Aufträgen je Seite."
+   ],
+   "aufgabe": {
+    "titel": "Auftragsliste für PC und Smartphone gestalten",
+    "punkte": 26,
+    "einleitung": [
+     "Sie gestalten die Auftragsliste neu."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Seiten für den ganzen Bestand."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Seiten",
+       "ergebnis": 94,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 350 / 25 = 94 Seiten"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand durch Aufträge je Seite",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der offenen Aufträge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Aufträge",
+       "ergebnis": 423,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 350 · 0,18 = 423 offene Aufträge"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand mal 18 %",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Seiten für die offenen Aufträge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Seiten",
+       "ergebnis": 17,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "423 / 25 = 16,92",
+       "aufgerundet 17 Seiten, die letzte Seite enthält 23 Aufträge"
+      ],
+      "hinweise": [
+       {
+        "text": "auf volle Seiten aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile, wenn das Blättern auf dem Server statt im Browser umgesetzt wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Datenbank liefert nur die 25 Datensätze der Seite, z. B. mit LIMIT 25 OFFSET 50; Ladezeit und Datenmenge sinken stark.",
+       "Der Browser muss nicht alle 2 350 Datensätze im Speicher halten; das entlastet besonders Smartphones.",
+       "Filter und Sortierung laufen mit Index in der Datenbank und gelten für den ganzen Bestand."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. nur 25 Datensätze übertragen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. weniger Speicher im Browser (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine sinnvolle Voreinstellung der Liste für die Disponenten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Liste öffnet mit dem Filter „offen“ und „Umzugstermin in den nächsten 14 Tagen“, sortiert nach Umzugstermin aufsteigend."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter offen und nächste 14 Tage, sortiert nach Termin",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die drei Bereiche Filtern, Sortieren und Auswahl der Spalten am PC gestaltet werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Filtern: Felder über der Tabelle für Status, Zeitraum, Ort und Kunde; aktive Filter erscheinen als Chips mit Kreuz zum Entfernen.",
+       "Sortieren: Klick auf jede Spaltenüberschrift sortiert, ein Pfeil zeigt die Richtung, aria-sort meldet sie an Screenreader.",
+       "Spalten: Über einen Knopf „Spalten“ wird gewählt, welche der 14 Spalten sichtbar sind; die Wahl wird je Benutzer gespeichert."
+      ],
+      "hinweise": [
+       {
+        "text": "Filtern: sichtbare Filterfelder, aktive Filter erkennbar und entfernbar",
+        "punkte": 2
+       },
+       {
+        "text": "Sortieren: jede Spalte, Richtung angezeigt",
+        "punkte": 2
+       },
+       {
+        "text": "Spaltenauswahl je Benutzer gespeichert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Darstellung eines Auftrags in der Liste für das Smartphone in Textform."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Jeder Auftrag erscheint als Karte untereinander, nicht als Tabelle.",
+       "Zeile 1 groß: Datum und Uhrzeit des Umzugs.",
+       "Zeile 2: Kunde und Zieladresse, die Adresse antippbar zur Navigation.",
+       "Zeile 3: Status als Text mit Symbol und Zahl der Packer.",
+       "Ein Tipp auf die Karte öffnet alle Angaben."
+      ],
+      "hinweise": [
+       {
+        "text": "Karte statt Tabelle",
+        "punkte": 1
+       },
+       {
+        "text": "Termin hervorgehoben",
+        "punkte": 1
+       },
+       {
+        "text": "Kunde und antippbare Zieladresse",
+        "punkte": 1
+       },
+       {
+        "text": "Status und Packer, Details per Tipp",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Auswahl der Angaben für das Smartphone."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Packer brauchen unterwegs nur wann, wo und mit wem; Rechnungsbetrag oder Auftragsnummer sind für sie nachrangig. Karten passen in die schmale Breite, seitliches Scrollen entfällt."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Packer brauchen nur Zeit, Ort und Team (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u119",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 119,
+   "firma": "Gemeinde Brombeerhagen",
+   "ausgangssituation": [
+    "Die Gemeinde Brombeerhagen vergibt Kitaplätze über ein Online-Portal. Vor dem Start soll das Portal schnell und günstig geprüft werden. Ihr Team führt eine heuristische Evaluation durch.",
+    "Ein einzelner Gutachter findet erfahrungsgemäß etwa 35 % der Probleme, vereinfacht angenommen unabhängig von den anderen. Für n Gutachter gilt: gefundener Anteil = 1 - (1 - 0,35)^n.",
+    "Die ersten Funde mit Schwere (1 = kosmetisch bis 4 = Katastrophe) und Häufigkeit (1 = selten bis 3 = bei fast allen Nutzern) stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Erste Funde",
+     "spalten": [
+      "Fund",
+      "Beschreibung",
+      "Schwere",
+      "Häufigkeit"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "Nachweise nur als PDF; Fotos vom Smartphone werden abgelehnt",
+       "3",
+       "3"
+      ],
+      [
+       "F2",
+       "Die Anmeldefrist wird nirgends angezeigt",
+       "4",
+       "2"
+      ],
+      [
+       "F3",
+       "„Kita“, „Einrichtung“ und „Betreuungsstätte“ werden für dasselbe benutzt",
+       "2",
+       "3"
+      ],
+      [
+       "F4",
+       "Nach 10 Minuten ohne Aktion Abmeldung ohne Warnung, alle Eingaben verloren",
+       "4",
+       "3"
+      ],
+      [
+       "F5",
+       "Das Logo führt nicht zur Startseite",
+       "1",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anmeldeportal für Kitaplätze heuristisch bewerten",
+    "punkte": 27,
+    "einleitung": [
+     "Sie planen und werten die Evaluation aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Vorgehen einer heuristischen Evaluation."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mehrere Fachleute für Usability prüfen die Oberfläche einzeln anhand anerkannter Regeln, z. B. der Grundsätze der DIN EN ISO 9241-110 oder der Heuristiken nach Nielsen, und notieren Verstöße mit Ort und Schwere. Danach werden die Listen zusammengeführt und gemeinsam bewertet."
+      ],
+      "hinweise": [
+       {
+        "text": "einzeln prüfen nach Regeln, Funde zusammenführen und bewerten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Unterschiede zu einem Usability-Test mit Nutzern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Usability-Test bearbeiten echte Nutzer Aufgaben und werden beobachtet; die Evaluation braucht keine Testpersonen und ist schneller und günstiger.",
+       "Die Evaluation findet nur, was Fachleute vermuten, und übersieht Probleme, die aus dem Wissen der Zielgruppe entstehen; der Test zeigt tatsächliches Verhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. ohne Testpersonen, schneller und günstiger (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Unterschied mit Erläuterung, z. B. nur vermutete statt beobachtete Probleme (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem gefundenen Anteil der Probleme in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gutachter",
+        "gefundener Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "2",
+         {
+          "loesung": [
+           "57,8",
+           "57.8",
+           "57,8 %",
+           "57,8%",
+           "57.8 %",
+           "57.8%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "72,5",
+           "72.5",
+           "72,5 %",
+           "72,5%",
+           "72.5 %",
+           "72.5%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5",
+         {
+          "loesung": [
+           "88,4",
+           "88.4",
+           "88,4 %",
+           "88,4%",
+           "88.4 %",
+           "88.4%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "2: 1 - 0,65² = 1 - 0,4225 = 57,8 %",
+       "3: 1 - 0,65³ = 1 - 0,2746 = 72,5 %",
+       "5: 1 - 0,65^5 = 1 - 0,1160 = 88,4 %"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für die Zahl der Gutachter."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Empfohlen werden 3 bis 5 Gutachter: Von 3 auf 5 steigt der Anteil noch um fast 16 Prozentpunkte, danach bringt jeder weitere Gutachter immer weniger bei steigenden Kosten."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. abnehmender Zuwachs je weiterem Gutachter (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Priorität als Produkt aus Schwere und Häufigkeit und dem Rang jedes Fundes."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fund",
+        "Priorität",
+        "Rang"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "9"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F4",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F5",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F1 3 · 3 = 9, F2 4 · 2 = 8, F3 2 · 3 = 6, F4 4 · 3 = 12, F5 1 · 3 = 3",
+       "Rangfolge: F4, F1, F2, F3, F5"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die beiden Funde mit der höchsten Priorität je eine Lösung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F4: Vor Ablauf der Sitzung erscheint ein Hinweis mit Knopf „Weiter arbeiten“; Eingaben werden je Schritt zwischengespeichert, sodass nach erneuter Anmeldung nichts verloren ist.",
+       "F1: Das Portal nimmt auch Bilder wie JPG und PNG an und wandelt sie selbst um; erlaubte Formate und Höchstgröße stehen am Feld."
+      ],
+      "hinweise": [
+       {
+        "text": "F4: Warnung mit Verlängerung und Zwischenspeichern",
+        "punkte": 2
+       },
+       {
+        "text": "F1: Bilder annehmen, Formate am Feld nennen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u120",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 120,
+   "firma": "Lebensmittelgroßhandel Frischkontor",
+   "ausgangssituation": [
+    "Der Lebensmittelgroßhandel Frischkontor kommissioniert Ware im Kühlhaus bei minus 22 °C. Die Mitarbeitenden tragen dicke Handschuhe und nutzen Handscanner mit kleinem Touchscreen und Hardwaretasten. Im Kühlhaus ist es laut durch Aggregate und Stapler.",
+    "Die App zeigt nach jedem Scan einen kurzen grünen Haken oder ein rotes Kreuz an, ein Ton fehlt. Die Mitarbeitenden schauen beim Scannen auf die Ware, nicht auf den Bildschirm. Bei falscher Menge muss man auf eine kleine Zahl tippen und eine Bildschirmtastatur nutzen.",
+    "Messwerte: Am Tag gibt es 9 000 Scans. 1,2 % führen zu einer Fehlbuchung, die später im Büro korrigiert werden muss, im Mittel 5 Minuten je Fall. Mit einer neuen Oberfläche soll die Quote auf 0,3 % sinken. Es wird mit 250 Arbeitstagen gerechnet."
+   ],
+   "aufgabe": {
+    "titel": "Scanner-App für das Kühlhaus gestalten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie gestalten die Scanner-App neu."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie anhand von drei Bestandteilen des Nutzungskontexts nach DIN EN ISO 9241-11, warum die Oberfläche für das Kühlhaus nicht geeignet ist."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Benutzer: Kommissionierer mit dicken Handschuhen unter Zeitdruck können nicht genau tippen.",
+       "Aufgabe und Ziel: schnell die richtige Ware in richtiger Menge buchen, der Blick liegt dabei auf der Ware.",
+       "Ressourcen: Handscanner mit kleinem Touchscreen; die Hardwaretasten werden nicht genutzt.",
+       "Umgebung: Kälte, Lärm und wechselndes Licht; ein kurzes Farbsignal wird übersehen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Benutzer mit Handschuhen (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Blick auf die Ware statt auf den Bildschirm (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Bestandteil mit Bezug zum Kühlhaus, z. B. Umgebung laut und kalt (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Korrekturzeit heute in Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 000 · 0,012 = 108 Fehlbuchungen",
+       "108 · 5 min = 540 min = 9 Stunden je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlbuchungen mal 5 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Korrekturzeit mit der neuen Oberfläche in Stunden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 2.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 000 · 0,003 = 27 Fehlbuchungen",
+       "27 · 5 min = 135 min = 2,25 Stunden je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehlbuchungen bei 0,3 % mal 5 Minuten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis pro Jahr in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 1687.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 h - 2,25 h = 6,75 h je Tag",
+       "6,75 h · 250 = 1 687,5 Stunden je Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "tägliche Ersparnis mal 250 Arbeitstage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Gestaltungsmaßnahmen für die Scanner-App im Kühlhaus."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Rückmeldung über mehrere Sinne: verschiedene Töne und Vibration für richtig und falsch.",
+       "Bei einem Fehler bleibt die Meldung stehen, bis sie mit einer großen Taste bestätigt wird; ein Text nennt das Problem.",
+       "Wenige, sehr große Bedienflächen oder Bedienung über die fühlbaren Hardwaretasten.",
+       "Die Menge wird mit großen Knöpfen „minus“ und „plus“ geändert, die erwartete Menge ist vorbelegt.",
+       "Hoher Kontrast und große Schrift."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Ton und Vibration (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Fehlermeldung bleibt bis zur Bestätigung (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. große Flächen, Hardwaretasten oder Knöpfe für die Menge (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Rückmeldung nach dem Zwei-Sinne-Prinzip gestaltet werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Mitarbeitenden schauen auf die Ware; ein Signal, das nur sichtbar ist, wird übersehen. Ton und Vibration werden ohne Blick auf den Bildschirm wahrgenommen, Vibration auch bei Lärm."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Blick liegt auf der Ware, Vibration wirkt auch bei Lärm (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u121",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 121,
+   "firma": "Carsharing-Verein Rädertausch",
+   "ausgangssituation": [
+    "Der Carsharing-Verein Rädertausch bekommt für seine Buchungs-App ein dunkles Farbschema, weil viele Mitglieder abends oder nachts buchen.",
+    "Die Designerin schlägt auf dem Hintergrund #121212 vor: Fließtext #E0E0E0, Hinweistext in Eingabefeldern #6E6E6E, Text der Akzentknöpfe #BB86FC und für Fehlermeldungen das Rot #C62828 aus dem hellen Schema.",
+    "Ein Entwickler fragt, warum man nicht einfach reines Weiß auf Schwarz nimmt.",
+    "Die relativen Leuchtdichten stehen in Anlage 1. Für das Kontrastverhältnis gilt K = (L1 + 0,05) / (L2 + 0,05). WCAG Stufe AA verlangt für normalen Text mindestens 4,5 : 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Relative Leuchtdichten",
+     "spalten": [
+      "Farbe",
+      "Leuchtdichte"
+     ],
+     "zeilen": [
+      [
+       "#121212",
+       "0,0060"
+      ],
+      [
+       "#E0E0E0",
+       "0,7454"
+      ],
+      [
+       "#6E6E6E",
+       "0,1559"
+      ],
+      [
+       "#BB86FC",
+       "0,3464"
+      ],
+      [
+       "#C62828",
+       "0,1368"
+      ],
+      [
+       "#EF9A9A",
+       "0,4380"
+      ],
+      [
+       "#FFFFFF",
+       "1,0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Dunkles Farbschema einer App mit Kontrasten prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie prüfen das Farbschema."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Kontrastverhältnis zum Hintergrund und der Bewertung für normalen Text nach WCAG Stufe AA. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorschlag",
+        "Kontrastverhältnis",
+        "AA erfüllt"
+       ],
+       "zeilen": [
+        [
+         "Fließtext #E0E0E0",
+         {
+          "loesung": [
+           "14,20",
+           "14.20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Hinweistext #6E6E6E",
+         {
+          "loesung": [
+           "3,68",
+           "3.68"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Akzentknopf #BB86FC",
+         {
+          "loesung": [
+           "7,08",
+           "7.08"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Fehlermeldung #C62828",
+         {
+          "loesung": [
+           "3,34",
+           "3.34"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "L2 + 0,05 = 0,056",
+       "(0,7454 + 0,05) / 0,056 = 14,20, ja",
+       "(0,1559 + 0,05) / 0,056 = 3,68, nein",
+       "(0,3464 + 0,05) / 0,056 = 7,08, ja",
+       "(0,1368 + 0,05) / 0,056 = 3,34, nein"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis des hellen Rots #EF9A9A als Ersatz für die Fehlermeldung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 8.71,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(0,4380 + 0,05) / 0,056 = 0,488 / 0,056 = 8,71",
+       "ausreichend für Stufe AA"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit den Werten aus Anlage 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Kontrastverhältnis von Weiß auf #121212. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 18.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(1,0 + 0,05) / 0,056 = 18,75"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit L1 = 1,0",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit zwei Argumenten, warum gedämpftes Weiß auf sehr dunklem Grau statt reinem Weiß auf Schwarz verwendet wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Reines Weiß auf fast Schwarz kann auf dunklen Bildschirmen überstrahlen und flimmern, besonders für Menschen mit Hornhautverkrümmung; #E0E0E0 erfüllt die Anforderung trotzdem weit.",
+       "Auf reinem Schwarz sind Schatten und Ebenen nicht sichtbar, darum wird ein sehr dunkles Grau verwendet."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. Überstrahlen bei sehr hohem Kontrast (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. Schatten und Ebenen auf Schwarz unsichtbar (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die App das Farbschema technisch umsetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Alle Farben werden als benannte Farbwerte (Design-Token) abgelegt, z. B. text-primaer und fehler, mit je einem Wert für hell und dunkel; kein Bildschirm nutzt feste Farbwerte. Das Schema folgt der Systemeinstellung, im Web über prefers-color-scheme: dark."
+      ],
+      "hinweise": [
+       {
+        "text": "benannte Farbwerte je Schema und Systemeinstellung bzw. prefers-color-scheme",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Nutzer das Farbschema steuern können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In den Einstellungen wählen die Nutzer zwischen „wie System“, „hell“ und „dunkel“; die Wahl wird gespeichert und sofort angewendet."
+      ],
+      "hinweise": [
+       {
+        "text": "Auswahl wie System, hell, dunkel, gespeichert",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u122",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 122,
+   "firma": "Landkreis Moorwiesen",
+   "ausgangssituation": [
+    "Der Landkreis Moorwiesen stellt einen Online-Antrag auf Zuschuss für den Schulbus bereit. Als öffentliche Stelle muss er nach BITV 2.0 auf seiner Webseite auch Informationen in Leichter Sprache anbieten. Der bisherige Einleitungstext steht in Anlage 1. Das Schuljahr beginnt im August.",
+    "Für die Lesbarkeit wird die deutsche Fassung des Flesch-Wertes genutzt: FRE = 180 - ASL - 58,5 · ASW. ASL ist die mittlere Satzlänge in Wörtern, ASW die mittlere Zahl der Silben je Wort. Werte unter 30 gelten als sehr schwer, ab 60 als leicht verständlich.",
+    "Ein Zählwerkzeug ergibt für den bisherigen Text 1 Satz, 39 Wörter und 91 Silben, für einen Mustertext in Leichter Sprache 9 Sätze, 65 Wörter und 105 Silben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bisheriger Einleitungstext",
+     "zeilen": [
+      "„Die Gewährung eines Zuschusses zu den Schülerbeförderungskosten setzt voraus, dass der Antrag unter Beifügung sämtlicher erforderlicher Nachweise, insbesondere der Schulbescheinigung sowie gegebenenfalls des Einkommensnachweises, fristgerecht bis zum Ende des Monats, der auf den Beginn des Schuljahres folgt, eingereicht wird.“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Online-Antrag in Leichte Sprache übertragen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie machen den Antrag verständlicher."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Regeln der Leichten Sprache."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "kurze Sätze mit nur einer Aussage",
+       "bekannte Wörter statt Fachwörter",
+       "lange Wörter mit Bindestrich oder Mediopunkt trennen",
+       "Verben statt Hauptwörter",
+       "aktive statt passive Sätze",
+       "jeder Satz in einer eigenen Zeile",
+       "Zahlen als Ziffern",
+       "schwierige Wörter erklären"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Einleitungstext in Leichter Sprache."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ihr Kind fährt mit dem Bus zur Schule?",
+       "Dann können Sie Geld für die Bus-Fahrkarte bekommen.",
+       "Dafür müssen Sie einen Antrag stellen.",
+       "Sie brauchen dafür eine Bescheinigung von der Schule.",
+       "Manchmal brauchen wir auch einen Nachweis über Ihr Einkommen.",
+       "Einkommen ist das Geld, das Sie verdienen.",
+       "Schicken Sie den Antrag bis zum 30. September.",
+       "Sonst bekommen Sie kein Geld."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze Sätze, je Satz eine Aussage und Zeile",
+        "punkte": 2
+       },
+       {
+        "text": "Fachwörter ersetzt oder erklärt, z. B. Einkommen",
+        "punkte": 2
+       },
+       {
+        "text": "Nachweise und Frist als festes Datum genannt, direkte Ansprache",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Flesch-Wert des bisherigen Textes. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 4.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ASL = 39 / 1 = 39",
+       "ASW = 91 / 39 = 2,333",
+       "FRE = 180 - 39 - 58,5 · 2,333 = 180 - 39 - 136,5 = 4,5, sehr schwer"
+      ],
+      "hinweise": [
+       {
+        "text": "ASL und ASW richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Flesch-Wert des Mustertextes mit ungerundeten Zwischenwerten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 78.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ASL = 65 / 9 = 7,222",
+       "ASW = 105 / 65 = 1,615",
+       "FRE = 180 - 7,222 - 58,5 · 1,615 = 180 - 7,222 - 94,5 = 78,3, leicht verständlich"
+      ],
+      "hinweise": [
+       {
+        "text": "ASL und ASW richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Grenze dieser Kennzahl."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sie misst nur Satzlänge und Wortlänge; ob Wörter bekannt sind, der Inhalt richtig oder der Aufbau logisch ist, erkennt sie nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Satz- und Wortlänge, nicht Bekanntheit, Inhalt oder Aufbau",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Leichte Sprache in die Oberfläche des Antrags eingebunden wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auf jeder Seite steht oben an gleicher Stelle der Link „Leichte Sprache“ mit dem üblichen Symbol. Er führt zu einer Seite mit Erklärung und Hilfe zum Ausfüllen; im Antrag stehen kurze Erklärungen direkt an den Feldern."
+      ],
+      "hinweise": [
+       {
+        "text": "Link an fester Stelle mit Symbol, Erklärungen an den Feldern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie prüfen, ob der Text für die Zielgruppe verständlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Prüfgruppe aus Menschen mit Lernschwierigkeiten liest den Text und erklärt ihn in eigenen Worten. Erst wenn sie ihn verstehen, wird er veröffentlicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfgruppe der Zielgruppe erklärt den Text, erst dann Veröffentlichung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u123",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 123,
+   "firma": "Musikschule Klangwerk",
+   "ausgangssituation": [
+    "Die Musikschule Klangwerk lässt ein Web-Portal entwickeln, über das Eltern und erwachsene Schüler Kurse buchen und ein SEPA-Lastschriftmandat erteilen.",
+    "Aus dem Gespräch mit der Schulleitung stammen vier Wünsche: W1 Die Buchung soll auch für ältere Menschen ohne Hilfe klappen. W2 Bankdaten und Adressen dürfen nur Berechtigte sehen. W3 Die Seite soll auch beim Anmeldestart für das neue Halbjahr schnell reagieren, wenn viele gleichzeitig buchen. W4 Ein anderer Dienstleister soll das Programm später leicht erweitern können.",
+    "Zwei Prototypen wurden vom Team bewertet, siehe Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bewertung der Prototypen (1 schlecht bis 5 sehr gut)",
+     "spalten": [
+      "Merkmal",
+      "Gewicht",
+      "Prototyp A",
+      "Prototyp B"
+     ],
+     "zeilen": [
+      [
+       "Benutzbarkeit",
+       "40 %",
+       "4",
+       "3"
+      ],
+      [
+       "Sicherheit",
+       "30 %",
+       "3",
+       "5"
+      ],
+      [
+       "Leistungseffizienz",
+       "20 %",
+       "5",
+       "4"
+      ],
+      [
+       "Wartbarkeit",
+       "10 %",
+       "2",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Qualitätsmerkmale nach ISO/IEC 25010 für ein Kursportal",
+    "punkte": 21,
+    "einleitung": [
+     "Sie arbeiten im Entwicklungsteam und bereiten die Qualitätsanforderungen vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Qualitätsmerkmal nach ISO/IEC 25010 und einem passenden Untermerkmal je Wunsch."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Wunsch",
+        "Qualitätsmerkmal",
+        "Untermerkmal"
+       ],
+       "zeilen": [
+        [
+         "W1",
+         {
+          "loesung": [
+           "Benutzbarkeit",
+           "Gebrauchstauglichkeit",
+           "Interaktionsfähigkeit"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Erlernbarkeit",
+           "Bedienbarkeit",
+           "Erkennbarkeit der Brauchbarkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "W2",
+         {
+          "loesung": [
+           "Sicherheit"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Vertraulichkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "W3",
+         {
+          "loesung": [
+           "Leistungseffizienz",
+           "Effizienz"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Zeitverhalten",
+           "Kapazität"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "W4",
+         {
+          "loesung": [
+           "Wartbarkeit"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Modifizierbarkeit",
+           "Modularität",
+           "Änderbarkeit"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "W1 Benutzbarkeit, Erlernbarkeit oder Bedienbarkeit",
+       "W2 Sicherheit, Vertraulichkeit",
+       "W3 Leistungseffizienz, Zeitverhalten oder Kapazität",
+       "W4 Wartbarkeit, Modifizierbarkeit oder Modularität",
+       "In der Fassung von 2023 heißt Benutzbarkeit Interaktionsfähigkeit."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Wünsche W1 und W3 je eine messbare Qualitätsanforderung mit Messgröße, Zielwert und Messverfahren."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "W1: In einem Usability-Test mit 10 Personen über 65 Jahren buchen mindestens 9 Personen einen Kurs ohne Hilfe in höchstens 3 Minuten.",
+       "W3: Bei 200 gleichzeitigen Nutzern antwortet die Seite in 95 % der Anfragen in höchstens 2 Sekunden, gemessen mit einem Lasttest."
+      ],
+      "hinweise": [
+       {
+        "text": "W1: Messgröße und Zielwert, z. B. Erfolgsquote und Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "W1: Messverfahren Usability-Test mit Zielgruppe",
+        "punkte": 1
+       },
+       {
+        "text": "W3: Messgröße und Zielwert, z. B. Antwortzeit bei Last",
+        "punkte": 2
+       },
+       {
+        "text": "W3: Messverfahren Lasttest",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nutzwert von Prototyp A. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Punkte",
+       "ergebnis": 3.7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,4 · 4 + 0,3 · 3 + 0,2 · 5 + 0,1 · 2 = 1,6 + 0,9 + 1,0 + 0,2 = 3,7"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewicht mal Punkte summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nutzwert von Prototyp B. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Punkte",
+       "ergebnis": 3.9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,4 · 3 + 0,3 · 5 + 0,2 · 4 + 0,1 · 4 = 1,2 + 1,5 + 0,8 + 0,4 = 3,9"
+      ],
+      "hinweise": [
+       {
+        "text": "Gewicht mal Punkte summiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für einen Prototyp."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Prototyp B, weil er den höheren Nutzwert hat und bei der Sicherheit der Bankdaten klar besser ist. Seine Schwäche bei der Benutzbarkeit wird vor dem Weiterbau mit einem Usability-Test untersucht."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. höherer Nutzwert und bessere Sicherheit bei B (3 P.)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u124",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 124,
+   "firma": "Bäckerei Lindner",
+   "ausgangssituation": [
+    "Die Bäckerei Lindner betreibt 14 Filialen. Ihr Softwarehaus entwickelt eine neue Kassensoftware mit Anbindung an die Warenwirtschaft und an die technische Sicherheitseinrichtung (TSE) nach der Kassensicherungsverordnung.",
+    "Für den Systemtest sind 180 Testfälle geplant, je Testfall rechnet das Team mit 12 Minuten Durchführung. Erfahrungsgemäß müssen 30 % der Testfälle nach der Fehlerbehebung ein zweites Mal laufen. Ein Personentag hat 7,5 Arbeitsstunden.",
+    "Testbuchungen dürfen nicht in die echte TSE und nicht in die Kassendaten für das Finanzamt gelangen."
+   ],
+   "aufgabe": {
+    "titel": "Testkonzept für eine Kassensoftware planen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen das Testkonzept."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Teststufen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Komponententest",
+       "Integrationstest",
+       "Systemtest",
+       "Abnahmetest"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für zwei Teststufen das Ziel und die Verantwortlichen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Komponententest: einzelne Klassen und Methoden prüfen, durch die Entwickler.",
+       "Integrationstest: Zusammenspiel der Module und Schnittstellen zu Warenwirtschaft und TSE, durch Entwickler oder Testteam.",
+       "Systemtest: ganzes System gegen das Pflichtenheft, durch ein unabhängiges Testteam.",
+       "Abnahmetest: Prüfung durch die Bäckerei in realistischen Abläufen, Grundlage der Abnahme."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Systemtest durch unabhängiges Testteam (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Teststufe mit Ziel und Verantwortlichen, z. B. Abnahmetest durch die Bäckerei (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine geeignete Testumgebung für den Systemtest."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eigene Umgebung mit echter Kassenhardware, Bondrucker, Kassenschublade und einer Test-TSE, dazu eine Kopie der Warenwirtschaft mit anonymisierten Daten."
+      ],
+      "hinweise": [
+       {
+        "text": "eigene Umgebung mit echter Hardware, Test-TSE und anonymisierter Warenwirtschaft",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Anforderungen an diese Testumgebung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Produktionsnah, damit Fehler mit Druckern und Treibern schon im Test auffallen.",
+       "Von der Produktion getrennt, damit keine Testbuchungen in die echte TSE, die Umsätze oder die Daten für das Finanzamt gelangen."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument, z. B. produktionsnah wegen Hardwarefehlern (3 P.)",
+        "punkte": 3
+       },
+       {
+        "text": "je stichhaltiges Argument, z. B. getrennt wegen Kassensicherungsverordnung (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Durchführungszeit des Systemtests einschließlich der Wiederholungen in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 46.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 · 12 min = 2 160 min = 36 h",
+       "30 % von 180 = 54 Testfälle, 54 · 12 min = 648 min = 10,8 h",
+       "36 h + 10,8 h = 46,8 h"
+      ],
+      "hinweise": [
+       {
+        "text": "erster Durchlauf 36 h",
+        "punkte": 1
+       },
+       {
+        "text": "Wiederholung 10,8 h",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Aufwand in Personentagen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personentage",
+       "ergebnis": 6.24,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "46,8 h / 7,5 h = 6,24 Personentage"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden durch 7,5",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Ausstiegskriterien für den Systemtest."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alle Testfälle der Priorität hoch bestanden",
+       "kein Fehler der Klasse kritisch oder schwer offen",
+       "Anteil bestandener Testfälle mindestens 95 %",
+       "Abdeckung aller Anforderungen durch Testfälle"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
