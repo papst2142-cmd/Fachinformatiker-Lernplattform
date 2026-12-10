@@ -20673,7 +20673,8 @@
            "10.0 %",
            "+10.0%",
            "10.0%",
-           "+10"
+           "+10",
+           "10"
           ],
           "punkte": 1
          }
@@ -25043,11 +25044,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. B1: Teile bereitstellen statt Gänge, z. B. Teilewagen oder Pufferregal",
+        "text": "je richtige Maßnahme mit Beschreibung, B1: Teile bereitstellen statt Gänge, z. B. Teilewagen oder Pufferregal",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. B2: feste Werkzeugplätze, z. B. Schattenbrett nach 5S",
+        "text": "je richtige Maßnahme mit Beschreibung, B2: feste Werkzeugplätze, z. B. Schattenbrett nach 5S",
         "punkte": 2
        },
        {
@@ -30373,11 +30374,11 @@
        "ergebnis": 90,
        "toleranz": 0,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 81
+       "ersatz_ergebnis": 100
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit einer längsten Station von 5,5 Minuten."
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit einer längsten Station von 4,5 Minuten."
       },
       "loesung": [
        "Längste Station 5,0 min: 450 / 5 = 90 Schränke pro Schicht"
@@ -30559,18 +30560,17 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie für jeden Vorschlag die Ersparnis pro Monat in € und die Amortisationszeit in Monaten, jeweils mit zwei Nachkommastellen (Anlage 1)."
+       "Ergänzen Sie für jeden Vorschlag die Ersparnis pro Monat in € (Anlage 1)."
       ],
-      "punkte": 10,
+      "punkte": 5,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Vorschlag",
-        "Ersparnis pro Monat in €",
-        "Amortisationszeit in Monaten"
+        "Ersparnis pro Monat in €"
        ],
        "zeilen": [
         [
@@ -30598,17 +30598,6 @@
            "500Euro",
            "500 EUR",
            "500EUR"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "0,60",
-           "0.60",
-           "0,60 Monaten",
-           "0,60Monaten",
-           "0.60 Monaten",
-           "0.60Monaten"
           ],
           "punkte": 1
          }
@@ -30651,26 +30640,7 @@
            "1250 Euro",
            "1250Euro",
            "1250 EUR",
-           "1250EUR",
-           "1 250,00",
-           "1 250,00 €",
-           "1 250,00€",
-           "1 250,00 Euro",
-           "1 250,00Euro",
-           "1 250,00 EUR",
-           "1 250,00EUR",
-           "1 250"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "3,84",
-           "3.84",
-           "3,84 Monaten",
-           "3,84Monaten",
-           "3.84 Monaten",
-           "3.84Monaten"
+           "1250EUR"
           ],
           "punkte": 1
          }
@@ -30700,17 +30670,6 @@
            "400Euro",
            "400 EUR",
            "400EUR"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "1,50",
-           "1.50",
-           "1,50 Monaten",
-           "1,50Monaten",
-           "1.50 Monaten",
-           "1.50Monaten"
           ],
           "punkte": 1
          }
@@ -30753,27 +30712,7 @@
            "2000 Euro",
            "2000Euro",
            "2000 EUR",
-           "2000EUR",
-           "2 000,00",
-           "2 000,00 €",
-           "2 000,00€",
-           "2 000,00 Euro",
-           "2 000,00Euro",
-           "2 000,00 EUR",
-           "2 000,00EUR",
-           "2 000"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "18,00",
-           "18.00",
-           "18,00 Monaten",
-           "18,00Monaten",
-           "18.00 Monaten",
-           "18.00Monaten",
-           "18"
+           "2000EUR"
           ],
           "punkte": 1
          }
@@ -30805,15 +30744,128 @@
            "750EUR"
           ],
           "punkte": 1
-         },
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ersparnis = Stunden · 50,00 €; V1: 500,00 € · V2: 1.250,00 € · V3: 400,00 € · V4: 2.000,00 € · V5: 750,00 €"
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Vorschlag die Amortisationszeit in Monaten mit zwei Nachkommastellen (Anlage 1). Falls Sie ca) nicht lösen konnten, rechnen Sie mit 600,00 €, 1.200,00 €, 300,00 €, 2.400,00 € und 900,00 €."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorschlag",
+        "Amortisationszeit in Monaten"
+       ],
+       "zeilen": [
+        [
+         "V1",
+         {
+          "loesung": [
+           "0,60",
+           "0,50",
+           "0.60",
+           "0.50",
+           "0,60 Monaten",
+           "0,60Monaten",
+           "0.60 Monaten",
+           "0.60Monaten",
+           "0,50 Monaten",
+           "0,50Monaten",
+           "0.50 Monaten",
+           "0.50Monaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V2",
+         {
+          "loesung": [
+           "3,84",
+           "4,00",
+           "3.84",
+           "4.00",
+           "3,84 Monaten",
+           "3,84Monaten",
+           "3.84 Monaten",
+           "3.84Monaten",
+           "4,00 Monaten",
+           "4,00Monaten",
+           "4.00 Monaten",
+           "4.00Monaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V3",
+         {
+          "loesung": [
+           "1,50",
+           "2,00",
+           "1.50",
+           "2.00",
+           "1,50 Monaten",
+           "1,50Monaten",
+           "1.50 Monaten",
+           "1.50Monaten",
+           "2,00 Monaten",
+           "2,00Monaten",
+           "2.00 Monaten",
+           "2.00Monaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V4",
+         {
+          "loesung": [
+           "18,00",
+           "15,00",
+           "18.00",
+           "15.00",
+           "18,00 Monaten",
+           "18,00Monaten",
+           "18.00 Monaten",
+           "18.00Monaten",
+           "15,00 Monaten",
+           "15,00Monaten",
+           "15.00 Monaten",
+           "15.00Monaten",
+           "18"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V5",
          {
           "loesung": [
            "4,80",
+           "4,00",
            "4.80",
+           "4.00",
            "4,80 Monaten",
            "4,80Monaten",
            "4.80 Monaten",
-           "4.80Monaten"
+           "4.80Monaten",
+           "4,00 Monaten",
+           "4,00Monaten",
+           "4.00 Monaten",
+           "4.00Monaten"
           ],
           "punkte": 1
          }
@@ -30824,8 +30876,8 @@
        "1"
       ],
       "loesung": [
-       "Ersparnis = Stunden · 50,00 €: V1 500,00 · V2 1.250,00 · V3 400,00 · V4 2.000,00 · V5 750,00",
-       "Amortisation = Kosten / Ersparnis: V1 300 / 500 = 0,60 · V2 4.800 / 1.250 = 3,84 · V3 600 / 400 = 1,50 · V4 36.000 / 2.000 = 18,00 · V5 3.600 / 750 = 4,80"
+       "Amortisation = Kosten / Ersparnis; V1: 300,00 € / 500,00 € = 0,60 · V2: 4.800,00 € / 1.250,00 € = 3,84 · V3: 600,00 € / 400,00 € = 1,50 · V4: 36.000,00 € / 2.000,00 € = 18,00 · V5: 3.600,00 € / 750,00 € = 4,80",
+       "Mit der Vorgabe: 0,50 · 4,00 · 2,00 · 15,00 · 4,00"
       ]
      },
      {
@@ -31115,14 +31167,14 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Die Technik will die Anlage genau auf 500 ml einstellen. Berechnen Sie in ml, wie groß die Standardabweichung dann höchstens sein darf, damit der Kunde zufrieden ist. Runden Sie auf eine Nachkommastelle."
+       "Die Technik will die Anlage genau auf 500 ml einstellen. Berechnen Sie in ml, wie groß die Standardabweichung dann höchstens sein darf, damit der Kunde zufrieden ist. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "ml",
-       "ergebnis": 1.5,
-       "toleranz": 0.05,
+       "ergebnis": 1.50,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32691,29 +32743,34 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Im Frühjahr verdoppelt sich der Tagesbedarf an Pflanztöpfen. Berechnen Sie die neue Zahl der Karten für die Pflanztöpfe."
+       "Im Frühjahr verdoppelt sich der Tagesbedarf an Pflanztöpfen. Berechnen Sie, wie viele Pflanztöpfe in der Wiederbeschaffungszeit einschließlich Sicherheitszuschlag fehlen würden, wenn die Kartenzahl und damit der Höchstbestand aus da) gleich bleiben in Stück."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Karten",
-       "ergebnis": 33,
+       "einheit": "Stück",
+       "ergebnis": 6160,
        "toleranz": 0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6560
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 6.400 Stück."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "3.600 · 3 · 1,2 / 400 = 12.960 / 400 = 32,4, aufgerundet 33 Karten"
+       "Bedarf 3.600 · 3 · 1,2 = 12.960 Stück; 12.960 − 6.800 = 6.160 Stück"
       ],
       "hinweise": [
        {
-        "text": "doppelten Tagesbedarf eingesetzt",
+        "text": "Frühjahrsbedarf in der Wiederbeschaffungszeit mit Zuschlag",
         "punkte": 1
        },
        {
-        "text": "aufgerundet",
+        "text": "Höchstbestand abgezogen",
         "punkte": 1
        }
       ]
@@ -32764,10 +32821,10 @@
      "art": "text",
      "titel": "Geplante Maßnahmen",
      "zeilen": [
-      "M1: Eine Leuchtanzeige am Fach zeigt an, aus welchem Fach entnommen werden soll.",
-      "M2: Vor dem Ablegen ins Paket muss der Packungscode gescannt und mit dem Auftrag verglichen werden.",
-      "M3: Ohne korrekten Scan aller Positionen lässt sich der Auftrag nicht abschließen.",
-      "M4: Eine Waage vergleicht das Gewicht des fertigen Pakets mit dem Sollgewicht der Positionen."
+      "M1: Weicht das Gewicht des fertigen Pakets vom Sollgewicht ab, leuchtet eine rote Lampe; die Packkraft kann trotzdem weiterarbeiten.",
+      "M2: Ein Scanner liest den Packungscode jeder entnommenen Packung und vergleicht dieses Merkmal mit dem Auftrag; eine falsche Packung wird abgewiesen.",
+      "M3: Das Paket lässt sich erst verschließen, wenn vorher der Lieferschein gedruckt und eingelegt wurde; die Schritte sind fest in dieser Reihenfolge.",
+      "M4: Die Software zählt die gescannten Packungen je Position und gibt den Auftrag erst frei, wenn genau die bestellte Anzahl erreicht ist."
      ]
     }
    ],
@@ -32860,7 +32917,7 @@
        "1"
       ],
       "loesung": [
-       "M1 Warnfunktion (zeigt das richtige Fach an) · M2 Kontaktmethode (prüft eine Eigenschaft des Teils) · M3 Schrittfolgemethode (nächster Schritt erst nach dem richtigen vorherigen, mit Eingriff) · M4 Fixwertmethode (Sollwert Gewicht)"
+       "M1 Warnfunktion (macht die Abweichung nur sichtbar, kein Eingriff) · M2 Kontaktmethode (prüft ein Merkmal jedes Teils) · M3 Schrittfolgemethode (feste Reihenfolge der Schritte) · M4 Fixwertmethode (feste Anzahl je Position)"
       ]
      },
      {
@@ -34355,7 +34412,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Liegezeit eines Rahmens nach dem Umbau in Arbeitstagen."
+       "Ermitteln Sie die Liegezeit eines Rahmens nach dem Umbau in Arbeitstagen. Rechnen Sie die FIFO-Bahnen voll (je 40 Rahmen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -34713,7 +34770,7 @@
      "zeilen": [
       [
        "Unterlagen prüfen",
-       "2"
+       "1"
       ],
       [
        "Bonität prüfen",
@@ -34721,7 +34778,7 @@
       ],
       [
        "Immobilie bewerten (externer Gutachter, 400,00 € je Gutachten)",
-       "5,00"
+       "5"
       ],
       [
        "Grundbuch einsehen und Belastungen prüfen",
@@ -34751,7 +34808,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Arbeitstage",
-       "ergebnis": 15,
+       "ergebnis": 14,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -34759,7 +34816,7 @@
        "1"
       ],
       "loesung": [
-       "2 + 3 + 5 + 4 + 1 = 15 Arbeitstage"
+       "1 + 3 + 5 + 4 + 1 = 14 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -34811,7 +34868,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Arbeitstage",
-       "ergebnis": 8,
+       "ergebnis": 7,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -34819,7 +34876,7 @@
        "1"
       ],
       "loesung": [
-       "2 + max(3; 5; 4) + 1 = 2 + 5 + 1 = 8 Arbeitstage"
+       "1 + max(3; 5; 4) + 1 = 1 + 5 + 1 = 7 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -34873,7 +34930,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Arbeitstage",
-       "ergebnis": 11,
+       "ergebnis": 10,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -34881,7 +34938,7 @@
        "1"
       ],
       "loesung": [
-       "2 + 3 + max(5; 4) + 1 = 11 Arbeitstage"
+       "1 + 3 + max(5; 4) + 1 = 10 Arbeitstage"
       ],
       "hinweise": [
        {
@@ -34907,12 +34964,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bonität zuerst: Sie bleibt mit 11 Tagen unter zwei Wochen, die Kundschaft wechselt also nicht.",
+       "Bonität zuerst: Die Zusage dauert genau zwei Wochen (fünf Arbeitstage je Woche), also nicht länger; die Kundschaft wechselt nicht.",
        "Sie vermeidet die Gutachten für abgelehnte Anträge und spart damit die zusätzlichen Kosten der vollen Parallelisierung."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Zusage bleibt unter zwei Wochen",
+        "text": "je stichhaltiges Argument, z. B. Zusage dauert nicht länger als zwei Wochen",
         "punkte": 3
        },
        {
@@ -35095,60 +35152,59 @@
      },
      {
       "nr": "d",
-      "operator": "erstellen",
+      "operator": "erlaeutern",
       "text": [
-       "Erstellen Sie für die Kategorie „veraltete VPN-Client-Version“ eine Warum-Kette mit vier Stufen bis zur Grundursache."
+       "Erläutern Sie für die Kategorie „instabiles WLAN in Hotels und Zügen“ zwei Punkte: warum das Problem-Management die Ursache nicht beseitigen kann und wie es die Folgen trotzdem mildert."
       ],
       "punkte": 4,
-      "angaben": 4,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Warum bricht das VPN ab? Der alte Client kann mit dem neuen VPN-Gateway nicht stabil verhandeln.",
-       "Warum ist der Client alt? Das Update wurde auf den Notebooks nicht installiert.",
-       "Warum nicht? Das Update wird nur im Firmennetz verteilt, der Außendienst ist fast nie im Firmennetz.",
-       "Warum gibt es keinen anderen Weg? Für die Softwareverteilung über das Internet wurde nie ein Konzept erstellt (Grundursache)."
-      ],
-      "hinweise": [
-       {
-        "text": "je plausible Warum-Stufe, die an die vorige anknüpft, z. B. Stufe 1, z. B. alter Client verhandelt nicht stabil mit dem neuen Gateway",
-        "punkte": 1
-       },
-       {
-        "text": "je plausible Warum-Stufe, die an die vorige anknüpft, z. B. Stufe 2, z. B. Update nicht installiert",
-        "punkte": 1
-       },
-       {
-        "text": "je plausible Warum-Stufe, die an die vorige anknüpft, z. B. Stufe 3, z. B. Verteilung nur im Firmennetz",
-        "punkte": 1
-       },
-       {
-        "text": "je plausible Warum-Stufe, die an die vorige anknüpft, z. B. Stufe 4, z. B. kein Konzept für die Verteilung über das Internet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "e",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine Maßnahme, die die Grundursache aus d) dauerhaft beseitigt."
-      ],
-      "punkte": 3,
-      "angaben": 1,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 5
       },
       "loesung": [
-       "Die Softwareverteilung wird so eingerichtet, dass Notebooks Updates auch über das Internet erhalten; der VPN-Client meldet seine Version an ein Inventarsystem, veraltete Clients fallen sofort auf."
+       "Die Netze in Hotels und Zügen gehören fremden Betreibern; ihre Qualität kann die Firma nicht ändern.",
+       "Gemildert wird die Folge, nicht die Ursache: Ein VPN-Client, der abgerissene Verbindungen automatisch und ohne neue Anmeldung wiederherstellt, oder ein Mobilfunk-Router als Ausweichweg."
       ],
       "hinweise": [
        {
-        "text": "passende Maßnahme an der Grundursache, z. B. Verteilung der Updates über das Internet mit Versionsmeldung",
-        "punkte": 3
+        "text": "Ursache liegt bei fremden Netzbetreibern, nicht beeinflussbar",
+        "punkte": 2
+       },
+       {
+        "text": "Folgen mildern, z. B. automatische Wiederverbindung des VPN-Clients",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Geplant ist, alle Clients zu aktualisieren und eine automatische Wiederverbindung einzuführen. Berechnen Sie die erwartete Zahl der VPN-Tickets pro Quartal, wenn die Tickets der Client-Version ganz und die WLAN-Tickets zur Hälfte wegfallen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tickets",
+       "ergebnis": 184,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "400 − 112 − 208 / 2 = 400 − 112 − 104 = 184 Tickets"
+      ],
+      "hinweise": [
+       {
+        "text": "Client-Tickets ganz abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "Hälfte der WLAN-Tickets abgezogen",
+        "punkte": 1
        }
       ]
      },
@@ -35156,7 +35212,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie der Erfolg der Maßnahme nach einigen Wochen überprüft wird."
+       "Beschreiben Sie, wie nach einigen Wochen überprüft wird, ob die Maßnahmen aus e) wirken."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -35165,7 +35221,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nach acht Wochen wird geprüft, ob über 95 % der Notebooks die aktuelle Client-Version haben und ob die Tickets der Kategorie Client-Version deutlich unter 112 je Quartal liegen."
+       "Nach acht Wochen wird geprüft, ob über 95 % der Notebooks die aktuelle Client-Version haben und wie viele VPN-Tickets je Kategorie noch eingehen, verglichen mit 112 und 208 je Quartal."
       ],
       "hinweise": [
        {
@@ -35283,14 +35339,14 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die kumulierten Anteile der vier häufigsten Varianten an allen Fällen in %."
+       "Berechnen Sie den Anteil jeder der vier häufigsten Varianten an allen Fällen in %."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Variante",
-        "kumulierter Anteil in %"
+        "Anteil in %"
        ],
        "zeilen": [
         [
@@ -35308,9 +35364,9 @@
          "V2",
          {
           "loesung": [
-           "63",
-           "63 %",
-           "63%"
+           "22",
+           "22 %",
+           "22%"
           ],
           "punkte": 1
          }
@@ -35319,9 +35375,9 @@
          "V3",
          {
           "loesung": [
-           "76",
-           "76 %",
-           "76%"
+           "13",
+           "13 %",
+           "13%"
           ],
           "punkte": 1
          }
@@ -35330,9 +35386,9 @@
          "V4",
          {
           "loesung": [
-           "84",
-           "84 %",
-           "84%"
+           "8",
+           "8 %",
+           "8%"
           ],
           "punkte": 1
          }
@@ -35343,7 +35399,7 @@
        "1"
       ],
       "loesung": [
-       "410 / 1.000 = 41 %; (410 + 220) / 1.000 = 63 %; 760 / 1.000 = 76 %; 840 / 1.000 = 84 %"
+       "410 / 1.000 = 41 %; 220 / 1.000 = 22 %; 130 / 1.000 = 13 %; 80 / 1.000 = 8 %"
       ]
      },
      {
@@ -35363,14 +35419,14 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit den kumulierten Anteilen 40 %, 60 %, 82 % und 90 %."
+       "text": "Falls Sie c) nicht lösen konnten, rechnen Sie mit den Anteilen 40 %, 20 %, 22 % und 8 %."
       },
       "loesung": [
-       "Erst mit V4 wird die 80-%-Grenze überschritten (84 %), also 4 von 12 Varianten."
+       "kumuliert 41 %, 63 %, 76 %, 84 %; erst mit V4 wird die 80-%-Grenze überschritten, also 4 von 12 Varianten."
       ],
       "hinweise": [
        {
-        "text": "Vergleich der kumulierten Anteile mit 80 %",
+        "text": "Anteile aufsummiert und mit 80 % verglichen",
         "punkte": 1
        }
       ]
@@ -35429,11 +35485,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Bezug auf eine Variante, z. B. z. B. Pflichtangaben im Meldeformular gegen die Rückfrage in V2",
+        "text": "je richtige Maßnahme mit Bezug auf eine Variante, z. B. Pflichtangaben im Meldeformular gegen die Rückfrage in V2",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Bezug auf eine Variante, z. B. z. B. Freigabegrenze für Kostenvoranschläge gegen V3 und V4",
+        "text": "je richtige Maßnahme mit Bezug auf eine Variante, z. B. Freigabegrenze für Kostenvoranschläge gegen V3 und V4",
         "punkte": 3
        }
       ]
@@ -35528,7 +35584,7 @@
    ],
    "aufgabe": {
     "titel": "Verwaltungsprozesse per Nutzwert auf Automatisierung prüfen und den ROI berechnen",
-    "punkte": 23,
+    "punkte": 22,
     "einleitung": [
      "Sie sollen den passenden Prozess auswählen und die Wirtschaftlichkeit prüfen."
     ],
@@ -35539,7 +35595,7 @@
       "text": [
        "Erläutern Sie für die beiden Kriterien regelbasierter Ablauf und wenige Ausnahmen je einen Grund, warum sie für eine Automatisierung wichtig sind."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
@@ -35552,12 +35608,12 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. z. B. nur eindeutige Regeln lassen sich automatisieren",
-        "punkte": 2
+        "text": "je richtiger Grund mit Erläuterung, z. B. nur eindeutige Regeln lassen sich automatisieren, Erfahrungsentscheidungen kaum",
+        "punkte": 3
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. z. B. Ausnahmen kosten Programmierung oder Handarbeit und senken die Ersparnis",
-        "punkte": 2
+        "text": "je richtiger Grund mit Erläuterung, z. B. Ausnahmen kosten Programmierung oder Handarbeit und senken die Ersparnis",
+        "punkte": 3
        }
       ]
      },
@@ -35565,15 +35621,14 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Nutzwerte der drei Prozesse (zwei Nachkommastellen) mit ihrem Rang (Anlage 1)."
+       "Berechnen Sie die Nutzwerte der drei Prozesse (zwei Nachkommastellen) (Anlage 1)."
       ],
-      "punkte": 6,
+      "punkte": 3,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Prozess",
-        "Nutzwert",
-        "Rang"
+        "Nutzwert"
        ],
        "zeilen": [
         [
@@ -35582,12 +35637,6 @@
           "loesung": [
            "4,55",
            "4.55"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "1"
           ],
           "punkte": 1
          }
@@ -35600,12 +35649,6 @@
            "2.95"
           ],
           "punkte": 1
-         },
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
          }
         ],
         [
@@ -35614,12 +35657,6 @@
           "loesung": [
            "3,05",
            "3.05"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "2"
           ],
           "punkte": 1
          }
@@ -36066,7 +36103,7 @@
     }
    ],
    "aufgabe": {
-    "titel": "Projektrahmen für fehlerhafte Zählerwechsel abgrenzen und ein messbares Ziel setzen",
+    "titel": "Projektrahmen für fehlerhafte Zählerwechsel abgrenzen und den Nutzen berechnen",
     "punkte": 23,
     "einleitung": [
      "Sie sollen den Projektrahmen festlegen und das Ziel messbar machen."
@@ -36074,41 +36111,31 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "erstellen",
+      "operator": "erlaeutern",
       "text": [
-       "Erstellen Sie für den Zählerwechsel die vier SIPOC-Spalten Lieferanten, Eingaben, Ergebnisse und Kunden mit je einem passenden Eintrag (Anlage 1)."
+       "Erläutern Sie an zwei Stellen des Ablaufs (Anlage 1), wo die genannten Fehlerarten wahrscheinlich entstehen."
       ],
       "punkte": 4,
-      "angaben": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Lieferanten: Abrechnungssystem, Zählerhersteller, Kunden (Terminabstimmung)",
-       "Eingaben: Liste fälliger Zähler, neue Zähler, vereinbarter Termin",
-       "Ergebnisse: eingebauter Zähler, Endstand alt und Anfangsstand neu, aktualisierte Stammdaten",
-       "Kunden: Haushalte, Abrechnungsabteilung"
+       "Beim Monteur: Zählernummer und Endstand werden von Hand auf Papier notiert, dabei werden Ziffern verwechselt oder der Endstand vergessen.",
+       "In der Sachbearbeitung: Die Daten werden vom Papier abgetippt, schlecht lesbare Einträge und Übertragungsfehler führen zu falschen Nummern oder Einbauorten."
       ],
       "hinweise": [
        {
-        "text": "je passender Eintrag in der Spalte, z. B. Lieferanten, z. B. Zählerhersteller",
-        "punkte": 1
+        "text": "Papierformular beim Monteur, z. B. Ziffern verwechselt oder Endstand vergessen",
+        "punkte": 2
        },
        {
-        "text": "je passender Eintrag in der Spalte, z. B. Eingaben, z. B. Liste fälliger Zähler",
-        "punkte": 1
-       },
-       {
-        "text": "je passender Eintrag in der Spalte, z. B. Ergebnisse, z. B. aktualisierte Stammdaten",
-        "punkte": 1
-       },
-       {
-        "text": "je passender Eintrag in der Spalte, z. B. Kunden, z. B. Abrechnungsabteilung",
-        "punkte": 1
+        "text": "Abtippen in der Sachbearbeitung, z. B. Übertragungsfehler",
+        "punkte": 2
        }
       ]
      },
@@ -36167,34 +36194,29 @@
      },
      {
       "nr": "c",
-      "operator": "erstellen",
+      "operator": "nennen",
       "text": [
-       "Erstellen Sie ein messbares Projektziel mit Zielwert, Messweg und Termin, das die Fehlerquote halbiert."
+       "Nennen Sie drei Rollen, die im Projektteam vertreten sein sollten."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
+       "form": "angaben"
       },
       "loesung": [
-       "Bis zum Ende des nächsten Kalenderjahres sinkt der Anteil der Zählerwechsel mit fehlerhaften Daten im Abrechnungssystem von 6 % auf höchstens 3 %, gemessen monatlich durch die Abrechnungsabteilung."
-      ],
-      "hinweise": [
-       {
-        "text": "Zielwert mit Messweg, z. B. Anteil fehlerhafter Wechsel von 6 % auf höchstens 3 %, monatlich gemessen",
-        "punkte": 2
-       },
-       {
-        "text": "Termin, z. B. bis Ende des nächsten Kalenderjahres",
-        "punkte": 1
-       }
+       "Monteure",
+       "Sachbearbeitung, die die Daten erfasst",
+       "Disposition",
+       "Abrechnungsabteilung",
+       "IT des Abrechnungssystems",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Ersparnis in €, wenn das Ziel erreicht wird. Runden Sie auf zwei Nachkommastellen."
+       "Das Projekt soll die Fehlerquote auf 3 % halbieren. Berechnen Sie die jährliche Ersparnis in €, wenn das gelingt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -36265,11 +36287,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiger Punkt außerhalb des Projekts mit Begründung, z. B. z. B. Auswahl eines neuen Zählerherstellers, weil sie den Prozess nur am Rand berührt",
+        "text": "je richtiger Punkt außerhalb des Projekts mit Begründung, z. B. Auswahl eines neuen Zählerherstellers, weil sie den Prozess nur am Rand berührt",
         "punkte": 3
        },
        {
-        "text": "je richtiger Punkt außerhalb des Projekts mit Begründung, z. B. z. B. Gestaltung der Wasserrechnung, weil sie mit den Wechseldaten nichts zu tun hat",
+        "text": "je richtiger Punkt außerhalb des Projekts mit Begründung, z. B. Gestaltung der Wasserrechnung, weil sie mit den Wechseldaten nichts zu tun hat",
         "punkte": 3
        }
       ]
@@ -36319,7 +36341,7 @@
    ],
    "aufgabe": {
     "titel": "Ausgefallene Werkstatttermine durch automatische Erinnerungen senken",
-    "punkte": 26,
+    "punkte": 25,
     "einleitung": [
      "Sie sollen den Ablauf verbessern und die Umstellung bewerten."
     ],
@@ -36343,11 +36365,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtig beschriebener Ablauf, z. B. Ist, z. B. Anruf am Vortag nur bei freier Zeit, nicht alle werden erreicht",
+        "text": "je richtig beschriebener Ablauf, Ist, z. B. Anruf am Vortag nur bei freier Zeit, nicht alle werden erreicht",
         "punkte": 3
        },
        {
-        "text": "je richtig beschriebener Ablauf, z. B. Soll, z. B. automatische Nachricht an alle zwei Tage vorher mit Link, freier Termin sofort neu vergebbar",
+        "text": "je richtig beschriebener Ablauf, Soll, z. B. automatische Nachricht an alle zwei Tage vorher mit Link, freier Termin sofort neu vergebbar",
         "punkte": 3
        }
       ]
@@ -36447,21 +36469,26 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten der Erinnerung in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den monatlichen Überschuss in €, also den zusätzlichen Deckungsbeitrag abzüglich der monatlichen Kosten der Erinnerung. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 103.00,
+       "ergebnis": 2597.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2897.00
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 3.000,00 € zusätzlichem Deckungsbeitrag."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "600 · 0,09 € = 54,00 € für Nachrichten plus 49,00 € Modul = 103,00 €"
+       "Kosten 600 · 0,09 € = 54,00 € für Nachrichten plus 49,00 € Modul = 103,00 €; 2.700,00 € − 103,00 € = 2.597,00 €"
       ],
       "hinweise": [
        {
@@ -36471,34 +36498,9 @@
        {
         "text": "plus Modul",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cd",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den monatlichen Überschuss in €. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2597.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2900.00
-      },
-      "ersatzwert": {
-       "bezug": "1cb",
-       "text": "Falls Sie cb) oder cc) nicht lösen konnten, rechnen Sie mit 3.000,00 € zusätzlichem Deckungsbeitrag und 100,00 € Kosten."
-      },
-      "loesung": [
-       "2.700,00 € − 103,00 € = 2.597,00 €"
-      ],
-      "hinweise": [
+       },
        {
-        "text": "Deckungsbeitrag minus Kosten",
+        "text": "vom Deckungsbeitrag abgezogen",
         "punkte": 1
        }
       ]
@@ -36860,11 +36862,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Bezug auf die Ergebnisse, z. B. z. B. feste Federführung bei Transportschäden gegen das Ping-Pong",
+        "text": "je richtige Maßnahme mit Bezug auf die Ergebnisse, z. B. feste Federführung bei Transportschäden gegen das Ping-Pong",
         "punkte": 3
        },
        {
-        "text": "je richtige Maßnahme mit Bezug auf die Ergebnisse, z. B. z. B. mehr Befugnisse und Informationen im Erstkontakt",
+        "text": "je richtige Maßnahme mit Bezug auf die Ergebnisse, z. B. mehr Befugnisse und Informationen im Erstkontakt",
         "punkte": 3
        }
       ]
@@ -36963,11 +36965,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Verschwendungsart mit Beispiel aus dem Berichtswesen, z. B. z. B. Überproduktion: Berichte, die niemand liest",
+        "text": "je richtige Verschwendungsart mit Beispiel aus dem Berichtswesen, z. B. Überproduktion: Berichte, die niemand liest",
         "punkte": 2
        },
        {
-        "text": "je richtige Verschwendungsart mit Beispiel aus dem Berichtswesen, z. B. z. B. Überbearbeitung: aufwendiges Layout ohne Nutzen",
+        "text": "je richtige Verschwendungsart mit Beispiel aus dem Berichtswesen, z. B. Überbearbeitung: aufwendiges Layout ohne Nutzen",
         "punkte": 2
        }
       ]
@@ -37184,11 +37186,11 @@
       ],
       "hinweise": [
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. z. B. Weitergabe außerhalb des Portals wird nicht gezählt",
+        "text": "je richtige Grenze mit Erläuterung, z. B. Weitergabe außerhalb des Portals wird nicht gezählt",
         "punkte": 2
        },
        {
-        "text": "je richtige Grenze mit Erläuterung, z. B. z. B. seltener, aber wichtiger Bedarf fällt in drei Monaten nicht auf",
+        "text": "je richtige Grenze mit Erläuterung, z. B. seltener, aber wichtiger Bedarf fällt in drei Monaten nicht auf",
         "punkte": 2
        }
       ]
@@ -37313,15 +37315,15 @@
       ],
       "hinweise": [
        {
-        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. z. B. messbar: Zeitstempel im System",
+        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. messbar: Zeitstempel im System",
         "punkte": 2
        },
        {
-        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. z. B. realistisch: heute schon die Hälfte",
+        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. realistisch: heute schon die Hälfte",
         "punkte": 2
        },
        {
-        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. z. B. terminiert: festes Quartal, monatliche Messung",
+        "text": "je richtiges Kriterium mit Bezug auf die eigene Formulierung, z. B. terminiert: festes Quartal, monatliche Messung",
         "punkte": 2
        }
       ]
@@ -37447,11 +37449,11 @@
       ],
       "hinweise": [
        {
-        "text": "je passende Kennzahl mit Datenquelle, z. B. z. B. Wiederöffnungsquote aus dem Statusverlauf",
+        "text": "je passende Kennzahl mit Datenquelle, z. B. Wiederöffnungsquote aus dem Statusverlauf",
         "punkte": 3
        },
        {
-        "text": "je passende Kennzahl mit Datenquelle, z. B. z. B. Beschwerdequote aus dem CRM-System",
+        "text": "je passende Kennzahl mit Datenquelle, z. B. Beschwerdequote aus dem CRM-System",
         "punkte": 3
        }
       ]
@@ -37516,7 +37518,7 @@
    ],
    "aufgabe": {
     "titel": "Antragsrückstand und Reichweite des Bestands in der Wohngeldstelle überwachen",
-    "punkte": 26,
+    "punkte": 28,
     "einleitung": [
      "Sie sollen den Rückstand auswerten und den Personalbedarf bestimmen."
     ],
@@ -37555,24 +37557,25 @@
       ]
      },
      {
-      "nr": "b",
+      "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bestand am Ende jeder Woche (Anlage 1)."
+       "Berechnen Sie die Veränderung des Bestands in jeder Woche (Anlage 1)."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Woche",
-        "Bestand am Ende"
+        "Veränderung des Bestands"
        ],
        "zeilen": [
         [
          "1",
          {
           "loesung": [
-           "500"
+           "+20",
+           "20"
           ],
           "punkte": 1
          }
@@ -37581,7 +37584,8 @@
          "2",
          {
           "loesung": [
-           "525"
+           "+25",
+           "25"
           ],
           "punkte": 1
          }
@@ -37590,7 +37594,8 @@
          "3",
          {
           "loesung": [
-           "540"
+           "+15",
+           "15"
           ],
           "punkte": 1
          }
@@ -37599,7 +37604,8 @@
          "4",
          {
           "loesung": [
-           "570"
+           "+30",
+           "30"
           ],
           "punkte": 1
          }
@@ -37608,7 +37614,8 @@
          "5",
          {
           "loesung": [
-           "590"
+           "+20",
+           "20"
           ],
           "punkte": 1
          }
@@ -37617,7 +37624,8 @@
          "6",
          {
           "loesung": [
-           "600"
+           "+10",
+           "10"
           ],
           "punkte": 1
          }
@@ -37628,7 +37636,36 @@
        "1"
       ],
       "loesung": [
-       "Bestand = Bestand davor + Eingänge − Erledigungen: 480 + 150 − 130 = 500; 525; 540; 570; 590; 600"
+       "Veränderung = Eingänge − Erledigungen: +20, +25, +15, +30, +20, +10 (zusammen +120)"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Bestand am Ende von Woche 6 in Anträgen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anträge",
+       "ergebnis": 600,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 630
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit einer Zunahme von insgesamt 150 Anträgen."
+      },
+      "loesung": [
+       "480 + 120 = 600 Anträge"
+      ],
+      "hinweise": [
+       {
+        "text": "Anfangsbestand plus Summe der Veränderungen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -37674,8 +37711,8 @@
        "ersatz_ergebnis": 4.7
       },
       "ersatzwert": {
-       "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit einem Bestand von 630 Anträgen."
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit einem Bestand von 630 Anträgen."
       },
       "anlagen": [
        "1"
@@ -37698,7 +37735,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Die Reichweite (Bestand durch Erledigung je Woche) soll nach acht weiteren Wochen höchstens 2 Wochen betragen; vereinfacht gehen in dieser Zeit 150 Anträge je Woche ein. Ermitteln Sie die nötige Erledigung je Woche."
+       "Die Reichweite (Bestand durch Erledigung je Woche) soll nach acht weiteren Wochen höchstens 2 Wochen betragen; vereinfacht gehen in dieser Zeit 150 Anträge je Woche ein. Ermitteln Sie die nötige Erledigung in Anträgen je Woche."
       ],
       "punkte": 3,
       "antwort": {
@@ -37710,8 +37747,8 @@
        "ersatz_ergebnis": 183
       },
       "ersatzwert": {
-       "bezug": "1b",
-       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit einem Bestand von 630 Anträgen."
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit einem Bestand von 630 Anträgen."
       },
       "loesung": [
        "Bestand nach acht Wochen = 600 + 8 · 150 − 8 · x; Bedingung (1.800 − 8 · x) / x ≤ 2, also x ≥ 180",
