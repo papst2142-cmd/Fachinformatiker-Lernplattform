@@ -3651,8 +3651,12 @@ public class LerninhalteTests
             {
                 Assert.True(g.Stelle < soll.Length && soll[g.Stelle] == g.Hash16, datei + ": Loeschliste Stelle " + g.Stelle + " passt nicht zur Tabelle");
             }
-            var stellen = weg.Select(g => g.Stelle).ToHashSet();
-            var bleibt = soll.Where((_, i) => !stellen.Contains(i)).ToList();
+            // U525 (P12-735, P12-819): eine ersetzte alte Uebungsaufgabe bleibt als Platzhalter {"fachrichtung": fr, "entfernt": true}
+            // an ihrer Stelle stehen (Abweichung von der Loeschlisten-Regel); dort steht der Hash des Platzhalters statt des Eintrags
+            var platzhalter = weg.Where(IstU525).ToDictionary(g => g.Stelle,
+                g => Hash(new JsonObject { ["fachrichtung"] = g.Fachrichtung, ["entfernt"] = true }));
+            var stellen = weg.Where(g => !IstU525(g)).Select(g => g.Stelle).ToHashSet();
+            var bleibt = soll.Select((h, i) => platzhalter.TryGetValue(i, out var p) ? p : h).Where((_, i) => !stellen.Contains(i)).ToList();
             Assert.True(ist.Count >= bleibt.Count, datei + ": Eintraege geloescht, die nicht in geloescht.json stehen");
             Assert.Equal(bleibt, ist.Take(bleibt.Count));
             Assert.True(ist.Count == bleibt.Count, datei + ": neue Eintraege in die Tabelle Eingetragen anhaengen: " + string.Join(", ", ist.Skip(bleibt.Count)));
@@ -3663,14 +3667,22 @@ public class LerninhalteTests
 
     /// <summary>Ein Eintrag der Loeschliste inhalte_csharp/lernen/geloescht.json (A 1.18.0, L0).</summary>
     internal sealed record Geloescht(string Datei, int Stelle, string? Frage, string? Kennung, long? Fassung, string Hash16, string Grund,
-        string Weisung = "");
+        string Weisung = "", string? Fachrichtung = null);
 
     internal static IReadOnlyList<Geloescht> GeloeschtListe()
     {
         var daten = JsonNode.Parse(File.ReadAllBytes(Path.Combine(Lernen, Lerninhalte.GeloeschtDatei + ".json")))!;
         return [.. daten["eintraege"]!.AsArray().Select(e => new Geloescht((string)e!["datei"]!, (int)e["stelle"]!, (string?)e["q"],
-            (string?)e["kennung"], (long?)e["fassung"], (string)e["hash16"]!, (string)e["grund"]!, (string)e["weisung"]!))];
+            (string?)e["kennung"], (long?)e["fassung"], (string)e["hash16"]!, (string)e["grund"]!, (string)e["weisung"]!,
+            (string?)e["fachrichtung"]))];
     }
+
+    /// <summary>
+    /// U525 (P12-735, P12-819, werkzeuge/u525/einmischen.py): Eintrag einer alten Uebungsaufgabe in szenarien_ap2.json, die eine
+    /// Uebungsaufgabe 2026 ersetzt; sie bleibt als Platzhalter "entfernt" an ihrer Stelle (nicht aus der Datei geloescht).
+    /// </summary>
+    internal static bool IstU525(Geloescht g) =>
+        g.Datei == "szenarien_ap2" && g.Weisung == "P12-819" && g.Grund.StartsWith("U525:", StringComparison.Ordinal);
 
     /// <summary>
     /// L1 (Weisung P12-424): die Loeschliste ist vollstaendig und eindeutig. Je Eintrag Datei, Stelle vor dem Loeschen, Text
@@ -3695,7 +3707,12 @@ public class LerninhalteTests
             // Pruefungssaetze fuer alle Fachrichtungen (AP1) tragen "alle" (Pruefung 2026: alte Fassungen alle_ap1_03/05)
             Assert.Contains((string)o["fachrichtung"]!, datei == Core.Pruefung.Echt.EchtSaetze.DateiName
                 ? new[] { "si", "ae", "dpa", "dv", "alle" } : new[] { "si", "ae", "dpa", "dv" });
-            Assert.True(datei == Core.Pruefung.Echt.EchtSaetze.DateiName
+            // U525 (P12-819): ersetzte alte Uebungsaufgabe mit Titel und Kennung der neuen Aufgabe, Fachrichtung ae/dpa/dv
+            var u525 = (string?)o["weisung"] == "P12-819" && ((string?)o["grund"] ?? "").StartsWith("U525:", StringComparison.Ordinal);
+            Assert.True(u525
+                ? datei == "szenarien_ap2" && o["titel"] is not null && o["kennung"] is not null && o["q"] is null
+                    && (string?)o["fachrichtung"] is "ae" or "dpa" or "dv"
+                : datei == Core.Pruefung.Echt.EchtSaetze.DateiName
                 ? o["kennung"] is not null && o["fassung"] is not null && o["q"] is null
                 : Eingetragen.ContainsKey(datei) && datei != "themen" && o["q"] is not null && o["kennung"] is null, datei);
         }

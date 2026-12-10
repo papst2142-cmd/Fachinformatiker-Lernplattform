@@ -120,6 +120,18 @@ def ausgeschlossen(lernen, datei, stelle, e):
                for a in (lernen.get("ausschluss") or {}).get("eintraege") or [])
 
 
+def entfernt(e):
+    """U525 (P12-819): Platzhalter {"fachrichtung": fr, "entfernt": true} einer ersetzten alten Uebungsaufgabe; er haelt nur die
+    Stelle, wird nicht geprueft und nicht gezaehlt (wie Lerninhalt.Entfernt)."""
+    return isinstance(e, dict) and e.get("entfernt") is True
+
+
+def entfernt_bisher(lernen):
+    """U525: Stellen (datei, stelle) der bisherigen Inhalte aus lernen/entfernt_bisher.json (FISI- und AP1-Szenarien), die eine
+    Uebungsaufgabe 2026 ersetzt; sie zaehlen in keiner Sicht (wie Lerninhalte.EntferntBisher)."""
+    return {(b["datei"], b["stelle"]) for b in (lernen.get("entfernt_bisher") or {}).get("eintraege") or []}
+
+
 def pruefen(bisher, quiz_alle, lernen, umbenennungen):
     """lernen: {name: inhalt} der Dateien in inhalte_csharp/lernen (fehlt = nicht da)."""
     zusatz = lernen.get("rahmenplan_zusatz") or {}
@@ -140,7 +152,7 @@ def pruefen(bisher, quiz_alle, lernen, umbenennungen):
         gesehen = {schluessel(e) for e in alte}
         alte_texte = {t.strip().lower() for t in (umbenennungen.get(tabelle) or {})} if tabelle else set()
         for k, e in enumerate(lernen.get(datei) or [], start=1):
-            if ausgeschlossen(lernen, datei, k - 1, e):
+            if ausgeschlossen(lernen, datei, k - 1, e) or entfernt(e):
                 continue
             wo = "lernen/%s.json Nr. %d" % (datei, k)
             for feld in listenfelder:
@@ -284,11 +296,12 @@ def sichten(bisher, quiz_alle, lernen):
     erg = {}
     for fr in FACHRICHTUNGEN:
         def zahl(art, eintraege, feld):
-            return sum(1 for e in eintraege if wert(art, e.get(feld)) in ("gemeinsam", fr))
+            weg = entfernt_bisher(lernen)
+            return sum(1 for k, e in enumerate(eintraege) if wert(art, e.get(feld)) in ("gemeinsam", fr) and (art, k) not in weg)
 
         def neue(datei):
             return sum(1 for k, e in enumerate(lernen.get(datei) or [])
-                       if e.get("fachrichtung") == fr and not ausgeschlossen(lernen, datei, k, e))
+                       if e.get("fachrichtung") == fr and not ausgeschlossen(lernen, datei, k, e) and not entfernt(e))
 
         erzeugt = quiz_alle[len(bisher["quizfragen"]):]   # die im Programm erzeugten Subnetz-Aufgaben (Weisung P9-6)
         erg[fr] = {
@@ -608,7 +621,7 @@ def main():
                 if os.path.exists(os.path.join(pfad, n + ".json"))}
 
     namen = ["karteikarten", "quizfragen", "szenarien_ap2", "projektarbeiten", "fachgespraech", "themen",
-             "rahmenplan_zusatz", "einteilung_bisher", "ausschluss"]
+             "rahmenplan_zusatz", "einteilung_bisher", "ausschluss", "entfernt_bisher"]
     echt = ordner(os.path.join(repo, "inhalte_csharp", "lernen"), namen)
     probe = ordner(os.path.join(repo, "tests", "Lerninhalte", "probe"), namen)
     for n in ("rahmenplan_zusatz", "einteilung_bisher"):
