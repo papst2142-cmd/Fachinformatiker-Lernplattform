@@ -86,7 +86,8 @@
        "Debugger",
        "Anbindung an die Versionsverwaltung (Git)",
        "Refactoring-Werkzeuge",
-       "Testrunner für Unit-Tests"
+       "Testrunner für Unit-Tests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -495,7 +496,8 @@
        "Pflegezustand der Bibliothek",
        "Sicherheitsmeldungen",
        "Lizenzen der Abhängigkeiten der Bibliothek",
-       "Aufführen der Lizenzhinweise im Portal (Seite mit Hinweisen zu Drittsoftware)"
+       "Aufführen der Lizenzhinweise im Portal (Seite mit Hinweisen zu Drittsoftware)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1016,7 +1018,8 @@
        "Git Flow Vorteil: Auslieferungen klar getrennt, Hotfix ohne halbfertige Funktionen möglich",
        "Git Flow Nachteil: viele Branches und Zusammenführungen, mehr Verwaltungsaufwand",
        "Trunk-based Vorteil: wenige Konflikte, schnelle Rückmeldung durch CI",
-       "Trunk-based Nachteil: braucht sehr gute automatische Tests und Disziplin, sonst gelangen Fehler direkt in main"
+       "Trunk-based Nachteil: braucht sehr gute automatische Tests und Disziplin, sonst gelangen Fehler direkt in main",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2197,7 +2200,8 @@
        "Schlägt ein Schritt fehl, laufen die folgenden nicht, der Entwickler wird benachrichtigt.",
        "Das Paket wird als Artefakt gespeichert.",
        "Zugangsdaten für den Testserver liegen als geschützte Geheimnisse in der CI, nicht im Repository.",
-       "Verteilung auf den Produktivserver erst nach Freigabe durch die Schule (Continuous Delivery)."
+       "Verteilung auf den Produktivserver erst nach Freigabe durch die Schule (Continuous Delivery).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2257,7 +2261,8 @@
        "Alle arbeiten mit genau denselben Versionen",
        "„bei mir läuft es“ entfällt",
        "neue Rechner sind schnell eingerichtet",
-       "das System des Entwicklers wird nicht mit Projektabhängigkeiten belastet"
+       "das System des Entwicklers wird nicht mit Projektabhängigkeiten belastet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2441,7 +2446,8 @@
        "Einzelschritt (step over, step into)",
        "Variablen beobachten (watch)",
        "Aufrufstapel (call stack)",
-       "bedingter Haltepunkt"
+       "bedingter Haltepunkt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2746,7 +2752,8 @@
        "nacktes except",
        "Vergleich == None statt is None",
        "Datei ohne with geöffnet und nicht sicher geschlossen",
-       "Variablenname A verstößt gegen die Namensregeln"
+       "Variablenname A verstößt gegen die Namensregeln",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3034,7 +3041,8 @@
        "Dynamische Funktionen wie Reflexion oder Nachladen von Code sind eingeschränkt",
        "Bibliotheken müssen AOT-tauglich sein",
        "Optimierung zur Laufzeit anhand des tatsächlichen Verhaltens entfällt",
-       "je Zielplattform ein eigener Build"
+       "je Zielplattform ein eigener Build",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3546,7 +3554,8 @@
        "ob die Software nach Ende des Abonnements nutzbar bleibt",
        "Lizenzbedingungen lesen und dokumentieren",
        "Anzahl gleichzeitiger Nutzer",
-       "Preisänderungen des Herstellers"
+       "Preisänderungen des Herstellers",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3614,7 +3623,8 @@
        "bessere Leistung und neue Sprachfunktionen von C#",
        "läuft auch unter Linux und in Containern",
        "neue Bibliotheksversionen unterstützen nur noch das aktuelle .NET",
-       "LTS-Versionen werden drei Jahre gepflegt (Planungssicherheit)"
+       "LTS-Versionen werden drei Jahre gepflegt (Planungssicherheit)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3831,14 +3841,15 @@
        "Code passt immer genau zur Beschreibung",
        "keine Tippfehler in Pfaden und Feldnamen",
        "Änderungen durch erneutes Erzeugen übernommen",
-       "der Compiler zeigt sofort, wo eigener Code angepasst werden muss"
+       "der Compiler zeigt sofort, wo eigener Code angepasst werden muss",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im ersten Jahr von Hand."
+       "Berechnen Sie den Aufwand im ersten Jahr von Hand (in Stunden)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3866,7 +3877,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand im ersten Jahr mit Generator. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Aufwand im ersten Jahr mit Generator (in Stunden). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -3894,7 +3905,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis im ersten Jahr. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Ersparnis im ersten Jahr (in Stunden). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -4339,7 +4350,8 @@
        "Funktionen wie Parametrisierung und Fixtures",
        "Einbindung in CI und Berichte",
        "Verbreitung und Pflege",
-       "Lizenz und Kosten"
+       "Lizenz und Kosten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4646,7 +4658,8 @@
        "Tests ausführen und Berichte erzeugen",
        "Ergebnis verpacken (z. B. JAR) und veröffentlichen",
        "Reihenfolge der Module nach Abhängigkeiten festlegen",
-       "reproduzierbarer Ablauf lokal und auf dem Build-Server"
+       "reproduzierbarer Ablauf lokal und auf dem Build-Server",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5366,7 +5379,8 @@
       "loesung": [
        "Kennwort der Datenbank sofort ändern",
        "Schlüssel des Kartendienstes widerrufen bzw. neu erzeugen",
-       "Zugriffsprotokolle auf ungewöhnliche Anmeldungen prüfen"
+       "Zugriffsprotokolle auf ungewöhnliche Anmeldungen prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5702,19 +5716,19 @@
       ],
       "hinweise": [
        {
-        "text": "erster Prüfpunkt",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Anforderung und Akzeptanzkriterien erfüllt (1 P.)",
         "punkte": 1
        },
        {
-        "text": "zweiter Prüfpunkt",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Tests für Grenzfälle vorhanden (1 P.)",
         "punkte": 1
        },
        {
-        "text": "dritter Prüfpunkt",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. verständliche Namen, kein doppelter Code (1 P.)",
         "punkte": 1
        },
        {
-        "text": "vierter Prüfpunkt",
+        "text": "je richtiger, prüfbarer Prüfpunkt, z. B. Eingaben geprüft, keine Geheimnisse im Protokoll (1 P.)",
         "punkte": 1
        }
       ]
@@ -5811,7 +5825,8 @@
        "fehlende Tests",
        "kopierter statt wiederverwendeter Code",
        "veraltete Bibliotheken",
-       "unklare Anforderungen"
+       "unklare Anforderungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5983,7 +5998,8 @@
        "keine neuen Fehler",
        "keine neuen Sicherheitsbefunde",
        "Testabdeckung des neuen Codes mindestens 80 %",
-       "doppelter Code im neuen Code höchstens 3 %"
+       "doppelter Code im neuen Code höchstens 3 %",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -6578,7 +6594,8 @@
        "Monorepo: alle verwenden immer denselben Stand der Bibliothek",
        "Polyrepo: klare Zuständigkeiten und Rechte je Team",
        "Polyrepo: kleinere Repositories",
-       "Polyrepo: unabhängige Auslieferungen"
+       "Polyrepo: unabhängige Auslieferungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6971,7 +6988,8 @@
        "Lizenzbedingungen",
        "Unterstützung von PDF/UA",
        "Kündigungsfristen",
-       "Zugriff hinter einer eigenen Schnittstelle kapseln, damit ein Wechsel einfach bleibt"
+       "Zugriff hinter einer eigenen Schnittstelle kapseln, damit ein Wechsel einfach bleibt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -7068,7 +7086,8 @@
        "Framework Vorteil: gemeinsamer Code, geringere Kosten",
        "Framework Nachteil: neue Gerätefunktionen oft verzögert, zusätzliche Abhängigkeit",
        "PWA Vorteil: eine Codebasis, Verteilung ohne App-Store",
-       "PWA Nachteil: eingeschränkter Zugriff auf Gerätefunktionen, auf iOS begrenzt"
+       "PWA Nachteil: eingeschränkter Zugriff auf Gerätefunktionen, auf iOS begrenzt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7511,7 +7530,8 @@
        "Hersteller bzw. Herkunft",
        "Lizenz",
        "eindeutige Kennung (z. B. Paket-URL)",
-       "Prüfsumme"
+       "Prüfsumme",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7692,7 +7712,8 @@
       "loesung": [
        "Fehler treffen zunächst nur wenige Besucher",
        "bei Problemen sofort abschalten ohne neue Auslieferung",
-       "Auslieferung und Freischaltung zeitlich getrennt"
+       "Auslieferung und Freischaltung zeitlich getrennt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8187,7 +8208,8 @@
        "Ziele, Alternativen und Randbedingungen festlegen",
        "Risiken erkennen, bewerten und durch Prototypen, Simulationen oder Analysen verringern",
        "den nächsten Teil entwickeln und prüfen",
-       "die nächste Runde planen und mit dem Auftraggeber abstimmen"
+       "die nächste Runde planen und mit dem Auftraggeber abstimmen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8501,7 +8523,8 @@
        "hoher Planungs- und Verwaltungsaufwand",
        "Erfahrung in der Risikoanalyse nötig",
        "Kosten und Dauer am Anfang schwer abzuschätzen",
-       "für kleine Projekte mit klaren Anforderungen zu aufwendig"
+       "für kleine Projekte mit klaren Anforderungen zu aufwendig",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10071,7 +10094,8 @@
       },
       "loesung": [
        "Liste aller Bestandteile mit Unterstützungsende pflegen (z. B. aus der SBOM) und mindestens zwei Wartungsfenster vorher prüfen",
-       "Werkzeug in der Pipeline warnt automatisch vor veralteten Versionen"
+       "Werkzeug in der Pipeline warnt automatisch vor veralteten Versionen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10556,7 +10580,8 @@
       },
       "loesung": [
        "Lastenheft: der Auftraggeber, hier die Praxis",
-       "Pflichtenheft: der Auftragnehmer, hier der Ausbildungsbetrieb"
+       "Pflichtenheft: der Auftragnehmer, hier der Ausbildungsbetrieb",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10649,7 +10674,8 @@
       "loesung": [
        "Als <Rolle>",
        "möchte ich <Funktion>",
-       "damit <Nutzen>"
+       "damit <Nutzen>",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10738,15 +10764,15 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Kriterium vollständig (Gegeben, Wenn, Dann)",
+        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. freies Boot wird reserviert (3 P.)",
         "punkte": 3
        },
        {
-        "text": "zweites Kriterium vollständig",
+        "text": "je richtiges Kriterium außer der Altersregel, vollständig mit Gegeben, Wenn, Dann, z. B. Überschneidung wird abgelehnt (3 P.)",
         "punkte": 3
        },
        {
-        "text": "Kriterium zur Altersregel unter 16",
+        "text": "Kriterium zur Altersregel unter 16 vollständig mit Gegeben, Wenn, Dann",
         "punkte": 3
        }
       ]
@@ -10829,7 +10855,8 @@
        "Kundendienstberater",
        "Meister",
        "Mechaniker",
-       "Großhandelssystem"
+       "Großhandelssystem",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11399,7 +11426,8 @@
        "Bestellservice",
        "Lagerservice",
        "Zahlungsdienst",
-       "Mailservice"
+       "Mailservice",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11731,7 +11759,8 @@
        "Entscheidungsknoten",
        "Zusammenführungsknoten",
        "Gabelung (Fork)",
-       "Vereinigung (Join)"
+       "Vereinigung (Join)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -12150,7 +12179,8 @@
        "Kurs",
        "Kursleitung",
        "Raum",
-       "Teilnehmende"
+       "Teilnehmende",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14072,7 +14102,8 @@
       "loesung": [
        "Die Personalnummer muss im Lohnprogramm vorhanden sein, sonst wird die Zeile abgewiesen.",
        "Jede Personalnummer darf je Monat nur einmal vorkommen, damit nichts doppelt bezahlt wird.",
-       "Die Werte müssen im gültigen Bereich liegen, etwa keine negativen Stunden und höchstens 31 Krankheitstage."
+       "Die Werte müssen im gültigen Bereich liegen, etwa keine negativen Stunden und höchstens 31 Krankheitstage.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14166,7 +14197,8 @@
       },
       "loesung": [
        "Polling: Die Apotheke braucht keinen von außen erreichbaren Endpunkt.",
-       "Webhook: Meldungen kommen sofort an und es entstehen keine unnötigen Anfragen."
+       "Webhook: Meldungen kommen sofort an und es entstehen keine unnötigen Anfragen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14667,7 +14699,8 @@
       "loesung": [
        "Privatkunde leiht eine verfügbare Rüttelplatte: erwartet sind ein Leihschein und eine gebuchte Kaution.",
        "Firmenkunde mit Rahmenvertrag leiht einen Bohrhammer: erwartet ist ein Leihschein ohne Kaution.",
-       "Maschine nicht verfügbar: erwartet ist eine Reservierung, kein Leihvorgang."
+       "Maschine nicht verfügbar: erwartet ist eine Reservierung, kein Leihvorgang.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15483,7 +15516,8 @@
        "Kunde",
        "Lager",
        "Buchhaltung",
-       "System (automatische Benachrichtigungen)"
+       "System (automatische Benachrichtigungen)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -15559,7 +15593,8 @@
        "eingelagert",
        "ausgesondert",
        "erstattet",
-       "abgeschlossen"
+       "abgeschlossen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -15684,7 +15719,8 @@
       "loesung": [
        "Eine Tabelle Rad mit allen Spalten; bei normalen Rädern bleiben die E-Bike-Spalten leer.",
        "Eine Tabelle Rad für die gemeinsamen Attribute und eine Tabelle EBike mit demselben Primärschlüssel, der zugleich Fremdschlüssel auf Rad ist.",
-       "Möglich auch: je eine vollständige Tabelle für normale Räder und für E-Bikes."
+       "Möglich auch: je eine vollständige Tabelle für normale Räder und für E-Bikes.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -17242,7 +17278,8 @@
        "Messpunkt (Annahme eines Testnotrufs)",
        "wer misst und berichtet",
        "was als Ausfall gilt",
-       "Ersatzlösung bei Ausfall der gesamten Software, z. B. Weiterleitung an eine Partnerzentrale"
+       "Ersatzlösung bei Ausfall der gesamten Software, z. B. Weiterleitung an eine Partnerzentrale",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -17525,7 +17562,8 @@
        "Array",
        "String",
        "Zahl (number)",
-       "Wahrheitswert (boolean)"
+       "Wahrheitswert (boolean)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -17672,7 +17710,8 @@
        "Kassenkraft",
        "Einlasskraft",
        "Veranstaltungsleitung",
-       "Zahlungsanbieter (fremdes System)"
+       "Zahlungsanbieter (fremdes System)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18561,7 +18600,8 @@
        "Ticket",
        "Dauerparkkarte",
        "Kassenautomat",
-       "Anzeige"
+       "Anzeige",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18964,7 +19004,8 @@
        "reserviert",
        "lädt",
        "belegt ohne Ladung",
-       "gestört"
+       "gestört",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19651,7 +19692,8 @@
        "Die Zeile hat nicht genau 43 Zeichen.",
        "Das Datum ist ungültig, etwa 31022026.",
        "Die Getreideart ist unbekannt.",
-       "Das Gewicht enthält keine Ziffern."
+       "Das Gewicht enthält keine Ziffern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19754,7 +19796,8 @@
       "loesung": [
        "Datenminimierung",
        "Speicherbegrenzung",
-       "Zweckbindung"
+       "Zweckbindung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -20112,7 +20155,8 @@
       },
       "loesung": [
        "weniger Anrufe am Empfang wegen gescheiterter Buchungen",
-       "weniger leere Termine, weil Patienten online absagen und die Praxis den Termin neu vergeben kann"
+       "weniger leere Termine, weil Patienten online absagen und die Praxis den Termin neu vergeben kann",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -20373,7 +20417,8 @@
        "Bedienelemente und grafische Objekte wie Feld- und Fokusrahmen haben mindestens 3 : 1 Kontrast zur Umgebung.",
        "Der Tastaturfokus ist sichtbar und wird nicht verdeckt.",
        "Text ist bis 200 % vergrößerbar, ohne dass Inhalte oder Funktionen verloren gehen.",
-       "Inhalte passen sich bei 320 px Breite ohne waagerechtes Scrollen an (Reflow)."
+       "Inhalte passen sich bei 320 px Breite ohne waagerechtes Scrollen an (Reflow).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -20726,7 +20771,8 @@
        "nennt genau, was falsch ist und an welcher Stelle",
        "sagt, wie der Fehler behoben werden kann",
        "höflich, ohne Schuldzuweisung",
-       "nicht nur farblich, sondern auch als Text erkennbar"
+       "nicht nur farblich, sondern auch als Text erkennbar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21701,7 +21747,8 @@
        "Zahlenformat mit Dezimal- und Tausendertrennzeichen",
        "Währungsdarstellung",
        "Schreibrichtung (Arabisch von rechts nach links, gespiegeltes Layout)",
-       "Sortierung, Bilder und Symbole mit kultureller Bedeutung"
+       "Sortierung, Bilder und Symbole mit kultureller Bedeutung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -21927,7 +21974,8 @@
       "loesung": [
        "Die Fokusreihenfolge muss Sinn und Bedienung erhalten.",
        "Der Tastaturfokus muss sichtbar sein.",
-       "Jede Funktion muss per Tastatur bedienbar sein."
+       "Jede Funktion muss per Tastatur bedienbar sein.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -22745,7 +22793,8 @@
        "Erfahrung mit Technik und genutzte Geräte",
        "Ziele",
        "Probleme und Frustrationen",
-       "typisches Zitat"
+       "typisches Zitat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -22820,19 +22869,19 @@
       ],
       "hinweise": [
        {
-        "text": "erste Story mit Rolle, Ziel und Nutzen",
+        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Krankmeldung vor 7 Uhr am Smartphone (2 P.)",
         "punkte": 2
        },
        {
-        "text": "zwei prüfbare Kriterien zur ersten Story",
+        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens drei Schritte, Bestätigung mit Datum (2 P.)",
         "punkte": 2
        },
        {
-        "text": "zweite Story mit Rolle, Ziel und Nutzen",
+        "text": "je Story mit Rolle, Ziel und Nutzen passend zur Persona, z. B. Sprechtagtermine hintereinander buchen (2 P.)",
         "punkte": 2
        },
        {
-        "text": "zwei prüfbare Kriterien zur zweiten Story",
+        "text": "je zwei prüfbare Kriterien zu dieser Story, z. B. höchstens 15 Minuten Pause, Übersicht mit Absage (2 P.)",
         "punkte": 2
        }
       ]
@@ -24269,7 +24318,7 @@
      "zeilen": [
       [
        "Papierprototyp",
-       "6 h",
+       "7 h",
        "0,5 h"
       ],
       [
@@ -24365,37 +24414,37 @@
          "Papierprototyp",
          {
           "loesung": [
-           "12",
-           "12 h",
-           "12h",
-           "12 Stunden",
-           "12Stunden"
+           "13",
+           "13 h",
+           "13h",
+           "13 Stunden",
+           "13Stunden"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "840",
-           "840,00",
-           "840.00",
-           "840 Euro",
-           "840Euro",
-           "840 €",
-           "840€",
-           "840 EUR",
-           "840EUR",
-           "840,00 Euro",
-           "840,00Euro",
-           "840,00 €",
-           "840,00€",
-           "840,00 EUR",
-           "840,00EUR",
-           "840.00 Euro",
-           "840.00Euro",
-           "840.00 €",
-           "840.00€",
-           "840.00 EUR",
-           "840.00EUR"
+           "910",
+           "910,00",
+           "910.00",
+           "910 Euro",
+           "910Euro",
+           "910 €",
+           "910€",
+           "910 EUR",
+           "910EUR",
+           "910,00 Euro",
+           "910,00Euro",
+           "910,00 €",
+           "910,00€",
+           "910,00 EUR",
+           "910,00EUR",
+           "910.00 Euro",
+           "910.00Euro",
+           "910.00 €",
+           "910.00€",
+           "910.00 EUR",
+           "910.00EUR"
           ],
           "punkte": 1
          }
@@ -24512,7 +24561,7 @@
        "1"
       ],
       "loesung": [
-       "Papierprototyp: 6 h + 12 · 0,5 h = 12 h, 12 h · 70 Euro = 840 Euro",
+       "Papierprototyp: 7 h + 12 · 0,5 h = 13 h, 13 h · 70 Euro = 910 Euro",
        "Klickbarer Prototyp: 24 h + 12 · 2 h = 48 h, 48 h · 70 Euro = 3 360 Euro",
        "Kein Prototyp: 12 · 16 h = 192 h, 192 h · 70 Euro = 13 440 Euro"
       ]
@@ -25032,7 +25081,8 @@
       "loesung": [
        "genug Besucher und Bestellungen, damit der Unterschied statistisch gesichert ist",
        "gleicher Zeitraum für beide Varianten über volle Wochen",
-       "Ziel und Laufzeit vorher festgelegt, kein Abbruch beim ersten guten Wert"
+       "Ziel und Laufzeit vorher festgelegt, kein Abbruch beim ersten guten Wert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -25280,7 +25330,8 @@
        "für gleiche Aktionen nur ein Begriff, z. B. immer „Speichern“",
        "einheitliche Tastenkürzel: Strg+S speichert, Esc bricht ab",
        "bei Aktionen, die nicht rückgängig zu machen sind, ist der sichere Knopf vorausgewählt",
-       "alle Anwendungen nutzen dieselbe Bibliothek von Bedienelementen"
+       "alle Anwendungen nutzen dieselbe Bibliothek von Bedienelementen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -25385,7 +25436,8 @@
       "loesung": [
        "bis etwa 0,1 s wirkt eine Reaktion sofort",
        "ab etwa 1 s ein Hinweis wie ein Ladesymbol",
-       "ab etwa 10 s eine Fortschrittsanzeige mit Restzeit und der Möglichkeit abzubrechen"
+       "ab etwa 10 s eine Fortschrittsanzeige mit Restzeit und der Möglichkeit abzubrechen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -26882,7 +26934,8 @@
       "loesung": [
        "Erwartungskonformität",
        "Aufgabenangemessenheit",
-       "Steuerbarkeit"
+       "Steuerbarkeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -27149,7 +27202,7 @@
    "firma": "Stadttheater Mohnfeld",
    "ausgangssituation": [
     "Das Stadttheater Mohnfeld ist eine öffentliche Stelle und muss die BITV 2.0 einhalten. Ein Besucher mit Sehbehinderung meldet: Wenn er die Seite im Browser stark vergrößert, muss er beim Spielplan seitlich scrollen. Bei eigenen Einstellungen für Zeilenabstand werden Texte in den Knöpfen abgeschnitten.",
-    "Die Seite nutzt eine Schriftgröße von 16 px. Der Spielplan ist eine Liste von Vorstellungen, die nur aus Layoutgründen als Tabelle mit fester Breite von 960 px gebaut ist. Knöpfe haben eine feste Höhe von 32 px. Die Prüfwerte nach WCAG stehen in Anlage 1."
+    "Die Seite nutzt eine Schriftgröße von 16 px. Der Spielplan ist eine Liste von Vorstellungen, die nur aus Layoutgründen als Tabelle mit fester Breite von 960 px gebaut ist. Knöpfe haben eine feste Höhe von 30 px. Die Prüfwerte nach WCAG stehen in Anlage 1."
    ],
    "anlagen": [
     {
@@ -27301,7 +27354,7 @@
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob ein einzeiliger Knopftext mit diesen Abständen sicher in einen Knopf mit 32 px Höhe passt."
+       "Begründen Sie, ob ein einzeiliger Knopftext mit diesen Abständen sicher in einen Knopf mit 30 px Höhe passt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -27310,7 +27363,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine Zeile braucht 24 px; sie passt nur, wenn der Innenabstand oben und unten zusammen höchstens 8 px beträgt. Wird der Text durch größeren Zeichen- und Wortabstand breiter und bricht um, braucht er 48 px und wird abgeschnitten. Sicher ist das also nicht."
+       "Eine Zeile braucht 24 px; sie passt nur, wenn der Innenabstand oben und unten zusammen höchstens 6 px beträgt. Wird der Text durch größeren Zeichen- und Wortabstand breiter und bricht um, braucht er 48 px und wird abgeschnitten. Sicher ist das also nicht."
       ],
       "hinweise": [
        {
@@ -27365,7 +27418,8 @@
       },
       "loesung": [
        "Seite mit 400 % Zoom bzw. 320 CSS-Pixeln Breite prüfen",
-       "Textabstände mit einem Lesezeichen-Skript oder eigenem Stil setzen und prüfen"
+       "Textabstände mit einem Lesezeichen-Skript oder eigenem Stil setzen und prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -27615,7 +27669,8 @@
       "loesung": [
        "mit 20 Personen je Version ist der Unterschied nicht sicher statistisch belegt",
        "Testbedingungen statt Regen, Sonne auf dem Bildschirm oder Zeitdruck",
-       "Lerneffekt, wenn dieselben Personen beide Versionen in gleicher Reihenfolge testen"
+       "Lerneffekt, wenn dieselben Personen beide Versionen in gleicher Reihenfolge testen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -27995,7 +28050,8 @@
        "aria-activedescendant",
        "aria-controls",
        "aria-autocomplete",
-       "role=\"listbox\" für die Liste"
+       "role=\"listbox\" für die Liste",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -29365,7 +29421,8 @@
        "aktive statt passive Sätze",
        "jeder Satz in einer eigenen Zeile",
        "Zahlen als Ziffern",
-       "schwierige Wörter erklären"
+       "schwierige Wörter erklären",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -29889,7 +29946,8 @@
        "Komponententest",
        "Integrationstest",
        "Systemtest",
-       "Abnahmetest"
+       "Abnahmetest",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -30039,7 +30097,8 @@
        "alle Testfälle der Priorität hoch bestanden",
        "kein Fehler der Klasse kritisch oder schwer offen",
        "Anteil bestandener Testfälle mindestens 95 %",
-       "Abdeckung aller Anforderungen durch Testfälle"
+       "Abdeckung aller Anforderungen durch Testfälle",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -30177,6 +30236,59 @@
       ]
      },
      {
+      "nr": "ac",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Freigabe je Modul nach dem Zielwert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Modul",
+        "Freigabe"
+       ],
+       "zeilen": [
+        [
+         "Wareneingang",
+         {
+          "loesung": [
+           "nein",
+           "nicht freigegeben"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kommissionierung",
+         {
+          "loesung": [
+           "nein",
+           "nicht freigegeben"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Versand",
+         {
+          "loesung": [
+           "ja",
+           "freigegeben"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nur Versand liegt mit 1,1 unter 2,0; Wareneingang (2,4) und Kommissionierung (4,5) nicht."
+      ]
+     },
+     {
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
@@ -30228,56 +30340,6 @@
         "text": "gefundene Fehler minus Höchstzahl",
         "punkte": 1
        }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle mit der Freigabe je Modul nach dem Zielwert."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Modul",
-        "Freigabe"
-       ],
-       "zeilen": [
-        [
-         "Wareneingang",
-         {
-          "loesung": [
-           "nein",
-           "nicht freigegeben"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Kommissionierung",
-         {
-          "loesung": [
-           "nein",
-           "nicht freigegeben"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Versand",
-         {
-          "loesung": [
-           "ja",
-           "freigegeben"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "loesung": [
-       "Nur Versand liegt mit 1,1 unter 2,0; Wareneingang (2,4) und Kommissionierung (4,5) nicht."
       ]
      },
      {
@@ -30847,7 +30909,7 @@
       "nr": "cb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie in Pseudocode eine einfachere Lösung für die Kappung auf 15 %."
+       "Erstellen Sie in Pseudocode eine Fassung ohne Schleife, die dasselbe Ergebnis liefert wie die Schleife am Ende der Funktion."
       ],
       "punkte": 3,
       "antwort": {
@@ -30904,129 +30966,53 @@
    "herkunft": 128,
    "firma": "Hotel Uferlicht",
    "ausgangssituation": [
-    "Das Hotel Uferlicht lässt die Berechnung der Zimmerpreise (Saison, Wochenende, Kinder, Frühbucher) neu programmieren. Im Testkonzept steht als Ausstiegskriterium für den Komponententest: Anweisungsüberdeckung mindestens 80 % und Zweigüberdeckung mindestens 75 %.",
-    "Der Bericht des Messwerkzeugs nach dem letzten Lauf steht in Anlage 1."
+    "Das Hotel Uferlicht lässt die Berechnung des Zimmerpreises je Nacht neu programmieren. Die Funktion steht in Anlage 1, die zwei vorhandenen Komponententests in Anlage 2.",
+    "Das Testkonzept verlangt für diese Funktion 100 % Zweigüberdeckung. Jede wenn-Anweisung ohne sonst-Teil hat zwei Zweige: Bedingung wahr und Bedingung falsch."
    ],
    "anlagen": [
     {
      "nr": "1",
-     "art": "text",
-     "titel": "Bericht des Messwerkzeugs",
+     "art": "code",
+     "titel": "Funktion preis (Pseudocode)",
      "zeilen": [
-      "Anweisungen gesamt: 240, davon ausgeführt: 204",
-      "Zweige gesamt: 96, davon durchlaufen: 66",
-      "Nicht durchlaufene Zweige liegen vor allem in der Frühbucherregel und in der Fehlerbehandlung."
+      "funktion preis(grundpreis, saison, wochenende, kinder, tageBisAnreise)",
+      "  p = grundpreis",
+      "  wenn saison = \"haupt\" dann p = p * 1,2",
+      "  wenn wochenende dann p = p + 15",
+      "  wenn kinder > 0 dann p = p + kinder * 10",
+      "  wenn tageBisAnreise >= 60 dann p = p * 0,9",
+      "  rückgabe p",
+      "ende funktion"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Vorhandene Komponententests",
+     "zeilen": [
+      "T1: preis(100, \"neben\", falsch, 0, 10), erwartet 100",
+      "T2: preis(100, \"haupt\", wahr, 0, 90), erwartet 121,50"
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Überdeckungsbericht einer Zimmerpreisberechnung bewerten",
-    "punkte": 20,
+    "titel": "Zweigüberdeckung einer Zimmerpreisberechnung herstellen",
+    "punkte": 23,
     "einleitung": [
-     "Sie bewerten den Stand des Komponententests."
+     "Sie ergänzen den Komponententest."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle mit der erreichten Überdeckung in Prozent und ob die Vorgabe erfüllt ist. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Überdeckung",
-        "erreicht in %",
-        "Vorgabe erfüllt"
-       ],
-       "zeilen": [
-        [
-         "Anweisungsüberdeckung",
-         {
-          "loesung": [
-           "85,00",
-           "85",
-           "85.00",
-           "85,00 %",
-           "85,00%",
-           "85 %",
-           "85%",
-           "85.00 %",
-           "85.00%"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Zweigüberdeckung",
-         {
-          "loesung": [
-           "68,75",
-           "68.75",
-           "68,75 %",
-           "68,75%",
-           "68.75 %",
-           "68.75%"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Anweisungen: 204 / 240 = 85,00 %, ja",
-       "Zweige: 66 / 96 = 68,75 %, nein"
-      ]
-     },
-     {
-      "nr": "ab",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, ob der Komponententest abgeschlossen werden darf."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Nein. Das Ausstiegskriterium verlangt beide Werte; die Zweigüberdeckung liegt mit 68,75 % unter 75 %."
-      ],
-      "hinweise": [
-       {
-        "text": "je stichhaltiges Argument, z. B. beide Werte verlangt, Zweigüberdeckung zu niedrig (3 P.)",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Zweige zusätzlich durchlaufen werden müssen, damit die Vorgabe erfüllt ist."
+       "Ermitteln Sie die Zahl der Zweige der Funktion."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Zweige",
-       "ergebnis": 6,
+       "ergebnis": 8,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -31034,21 +31020,50 @@
        "1"
       ],
       "loesung": [
-       "75 % von 96 = 72 Zweige",
-       "72 - 66 = 6 Zweige zusätzlich"
+       "4 wenn-Anweisungen mit je 2 Zweigen = 8 Zweige"
       ],
       "hinweise": [
        {
-        "text": "72 benötigte Zweige",
+        "text": "4 Bedingungen mit je 2 Zweigen",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "bb",
-      "operator": "beschreiben",
+      "nr": "ab",
+      "operator": "berechnen",
       "text": [
-       "Beschreiben Sie, wo die zusätzlichen Testfälle ansetzen sollen."
+       "Berechnen Sie die Zweigüberdeckung der zwei vorhandenen Tests (in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 87.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "T1: alle vier Bedingungen falsch (4 Zweige)",
+       "T2: Saison, Wochenende und Frühbucher wahr, Kinder falsch (3 weitere Zweige)",
+       "7 / 8 = 0,875 = 87,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "7 von 8 Zweigen durchlaufen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie an dieser Funktion den Unterschied zwischen Anweisungs- und Zweigüberdeckung."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31060,12 +31075,104 @@
        "1"
       ],
       "loesung": [
-       "In der Frühbucherregel und in der Fehlerbehandlung, weil dort die meisten nicht durchlaufenen Zweige liegen; z. B. Buchung genau am Stichtag und ungültige Eingaben."
+       "Anweisungsüberdeckung verlangt nur, dass jede Anweisung einmal ausgeführt wird; ein einziger Test mit allen Bedingungen wahr erreicht hier schon 100 %. Zweigüberdeckung verlangt zusätzlich, dass jede Bedingung auch einmal falsch ist, also auch der Weg ohne Zuschlag geprüft wird."
       ],
       "hinweise": [
        {
-        "text": "Frühbucherregel und Fehlerbehandlung mit Beispiel",
+        "text": "jede Anweisung gegen jede Bedingung wahr und falsch, mit Bezug auf die Funktion",
         "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen dritten Testfall mit allen Eingaben und dem erwarteten Ergebnis, der die Zweigüberdeckung auf 100 % bringt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "z. B. preis(100, \"neben\", falsch, 2, 10): erwartet 120 Euro",
+       "Nötig ist kinder > 0, weil der Zweig „Kinder wahr“ noch fehlt."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingabe mit kinder größer 0",
+        "punkte": 1
+       },
+       {
+        "text": "alle fünf Eingaben angegeben",
+        "punkte": 1
+       },
+       {
+        "text": "erwartetes Ergebnis passend zur Eingabe richtig berechnet",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das erwartete Ergebnis für preis(80, \"haupt\", wahr, 2, 75) (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 117.9,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "80 · 1,2 = 96",
+       "96 + 15 = 111",
+       "111 + 2 · 10 = 131",
+       "131 · 0,9 = 117,90 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Zuschläge in der Reihenfolge des Codes",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die kleinste Zahl von Testfällen, mit der diese Funktion 100 % Zweigüberdeckung erreicht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Testfälle",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ein Test mit allen vier Bedingungen wahr und ein Test mit allen vier Bedingungen falsch durchlaufen alle 8 Zweige.",
+       "Mit einem einzigen Test ist jede Bedingung nur wahr oder nur falsch: 2 Testfälle."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Test alle wahr, einer alle falsch",
+        "punkte": 1
        }
       ]
      },
@@ -31082,9 +31189,9 @@
        "zeilen": 5
       },
       "loesung": [
-       "Überdeckung misst nur, ob Code ausgeführt wurde, nicht ob das Ergebnis geprüft wurde; ein Test ohne Assert erhöht die Zahl trotzdem.",
+       "Überdeckung misst nur, ob Code ausgeführt wurde, nicht ob das Ergebnis geprüft wurde; ein Test ohne Vergleich mit dem erwarteten Ergebnis erhöht die Zahl trotzdem.",
        "Fehlende Anforderungen fallen nicht auf, weil Code, den es nicht gibt, auch nicht als unüberdeckt gemeldet wird.",
-       "Falsche Werte bei bestimmten Kombinationen, z. B. Kinder am Wochenende in der Hauptsaison, können trotz durchlaufener Zweige auftreten."
+       "Falsche Werte bei bestimmten Kombinationen oder an Grenzen, z. B. genau 60 Tage vor Anreise, können trotz durchlaufener Zweige auftreten."
       ],
       "hinweise": [
        {
@@ -31101,7 +31208,7 @@
       "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei ergänzende Maßnahmen."
+       "Beschreiben Sie zwei ergänzende Testverfahren für die Preisberechnung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31110,17 +31217,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Black-Box-Tests mit Äquivalenzklassen und Grenzwerten aus den Anforderungen, etwa genau am Saisonbeginn.",
-       "Code-Review der Preisregeln mit der Fachabteilung des Hotels.",
-       "Testfälle für Kombinationen der Regeln mit einer Entscheidungstabelle."
+       "Grenzwertanalyse aus den Anforderungen, z. B. 59, 60 und 61 Tage vor Anreise.",
+       "Entscheidungstabelle für Kombinationen der Regeln, z. B. Kinder am Wochenende in der Hauptsaison.",
+       "Review der Preisregeln mit der Fachabteilung des Hotels."
       ],
       "hinweise": [
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Grenzwerttests aus den Anforderungen (2 P.)",
+        "text": "je richtiges Verfahren mit Beschreibung, z. B. Grenzwerte bei 60 Tagen (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. Review mit der Fachabteilung (2 P.)",
+        "text": "je richtiges Verfahren mit Beschreibung, z. B. Entscheidungstabelle für Kombinationen (2 P.)",
         "punkte": 2
        }
       ]
@@ -31201,7 +31308,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine korrigierte Fassung der Methode in Java, die ein leeres Feld mit einer IllegalArgumentException ablehnt."
+       "Erstellen Sie eine korrigierte Fassung der Methode in Java, die alle Noten einbezieht, den Durchschnitt als Kommazahl liefert und ein leeres Feld oder null mit einer IllegalArgumentException ablehnt."
       ],
       "punkte": 5,
       "antwort": {
@@ -31366,8 +31473,8 @@
    "firma": "Analyselabor Probenhof",
    "ausgangssituation": [
     "Das Analyselabor Probenhof entwickelt sein Laborinformationssystem selbst weiter. Vor jedem Release läuft ein Werkzeug zur statischen Codeanalyse. Die Befunde für den neuen Stand stehen in Anlage 1.",
-    "Die zwei Blocker: Eine SQL-Abfrage wird aus Benutzereingaben zusammengesetzt, und ein Datenbankpasswort steht im Quelltext, der in der Versionsverwaltung liegt.",
-    "Das Quality Gate des Labors verlangt: kein Blocker, kein kritischer Befund und höchstens 3 % duplizierte Zeilen im neuen Code. Im neuen Code mit 2 400 Zeilen meldet das Werkzeug 96 duplizierte Zeilen."
+    "Die zwei Blocker: Bei einem Fehler zeigt die Weboberfläche den vollständigen Stacktrace mit Tabellen- und Servernamen an, und ein Datenbankpasswort steht im Quelltext, der in der Versionsverwaltung liegt.",
+    "Das Quality Gate des Labors verlangt: kein Blocker, kein kritischer Befund und höchstens 3 % duplizierte Zeilen im neuen Code. Im neuen Code mit 2 400 Zeilen meldet das Werkzeug 60 duplizierte Zeilen."
    ],
    "anlagen": [
     {
@@ -31473,18 +31580,18 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil duplizierter Zeilen im neuen Code in Prozent."
+       "Berechnen Sie den Anteil duplizierter Zeilen im neuen Code in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 4,
+       "ergebnis": 2.5,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "96 / 2 400 = 0,04 = 4 %"
+       "60 / 2 400 = 0,025 = 2,5 %"
       ],
       "hinweise": [
        {
@@ -31529,7 +31636,7 @@
          "höchstens 3 % Duplikate",
          {
           "loesung": [
-           "nein"
+           "ja"
           ],
           "punkte": 1
          }
@@ -31540,7 +31647,7 @@
        "1"
       ],
       "loesung": [
-       "2 Blocker, 5 kritische Befunde, 4 % Duplikate: an drei Stellen nicht erfüllt, kein Release."
+       "2 Blocker und 5 kritische Befunde: nicht erfüllt; 2,5 % Duplikate liegen unter 3 %: erfüllt. Insgesamt kein Release."
       ]
      },
      {
@@ -31556,12 +31663,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "SQL-Abfrage: Umstellung auf ein Prepared Statement mit Parametern, damit keine SQL-Injection möglich ist.",
+       "Stacktrace: Die Oberfläche zeigt nur eine allgemeine Fehlermeldung mit einer Fehlernummer; Einzelheiten werden nur auf dem Server protokolliert.",
        "Passwort: aus dem Code entfernen und aus einem Geheimnisspeicher oder einer Umgebungsvariable lesen; weil es in der Versionsverwaltung stand, muss es zusätzlich geändert werden."
       ],
       "hinweise": [
        {
-        "text": "SQL: Prepared Statement mit Parametern",
+        "text": "Stacktrace: allgemeine Meldung, Einzelheiten nur im Serverprotokoll",
         "punkte": 2
        },
        {
@@ -31766,7 +31873,8 @@
        "durchgeführte Testfälle mit Ergebnis",
        "Liste der Mängel mit Klasse und Frist",
        "Entscheidung (Abnahme ja, nein oder unter Vorbehalt)",
-       "Unterschriften"
+       "Unterschriften",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -32040,7 +32148,7 @@
    "herkunft": 133,
    "firma": "Tierklinik Hufeisen",
    "ausgangssituation": [
-    "Für die Praxissoftware der Tierklinik Hufeisen liegen fünf offene Fehler vor. Das Team hat Auswirkung (1 gering bis 4 sehr hoch) und Häufigkeit (1 selten bis 4 ständig) geschätzt, siehe Anlage 1. Die Fehlerklassen der Klinik stehen in Anlage 2.",
+    "Für die Praxissoftware der Tierklinik Hufeisen liegen fünf offene Fehler vor. Anlage 1 nennt je Fehler, wie oft er pro Woche auftritt und wie viele Minuten Mehrarbeit jeder Fall das Personal kostet. Die Fehlerklassen der Klinik stehen in Anlage 2.",
     "Für das nächste Wartungsrelease ist Zeit für drei Korrekturen."
    ],
    "anlagen": [
@@ -32051,39 +32159,39 @@
      "spalten": [
       "Fehler",
       "Beschreibung",
-      "Auswirkung",
-      "Häufigkeit"
+      "Fälle pro Woche",
+      "Mehrarbeit je Fall in Minuten"
      ],
      "zeilen": [
       [
        "F1",
-       "Erinnerung an die Impfung wird mit falschem Datum verschickt",
-       "4",
-       "2"
+       "Erinnerung an die Impfung wird mit falschem Datum verschickt; Besitzer rufen an, Termine werden verschoben",
+       "12",
+       "10"
       ],
       [
        "F2",
        "Druckvorschau der Rechnung ist leicht verschoben",
-       "1",
-       "4"
+       "40",
+       "0,5"
       ],
       [
        "F3",
        "Absturz beim Speichern, wenn der Tiername ein ß enthält; die Eingaben sind verloren",
-       "3",
-       "3"
+       "6",
+       "15"
       ],
       [
        "F4",
-       "Dosis eines Medikaments wird bei Tieren über 50 kg falsch gerundet",
-       "4",
-       "1"
+       "Dosis eines Medikaments wird bei Tieren über 50 kg falsch gerundet; die Tierärztin rechnet von Hand nach",
+       "1",
+       "5"
       ],
       [
        "F5",
        "Suche nach Besitzern dauert 8 Sekunden; die Suche über die Kundennummer ist schnell",
-       "2",
-       "4"
+       "300",
+       "0,1"
       ]
      ]
     },
@@ -32092,16 +32200,16 @@
      "art": "text",
      "titel": "Fehlerklassen der Klinik",
      "zeilen": [
-      "kritisch: Gefahr für Gesundheit oder Daten, keine Umgehung möglich",
-      "schwer: wichtige Funktion fällt aus oder liefert falsche Ergebnisse",
+      "kritisch: ein falsches Ergebnis kann Tiere oder Menschen unmittelbar schädigen",
+      "schwer: wichtige Funktion fällt aus, liefert falsche Ergebnisse oder verliert Daten",
       "mittel: Funktion eingeschränkt, Umgehung möglich",
       "leicht: nur Schönheitsfehler"
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Gemeldete Fehler einer Praxissoftware nach Risiko ordnen",
-    "punkte": 22,
+    "titel": "Gemeldete Fehler einer Praxissoftware einordnen und auswählen",
+    "punkte": 20,
     "einleitung": [
      "Sie bereiten die Planung des Releases vor."
     ],
@@ -32172,28 +32280,28 @@
        "2"
       ],
       "loesung": [
-       "F1 schwer (falsches Ergebnis einer wichtigen Funktion), F2 leicht, F3 schwer (Funktion fällt aus), F4 kritisch (Gefahr für die Gesundheit), F5 mittel (eingeschränkt, Umgehung möglich)"
+       "F1 schwer (wichtige Funktion liefert falsche Ergebnisse), F2 leicht, F3 schwer (Funktion fällt aus, Eingaben gehen verloren), F4 kritisch (Gefahr für die Gesundheit eines Tieres), F5 mittel (eingeschränkt, Umgehung möglich)"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit der Risikozahl als Produkt aus Auswirkung und Häufigkeit."
+       "Ergänzen Sie die Tabelle mit der Mehrarbeit pro Woche in Minuten."
       ],
       "punkte": 5,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Fehler",
-        "Risikozahl"
+        "Mehrarbeit pro Woche in Minuten"
        ],
        "zeilen": [
         [
          "F1",
          {
           "loesung": [
-           "8"
+           "120"
           ],
           "punkte": 1
          }
@@ -32202,7 +32310,7 @@
          "F2",
          {
           "loesung": [
-           "4"
+           "20"
           ],
           "punkte": 1
          }
@@ -32211,7 +32319,7 @@
          "F3",
          {
           "loesung": [
-           "9"
+           "90"
           ],
           "punkte": 1
          }
@@ -32220,7 +32328,7 @@
          "F4",
          {
           "loesung": [
-           "4"
+           "5"
           ],
           "punkte": 1
          }
@@ -32229,7 +32337,7 @@
          "F5",
          {
           "loesung": [
-           "8"
+           "30"
           ],
           "punkte": 1
          }
@@ -32240,15 +32348,15 @@
        "1"
       ],
       "loesung": [
-       "F1 4 · 2 = 8, F2 1 · 4 = 4, F3 3 · 3 = 9, F4 4 · 1 = 4, F5 2 · 4 = 8",
-       "Reihenfolge F3, F1/F5, F2/F4"
+       "F1 12 · 10 = 120, F2 40 · 0,5 = 20, F3 6 · 15 = 90, F4 1 · 5 = 5, F5 300 · 0,1 = 30",
+       "Reihenfolge nach Mehrarbeit: F1, F3, F5, F2, F4"
       ]
      },
      {
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Bewertung der rein rechnerischen Reihenfolge."
+       "Begründen Sie, ob die Reihenfolge nach der Mehrarbeit allein für die Auswahl des Releases genügt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32257,11 +32365,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Risikozahl bewertet seltene, aber gefährliche Fehler zu niedrig: Eine falsche Medikamentendosis (F4) kann ein Tier schädigen und muss unabhängig von der Rechnung sofort behoben werden."
+       "Nein: Die Mehrarbeit bewertet seltene, aber gefährliche Fehler zu niedrig. Eine falsche Medikamentendosis (F4) kann ein Tier schädigen und muss unabhängig von der Rechnung sofort behoben werden."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. seltener gefährlicher Fehler F4 zu niedrig bewertet (3 P.)",
+        "text": "je stichhaltiges Argument zur Auswahl, z. B. seltener gefährlicher Fehler F4 ganz hinten, Gefahr wiegt schwerer als Zeit (3 P.)",
         "punkte": 3
        }
       ]
@@ -32270,33 +32378,28 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie Ihre Auswahl der drei Fehler für das Release."
+       "Erläutern Sie Ihre Auswahl der zwei Fehler, die neben F4 in das Release kommen."
       ],
-      "punkte": 6,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 7
+       "zeilen": 5
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "F4: Gefahr für die Gesundheit der Tiere.",
-       "F3: häufiger Absturz mit Datenverlust.",
-       "F1: falsche Impferinnerungen schaden Tieren und Ruf; F5 und F2 haben eine Umgehung bzw. sind nur Schönheitsfehler."
+       "F1: schwerer Fehler mit der größten Mehrarbeit; falsche Impferinnerungen schaden Tieren und dem Ruf der Klinik.",
+       "F3: schwerer Fehler mit Datenverlust und viel Mehrarbeit; F5 hat eine Umgehung, F2 ist nur ein Schönheitsfehler."
       ],
       "hinweise": [
        {
-        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F4 wegen Gefahr für Tiere (2 P.)",
+        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F1 wegen falscher Impftermine und größter Mehrarbeit (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F3 wegen Absturz (2 P.)",
-        "punkte": 2
-       },
-       {
-        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F1 wegen falscher Impftermine (2 P.)",
+        "text": "je richtig gewählter Fehler mit Erläuterung, z. B. F3 wegen Absturz mit Datenverlust (2 P.)",
         "punkte": 2
        }
       ]
@@ -32399,7 +32502,8 @@
        "Betroffenheit (Versandkosten, Warenkorb, Rechnung nutzen die Funktion)",
        "Risiko bzw. Umsatzbedeutung (Bestellung in Deutschland, Bezahlung)",
        "Grenzwerte der geänderten Regeln",
-       "Häufigkeit der Nutzung"
+       "Häufigkeit der Nutzung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -32459,7 +32563,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Lauf",
+       "einheit": "Nummer des Laufs",
        "ergebnis": 4,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -32754,7 +32858,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Verbesserungen des Lasttests, um die Anforderungen sicher zu prüfen."
+       "Beschreiben Sie drei Verbesserungen des Lasttests, die über die Zahl der gleichzeitigen Nutzer hinausgehen."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -32763,22 +32867,21 @@
        "zeilen": 7
       },
       "loesung": [
-       "Last von mindestens 200 gleichzeitigen Nutzern, also die erwartete Spitzenlast.",
-       "Last über längere Zeit halten, damit sich Engpässe zeigen.",
+       "Last über längere Zeit halten, damit sich Engpässe wie volle Verbindungspools zeigen.",
        "Deutlich mehr als 20 Messwerte, damit das Perzentil verlässlich ist.",
        "Produktionsnahe Umgebung mit echtem oder simuliertem Zahlungsdienst."
       ],
       "hinweise": [
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. 200 gleichzeitige Nutzer (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. Last über längere Zeit halten (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. längere Dauer (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. deutlich mehr Messwerte (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtige Verbesserung mit Beschreibung, z. B. mehr Messwerte (2 P.)",
+        "text": "je richtige Verbesserung mit Beschreibung, z. B. produktionsnahe Umgebung (2 P.)",
         "punkte": 2
        }
       ]
@@ -32798,7 +32901,8 @@
        "langsame Antwort des externen Zahlungsdienstes",
        "Sperren in der Datenbank beim Reservieren der Zeitfenster",
        "zu wenige Verbindungen im Verbindungspool",
-       "Speicherbereinigung (Garbage Collection) des Servers"
+       "Speicherbereinigung (Garbage Collection) des Servers",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -32822,7 +32926,7 @@
      "titel": "Stand des Systemtests und Freigabekriterien",
      "zeilen": [
       "geplante Testfälle: 420",
-      "durchgeführt: 396, davon bestanden 371 und fehlgeschlagen 25",
+      "durchgeführt: 396, davon bestanden 378 und fehlgeschlagen 18",
       "nicht durchgeführt: 24 (blockiert, weil die Schnittstelle zum Lager fehlt)",
       "offene Fehler: 2 kritisch, 7 schwer, 15 leicht",
       "Freigabekriterien: Durchführungsquote mindestens 95 %, Bestehensquote der durchgeführten Tests mindestens 95 %, kein kritischer Fehler offen"
@@ -32868,12 +32972,12 @@
          "Bestehensquote (bestanden / durchgeführt)",
          {
           "loesung": [
-           "93,7",
-           "93.7",
-           "93,7 %",
-           "93,7%",
-           "93.7 %",
-           "93.7%"
+           "95,5",
+           "95.5",
+           "95,5 %",
+           "95,5%",
+           "95.5 %",
+           "95.5%"
           ],
           "punkte": 1
          }
@@ -32882,12 +32986,15 @@
          "bestanden / geplant",
          {
           "loesung": [
-           "88,3",
-           "88.3",
-           "88,3 %",
-           "88,3%",
-           "88.3 %",
-           "88.3%"
+           "90,0",
+           "90",
+           "90.0",
+           "90,0 %",
+           "90,0%",
+           "90 %",
+           "90%",
+           "90.0 %",
+           "90.0%"
           ],
           "punkte": 1
          }
@@ -32899,8 +33006,8 @@
       ],
       "loesung": [
        "396 / 420 = 94,3 %",
-       "371 / 396 = 93,7 %",
-       "371 / 420 = 88,3 %"
+       "378 / 396 = 95,45... = 95,5 %",
+       "378 / 420 = 90,0 %"
       ]
      },
      {
@@ -32930,7 +33037,7 @@
          "Bestehensquote mindestens 95 %",
          {
           "loesung": [
-           "nein"
+           "ja"
           ],
           "punkte": 1
          }
@@ -32950,7 +33057,7 @@
        "1"
       ],
       "loesung": [
-       "94,3 % < 95 %, 93,7 % < 95 %, 2 kritische Fehler offen: alle drei verfehlt"
+       "94,3 % < 95 %: nein; 95,5 % ≥ 95 %: ja; 2 kritische Fehler offen: nein"
       ]
      },
      {
@@ -32989,7 +33096,7 @@
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit zwei Argumenten Ihre Empfehlung zur Freigabe."
+       "Begründen Sie mit zwei Argumenten, welche Folgen eine Freischaltung mit dem heutigen Stand für das Einrichtungshaus hätte."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -33001,16 +33108,16 @@
        "1"
       ],
       "loesung": [
-       "Heute keine Freigabe: alle drei Kriterien sind verfehlt, besonders die 2 offenen kritischen Fehler.",
-       "Der Termin ist noch erreichbar: 24 Tests sind nur blockiert, nicht fehlgeschlagen; mit der Lagerschnittstelle kann die Quote in drei Wochen erreicht werden."
+       "Kritische Fehler im Küchenplaner können zu falschen Maßen oder Bestellungen führen; das verursacht Reklamationen, Rücknahmen und Kosten.",
+       "Ohne geprüfte Lagerschnittstelle können Lieferzeiten oder Verfügbarkeiten falsch angezeigt werden; Kunden verlieren das Vertrauen und wenden sich an die Konkurrenz."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. Kriterien verfehlt, kritische Fehler offen (3 P.)",
+        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Bestellungen durch kritische Fehler, Kosten für Reklamationen (3 P.)",
         "punkte": 3
        },
        {
-        "text": "je stichhaltiges Argument, z. B. blockierte Tests nachholbar, Termin erreichbar (3 P.)",
+        "text": "je stichhaltiges Argument zu den Folgen, z. B. falsche Lieferzeiten ohne Lagerschnittstelle, Vertrauensverlust (3 P.)",
         "punkte": 3
        }
       ]
@@ -33056,7 +33163,7 @@
    "ausgangssituation": [
     "Ein Scrum-Team entwickelt die App des Radverleihs Speichenflott für Android und iOS. Im letzten Sprint hatte das Team 9 User Stories mit 34 Story Points eingeplant.",
     "Im Sprint Review zeigt sich: 7 Stories mit zusammen 28 Story Points erfüllen ihre Akzeptanzkriterien. Bei 2 dieser 7 Stories (zusammen 8 Story Points) fehlen aber Code-Review und automatisierte Tests. Die übrigen 2 Stories sind nicht fertig.",
-    "Die Velocity der beiden Sprints davor betrug 22 und 18 Story Points. Ab jetzt gilt eine Definition of Done."
+    "Die Velocity der beiden Sprints davor betrug 24 und 19 Story Points. Ab jetzt gilt eine Definition of Done."
    ],
    "aufgabe": {
     "titel": "Definition of Done für ein Scrum-Team",
@@ -33145,13 +33252,13 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Story Points",
-       "ergebnis": 20,
+       "ergebnis": 21,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "(22 + 18 + 20) / 3 = 20 Story Points",
-       "Planungswert für den nächsten Sprint etwa 20 Story Points"
+       "(24 + 19 + 20) / 3 = 63 / 3 = 21 Story Points",
+       "Planungswert für den nächsten Sprint etwa 21 Story Points"
       ],
       "hinweise": [
        {
@@ -33243,7 +33350,7 @@
    "firma": "Stadtbibliothek Bücherbrunn",
    "ausgangssituation": [
     "Die Stadtbibliothek Bücherbrunn zieht ihren Katalog und die laufenden Ausleihen aus einem alten System in eine neue SQL-Datenbank (SQLite) um. Im alten System gab es 48 210 Medien und 3 105 offene Ausleihen. Nach der Migration zählt die neue Datenbank 48 210 Medien und 3 098 Ausleihen.",
-    "Ein Ausschnitt der neuen Tabellen steht in Anlage 1. Im neuen Schema fehlt noch ein Fremdschlüssel."
+    "Ein Ausschnitt der neuen Tabellen steht in Anlage 1."
    ],
    "anlagen": [
     {
@@ -33482,7 +33589,7 @@
      "zeilen": [
       [
        "B1",
-       "SQL-Injection im Anmeldeformular",
+       "Abruf fremder Zeugnisse durch Ändern der Zeugnisnummer in der Adresse, ohne Anmeldung",
        "9,8"
       ],
       [
@@ -33628,12 +33735,12 @@
        "1"
       ],
       "loesung": [
-       "B1: Prepared Statements mit Parametern statt zusammengesetzter SQL-Texte, sofort.",
+       "B1: Der Server prüft bei jedem Abruf, ob das Zeugnis zum angemeldeten Elternkonto gehört, und verlangt eine Anmeldung; sofort beheben.",
        "B3: Ausgaben kontextgerecht kodieren und eine Content Security Policy setzen, vor dem Start."
       ],
       "hinweise": [
        {
-        "text": "B1: Prepared Statements",
+        "text": "B1: Anmeldung und Berechtigungsprüfung je Zeugnis auf dem Server",
         "punkte": 2
        },
        {
@@ -34212,7 +34319,8 @@
        "Wiederverwendbarkeit",
        "Analysierbarkeit",
        "Modifizierbarkeit",
-       "Testbarkeit"
+       "Testbarkeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -34319,7 +34427,7 @@
       "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Gesamtaufwand der drei Möglichkeiten in PT."
+       "Ergänzen Sie die Tabelle mit dem Gesamtaufwand der drei Möglichkeiten in PT für einen Zeitraum von 3 Jahren und von 5 Jahren."
       ],
       "punkte": 6,
       "antwort": {
@@ -34447,7 +34555,8 @@
        "Fehlertoleranz",
        "Wiederherstellbarkeit",
        "Reife",
-       "Fehlerfreiheit"
+       "Fehlerfreiheit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -34546,7 +34655,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nein: 99,17 % liegen unter 99,5 %; statt erlaubter 1,8 Stunden fiel das System 3 Stunden aus."
+       "Nein: Die erreichte Verfügbarkeit liegt unter der zugesagten Verfügbarkeit von 99,5 %; die Zusage gilt für jeden Monat."
       ],
       "hinweise": [
        {
@@ -34822,7 +34931,7 @@
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Woche",
+       "einheit": "Nummer der Woche",
        "ergebnis": 8,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -34879,7 +34988,8 @@
        "alle Testfälle mit hoher Priorität bestanden",
        "jede Anforderung durch mindestens einen bestandenen Testfall abgedeckt",
        "Zweigüberdeckung der Komponenten erreicht",
-       "kein offener Fehler der Klasse mittel in Kernfunktionen"
+       "kein offener Fehler der Klasse mittel in Kernfunktionen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -35155,7 +35265,7 @@
    "firma": "Stadtverwaltung Fliederbogen",
    "ausgangssituation": [
     "Für das neue Fachverfahren der Stadtverwaltung Fliederbogen (Anträge für Sondernutzungen wie Baustellen und Café-Tische) liegt ein Pflichtenheft mit 60 Seiten vor. Bevor programmiert wird, soll es in einer Inspektion geprüft werden.",
-    "Geplant sind 5 Teilnehmer (Moderator, Autor, zwei Gutachter, Protokollant), Vorbereitung mit 6 Seiten je Stunde je Teilnehmer, eine Sitzung von 2 Stunden mit allen und 4 Stunden für Nachbereitung und Nachprüfung durch den Moderator. Der Stundensatz beträgt 65 Euro.",
+    "Geplant sind 5 Teilnehmer (Moderator, Autor, zwei Gutachter, Protokollant), Vorbereitung mit 6 Seiten je Stunde je Teilnehmer, eine Sitzung von 2 Stunden mit allen und 4 Stunden für Nachbereitung und Nachprüfung durch den Moderator. Der Stundensatz beträgt 65 Euro. Ein Mangel, der erst im Betrieb auffällt, kostet die Stadt im Mittel 900 Euro (Korrektur, neue Bescheide, Widersprüche).",
     "In der Inspektion werden 32 Mängel gefunden, davon 5 schwere (widersprüchliche Gebührenregeln)."
    ],
    "aufgabe": {
@@ -35325,7 +35435,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Kosten je Mangel sind gering: ein Fehler in den Gebührenregeln, der erst im Betrieb auffällt, erzeugt falsche Bescheide und Widersprüche; die 5 schweren Mängel werden vor der Programmierung mit dem Fachamt geklärt."
+       "Die Kosten je Mangel liegen weit unter den 900 Euro für einen Mangel im Betrieb: ein Fehler in den Gebührenregeln, der erst im Betrieb auffällt, erzeugt falsche Bescheide und Widersprüche; die 5 schweren Mängel werden vor der Programmierung mit dem Fachamt geklärt."
       ],
       "hinweise": [
        {
@@ -35757,7 +35867,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie vier Sicherheitstestfälle für die Kurssuche mit Eingabe und erwartetem Ergebnis."
+       "Erstellen Sie vier weitere Sicherheitstestfälle für die Kurssuche mit Eingabe und erwartetem Ergebnis, die sich von den Eingaben aus aa) und ab) unterscheiden."
       ],
       "punkte": 8,
       "antwort": {
@@ -35765,26 +35875,27 @@
        "zeilen": 6
       },
       "loesung": [
-       "Nord: nur Excel Grundkurs.",
-       "x' OR 1=1 --: leeres Ergebnis oder Meldung ungültiger Ort, kein interner Kurs.",
        "<script>alert(1)</script>: Ablehnung, die Eingabe erscheint nirgends ungefiltert auf der Seite.",
-       "Eingabe mit 10 000 Zeichen: Ablehnung mit Meldung, kein Absturz, keine lange Antwortzeit."
+       "Eingabe mit 10 000 Zeichen: Ablehnung mit Meldung, kein Absturz, keine lange Antwortzeit.",
+       "Ort Ost (nicht in der Liste): Ablehnung mit verständlicher Meldung.",
+       "leere Eingabe: Ablehnung mit Meldung, keine Liste aller Kurse.",
+       "Nord' (mit Anführungszeichen): kein Datenbankfehler auf der Seite, Ablehnung."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. gültiger Ort (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Skript-Eingabe abgelehnt (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. SQL-Injection abgewehrt (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. überlange Eingabe ohne Absturz (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Skript-Eingabe (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. Ort außerhalb der Liste abgelehnt (2 P.)",
         "punkte": 2
        },
        {
-        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. überlange Eingabe (2 P.)",
+        "text": "je richtiger Testfall mit Eingabe und Ergebnis, z. B. leere Eingabe abgelehnt (2 P.)",
         "punkte": 2
        }
       ]
@@ -35802,7 +35913,7 @@
    "ausgangssituation": [
     "Der Paketdienst Flinkbote vergibt elfstellige Sendungsnummern. Die letzte Stelle ist eine Prüfziffer. Fahrer tippen Nummern oft von Hand ein, wenn ein Etikett beschädigt ist; falsche Nummern führen zu verlorenen Sendungen.",
     "Regel: Die ersten zehn Ziffern werden von links abwechselnd mit 3 und 1 gewichtet und addiert. Prüfziffer = (10 - Summe mod 10) mod 10.",
-    "Beispielnummer ohne Prüfziffer: 5207319846. Ein Fahrer vertauscht die Ziffern 9 und 8 und tippt 5207318946."
+    "Beispielnummer ohne Prüfziffer: 5207319846. Ein Fahrer tippt später die vollständige Nummer ein und vertauscht dabei die siebte und die achte Ziffer."
    ],
    "aufgabe": {
     "titel": "Prüfziffer von Sendungsnummern",
@@ -35864,7 +35975,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die gewichtete Summe der vertauschten Eingabe."
+       "Berechnen Sie die gewichtete Summe der ersten zehn Ziffern der vertauschten Eingabe."
       ],
       "punkte": 2,
       "antwort": {
@@ -35897,7 +36008,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja: Summe 85 ergibt Prüfziffer 5; da 5 nicht der Prüfziffer 3 entspricht, wird der Fehler erkannt."
+       "Ja: Die ersten zehn Ziffern der Eingabe 52073189463 ergeben die Summe 85 und damit die Prüfziffer 5; eingegeben ist aber die Prüfziffer 3, also wird die Nummer als ungültig erkannt."
       ],
       "hinweise": [
        {
@@ -36205,6 +36316,1004 @@
       "hinweise": [
        {
         "text": "geplanter Auftrag, Meldung statt stillem Löschen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u150",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 150,
+   "firma": "Kita-Verbund Pustelblume",
+   "ausgangssituation": [
+    "Der Kita-Verbund Pustelblume betreibt eine Web-Anwendung für die Anmeldung zu Kitaplätzen. Sie verwendet 56 Bibliotheken, davon 18 direkt eingebunden und 38 transitiv (über andere Bibliotheken eingebunden).",
+    "Ein Werkzeug zur Prüfung der Abhängigkeiten (Software Composition Analysis) meldet 7 Bibliotheken mit bekannten Schwachstellen (CVE), davon 5 transitiv eingebunden.",
+    "Für die fünf zuletzt behobenen Schwachstellen der Stufe hoch vergingen zwischen Veröffentlichung und Behebung 4, 9, 2, 15 und 10 Tage. Die Sicherheitsrichtlinie des Verbunds verlangt für Lücken der Stufe hoch eine Behebung innerhalb von 7 Tagen."
+   ],
+   "aufgabe": {
+    "titel": "Bekannte Lücken in den Abhängigkeiten der Kita-Anmeldung",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Lage bewerten und einen besseren Ablauf vorschlagen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was eine Software Bill of Materials (SBOM) ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine SBOM ist ein maschinenlesbares Verzeichnis aller Bestandteile einer Software mit Name, Version, Herkunft und Lizenz, etwa im Format CycloneDX oder SPDX. Mit ihr lässt sich bei einer neuen Lücke sofort feststellen, ob die eigene Software betroffen ist."
+      ],
+      "hinweise": [
+       {
+        "text": "maschinenlesbares Verzeichnis aller Bestandteile mit Version, Nutzen bei neuen Lücken",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum transitive Abhängigkeiten ein besonderes Risiko darstellen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Team hat transitive Bibliotheken nicht bewusst ausgewählt, kennt sie oft nicht und kann sie meist nur über ein Update der direkten Bibliothek aktualisieren."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht bewusst gewählt bzw. unbekannt, Update nur über die direkte Bibliothek",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Bibliotheken mit bekannten Schwachstellen (in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 12.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 / 56 = 0,125",
+       "12,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "7 durch 56",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der transitiv eingebundenen Bibliotheken an den Bibliotheken mit Schwachstellen (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 71.43,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 / 7 = 0,714285...",
+       "rund 71,43 %"
+      ],
+      "hinweise": [
+       {
+        "text": "5 durch 7",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Zeit bis zur Behebung (in Tagen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(4 + 9 + 2 + 15 + 10) / 5 = 40 / 5 = 8 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Tage durch 5",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Schwachstellen, bei denen die Frist der Richtlinie verletzt wurde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schwachstellen",
+       "ergebnis": 3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Über 7 Tage lagen 9, 15 und 10 Tage, also 3 Schwachstellen."
+      ],
+      "hinweise": [
+       {
+        "text": "jeden Wert mit 7 Tagen verglichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "be",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Verbund die Sicherheitsrichtlinie einhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: Der Mittelwert liegt über der Frist von 7 Tagen, und mehr als die Hälfte der Lücken der Stufe hoch blieb länger offen als erlaubt; die Richtlinie gilt für jeden einzelnen Fall, nicht nur im Mittel."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zur Einhaltung der Frist, z. B. Frist gilt je Einzelfall, mehrere Fälle überschritten (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte eines Ablaufs, mit dem bekannte Lücken künftig schneller erkannt und behoben werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Prüfung der Abhängigkeiten läuft bei jedem Build in der CI und zusätzlich täglich gegen den ausgelieferten Stand.",
+       "Ein Fund ab Stufe hoch lässt den Build scheitern und erzeugt automatisch ein Ticket mit Frist.",
+       "Ein Werkzeug schlägt Updates automatisch als Merge Request vor; die automatisierten Tests zeigen, ob das Update etwas zerstört."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Prüfung bei jedem Build und täglich (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. Build scheitert ab Stufe hoch, Ticket mit Frist (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Schritt mit Beschreibung, z. B. automatische Update-Vorschläge mit Tests (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u151",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 151,
+   "firma": "Weingut Kelterglanz",
+   "ausgangssituation": [
+    "Das Weingut Kelterglanz hat einen Onlineshop für Weine und Obstbrände entwickeln lassen. Im Vertrag ist vereinbart: Die Abnahme erfolgt, wenn alle 14 Muss-Kriterien erfüllt sind und mindestens 80 % der Punkte der Soll-Kriterien erreicht werden. Kann-Kriterien beeinflussen die Abnahme nicht.",
+    "Ergebnis des Abnahmetests: Muss-Kriterien 14 von 14 erfüllt (darunter die Altersprüfung: Wein ab 16 Jahren, Obstbrände ab 18 Jahren). Die Soll-Kriterien haben zusammen 120 Punkte, erreicht wurden 91 Punkte.",
+    "Nicht erfüllte Soll-Kriterien: Merkzettel (9 Punkte), Filter nach Rebsorte (4 Punkte), Versandstatus per E-Mail (7 Punkte), Kundenbewertungen (9 Punkte)."
+   ],
+   "aufgabe": {
+    "titel": "Abnahme des Onlineshops mit Muss- und Soll-Kriterien",
+    "punkte": 21,
+    "einleitung": [
+     "Sie begleiten die Abnahme für den Auftragnehmer."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Sinn der Einteilung in Muss-, Soll- und Kann-Kriterien."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Einteilung legt vor der Abnahme fest, was zwingend ist und was verhandelbar bleibt; so werden Streit und subjektive Entscheidungen bei der Abnahme vermieden."
+      ],
+      "hinweise": [
+       {
+        "text": "vorher festgelegt, was zwingend ist, vermeidet Streit bei der Abnahme",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie für jede der drei Stufen ein Beispiel aus einem Weinshop."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Muss: Bestellung mit Zahlung und Rechnung",
+       "Soll: Suche nach Weingut-Lage oder Jahrgang",
+       "Kann: Weinempfehlung passend zum Essen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Erfüllungsgrad der Soll-Kriterien (in Prozent). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "91 / 120 = 0,758333...",
+       "rund 75,83 %"
+      ],
+      "hinweise": [
+       {
+        "text": "91 durch 120",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Punkte bei den Soll-Kriterien mindestens fehlen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Punkte",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "80 % von 120 = 96 Punkte",
+       "96 - 91 = 5 Punkte"
+      ],
+      "hinweise": [
+       {
+        "text": "80 % von 120 Punkten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das nicht erfüllte Soll-Kriterium mit der kleinsten Punktzahl, das allein für die Abnahme reicht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Filter nach Rebsorte (4 Punkte) reicht allein nicht (95 Punkte).",
+       "Der Versandstatus per E-Mail (7 Punkte) reicht: 91 + 7 = 98 Punkte."
+      ],
+      "hinweise": [
+       {
+        "text": "Versandstatus per E-Mail",
+        "punkte": 1
+       },
+       {
+        "text": "Filter mit 4 Punkten als zu wenig erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Altersprüfung ein Muss-Kriterium ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Jugendschutzgesetz verbietet die Abgabe von Wein an Personen unter 16 Jahren und von Spirituosen wie Obstbränden unter 18 Jahren; bei Verstößen drohen dem Weingut Bußgelder."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zur gesetzlichen Pflicht, z. B. Jugendschutzgesetz mit Altersgrenzen 16 und 18, Bußgeld (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Testfälle mit Grenzwerten für die Altersprüfung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Obstbrand, Kunde wird am Testtag genau 18 Jahre alt: Bestellung erlaubt; einen Tag jünger: abgelehnt.",
+       "Wein, Kunde wird am Testtag genau 16 Jahre alt: erlaubt; einen Tag jünger: abgelehnt.",
+       "Bestellung ohne Geburtsdatum: abgelehnt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Obstbrand genau 18 Jahre erlaubt, einen Tag jünger abgelehnt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. Wein genau 16 Jahre erlaubt (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Testfall mit Eingabe und erwartetem Ergebnis, z. B. ohne Geburtsdatum abgelehnt (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u152",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 152,
+   "firma": "Softwarehaus Ölkanne",
+   "ausgangssituation": [
+    "Das Softwarehaus Ölkanne entwickelt eine Terminplanung für Kfz-Werkstätten. Fehler werden in einem Ticketsystem verfolgt.",
+    "Im letzten Quartal wurden 80 Fehlertickets geschlossen. Die Bearbeitungszeit vom Anlegen bis zum Schließen betrug zusammen 340 Tage. 14 dieser Tickets mussten nach dem Schließen wieder geöffnet werden, weil der Fehler noch auftrat.",
+    "Die Teamleitung möchte einen festen Ablauf für Fehlertickets einführen. Ziel ist eine Wiedereröffnungsquote von höchstens 10 %."
+   ],
+   "aufgabe": {
+    "titel": "Lebenszyklus und Kennzahlen der Fehlerverfolgung",
+    "punkte": 23,
+    "einleitung": [
+     "Sie unterstützen die Teamleitung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Zustände eines Lebenszyklus für Fehlertickets."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Neu",
+       "Zugewiesen",
+       "In Bearbeitung",
+       "Behoben",
+       "Nachgetestet",
+       "Geschlossen",
+       "Abgelehnt oder Wiedereröffnet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Übergänge in den Zustand „Wiedereröffnet“ mit Ausgangszustand und Auslöser."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Behoben -> Wiedereröffnet: Der Nachtest zeigt, dass der Fehler noch auftritt.",
+       "Geschlossen -> Wiedereröffnet: Der Fehler tritt nach der Auslieferung erneut auf; diesen Übergang zählt die Wiedereröffnungsquote."
+      ],
+      "hinweise": [
+       {
+        "text": "Behoben nach Wiedereröffnet, Nachtest schlägt fehl",
+        "punkte": 2
+       },
+       {
+        "text": "Geschlossen nach Wiedereröffnet, Fehler tritt nach Auslieferung erneut auf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Bearbeitungszeit eines Tickets (in Tagen). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 4.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "340 / 80 = 4,25 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Tage durch Zahl der Tickets",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wiedereröffnungsquote (in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 17.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 / 80 = 0,175",
+       "17,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "14 durch 80",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele der 80 Tickets höchstens wieder geöffnet werden dürften, um das Ziel einzuhalten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tickets",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 % von 80 = 8 Tickets"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % von 80",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Wiedereröffnungsquote ein Problem für das Softwarehaus darstellt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Fast jedes sechste Ticket wurde zu früh geschlossen; das kostet doppelte Arbeit, und die Werkstätten erleben denselben Fehler erneut, was dem Ruf schadet."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zu Folgen der Quote, z. B. doppelte Arbeit, Kunden erleben Fehler erneut (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, um die Wiedereröffnungsquote zu senken."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Ticket darf erst nach dem Nachtest durch eine andere Person als den Entwickler geschlossen werden.",
+       "Zu jeder Korrektur wird ein automatisierter Test geschrieben, der den Fehler nachstellt und in den Regressionstest aufgenommen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Nachtest durch eine andere Person (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. automatisierter Test je Korrektur im Regressionstest (2 P.)",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u153",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 153,
+   "firma": "Pflegedienst Herzenswärme",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Herzenswärme mit 35 Pflegekräften lässt eine Software für Tourenplanung und Pflegedokumentation entwickeln. Für den Systemtest wird eine Testumgebung in der Cloud gebraucht. Der Pflegedienst bietet an, eine Kopie seiner echten Patientendaten zu liefern.",
+    "Angebot des Cloud-Anbieters (vereinfacht): Server 0,38 Euro je Stunde, Speicher pauschal 18,00 Euro je Monat. Ein Monat hat 730 Stunden.",
+    "Variante A: Die Testumgebung läuft dauerhaft. Variante B: Sie wird nur an 21 Arbeitstagen je Monat für je 10 Stunden automatisch gestartet; der Speicher bleibt erhalten."
+   ],
+   "aufgabe": {
+    "titel": "Testumgebung und Testdaten für die Tourenplanung",
+    "punkte": 22,
+    "einleitung": [
+     "Sie planen die Testumgebung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Anforderungen an die Testumgebung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "produktionsnah (gleiche Versionen von Betriebssystem, Datenbank, Programmen)",
+       "getrennt von der Produktion",
+       "reproduzierbar per Skript, auf festen Datenstand zurücksetzbar",
+       "mobile Testgeräte (Tablets) und schlechte Funkverbindung nachstellbar",
+       "Zugriff nur für das Testteam",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Testumgebung von der Produktion getrennt sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Tests verändern Daten und können Fehler auslösen; ohne Trennung könnten echte Touren oder Pflegedokumentationen geändert oder gestört werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zur Trennung, z. B. Tests dürfen keine echten Daten ändern oder den Betrieb stören (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die echten Patientendaten für den Systemtest verwendet werden dürfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nein: Patientendaten sind Gesundheitsdaten und damit besondere Kategorien personenbezogener Daten nach Art. 9 DSGVO; für Tests fehlt die Rechtsgrundlage, und Entwickler und Tester erhielten Einblick, was der Datenminimierung widerspricht."
+      ],
+      "hinweise": [
+       {
+        "text": "je stichhaltiges Argument zum Datenschutz, z. B. Gesundheitsdaten nach Art. 9 DSGVO, keine Rechtsgrundlage, Datenminimierung (3 P.)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei bessere Lösungen für die Testdaten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Synthetische Testdaten erzeugen, die in Menge und Verteilung echten Daten ähneln (Touren, Diagnosen, Zeiten).",
+       "Daten vollständig anonymisieren, so dass keine Person mehr bestimmbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. synthetische Daten mit realistischer Verteilung (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Lösung mit Beschreibung, z. B. vollständige Anonymisierung (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten der Variante A (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 295.4,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "730 · 0,38 = 277,40 Euro",
+       "277,40 + 18,00 = 295,40 Euro je Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "730 Stunden mal 0,38 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Speicher addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten der Variante B (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 97.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "21 · 10 = 210 Stunden",
+       "210 · 0,38 = 79,80 Euro",
+       "79,80 + 18,00 = 97,80 Euro je Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "210 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Speicher addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis der Variante B im Jahr (in Euro). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2371.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "295,40 - 97,80 = 197,60 Euro je Monat",
+       "197,60 · 12 = 2 371,20 Euro im Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz mal 12",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u154",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Qualitätskontrolle",
+   "herkunft": 154,
+   "firma": "Privatbrauerei Sudkessel",
+   "ausgangssituation": [
+    "Die Privatbrauerei Sudkessel nutzt eine selbst entwickelte Software, die aus Rezepturen die Mengen von Malz, Hopfen und Wasser für jeden Sud berechnet. Der Braumeister klagt: Die Software ist manchmal falsch, und das Erstellen eines Sudprotokolls dauert zu lange.",
+    "Messungen der letzten drei Monate: 1 500 Berechnungen, davon 6 mit falscher Menge. Dauer für ein Sudprotokoll bei sechs beobachteten Suden: 14, 10, 8, 15, 9 und 10 Minuten.",
+    "Die Geschäftsführung wünscht für das nächste Jahr höchstens 0,1 % falsche Berechnungen und im Mittel höchstens 8 Minuten je Sudprotokoll."
+   ],
+   "aufgabe": {
+    "titel": "Qualitätsziele mit der GQM-Methode festlegen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie führen Qualitätsziele mit der Goal-Question-Metric-Methode (GQM) ein."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die GQM-Methode."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst wird ein Ziel (Goal) festgelegt, daraus werden Fragen (Questions) abgeleitet, die zeigen, ob das Ziel erreicht ist, und für jede Frage werden messbare Metriken bestimmt. So wird nur gemessen, was für ein Ziel gebraucht wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Ziel, daraus Fragen, je Frage messbare Metriken",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für das Ziel „Die Berechnung liefert zuverlässig richtige Mengen“ eine Frage und zwei Metriken."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Frage: Wie oft liefert die Berechnung eine falsche Menge?",
+       "Metrik: Anteil falscher Berechnungen an allen Berechnungen je Monat.",
+       "Metrik: Zahl der gemeldeten Fehler in der Berechnung je Release."
+      ],
+      "hinweise": [
+       {
+        "text": "passende Frage zum Ziel, z. B. Wie oft ist die Menge falsch? (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je passende, messbare Metrik, z. B. Anteil falscher Berechnungen je Monat (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je passende, messbare Metrik, z. B. gemeldete Berechnungsfehler je Release (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil fehlerfreier Berechnungen (in Prozent). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(1 500 - 6) / 1 500 = 1 494 / 1 500 = 0,996",
+       "99,6 %"
+      ],
+      "hinweise": [
+       {
+        "text": "fehlerfreie durch alle Berechnungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Dauer eines Sudprotokolls (in Minuten)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(14 + 10 + 8 + 15 + 9 + 10) / 6 = 66 / 6 = 11 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele falsche Berechnungen bei 1 500 Berechnungen höchstens erlaubt sind, um den Wunsch zu erfüllen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Berechnungen",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,1 % von 1 500 = 1,5",
+       "höchstens 1 falsche Berechnung (ganze Zahl, abgerundet)"
+      ],
+      "hinweise": [
+       {
+        "text": "0,1 % von 1 500",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Festlegungen: eine zur Erhebung und eine zum Bericht der Metriken."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Erhebung: Die Software protokolliert jede Berechnung; Korrekturen durch den Braumeister werden als Fehler markiert, die Dauer wird vom Öffnen bis zum Speichern des Protokolls gemessen.",
+       "Bericht: monatlich als Verlauf mit Zielwert-Linie, damit Verbesserungen nach jedem Release sichtbar werden."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Erhebung: jede Berechnung protokolliert, Korrekturen als Fehler markiert (2 P.)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Festlegung mit Beschreibung, z. B. Bericht: monatlicher Verlauf mit Zielwert-Linie (2 P.)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie eine Maßnahme, um die Dauer eines Sudprotokolls zu senken."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Software füllt Werte aus der Berechnung und den Messgeräten automatisch in das Protokoll ein, so dass der Braumeister nur noch prüft und ergänzt."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Erläuterung, z. B. Werte automatisch übernehmen statt abtippen (3 P.)",
         "punkte": 3
        }
       ]
