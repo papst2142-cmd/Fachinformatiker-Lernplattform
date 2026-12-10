@@ -6687,7 +6687,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT s.kasse, d.sk AS ticketart_sk FROM stg_eintritt s JOIN dim_ticketart d ON d.code = s.code",
-        "SELECT s.kasse, d.sk AS ticketart_sk FROM stg_eintritt s LEFT JOIN dim_ticketart d ON d.code = s.code"
+        "SELECT s.kasse, d.sk AS ticketart_sk FROM stg_eintritt s LEFT JOIN dim_ticketart d ON d.code = s.code",
+        "SELECT s.kasse, COALESCE(d.sk, -1) AS ticketart_sk FROM stg_eintritt s JOIN dim_ticketart d ON d.code = s.code"
        ]
       },
       "anlagen": [
@@ -8332,7 +8333,8 @@
        "gegenproben": [
         "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON k.ags = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner",
         "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, COUNT(k.kunde_nr) * 1000 / e.einwohner AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner",
-        "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000 FROM open_einwohner e JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner"
+        "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000 FROM open_einwohner e JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner",
+        "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000 / e.einwohner, 2) AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner"
        ]
       },
       "anlagen": [
@@ -8646,7 +8648,8 @@
        "punkte_ergebnis": 5,
        "gegenproben": [
         "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 8) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) / 10.0 AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) / 100.0 AS fett_prozent FROM roh",
-        "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) AS fett_prozent FROM roh"
+        "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) AS fett_prozent FROM roh",
+        "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) / 10 AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) / 100 AS fett_prozent FROM roh"
        ]
       },
       "anlagen": [
@@ -9949,7 +9952,8 @@
        "punkte_ergebnis": 6,
        "gegenproben": [
         "WITH alle AS (SELECT email AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT email, name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, COALESCE(c.name, n.name) AS name, n.ort FROM nr n LEFT JOIN crm c ON lower(c.email) = n.mail WHERE n.rn = 1",
-        "WITH alle AS (SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT lower(email), name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, n.name, n.ort FROM nr n WHERE n.rn = 1"
+        "WITH alle AS (SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT lower(email), name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, n.name, n.ort FROM nr n WHERE n.rn = 1",
+        "WITH alle AS (SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT lower(email), name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, COALESCE(c.name, n.name) AS name, n.ort FROM nr n JOIN crm c ON lower(c.email) = n.mail WHERE n.rn = 1"
        ]
       },
       "anlagen": [
@@ -12195,7 +12199,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT s.sendung_id, s.kunde_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE k.kunde_id IS NULL",
-        "SELECT s.sendung_id, s.kunde_id FROM sendung s JOIN kunde k ON k.kunde_id = s.kunde_id"
+        "SELECT s.sendung_id, s.kunde_id FROM sendung s JOIN kunde k ON k.kunde_id = s.kunde_id",
+        "SELECT s.sendung_id, s.kunde_id FROM sendung s JOIN kunde k ON k.kunde_id = s.kunde_id WHERE s.kunde_id IS NOT NULL AND k.kunde_id IS NULL"
        ]
       },
       "anlagen": [
@@ -12290,7 +12295,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT s.sendung_id FROM sendung s JOIN depot d ON d.depot_id = s.depot_id",
-        "SELECT s.sendung_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE k.kunde_id IS NULL"
+        "SELECT s.sendung_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE k.kunde_id IS NULL",
+        "SELECT s.sendung_id FROM sendung s JOIN depot d ON d.depot_id = s.depot_id WHERE d.depot_id IS NULL"
        ]
       },
       "anlagen": [
@@ -12729,15 +12735,13 @@
          "K1",
          {
           "loesung": [
-           "100 %",
-           "100",
-           "100%",
            "100,0 %",
            "100,0",
            "100,0%",
            "100.0",
            "100.0 %",
-           "100.0%"
+           "100.0%",
+           "100"
           ],
           "punkte": 1
          }
@@ -12760,15 +12764,13 @@
          "K3",
          {
           "loesung": [
-           "100 %",
-           "100",
-           "100%",
            "100,0 %",
            "100,0",
            "100,0%",
            "100.0",
            "100.0 %",
-           "100.0%"
+           "100.0%",
+           "100"
           ],
           "punkte": 1
          }
@@ -16310,7 +16312,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT id, ROUND((julianday(ende) - julianday(beginn)) * 1440) AS minuten, CASE WHEN julianday(ende) <= julianday(beginn) THEN 'unplausibel' WHEN (julianday(ende) - julianday(beginn)) * 1440 > 240 THEN 'prüfen' ELSE 'ok' END AS einstufung FROM einsatz",
-        "SELECT id, ROUND((julianday(ende) - julianday(beginn)) * 24) AS minuten, CASE WHEN ende IS NULL THEN 'fehlt' WHEN julianday(ende) <= julianday(beginn) THEN 'unplausibel' WHEN (julianday(ende) - julianday(beginn)) * 24 > 240 THEN 'prüfen' ELSE 'ok' END AS einstufung FROM einsatz"
+        "SELECT id, ROUND((julianday(ende) - julianday(beginn)) * 24) AS minuten, CASE WHEN ende IS NULL THEN 'fehlt' WHEN julianday(ende) <= julianday(beginn) THEN 'unplausibel' WHEN (julianday(ende) - julianday(beginn)) * 24 > 240 THEN 'prüfen' ELSE 'ok' END AS einstufung FROM einsatz",
+        "SELECT id, ROUND((julianday(ende) - julianday(beginn)) * 1440) AS minuten, CASE WHEN ende IS NULL THEN 'fehlt' WHEN julianday(ende) < julianday(beginn) THEN 'unplausibel' WHEN (julianday(ende) - julianday(beginn)) * 1440 > 240 THEN 'prüfen' ELSE 'ok' END AS einstufung FROM einsatz"
        ]
       },
       "anlagen": [
@@ -17515,6 +17518,15 @@
          2,
          2.2,
          null
+        ],
+        [
+         "P9",
+         "B108",
+         "10:20",
+         2,
+         1,
+         0.38,
+         null
         ]
        ]
       }
@@ -17592,7 +17604,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT p.pos, CASE WHEN p.menge < 0 THEN 'Fehler: Storno ohne Bezug' WHEN ABS(p.einzelpreis - a.preis) > 0.1 * a.preis THEN 'Fehler: Preis' WHEN p.zeit < '06:00' OR p.zeit > '18:30' THEN 'Fehler: Uhrzeit' WHEN p.menge > 50 THEN 'Hinweis: Menge' ELSE 'ok' END AS pruefung FROM position p JOIN artikel a ON a.artnr = p.artnr",
-        "SELECT p.pos, CASE WHEN p.menge < 0 AND p.storno_ref IS NULL THEN 'Fehler: Storno ohne Bezug' WHEN ABS(p.einzelpreis - a.preis) > 0.1 * a.preis THEN 'Fehler: Preis' WHEN p.zeit < '06:00' OR p.zeit > '18:30' THEN 'Fehler: Uhrzeit' ELSE 'ok' END AS pruefung FROM position p JOIN artikel a ON a.artnr = p.artnr"
+        "SELECT p.pos, CASE WHEN p.menge < 0 AND p.storno_ref IS NULL THEN 'Fehler: Storno ohne Bezug' WHEN ABS(p.einzelpreis - a.preis) > 0.1 * a.preis THEN 'Fehler: Preis' WHEN p.zeit < '06:00' OR p.zeit > '18:30' THEN 'Fehler: Uhrzeit' ELSE 'ok' END AS pruefung FROM position p JOIN artikel a ON a.artnr = p.artnr",
+        "SELECT p.pos, CASE WHEN p.menge < 0 AND p.storno_ref IS NULL THEN 'Fehler: Storno ohne Bezug' WHEN (p.einzelpreis - a.preis) > 0.1 * a.preis THEN 'Fehler: Preis' WHEN p.zeit < '06:00' OR p.zeit > '18:30' THEN 'Fehler: Uhrzeit' WHEN p.menge > 50 THEN 'Hinweis: Menge' ELSE 'ok' END AS pruefung FROM position p JOIN artikel a ON a.artnr = p.artnr"
        ]
       },
       "anlagen": [
@@ -17609,7 +17622,7 @@
        "  END AS pruefung",
        "FROM position p JOIN artikel a ON a.artnr = p.artnr",
        "ORDER BY p.pos;",
-       "Ergebnis: P1 ok, P2 ok, P3 Fehler: Storno ohne Bezug, P4 ok, P5 Fehler: Uhrzeit, P6 Fehler: Preis, P7 Hinweis: Menge, P8 Fehler: Uhrzeit."
+       "Ergebnis: P1 ok, P2 ok, P3 Fehler: Storno ohne Bezug, P4 ok, P5 Fehler: Uhrzeit, P6 Fehler: Preis, P7 Hinweis: Menge, P8 Fehler: Uhrzeit, P9 Fehler: Preis (0,38 statt 3,80 Euro)."
       ],
       "hinweise": [
        {
@@ -17805,7 +17818,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT matrikel, COUNT(*) AS personen FROM studierende GROUP BY matrikel HAVING COUNT(*) > 1",
-        "SELECT matrikel, COUNT(DISTINCT matrikel) AS personen FROM studierende GROUP BY name, geburtsdatum HAVING COUNT(DISTINCT matrikel) > 1"
+        "SELECT matrikel, COUNT(DISTINCT matrikel) AS personen FROM studierende GROUP BY name, geburtsdatum HAVING COUNT(DISTINCT matrikel) > 1",
+        "SELECT matrikel, COUNT(name || '|' || geburtsdatum) AS personen FROM studierende GROUP BY matrikel HAVING COUNT(name || '|' || geburtsdatum) > 1"
        ]
       },
       "anlagen": [
@@ -17876,7 +17890,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT name, geburtsdatum, COUNT(*) AS nummern FROM studierende GROUP BY name, geburtsdatum HAVING COUNT(*) > 1",
-        "SELECT name, geburtsdatum, COUNT(DISTINCT matrikel) AS nummern FROM studierende GROUP BY name HAVING COUNT(*) > 0"
+        "SELECT name, geburtsdatum, COUNT(DISTINCT matrikel) AS nummern FROM studierende GROUP BY name HAVING COUNT(*) > 0",
+        "SELECT name, geburtsdatum, COUNT(matrikel) AS nummern FROM studierende GROUP BY name, geburtsdatum HAVING COUNT(matrikel) > 1"
        ]
       },
       "anlagen": [
@@ -18345,13 +18360,7 @@
            "3,90m²",
            "3.90",
            "3.90 m²",
-           "3.90m²",
-           "3,9",
-           "3,9 m²",
-           "3,9m²",
-           "3.9",
-           "3.9 m²",
-           "3.9m²"
+           "3.90m²"
           ],
           "punkte": 1
          }
@@ -18369,22 +18378,7 @@
            "1.00 Euro",
            "1.00Euro",
            "1.00 €",
-           "1.00€",
-           "1",
-           "1 Euro",
-           "1Euro",
-           "1 €",
-           "1€",
-           "1,0",
-           "1,0 Euro",
-           "1,0Euro",
-           "1,0 €",
-           "1,0€",
-           "1.0",
-           "1.0 Euro",
-           "1.0Euro",
-           "1.0 €",
-           "1.0€"
+           "1.00€"
           ],
           "punkte": 1
          },
@@ -18398,13 +18392,7 @@
            "27.00m²",
            "27",
            "27 m²",
-           "27m²",
-           "27,0",
-           "27,0 m²",
-           "27,0m²",
-           "27.0",
-           "27.0 m²",
-           "27.0m²"
+           "27m²"
           ],
           "punkte": 1
          }
@@ -18433,13 +18421,7 @@
            "7,80m²",
            "7.80",
            "7.80 m²",
-           "7.80m²",
-           "7,8",
-           "7,8 m²",
-           "7,8m²",
-           "7.8",
-           "7.8 m²",
-           "7.8m²"
+           "7.80m²"
           ],
           "punkte": 1
          }
@@ -20037,7 +20019,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT a.id, a.plz, a.ort FROM adresse a LEFT JOIN referenz r ON r.plz = a.plz AND r.ort = a.ort WHERE r.plz IS NULL",
-        "SELECT a.id, a.plz, a.ort FROM adresse a LEFT JOIN referenz r ON r.plz = a.plz WHERE r.plz IS NULL"
+        "SELECT a.id, a.plz, a.ort FROM adresse a LEFT JOIN referenz r ON r.plz = a.plz WHERE r.plz IS NULL",
+        "SELECT a.id, a.plz, a.ort FROM adresse a JOIN referenz r ON r.plz = a.plz AND r.ort = a.ort WHERE r.plz IS NULL AND a.plz IN (SELECT plz FROM referenz)"
        ]
       },
       "anlagen": [
@@ -20330,30 +20313,12 @@
            "-20.00",
            "-20.00 %",
            "-20.00%",
-           "-20",
-           "-20 %",
-           "-20%",
            "−20,00",
            "−20,00 %",
            "−20,00%",
            "−20.00",
            "−20.00 %",
-           "−20.00%",
-           "−20",
-           "−20 %",
-           "−20%",
-           "-20,0",
-           "-20,0 %",
-           "-20,0%",
-           "-20.0",
-           "-20.0 %",
-           "-20.0%",
-           "−20,0",
-           "−20,0 %",
-           "−20,0%",
-           "−20.0",
-           "−20.0 %",
-           "−20.0%"
+           "−20.00%"
           ],
           "punkte": 1
          }
@@ -20369,24 +20334,12 @@
            "1.50",
            "1.50 %",
            "1.50%",
-           "1,5",
-           "1,5 %",
-           "1,5%",
-           "1.5",
-           "1.5 %",
-           "1.5%",
            "+1,50",
            "+1,50 %",
            "+1,50%",
            "+1.50",
            "+1.50 %",
-           "+1.50%",
-           "+1,5",
-           "+1,5 %",
-           "+1,5%",
-           "+1.5",
-           "+1.5 %",
-           "+1.5%"
+           "+1.50%"
           ],
           "punkte": 1
          }
@@ -20543,16 +20496,6 @@
            "-41.80Euro",
            "-41.80 €",
            "-41.80€",
-           "-41,8",
-           "-41,8 Euro",
-           "-41,8Euro",
-           "-41,8 €",
-           "-41,8€",
-           "-41.8",
-           "-41.8 Euro",
-           "-41.8Euro",
-           "-41.8 €",
-           "-41.8€",
            "−41,80",
            "−41,80 Euro",
            "−41,80Euro",
@@ -20562,17 +20505,7 @@
            "−41.80 Euro",
            "−41.80Euro",
            "−41.80 €",
-           "−41.80€",
-           "−41,8",
-           "−41,8 Euro",
-           "−41,8Euro",
-           "−41,8 €",
-           "−41,8€",
-           "−41.8",
-           "−41.8 Euro",
-           "−41.8Euro",
-           "−41.8 €",
-           "−41.8€"
+           "−41.80€"
           ],
           "punkte": 1
          }
@@ -20591,16 +20524,6 @@
            "7.50Euro",
            "7.50 €",
            "7.50€",
-           "7,5",
-           "7,5 Euro",
-           "7,5Euro",
-           "7,5 €",
-           "7,5€",
-           "7.5",
-           "7.5 Euro",
-           "7.5Euro",
-           "7.5 €",
-           "7.5€",
            "+7,50",
            "+7,50 Euro",
            "+7,50Euro",
@@ -20610,17 +20533,7 @@
            "+7.50 Euro",
            "+7.50Euro",
            "+7.50 €",
-           "+7.50€",
-           "+7,5",
-           "+7,5 Euro",
-           "+7,5Euro",
-           "+7,5 €",
-           "+7,5€",
-           "+7.5",
-           "+7.5 Euro",
-           "+7.5Euro",
-           "+7.5 €",
-           "+7.5€"
+           "+7.50€"
           ],
           "punkte": 1
          }
@@ -20639,11 +20552,6 @@
            "-360.00Euro",
            "-360.00 €",
            "-360.00€",
-           "-360",
-           "-360 Euro",
-           "-360Euro",
-           "-360 €",
-           "-360€",
            "−360,00",
            "−360,00 Euro",
            "−360,00Euro",
@@ -20653,32 +20561,7 @@
            "−360.00 Euro",
            "−360.00Euro",
            "−360.00 €",
-           "−360.00€",
-           "−360",
-           "−360 Euro",
-           "−360Euro",
-           "−360 €",
-           "−360€",
-           "-360,0",
-           "-360,0 Euro",
-           "-360,0Euro",
-           "-360,0 €",
-           "-360,0€",
-           "-360.0",
-           "-360.0 Euro",
-           "-360.0Euro",
-           "-360.0 €",
-           "-360.0€",
-           "−360,0",
-           "−360,0 Euro",
-           "−360,0Euro",
-           "−360,0 €",
-           "−360,0€",
-           "−360.0",
-           "−360.0 Euro",
-           "−360.0Euro",
-           "−360.0 €",
-           "−360.0€"
+           "−360.00€"
           ],
           "punkte": 1
          }
@@ -20697,11 +20580,6 @@
            "130.00Euro",
            "130.00 €",
            "130.00€",
-           "130",
-           "130 Euro",
-           "130Euro",
-           "130 €",
-           "130€",
            "+130,00",
            "+130,00 Euro",
            "+130,00Euro",
@@ -20711,22 +20589,7 @@
            "+130.00 Euro",
            "+130.00Euro",
            "+130.00 €",
-           "+130.00€",
-           "+130",
-           "+130 Euro",
-           "+130Euro",
-           "+130 €",
-           "+130€",
-           "130,0",
-           "130,0 Euro",
-           "130,0Euro",
-           "130,0 €",
-           "130,0€",
-           "130.0",
-           "130.0 Euro",
-           "130.0Euro",
-           "130.0 €",
-           "130.0€"
+           "+130.00€"
           ],
           "punkte": 1
          }
@@ -21303,6 +21166,20 @@
          "2026-10-12 16:50",
          11.0,
          "Stadt"
+        ],
+        [
+         "F8",
+         "2026-10-12 17:05",
+         "2026-10-12 17:05",
+         3.0,
+         "Stadt"
+        ],
+        [
+         "F9",
+         "2026-10-12 17:30",
+         "2026-10-12 17:45",
+         6.0,
+         "Stadt"
         ]
        ]
       }
@@ -21430,7 +21307,8 @@
        "gegenproben": [
         "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND (julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90)",
         "SELECT id, CASE WHEN julianday(ende) <= julianday(start) THEN NULL ELSE ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) END AS kmh FROM fahrt WHERE julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90",
-        "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND km / ((julianday(ende) - julianday(start)) * 24) BETWEEN 5 AND 90"
+        "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND km / ((julianday(ende) - julianday(start)) * 24) BETWEEN 5 AND 90",
+        "SELECT id, CASE WHEN julianday(ende) < julianday(start) THEN NULL ELSE ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) END AS kmh FROM fahrt WHERE art = 'Stadt' AND (julianday(ende) < julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90)"
        ]
       },
       "anlagen": [
@@ -21445,7 +21323,7 @@
        "  AND (julianday(ende) <= julianday(start)",
        "    OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90);",
        "julianday(ende) - julianday(start) liefert Tage, mal 24 ergibt Stunden.",
-       "Ergebnis: F2 mit 900,0 km/h, F3 mit 0,0 km/h und F5 mit NULL (negative Dauer)."
+       "Ergebnis: F2 mit 900,0 km/h, F3 mit 0,0 km/h, F5 mit NULL (negative Dauer) und F8 mit NULL (Dauer 0)."
       ],
       "hinweise": [
        {
@@ -21476,11 +21354,11 @@
        "1"
       ],
       "loesung": [
-       "Stadtfahrten F1 bis F5 und F7; plausibel F1, F4 und F7: 3 von 6 = 50 %"
+       "Stadtfahrten F1 bis F5 und F7 bis F9; plausibel F1, F4, F7 und F9: 4 von 8 = 50 %"
       ],
       "hinweise": [
        {
-        "text": "sechs Stadtfahrten, F6 nicht mitgezählt",
+        "text": "acht Stadtfahrten, F6 nicht mitgezählt",
         "punkte": 1
        }
       ]
@@ -22712,7 +22590,9 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT b.qnr, b.summe, SUM(s.betrag) AS einzel FROM bestaetigung b JOIN spende s ON s.qnr = b.qnr GROUP BY b.qnr, b.summe HAVING ABS(b.summe - SUM(s.betrag)) > 0.005",
-        "SELECT b.qnr, b.summe, COALESCE(SUM(s.betrag), 0) AS einzel FROM bestaetigung b LEFT JOIN spende s ON s.qnr = b.qnr GROUP BY b.qnr, b.summe HAVING ABS(b.summe - COALESCE(SUM(s.betrag), 0)) <= 0.005"
+        "SELECT b.qnr, b.summe, COALESCE(SUM(s.betrag), 0) AS einzel FROM bestaetigung b LEFT JOIN spende s ON s.qnr = b.qnr GROUP BY b.qnr, b.summe HAVING ABS(b.summe - COALESCE(SUM(s.betrag), 0)) <= 0.005",
+        "SELECT b.qnr, b.summe, COALESCE(SUM(s.betrag), 0) AS einzel FROM bestaetigung b LEFT JOIN spende s ON s.qnr = b.qnr GROUP BY b.qnr, b.summe HAVING (b.summe - COALESCE(SUM(s.betrag), 0)) > 0.005",
+        "SELECT b.qnr, b.summe, COALESCE(SUM(s.betrag), 0) AS einzel FROM bestaetigung b JOIN spende s ON s.qnr = b.qnr GROUP BY b.qnr, b.summe HAVING ABS(b.summe - COALESCE(SUM(s.betrag), 0)) > 0.005"
        ]
       },
       "anlagen": [
@@ -23066,7 +22946,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) < datetime('2026-10-20 12:00:00', '-30 minutes')",
-        "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s LEFT JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) IS NULL OR MAX(m.zeitpunkt) <= datetime('2026-10-20 12:00:00', '-30 minutes')"
+        "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s LEFT JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) IS NULL OR MAX(m.zeitpunkt) <= datetime('2026-10-20 12:00:00', '-30 minutes')",
+        "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) IS NULL OR MAX(m.zeitpunkt) < datetime('2026-10-20 12:00:00', '-30 minutes')"
        ]
       },
       "anlagen": [
@@ -23330,13 +23211,7 @@
            "99,70%",
            "99.70",
            "99.70 %",
-           "99.70%",
-           "99,7",
-           "99,7 %",
-           "99,7%",
-           "99.7",
-           "99.7 %",
-           "99.7%"
+           "99.70%"
           ],
           "punkte": 1
          },
@@ -23356,13 +23231,7 @@
            "95,50%",
            "95.50",
            "95.50 %",
-           "95.50%",
-           "95,5",
-           "95,5 %",
-           "95,5%",
-           "95.5",
-           "95.5 %",
-           "95.5%"
+           "95.50%"
           ],
           "punkte": 1
          },
@@ -24242,10 +24111,7 @@
            "6,00%",
            "6.00",
            "6.00 %",
-           "6.00%",
-           "6",
-           "6 %",
-           "6%"
+           "6.00%"
           ],
           "punkte": 1
          }
@@ -24661,9 +24527,7 @@
          {
           "loesung": [
            "0,80",
-           "0.80",
-           "0,8",
-           "0.8"
+           "0.80"
           ],
           "punkte": 1
          }
@@ -24999,7 +24863,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT t.schueler FROM teilnahme t JOIN lastschrift l ON l.schueler = t.schueler",
-        "SELECT l.schueler FROM lastschrift l LEFT JOIN teilnahme t ON t.schueler = l.schueler WHERE t.schueler IS NULL"
+        "SELECT l.schueler FROM lastschrift l LEFT JOIN teilnahme t ON t.schueler = l.schueler WHERE t.schueler IS NULL",
+        "SELECT t.schueler FROM teilnahme t JOIN lastschrift l ON l.schueler = t.schueler WHERE l.schueler IS NULL"
        ]
       },
       "anlagen": [
@@ -25034,7 +24899,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT l.schueler FROM lastschrift l JOIN teilnahme t ON t.schueler = l.schueler",
-        "SELECT t.schueler FROM teilnahme t LEFT JOIN lastschrift l ON l.schueler = t.schueler WHERE l.schueler IS NULL"
+        "SELECT t.schueler FROM teilnahme t LEFT JOIN lastschrift l ON l.schueler = t.schueler WHERE l.schueler IS NULL",
+        "SELECT l.schueler FROM lastschrift l JOIN teilnahme t ON t.schueler = l.schueler WHERE t.schueler IS NULL"
        ]
       },
       "anlagen": [
@@ -26575,7 +26441,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr WHERE k.region = 'Nord' AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY k.kd_nr, k.name",
-        "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY k.kd_nr, k.name"
+        "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k LEFT JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY k.kd_nr, k.name",
+        "SELECT k.kd_nr, k.name, COUNT(a.auf_nr) AS auftraege, COALESCE(SUM(a.netto), 0) AS umsatz_2026 FROM kunde k JOIN auftrag a ON a.kd_nr = k.kd_nr AND a.datum BETWEEN '2026-01-01' AND '2026-12-31' WHERE k.region = 'Nord' GROUP BY k.kd_nr, k.name"
        ]
       },
       "anlagen": [
@@ -27413,12 +27280,6 @@
          "2",
          {
           "loesung": [
-           "0,04",
-           "0,04 %",
-           "0,04%",
-           "0.04",
-           "0.04 %",
-           "0.04%",
            "0,0400",
            "0,0400 %",
            "0,0400%",
@@ -27430,12 +27291,6 @@
          },
          {
           "loesung": [
-           "99,96",
-           "99,96 %",
-           "99,96%",
-           "99.96",
-           "99.96 %",
-           "99.96%",
            "99,9600",
            "99,9600 %",
            "99,9600%",
@@ -30108,6 +29963,12 @@
          "stauplan",
          0,
          0
+        ],
+        [
+         11,
+         "liegedauer",
+         5,
+         1
         ]
        ]
       }
@@ -30187,7 +30048,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT ROUND(100.0 * SUM(CASE WHEN geklickt = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne FROM suche",
-        "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(DISTINCT begriff), 1) AS anteil_ohne FROM suche"
+        "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(DISTINCT begriff), 1) AS anteil_ohne FROM suche",
+        "SELECT ROUND(100 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne FROM suche"
        ]
       },
       "anlagen": [
@@ -30196,7 +30058,7 @@
       "loesung": [
        "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne",
        "FROM suche;",
-       "Ergebnis: 5 von 10 Suchen, also 50.0 %."
+       "Ergebnis: 5 von 11 Suchen, also 45.5 %."
       ],
       "hinweise": [
        {
@@ -30258,7 +30120,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche",
-        "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche WHERE treffer = 0"
+        "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche WHERE treffer = 0",
+        "SELECT ROUND(100 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche WHERE treffer > 0"
        ]
       },
       "anlagen": [
@@ -30268,7 +30131,7 @@
        "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate",
        "FROM suche",
        "WHERE treffer > 0;",
-       "Ergebnis: 4 von 5 Suchen mit Treffern, also 80.0 %; nur bei schiffsanlauf wurde kein Treffer angeklickt."
+       "Ergebnis: 5 von 6 Suchen mit Treffern, also 83.3 %; nur bei schiffsanlauf wurde kein Treffer angeklickt."
       ],
       "hinweise": [
        {
@@ -30376,6 +30239,11 @@
          105,
          "Fuchs",
          null
+        ],
+        [
+         106,
+         "Graf",
+         "2026-09-30"
         ]
        ]
       },
@@ -30437,6 +30305,12 @@
          105,
          1,
          "2026-09-25"
+        ],
+        [
+         "graf",
+         106,
+         1,
+         "2026-09-30"
         ]
        ]
       }
@@ -30507,7 +30381,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE m.austritt IS NOT NULL AND m.austritt <= '2026-09-30'",
-        "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE k.aktiv = 1"
+        "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE k.aktiv = 1",
+        "SELECT k.login FROM konto k JOIN mitarbeiter m ON m.pers_nr = k.pers_nr WHERE k.aktiv = 1 AND m.austritt IS NOT NULL AND m.austritt < '2026-09-30'"
        ]
       },
       "anlagen": [
@@ -30517,7 +30392,7 @@
        "SELECT k.login FROM konto k",
        "JOIN mitarbeiter m ON m.pers_nr = k.pers_nr",
        "WHERE k.aktiv = 1 AND m.austritt IS NOT NULL AND m.austritt <= '2026-09-30';",
-       "Ergebnis: bauer. Das Konto engel ist bereits deaktiviert."
+       "Ergebnis: bauer und graf (Austritt am Stichtag). Das Konto engel ist bereits deaktiviert."
       ],
       "hinweise": [
        {
@@ -32651,6 +32526,16 @@
          "2026-10-06 08:15",
          200,
          165
+        ],
+        [
+         "2026-10-06 08:20",
+         200,
+         2000
+        ],
+        [
+         "2026-10-06 08:25",
+         200,
+         310
         ]
        ]
       }
@@ -32730,7 +32615,9 @@
        "punkte_ergebnis": 4,
        "gegenproben": [
         "SELECT date(zeitpunkt) AS tag, COUNT(*) AS pruefungen, SUM(CASE WHEN status_code = 200 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)",
-        "SELECT date(zeitpunkt) AS tag, COUNT(status_code) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(status_code), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)"
+        "SELECT date(zeitpunkt) AS tag, COUNT(status_code) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(status_code), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)",
+        "SELECT date(zeitpunkt) AS tag, COUNT(*) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)",
+        "SELECT date(zeitpunkt) AS tag, COUNT(*) AS pruefungen, SUM(CASE WHEN status_code = 200 AND antwort_ms < 2000 THEN 1 ELSE 0 END) AS erfolgreich, ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms < 2000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote FROM pruefung GROUP BY date(zeitpunkt)"
        ]
       },
       "anlagen": [
@@ -32743,7 +32630,7 @@
        "  ROUND(100.0 * SUM(CASE WHEN status_code = 200 AND antwort_ms <= 2000 THEN 1 ELSE 0 END) / COUNT(*), 1) AS quote",
        "FROM pruefung",
        "GROUP BY date(zeitpunkt);",
-       "Ergebnis: 2026-10-05 | 5 | 3 | 60.0 und 2026-10-06 | 4 | 3 | 75.0. Zeilen mit NULL ergeben in der CASE-Bedingung nicht wahr und zählen als nicht erfolgreich."
+       "Ergebnis: 2026-10-05 | 5 | 3 | 60.0 und 2026-10-06 | 6 | 5 | 83.3. Zeilen mit NULL ergeben in der CASE-Bedingung nicht wahr und zählen als nicht erfolgreich."
       ],
       "hinweise": [
        {
@@ -33549,7 +33436,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT l.bezeichnung, ROUND(SUM(f.minuten) / 60.0, 2) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id GROUP BY l.bezeichnung",
-        "SELECT l.bezeichnung, SUM(f.minuten) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id JOIN dim_zeit z ON z.datum_id = f.datum_id WHERE z.monat = '2026-09' GROUP BY l.bezeichnung"
+        "SELECT l.bezeichnung, SUM(f.minuten) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id JOIN dim_zeit z ON z.datum_id = f.datum_id WHERE z.monat = '2026-09' GROUP BY l.bezeichnung",
+        "SELECT l.bezeichnung, ROUND(SUM(f.minuten) / 60, 2) AS stunden FROM fakt_einsatz f JOIN dim_leistung l ON l.leistung_id = f.leistung_id JOIN dim_zeit z ON z.datum_id = f.datum_id WHERE z.monat = '2026-09' GROUP BY l.bezeichnung"
        ]
       },
       "anlagen": [
@@ -33777,9 +33665,7 @@
          {
           "loesung": [
            "6,50",
-           "6.50",
-           "6,5",
-           "6.5"
+           "6.50"
           ],
           "punkte": 1
          }
@@ -33789,9 +33675,7 @@
          {
           "loesung": [
            "7,60",
-           "7.60",
-           "7,6",
-           "7.6"
+           "7.60"
           ],
           "punkte": 1
          }
