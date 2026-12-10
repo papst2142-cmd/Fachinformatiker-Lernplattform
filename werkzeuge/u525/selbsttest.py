@@ -223,6 +223,18 @@ ZUSATZ = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-58 auf ganze abgerundet braucht 0", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Pakete, auf ganze Pakete abgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 Pakete"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 1 auf eine ganze Zahl gerundet braucht 0,5", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie den Faktor, auf eine ganze Zahl gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.005))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 1 auf eine ganze Zahl aufgerundet braucht 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server, auf eine ganze Zahl aufgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 2 nicht auf ganze runden braucht die verlangte Stelle", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Auftraege pro Monat (eine Nachkommastelle, nicht auf ganze Auftraege runden)."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12.5),
+        _set(["aufgabe", "a", "loesung"], ["12,5 Auftraege"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "ganze nur im Zwischenschritt, Ergebnis zwei Nachkommastellen braucht 0,005", _mehrere(
+        _set(["aufgabe", "a", "text"], "Die Leitung rundet die PT auf eine ganze Zahl auf. Berechnen Sie den Preis in €. Runden Sie auf zwei Nachkommastellen."), _set(["aufgabe", "a", "antwort", "ergebnis"], 114920.0),
+        _set(["aufgabe", "a", "loesung"], ["169 · 680,00 € = 114.920,00 €"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
     ("UP-17/UP-28 Geld und Zahlen", "UP-28 1 Betrag ohne zwei Stellen im Rechenweg", _set(["aufgabe", "a", "loesung"], ["45 € + 3 € = 48 €"])),
@@ -269,6 +281,18 @@ NEGATIV = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-58 'Runden Sie auf ganze Pakete ab.' mit 0", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Pakete. Runden Sie auf ganze Pakete ab."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 Pakete"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 1 kaufmaennisch gerundet auf eine ganze Zahl mit 0,5", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie den Rohwert, kaufmännisch gerundet auf eine ganze Zahl."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.5))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 1 auf eine ganze Zahl aufgerundet mit 0", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Server, auf eine ganze Zahl aufgerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
+        _set(["aufgabe", "a", "loesung"], ["12 Server"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-59 2 nicht auf ganze runden, eine Nachkommastelle mit 0,05", _mehrere(
+        _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Auftraege pro Monat (eine Nachkommastelle, nicht auf ganze Auftraege runden)."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12.5),
+        _set(["aufgabe", "a", "loesung"], ["12,5 Auftraege"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.05))),
+    ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "ganze nur im Zwischenschritt, Ergebnis zwei Nachkommastellen mit 0,005", _mehrere(
+        _set(["aufgabe", "a", "text"], "Die Leitung rundet die PT auf eine ganze Zahl auf. Berechnen Sie den Preis in €. Runden Sie auf zwei Nachkommastellen."), _set(["aufgabe", "a", "antwort", "ergebnis"], 114920.0),
+        _set(["aufgabe", "a", "loesung"], ["169 · 680,00 € = 114.920,00 €"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.005))),
 ]
 
 

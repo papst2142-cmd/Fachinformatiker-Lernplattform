@@ -314,10 +314,16 @@ def vorgabe(text):
 
 def toleranz_soll(an, text):
     """(soll, stellen): halbe letzte Stelle der Anzeige (P12-769 A1), nie aus dem gespeicherten Wert."""
-    if re.search(r"\bauf ganze\b", text):  # UP-18 A3, UP-10 Punkt 3: "auf ganze ... gerundet" = halbe Einheit
+    # UP-59 Auflage 1: auch "auf eine ganze Zahl (gerundet)"; Auflage 2: "nicht auf ganze ... runden" ist keine Rundung auf ganze
+    # (dann gilt die verlangte Stelle, z. B. "eine Nachkommastelle" = 0,05)
+    # Selbst gefunden (si_b1_u261 e): "rundet die PT auf eine ganze Zahl auf ... Runden Sie auf zwei Nachkommastellen" -
+    # die ausdrueckliche Stellen-Vorgabe gilt fuer das Ergebnis, "ganze" nur fuer einen Zwischenschritt
+    if (re.search(r"\bauf (?:eine )?ganze\b", text) and not re.search(r"\bnicht auf (?:eine )?ganze\b", text)
+            and vorgabe(text) is None):
+        # UP-18 A3, UP-10 Punkt 3: "auf ganze ... gerundet" = halbe Einheit
         # UP-34 Nr. 3, UP-37 Nr. 5, UQ-02 (feste Lehre): beim AUFrunden auf ganze ist nur genau die Zahl richtig = Toleranz 0;
         # UP-58 (UP-42, UP-44 Nr. 9, UP-51): ebenso beim ABrunden
-        if re.search(r"aufrund|aufgerundet|abrund|abgerundet|\brunden sie\b[^.]*\bauf ganze\b[^.]*\b(auf|ab)\s*(\.|$)", text, re.I):
+        if re.search(r"aufrund|aufgerundet|abrund|abgerundet|\brunden sie\b[^.]*\bauf (?:eine )?ganze\b[^.]*\b(auf|ab)\s*(\.|$)", text, re.I):
             return 0.0, 0
         return 0.5, 0
     n = vorgabe(text)
