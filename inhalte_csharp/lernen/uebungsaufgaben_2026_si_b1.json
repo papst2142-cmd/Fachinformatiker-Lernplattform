@@ -437,9 +437,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 10,
-   "firma": "Logistikzentrum Nordheide GmbH",
+   "firma": "Logistikzentrum Kranichmoor GmbH",
    "ausgangssituation": [
-    "Die Logistikzentrum Nordheide GmbH führt alle Lagerbewegungen in einer Datenbank, die ständig viele kleine Schreibzugriffe erzeugt. Für einen neuen Datenbankserver stehen acht gleiche Festplatten zu je 4 TB bereit. Gefordert sind hohe Ausfallsicherheit und gute Schreibleistung; die Hälfte der Rohkapazität darf für Redundanz verbraucht werden."
+    "Die Logistikzentrum Kranichmoor GmbH führt alle Lagerbewegungen in einer Datenbank, die ständig viele kleine Schreibzugriffe erzeugt. Für einen neuen Datenbankserver stehen acht gleiche Festplatten zu je 4 TB bereit. Gefordert sind hohe Ausfallsicherheit und gute Schreibleistung; die Hälfte der Rohkapazität darf für Redundanz verbraucht werden."
    ],
    "anlagen": [
     {
@@ -1299,9 +1299,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 14,
-   "firma": "Zweckverband Wasserversorgung Elsetal",
+   "firma": "Zweckverband Wasserversorgung Quellwinkel",
    "ausgangssituation": [
-    "Der Zweckverband Wasserversorgung Elsetal schreibt eine neue Serverumgebung für seine Verwaltung aus. Ihr Unternehmen, ein IT-Systemhaus, soll ein Angebot abgeben. Der Zweckverband hat ein Lastenheft geschickt (Auszug in Anlage 1)."
+    "Der Zweckverband Wasserversorgung Quellwinkel schreibt eine neue Serverumgebung für seine Verwaltung aus. Ihr Unternehmen, ein IT-Systemhaus, soll ein Angebot abgeben. Der Zweckverband hat ein Lastenheft geschickt (Auszug in Anlage 1)."
    ],
    "anlagen": [
     {
@@ -2293,9 +2293,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 29,
-   "firma": "Fotostudio Lichtblick",
+   "firma": "Fotostudio Blendenzauber",
    "ausgangssituation": [
-    "Das Fotostudio Lichtblick speichert heute 6 TB Bilddaten. Die Datenmenge wächst jedes Jahr um 25 %. Ein neues Speichersystem soll vier Jahre reichen und dann höchstens zu 80 % gefüllt sein. Geplant sind Festplatten zu je 8 TB im RAID 6."
+    "Das Fotostudio Blendenzauber speichert heute 6 TB Bilddaten. Die Datenmenge wächst jedes Jahr um 25 %. Ein neues Speichersystem soll vier Jahre reichen und dann höchstens zu 80 % gefüllt sein. Geplant sind Festplatten zu je 8 TB im RAID 6."
    ],
    "aufgabe": {
     "titel": "Speichersystem für vier Jahre Datenwachstum planen",
@@ -2492,7 +2492,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf aller 30 VMs."
+       "Ergänzen Sie den Bedarf aller 30 VMs (Angaben in GB)."
       ],
       "punkte": 3,
       "antwort": {
@@ -3279,9 +3279,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 69,
-   "firma": "Stadtwerke Hennefeld",
+   "firma": "Stadtwerke Erlenquell",
    "ausgangssituation": [
-    "Die Stadtwerke Hennefeld bauen einen Virtualisierungscluster aus drei Hosts, die ein gemeinsames Speichersystem per iSCSI nutzen. Jeder Host hat vier Ports mit 10 Gbit/s; zwei davon sind für iSCSI vorgesehen. Das Speichersystem hat zwei Controller mit je zwei Ports zu 10 Gbit/s."
+    "Die Stadtwerke Erlenquell bauen einen Virtualisierungscluster aus drei Hosts, die ein gemeinsames Speichersystem per iSCSI nutzen. Jeder Host hat vier Ports mit 10 Gbit/s; zwei davon sind für iSCSI vorgesehen. Das Speichersystem hat zwei Controller mit je zwei Ports zu 10 Gbit/s."
    ],
    "aufgabe": {
     "titel": "iSCSI-Speichernetz für drei Virtualisierungshosts",
@@ -3619,9 +3619,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 71,
-   "firma": "Saatzucht Wernersgrün GmbH",
+   "firma": "Saatzucht Ährenfeld GmbH",
    "ausgangssituation": [
-    "Die Saatzucht Wernersgrün GmbH repliziert ihren Dateiserver (2 TB) jede Nacht an ihren zweiten Standort. Täglich ändern sich etwa 3 % der Daten. Die Replikation soll in einem Zeitfenster von 6 Stunden abgeschlossen sein. Rechnen Sie mit 1 TB = 1.000 GB und 1 GB = 8.000 Mbit."
+    "Die Saatzucht Ährenfeld GmbH repliziert ihren Dateiserver (2 TB) jede Nacht an ihren zweiten Standort. Täglich ändern sich etwa 3 % der Daten. Die Replikation soll in einem Zeitfenster von 6 Stunden abgeschlossen sein. Rechnen Sie mit 1 TB = 1.000 GB und 1 GB = 8.000 Mbit."
    ],
    "aufgabe": {
     "titel": "Dateiserver nachts an einen zweiten Standort replizieren",
@@ -5133,7 +5133,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Kostenvergleich. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Kostenvergleich (Angaben in Euro und Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -6285,7 +6285,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts."
+       "Ergänzen Sie den Bedarf nach der Erweiterung und die Ausstattung bei drei laufenden Hosts (Angaben in GB)."
       ],
       "punkte": 4,
       "antwort": {
@@ -6501,7 +6501,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1."
+       "Ergänzen Sie die Werte für vier Hosts mit Reserve für N+1 (Angaben in Prozent und GB)."
       ],
       "punkte": 4,
       "antwort": {
@@ -6551,7 +6551,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1."
+       "Ergänzen Sie die Werte für fünf Hosts mit Reserve für N+1 (Angaben in Prozent und GB)."
       ],
       "punkte": 4,
       "antwort": {
@@ -6874,7 +6874,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten."
+       "Ergänzen Sie den Arbeitsspeicherbedarf beider Varianten (Angaben in GB und Prozent)."
       ],
       "punkte": 4,
       "antwort": {
@@ -7263,9 +7263,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 90,
-   "firma": "Bildungszentrum Weserland",
+   "firma": "Bildungszentrum Lernwerk",
    "ausgangssituation": [
-    "Das Bildungszentrum Weserland will 120 virtuelle Desktops (VDI) mit je 2 vCPU und 6 GB Arbeitsspeicher bereitstellen. Ein Host hat 32 Kerne und 512 GB Arbeitsspeicher, davon belegt der Hypervisor 32 GB. Für VDI sind bis zu 5 vCPU je Kern vertretbar, Arbeitsspeicher wird nicht überbucht. Der Betrieb soll den Ausfall eines Hosts verkraften."
+    "Das Bildungszentrum Lernwerk will 120 virtuelle Desktops (VDI) mit je 2 vCPU und 6 GB Arbeitsspeicher bereitstellen. Ein Host hat 32 Kerne und 512 GB Arbeitsspeicher, davon belegt der Hypervisor 32 GB. Für VDI sind bis zu 5 vCPU je Kern vertretbar, Arbeitsspeicher wird nicht überbucht. Der Betrieb soll den Ausfall eines Hosts verkraften."
    ],
    "aufgabe": {
     "titel": "Virtuelle Desktops für ein Schulungszentrum",
@@ -7278,7 +7278,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve."
+       "Ergänzen Sie den Bedarf und die Zahl der Hosts ohne Ausfallreserve (Angaben in GB)."
       ],
       "punkte": 6,
       "antwort": {
@@ -7459,9 +7459,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 91,
-   "firma": "Handelshaus Auenried & Co. KG",
+   "firma": "Handelshaus Warenstrom & Co. KG",
    "ausgangssituation": [
-    "Das Handelshaus Auenried & Co. KG will drei Systeme in die Cloud verlagern: den eigenen Exchange-Mailserver, eine selbst entwickelte Webanwendung mit MySQL-Datenbank und ein älteres Warenwirtschaftssystem, das nur unter Windows Server 2019 mit speziell angepassten Einstellungen läuft."
+    "Das Handelshaus Warenstrom & Co. KG will drei Systeme in die Cloud verlagern: den eigenen Exchange-Mailserver, eine selbst entwickelte Webanwendung mit MySQL-Datenbank und ein älteres Warenwirtschaftssystem, das nur unter Windows Server 2019 mit speziell angepassten Einstellungen läuft."
    ],
    "aufgabe": {
     "titel": "Drei Systeme in die Cloud verlagern",
@@ -7627,9 +7627,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 92,
-   "firma": "Bitwerk Software GmbH",
+   "firma": "Codewiese Software GmbH",
    "ausgangssituation": [
-    "Die Bitwerk Software GmbH betreibt drei VMs in der Cloud. Eine VM kostet nutzungsabhängig 0,20 € je Stunde. Eine Reservierung für ein Jahr bringt 40 % Rabatt, wird aber für alle Stunden bezahlt, auch wenn die VM aus ist. Ein Monat wird mit 730 Stunden gerechnet."
+    "Die Codewiese Software GmbH betreibt drei VMs in der Cloud. Eine VM kostet nutzungsabhängig 0,20 € je Stunde. Eine Reservierung für ein Jahr bringt 40 % Rabatt, wird aber für alle Stunden bezahlt, auch wenn die VM aus ist. Ein Monat wird mit 730 Stunden gerechnet."
    ],
    "aufgabe": {
     "titel": "Cloud-VMs nach Nutzungsdauer abrechnen",
@@ -7850,9 +7850,9 @@
    "bereich": "b1",
    "thema": "Virtualisierung",
    "herkunft": 93,
-   "firma": "Getränkegroßhandel Quellenhof",
+   "firma": "Getränkegroßhandel Spritzig",
    "ausgangssituation": [
-    "Beim Getränkegroßhandel Quellenhof ist die VM der Warenwirtschaft plötzlich angehalten; der Datenspeicher (4 TB) ist voll. Vor 270 Tagen wurde vor einem Update ein Snapshot erstellt und nie gelöscht. Die Delta-Datei des Snapshots ist inzwischen 600 GB groß."
+    "Beim Getränkegroßhandel Spritzig ist die VM der Warenwirtschaft plötzlich angehalten; der Datenspeicher (4 TB) ist voll. Vor 270 Tagen wurde vor einem Update ein Snapshot erstellt und nie gelöscht. Die Delta-Datei des Snapshots ist inzwischen 600 GB groß."
    ],
    "aufgabe": {
     "titel": "Vergessener Snapshot legt die Warenwirtschaft lahm",
@@ -8192,9 +8192,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 110,
-   "firma": "Kühlhaus Nordmark GmbH",
+   "firma": "Kühlhaus Frostkante GmbH",
    "ausgangssituation": [
-    "Die Kühlhaus Nordmark GmbH betreibt zwölf physische Server mit zusammen 6 kW Leistungsaufnahme im Dauerbetrieb (8.760 Stunden im Jahr). Nach einer Konsolidierung laufen drei Virtualisierungshosts mit zusammen 2,4 kW. Der Serverraum hat eine PUE von 1,8. Strompreis: 0,28 € je kWh."
+    "Die Kühlhaus Frostkante GmbH betreibt zwölf physische Server mit zusammen 6 kW Leistungsaufnahme im Dauerbetrieb (8.760 Stunden im Jahr). Nach einer Konsolidierung laufen drei Virtualisierungshosts mit zusammen 2,4 kW. Der Serverraum hat eine PUE von 1,8. Strompreis: 0,28 € je kWh."
    ],
    "aufgabe": {
     "titel": "Amortisation einer Serverkonsolidierung berechnen",
@@ -8207,7 +8207,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte vor und nach der Konsolidierung (Kosten in Euro auf zwei Nachkommastellen)."
+       "Ergänzen Sie die Werte vor und nach der Konsolidierung in kW, kWh und Euro. Runden Sie Eurobeträge auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -8666,7 +8666,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes)."
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes) (Angaben in Euro und Wochen)."
       ],
       "punkte": 5,
       "antwort": {
@@ -8896,7 +8896,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre."
+       "Ergänzen Sie den Speicherbedarf für die Dokumente über zehn Jahre (Angaben in GB)."
       ],
       "punkte": 4,
       "antwort": {
@@ -9014,9 +9014,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 114,
-   "firma": "Netzwerkhaus Sternberg GmbH",
+   "firma": "Netzwerkhaus Knotenpunkt GmbH",
    "ausgangssituation": [
-    "Die Netzwerkhaus Sternberg GmbH kalkuliert ein Netzwerkpaket (Switches, Access Points, Montage) mit der Zuschlagskalkulation (Anlage 1)."
+    "Die Netzwerkhaus Knotenpunkt GmbH kalkuliert ein Netzwerkpaket (Switches, Access Points, Montage) mit der Zuschlagskalkulation (Anlage 1)."
    ],
    "anlagen": [
     {
@@ -10006,9 +10006,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 118,
-   "firma": "Formteilwerk Rabenstein GmbH",
+   "firma": "Formteilwerk Kantenschliff GmbH",
    "ausgangssituation": [
-    "Die Formteilwerk Rabenstein GmbH führt einen neuen Windows-Server ein. Für den Zugriff auf den Server braucht jede Person oder jedes Gerät eine Zugriffslizenz (CAL). Vereinfacht gelten diese Preise: User-CAL 45 €, Device-CAL 40 €."
+    "Die Formteilwerk Kantenschliff GmbH führt einen neuen Windows-Server ein. Für den Zugriff auf den Server braucht jede Person oder jedes Gerät eine Zugriffslizenz (CAL). Vereinfacht gelten diese Preise: User-CAL 45 €, Device-CAL 40 €."
    ],
    "aufgabe": {
     "titel": "Zugriffslizenzen für einen Schichtbetrieb wählen",
@@ -10663,7 +10663,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten die jährlichen Einsparungen (Angaben in Stunden und Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -11221,9 +11221,9 @@
    "bereich": "b1",
    "thema": "Wirtschaft & Beratung",
    "herkunft": 124,
-   "firma": "Stadtverwaltung Lindenau",
+   "firma": "Stadtverwaltung Tannwiesel",
    "ausgangssituation": [
-    "Die Stadtverwaltung Lindenau hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
+    "Die Stadtverwaltung Tannwiesel hat die Erneuerung ihrer Server im offenen Verfahren ausgeschrieben. Gewertet wird mit der einfachen Richtwertmethode: Kennzahl = Leistungspunkte / Preis in Tausend Euro. Nur Angebote, die alle Ausschlusskriterien erfüllen, kommen in die Wertung."
    ],
    "anlagen": [
     {
@@ -12004,9 +12004,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 127,
-   "firma": "Holzhandel Eichenried GmbH",
+   "firma": "Holzhandel Astwerk GmbH",
    "ausgangssituation": [
-    "Die Holzhandel Eichenried GmbH migriert ihre Warenwirtschaft auf ein neues ERP-System. Für das Projekt wurden die Risiken und Maßnahmen aus Anlage 1 ermittelt."
+    "Die Holzhandel Astwerk GmbH migriert ihre Warenwirtschaft auf ein neues ERP-System. Für das Projekt wurden die Risiken und Maßnahmen aus Anlage 1 ermittelt."
    ],
    "anlagen": [
     {
@@ -13100,9 +13100,9 @@
    "bereich": "b1",
    "thema": "Projektmanagement",
    "herkunft": 132,
-   "firma": "Zweckverband Abfallwirtschaft Talgrund",
+   "firma": "Zweckverband Abfallwirtschaft Rundlauf",
    "ausgangssituation": [
-    "Beim Zweckverband Abfallwirtschaft Talgrund ist das Projekt zur Erneuerung der Serverlandschaft abgeschlossen. Plan- und Istwerte stehen in Anlage 1. Eine Stunde interne Arbeitszeit kostet 60 €."
+    "Beim Zweckverband Abfallwirtschaft Rundlauf ist das Projekt zur Erneuerung der Serverlandschaft abgeschlossen. Plan- und Istwerte stehen in Anlage 1. Eine Stunde interne Arbeitszeit kostet 60 €."
    ],
    "anlagen": [
     {
@@ -13815,7 +13815,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung."
+       "Ergänzen Sie die zugewiesenen Werte vor und nach der Anpassung (Angaben in GB)."
       ],
       "punkte": 6,
       "antwort": {
@@ -13864,7 +13864,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die physischen Kerne und das Verhältnis vCPU je physischem Kern. Runden Sie auf drei Nachkommastellen."
+       "Ergänzen Sie die Anzahl der physischen Kerne und das Verhältnis in vCPU je Kern. Runden Sie auf drei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -14208,9 +14208,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 169,
-   "firma": "Architekturbüro Kranzberg & Liebig",
+   "firma": "Architekturbüro Zirkel & Liebig",
    "ausgangssituation": [
-    "Das NAS der Architekturbüro Kranzberg & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
+    "Das NAS der Architekturbüro Zirkel & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
    ],
    "anlagen": [
     {
@@ -14645,9 +14645,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 171,
-   "firma": "Sanitärgroßhandel Rohrbach KG",
+   "firma": "Sanitärgroßhandel Wasserlauf KG",
    "ausgangssituation": [
-    "Die Sanitärgroßhandel Rohrbach KG mit 120 Postfächern will ihre E-Mails revisionssicher nach den GoBD archivieren. Je Postfach fallen am Arbeitstag im Mittel 30 MB ein- und ausgehende Mails an; das Jahr hat 250 Arbeitstage."
+    "Die Sanitärgroßhandel Wasserlauf KG mit 120 Postfächern will ihre E-Mails revisionssicher nach den GoBD archivieren. Je Postfach fallen am Arbeitstag im Mittel 30 MB ein- und ausgehende Mails an; das Jahr hat 250 Arbeitstage."
    ],
    "aufgabe": {
     "titel": "Revisionssichere E-Mail-Archivierung für einen Großhandel",
@@ -14708,7 +14708,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Speicherbedarf des Archivs. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Speicherbedarf des Archivs (Angaben in GB und TB). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -14973,9 +14973,9 @@
    "bereich": "b1",
    "thema": "Storage & RAID",
    "herkunft": 173,
-   "firma": "Altstadtgarage Weißenfurt GmbH",
+   "firma": "Parkhausbetrieb Stellplatz Mitte GmbH",
    "ausgangssituation": [
-    "Die Altstadtgarage Weißenfurt GmbH lässt in ihrem Parkhaus 48 Kameras installieren, die rund um die Uhr mit je 6 Mbit/s aufzeichnen. Der Datenschutzbeauftragte empfiehlt eine Speicherdauer von 72 Stunden. Der Rekorder nimmt Festplatten zu je 4 TB auf, die im RAID 6 laufen sollen."
+    "Die Parkhausbetrieb Stellplatz Mitte GmbH lässt in ihrem Parkhaus 48 Kameras installieren, die rund um die Uhr mit je 6 Mbit/s aufzeichnen. Der Datenschutzbeauftragte empfiehlt eine Speicherdauer von 72 Stunden. Der Rekorder nimmt Festplatten zu je 4 TB auf, die im RAID 6 laufen sollen."
    ],
    "aufgabe": {
     "titel": "Aufzeichnungsspeicher für die Videoüberwachung eines Parkhauses",
@@ -14988,7 +14988,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit ungerundeten Werten den Speicherbedarf für 72 Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie mit ungerundeten Werten den Speicherbedarf für 72 Stunden (Angaben in Mbit/s und TB). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -15030,7 +15030,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6."
+       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6 (Angaben in TB)."
       ],
       "punkte": 3,
       "antwort": {
@@ -15228,7 +15228,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1."
+       "Ergänzen Sie die Anzahl der VMs und die belegten Ressourcen mit N+1 (Angaben in GB)."
       ],
       "punkte": 5,
       "antwort": {
