@@ -26836,7 +26836,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten eines Blattwechsels in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten eines Blattwechsels in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -26920,7 +26920,7 @@
       "nr": "ad",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ausschusskosten bei einem Wechselintervall von 40 Stunden in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Ausschusskosten bei einem Wechselintervall von 40 Stunden in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -26949,7 +26949,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten je Betriebsstunde aus Wechsel und Ausschuss für das Intervall von 30 Stunden in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten je Betriebsstunde aus Wechsel und Ausschuss für das Intervall von 30 Stunden in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -26983,7 +26983,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten je Betriebsstunde aus Wechsel und Ausschuss für das Intervall von 40 Stunden in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten je Betriebsstunde aus Wechsel und Ausschuss für das Intervall von 40 Stunden in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28097,7 +28097,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Einsparung im Januar in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Einsparung im Januar in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -28113,7 +28113,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 12 000 kWh."
       },
       "loesung": [
-       "13 248 kWh · 0,12 € = 1 589,76 €"
+       "13 248 kWh · 0,12 € = 1.589,76 €"
       ],
       "hinweise": [
        {
@@ -28935,7 +28935,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Warenwert der aussortierten Bleche je Tag in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Warenwert der aussortierten Bleche je Tag in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29623,7 +29623,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Aufbereitungskosten des Mehrverlusts je Tag in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Aufbereitungskosten des Mehrverlusts je Tag in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29878,7 +29878,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kostenersparnis je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kostenersparnis je Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -29894,7 +29894,7 @@
        "text": "Falls Sie ad) nicht lösen konnten, rechnen Sie mit 10 000 kWh."
       },
       "loesung": [
-       "12 480 kWh · 0,25 € = 3 120,00 €"
+       "12 480 kWh · 0,25 € = 3.120,00 €"
       ],
       "hinweise": [
        {
@@ -31656,7 +31656,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Verlust im Mai in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Verlust im Mai in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32252,7 +32252,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Mehrkosten in KW 43 in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Mehrkosten in KW 43 in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32742,7 +32742,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der bisherigen Einzeleinsätze in Jahr 6 in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der bisherigen Einzeleinsätze in Jahr 6 in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32756,7 +32756,7 @@
        "1"
       ],
       "loesung": [
-       "78 · (180,00 € + 120,00 €) = 23 400,00 €"
+       "78 · (180,00 € + 120,00 €) = 23.400,00 €"
       ],
       "hinweise": [
        {
@@ -32769,7 +32769,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten in Jahr 6 mit einer Tour je Monat in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten in Jahr 6 mit einer Tour je Monat in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32783,7 +32783,7 @@
        "1"
       ],
       "loesung": [
-       "12 · 400,00 € + 78 · (40,00 € + 120,00 €) = 4 800,00 € + 12 480,00 € = 17 280,00 €"
+       "12 · 400,00 € + 78 · (40,00 € + 120,00 €) = 4.800,00 € + 12.480,00 € = 17.280,00 €"
       ],
       "hinweise": [
        {
@@ -32796,7 +32796,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten in Jahr 6 mit 26 Touren je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten in Jahr 6 mit 26 Touren je Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -32810,7 +32810,7 @@
        "1"
       ],
       "loesung": [
-       "26 · 400,00 € + 12 480,00 € = 10 400,00 € + 12 480,00 € = 22 880,00 €"
+       "26 · 400,00 € + 12.480,00 € = 10.400,00 € + 12.480,00 € = 22.880,00 €"
       ],
       "hinweise": [
        {
@@ -33350,7 +33350,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der Leckage je Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der Leckage je Jahr in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -33366,7 +33366,7 @@
        "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 180 000 kWh."
       },
       "loesung": [
-       "183 960 kWh · 0,20 € = 36 792,00 €"
+       "183 960 kWh · 0,20 € = 36.792,00 €"
       ],
       "hinweise": [
        {
@@ -45753,12 +45753,12 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten bei 85 Euro je ausgefallener Gerätestunde. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten in € bei 85,00 € je ausgefallener Gerätestunde. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 2273.75,
        "toleranz": 0.005,
        "ersatz_ergebnis": 2550.00,
@@ -45769,7 +45769,7 @@
        "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 30 Gerätestunden."
       },
       "loesung": [
-       "26,75 h · 85 Euro/h = 2 273,75 Euro"
+       "26,75 h · 85,00 €/h = 2.273,75 €"
       ],
       "hinweise": [
        {
