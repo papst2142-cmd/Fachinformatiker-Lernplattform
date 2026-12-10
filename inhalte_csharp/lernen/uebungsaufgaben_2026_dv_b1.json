@@ -867,7 +867,7 @@
        "1"
       ],
       "loesung": [
-       "1,2 K / 80 K · 100 % = 1,500 %"
+       "1,2 K / 80 K · 100 % = 1,5 %"
       ],
       "hinweise": [
        {
@@ -13773,22 +13773,24 @@
      },
      {
       "nr": "c",
-      "operator": "nennen",
+      "operator": "begruenden",
       "text": [
-       "Nennen Sie drei Angaben, die das Protokoll der Fehlersuche enthalten muss."
+       "Begründen Sie, warum bei der Fehlersuche je Schritt nur eine Einflussgröße verändert und danach erneut gemessen wird."
       ],
       "punkte": 3,
-      "angaben": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Messpunkte und verwendetes Messgerät",
-       "Betriebszustand der Säge bei jeder Messung",
-       "Messwerte mit Datum und Uhrzeit",
-       "Ergebnis und daraus gezogene Folgerung",
-       "Name der prüfenden Person",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Wird je Schritt nur eine Größe verändert, lässt sich eine Änderung der Messwerte eindeutig dieser einen Ursache zuordnen. Ändert man mehreres gleichzeitig, bleibt offen, was tatsächlich gewirkt hat. Unnötige oder sogar schädliche Änderungen bleiben dann unbemerkt in der Anlage, und die Fehlersuche lässt sich nicht nachvollziehbar dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "nur so lässt sich eine Änderung der Messwerte eindeutig einer Ursache zuordnen; ändert man mehreres zugleich, bleibt offen, was gewirkt hat, und unnötige oder sogar schädliche Änderungen bleiben unbemerkt in der Anlage",
+        "punkte": 3
+       }
       ]
      },
      {
@@ -16152,7 +16154,7 @@
        "form": "rechnen",
        "einheit": "Meldungen je Stunde",
        "ergebnis": 24,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "ersatz_ergebnis": 20,
        "punkte_ergebnis": 1
       },
@@ -18734,6 +18736,9 @@
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
        "Im Gleichgewicht 40 % = Kp · e, also e = 40 % / 2 %/K = 20 K",
        "55 °C − 20 K = 35 °C, passt zur Beobachtung"
@@ -18851,7 +18856,7 @@
       ],
       "hinweise": [
        {
-        "text": "Kp wieder auf den Wert aus ba) setzen",
+        "text": "Kp wieder auf den Wert der alten Steuerung (20 %/K, Anlage 1) setzen",
         "punkte": 2
        },
        {
@@ -29023,7 +29028,7 @@
        "form": "rechnen",
        "einheit": "Teile",
        "ergebnis": 18,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "ersatz_ergebnis": 43,
        "punkte_ergebnis": 1
       },
@@ -31086,22 +31091,26 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Antwortzeit für einen Abstand von 10 m zwischen Scanner und Weiche in Sekunden. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Mindestabstand zwischen Scanner und Weiche in Metern, bei dem auch die längste Antwortzeit aus Anlage 1 noch ausreicht. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 4.5,
+       "einheit": "m",
+       "ergebnis": 6.8,
        "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "10 m / 2 m/s − 0,5 s = 4,5 s"
+       "längste Antwortzeit 2,9 s (K7) plus 0,5 s Stellzeit = 3,4 s",
+       "3,4 s · 2 m/s = 6,8 m"
       ],
       "hinweise": [
        {
-        "text": "neue Laufzeit minus Stellzeit",
+        "text": "längste Antwortzeit und Stellzeit addiert und mit der Bandgeschwindigkeit in einen Weg umgerechnet",
         "punkte": 1
        }
       ]
@@ -41728,7 +41737,7 @@
        "form": "rechnen",
        "einheit": "Telegramme je s",
        "ergebnis": 3703,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -45899,7 +45908,7 @@
        "form": "rechnen",
        "einheit": "Sensoren",
        "ergebnis": 5,
-       "toleranz": 0.5,
+       "toleranz": 0,
        "ersatz_ergebnis": 6,
        "punkte_ergebnis": 1
       },
