@@ -17171,7 +17171,8 @@
          {
           "loesung": [
            "Ausfall, Fehlerstrom hoch",
-           "Fehlerstrom hoch"
+           "Ausfall Fehlerstrom hoch",
+           "Ausfall (Fehlerstrom hoch)"
           ],
           "punkte": 1
          }
