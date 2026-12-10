@@ -2455,7 +2455,12 @@
        "einheit": "Switches",
        "ergebnis": 8,
        "toleranz": 0,
+       "ersatz_ergebnis": 12,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 100 Ports."
       },
       "loesung": [
        "72 / 48 = 1,5, aufgerundet 2 Switches je Etage (96 Ports)",
@@ -5074,7 +5079,12 @@
        "einheit": "Access Points",
        "ergebnis": 12,
        "toleranz": 0,
+       "ersatz_ergebnis": 10,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 6 000 m²."
       },
       "loesung": [
        "7 200 m² / 600 m² = 12 Access Points"
@@ -5098,7 +5108,12 @@
        "einheit": "Access Points",
        "ergebnis": 15,
        "toleranz": 0,
+       "ersatz_ergebnis": 12,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 10 Access Points."
       },
       "loesung": [
        "12 · 1,2 = 14,4",
@@ -5392,7 +5407,12 @@
        "einheit": "W",
        "ergebnis": 127.6,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 140,
        "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 600 W."
       },
       "loesung": [
        "740 W − 612,4 W = 127,6 W"
@@ -5461,7 +5481,12 @@
        "einheit": "%",
        "ergebnis": 25,
        "toleranz": 0,
+       "ersatz_ergebnis": 30,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 3 Mbit/s."
       },
       "loesung": [
        "2,5 Mbit/s / 10 Mbit/s · 100 % = 25 %"
@@ -5724,7 +5749,12 @@
        "einheit": ": 1",
        "ergebnis": 2.4,
        "toleranz": 0.05,
+       "ersatz_ergebnis": 1.92,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 25 Gbit/s."
       },
       "loesung": [
        "48 : 20 = 2,4 : 1"
@@ -7987,7 +8017,12 @@
        "einheit": ": 1",
        "ergebnis": 3,
        "toleranz": 0,
+       "ersatz_ergebnis": 4,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 300 Gbit/s."
       },
       "loesung": [
        "1 200 : 400 = 3 : 1"
@@ -8217,7 +8252,12 @@
        "einheit": "Mbit/s",
        "ergebnis": 52,
        "toleranz": 0,
+       "ersatz_ergebnis": 65,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 50 Mbit/s."
       },
       "loesung": [
        "40 · 1,3 = 52 Mbit/s"
@@ -8594,7 +8634,12 @@
        "einheit": "Übertragungen",
        "ergebnis": 8,
        "toleranz": 0,
+       "ersatz_ergebnis": 5,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 20 Mbit/s."
       },
       "loesung": [
        "100 / 13,1 ≈ 7,6",
@@ -8772,7 +8817,12 @@
        "einheit": "%",
        "ergebnis": 34.01,
        "toleranz": 0.005,
+       "ersatz_ergebnis": 30.86,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 60 000,00 €."
       },
       "loesung": [
        "66 120 € / 194 400 € · 100 % = 34,01 %"
@@ -8894,7 +8944,12 @@
        "einheit": "Geräte",
        "ergebnis": 720,
        "toleranz": 0,
+       "ersatz_ergebnis": 750,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 500 Nutzern."
       },
       "loesung": [
        "480 · 1,5 = 720"
@@ -8918,7 +8973,12 @@
        "einheit": "Geräte",
        "ergebnis": 360,
        "toleranz": 0,
+       "ersatz_ergebnis": 400,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 800 Geräten."
       },
       "loesung": [
        "720 · 0,5 = 360"
@@ -8942,7 +9002,12 @@
        "einheit": "Access Points",
        "ergebnis": 6,
        "toleranz": 0,
+       "ersatz_ergebnis": 7,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Rechnen Sie, falls Sie in Teil ac kein Ergebnis haben, mit 420 aktiven Geräten."
       },
       "loesung": [
        "360 / 60 = 6 Access Points"
@@ -8988,7 +9053,12 @@
        "einheit": "Mbit/s",
        "ergebnis": 720,
        "toleranz": 0,
+       "ersatz_ergebnis": 800,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Rechnen Sie, falls Sie in Teil ac kein Ergebnis haben, mit 400 aktiven Geräten."
       },
       "loesung": [
        "360 · 2 Mbit/s = 720 Mbit/s"
@@ -9012,7 +9082,12 @@
        "einheit": "Mbit/s",
        "ergebnis": 120,
        "toleranz": 0,
+       "ersatz_ergebnis": 100,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 600 Mbit/s."
       },
       "loesung": [
        "720 / 6 = 120 Mbit/s"
@@ -9202,7 +9277,12 @@
        "einheit": "Ports",
        "ergebnis": 26,
        "toleranz": 0,
+       "ersatz_ergebnis": 30,
        "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 20 Konsolenports."
       },
       "loesung": [
        "16 Netzwerkgeräte + 6 BMCs + 2 Controller + 1 Konsolenserver + 1 Mobilfunkrouter = 26",
@@ -9384,7 +9464,12 @@
        "einheit": "min",
        "ergebnis": 222,
        "toleranz": 0,
+       "ersatz_ergebnis": 210,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 60 min."
       },
       "loesung": [
        "20 + 60 + 72 + 40 + 30 = 222 min"
@@ -9471,7 +9556,12 @@
        "einheit": "min",
        "ergebnis": 166,
        "toleranz": 0,
+       "ersatz_ergebnis": 160,
        "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit 60 min."
       },
       "loesung": [
        "Umstecken (72 + 40) / 2 = 56 min",
@@ -10116,7 +10206,12 @@
        "einheit": "Verbindungen",
        "ergebnis": 101250,
        "toleranz": 0,
+       "ersatz_ergebnis": 100000,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 80 000 Verbindungen."
       },
       "loesung": [
        "81 000 · 1,25 = 101 250"
@@ -10140,7 +10235,12 @@
        "einheit": "Adressen",
        "ergebnis": 2,
        "toleranz": 0,
+       "ersatz_ergebnis": 3,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit 130 000 Verbindungen."
       },
       "loesung": [
        "101 250 / 64 512 ≈ 1,57",
@@ -13599,7 +13699,12 @@
        "einheit": "Verlängerungen",
        "ergebnis": 1920,
        "toleranz": 0,
+       "ersatz_ergebnis": 1800,
        "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Rechnen Sie, falls Sie in Teil ab kein Ergebnis haben, mit 300 Geräten pro Stunde."
       },
       "loesung": [
        "gleichzeitig anwesend 320 · 3 = 960 Geräte",
