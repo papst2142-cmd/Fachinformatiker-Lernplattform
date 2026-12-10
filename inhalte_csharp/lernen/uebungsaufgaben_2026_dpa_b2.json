@@ -7,9 +7,9 @@
    "bereich": "b2",
    "thema": "Daten identifizieren und bereitstellen",
    "herkunft": 495,
-   "firma": "Stadtwerke Lindenau",
+   "firma": "Stadtwerke Fliederbruch",
    "ausgangssituation": [
-    "Die Stadtwerke Lindenau versorgen 48 000 Haushalte mit Strom. Alle Haushalte haben einen intelligenten Zähler, der alle 15 Minuten einen Messwert liefert.",
+    "Die Stadtwerke Fliederbruch versorgen 48 000 Haushalte mit Strom. Alle Haushalte haben einen intelligenten Zähler, der alle 15 Minuten einen Messwert liefert.",
     "Die Abteilung Vertrieb möchte untersuchen, wie Wetter und Tarif den Verbrauch beeinflussen."
    ],
    "anlagen": [
@@ -758,11 +758,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Vorteil mit Beschreibung, z. B. ein Join je Dimension, einfachere und schnellere Abfragen",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. ein Join je Dimension, einfachere und schnellere Abfragen",
         "punkte": 2
        },
        {
-        "text": "richtige Vorteil mit Beschreibung, z. B. verständliche Attribute für Fachanwender oder Entlastung der Kassendatenbank",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. verständliche Attribute für Fachanwender oder Entlastung der Kassendatenbank",
         "punkte": 2
        }
       ]
@@ -844,15 +844,15 @@
       ],
       "hinweise": [
        {
-        "text": "Extract mit konkreter Tätigkeit",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Extract mit konkreter Tätigkeit",
         "punkte": 2
        },
        {
-        "text": "Transform mit konkreter Tätigkeit",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Transform mit konkreter Tätigkeit",
         "punkte": 2
        },
        {
-        "text": "Load mit konkreter Tätigkeit",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Load mit konkreter Tätigkeit",
         "punkte": 2
        }
       ]
@@ -1026,11 +1026,11 @@
       ],
       "hinweise": [
        {
-        "text": "Fehlertabelle oder Quarantäne mit Ablehnungsgrund",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Fehlertabelle oder Quarantäne mit Ablehnungsgrund",
         "punkte": 2
        },
        {
-        "text": "Ladeprotokoll mit gelesenen, geladenen und abgelehnten Zeilen oder Nachbearbeitung und erneutes Laden",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Ladeprotokoll mit gelesenen, geladenen und abgelehnten Zeilen oder Nachbearbeitung und erneutes Laden",
         "punkte": 2
        }
       ]
@@ -1198,7 +1198,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Differenz für die Bestellung B-502 (summe_shop minus Positionssumme, Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1377,7 +1377,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Gesamtgewicht aller Packstücke."
+       "Berechnen Sie das Gesamtgewicht aller Packstücke in kg."
       ],
       "punkte": 2,
       "antwort": {
@@ -1404,7 +1404,7 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert. Runden Sie auf zwei Nachkommastellen."
+       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht in Euro. Ermitteln Sie seinen Wert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1428,7 +1428,7 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die richtige Frachtsumme. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die richtige Frachtsumme in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -1495,9 +1495,9 @@
    "bereich": "b2",
    "thema": "Daten identifizieren und bereitstellen",
    "herkunft": 500,
-   "firma": "Hotel Seeblick am Ammerufer",
+   "firma": "Hotel Seeblick am Mühlenufer",
    "ausgangssituation": [
-    "Das Hotel Seeblick am Ammerufer stellt auf ein neues Buchungssystem um. Das alte Programm exportiert die Gästeliste als Textdatei in der Kodierung Windows-1252. Das neue System erwartet UTF-8."
+    "Das Hotel Seeblick am Mühlenufer stellt auf ein neues Buchungssystem um. Das alte Programm exportiert die Gästeliste als Textdatei in der Kodierung Windows-1252. Das neue System erwartet UTF-8."
    ],
    "aufgabe": {
     "titel": "Gästeliste eines Hotels von Windows-1252 nach UTF-8 übernehmen",
@@ -1564,7 +1564,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die prozentuale Zunahme gegenüber Windows-1252. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die prozentuale Zunahme gegenüber Windows-1252 in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -2100,11 +2100,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Grund mit Beschreibung, z. B. nur benötigte Spalten werden gelesen",
+        "text": "richtiger Grund mit Beschreibung, z. B. nur benötigte Spalten werden gelesen",
         "punkte": 2
        },
        {
-        "text": "richtige Grund mit Beschreibung, z. B. starke Kompression oder mitgespeichertes Schema mit Datentypen",
+        "text": "richtiger Grund mit Beschreibung, z. B. starke Kompression oder mitgespeichertes Schema mit Datentypen",
         "punkte": 2
        }
       ]
@@ -2230,15 +2230,15 @@
       ],
       "hinweise": [
        {
-        "text": "Sekundenwerte kurz im schnellen Speicher, danach Archiv oder Löschen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Sekundenwerte kurz im schnellen Speicher, danach Archiv oder Löschen",
         "punkte": 2
        },
        {
-        "text": "Minutenwerte mehrere Jahre im Data Warehouse",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Minutenwerte mehrere Jahre im Data Warehouse",
         "punkte": 2
        },
        {
-        "text": "tägliche Verdichtung, Fristen schriftlich festgelegt",
+        "text": "richtiger Punkt mit Beschreibung, z. B. tägliche Verdichtung, Fristen schriftlich festgelegt",
         "punkte": 2
        }
       ]
@@ -2739,15 +2739,15 @@
    "bereich": "b2",
    "thema": "Daten identifizieren und bereitstellen",
    "herkunft": 505,
-   "firma": "Fachverlag Hellweg",
+   "firma": "Fachverlag Leselicht",
    "ausgangssituation": [
-    "Der Fachverlag Hellweg vertreibt Gartenzeitschriften im Abonnement. Im Data Warehouse sollen Zahlungen nach Vertriebsregion ausgewertet werden."
+    "Der Fachverlag Leselicht vertreibt Gartenzeitschriften im Abonnement. Im Data Warehouse sollen Zahlungen nach Vertriebsregion ausgewertet werden."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "datenbank",
-     "titel": "Data Warehouse Fachverlag Hellweg",
+     "titel": "Data Warehouse Fachverlag Leselicht",
      "heute": "2026-10-15",
      "zeigen": "modell_und_daten",
      "tabellen": [
@@ -3346,9 +3346,9 @@
    "bereich": "b2",
    "thema": "Daten identifizieren und bereitstellen",
    "herkunft": 507,
-   "firma": "Stadt Bergheide",
+   "firma": "Stadt Kleeberghain",
    "ausgangssituation": [
-    "Die Stadt Bergheide möchte Daten ihres Bürgerservice gemeinsam auswerten. Die IT-Leitung schwankt zwischen einem klassischen Data Warehouse, einem Data Lake und einem Lakehouse."
+    "Die Stadt Kleeberghain möchte Daten ihres Bürgerservice gemeinsam auswerten. Die IT-Leitung schwankt zwischen einem klassischen Data Warehouse, einem Data Lake und einem Lakehouse."
    ],
    "anlagen": [
     {
@@ -3449,11 +3449,11 @@
       ],
       "hinweise": [
        {
-        "text": "nur die Online-Anträge passen direkt",
+        "text": "richtiger Punkt mit Beschreibung, z. B. nur die Online-Anträge passen direkt",
         "punkte": 2
        },
        {
-        "text": "JSON zerlegen, Fotos und PDF nur über Metadaten oder Texterkennung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. JSON zerlegen, Fotos und PDF nur über Metadaten oder Texterkennung",
         "punkte": 2
        }
       ]
@@ -3704,7 +3704,7 @@
    ],
    "aufgabe": {
     "titel": "Hierarchie von Klassen und Abteilungen eines Berufsschulzentrums als Dimension aufbauen",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Die Klassen gehören zu einer Hierarchie Klasse, Bildungsgang, Abteilung. Anlage 1 zeigt einen Auszug im Sternschema."
     ],
@@ -3854,7 +3854,7 @@
       "text": [
        "Ab dem neuen Schuljahr wechselt der Bildungsgang IT-Kaufleute in eine neue Abteilung Wirtschaftsinformatik. Beschreiben Sie in zwei Punkten, wie die Dimension angepasst werden muss, damit alte Auswertungen gleich bleiben."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
@@ -3867,12 +3867,12 @@
       ],
       "hinweise": [
        {
-        "text": "nicht überschreiben, sonst rückwirkend falsche Zuordnung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. nicht überschreiben, sonst rückwirkend falsche Zuordnung",
         "punkte": 2
        },
        {
-        "text": "neue Zeilen mit Gültigkeitszeitraum (Typ 2); alte Fakten auf alte, neue auf neue Zeilen",
-        "punkte": 3
+        "text": "richtiger Punkt mit Beschreibung, z. B. neue Zeilen mit Gültigkeitszeitraum (Typ 2); alte Fakten auf alte, neue auf neue Zeilen",
+        "punkte": 2
        }
       ]
      }
@@ -4145,7 +4145,7 @@
       "text": [
        "Erläutern Sie in zwei Punkten den Begriff Körnung und warum sie vor dem Laden der Fakten festgelegt werden muss."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
@@ -4158,12 +4158,12 @@
       ],
       "hinweise": [
        {
-        "text": "Körnung = Detailgrad einer Faktenzeile",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Körnung = Detailgrad einer Faktenzeile",
         "punkte": 2
        },
        {
-        "text": "gemischte Körnung ergibt falsche Summen; zu grobe Körnung später nicht verfeinerbar",
-        "punkte": 3
+        "text": "richtiger Punkt mit Beschreibung, z. B. gemischte Körnung ergibt falsche Summen; zu grobe Körnung später nicht verfeinerbar",
+        "punkte": 2
        }
       ]
      },
@@ -4235,7 +4235,7 @@
       "text": [
        "Ermitteln Sie, welche Fragen mit Variante B nicht beantwortet werden können."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "auswahl",
        "optionen": [
@@ -4261,7 +4261,7 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die zwei Fragen, warum Variante B sie nicht beantworten kann."
+       "Erläutern Sie zwei Gründe, warum Variante B Fragen aus der Liste nicht beantworten kann."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4275,17 +4275,17 @@
       ],
       "hinweise": [
        {
-        "text": "F1: Zuordnung der Artikel zum Bon fehlt",
+        "text": "richtiger Grund mit Beschreibung, z. B. F1: Zuordnung der Artikel zum Bon fehlt",
         "punkte": 2
        },
        {
-        "text": "F3: Uhrzeit fehlt",
+        "text": "richtiger Grund mit Beschreibung, z. B. F3: Uhrzeit fehlt",
         "punkte": 2
        }
       ]
      },
      {
-      "nr": "cc",
+      "nr": "d",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie eine Lösung für die Körnung."
@@ -4575,7 +4575,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Gesamtumsatz beider Kanäle im Oktober. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Gesamtumsatz beider Kanäle im Oktober in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -4682,11 +4682,11 @@
       ],
       "hinweise": [
        {
-        "text": "nur Bons mit zweiter Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)",
+        "text": "richtiger Punkt mit Beschreibung, z. B. nur Bons mit zweiter Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)",
         "punkte": 2
        },
        {
-        "text": "übrige Bons nur anonym, z. B. Absatz je Markt und Warengruppe",
+        "text": "richtiger Punkt mit Beschreibung: übrige Bons nur anonym, z. B. Absatz je Markt und Warengruppe",
         "punkte": 2
        }
       ]
@@ -5163,11 +5163,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Grund mit Beschreibung, z. B. Monat als Wert: Filtern und Gruppieren mit gewöhnlichen Abfragen",
+        "text": "richtiger Grund mit Beschreibung, z. B. Monat als Wert: Filtern und Gruppieren mit gewöhnlichen Abfragen",
         "punkte": 2
        },
        {
-        "text": "richtige Grund mit Beschreibung, z. B. neuer Monat ergibt nur neue Zeilen, kein neues Schema",
+        "text": "richtiger Grund mit Beschreibung, z. B. neuer Monat ergibt nur neue Zeilen, kein neues Schema",
         "punkte": 2
        }
       ]
@@ -5307,7 +5307,8 @@
          {
           "loesung": [
            "1040",
-           "1 040"
+           "1 040",
+           "1.040"
           ],
           "punkte": 1
          }
@@ -5546,7 +5547,7 @@
       "nr": "db",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Abweichung der offenen Posten. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Abweichung der offenen Posten in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -5588,11 +5589,11 @@
       ],
       "hinweise": [
        {
-        "text": "Betrag entspricht K0816, Tausenderpunkt nicht umgewandelt",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Betrag entspricht K0816, Tausenderpunkt nicht umgewandelt",
         "punkte": 2
        },
        {
-        "text": "Abstimmsummen vorher und nachher vergleichen, Differenz vollständig erklären",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Abstimmsummen vorher und nachher vergleichen, Differenz vollständig erklären",
         "punkte": 2
        }
       ]
@@ -5666,11 +5667,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Grund mit Beschreibung, z. B. fachliche Merkmale wie Feiertage und Ferien sind nicht berechenbar",
+        "text": "richtiger Grund mit Beschreibung, z. B. fachliche Merkmale wie Feiertage und Ferien sind nicht berechenbar",
         "punkte": 2
        },
        {
-        "text": "richtige Grund mit Beschreibung, z. B. einheitliche Regeln, Filtern ohne eigene Formeln",
+        "text": "richtiger Grund mit Beschreibung, z. B. einheitliche Regeln, Filtern ohne eigene Formeln",
         "punkte": 2
        }
       ]
@@ -6753,11 +6754,11 @@
       ],
       "hinweise": [
        {
-        "text": "vorläufige Dimensionszeile beim Laden anlegen",
+        "text": "richtiger Weg mit Beschreibung, z. B. vorläufige Dimensionszeile beim Laden anlegen",
         "punkte": 2
        },
        {
-        "text": "Original-Code mitspeichern und Zeilen mit -1 später umschlüsseln",
+        "text": "richtiger Weg mit Beschreibung, z. B. Original-Code mitspeichern und Zeilen mit -1 später umschlüsseln",
         "punkte": 2
        }
       ]
@@ -7532,11 +7533,11 @@
       ],
       "hinweise": [
        {
-        "text": "preis als Objekt mit betrag und waehrung",
+        "text": "richtige Änderung mit Beschreibung, z. B. preis als Objekt mit betrag und waehrung",
         "punkte": 2
        },
        {
-        "text": "andere Bedeutung von fehlendem kinder und null",
+        "text": "richtige Änderung mit Beschreibung, z. B. andere Bedeutung von fehlendem kinder und null",
         "punkte": 2
        }
       ]
@@ -7699,7 +7700,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Preise aller vier Buchungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Preise aller vier Buchungen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8084,11 +8085,11 @@
       ],
       "hinweise": [
        {
-        "text": "nächtlicher Neuaufbau nach dem Laden, Austausch in einer Transaktion",
+        "text": "richtiger Punkt mit Beschreibung, z. B. nächtlicher Neuaufbau nach dem Laden, Austausch in einer Transaktion",
         "punkte": 2
        },
        {
-        "text": "Zeitpunkt der Aktualisierung mitschreiben und anzeigen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Zeitpunkt der Aktualisierung mitschreiben und anzeigen",
         "punkte": 2
        }
       ]
@@ -8797,7 +8798,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden (Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8852,7 +8853,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Preis. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den richtigen Preis in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -8910,12 +8911,12 @@
          "Zahlung in Ortszeit",
          {
           "loesung": [
-           "2026-10-25 02:05",
-           "25.10.2026 02:05",
            "02:05 MESZ",
            "02:05 UTC+2",
            "2026-10-25 02:05 MESZ",
-           "25.10.2026 02:05 MESZ"
+           "25.10.2026 02:05 MESZ",
+           "2026-10-25 02:05 UTC+2",
+           "25.10.2026 02:05 UTC+2"
           ],
           "punkte": 1
          }
@@ -9306,9 +9307,9 @@
    "bereich": "b2",
    "thema": "Daten identifizieren und bereitstellen",
    "herkunft": 529,
-   "firma": "Tourismusverband Seenland",
+   "firma": "Tourismusverband Sonnenseen",
    "ausgangssituation": [
-    "Der Tourismusverband Seenland möchte Besucherströme analysieren und die Ergebnisse in einer Broschüre zeigen."
+    "Der Tourismusverband Sonnenseen möchte Besucherströme analysieren und die Ergebnisse in einer Broschüre zeigen."
    ],
    "anlagen": [
     {
@@ -9473,11 +9474,11 @@
       ],
       "hinweise": [
        {
-        "text": "Schutz vor Rückschluss auf Einzelpersonen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Schutz vor Rückschluss auf Einzelpersonen",
         "punkte": 2
        },
        {
-        "text": "Summe ist Untergrenze, unterdrückt heißt nicht null",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Summe ist Untergrenze, unterdrückt heißt nicht null",
         "punkte": 2
        }
       ]
@@ -9590,11 +9591,11 @@
       ],
       "hinweise": [
        {
-        "text": "Betriebsvereinbarung nach Art. 88 DSGVO oder Art. 6 Abs. 1 Buchst. f mit Abwägung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Betriebsvereinbarung nach Art. 88 DSGVO oder Art. 6 Abs. 1 Buchst. f mit Abwägung",
         "punkte": 3
        },
        {
-        "text": "Krankheitstage: Gesundheitsdaten nach Art. 9, für die Analyse nicht erforderlich",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Krankheitstage: Gesundheitsdaten nach Art. 9, für die Analyse nicht erforderlich",
         "punkte": 3
        }
       ]
@@ -9767,19 +9768,19 @@
         [
          "anna.vogt@mail.example",
          "Anna Vogt",
-         "Kassel",
+         "Ahornfeld",
          "2025-03-01"
         ],
         [
          "b.kern@post.example",
          "Bernd Kern",
-         "Fulda",
+         "Birkhain",
          "2024-11-20"
         ],
         [
          "c.ilic@web.example",
          "Clara Ilić",
-         "Marburg",
+         "Lindhain",
          "2026-01-10"
         ]
        ]
@@ -9809,19 +9810,19 @@
         [
          "Anna.Vogt@mail.example",
          "Anna Vogt",
-         "Göttingen",
+         "Erlenbrück",
          "2026-08-14"
         ],
         [
          "d.sauer@mail.example",
          "Dirk Sauer",
-         "Gießen",
+         "Tannfeld",
          "2026-07-02"
         ],
         [
          "b.kern@post.example",
          "B. Kern",
-         "Fulda",
+         "Birkhain",
          "2026-02-11"
         ]
        ]
@@ -9875,7 +9876,7 @@
        "1"
       ],
       "loesung": [
-       "Weil Quellen sich widersprechen (z. B. Kassel und Göttingen), muss vorher festgelegt sein, welche Quelle für welches Feld Vorrang hat; sonst hängt das Ergebnis vom Zufall der Ladereihenfolge ab."
+       "Weil Quellen sich widersprechen (z. B. Ahornfeld und Erlenbrück), muss vorher festgelegt sein, welche Quelle für welches Feld Vorrang hat; sonst hängt das Ergebnis vom Zufall der Ladereihenfolge ab."
       ],
       "hinweise": [
        {
@@ -9950,7 +9951,7 @@
          "Anna Vogt",
          {
           "loesung": [
-           "Göttingen"
+           "Erlenbrück"
           ],
           "punkte": 1
          }
@@ -9965,7 +9966,7 @@
          },
          {
           "loesung": [
-           "Fulda"
+           "Birkhain"
           ],
           "punkte": 1
          }
@@ -9975,7 +9976,7 @@
          "Clara Ilić",
          {
           "loesung": [
-           "Marburg"
+           "Lindhain"
           ],
           "punkte": 1
          }
@@ -9985,7 +9986,7 @@
          "Dirk Sauer",
          {
           "loesung": [
-           "Gießen"
+           "Tannfeld"
           ],
           "punkte": 1
          }
@@ -9996,7 +9997,7 @@
        "1"
       ],
       "loesung": [
-       "anna.vogt@mail.example, Anna Vogt, Göttingen; b.kern@post.example, Bernd Kern, Fulda; c.ilic@web.example, Clara Ilić, Marburg; d.sauer@mail.example, Dirk Sauer, Gießen.",
+       "anna.vogt@mail.example, Anna Vogt, Erlenbrück; b.kern@post.example, Bernd Kern, Birkhain; c.ilic@web.example, Clara Ilić, Lindhain; d.sauer@mail.example, Dirk Sauer, Tannfeld.",
        "Aus sechs Zeilen entstehen vier Personen."
       ]
      },
@@ -10018,11 +10019,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Risiko mit Beschreibung, z. B. eine Person mit mehreren Adressen erscheint doppelt",
+        "text": "richtiges Risiko mit Beschreibung, z. B. eine Person mit mehreren Adressen erscheint doppelt",
         "punkte": 2
        },
        {
-        "text": "richtige Risiko mit Beschreibung, z. B. mehrere Personen mit einer Adresse werden zusammengelegt",
+        "text": "richtiges Risiko mit Beschreibung, z. B. mehrere Personen mit einer Adresse werden zusammengelegt",
         "punkte": 2
        }
       ]
@@ -10942,11 +10943,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zeile nur bei Ausleihe oder bei angelegten Nullzeilen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Zeile nur bei Ausleihe oder bei angelegten Nullzeilen",
         "punkte": 2
        },
        {
-        "text": "weniger als ein Viertel der Fahrten, verdichtet, schnelle Abfragen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. weniger als ein Viertel der Fahrten, verdichtet, schnelle Abfragen",
         "punkte": 2
        }
       ]
@@ -11550,7 +11551,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Datensätze, die vollständig und gültig sind."
+       "Berechnen Sie den Anteil der Datensätze, die vollständig und gültig sind (Angabe in Prozent)."
       ],
       "punkte": 3,
       "antwort": {
@@ -11888,7 +11889,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dublettenquote (überzählige Datensätze durch alle Datensätze)."
+       "Berechnen Sie die Dublettenquote (überzählige Datensätze durch alle Datensätze, Angabe in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12115,7 +12116,7 @@
    ],
    "aufgabe": {
     "titel": "Verwaiste Kunden- und Depotverweise im Sendungsbestand einer Spedition aufdecken",
-    "punkte": 24,
+    "punkte": 23,
     "einleitung": [
      "Anlage 1 zeigt die SQLite-Datenbank. Beim Import war die Prüfung der Fremdschlüssel ausgeschaltet."
     ],
@@ -12254,7 +12255,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Sendungen, deren Verweise vollständig und gültig sind. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der Sendungen, deren Verweise vollständig und gültig sind (Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
@@ -12311,7 +12312,7 @@
       "text": [
        "Beschreiben Sie zwei Punkte: wie die Datenbank solche Fehler künftig selbst verhindert und wie der nächste Import abläuft."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
@@ -12323,15 +12324,11 @@
       ],
       "hinweise": [
        {
-        "text": "Fremdschlüssel mit NOT NULL",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Fremdschlüssel mit NOT NULL, PRAGMA foreign_keys = ON",
         "punkte": 2
        },
        {
-        "text": "PRAGMA foreign_keys = ON",
-        "punkte": 1
-       },
-       {
-        "text": "erst Stammdaten laden, Fehlertabelle",
+        "text": "richtiger Punkt mit Beschreibung, z. B. erst Stammdaten laden, Fehlertabelle",
         "punkte": 2
        }
       ]
@@ -12465,7 +12462,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den arithmetischen Mittelwert mit den Ausreißern. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den arithmetischen Mittelwert mit den Ausreißern in µS/cm. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -12489,7 +12486,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den arithmetischen Mittelwert ohne die Ausreißer. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den arithmetischen Mittelwert ohne die Ausreißer in µS/cm. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -12603,9 +12600,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 540,
-   "firma": "Kühlhaus Nordfrost",
+   "firma": "Kühlhaus Eiskante",
    "ausgangssituation": [
-    "Das Kühlhaus Nordfrost lagert Lebensmittel für Supermärkte. Fünf Datenlogger senden alle 15 Minuten eine Temperatur an einen Server, also 96 Werte je Logger und Tag."
+    "Das Kühlhaus Eiskante lagert Lebensmittel für Supermärkte. Fünf Datenlogger senden alle 15 Minuten eine Temperatur an einen Server, also 96 Werte je Logger und Tag."
    ],
    "anlagen": [
     {
@@ -12928,7 +12925,7 @@
    "herkunft": 541,
    "firma": "Seehotel Brandt",
    "ausgangssituation": [
-    "Das Seehotel Brandt am Bodensee hat Buchungen aus zwei Buchungsportalen in seine Datenbank übernommen. Die Rezeption meldet Doppelbelegungen."
+    "Das Seehotel Brandt am Mühlsee hat Buchungen aus zwei Buchungsportalen in seine Datenbank übernommen. Die Rezeption meldet Doppelbelegungen."
    ],
    "anlagen": [
     {
@@ -13189,11 +13186,11 @@
       ],
       "hinweise": [
        {
-        "text": "Abreise und Anreise am selben Tag, keine Überlappung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Abreise und Anreise am selben Tag, keine Überlappung",
         "punkte": 2
        },
        {
-        "text": "kein Paar doppelt, keine Buchung mit sich selbst",
+        "text": "richtiger Punkt mit Beschreibung, z. B. kein Paar doppelt, keine Buchung mit sich selbst",
         "punkte": 2
        }
       ]
@@ -13202,7 +13199,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil konsistenter Buchungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Anteil konsistenter Buchungen in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13266,9 +13263,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 542,
-   "firma": "Mainfels VVaG",
+   "firma": "Talfels VVaG",
    "ausgangssituation": [
-    "Die Hausratversicherung Mainfels VVaG zieht die Beiträge per Lastschrift ein. Im letzten Quartal scheiterten viele Lastschriften, außerdem kamen Briefe und E-Mails zurück. Die Fachabteilung möchte Validierungsregeln."
+    "Die Hausratversicherung Talfels VVaG zieht die Beiträge per Lastschrift ein. Im letzten Quartal scheiterten viele Lastschriften, außerdem kamen Briefe und E-Mails zurück. Die Fachabteilung möchte Validierungsregeln."
    ],
    "anlagen": [
     {
@@ -13415,7 +13412,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Datensätze, die alle drei Regeln erfüllen."
+       "Berechnen Sie den Anteil der Datensätze, die alle drei Regeln erfüllen (Angabe in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13784,11 +13781,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zuordnungstabelle mit den vier Paaren füllen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Zuordnungstabelle mit den vier Paaren füllen",
         "punkte": 2
        },
        {
-        "text": "Absichern, z. B. Bestätigung durch Fachkraft oder Sicherung vorher",
+        "text": "richtiger Schritt mit Beschreibung: Absichern, z. B. Bestätigung durch Fachkraft oder Sicherung vorher",
         "punkte": 2
        }
       ]
@@ -13906,9 +13903,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 544,
-   "firma": "Wanderverein Rhön-Höhen",
+   "firma": "Wanderverein Bergpfad",
    "ausgangssituation": [
-    "Der Wanderverein Rhön-Höhen hat 480 Mitglieder und verschickt viermal im Jahr ein Heft per Post (0,95 Euro Porto je Sendung). Die Kassiererin vermutet viele veraltete Anschriften."
+    "Der Wanderverein Bergpfad hat 480 Mitglieder und verschickt viermal im Jahr ein Heft per Post (0,95 Euro Porto je Sendung). Die Kassiererin vermutet viele veraltete Anschriften."
    ],
    "anlagen": [
     {
@@ -14025,7 +14022,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Aktualitätsquote der Stichprobe."
+       "Ermitteln Sie die Aktualitätsquote der Stichprobe in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -14052,7 +14049,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Rücklaufquote der Hefte."
+       "Ermitteln Sie die Rücklaufquote der Hefte in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -14127,7 +14124,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen (Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -14304,7 +14301,7 @@
    ],
    "aufgabe": {
     "titel": "Mengenbilanz der Fertigungsrückmeldungen eines Kunststoffwerks prüfen",
-    "punkte": 30,
+    "punkte": 28,
     "einleitung": [
      "Anlage 1 zeigt die Rückmeldungen der letzten Woche."
     ],
@@ -14342,7 +14339,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie die Tabelle mit allen Aufträgen, die gegen die jeweilige Regel verstoßen."
@@ -14429,33 +14426,6 @@
        "R1 verletzen FA2 (790 + 20 = 810, also 10 zu viel), FA3 (1150 + 30 = 1180, also 20 zu wenig) und FA4 (0 statt 500).",
        "R2 verletzt FA8 mit -10 Ausschuss, obwohl die Bilanz 410 - 10 = 400 aufgeht.",
        "R3 verletzen FA3 und FA7."
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Anteil fehlerfreier Rückmeldungen in Prozent. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 37.5,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Fehlerfrei sind FA1, FA5 und FA6: 3 von 8 = 37,5 %"
-      ],
-      "hinweise": [
-       {
-        "text": "FA1, FA5 und FA6 fehlerfrei",
-        "punkte": 1
-       }
       ]
      },
      {
@@ -14616,9 +14586,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 546,
-   "firma": "Gemeinde Waldeck",
+   "firma": "Gemeinde Tannenried",
    "ausgangssituation": [
-    "Die Gemeinde Waldeck führt die Hundesteuer in einer Datenbank. Bei der Übernahme aus zwei Ortsteilen sind vermutlich Halter doppelt erfasst worden, einige zahlen deshalb doppelt. Ein exakter Namensvergleich findet keine Treffer."
+    "Die Gemeinde Tannenried führt die Hundesteuer in einer Datenbank. Bei der Übernahme aus zwei Ortsteilen sind vermutlich Halter doppelt erfasst worden, einige zahlen deshalb doppelt. Ein exakter Namensvergleich findet keine Treffer."
    ],
    "anlagen": [
     {
@@ -14666,7 +14636,7 @@
    ],
    "aufgabe": {
     "titel": "Hundesteuerkartei einer Gemeinde mit der Levenshtein-Distanz auf Dubletten prüfen",
-    "punkte": 28,
+    "punkte": 29,
     "einleitung": [
      "Anlage 1 zeigt Kandidatenpaare aus einem ersten Lauf.",
      "Die Levenshtein-Distanz zählt die kleinste Zahl von Einfügungen, Löschungen und Ersetzungen einzelner Zeichen, mit denen ein Text in den anderen übergeht."
@@ -14782,7 +14752,7 @@
       ],
       "hinweise": [
        {
-        "text": "P3: zwei Änderungen, ü zu u und e einfügen, Reihenfolge beliebig",
+        "text": "P3: zwei Änderungen, ü zu u und e dahinter einfügen oder ü zu e und u davor einfügen",
         "punkte": 2
        },
        {
@@ -14818,28 +14788,6 @@
      },
      {
       "nr": "cb",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine bessere Regel für Dublettenkandidaten."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Ein Paar ist Dublettenkandidat, wenn die Distanz der normalisierten Nachnamen höchstens 2 ist, der Vorname übereinstimmt, das Geburtsdatum gleich ist und die normalisierte Anschrift übereinstimmt."
-      ],
-      "hinweise": [
-       {
-        "text": "richtige Regel mit Beschreibung, z. B. Distanz der Nachnamen plus gleicher Vorname; gleiches Geburtsdatum und gleiche Anschrift",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "cc",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, welche Paare nach folgender Regel Kandidaten sind: Distanz der normalisierten Nachnamen höchstens 2, gleicher Vorname, gleiches Geburtsdatum und gleiche normalisierte Anschrift."
@@ -14864,6 +14812,28 @@
       ],
       "loesung": [
        "P1, P2 und P3 sind Kandidaten, P4 nicht (verschiedene Geburtsdaten)."
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum diese Regel das Problem bei P4 vermeidet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Regel verlangt zusätzlich gleichen Vornamen, gleiches Geburtsdatum und gleiche Anschrift. P4 hat verschiedene Geburtsdaten und wird deshalb nicht mehr als Kandidat geführt; zwei verschiedene Personen werden nicht zusammengeführt."
+      ],
+      "hinweise": [
+       {
+        "text": "weitere Merkmale wie das Geburtsdatum müssen übereinstimmen, P4 fällt heraus",
+        "punkte": 3
+       }
       ]
      },
      {
@@ -14916,16 +14886,8 @@
       ],
       "hinweise": [
        {
-        "text": "Klärungsliste und Prüfung durch zuständige Person",
-        "punkte": 1
-       },
-       {
-        "text": "zusammenführen und zu viel Gezahltes erstatten",
-        "punkte": 1
-       },
-       {
-        "text": "protokollieren, rückgängig machbar",
-        "punkte": 1
+        "text": "richtiges Vorgehen mit Prüfung vor dem Zusammenführen, z. B. Klärungsliste, Prüfung durch zuständige Person, Zusammenführung mit Erstattung und Protokoll",
+        "punkte": 3
        }
       ]
      }
@@ -15054,7 +15016,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gewichteten Datenqualitätsindex. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den gewichteten Datenqualitätsindex in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15223,7 +15185,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, je eine für die beiden Dimensionen."
+       "Beschreiben Sie zwei Maßnahmen, je eine für die Dimensionen Aktualität und Vollständigkeit."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -15265,15 +15227,15 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Teil mit Beschreibung, z. B. Zusammenfassung mit Index, Ziel, Prüfumfang",
+        "text": "richtiger Teil mit Beschreibung, z. B. Zusammenfassung mit Index, Ziel, Prüfumfang",
         "punkte": 2
        },
        {
-        "text": "richtige Teil mit Beschreibung, z. B. je Dimension Regel, Quote, Fehler, Beispiele",
+        "text": "richtiger Teil mit Beschreibung, z. B. je Dimension Regel, Quote, Fehler, Beispiele",
         "punkte": 2
        },
        {
-        "text": "richtige Teil mit Beschreibung, z. B. Maßnahmen mit Verantwortlichen, Entwicklung, regelmäßige Wiederholung",
+        "text": "richtiger Teil mit Beschreibung, z. B. Maßnahmen mit Verantwortlichen, Entwicklung, regelmäßige Wiederholung",
         "punkte": 2
        }
       ]
@@ -15303,7 +15265,7 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der vorhandenen Werte."
+       "Berechnen Sie den Mittelwert der vorhandenen Werte in Jahren."
       ],
       "punkte": 2,
       "antwort": {
@@ -15327,7 +15289,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Median der vorhandenen Werte."
+       "Ermitteln Sie den Median der vorhandenen Werte in Jahren."
       ],
       "punkte": 2,
       "antwort": {
@@ -15351,7 +15313,7 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Die fehlenden Werte werden durch den Median ersetzt. Berechnen Sie den Mittelwert dieser Liste. Runden Sie auf zwei Nachkommastellen."
+       "Die fehlenden Werte werden durch den Median ersetzt in Jahren. Berechnen Sie den Mittelwert dieser Liste. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -15397,7 +15359,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Standardabweichung der vorhandenen sieben Werte als Stichprobe (n - 1, Angabe in Jahren). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15426,7 +15388,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Standardabweichung der zehn Werte nach Ersetzung durch den Mittelwert als Stichprobe (n - 1). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Standardabweichung der zehn Werte nach Ersetzung durch den Mittelwert als Stichprobe (n - 1, Angabe in Jahren). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15469,11 +15431,11 @@
       ],
       "hinweise": [
        {
-        "text": "Streuung künstlich kleiner, Gruppen wirken einheitlicher",
+        "text": "richtige Verzerrung mit Beschreibung, z. B. Streuung künstlich kleiner, Gruppen wirken einheitlicher",
         "punkte": 2
        },
        {
-        "text": "ersetzte Werte ohne Kennzeichnung nicht erkennbar",
+        "text": "richtige Verzerrung mit Beschreibung, z. B. ersetzte Werte ohne Kennzeichnung nicht erkennbar",
         "punkte": 2
        }
       ]
@@ -15504,7 +15466,7 @@
       "nr": "db",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Ursache an der Quelle behoben wird."
+       "Beschreiben Sie eine Maßnahme, mit der die Ursache an der Quelle behoben wird."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -15517,12 +15479,8 @@
       ],
       "hinweise": [
        {
-        "text": "Geburtsjahr statt Alter erfassen",
-        "punkte": 1
-       },
-       {
-        "text": "Alter vom System berechnet",
-        "punkte": 1
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Geburtsjahr statt Alter erfassen, Alter vom System berechnet",
+        "punkte": 2
        }
       ]
      }
@@ -15592,7 +15550,7 @@
    ],
    "aufgabe": {
     "titel": "Tankbuchungen eines Fuhrparks über Kilometerstand und Verbrauch plausibilisieren",
-    "punkte": 27,
+    "punkte": 26,
     "einleitung": [
      "Der Lkw HN-RL 204 hat einen Tank mit 400 Litern und verbraucht laut Hersteller 28 bis 38 l je 100 km. Es wird immer vollgetankt. Anlage 1 zeigt die Buchungen im September 2026.",
      "Plausibel ist ein Verbrauch zwischen 20 und 45 l je 100 km und eine Tankmenge bis zum Tankvolumen. Verbrauch = Liter / Strecke · 100."
@@ -15653,10 +15611,7 @@
           "loesung": [
            "1050",
            "1 050",
-           "1.050",
-           "1,050",
-           "1,05",
-           "1.05"
+           "1.050"
           ],
           "punkte": 1
          },
@@ -15765,7 +15720,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122250 statt 122950. Berechnen Sie den Verbrauch von T4 mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
+       "Angenommen, beim Kilometerstand von T4 wurde eine 9 statt einer 2 getippt; richtig ist 122250 statt 122950 (Angabe in l/100 km). Berechnen Sie den Verbrauch von T4 mit dem richtigen Stand. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -15792,7 +15747,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Verbrauch von T5 mit dem korrigierten Stand von T4. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Verbrauch von T5 mit dem korrigierten Stand von T4 in l/100 km. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -15816,34 +15771,29 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "cd",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die zwei Buchungen T4 und T5 je eine mögliche Ursache."
+       "Erläutern Sie eine mögliche Ursache für die Abweichung bei T5."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "T4: Der Tippfehler im Kilometerstand (9 statt 2) erklärt die Abweichung vollständig.",
-       "T5: Ein solcher Tippfehler erklärt T5 nicht, vor allem passen 480 Liter nicht in den Tank. Wahrscheinlich wurde ein zweites Fahrzeug oder ein Kanister mit derselben Karte betankt; das muss mit Fahrer und Beleg der Tankstelle geklärt werden, weil auch ein Missbrauch der Karte möglich ist."
+       "Ein Tippfehler im Kilometerstand erklärt T5 nicht, vor allem passen 480 Liter nicht in den Tank. Wahrscheinlich wurde ein zweites Fahrzeug oder ein Kanister mit derselben Karte betankt; das muss mit Fahrer und Beleg der Tankstelle geklärt werden, weil auch ein Missbrauch der Karte möglich ist."
       ],
       "hinweise": [
        {
-        "text": "richtige Ursache mit Beschreibung, z. B. T4: Tippfehler (9 statt 2) erklärt den Wert",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Ursache mit Beschreibung, z. B. T5: 480 l passen nicht in den Tank, zweites Fahrzeug, Kanister oder Missbrauch klären",
-        "punkte": 2
+        "text": "richtige Ursache mit Beschreibung, z. B. 480 l passen nicht in den Tank: zweites Fahrzeug, Kanister oder Missbrauch der Karte",
+        "punkte": 3
        }
       ]
      },
      {
-      "nr": "ea",
+      "nr": "da",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Validierungsregeln für die Erfassung an der Säule."
@@ -15870,7 +15820,7 @@
       ]
      },
      {
-      "nr": "eb",
+      "nr": "db",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie eine Maßnahme für die Nachbearbeitung."
@@ -15900,9 +15850,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 550,
-   "firma": "Stadtbücherei Lauterbach",
+   "firma": "Stadtbücherei Buchenhain",
    "ausgangssituation": [
-    "Die Stadtbücherei Lauterbach übernimmt Neuerwerbungen aus einer Liste des Buchhandels in ihren Katalog. Mehrere Titel ließen sich nicht finden."
+    "Die Stadtbücherei Buchenhain übernimmt Neuerwerbungen aus einer Liste des Buchhandels in ihren Katalog. Mehrere Titel ließen sich nicht finden."
    ],
    "anlagen": [
     {
@@ -15939,7 +15889,7 @@
    ],
    "aufgabe": {
     "titel": "ISBN-Prüfziffern beim Katalogimport einer Stadtbücherei kontrollieren",
-    "punkte": 23,
+    "punkte": 21,
     "einleitung": [
      "Anlage 1 zeigt einen Auszug aus der Liste. T5 ist im alten zehnstelligen Format (ISBN-10) angegeben.",
      "Die ISBN-13 hat 13 Ziffern, die letzte ist eine Prüfziffer: Die ersten zwölf Ziffern werden von links abwechselnd mit 1 und 3 gewichtet und addiert. Die Prüfziffer ergänzt die Summe auf das nächste Vielfache von 10.",
@@ -16058,33 +16008,6 @@
       ]
      },
      {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Anteil gültiger ISBN-13 an den vier Einträgen T1 bis T4."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 50,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Gültig sind T1 und T3, also 2 von 4 = 50 %"
-      ],
-      "hinweise": [
-       {
-        "text": "T1 und T3 gültig",
-        "punkte": 1
-       }
-      ]
-     },
-     {
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
@@ -16102,11 +16025,11 @@
       ],
       "hinweise": [
        {
-        "text": "findet: falsche einzelne Ziffer, meiste Vertauschungen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. findet: falsche einzelne Ziffer, meiste Vertauschungen",
         "punkte": 2
        },
        {
-        "text": "findet nicht: Vertauschung mit Unterschied 5, gültige ISBN eines anderen Buchs",
+        "text": "richtiger Punkt mit Beschreibung, z. B. findet nicht: Vertauschung mit Unterschied 5, gültige ISBN eines anderen Buchs",
         "punkte": 2
        }
       ]
@@ -16459,7 +16382,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Regel mit Beschreibung, z. B. Grenze je Leistung; eigene Grenze für Nachtwachen, z. B. 600 Minuten; Grenzen in einer Tabelle je Leistung",
+        "text": "richtige Regel mit Beschreibung: Grenze je Leistung; eigene Grenze für Nachtwachen, z. B. 600 Minuten; Grenzen in einer Tabelle je Leistung",
         "punkte": 3
        }
       ]
@@ -16630,6 +16553,7 @@
           "loesung": [
            "1200",
            "1 200",
+           "1.200",
            "1200 g"
           ],
           "punkte": 1
@@ -16671,6 +16595,7 @@
           "loesung": [
            "2000",
            "2 000",
+           "2.000",
            "2000 g"
           ],
           "punkte": 1
@@ -16948,11 +16873,11 @@
       ],
       "hinweise": [
        {
-        "text": "ganze Zahl in fester Einheit mit CHECK",
+        "text": "richtige Änderung mit Beschreibung, z. B. ganze Zahl in fester Einheit mit CHECK",
         "punkte": 2
        },
        {
-        "text": "Zuordnung je Lieferant, Abweisen und Protokoll, Plausibilitätsregel",
+        "text": "richtige Änderung mit Beschreibung, z. B. Zuordnung je Lieferant, Abweisen und Protokoll, Plausibilitätsregel",
         "punkte": 2
        }
       ]
@@ -17123,15 +17048,15 @@
       ],
       "hinweise": [
        {
-        "text": "Anzahl der Datensätze",
+        "text": "richtige Kontrollsumme mit Beschreibung, z. B. Anzahl der Datensätze",
         "punkte": 2
        },
        {
-        "text": "Summe einer Betragsspalte",
+        "text": "richtige Kontrollsumme mit Beschreibung, z. B. Summe einer Betragsspalte",
         "punkte": 2
        },
        {
-        "text": "Prüfsumme oder Hashwert über Schlüssel bzw. Zeilen",
+        "text": "richtige Kontrollsumme mit Beschreibung, z. B. Prüfsumme oder Hashwert über Schlüssel bzw. Zeilen",
         "punkte": 2
        }
       ]
@@ -17331,11 +17256,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zahlenformat festlegen oder Cent, Fehlertabelle",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Zahlenformat festlegen oder Cent, Fehlertabelle",
         "punkte": 2
        },
        {
-        "text": "automatischer Abgleich, keine Freigabe, Benachrichtigung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. automatischer Abgleich, keine Freigabe, Benachrichtigung",
         "punkte": 2
        }
       ]
@@ -17510,7 +17435,7 @@
    ],
    "aufgabe": {
     "titel": "Kassenbons einer Bäckereikette mit Stammpreisen und Öffnungszeiten abgleichen",
-    "punkte": 25,
+    "punkte": 21,
     "einleitung": [
      "Die Filialen öffnen um 06:00 Uhr und schließen um 18:30 Uhr. Stornos sind erlaubt, wenn sie auf den ursprünglichen Bon verweisen (storno_ref). Ein Einzelpreis darf höchstens 10 % vom Stammpreis abweichen. Mengen über 50 Stück sind möglich (Vorbestellung) und werden nur zur Prüfung gemeldet.",
      "Anlage 1 zeigt die Tabellen artikel und position."
@@ -17518,60 +17443,53 @@
     "teile": [
      {
       "nr": "aa",
-      "operator": "beschreiben",
+      "operator": "erlaeutern",
       "text": [
-       "Beschreiben Sie drei Prüfregeln, die einen Fehler ergeben: zu Storno, Preis und Uhrzeit."
+       "Erläutern Sie am Beispiel der Menge den Unterschied zwischen einer Prüfregel, die einen Fehler ergibt, und einer, die nur einen Hinweis ergibt."
       ],
-      "punkte": 6,
-      "angaben": 3,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Regel 1: Eine negative Menge ohne storno_ref ist ein ungültiger Storno.",
-       "Regel 2: Der Einzelpreis weicht um mehr als 10 % vom Stammpreis ab.",
-       "Regel 3: Die Uhrzeit liegt vor 06:00 oder nach 18:30."
+       "Ein Fehler bedeutet, dass der Datensatz sicher falsch ist und nicht ungeprüft weiterverarbeitet wird, z. B. eine negative Menge ohne storno_ref. Ein Hinweis meldet nur einen ungewöhnlichen, aber möglichen Wert zur Prüfung; eine Menge über 50 Stück kann eine Vorbestellung sein und bleibt in der Auswertung."
       ],
       "hinweise": [
        {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. negative Menge ohne storno_ref",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Preisabweichung über 10 %",
-        "punkte": 2
-       },
-       {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Uhrzeit außerhalb 06:00 bis 18:30",
-        "punkte": 2
+        "text": "Fehler: sicher falsch, nicht weiterverarbeitet; Hinweis: möglich, nur zur Prüfung gemeldet",
+        "punkte": 3
        }
       ]
      },
      {
       "nr": "ab",
-      "operator": "beschreiben",
+      "operator": "begruenden",
       "text": [
-       "Beschreiben Sie eine Prüfregel zur Menge, die nur einen Hinweis ergibt."
+       "Begründen Sie, warum die Preisprüfung den Stammpreis aus der Tabelle artikel braucht und keinen festen Grenzwert verwenden kann."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 2
+       "zeilen": 3
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Regel 4 (Hinweis): Eine Menge über 50 Stück ist möglich, etwa bei einer Vorbestellung, und wird nur zur Prüfung gemeldet."
+       "Die Artikel kosten sehr unterschiedlich viel, z. B. Brötchen 0,45 Euro und Roggenbrot 3,80 Euro. Eine erlaubte Abweichung von 10 % ist deshalb je Artikel ein anderer Betrag; ein fester Grenzwert wäre für billige Artikel zu grob und für teure zu eng."
       ],
       "hinweise": [
        {
-        "text": "richtige Prüfregel mit Beschreibung, z. B. Menge über 50 nur als Hinweis",
-        "punkte": 2
+        "text": "Preise je Artikel sehr verschieden, 10 % ergibt je Artikel anderen Betrag",
+        "punkte": 3
        }
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "erstellen",
       "text": [
        "Erstellen Sie eine SQL-Abfrage, die für alle Positionen pos und das Prüfergebnis ausgibt, mit genau diesen Texten in dieser Rangfolge: 'Fehler: Storno ohne Bezug', 'Fehler: Preis', 'Fehler: Uhrzeit', 'Hinweis: Menge', sonst 'ok'."
@@ -17612,33 +17530,6 @@
        },
        {
         "text": "Preisgrenze relativ zum Stammpreis (10 %)",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Anteil fehlerfreier Positionen (ohne Fehler; ein Hinweis zählt als fehlerfrei)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 50,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Fehlerfrei sind P1, P2, P4 und P7: 4 von 8 = 50 %. P7 ist kein Fehler, wird aber zur Prüfung gemeldet"
-      ],
-      "hinweise": [
-       {
-        "text": "P1, P2, P4, P7 fehlerfrei",
         "punkte": 1
        }
       ]
@@ -17714,9 +17605,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 555,
-   "firma": "Fachhochschule Ostheide",
+   "firma": "Fachhochschule Heidekamm",
    "ausgangssituation": [
-    "Die Fachhochschule Ostheide hat ihre Studierendendaten bisher in Tabellenblättern geführt. Matrikelnummern wurden dort von Hand vergeben. Vor der Übernahme in ein Campus-Management-System sollen Verstöße gegen die Eindeutigkeit gefunden werden."
+    "Die Fachhochschule Heidekamm hat ihre Studierendendaten bisher in Tabellenblättern geführt. Matrikelnummern wurden dort von Hand vergeben. Vor der Übernahme in ein Campus-Management-System sollen Verstöße gegen die Eindeutigkeit gefunden werden."
    ],
    "anlagen": [
     {
@@ -17955,15 +17846,15 @@
       ],
       "hinweise": [
        {
-        "text": "exakte Dubletten entfernen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. exakte Dubletten entfernen",
         "punkte": 2
        },
        {
-        "text": "400104: neue Nummer, Leistungen nach Akte zuordnen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. 400104: neue Nummer, Leistungen nach Akte zuordnen",
         "punkte": 2
        },
        {
-        "text": "Doppelvergaben zusammenführen, alte Nummer sperren, protokollieren",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Doppelvergaben zusammenführen, alte Nummer sperren, protokollieren",
         "punkte": 2
        }
       ]
@@ -17999,9 +17890,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 556,
-   "firma": "Weserland AG",
+   "firma": "Flussland AG",
    "ausgangssituation": [
-    "Die Kfz-Versicherung Weserland AG erhält rund 1 200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12 Euro. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
+    "Die Kfz-Versicherung Flussland AG erhält rund 1 200 Schadenmeldungen im Monat über ein Webformular und über Makler. In 9 % der Meldungen fehlt das Schadendatum, eine telefonische Rückfrage kostet im Schnitt 12 Euro. Außerdem liegt das Schadendatum manchmal nach dem Meldedatum oder vor Vertragsbeginn.",
     "Niemand fühlt sich für die Datenqualität zuständig: Die Fachabteilung verweist auf die IT, die IT auf die Fachabteilung."
    ],
    "aufgabe": {
@@ -18131,7 +18022,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -18207,15 +18098,15 @@
       ],
       "hinweise": [
        {
-        "text": "Regelkatalog mit Schwellenwert und Verantwortlichen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Regelkatalog mit Schwellenwert und Verantwortlichen",
         "punkte": 2
        },
        {
-        "text": "automatische Messung, Dashboard",
+        "text": "richtiger Punkt mit Beschreibung, z. B. automatische Messung, Dashboard",
         "punkte": 2
        },
        {
-        "text": "Aufgabe an Steward, Ursache beheben, Eskalation an Owner",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Aufgabe an Steward, Ursache beheben, Eskalation an Owner",
         "punkte": 2
        }
       ]
@@ -18536,12 +18427,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den einfachen Mittelwert der Quadratmetermieten aller acht Wohnungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den einfachen Mittelwert der Quadratmetermieten aller acht Wohnungen in Euro je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "Euro je m²",
        "ergebnis": 15.63,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18563,12 +18454,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Durchschnittsmiete als Summe der Mieten geteilt durch Summe der Flächen für alle Wohnungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Durchschnittsmiete als Summe der Mieten geteilt durch Summe der Flächen für alle Wohnungen in Euro je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "Euro je m²",
        "ergebnis": 9.47,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18590,12 +18481,12 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie diese Durchschnittsmiete ohne W03 und W06. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie diese Durchschnittsmiete ohne W03 und W06 in Euro je m². Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "Euro je m²",
        "ergebnis": 9.49,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -18631,11 +18522,11 @@
       ],
       "hinweise": [
        {
-        "text": "einfacher Mittelwert durch W03 verfälscht",
+        "text": "richtiger Punkt mit Beschreibung, z. B. einfacher Mittelwert durch W03 verfälscht",
         "punkte": 2
        },
        {
-        "text": "Summenebene gleicht Fehler aus, Einzelprüfung nötig",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Summenebene gleicht Fehler aus, Einzelprüfung nötig",
         "punkte": 2
        }
       ]
@@ -18678,11 +18569,11 @@
       ],
       "hinweise": [
        {
-        "text": "Korrektur nach Mietvertrag und Grundriss, nicht schätzen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Korrektur nach Mietvertrag und Grundriss, nicht schätzen",
         "punkte": 2
        },
        {
-        "text": "Regeln in der Maske, Begründung, Prüfung vor Auswertung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Regeln in der Maske, Begründung, Prüfung vor Auswertung",
         "punkte": 2
        }
       ]
@@ -18927,11 +18818,11 @@
       ],
       "hinweise": [
        {
-        "text": "Profiling: beschreibt ohne Regeln, zeigt mögliche Probleme",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Profiling: beschreibt ohne Regeln, zeigt mögliche Probleme",
         "punkte": 2
        },
        {
-        "text": "regelbasiert: prüft festgelegte Anforderungen, zählt Verstöße",
+        "text": "richtiger Punkt mit Beschreibung, z. B. regelbasiert: prüft festgelegte Anforderungen, zählt Verstöße",
         "punkte": 2
        }
       ]
@@ -18977,9 +18868,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 559,
-   "firma": "Kreisklinikum Steinfurt",
+   "firma": "Kreisklinikum Lindenhöhe",
    "ausgangssituation": [
-    "Das Kreisklinikum Steinfurt führt Blutzuckerwerte zweier Stationen in einer gemeinsamen Auswertung zusammen. Die Werte stammen von zwei Messgeräten und stehen in einer Spalte ohne Einheit. Die Qualitätssicherung wundert sich über einen sehr niedrigen Durchschnitt."
+    "Das Kreisklinikum Lindenhöhe führt Blutzuckerwerte zweier Stationen in einer gemeinsamen Auswertung zusammen. Die Werte stammen von zwei Messgeräten und stehen in einer Spalte ohne Einheit. Die Qualitätssicherung wundert sich über einen sehr niedrigen Durchschnitt."
    ],
    "anlagen": [
     {
@@ -19037,7 +18928,7 @@
    ],
    "aufgabe": {
     "titel": "Gemischte Einheiten bei Blutzuckerwerten im Laborsystem einer Klinik aufdecken",
-    "punkte": 24,
+    "punkte": 20,
     "einleitung": [
      "Anlage 1 zeigt einen Ausschnitt. Vereinfacht gilt: 1 mmol/l Glukose entspricht 18 mg/dl. Werte über 140 mg/dl gelten in der Auswertung als auffällig."
     ],
@@ -19162,7 +19053,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert aller acht Werte nach der Umrechnung. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Mittelwert aller acht Werte nach der Umrechnung in mg/dl. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19183,89 +19074,6 @@
         "text": "Summe 1 036,4",
         "punkte": 1
        }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle mit den auffälligen Werten (über 140 mg/dl) vor und nach der Umrechnung."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Zeitpunkt",
-        "Anzahl",
-        "Proben"
-       ],
-       "zeilen": [
-        [
-         "vor der Umrechnung",
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "L5"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "nach der Umrechnung",
-         {
-          "loesung": [
-           "3"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "L5, L6, L8",
-           "L5; L6; L8",
-           "L5 L6 L8",
-           "L5,L6,L8",
-           "L5, L6 und L8",
-           "L5, L8, L6",
-           "L5; L8; L6",
-           "L5 L8 L6",
-           "L5,L8,L6",
-           "L5, L8 und L6",
-           "L6, L5, L8",
-           "L6; L5; L8",
-           "L6 L5 L8",
-           "L6,L5,L8",
-           "L6, L5 und L8",
-           "L6, L8, L5",
-           "L6; L8; L5",
-           "L6 L8 L5",
-           "L6,L8,L5",
-           "L6, L8 und L5",
-           "L8, L5, L6",
-           "L8; L5; L6",
-           "L8 L5 L6",
-           "L8,L5,L6",
-           "L8, L5 und L6",
-           "L8, L6, L5",
-           "L8; L6; L5",
-           "L8 L6 L5",
-           "L8,L6,L5",
-           "L8, L6 und L5"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "Vorher nur L5, also 1 Wert. Nachher L5 (180), L6 (140,4) und L8 (216,0), also 3 Werte."
       ]
      },
      {
@@ -19496,7 +19304,8 @@
        "SELECT pnr, CASE WHEN a > 70 THEN 'Hinweis: Alter über 70' ELSE 'Fehler: Alter unter 15' END",
        "FROM (SELECT pnr, <Ausdruck aus aa> AS a FROM mitarbeiter)",
        "WHERE a < 15 OR a > 70;",
-       "Ergebnis: M5 Fehler: Austritt vor Eintritt, M3 Fehler: Alter unter 15 (der Eintritt liegt sogar vor der Geburt), M4 Hinweis: Alter über 70."
+       "Ergebnis: M5 Fehler: Austritt vor Eintritt, M3 Fehler: Alter unter 15 (der Eintritt liegt sogar vor der Geburt), M4 Hinweis: Alter über 70.",
+       "Gleichwertige Abfragen, z. B. eine einzige Abfrage mit CASE und OR, sind ebenfalls richtig."
       ],
       "hinweise": [
        {
@@ -19504,7 +19313,7 @@
         "punkte": 1
        },
        {
-        "text": "Grenzen 15 und 70 eingeschlossen (< 15, > 70)",
+        "text": "Grenzen richtig: unter 15 und über 70",
         "punkte": 1
        }
       ]
@@ -19576,15 +19385,15 @@
       ],
       "hinweise": [
        {
-        "text": "M3: zurückhalten, Akte, vermutlich Tippfehler im Jahr",
+        "text": "richtiger Punkt mit Beschreibung, z. B. M3: zurückhalten, mit der Personalakte klären",
         "punkte": 2
        },
        {
-        "text": "M5: zurückhalten, Daten mit Vertrag klären",
+        "text": "richtiger Punkt mit Beschreibung, z. B. M5: zurückhalten, Daten mit Vertrag klären",
         "punkte": 2
        },
        {
-        "text": "M4: bestätigen lassen, dann übernehmen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. M4: bestätigen lassen, dann übernehmen",
         "punkte": 2
        }
       ]
@@ -19951,9 +19760,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 562,
-   "firma": "Breitband Dreisam",
+   "firma": "Breitband Silberau",
    "ausgangssituation": [
-    "Der Glasfaseranbieter Breitband Dreisam sammelt Vorverträge für den Ausbau. Die Anschriften werden auf Papier und in einem Webformular erfasst. Vor der Planung sollen sie gegen ein amtliches Verzeichnis geprüft werden."
+    "Der Glasfaseranbieter Breitband Silberau sammelt Vorverträge für den Ausbau. Die Anschriften werden auf Papier und in einem Webformular erfasst. Vor der Planung sollen sie gegen ein amtliches Verzeichnis geprüft werden."
    ],
    "anlagen": [
     {
@@ -19979,19 +19788,19 @@
        "zeilen": [
         [
          "79098",
-         "Freiburg im Breisgau"
+         "Silberau im Tal"
         ],
         [
          "79100",
-         "Freiburg im Breisgau"
+         "Silberau im Tal"
         ],
         [
          "79199",
-         "Kirchzarten"
+         "Kirchmatt"
         ],
         [
          "79211",
-         "Denzlingen"
+         "Lindmatt"
         ]
        ]
       },
@@ -20016,52 +19825,52 @@
         [
          "A1",
          "79098",
-         "Freiburg im Breisgau"
+         "Silberau im Tal"
         ],
         [
          "A2",
          "79199",
-         "Kirchzarten"
+         "Kirchmatt"
         ],
         [
          "A3",
          "79100",
-         "Freiburg i. Br."
+         "Silberau i. T."
         ],
         [
          "A4",
          "79211",
-         "Kirchzarten"
+         "Kirchmatt"
         ],
         [
          "A5",
          "79999",
-         "Denzlingen"
+         "Lindmatt"
         ],
         [
          "A6",
          "79211",
-         "Denzlingen"
+         "Lindmatt"
         ],
         [
          "A7",
          "7919",
-         "Kirchzarten"
+         "Kirchmatt"
         ],
         [
          "A8",
          "79199",
-         "kirchzarten"
+         "kirchmatt"
         ],
         [
          "A9",
          "79098",
-         "Freiburg im Breisgau"
+         "Silberau im Tal"
         ],
         [
          "A10",
          "79100",
-         "Freiburg im Breisgau"
+         "Silberau im Tal"
         ]
        ]
       }
@@ -20136,7 +19945,7 @@
        "FROM adresse a LEFT JOIN referenz r ON r.plz = a.plz AND r.ort = a.ort",
        "WHERE r.plz IS NULL",
        "  AND a.plz IN (SELECT plz FROM referenz);",
-       "Ergebnis: A3 (79100 Freiburg i. Br.), A4 (79211 Kirchzarten) und A8 (79199 kirchzarten)."
+       "Ergebnis: A3 (79100 Silberau i. T.), A4 (79211 Kirchmatt) und A8 (79199 kirchmatt)."
       ],
       "hinweise": [
        {
@@ -20153,7 +19962,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil gültiger Anschriften an allen zehn Anschriften."
+       "Berechnen Sie den Anteil gültiger Anschriften an allen zehn Anschriften in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -20180,7 +19989,7 @@
       "nr": "ca",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle: Lässt sich der Fehler automatisch korrigieren (ja oder nein)?"
+       "Automatisch korrigiert werden nur abweichende Schreibweisen eines Orts, der zur PLZ passt (bekannte Abkürzungen, Groß- und Kleinschreibung); falsche oder unvollständige PLZ und PLZ-Ort-Paare, die nicht zusammenpassen, werden beim Kunden nachgefragt. Ergänzen Sie die Tabelle: Lässt sich der Fehler nach dieser Regel automatisch korrigieren (ja oder nein)?"
       ],
       "punkte": 5,
       "antwort": {
@@ -20241,7 +20050,7 @@
        "1"
       ],
       "loesung": [
-       "A3 ja: Liste bekannter Abkürzungen (i. Br. für im Breisgau).",
+       "A3 ja: Liste bekannter Abkürzungen (i. T. für im Tal).",
        "A8 ja: Vergleich ohne Beachtung der Groß- und Kleinschreibung.",
        "A4, A5 und A7 nein: PLZ und Ort passen nicht zusammen oder die PLZ ist falsch oder unvollständig; diese Fälle werden beim Kunden nachgefragt."
       ]
@@ -20289,16 +20098,8 @@
       ],
       "hinweise": [
        {
-        "text": "PLZ zuerst, Prüfung gegen Verzeichnis",
-        "punkte": 1
-       },
-       {
-        "text": "nur passende Orte zur Auswahl",
-        "punkte": 1
-       },
-       {
-        "text": "Freitext nur nach Bestätigung",
-        "punkte": 1
+        "text": "richtige Verbesserung mit Beschreibung, z. B. PLZ zuerst, Prüfung gegen Verzeichnis; nur passende Orte zur Auswahl; Freitext nur nach Bestätigung",
+        "punkte": 3
        }
       ]
      }
@@ -20528,7 +20329,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Artikel ohne Abweichung an allen sechs Artikeln. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der Artikel ohne Abweichung an allen sechs Artikeln in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -20555,7 +20356,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Artikel innerhalb der Toleranz an allen sechs Artikeln."
+       "Berechnen Sie den Anteil der Artikel innerhalb der Toleranz an allen sechs Artikeln in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -20843,7 +20644,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Wertabweichungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Wertabweichungen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -20867,7 +20668,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Wertabweichungen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Wertabweichungen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -20960,9 +20761,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 564,
-   "firma": "Abfallzweckverband Kochertal",
+   "firma": "Abfallzweckverband Erlental",
    "ausgangssituation": [
-    "Der Abfallzweckverband Kochertal rechnet Restmüll nach Gewicht ab, vereinfacht angenommen 0,25 Euro je kg. Das Fahrzeug wiegt jede Tonne beim Leeren und speichert die GPS-Position."
+    "Der Abfallzweckverband Erlental rechnet Restmüll nach Gewicht ab, vereinfacht angenommen 0,25 Euro je kg. Das Fahrzeug wiegt jede Tonne beim Leeren und speichert die GPS-Position."
    ],
    "anlagen": [
     {
@@ -21040,7 +20841,7 @@
     "titel": "Wiegedaten und GPS-Positionen der Müllabfuhr eines Abfallzweckverbands prüfen",
     "punkte": 27,
     "einleitung": [
-     "Das Verbandsgebiet liegt zwischen 49,10 und 49,20 Grad nördlicher Breite und zwischen 9,20 und 9,35 Grad östlicher Länge. Plausibel sind bei 120-Liter-Tonnen bis 60 kg, bei 240-Liter-Tonnen bis 110 kg. Anlage 1 zeigt acht Leerungen."
+     "Das Verbandsgebiet liegt zwischen 49,10 und 49,20 Grad nördlicher Breite und zwischen 9,20 und 9,35 Grad östlicher Länge. Plausibel sind bei 120-Liter-Tonnen bis 60 kg, bei 240-Liter-Tonnen bis 110 kg. Ein Gewicht von 0 kg ist möglich (leere Tonne) und erhält nur einen Hinweis. Anlage 1 zeigt acht Leerungen."
     ],
     "teile": [
      {
@@ -21142,7 +20943,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21169,7 +20970,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -21193,7 +20994,7 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil fehlerfreier Leerungen; eine Leerung mit nur einem Hinweis gilt als fehlerfrei."
+       "Berechnen Sie den Anteil fehlerfreier Leerungen; eine Leerung mit nur einem Hinweis gilt als fehlerfrei (Angabe in Prozent)."
       ],
       "punkte": 2,
       "antwort": {
@@ -21276,11 +21077,11 @@
       ],
       "hinweise": [
        {
-        "text": "Ersatzregel aus der Satzung, gekennzeichnet",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Ersatzregel aus der Satzung, gekennzeichnet",
         "punkte": 2
        },
        {
-        "text": "Eichung, NULL statt 0",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Eichung, NULL statt 0",
         "punkte": 2
        }
       ]
@@ -21294,9 +21095,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 565,
-   "firma": "Elbtaxi",
+   "firma": "Stadtpfeil",
    "ausgangssituation": [
-    "Die Taxizentrale Elbtaxi wertet Fahrten aus, um Einsatzzeiten zu planen. Start, Ende und Strecke werden aus dem Taxameter übertragen."
+    "Die Taxizentrale Stadtpfeil wertet Fahrten aus, um Einsatzzeiten zu planen. Start, Ende und Strecke werden aus dem Taxameter übertragen."
    ],
    "anlagen": [
     {
@@ -21494,18 +21295,19 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die alle unplausiblen Stadtfahrten mit ihrer Geschwindigkeit ausgibt (Spalten id, kmh, auf eine Nachkommastelle gerundet)."
+       "Erstellen Sie eine SQL-Abfrage, die alle unplausiblen Stadtfahrten mit ihrer Geschwindigkeit ausgibt (Spalten id, kmh, auf eine Nachkommastelle gerundet; bei Dauer 0 oder negativer Dauer ist kmh NULL)."
       ],
       "punkte": 5,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND (julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90)",
+       "muster": "SELECT id, CASE WHEN julianday(ende) <= julianday(start) THEN NULL ELSE ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) END AS kmh FROM fahrt WHERE art = 'Stadt' AND (julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90)",
        "reihenfolge": false,
        "pruefe": [],
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90",
+        "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND (julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90)",
+        "SELECT id, CASE WHEN julianday(ende) <= julianday(start) THEN NULL ELSE ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) END AS kmh FROM fahrt WHERE julianday(ende) <= julianday(start) OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90",
         "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh FROM fahrt WHERE art = 'Stadt' AND km / ((julianday(ende) - julianday(start)) * 24) BETWEEN 5 AND 90"
        ]
       },
@@ -21513,13 +21315,15 @@
        "1"
       ],
       "loesung": [
-       "SELECT id, ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) AS kmh",
+       "SELECT id,",
+       "  CASE WHEN julianday(ende) <= julianday(start) THEN NULL",
+       "       ELSE ROUND(km / ((julianday(ende) - julianday(start)) * 24), 1) END AS kmh",
        "FROM fahrt",
        "WHERE art = 'Stadt'",
        "  AND (julianday(ende) <= julianday(start)",
        "    OR km / ((julianday(ende) - julianday(start)) * 24) NOT BETWEEN 5 AND 90);",
        "julianday(ende) - julianday(start) liefert Tage, mal 24 ergibt Stunden.",
-       "Ergebnis: F2 mit 900,0 km/h, F3 mit 0,0 km/h und F5 (negative Dauer, -48,0 km/h)."
+       "Ergebnis: F2 mit 900,0 km/h, F3 mit 0,0 km/h und F5 mit NULL (negative Dauer)."
       ],
       "hinweise": [
        {
@@ -21527,7 +21331,7 @@
         "punkte": 1
        },
        {
-        "text": "Filter art = 'Stadt' und Dauer kleiner gleich 0 eingeschlossen",
+        "text": "Filter art = 'Stadt', Dauer kleiner gleich 0 eingeschlossen und als NULL ausgegeben",
         "punkte": 1
        }
       ]
@@ -21536,7 +21340,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil plausibler Fahrten an allen Stadtfahrten."
+       "Berechnen Sie den Anteil plausibler Fahrten an allen Stadtfahrten in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -22062,7 +21866,7 @@
    ],
    "aufgabe": {
     "titel": "Sprünge und eingefrorene Werte der Bodenfeuchtesensoren einer Gärtnerei erkennen",
-    "punkte": 25,
+    "punkte": 26,
     "einleitung": [
      "Anlage 1 zeigt die Messwerte eines Vormittags. Geplante Regeln: Bereich 0 bis 100 %. Sprung: Ein Wert weicht um mehr als 15 Prozentpunkte vom unmittelbar vorherigen Wert ab. Eingefroren: sechs gleiche Werte in Folge."
     ],
@@ -22186,31 +21990,9 @@
      },
      {
       "nr": "bb",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie eine verbesserte Sprungregel."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 3
-      },
-      "loesung": [
-       "Verglichen wird mit dem letzten Wert, der nicht gemeldet wurde, statt mit dem unmittelbar vorherigen Wert."
-      ],
-      "hinweise": [
-       {
-        "text": "Vergleich mit dem letzten nicht gemeldeten Wert",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Werte, die die Sprungregel mit Vergleich zum letzten nicht gemeldeten Wert meldet."
+       "Die Sprungregel wird geändert: Verglichen wird mit dem letzten nicht gemeldeten Wert statt mit dem unmittelbar vorherigen. Ermitteln Sie die Werte, die die geänderte Regel meldet."
       ],
       "punkte": 3,
       "antwort": {
@@ -22237,6 +22019,28 @@
       ],
       "loesung": [
        "B1 11:00 (+47,9 zu 33,1) bleibt, B1 12:00 (-0,5 zu 33,1) nicht mehr; B3 10:00 (-43,8 zu 40,8) bleibt, B3 11:00 (-0,7 zu 40,8) nicht mehr; B3 13:00 (+15,1 zu 39,9) weiterhin."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die geänderte Regel einen über mehrere Stunden falsch messenden Sensor weiterhin meldet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Bezugswert bleibt der letzte nicht gemeldete, also letzte plausible Wert. Jeder weitere falsche Wert weicht davon weiter stark ab und wird erneut gemeldet; die Störung verschwindet nicht nach der ersten Meldung."
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug bleibt der letzte plausible Wert, jeder falsche Folgewert weicht erneut ab",
+        "punkte": 3
+       }
       ]
      },
      {
@@ -22307,11 +22111,11 @@
       ],
       "hinweise": [
        {
-        "text": "markieren, nicht für die Steuerung nutzen, nicht löschen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. markieren, nicht für die Steuerung nutzen, nicht löschen",
         "punkte": 2
        },
        {
-        "text": "Meldung an Personal, Sensor prüfen, Zeitplan als Ersatz",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Meldung an Personal, Sensor prüfen, Zeitplan als Ersatz",
         "punkte": 2
        }
       ]
@@ -22325,9 +22129,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 568,
-   "firma": "Handwerkskammer Neckar-Alb",
+   "firma": "Handwerkskammer Mittelgau",
    "ausgangssituation": [
-    "Die Handwerkskammer Neckar-Alb will Betriebe künftig auch per SMS über Prüfungstermine informieren. Die Telefonnummern stammen aus mehreren Altbeständen und wurden in verschiedenen Schreibweisen erfasst."
+    "Die Handwerkskammer Mittelgau will Betriebe künftig auch per SMS über Prüfungstermine informieren. Die Betriebe haben ihre Telefonnummern bei der Eintragung in die Handwerksrolle für Rückfragen angegeben. Die Nummern stammen aus mehreren Altbeständen und wurden in verschiedenen Schreibweisen erfasst."
    ],
    "anlagen": [
     {
@@ -22378,7 +22182,7 @@
     "titel": "Telefonnummern im Mitgliederbestand einer Handwerkskammer einheitlich formatieren",
     "punkte": 26,
     "einleitung": [
-     "Anlage 1 zeigt einen Ausschnitt. Zielformat ist das internationale Format nach E.164: ein Pluszeichen, danach nur Ziffern (Ländervorwahl ohne führende Null), zum Beispiel +497112345678. Eine Nummer ohne Ländervorwahl ist eine deutsche Nummer."
+     "Anlage 1 zeigt einen Ausschnitt. Zielformat ist das internationale Format nach E.164: ein Pluszeichen, danach nur Ziffern (Ländervorwahl ohne führende Null), zum Beispiel +497112345678. Eine Nummer ohne Ländervorwahl ist eine deutsche Nummer. Fehlt auch die Ortsvorwahl, lässt sich die Nummer nicht umwandeln und wird als „nicht umwandelbar“ eingetragen; das Pluszeichen gehört zum Zielformat."
     ],
     "teile": [
      {
@@ -22400,15 +22204,15 @@
       ],
       "hinweise": [
        {
-        "text": "(0) und Trennzeichen entfernen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. (0) und Trennzeichen entfernen",
         "punkte": 2
        },
        {
-        "text": "00 durch +, führende 0 durch +49",
+        "text": "richtiger Schritt mit Beschreibung, z. B. 00 durch +, führende 0 durch +49",
         "punkte": 2
        },
        {
-        "text": "Prüfung + und 8 bis 15 Ziffern, sonst kennzeichnen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. Prüfung + und 8 bis 15 Ziffern, sonst kennzeichnen",
         "punkte": 2
        }
       ]
@@ -22435,8 +22239,7 @@
          "K2",
          {
           "loesung": [
-           "+497112345678",
-           "497112345678"
+           "+497112345678"
           ],
           "punkte": 1
          }
@@ -22445,8 +22248,7 @@
          "K3",
          {
           "loesung": [
-           "+49715198765",
-           "49715198765"
+           "+49715198765"
           ],
           "punkte": 1
          }
@@ -22455,8 +22257,7 @@
          "K4",
          {
           "loesung": [
-           "+49715198765",
-           "49715198765"
+           "+49715198765"
           ],
           "punkte": 1
          }
@@ -22465,8 +22266,7 @@
          "K5",
          {
           "loesung": [
-           "+491725556667",
-           "491725556667"
+           "+491725556667"
           ],
           "punkte": 1
          }
@@ -22490,8 +22290,7 @@
          "K8",
          {
           "loesung": [
-           "+4315123456",
-           "4315123456"
+           "+4315123456"
           ],
           "punkte": 1
          }
@@ -22614,11 +22413,11 @@
       ],
       "hinweise": [
        {
-        "text": "Land auswählen, nur Ziffern eingeben",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Land auswählen, nur Ziffern eingeben",
         "punkte": 2
        },
        {
-        "text": "Speicherung in E.164, Art und Einwilligung in eigenen Feldern",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Speicherung in E.164, Art und Einwilligung in eigenen Feldern",
         "punkte": 2
        }
       ]
@@ -22843,7 +22642,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil stimmiger Bestätigungen."
+       "Berechnen Sie den Anteil stimmiger Bestätigungen in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -22870,7 +22669,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen, Angabe in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -23227,7 +23026,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil aktueller Stationen."
+       "Berechnen Sie den Anteil aktueller Stationen in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -23293,11 +23092,11 @@
       ],
       "hinweise": [
        {
-        "text": "Zeitpunkt der Meldung anzeigen",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Zeitpunkt der Meldung anzeigen",
         "punkte": 2
        },
        {
-        "text": "bei veralteter Meldung Hinweis statt Zahl, keine Empfehlung",
+        "text": "richtiger Punkt mit Beschreibung, z. B. bei veralteter Meldung Hinweis statt Zahl, keine Empfehlung",
         "punkte": 2
        }
       ]
@@ -23634,11 +23433,11 @@
       ],
       "hinweise": [
        {
-        "text": "zweiter Probelauf mit denselben Prüfungen",
+        "text": "richtiger Schritt mit Beschreibung, z. B. zweiter Probelauf mit denselben Prüfungen",
         "punkte": 2
        },
        {
-        "text": "schriftliche Freigabe durch Fachverantwortlichen, Dokumentation",
+        "text": "richtiger Schritt mit Beschreibung, z. B. schriftliche Freigabe durch Fachverantwortlichen, Dokumentation",
         "punkte": 2
        }
       ]
@@ -23883,7 +23682,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil fehlerfreier Abgaben nach der Normalisierung. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil fehlerfreier Abgaben nach der Normalisierung in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -24156,7 +23955,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Fahrzeuge ohne Verstoß gegen eine der beiden Regeln. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den Anteil der Fahrzeuge ohne Verstoß gegen eine der beiden Regeln in Prozent. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -24232,9 +24031,9 @@
    "bereich": "b2",
    "thema": "Datenqualität prüfen",
    "herkunft": 574,
-   "firma": "Stadt Hellingen",
+   "firma": "Stadt Hellmarsch",
    "ausgangssituation": [
-    "Das Bürgeramt der Stadt Hellingen bietet Online-Anträge an. Viele Anträge sind unvollständig, die Sachbearbeitung muss nachfragen. Ab Mai 2026 prüft das Formular Pflichtfelder und Formate schon bei der Eingabe."
+    "Das Bürgeramt der Stadt Hellmarsch bietet Online-Anträge an. Viele Anträge sind unvollständig, die Sachbearbeitung muss nachfragen. Ab Mai 2026 prüft das Formular Pflichtfelder und Formate schon bei der Eingabe."
    ],
    "anlagen": [
     {
@@ -24392,7 +24191,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Rückfragequote für den Zeitraum Januar bis April. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Rückfragequote für den Zeitraum Januar bis April in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24419,7 +24218,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Rückfragequote für den Zeitraum Mai bis August. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Rückfragequote für den Zeitraum Mai bis August in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -24603,11 +24402,11 @@
       ],
       "hinweise": [
        {
-        "text": "monatlich automatisch, Dashboard mit Ampel",
+        "text": "richtiger Punkt mit Beschreibung, z. B. monatlich automatisch, Dashboard mit Ampel",
         "punkte": 2
        },
        {
-        "text": "verantwortliche Person untersucht bei Gelb oder Rot",
+        "text": "richtiger Punkt mit Beschreibung, z. B. verantwortliche Person untersucht bei Gelb oder Rot",
         "punkte": 2
        }
       ]
@@ -25276,11 +25075,11 @@
       ],
       "hinweise": [
        {
-        "text": "führende Quelle Kursverwaltung, Lastschriften automatisch erzeugt",
+        "text": "richtiger Punkt mit Beschreibung, z. B. führende Quelle Kursverwaltung, Lastschriften automatisch erzeugt",
         "punkte": 2
        },
        {
-        "text": "Übergang: Abgleich vor jedem Lastschriftlauf",
+        "text": "richtiger Punkt mit Beschreibung, z. B. Übergang: Abgleich vor jedem Lastschriftlauf",
         "punkte": 2
        }
       ]
@@ -25418,7 +25217,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Dateien mit Beschreibung."
+       "Berechnen Sie den Anteil der Dateien mit Beschreibung in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -25445,7 +25244,7 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Dateien mit Einheiten in den Spalten."
+       "Berechnen Sie den Anteil der Dateien mit Einheiten in den Spalten in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -25797,7 +25596,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den durchschnittlichen Füllgrad der vier Pflichtfelder."
+       "Berechnen Sie den durchschnittlichen Füllgrad der vier Pflichtfelder in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -25824,7 +25623,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil vollständiger Einträge."
+       "Berechnen Sie den Anteil vollständiger Einträge in Prozent."
       ],
       "punkte": 2,
       "antwort": {
@@ -25939,9 +25738,9 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 579,
-   "firma": "Stadtwerke Talheim",
+   "firma": "Stadtwerke Birkental",
    "ausgangssituation": [
-    "Die Stadtwerke Talheim erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
+    "Die Stadtwerke Birkental erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
    ],
    "anlagen": [
     {
@@ -26060,7 +25859,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die richtige Einspeisung."
+       "Berechnen Sie die richtige Einspeisung in kWh."
       ],
       "punkte": 2,
       "antwort": {
@@ -26084,7 +25883,7 @@
       "nr": "bd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Verlust."
+       "Berechnen Sie den richtigen Verlust in kWh."
       ],
       "punkte": 2,
       "antwort": {
@@ -26595,15 +26394,15 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Vorteil mit Beschreibung, z. B. nur freigegebene Spalten und Zeilen",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. nur freigegebene Spalten und Zeilen",
         "punkte": 2
        },
        {
-        "text": "richtige Vorteil mit Beschreibung, z. B. einfache Abfrage ohne Kenntnis der Struktur",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. einfache Abfrage ohne Kenntnis der Struktur",
         "punkte": 2
        },
        {
-        "text": "richtige Vorteil mit Beschreibung, z. B. Logik an einer Stelle, gleiche Zahlen",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. Logik an einer Stelle, gleiche Zahlen",
         "punkte": 2
        }
       ]
@@ -27405,9 +27204,9 @@
    "bereich": "b2",
    "thema": "Datenzugriff und Verfügbarkeit",
    "herkunft": 584,
-   "firma": "Kreisverwaltung Oberwald",
+   "firma": "Kreisverwaltung Fichtenwald",
    "ausgangssituation": [
-    "Die Kreisverwaltung Oberwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
+    "Die Kreisverwaltung Fichtenwald betreibt ein Fachverfahren für Kfz-Zulassungen. Das Datenbanksystem soll eine Verfügbarkeit von mindestens 99,99 % erreichen. Ein einzelner Datenbankserver erreicht nach Herstellerangabe 98 %."
    ],
    "aufgabe": {
     "titel": "Zahl redundanter Datenbankserver für ein kommunales Fachverfahren bestimmen",
@@ -28907,11 +28706,11 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Weg mit Beschreibung, z. B. Teildateien je Jahr oder Messgröße",
+        "text": "richtiger Weg mit Beschreibung, z. B. Teildateien je Jahr oder Messgröße",
         "punkte": 2
        },
        {
-        "text": "richtige Weg mit Beschreibung, z. B. Abfrageschnittstelle für gezielte Abrufe",
+        "text": "richtiger Weg mit Beschreibung, z. B. Abfrageschnittstelle für gezielte Abrufe",
         "punkte": 2
        }
       ]
