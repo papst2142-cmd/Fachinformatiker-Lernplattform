@@ -44236,6 +44236,1237 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u650",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 650,
+   "firma": "Hochbau Rabenstein GmbH",
+   "ausgangssituation": [
+    "Die Hochbau Rabenstein GmbH in Federmoor schickt Lohnauswertungen als ZIP-Archive mit AES-256-Verschlüsselung an ihr Lohnbüro. Das Passwort besteht bisher aus sechs Kleinbuchstaben und wird telefonisch durchgegeben. Ein Mitarbeiter meint, AES-256 sei so stark, dass das Passwort keine Rolle spiele."
+   ],
+   "aufgabe": {
+    "titel": "Passwortstärke verschlüsselter Lohnarchive eines Bauunternehmens berechnen",
+    "punkte": 20,
+    "einleitung": [
+     "Vereinfacht wird angenommen, dass ein Angreifer mit gestohlenem Archiv eine Milliarde Passwörter je Sekunde ausprobieren kann. Das Alphabet hat 26 Kleinbuchstaben, ein Jahr hat 31 536 000 Sekunden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie aus dem Passwort der AES-Schlüssel entsteht und was daraus für die Aussage des Mitarbeiters folgt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Programm leitet den AES-Schlüssel mit einer Schlüsselableitungsfunktion wie PBKDF2 aus dem Passwort ab. Wer das Passwort errät, erhält auch den Schlüssel; der Angreifer probiert nur alle Passwörter statt aller 2^256 Schlüssel. Die Aussage ist falsch, das Passwort ist das schwächste Glied."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel wird aus dem Passwort abgeleitet, Angreifer probiert Passwörter statt Schlüssel, Aussage falsch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Angreifer mit dem gestohlenen Archiv beliebig viele Passwörter ausprobieren kann, ohne bemerkt zu werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Angriff läuft offline auf dem eigenen Rechner des Angreifers. Es gibt keine Anmeldestelle, die nach Fehlversuchen sperrt, bremst oder Versuche protokolliert; nur Rechenleistung begrenzt die Zahl der Versuche."
+      ],
+      "hinweise": [
+       {
+        "text": "offline auf eigenem Rechner, keine Sperre, keine Protokollierung, nur Rechenleistung begrenzt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl möglicher Passwörter aus 6 Kleinbuchstaben."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Passwörter",
+       "ergebnis": 308915776,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "26^6 = 308 915 776 Passwörter"
+      ],
+      "hinweise": [
+       {
+        "text": "26 hoch 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit, die der Angreifer zum Durchprobieren aller dieser Passwörter braucht (Angabe in Sekunden). Falls Sie ba nicht gelöst haben, rechnen Sie mit 300 000 000 Passwörtern. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sekunden",
+       "ergebnis": 0.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.3
+      },
+      "loesung": [
+       "308 915 776 / 1 000 000 000 = 0,31 Sekunden",
+       "Mit dem Vorgabewert (300 000 000 Passwörtern): 300 000 000 / 1 000 000 000 = 0,30 Sekunden."
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Passwörter durch Versuche je Sekunde",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (300 000 000 Passwörtern): 300 000 000 / 1 000 000 000 = 0,30 Sekunden."
+      }
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit zum Durchprobieren aller Passwörter aus 10 Zeichen, wenn Groß- und Kleinbuchstaben und Ziffern (62 Zeichen) erlaubt sind (Angabe in Jahren). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 26.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "62^10 = 839 299 365 868 340 224 Passwörter; / 1 000 000 000 = 839 299 365,87 Sekunden; / 31 536 000 = 26,6 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "62 hoch 10 Passwörter",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung über Sekunden in Jahre",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln für die Archivpasswörter."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für jedes Archiv wird ein neues, zufälliges Passwort mit mindestens 16 Zeichen aus dem vollen Zeichenvorrat mit einem Passwortmanager erzeugt.",
+       "Das Passwort wird über einen anderen Kanal als das Archiv übermittelt, z. B. per SMS, und nie wiederverwendet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. langes, zufälliges Passwort je Archiv aus dem Passwortmanager",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. anderer Kanal als das Archiv, keine Wiederverwendung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Verfahren, mit dem die Archive ohne gemeinsames Passwort verschlüsselt an das Lohnbüro gehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Lohnbüro besitzt ein Schlüsselpaar. Die Dateien werden hybrid mit seinem öffentlichen Schlüssel verschlüsselt, z. B. mit S/MIME oder OpenPGP; nur das Lohnbüro entschlüsselt mit seinem privaten Schlüssel. Alternativ werden die Dateien über ein verschlüsseltes Portal mit Zwei-Faktor-Anmeldung ausgetauscht."
+      ],
+      "hinweise": [
+       {
+        "text": "öffentlicher Schlüssel des Lohnbüros (S/MIME, OpenPGP) oder Portal mit Zwei-Faktor-Anmeldung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u651",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 651,
+   "firma": "Möbelwerke Erlenhain",
+   "ausgangssituation": [
+    "Die Möbelwerke Erlenhain speichern Personaldaten in einer Datenbank, deren Festplatten verschlüsselt sind. Trotzdem können die drei Datenbankadministratoren der IT alle Inhalte lesen. Die Personalleitung möchte das ändern."
+   ],
+   "aufgabe": {
+    "titel": "Gehaltsspalten in der Personaldatenbank eines Möbelherstellers zusätzlich verschlüsseln",
+    "punkte": 23,
+    "einleitung": [
+     "Die Tabelle mitarbeiter hat die Spalten personal_nr, name, abteilung, gehalt, steuer_id, iban und krankheitstage. Die Personalanwendung muss nach Name und Abteilung suchen und gruppieren können. Die Geschäftsführung erhält monatlich das Durchschnittsgehalt je Abteilung. Monatsgehälter von vier Beschäftigten des Vertriebs (Ausschnitt): 3 400,00 Euro, 3 900,00 Euro, 4 100,00 Euro, 5 200,00 Euro. Der Einkauf hat nur zwei Beschäftigte; für ihn stünde im Bericht ein Durchschnitt von 5 200,00 Euro."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie Festplattenverschlüsselung und Verschlüsselung einzelner Spalten in der Anwendung danach, gegen welche Angreifer sie schützen."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Festplattenverschlüsselung schützt gegen Diebstahl oder falsche Entsorgung der Datenträger; im Betrieb sieht jeder mit Datenbankzugriff Klartext. Spaltenverschlüsselung in der Anwendung schützt auch gegen Administratoren und Angreifer mit gestohlenem Datenbankkonto, weil dort nur Geheimtext liegt und nur die Anwendung den Schlüssel hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Festplatte: nur gegen Diebstahl/Entsorgung der Datenträger",
+        "punkte": 2
+       },
+       {
+        "text": "Spalte: auch gegen Administratoren und gestohlene Datenbankkonten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle, ob die Spalte in der Anwendung verschlüsselt wird (ja oder nein)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Spalte",
+        "verschlüsseln"
+       ],
+       "zeilen": [
+        [
+         "personal_nr (Beispiel)",
+         "nein"
+        ],
+        [
+         "name",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "abteilung",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gehalt",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "steuer_id",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "iban",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "krankheitstage",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Name und Abteilung bleiben lesbar, weil die Anwendung danach sucht und gruppiert. Gehalt, Steuer-ID, IBAN und Krankheitstage sind besonders vertraulich und werden verschlüsselt."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Spalte krankheitstage besonders schutzbedürftig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Krankheitstage lassen auf den Gesundheitszustand schließen und sind Gesundheitsdaten. Diese gehören zu den besonderen Kategorien nach Art. 9 DSGVO, deren Verarbeitung nur unter engen Voraussetzungen erlaubt ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Gesundheitsdaten, besondere Kategorie Art. 9 DSGVO, enge Voraussetzungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Durchschnittsgehalt der vier gezeigten Beschäftigten des Vertriebs in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 4150.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(3 400 + 3 900 + 4 100 + 5 200) / 4 = 16 600 / 4 = 4 150,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der vier Gehälter durch 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Bericht mit den Durchschnitten trotz Spaltenverschlüsselung entsteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Datenbank kann verschlüsselte Werte nicht summieren. Ein Berichtsdienst mit einer eigenen Rolle liest die Werte, entschlüsselt sie in der Anwendung, berechnet die Durchschnitte je Abteilung und speichert nur diese."
+      ],
+      "hinweise": [
+       {
+        "text": "Berichtsdienst mit eigener Rolle entschlüsselt in der Anwendung und speichert nur Durchschnitte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Eine Beschäftigte des Einkaufs verdient 4 600,00 Euro. Berechnen Sie das Gehalt, das sie aus dem Durchschnitt für die zweite Person ermitteln kann. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 5800.0,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 200 · 2 - 4 600 = 10 400 - 4 600 = 5 800,00 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Durchschnitt mal 2 minus eigenes Gehalt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Durchschnitt des Einkaufs im Bericht ausgewiesen werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Bei nur zwei Personen kennt jede ihr eigenes Gehalt und kann daraus das Gehalt der anderen genau berechnen. Abteilungen unter einer Mindestgröße, z. B. fünf Personen, werden zusammengefasst oder nicht ausgewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, eigenes Gehalt bekannt, Gehalt der anderen Person berechenbar, zusammenfassen",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u652",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 652,
+   "firma": "Energie Heidegrund GmbH",
+   "ausgangssituation": [
+    "Die Energie Heidegrund GmbH führt ein neues Abrechnungssystem ein, das ein externer Dienstleister testet. Bisher wurde dafür eine vollständige Kopie der Produktionsdatenbank mit 250 000 Kunden in die Testumgebung geladen."
+   ],
+   "aufgabe": {
+    "titel": "Testdaten für das Abrechnungssystem eines Energieversorgers maskieren",
+    "punkte": 21,
+    "einleitung": [
+     "Die Testumgebung hat weniger Schutzmaßnahmen, viele Entwickler haben Zugriff. Für die Tests müssen die Daten realistisch bleiben: Namen und Adressen im richtigen Format, IBANs, die die Prüfziffernprüfung bestehen, und jede Rechnung muss zu einem Kunden gehören."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die Kopie der Produktionsdaten in der Testumgebung datenschutzrechtlich problematisch ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Zweckbindung: Die Kundendaten wurden für die Abrechnung erhoben; Tests sind ein anderer Zweck, für den Daten ohne Personenbezug genügen (Datenminimierung).",
+       "Sicherheit: Echte Daten in einer schwächer geschützten Umgebung mit vielen Zugriffsberechtigten verletzen das Gebot angemessener Sicherheit nach Art. 32 DSGVO; jeder Zugriff legt echte Kundendaten offen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Grund mit Beschreibung, z. B. Zweckbindung oder Datenminimierung, Tests brauchen keinen Personenbezug",
+        "punkte": 3
+       },
+       {
+        "text": "richtiger Grund mit Beschreibung, z. B. schwächerer Schutz, viele Zugriffe, Art. 32 DSGVO",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Verfahren Maskierung mit einem Vorteil."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei der Maskierung werden in einer Kopie echte Werte durch erfundene, aber formal gültige Werte ersetzt, z. B. Namen aus einer Liste und neu erzeugte IBANs. Vorteil: Verteilungen und Sonderfälle der echten Daten bleiben erhalten."
+      ],
+      "hinweise": [
+       {
+        "text": "echte Werte in einer Kopie durch erfundene, gültige Werte ersetzt",
+        "punkte": 2
+       },
+       {
+        "text": "Vorteil: echte Verteilungen und Sonderfälle bleiben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Verfahren synthetische Testdaten mit einem Nachteil."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Synthetische Testdaten werden vollständig nach Regeln erzeugt und haben keinen Personenbezug. Nachteil: Ungewöhnliche Fälle aus der Praxis fehlen leicht, weil niemand an sie gedacht hat."
+      ],
+      "hinweise": [
+       {
+        "text": "vollständig nach Regeln erzeugt, ohne Personenbezug",
+        "punkte": 2
+       },
+       {
+        "text": "Nachteil: seltene Praxisfälle fehlen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beim Maskieren ein Kunde in allen Tabellen dieselbe neue Kundennummer erhalten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Rechnungen, Zähler und Verträge verweisen über die Kundennummer auf den Kunden. Erhält er in jeder Tabelle eine andere Nummer, passen die Daten nicht mehr zusammen, und Tests schlagen aus falschen Gründen fehl."
+      ],
+      "hinweise": [
+       {
+        "text": "Verweise zwischen Tabellen über die Kundennummer, sonst passen Daten nicht und Tests scheitern falsch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Für einen Testkunden wird eine deutsche IBAN aus der Kontokennung 123456780000001234 gebildet. Berechnen Sie die zweistellige Prüfziffer nach dem Verfahren Modulo 97 (D = 13, E = 14)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 94,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Kontokennung, Ländercode als Zahl und 00 aneinanderreihen: 123456780000001234131400.",
+       "Rest bei Division durch 97: 4. Prüfziffer = 98 - 4 = 94; die IBAN lautet DE94 1234 5678 0000 0012 34."
+      ],
+      "hinweise": [
+       {
+        "text": "Kontokennung mit 1314 und 00 aneinandergereiht",
+        "punkte": 1
+       },
+       {
+        "text": "Rest durch 97 bestimmt und von 98 abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die IBANs der Testdaten die Prüfziffernprüfung bestehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Abrechnungssystem prüft jede IBAN bei der Eingabe und vor dem Lastschrifteinzug. Ungültige Test-IBANs würden abgewiesen; die Abläufe dahinter, z. B. Einzug und Rechnung, ließen sich dann nicht testen."
+      ],
+      "hinweise": [
+       {
+        "text": "System prüft IBANs, ungültige werden abgewiesen, Folgeabläufe nicht testbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u653",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 653,
+   "firma": "Landratsamt Föhrenwald",
+   "ausgangssituation": [
+    "Das Landratsamt Föhrenwald baut ein Dashboard über bewilligte Wohngeldanträge für die Bürgermeister der Gemeinden und die Fachabteilung. Die Entwicklerin plant als Startansicht eine Liste aller Anträge mit Name, Anschrift und Betrag, die man nach Gemeinde filtern kann."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bewilligte Anträge nach Haushaltsgröße",
+     "spalten": [
+      "Gemeinde",
+      "1 Person",
+      "2 Personen",
+      "3+ Personen",
+      "Summe"
+     ],
+     "zeilen": [
+      [
+       "Auental",
+       "42",
+       "18",
+       "11",
+       "71"
+      ],
+      [
+       "Birkhof",
+       "7",
+       "3",
+       "6",
+       "16"
+      ],
+      [
+       "Cranz",
+       "25",
+       "12",
+       "2",
+       "39"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Voreinstellungen eines Wohngeld-Dashboards im Landratsamt datenschutzfreundlich gestalten",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt der Fallzahlen. Regel des Amtes: Felder mit weniger als 5 Fällen werden verdeckt; die Zeilensummen werden immer angezeigt. Muss in einer Zeile ein weiteres Feld verdeckt werden, wird das kleinste übrige Feld gewählt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Grundsatz Datenschutz durch Technikgestaltung und durch datenschutzfreundliche Voreinstellungen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nach Art. 25 DSGVO muss der Verantwortliche schon bei der Planung technische Maßnahmen vorsehen, die die Datenschutzgrundsätze wirksam umsetzen. Die Voreinstellungen müssen so gewählt sein, dass ohne Zutun des Nutzers nur die für den Zweck nötigen Daten verarbeitet und angezeigt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Art. 25, Schutz schon bei der Planung, Voreinstellung zeigt nur Nötiges",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die geplante Startansicht als Voreinstellung zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Bürgermeister brauchen für ihre Planung nur Fallzahlen und Summen. Eine Startansicht mit Namen, Anschrift und Betrag zeigt allen Nutzern Einzelfälle, die sie nicht brauchen; die Voreinstellung muss zusammengefasste Werte zeigen."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Bürgermeister brauchen nur Zahlen, Einzelfälle für alle sichtbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für Birkhof und Cranz, ob ein Feld angezeigt oder verdeckt wird."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gemeinde",
+        "1 Person",
+        "2 Personen",
+        "3+ Personen"
+       ],
+       "zeilen": [
+        [
+         "Auental (Beispiel)",
+         "anzeigen",
+         "anzeigen",
+         "anzeigen"
+        ],
+        [
+         "Birkhof",
+         {
+          "loesung": [
+           "anzeigen"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verdecken"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verdecken"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Cranz",
+         {
+          "loesung": [
+           "anzeigen"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verdecken"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "verdecken"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Primär verdeckt: Birkhof 2 Personen (3) und Cranz 3+ Personen (2). Sonst wäre jeder Wert aus der Zeilensumme rückrechenbar; deshalb wird je Zeile das kleinste übrige Feld zusätzlich verdeckt: Birkhof 3+ Personen (6) und Cranz 2 Personen (12)."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum in Birkhof ein zweites Feld verdeckt werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Zeilensumme 16 bleibt sichtbar. Wäre nur das Feld mit 3 Fällen verdeckt, ergäbe es sich aus 16 - 7 - 6 = 3; erst mit einem zweiten verdeckten Feld ist der einzelne Wert nicht mehr berechenbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilensumme sichtbar, ein einzelner verdeckter Wert ist zurückrechenbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Fälle, die in den verdeckten Feldern liegen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fälle",
+       "ergebnis": 23,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 + 6 + 12 + 2 = 23 Fälle"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der vier verdeckten Felder",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei datenschutzfreundliche Voreinstellungen für die Startansicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Startansicht zeigt nur Fallzahlen je Gemeinde und Haushaltsgröße mit verdeckten kleinen Feldern, keine Namen und Anschriften.",
+       "Jeder Bürgermeister sieht zu Beginn nur die eigene Gemeinde und den Kreis; Einzelfälle und Exporte sind ausgeschaltet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur zusammengefasste Zahlen mit Verdeckung, keine Namen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. nur eigene Gemeinde, Einzelfälle und Export aus",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u654",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenschutz und Datensicherheit",
+   "herkunft": 654,
+   "firma": "Fahrschule Kranichweg",
+   "ausgangssituation": [
+    "Die Fahrschule Kranichweg speichert Fahrschüler in der Tabelle schueler und ihre Fahrstunden in der Tabelle fahrstunden (Anlage 1). Rechnungen liegen in einer eigenen Tabelle mit eigener, längerer Aufbewahrungsfrist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Fahrschuldatenbank",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "schueler",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "abschluss",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Aydin",
+         "2021-06-14"
+        ],
+        [
+         2,
+         "Brandt",
+         "2022-09-30"
+        ],
+        [
+         3,
+         "Claasen",
+         "2022-11-15"
+        ],
+        [
+         4,
+         "Dorn",
+         "2024-03-02"
+        ],
+        [
+         5,
+         "Engel",
+         null
+        ]
+       ]
+      },
+      {
+       "name": "fahrstunden",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "schueler_id",
+         "typ": "INTEGER",
+         "fk": "schueler.id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "art",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         1,
+         "2021-03-02",
+         "Stadt"
+        ],
+        [
+         2,
+         1,
+         "2021-04-11",
+         "Autobahn"
+        ],
+        [
+         3,
+         1,
+         "2021-05-20",
+         "Nacht"
+        ],
+        [
+         4,
+         2,
+         "2022-06-01",
+         "Stadt"
+        ],
+        [
+         5,
+         2,
+         "2022-07-14",
+         "Überland"
+        ],
+        [
+         6,
+         2,
+         "2022-08-03",
+         "Autobahn"
+        ],
+        [
+         7,
+         2,
+         "2022-09-12",
+         "Nacht"
+        ],
+        [
+         8,
+         3,
+         "2022-10-05",
+         "Stadt"
+        ],
+        [
+         9,
+         3,
+         "2022-11-02",
+         "Autobahn"
+        ],
+        [
+         10,
+         4,
+         "2024-01-15",
+         "Stadt"
+        ],
+        [
+         11,
+         4,
+         "2024-02-06",
+         "Überland"
+        ],
+        [
+         12,
+         4,
+         "2024-02-27",
+         "Nacht"
+        ],
+        [
+         13,
+         5,
+         "2026-09-18",
+         "Stadt"
+        ],
+        [
+         14,
+         5,
+         "2026-10-09",
+         "Überland"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Automatischen Löschlauf in der Kundendatenbank einer Fahrschule mit SQL vorbereiten",
+    "punkte": 22,
+    "einleitung": [
+     "Vereinfacht gilt: Stammdaten und Fahrstunden werden 4 Jahre nach dem Abschluss gelöscht. Der Löschlauf läuft am 01.11.2026 und löscht alle, die vor dem 2022-11-01 abgeschlossen haben. Schüler in Ausbildung haben abschluss = NULL."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die id und name der Schüler ausgibt, die beim Löschlauf gelöscht werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT id, name FROM schueler WHERE abschluss < '2022-11-01'",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT id, name FROM schueler WHERE abschluss <= '2022-11-15'",
+        "SELECT id, name FROM schueler WHERE abschluss < '2022-11-01' OR abschluss IS NULL",
+        "SELECT id, name FROM schueler WHERE abschluss < '2022-01-01'"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT id, name FROM schueler",
+       "WHERE abschluss < '2022-11-01';",
+       "Ergebnis: Aydin (1) und Brandt (2)."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich abschluss < '2022-11-01'",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Zur Kontrolle vor dem Löschlauf soll je Schüler die Zahl seiner gespeicherten Fahrstunden sichtbar sein. Erstellen Sie eine SQL-Abfrage, die name und die Zahl der Fahrstunden (Spalte anzahl) je Schüler ausgibt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.name, COUNT(*) AS anzahl FROM schueler s JOIN fahrstunden f ON f.schueler_id = s.id GROUP BY s.id, s.name",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT s.name, COUNT(*) AS anzahl FROM schueler s, fahrstunden f GROUP BY s.id, s.name",
+        "SELECT s.name, COUNT(*) AS anzahl FROM schueler s JOIN fahrstunden f ON f.id = s.id GROUP BY s.id, s.name",
+        "SELECT s.name, COUNT(*) AS anzahl FROM schueler s JOIN fahrstunden f ON f.schueler_id = s.id"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT s.name, COUNT(*) AS anzahl",
+       "FROM schueler s JOIN fahrstunden f ON f.schueler_id = s.id",
+       "GROUP BY s.id, s.name;",
+       "Ergebnis: Aydin 3, Brandt 4, Claasen 2, Dorn 3, Engel 2. Der Löschlauf entfernt also die 7 Fahrstunden von Aydin und Brandt."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbund über schueler_id",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung je Schüler mit COUNT",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum zuerst die Fahrstunden und danach die Schüler gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Fahrstunden verweisen über schueler_id auf die Schüler. Werden zuerst die Schüler gelöscht, verhindert die Fremdschlüsselprüfung das Löschen, oder ohne Prüfung bleiben verwaiste Fahrstunden zurück, die niemand mehr findet."
+      ],
+      "hinweise": [
+       {
+        "text": "Fremdschlüssel auf Schüler, sonst Fehler oder verwaiste Fahrstunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Schülerin Engel vom Löschlauf nicht erfasst wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "In SQL ergibt ein Vergleich mit NULL weder wahr noch falsch, sondern unbekannt. Die Bedingung abschluss < '2022-11-01' ist für Engel daher nicht wahr, und ihre Zeile wird nicht ausgewählt."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit NULL ergibt unbekannt, Zeile nicht ausgewählt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Rechnungen der gelöschten Schüler nicht im selben Löschlauf gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Rechnungen sind Buchungsbelege und unterliegen der handels- und steuerrechtlichen Aufbewahrungspflicht von bis zu zehn Jahren. Diese Pflicht geht der Löschung vor; die Rechnungen werden erst nach Ablauf ihrer eigenen Frist gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "gesetzliche Aufbewahrungspflicht für Rechnungen, eigene längere Frist",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Löschlauf vor dem ersten echten Lauf geprüft wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Löschlauf wird zuerst als Abfrage mit derselben Bedingung ausgeführt und die Treffer werden kontrolliert; danach läuft er in einer Transaktion auf einer Testkopie, und erst nach Kontrolle der Zahlen wird er auf den echten Daten freigegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Probe mit SELECT derselben Bedingung, Transaktion oder Testkopie, Kontrolle der Zahlen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was das Protokoll des Löschlaufs enthält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Protokoll enthält Datum, Uhrzeit, Löschregel und die Zahl der gelöschten Schüler und Fahrstunden. Namen und andere Inhalte der gelöschten Datensätze stehen nicht darin, sonst würden sie im Protokoll weiterleben."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt, Regel, Anzahl, keine Namen der Gelöschten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
