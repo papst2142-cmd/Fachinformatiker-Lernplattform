@@ -39125,6 +39125,622 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u284",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 284,
+   "firma": "Verkehrsbetriebe Talstadt",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Talstadt (Straßenbahn und Bus) betreiben die Server für Betriebsleitsystem, Fahrgastinformation und Funk bisher in einem Raum am Betriebshof. Künftig soll ein gestreckter Cluster (Stretched Cluster) die Hosts auf den Betriebshof und die Leitstelle verteilen; die Glasfaser zwischen beiden ist 18 km lang.",
+    "Je Standort gibt es 3 Hosts mit je 512 GB RAM (Hypervisor 16 GB) und einen Speicher mit 40 TB Nutzkapazität. Die Speicher spiegeln synchron. Die VMs brauchen 1.100 GB RAM und belegen 26 TB."
+   ],
+   "aufgabe": {
+    "titel": "Leitstellen-Server über zwei Standorte spannen",
+    "punkte": 20,
+    "einleitung": [
+     "Das Licht braucht in der Glasfaser etwa 5 µs je km; die Geräte auf dem Weg fügen zusammen 0,22 ms Round-Trip-Time (RTT) hinzu. Ein Schreibzugriff auf den lokalen Speicher dauert 0,6 ms. Mit synchroner Spiegelung gilt ein Schreibzugriff erst als fertig, wenn auch der andere Standort bestätigt hat."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die RTT zwischen den Standorten in ms. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 0.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "einfacher Weg: 18 km · 5 µs = 90 µs = 0,09 ms; hin und zurück 0,18 ms",
+       "mit den Geräten: 0,18 ms + 0,22 ms = 0,4 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit für Hin- und Rückweg",
+        "punkte": 1
+       },
+       {
+        "text": "Geräte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Schreibzugriffs mit synchroner Spiegelung in ms. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,5 ms RTT."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 1,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.1
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "0,6 ms lokal + 0,4 ms RTT = 1 ms",
+       "mit dem Vorgabewert: 0,6 ms + 0,5 ms = 1,1 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "lokaler Schreibzugriff und RTT addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Eine Datenbank schreibt ihre Commits nacheinander. Berechnen Sie, wie viele Commits je Sekunde sie mit synchroner Spiegelung höchstens schafft. Falls Sie b) nicht lösen konnten, rechnen Sie mit 1,25 ms je Schreibzugriff."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Commits",
+       "ergebnis": 1000,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 800
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "1 s / 1 ms = 1.000 Commits je Sekunde (ohne Spiegelung 1 s / 0,6 ms = 1.666 Commits)",
+       "mit dem Vorgabewert: 1 s / 1,25 ms = 800 Commits je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "eine Sekunde durch die Dauer eines Schreibzugriffs geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was die synchrone Spiegelung für die Anwendungen bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Zahl der nacheinander möglichen Commits sinkt von 1.666 auf 1.000 je Sekunde, also um 40 %; Anwendungen mit vielen kleinen Commits werden spürbar langsamer, parallele Zugriffe gleichen das teilweise aus. Dafür ist jeder bestätigte Schreibzugriff an beiden Standorten vorhanden."
+      ],
+      "hinweise": [
+       {
+        "text": "Commits werden langsamer, dafür sind die Daten an beiden Standorten (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Punkte: ob der Arbeitsspeicher und ob der Speicherplatz reichen, wenn ein Standort komplett ausfällt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "RAM je Standort: 3 · (512 GB − 16 GB) = 1.488 GB; das reicht für die 1.100 GB der VMs.",
+       "Synchron gespiegelt liegt jeder Block an beiden Standorten, nutzbar sind 40 TB, nicht 80 TB; mit 26 TB belegt reicht der Speicher eines Standorts."
+      ],
+      "hinweise": [
+       {
+        "text": "RAM eines Standorts reicht für alle VMs",
+        "punkte": 3
+       },
+       {
+        "text": "gespiegelter Speicher: ein Standort trägt alle Daten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die Sie für den gestreckten Cluster planen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zeuge (Witness) an einem dritten Ort",
+       "getrennte Glasfaserwege zwischen den Standorten",
+       "Regeln, nach denen VMs bevorzugt am Standort ihres Speichers laufen",
+       "dieselben VLANs an beiden Standorten",
+       "Tests eines Standortausfalls",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u285",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 285,
+   "firma": "Kühlhaus Frostwerk Nordhafen",
+   "ausgangssituation": [
+    "Das Kühlhaus Frostwerk Nordhafen speichert die Temperaturen aller Kühlzellen für die Nachweise gegenüber der Lebensmittelüberwachung. 180 Sensoren liefern jede Minute einen Wert; jeder Wert belegt mit Index und Protokoll 2.000 Byte. Die Daten werden 2 Jahre aufbewahrt. Rechnen Sie mit 1 GB = 10^9 Byte und 365 Tagen je Jahr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausgaben auf dem Server",
+     "zeilen": [
+      "$ df -h /srv/messdaten",
+      "/dev/mapper/vg_daten-lv_messdaten 400G 376G 24G 94% /srv/messdaten",
+      "$ sudo vgs",
+      "VG #PV #LV VSize VFree",
+      "vg_daten 2 2 799.99g 120.00g",
+      "$ lsblk",
+      "sdd 500G disk (neue virtuelle Platte, ohne Partition)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Volles Messdaten-Volume mit LVM erweitern",
+    "punkte": 23,
+    "einleitung": [
+     "Das Monitoring meldet einen fast vollen Datenträger auf dem Linux-Server (Anlage 1). Das Dateisystem ist XFS."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge in GB, die je Tag hinzukommt. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 0.5184,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "180 · 1.440 Minuten · 2.000 Byte = 518.400.000 Byte = 0,5184 GB je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Werte je Tag aus Sensoren und Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "mit der Größe je Wert in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Tagen das Volume voll ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,6 GB je Tag. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 46.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 40.0
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "frei 24 GB laut df",
+       "24 GB / 0,5184 GB je Tag = 46,3 Tage",
+       "mit dem Vorgabewert: 24 GB / 0,6 GB = 40,0 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "freie 24 GB aus df durch den Zuwachs je Tag geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Befehle, mit denen Sie das Volume im laufenden Betrieb um den freien Platz der Volume Group vergrößern und die neue Platte in die Volume Group aufnehmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "lvextend -L +120G -r /dev/vg_daten/lv_messdaten vergrößert das Logical Volume; -r vergrößert das XFS-Dateisystem gleich mit (entspricht xfs_growfs /srv/messdaten).",
+       "pvcreate /dev/sdd macht die neue Platte zum Physical Volume, vgextend vg_daten /dev/sdd nimmt sie in die Volume Group auf; ihre 500 GB stehen danach für ein späteres lvextend bereit."
+      ],
+      "hinweise": [
+       {
+        "text": "lvextend um 120 GB mit Vergrößerung des Dateisystems",
+        "punkte": 2
+       },
+       {
+        "text": "pvcreate für die neue Platte",
+        "punkte": 2
+       },
+       {
+        "text": "vgextend der Volume Group",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Füllstand des Volumes in Prozent unmittelbar nach der Vergrößerung um 120 GB. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 72.31,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "neue Größe 400 GB + 120 GB = 520 GB",
+       "376 GB / 520 GB = 72,31 %; die Warnschwelle des Monitorings liegt wieder unter 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Größe des Volumes",
+        "punkte": 1
+       },
+       {
+        "text": "belegten Platz auf die neue Größe bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe des Volumes in GB für 2 Jahre Aufbewahrung mit 20 % Reserve. Falls Sie a) nicht lösen konnten, rechnen Sie mit 0,6 GB je Tag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 454.12,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 525.60
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "730 Tage · 0,5184 GB = 378,43 GB",
+       "mit 20 % Reserve: 378,432 GB · 1,2 = 454,12 GB; die 520 GB reichen, wenn Daten nach 2 Jahren gelöscht werden",
+       "mit dem Vorgabewert: 730 · 0,6 GB · 1,2 = 525,60 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge für 730 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "Reserve von 20 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken beim Erweitern mit LVM."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Ein Logical Volume über mehrere physische Platten fällt komplett aus, wenn eine davon ausfällt; die Platten müssen selbst redundant sein, z. B. per RAID im Speicher.",
+       "XFS lässt sich nur vergrößern, nicht verkleinern; zu großzügig zugewiesener Platz ist gebunden. Vorher die Datensicherung prüfen und für LVM-Snapshots freien Platz lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko, z. B. Ausfall einer Platte trifft das ganze Logical Volume",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko, z. B. XFS nicht verkleinerbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u286",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Storage & RAID",
+   "herkunft": 286,
+   "firma": "Tourismusverband Hochwaldsteig",
+   "ausgangssituation": [
+    "Der Tourismusverband Hochwaldsteig bietet auf seiner Webseite eine zoombare Wanderkarte an. Die Karte besteht aus kleinen Bildkacheln, die ein Linux-Server in einem ext4-Dateisystem mit 500 GB speichert. Beim Anlegen wurde je 16 KB Speicher ein Inode erzeugt. Rechnen Sie mit 1 KB = 1.000 Byte und 1 GB = 1.000.000 KB.",
+    "Es liegen 30 Millionen Kacheln mit im Mittel 2,6 KB und 1,25 Millionen sonstige Dateien mit zusammen 88 GB auf dem Volume. Die Blockgröße beträgt 4 KB. In drei Jahren erwartet der Verband 90 Millionen Kacheln."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ausgaben auf dem Server",
+     "zeilen": [
+      "$ touch /srv/kacheln/test",
+      "touch: cannot touch '/srv/kacheln/test': No space left on device",
+      "$ df -h /srv/kacheln",
+      "Size 500G Used 208G Avail 292G Use% 42%",
+      "$ df -i /srv/kacheln",
+      "Inodes 31250000 IUsed 31250000 IFree 0 IUse% 100%"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kachelspeicher der Wanderkarte ohne freie Inodes",
+    "punkte": 23,
+    "einleitung": [
+     "Seit dem Import einer neuen Zoomstufe scheitern alle Schreibvorgänge (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum die Fehlermeldung trotz 292 GB freiem Platz erscheint und warum sich das Problem nicht durch Vergrößern der Inode-Tabelle beheben lässt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Jede Datei braucht einen Inode für ihre Metadaten (Rechte, Zeiten, Lage der Blöcke). Alle 31.250.000 Inodes sind vergeben, deshalb meldet das System keinen Platz, obwohl noch Blöcke frei sind.",
+       "Bei ext4 wird die Zahl der Inodes beim Formatieren festgelegt und lässt sich später nicht erhöhen; sofort helfen nur Löschen veralteter Kacheln und temporärer Dateien oder ein neu formatiertes Dateisystem."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Inodes vergeben, jede Datei braucht einen Inode",
+        "punkte": 3
+       },
+       {
+        "text": "Zahl der Inodes bei ext4 beim Formatieren fest",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Nutzdaten der Kacheln und den Platz, den die Kacheln wegen der Blockgröße tatsächlich belegen, in GB."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Nutzdaten der Kacheln in GB",
+         "art": "zahl",
+         "loesung": [
+          "78"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "belegter Platz der Kacheln in GB",
+         "art": "zahl",
+         "loesung": [
+          "120"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "30.000.000 · 2,6 KB = 78.000.000 KB = 78 GB",
+       "jede Datei belegt mindestens einen Block: 30.000.000 · 4 KB = 120 GB; mit den sonstigen Dateien 208 GB wie in df"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent des belegten Platzes der Kacheln durch die Blockgröße verloren gehen. Falls Sie b) nicht lösen konnten, rechnen Sie mit 75 GB Nutzdaten und 125 GB belegtem Platz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 35,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 40
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "(120 GB − 78 GB) / 120 GB = 35 %",
+       "mit den Vorgabewerten: (125 GB − 75 GB) / 125 GB = 40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Verschnitt auf den belegten Platz bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Für 90 Millionen Kacheln soll das Dateisystem 20 % Reserve an Inodes haben. Ergänzen Sie die Zahl der nötigen Inodes und die Zahl der Inodes, die mkfs.ext4 -i 4096 auf 500 GB anlegt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "nötige Inodes (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "108000000"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Inodes mit -i 4096 auf 500 GB (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "125000000"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "90.000.000 · 1,2 = 108.000.000 Inodes",
+       "500.000.000 KB / 4 KB = 125.000.000 Inodes; das reicht"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob 500 GB mit -i 4096 für die 90 Millionen Kacheln eine gute Lösung sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Platz: 90.000.000 · 4 KB = 360 GB + 88 GB = 448 GB, das sind 89,6 % von 500 GB; es bleibt kaum Reserve. Besser 1 TB anlegen oder XFS verwenden, das Inodes bei Bedarf anlegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Platzbedarf der Blöcke mit 500 GB verglichen: zu knapp, größer anlegen oder XFS",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Alternativen zur Ablage von Millionen einzelner Kachel-Dateien."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Alle Kacheln in einer einzigen Datenbankdatei speichern, z. B. im MBTiles-Format auf SQLite-Basis.",
+       "Die Kacheln in einem Objektspeicher ablegen, der keine Inode-Grenze kennt und sie direkt über HTTP ausliefert."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Alternative, z. B. Kacheln in einer Datenbankdatei (MBTiles)",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Alternative, z. B. Objektspeicher",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
