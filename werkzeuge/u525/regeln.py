@@ -84,8 +84,10 @@ REGELN = {
     "P12-782 A3 zwei Antworten je Haekchen": (False, "Haekchen mit zwei Antworten ('; '/'sowie') nur, wenn der Teiltext zwei/je/beide verlangt"),
     "P12-782 A3/R-A7 feste Massnahme": (False, "offene Frage (Massnahme, Vorteil, Grund, Risiko ...) mit Haekchen ohne 'richtige ..., z. B.'"),
     "P12-783 Frage 1 Geldspalten": (False, "Datenbank-Anlage: Spalte mit Geldnamen (Preis, Betrag, Kosten, Umsatz, Gehalt ...) und Zahlentyp ohne \"geld\": true"),
-    "UP-17 Geld mit Tausenderpunkt": (False, "Betrag mit Euro in Lage, Anlagen-Text, Teiltext, Musterloesung, Ersatztext und Haekchen: Einheit '€' (nicht Euro/EUR), "
-                                              "ab 1.000 mit Tausenderpunkt und zwei Stellen ('1.250,50 €'), kein Leerzeichen als Tausendertrenner"),
+    "UP-17/UP-28 Geld und Zahlen": (False, "Betrag in Lage, Anlagen (ohne Code), Teiltext, Rechenweg, Ersatztext und Haekchen: '€' (nicht Euro/EUR), jeder €-Betrag "
+                                              "mit zwei Stellen, ab 1.000 mit Tausenderpunkt ('1.250,50 €'), kein Leerzeichen-Tausender, keine 'Mio. €'; Zaehlzahlen ab "
+                                              "1.000 mit Punkt; Geldfelder nehmen Punkt-, Ohne-Trenner- und (ganz) ganze Form, je auch mit €; Tabellen 'in €' im Titel: "
+                                              "zwei Stellen bzw. \"geld\": true"),
     "UP-22 Teilfolge": (False, "Teilaufgaben lueckenlos: Buchstaben a, b, c ...; Unterteile aa, ab, ac ... ohne Luecke und nie einzeln ('ba' ohne 'bb')"),
     "Lader-Form": (True, "jedes Haekchen >= 1 P., Rechenteil: Haekchen + Ergebnis = Punkte"),
 }
@@ -172,9 +174,14 @@ def geld_betraege(text):
             funde.append(f"{zahl} € Leerzeichen als Tausendertrenner")
             continue
         ganz = zahl.split(",")[0].replace(".", "").lstrip("-")
-        if ganz.isdigit() and int(ganz) >= 1000 and not re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+,\d{2}", zahl):
-            funde.append(f"{zahl} € " + ("ohne zwei Nachkommastellen" if re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+(?:,\d*)?", zahl)
-                                         else "ohne Tausenderpunkt"))
+        if not re.search(r",\d{2}$", zahl):  # UP-28 1: jeder Betrag mit € hat zwei Stellen, auch im Rechenweg
+            funde.append(f"{zahl} € ohne zwei Nachkommastellen")
+        elif ganz.isdigit() and int(ganz) >= 1000 and not re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+,\d{2}", zahl):
+            funde.append(f"{zahl} € ohne Tausenderpunkt")
+    # UP-28 2: Nicht-Geld-Zahlen ab 1.000 mit Zaehlwort (Stueck, Minuten, Personen ...) mit Tausenderpunkt
+    funde += [f"{m.group(0)} ohne Tausenderpunkt" for m in re.finditer(
+        r"(?<![\d,.:/-])\d{4,}(?![\d,.:])\s?(?:Stück|Minuten|Audiominuten|Sekunden|Stunden|Personen|Mitarbeitende[nr]?|Beschäftigte[nr]?|Kunden|"
+        r"Kundinnen|Datensätze[n]?|Zeilen|Geräte[n]?|Nutzer(?:innen)?|Anfragen|Aufrufe[n]?|Seiten|Bestellungen|Artikel[n]?|Pakete[n]?|Tickets|km|kg)\b", text)]
     return funde
 
 
@@ -514,12 +521,43 @@ def aufgabe(u, teil, F):
             if n1 != n2 and len(w1) >= 3 and len(w2) >= 3 and len(w1 & w2) / len(w1 | w2) >= 0.6:
                 F["P12-781 A2 Doppelbewertung"].append(f"{k} {n1}/{n2}: fast gleiche Haekchen")
     sql_fallen(u, F)
-    geldtexte = [("Lage", lage)] + [(t["nr"], tx(t.get("text")) + " " + tx(t.get("loesung")) + " "
+    lage_geld = (tx(u.get("ausgangssituation")) + " " + tx(au.get("einleitung")) + " "  # UP-28 6: Code-Anlagen ausgenommen
+                 + json.dumps([x for x in u.get("anlagen", []) if x.get("art") != "code"], ensure_ascii=False))
+    geldtexte = [("Lage", lage_geld)] + [(t["nr"], tx(t.get("text")) + " " + tx(t.get("loesung")) + " "
                                      + tx((t.get("ersatzwert") or {}).get("text")) + " " + " ".join(h["text"] for h in t.get("hinweise", [])))
                                     for t in au["teile"]]
     for wo, gt in geldtexte:  # UP-17 (Nico 16:37 MEZ)
         for f in geld_betraege(gt):
-            F["UP-17 Geld mit Tausenderpunkt"].append(f"{k} {wo}: {f}")
+            F["UP-17/UP-28 Geld und Zahlen"].append(f"{k} {wo}: {f}")
+    for t in au["teile"]:  # UP-28 3: Loesungsformen von Geldfeldern
+        an = t["antwort"]
+        zellen = [(f.get("name", ""), f.get("loesung", [])) for f in an.get("felder", [])] if an["form"] == "luecke" else [
+            (sp, z[i]["loesung"]) for z in an.get("zeilen", []) for i, sp in enumerate(an.get("spalten", [])) if i < len(z) and isinstance(z[i], dict)] if an["form"] == "tabelle" else []
+        for name, lo in zellen:
+            if not lo or not re.search(r"\bin (?:€|Euro\b|EUR\b)|\((?:in )?€\)", name) or (wert := zahl_von(lo[0])) is None:
+                continue
+            ganz, cent = f"{abs(wert):.2f}".split(".")
+            vz = "-" if wert < 0 else ""
+            punkt = re.sub(r"(?<=\d)(?=(\d{3})+$)", ".", ganz)
+            soll = {vz + punkt + "," + cent, vz + ganz + "," + cent}
+            if cent == "00":
+                soll |= {vz + ganz, vz + punkt}
+            soll |= {x + " €" for x in soll}
+            fehlt = sorted(soll - {x.strip() for x in lo})
+            if fehlt:
+                F["UP-17/UP-28 Geld und Zahlen"].append(f"{k} {t['nr']}: {name}: Formen fehlen {fehlt}")
+    for x in u.get("anlagen", []):  # UP-28 5: Tabellen mit "in €" im Titel
+        if "in €" in (x.get("titel") or "") and x.get("art") == "tabelle":
+            for z in x.get("zeilen", []):
+                for c in z:
+                    if isinstance(c, str) and re.fullmatch(r"-?[\d.]+(?:,\d+)?(?:\s?€)?", c.strip()) and not re.search(r",\d{2}(?:\s?€)?$", c.strip()):
+                        F["UP-17/UP-28 Geld und Zahlen"].append(f"{k}: Anlage {x.get('nr')} Zelle {c} ohne zwei Stellen")
+        if "in €" in (x.get("titel") or "") and x.get("art") == "datenbank":
+            for tb in x.get("tabellen", []):
+                for sp in tb.get("spalten", []):
+                    if (str(sp.get("typ", "")).upper() in ("REAL", "INTEGER") and not sp.get("pk") and not sp.get("fk") and not sp.get("geld")
+                            and not re.search(r"(?:^|_)id$|nr$|anzahl|menge", sp.get("name", ""), re.I)):
+                        F["UP-17/UP-28 Geld und Zahlen"].append(f"{k}: Anlage {x.get('nr')} {tb.get('name')}.{sp.get('name')} ohne \"geld\": true (Titel in €)")
     for x in u.get("anlagen", []):  # P12-783 Frage 1, UP-08 5
         if x.get("art") == "datenbank":
             for tb in x.get("tabellen", []):

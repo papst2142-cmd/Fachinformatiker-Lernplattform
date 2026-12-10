@@ -129,7 +129,7 @@ GEGENPROBEN = {
         antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
         hinweise=[{"text": "Schirmung", "punkte": 2}, {"text": "Filter", "punkte": 2}]),
     "P12-783 Frage 1 Geldspalten": lambda u: u["anlagen"][0]["tabellen"][1]["spalten"][1].pop("geld"),
-    "UP-17 Geld mit Tausenderpunkt": _set(["ausgangssituation"], ["Die Wartung kostet 1250,50 €."]),
+    "UP-17/UP-28 Geld und Zahlen": _set(["ausgangssituation"], ["Die Wartung kostet 1250,50 €."]),
     "UP-22 Teilfolge": lambda u: teil(u, "d").update(nr="da"),
     "Lader-Form": lambda u: teil(u, "a")["hinweise"][0].update(punkte=1),
 }
@@ -183,8 +183,8 @@ ZUSATZ = [
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Zahl der Tage in Tagen."), _set(["aufgabe", "a", "antwort", "ergebnis"], 2.0),
         _set(["aufgabe", "a", "antwort", "einheit"], "Tage"), _set(["aufgabe", "a", "antwort", "toleranz"], 0),
         _set(["aufgabe", "a", "antwort", "_stellen"], {"ergebnis": 2}))),
-    ("UP-17 Geld mit Tausenderpunkt", "UP-17 Leerzeichen als Tausendertrenner", _set(["ausgangssituation"], ["Budget 1 893,00 €."])),
-    ("UP-17 Geld mit Tausenderpunkt", "UP-17 Euro statt €", _set(["ausgangssituation"], ["Die Wartung kostet 380,00 Euro."])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-17 Leerzeichen als Tausendertrenner", _set(["ausgangssituation"], ["Budget 1 893,00 €."])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-17 Euro statt €", _set(["ausgangssituation"], ["Die Wartung kostet 380,00 Euro."])),
     ("P12-772 A1 doppelte Einheit", "UP-18 A1 zwei Einheiten im Feldnamen", lambda u: (u["aufgabe"]["teile"].append(
         dict(_luecke("300000,00"), text="Ergänzen Sie die kritische Menge.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
         name="kritische Menge in Audiominuten je Jahr in €"), u["aufgabe"].update(punkte=22))),
@@ -195,8 +195,15 @@ ZUSATZ = [
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet braucht 0,5", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
         _set(["aufgabe", "a", "loesung"], ["12 W"]), _set(["aufgabe", "a", "antwort", "toleranz"], 0.005))),
-    ("UP-17 Geld mit Tausenderpunkt", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
-    ("UP-17 Geld mit Tausenderpunkt", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Mio. €", _set(["ausgangssituation"], ["Das Budget beträgt 1,2 Mio. €."])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-21 3 Leerzeichen-Tausender im Rechenweg", _set(["aufgabe", "a", "loesung"], ["52 800 + 3 000 = 55 800"])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-28 1 Betrag ohne zwei Stellen im Rechenweg", _set(["aufgabe", "a", "loesung"], ["45 € + 3 € = 48 €"])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-28 2 Zaehlzahl ohne Tausenderpunkt", _set(["ausgangssituation"], ["Es laufen 1500 Stück je Tag."])),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-28 3 Geldfeld ohne Form ohne Trenner", lambda u: (u["aufgabe"]["teile"].append(dict(
+        _luecke("1.250,50"), text="Ergänzen Sie die Kosten.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="Kosten in €", loesung=["1.250,50", "1.250,50 €"]), u["aufgabe"].update(punkte=22))),
+    ("UP-17/UP-28 Geld und Zahlen", "UP-28 5 Tabelle in € im Titel", lambda u: u["anlagen"].append(
+        {"nr": "2", "art": "tabelle", "titel": "Kosten in €", "spalten": ["Posten", "Betrag"], "zeilen": [["Wartung", "380"]]})),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Zelle 2,00 ohne Vorgabe", _zwei_zellen(["2,00", "2.00"])),
     ("P12-779 A4 Stellen in Zellen", "UP-08 5 Lueckenfeld 2,00 Tage ohne Vorgabe", lambda u: (u["aufgabe"]["teile"].append(_luecke("2,00 Tage")),
                                                                                          u["aufgabe"].update(punkte=22))),
@@ -205,6 +212,10 @@ ZUSATZ = [
 
 # Erlaubte Faelle (Regel darf NICHT finden): Antworten von Chat auf Fragen der Teil-Threads
 NEGATIV = [
+    ("UP-17/UP-28 Geld und Zahlen", "UP-28 3/4 vollstaendige Formen, Euro als Wort ohne Betrag", lambda u: (u["aufgabe"]["teile"].append(dict(
+        _luecke("1.250,00"), text="Ergänzen Sie die Kosten, die wenige Euro je Stunde ausmachen.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="Kosten in €", loesung=["1.250,00", "1250,00", "1250", "1.250", "1.250,00 €", "1250,00 €", "1250 €", "1.250 €", "1250 Euro"]),
+        u["aufgabe"].update(punkte=22))),
     ("P12-782 A3/R-A7 feste Massnahme", "UP-18 A4 'je richtige ..., z. B.' ist erfuellt", lambda u: teil(u, "b").update(
         antwort={"form": "zeilen", "zeilen": 4}, angaben=1,
         hinweise=[{"text": "je richtige Maßnahme, z. B. Schirmung", "punkte": 2}, {"text": "je richtige Maßnahme, z. B. Filter", "punkte": 2}])),
