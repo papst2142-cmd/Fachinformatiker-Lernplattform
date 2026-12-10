@@ -23441,7 +23441,7 @@
       ]
      },
      {
-      "nr": "cc",
+      "nr": "cb",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie, wie viele überzählige Dubletten mindestens bereinigt werden müssen."
@@ -25760,12 +25760,13 @@
        "form": "sql",
        "datenbank": "2",
        "muster": "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL ORDER BY fehlend DESC, id",
-       "reihenfolge": false,
+       "reihenfolge": true,
        "pruefe": [],
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog ORDER BY fehlend DESC, id",
-        "SELECT id, name, COUNT(*) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL GROUP BY id, name ORDER BY fehlend DESC, id"
+        "SELECT id, name, COUNT(*) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL GROUP BY id, name ORDER BY fehlend DESC, id",
+        "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL ORDER BY fehlend, id"
        ]
       },
       "anlagen": [
@@ -28881,7 +28882,7 @@
    ],
    "aufgabe": {
     "titel": "Belegungsdaten städtischer Parkhäuser als Open Data mit Lizenz und Formatwahl veröffentlichen",
-    "punkte": 25,
+    "punkte": 22,
     "einleitung": [
      "Anlage 1 zeigt die diskutierten Bereitstellungen; alle stehen unter einer offenen Lizenz. Ein Messwert umfasst Parkhaus, Zeitpunkt, freie Plätze und Gesamtplätze und belegt etwa 120 Byte."
     ],
@@ -28950,7 +28951,7 @@
       "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum B3 einen Stern mehr erhält als B2."
+       "Begründen Sie Ihre Einstufung von B3."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -28975,7 +28976,7 @@
       "nr": "ac",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was für den fünften Stern zusätzlich nötig wäre."
+       "Erläutern Sie die Anforderung der höchsten Stufe des Modells."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -29035,31 +29036,25 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "bc",
       "operator": "nennen",
       "text": [
-       "Nennen Sie fünf Metadaten, die die Stadt im Open-Data-Portal angeben sollte."
+       "Nennen Sie zwei Vorteile einer Schnittstelle (API) mit aktuellen Werten gegenüber einer täglich neu erstellten Datei für die Park-App."
       ],
-      "punkte": 5,
-      "angaben": 5,
+      "punkte": 2,
+      "angaben": 2,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "Titel",
-       "Beschreibung",
-       "Herausgeber mit Kontakt",
-       "Lizenz",
-       "Aktualisierungsrhythmus",
-       "Zeitraum der Daten",
-       "räumlicher Bezug",
-       "Format",
-       "Beschreibung der Felder mit Einheiten",
+       "Werte sind aktuell (alle 5 Minuten statt einmal am Tag)",
+       "App fragt nur die benötigten Parkhäuser ab, kleine Datenmengen",
+       "keine Verarbeitung großer Tagesdateien in der App nötig",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
-      "nr": "da",
+      "nr": "ca",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Zahl der Messwerte je Tag für alle Parkhäuser."
@@ -29083,10 +29078,10 @@
       ]
      },
      {
-      "nr": "db",
+      "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie da nicht gelöst haben, rechnen Sie mit 4 000 Messwerten je Tag."
+       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen. Falls Sie ca nicht gelöst haben, rechnen Sie mit 4 000 Messwerten je Tag."
       ],
       "punkte": 2,
       "antwort": {
@@ -29108,15 +29103,15 @@
        }
       ],
       "ersatzwert": {
-       "bezug": "1da",
+       "bezug": "1ca",
        "text": "Mit dem Vorgabewert (4 000 Messwerten je Tag): 4 000 · 365 = 1 460 000 Messwerte."
       }
      },
      {
-      "nr": "dc",
+      "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Falls Sie db nicht gelöst haben, rechnen Sie mit 1 500 000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Falls Sie cb nicht gelöst haben, rechnen Sie mit 1 500 000 Messwerten je Jahr. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -29139,7 +29134,7 @@
        }
       ],
       "ersatzwert": {
-       "bezug": "1db",
+       "bezug": "1cb",
        "text": "Mit dem Vorgabewert (1 500 000 Messwerten je Jahr): 1 500 000 · 120 Byte = 180 000 000 Byte = 180,0 MB."
       }
      }
@@ -29596,7 +29591,7 @@
       "nr": "bc",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der Nachteil bei der Aktualität für das Monatsreporting stört."
+       "Begründen Sie, ob ein nächtlicher Aufbau der Tabelle für das Monatsreporting ausreicht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29609,7 +29604,7 @@
       ],
       "hinweise": [
        {
-        "text": "stört nicht, abgeschlossene Monate, Stand vom Vortag reicht",
+        "text": "reicht aus, abgeschlossene Monate, Stand vom Vortag genügt",
         "punkte": 3
        }
       ]
@@ -29653,7 +29648,7 @@
       "nr": "cb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Anweisungen für den nächtlichen Neuaufbau der Tabelle."
+       "Erstellen Sie die Anweisungen für den nächtlichen Neuaufbau der Tabelle. Die Abfrage aus ca darf dabei als Teil übernommen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -29674,7 +29669,7 @@
         "punkte": 1
        },
        {
-        "text": "INSERT INTO … SELECT mit Gruppierung",
+        "text": "INSERT INTO mv_monat_bereich … SELECT",
         "punkte": 1
        },
        {
@@ -29727,7 +29722,7 @@
       "staging: Rohdaten aus dem Campus-Management-System, nächtlich geladen",
       "kern: bereinigte und verknüpfte Tabellen",
       "mart: aufbereitete Sichten für Berichte, z. B. Studienverlauf je Fach",
-      "Nutzergruppen: Mitarbeitende der Fakultäten (Berichte lesen, Rolle dwh_leser), Analyse-Team im Qualitätsmanagement (eigene Auswertungen, Rolle dwh_analyst), nächtlicher ETL-Prozess (Rolle dwh_etl), zwei Datenbankadministratoren"
+      "Nutzergruppen: Mitarbeitende der Fakultäten (Berichte lesen, Rolle dwh_leser), Analyse-Team im Qualitätsmanagement (liest mart und kern, eigene Auswertungen, Rolle dwh_analyst), nächtlicher ETL-Prozess (lädt alle drei Schemata und legt dabei neue Tabellen an, Rolle dwh_etl), zwei Datenbankadministratoren"
      ]
     }
    ],
@@ -29872,15 +29867,16 @@
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 4
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
        "CREATE ROLE dwh_etl;",
-       "GRANT USAGE ON SCHEMA staging, kern, mart TO dwh_etl;",
-       "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA staging, kern, mart TO dwh_etl;"
+       "GRANT USAGE, CREATE ON SCHEMA staging, kern, mart TO dwh_etl;",
+       "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA staging, kern, mart TO dwh_etl;",
+       "CREATE ist nötig, weil der ETL-Prozess neue Tabellen anlegt."
       ],
       "hinweise": [
        {
@@ -29888,7 +29884,7 @@
         "punkte": 1
        },
        {
-        "text": "USAGE auf staging, kern und mart",
+        "text": "USAGE und CREATE auf staging, kern und mart",
         "punkte": 1
        },
        {
@@ -29901,22 +29897,28 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum GRANT … ON ALL TABLES für Tabellen, die der ETL-Prozess nachts neu anlegt, nicht ausreicht."
+       "Erläutern Sie, warum GRANT … ON ALL TABLES für Tabellen, die der ETL-Prozess nachts neu anlegt, nicht ausreicht, und wie dwh_leser auch diese Tabellen lesen kann."
       ],
       "punkte": 2,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 3
+       "zeilen": 4
       },
       "loesung": [
-       "GRANT … ON ALL TABLES wirkt nur auf Tabellen, die schon vorhanden sind. Für künftige Tabellen werden Standardrechte vergeben, z. B.:",
-       "ALTER DEFAULT PRIVILEGES IN SCHEMA mart GRANT SELECT ON TABLES TO dwh_leser;"
+       "GRANT … ON ALL TABLES wirkt nur auf Tabellen, die schon vorhanden sind.",
+       "Für künftige Tabellen werden Standardrechte für den anlegenden Eigentümer dwh_etl vergeben:",
+       "ALTER DEFAULT PRIVILEGES FOR ROLE dwh_etl IN SCHEMA mart GRANT SELECT ON TABLES TO dwh_leser;",
+       "Ohne FOR ROLE dwh_etl gälten die Standardrechte nur für Tabellen, die die ausführende Rolle selbst anlegt."
       ],
       "hinweise": [
        {
-        "text": "wirkt nur auf vorhandene Tabellen, für neue Standardrechte (ALTER DEFAULT PRIVILEGES)",
-        "punkte": 2
+        "text": "wirkt nur auf vorhandene Tabellen",
+        "punkte": 1
+       },
+       {
+        "text": "Standardrechte für Tabellen von dwh_etl (ALTER DEFAULT PRIVILEGES FOR ROLE dwh_etl)",
+        "punkte": 1
        }
       ]
      },
@@ -30407,7 +30409,7 @@
          "arnold",
          101,
          1,
-         "2026-09-29"
+         "2026-07-02"
         ],
         [
          "bauer",
@@ -30483,7 +30485,7 @@
       "nr": "ab",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei typische Funde einer Rezertifizierung."
+       "Nennen Sie drei Angaben, die das Protokoll einer Rezertifizierung je Konto enthalten sollte."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -30491,10 +30493,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Konten ausgeschiedener Personen",
-       "Sammelkonten ohne verantwortliche Person",
-       "lange ungenutzte Konten",
-       "Rechte aus früheren Abteilungen",
+       "Konto (login) und Inhaber",
+       "geprüfte Rechte bzw. Rollen",
+       "Entscheidung (behalten, ändern oder entziehen)",
+       "prüfende verantwortliche Person",
+       "Datum der Prüfung",
+       "Begründung bei Ausnahmen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -30502,7 +30506,7 @@
       "nr": "ba",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die die login der aktiven Konten von Mitarbeitern ausgibt, die zum Stichtag ausgetreten sind."
+       "Erstellen Sie eine SQL-Abfrage, die die login der aktiven Konten von Mitarbeitern ausgibt, die zum Stichtag ausgetreten sind. Ein Austritt am Stichtag zählt als ausgetreten."
       ],
       "punkte": 3,
       "antwort": {
@@ -30583,7 +30587,8 @@
        "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT login FROM konto WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) > 120",
-        "SELECT login FROM konto WHERE aktiv = 1 AND julianday(letzte_anmeldung) - julianday('2026-09-30') > 90"
+        "SELECT login FROM konto WHERE aktiv = 1 AND julianday(letzte_anmeldung) - julianday('2026-09-30') > 90",
+        "SELECT login FROM konto WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) >= 90"
        ]
       },
       "anlagen": [
@@ -30592,7 +30597,7 @@
       "loesung": [
        "SELECT login FROM konto",
        "WHERE aktiv = 1 AND julianday('2026-09-30') - julianday(letzte_anmeldung) > 90;",
-       "Ergebnis: bauer (94 Tage) und demir (143 Tage)."
+       "Ergebnis: bauer (94 Tage) und demir (143 Tage). arnold liegt genau 90 Tage zurück und zählt nicht (mehr als 90 Tage)."
       ],
       "hinweise": [
        {
@@ -31165,23 +31170,29 @@
      },
      {
       "nr": "cb",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie die Zahl der Ausfälle mit Datenverlust."
+       "Berechnen Sie, wie viele Stunden Messdaten im letzten Jahr verloren gegangen wären, wenn die Anlagen 6 Stunden puffern könnten."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Ausfälle",
-       "ergebnis": 3,
+       "einheit": "Stunden",
+       "ergebnis": 4,
        "toleranz": 0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "B, E und F dauerten länger als 4 Stunden"
+       "B 9 - 6 = 3, E 7 - 6 = 1, F mit 5 Stunden wäre vollständig gepuffert; zusammen 4 Stunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Puffer von 6 Stunden je Ausfall abgezogen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -31255,7 +31266,7 @@
    ],
    "aufgabe": {
     "titel": "Gesamtverfügbarkeit des Ticketverkaufs eines Verkehrsbetriebs aus Reihe und Parallelzweig berechnen",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Anlage 1 zeigt die Komponenten. Rechnen Sie mit einem Monat von 30 Tagen. Die Geschäftsführung möchte höchstens 2 Stunden Ausfall je Monat."
     ],
@@ -31346,34 +31357,30 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit aus bb die erwartete Ausfallzeit je Monat in Minuten. Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie mit der auf zwei Nachkommastellen gerundeten Gesamtverfügbarkeit aus bb die erwartete Ausfallzeit je Jahr (8 760 Stunden). Falls Sie bb nicht gelöst haben, rechnen Sie mit einer Gesamtverfügbarkeit von 99,5 %. Runden Sie auf eine Nachkommastelle."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Minuten",
-       "ergebnis": 155.5,
+       "einheit": "Stunden",
+       "ergebnis": 31.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 216
+       "ersatz_ergebnis": 43.8
       },
       "loesung": [
-       "30 · 24 · 60 = 43 200 Minuten; (1 - 0,9964) · 43 200 = 155,52, also rund 155,5 Minuten; die Vorgabe von 120 Minuten wird um etwa 35 Minuten überschritten.",
-       "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 43 200 = 216,0 Minuten."
+       "(1 - 0,9964) · 8 760 = 31,536, also rund 31,5 Stunden je Jahr.",
+       "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 8 760 = 43,8 Stunden."
       ],
       "hinweise": [
        {
-        "text": "43 200 Minuten im Monat",
-        "punkte": 1
-       },
-       {
-        "text": "(1 - Verfügbarkeit) mal Minuten",
+        "text": "(1 - Verfügbarkeit) mal 8 760 Stunden",
         "punkte": 1
        }
       ],
       "ersatzwert": {
        "bezug": "1bb",
-       "text": "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 43 200 = 216,0 Minuten."
+       "text": "Mit dem Vorgabewert (einer Gesamtverfügbarkeit von 99,5 %): 0,005 · 8 760 = 43,8 Stunden."
       }
      },
      {
@@ -31492,7 +31499,9 @@
      "zeilen": [
       "Sohn: täglich Montag bis Donnerstag, 4 Medien, wöchentlich wiederverwendet",
       "Vater: jeden Freitag, 4 Medien, monatlich wiederverwendet",
-      "Großvater: am Monatsende, 12 Medien, jährlich wiederverwendet"
+      "Großvater: am Monatsende, 12 Medien, jährlich wiederverwendet",
+      "Medientyp: alle Medien sind externe Festplatten desselben Modells",
+      "Lagerort: alle Medien liegen im Schrank im Büro neben dem Server"
      ]
     }
    ],
@@ -31614,7 +31623,7 @@
       }
      },
      {
-      "nr": "bd",
+      "nr": "bc",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, mit welcher Genauigkeit eine Version von vor 5 Monaten verfügbar ist."
@@ -31792,57 +31801,57 @@
      },
      {
       "nr": "bb",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie die Zahl der Nächte, die die erste Vollsicherung braucht. Falls Sie ba nicht gelöst haben, rechnen Sie mit 95 Stunden."
+       "Der Anbieter berechnet 0,02 Euro je GB und Monat; alle täglichen Änderungen werden als Versionen aufbewahrt. Berechnen Sie die monatlichen Speicherkosten nach einem Jahr mit 365 Tagen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Nächte",
-       "ergebnis": 12,
-       "toleranz": 0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 10
+       "einheit": "Euro",
+       "ergebnis": 149.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Das Fenster hat 10 Stunden je Nacht; 111,1 / 10 = 11,1, also 12 Nächte",
-       "Mit dem Vorgabewert (95 Stunden): 95 / 10 = 9,5, also 10 Nächte."
+       "2 000 GB + 365 · 15 GB = 2 000 GB + 5 475 GB = 7 475 GB; 7 475 · 0,02 Euro = 149,50 Euro im Monat"
       ],
       "hinweise": [
        {
-        "text": "10 Stunden je Nacht, auf ganze Nächte aufgerundet",
+        "text": "Bestand plus 365 tägliche Änderungen",
         "punkte": 1
        }
-      ],
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Mit dem Vorgabewert (95 Stunden): 95 / 10 = 9,5, also 10 Nächte."
-      }
+      ]
      },
      {
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der täglichen Übertragung von 15 GB in Minuten."
+       "Berechnen Sie, um wie viel Prozent die monatlichen Speicherkosten nach einem Jahr höher sind als zu Beginn. Falls Sie bb nicht gelöst haben, rechnen Sie mit 160 Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Minuten",
-       "ergebnis": 50,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
+       "einheit": "%",
+       "ergebnis": 273.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 300
       },
       "loesung": [
-       "15 · 10^9 · 8 = 120 · 10^9 Bit; 120 · 10^9 / 40 · 10^6 = 3 000 Sekunden = 50 Minuten; das passt deutlich in das Fenster von 10 Stunden"
+       "zu Beginn 2 000 · 0,02 Euro = 40,00 Euro; 149,50 / 40,00 = 3,7375, also 273,75 % höher; die Aufbewahrung aller Versionen braucht eine Löschregel",
+       "Mit dem Vorgabewert (160 Euro): 160 / 40 = 4, also 300,00 % höher."
       ],
       "hinweise": [
        {
-        "text": "Rechnung mit Upload",
+        "text": "Kosten zu Beginn mit 2 000 GB",
         "punkte": 1
        }
-      ]
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (160 Euro): 160 / 40 = 4, also 300,00 % höher."
+      }
      },
      {
       "nr": "ca",
@@ -32007,7 +32016,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die erwartete Durchlaufzeit eines genehmigten Antrags für interne Daten in Tagen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die erwartete Durchlaufzeit eines genehmigten Antrags für nicht vertrauliche Daten in Tagen. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -32195,7 +32204,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum aussagekräftige Metadaten für die zwei FAIR-Prinzipien Auffindbarkeit und Wiederverwendbarkeit entscheidend sind."
+       "Erläutern Sie die zwei Arten fachliche und technische Metadaten an je einem Beispiel für diese Wetterdaten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -32204,16 +32213,17 @@
        "zeilen": 4
       },
       "loesung": [
-       "Auffindbarkeit: Erst Titel, Beschreibung und Schlagworte machen einen Datensatz über eine Suche auffindbar.",
-       "Wiederverwendbarkeit: Ohne Einheiten, Zeitbezug und Lizenz kann niemand die Werte ohne Rückfrage richtig verstehen und weiterverwenden."
+       "Fachliche Metadaten beschreiben die Bedeutung der Daten für die Nutzer, z. B. dass der Niederschlag in Millimetern je 10 Minuten angegeben ist oder wo eine Station steht.",
+       "Technische Metadaten beschreiben Format und Aufbau der Datei, z. B. Dateiformat CSV, Zeichensatz, Spaltentyp oder das Format der Zeitstempel.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Auffindbarkeit über Titel und Beschreibung in der Suche",
+        "text": "fachlich: Bedeutung für Nutzer, mit richtigem Beispiel, z. B. Einheit des Niederschlags",
         "punkte": 2
        },
        {
-        "text": "Wiederverwendbarkeit braucht Einheiten, Zeitbezug und Lizenz",
+        "text": "technisch: Format und Aufbau, mit richtigem Beispiel, z. B. Format der Zeitstempel",
         "punkte": 2
        }
       ]
@@ -32222,7 +32232,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Mängel der bisherigen Beschreibung."
+       "Beschreiben Sie drei Folgen, die die bisherige Beschreibung für Winzer, Beratungsdienst und Hochschule hat."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -32234,23 +32244,23 @@
        "1"
       ],
       "loesung": [
-       "Der Name sagt nichts über den Inhalt.",
-       "„Okt“ ist kein eindeutiges Datum.",
-       "Die Spaltenkürzel sind unverständlich und ohne Einheiten.",
-       "Es fehlen Herausgeber, Kontakt, Lizenz, Zeitzone und Angaben zu den Stationen.",
+       "Nutzer müssen nachfragen, bevor sie die Werte verwenden können; das kostet Zeit auf beiden Seiten.",
+       "Werte werden falsch gedeutet, z. B. Niederschlag in der falschen Einheit oder Messzeiten in der falschen Zeitzone; Pflanzenschutz-Empfehlungen werden dadurch falsch.",
+       "Die Hochschule kann die Daten ohne geklärte Nutzungsrechte nicht in Veröffentlichungen verwenden.",
+       "Der Datensatz wird in Suchen nicht gefunden und bleibt ungenutzt.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtiger Mangel mit Beschreibung, z. B. Name ohne Inhalt",
+        "text": "richtige Folge mit Beschreibung, z. B. Rückfragen vor jeder Nutzung",
         "punkte": 2
        },
        {
-        "text": "richtiger Mangel mit Beschreibung, z. B. „Okt“ kein eindeutiges Datum",
+        "text": "richtige Folge mit Beschreibung, z. B. falsche Deutung der Werte mit falschen Empfehlungen",
         "punkte": 2
        },
        {
-        "text": "richtiger Mangel mit Beschreibung, z. B. Spaltenkürzel ohne Bedeutung und Einheit",
+        "text": "richtige Folge mit Beschreibung, z. B. Nutzung durch die Hochschule rechtlich unklar",
         "punkte": 2
        }
       ]
@@ -32459,7 +32469,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie die Tabelle die Data Lineage abbildet."
+       "Erläutern Sie, warum die Tabelle abhaengigkeit keinen Kreis enthalten darf, in dem ein Objekt über andere Objekte wieder aus sich selbst liest."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -32471,11 +32481,11 @@
        "1"
       ],
       "loesung": [
-       "Jede Zeile ist eine Kante in einem gerichteten Graphen von der Quelle zum lesenden Objekt. Alle Kanten zusammen zeigen den Weg der Daten vom Vorsystem bis zum Bericht."
+       "Ein Kreis bedeutet, dass ein Objekt für das eigene Laden schon geladen sein müsste; es gibt keine gültige Ladereihenfolge. Eine rekursive Abfrage mit UNION ALL liefe in einem Kreis endlos weiter."
       ],
       "hinweise": [
        {
-        "text": "Zeilen als Kanten eines gerichteten Graphen, Weg vom Vorsystem zum Bericht",
+        "text": "keine gültige Ladereihenfolge, rekursive Abfrage liefe endlos",
         "punkte": 3
        }
       ]
@@ -32484,7 +32494,7 @@
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die zwei Analysearten Herkunftsanalyse und Auswirkungsanalyse."
+       "Erläutern Sie zwei Nutzen der Stufe, die die Abfrage in ba zu jeder Quelle ausgibt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -32493,16 +32503,17 @@
        "zeilen": 4
       },
       "loesung": [
-       "Herkunftsanalyse: von einem Bericht rückwärts zu allen Quellen, z. B. um einen falschen Wert zu erklären.",
-       "Auswirkungsanalyse: von einer Quelle vorwärts zu allen abhängigen Objekten, z. B. vor einer Änderung."
+       "Ladereihenfolge: Objekte einer höheren Stufe müssen geladen sein, bevor die Objekte der niedrigeren Stufen laden.",
+       "Fehlersuche: Die Stufe zeigt, wie viele Verarbeitungsschritte zwischen Quelle und Bericht liegen; man prüft von der direkten Quelle aus Schritt für Schritt rückwärts.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Herkunft: rückwärts vom Bericht zu den Quellen",
+        "text": "richtiger Nutzen mit Erläuterung, z. B. Ladereihenfolge von hohen zu niedrigen Stufen",
         "punkte": 2
        },
        {
-        "text": "Auswirkung: vorwärts von der Quelle zu abhängigen Objekten",
+        "text": "richtiger Nutzen mit Erläuterung, z. B. Fehlersuche Schritt für Schritt rückwärts",
         "punkte": 2
        }
       ]
@@ -32566,7 +32577,8 @@
        "punkte_ergebnis": 3,
        "gegenproben": [
         "SELECT objekt FROM abhaengigkeit WHERE quelle = 'stg_erp'",
-        "WITH RECURSIVE wirkung(objekt) AS (SELECT quelle FROM abhaengigkeit WHERE objekt = 'stg_erp' UNION SELECT a.quelle FROM abhaengigkeit a JOIN wirkung w ON a.objekt = w.objekt) SELECT objekt FROM wirkung"
+        "WITH RECURSIVE wirkung(objekt) AS (SELECT quelle FROM abhaengigkeit WHERE objekt = 'stg_erp' UNION SELECT a.quelle FROM abhaengigkeit a JOIN wirkung w ON a.objekt = w.objekt) SELECT objekt FROM wirkung",
+        "WITH RECURSIVE wirkung(objekt) AS (SELECT objekt FROM abhaengigkeit WHERE quelle = 'stg_erp' UNION ALL SELECT a.objekt FROM abhaengigkeit a JOIN wirkung w ON a.quelle = w.objekt) SELECT objekt FROM wirkung"
        ]
       },
       "anlagen": [
@@ -33001,25 +33013,25 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Mittelwert der Verzögerung in Sekunden."
+       "Berechnen Sie den Anteil der Stunden, in denen die Verzögerung über 10 Sekunden lag (Angabe in Prozent). Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Sekunden",
-       "ergebnis": 8,
-       "toleranz": 0,
+       "einheit": "%",
+       "ergebnis": 12.5,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "(2 + 3 + 2 + 45 + 4 + 3 + 2 + 3) / 8 = 64 / 8 = 8 Sekunden"
+       "Nur Stunde 4 mit 45 Sekunden liegt über 10 Sekunden: 1 / 8 = 0,125, also 12,5 %"
       ],
       "hinweise": [
        {
-        "text": "alle Messwerte summiert und durch ihre Anzahl geteilt",
+        "text": "Stunden über 10 Sekunden durch alle 8 Stunden",
         "punkte": 1
        }
       ]
@@ -33028,13 +33040,13 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Median der Verzögerung in Sekunden."
+       "Ermitteln Sie die Verzögerung, die in 7 von 8 Stunden nicht überschritten wurde (Angabe in Sekunden)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Sekunden",
-       "ergebnis": 3,
+       "ergebnis": 4,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -33042,11 +33054,11 @@
        "1"
       ],
       "loesung": [
-       "sortiert 2, 2, 2, 3, 3, 3, 4, 45; Mittel der beiden mittleren Werte (3 + 3) / 2 = 3 Sekunden"
+       "sortiert 2, 2, 2, 3, 3, 3, 4, 45; der siebte Wert ist 4 Sekunden, nur eine Stunde liegt darüber"
       ],
       "hinweise": [
        {
-        "text": "sortiert, Mittel der beiden mittleren Werte",
+        "text": "Werte sortiert, siebter von acht Werten",
         "punkte": 1
        }
       ]
@@ -33055,7 +33067,7 @@
       "nr": "bd",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welcher der beiden Werte die typische Lage besser beschreibt."
+       "Begründen Sie, warum die Überwachung des Replikats nicht nur auf typische Werte, sondern auch auf einzelne Spitzen achten muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33064,11 +33076,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Der Median, weil der einzelne Ausreißer von 45 Sekunden den Mittelwert stark nach oben zieht."
+       "Für die Aktualität der Berichte und für einen möglichen Datenverlust beim Umschalten zählt der ungünstigste Moment. Eine einzelne Spitze wie 45 Sekunden bleibt in typischen Werten unsichtbar, kann aber genau im Störfall auftreten."
       ],
       "hinweise": [
        {
-        "text": "Median, Ausreißer zieht den Mittelwert nach oben",
+        "text": "ungünstigster Moment bestimmt Aktualität und möglichen Datenverlust, Spitzen in typischen Werten unsichtbar",
         "punkte": 3
        }
       ]
@@ -33897,7 +33909,7 @@
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob das Ergebnis eine klare Entscheidung für die API ist."
+       "Begründen Sie, ob das Ergebnis eine klare Entscheidung für die Lösung mit dem höchsten Nutzwert ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34534,7 +34546,7 @@
    "herkunft": 611,
    "firma": "Energiegenossenschaft Wolkenhof",
    "ausgangssituation": [
-    "Die Energiegenossenschaft Wolkenhof speichert im Data Warehouse die Historie der Tarife ihrer Mitglieder als Dimension mit Gültigkeitszeitraum (Slowly Changing Dimension Typ 2)."
+    "Die Energiegenossenschaft Wolkenhof speichert im Data Warehouse die Historie der Tarife ihrer Mitglieder als Dimension mit Gültigkeitszeitraum (Slowly Changing Dimension Typ 2). Die Abrechnung greift auf diese Historie zu."
    ],
    "anlagen": [
     {
@@ -34628,6 +34640,22 @@
          "Engel",
          "Basis",
          "2026-05-10",
+         "2026-08-31"
+        ],
+        [
+         8,
+         502,
+         "Bergmann",
+         "Basis",
+         "2026-06-01",
+         "2026-12-31"
+        ],
+        [
+         9,
+         505,
+         "Engel",
+         "Öko",
+         "2026-08-31",
          "9999-12-31"
         ]
        ]
@@ -34639,14 +34667,14 @@
     "titel": "Tarifstand der Mitglieder einer Energiegenossenschaft zum Stichtag aus der Historie abfragen",
     "punkte": 23,
     "einleitung": [
-     "Bei einer Tarifänderung wird die alte Zeile beendet und eine neue angelegt. Beide Grenzen gehören zum Gültigkeitszeitraum; die aktuell gültige Zeile hat gueltig_bis = 9999-12-31. Anlage 1 zeigt die Dimension."
+     "Bei einer Tarifänderung wird die alte Zeile beendet und eine neue angelegt. Beide Grenzen gehören zum Gültigkeitszeitraum; die aktuell gültige Zeile hat gueltig_bis = 9999-12-31. Nach einer Störung im Ladeprozess vermutet die Abrechnung fehlerhafte Zeilen. Anlage 1 zeigt die Dimension."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Historisierung nach Typ 2 für die Nachvollziehbarkeit von Berichten wichtig ist."
+       "Erläutern Sie, warum die aktuell gültige Zeile in gueltig_bis das Datum 9999-12-31 statt NULL erhält."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34655,20 +34683,20 @@
        "zeilen": 3
       },
       "loesung": [
-       "Bei Typ 2 bleibt jeder frühere Zustand mit seinem Gültigkeitszeitraum erhalten. Ein Bericht über einen vergangenen Monat liefert deshalb auch später dieselben Zahlen, und Tarifwechsel lassen sich auswerten."
+       "Mit einem festen Enddatum funktionieren Abfragen zum Stichtag ohne Sonderfall: Die Bedingung gueltig_bis >= Stichtag ist für die aktuelle Zeile wahr. Ein Vergleich mit NULL ergibt dagegen nie wahr, die aktuelle Zeile fiele aus jeder Stichtagsabfrage heraus, wenn nicht zusätzlich auf IS NULL geprüft wird."
       ],
       "hinweise": [
        {
-        "text": "frühere Zustände bleiben erhalten, alte Berichte wiederholbar",
+        "text": "Stichtagsvergleich ohne Sonderfall, Vergleich mit NULL nie wahr",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "ab",
-      "operator": "erlaeutern",
+      "operator": "begruenden",
       "text": [
-       "Erläutern Sie die Folge, wenn der Tarif stattdessen einfach überschrieben wird (Typ 1)."
+       "Begründen Sie, warum sich die Gültigkeitszeiträume eines Mitglieds nicht überschneiden dürfen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34677,11 +34705,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Der alte Wert geht verloren. Alle Auswertungen zeigen rückwirkend den heutigen Tarif; frühere Berichte lassen sich nicht mehr nachvollziehen, und Tarifwechsel sind nicht mehr erkennbar."
+       "An einem Tag darf für ein Mitglied nur ein Tarif gelten. Überschneiden sich zwei Zeilen, liefert eine Stichtagsabfrage zwei Tarife; das Mitglied wird doppelt gezählt und die Abrechnung wäre nicht eindeutig."
       ],
       "hinweise": [
        {
-        "text": "alter Wert verloren, Auswertungen zeigen rückwirkend den heutigen Tarif",
+        "text": "sonst zwei Tarife an einem Tag, Doppelzählung und unklare Abrechnung",
         "punkte": 3
        }
       ]
@@ -34692,14 +34720,14 @@
       "text": [
        "Erstellen Sie eine SQL-Abfrage, die die Zahl der Mitglieder je Tarif zum Stichtag 2026-03-31 liefert (Spalten tarif, mitglieder)."
       ],
-      "punkte": 5,
+      "punkte": 4,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
        "muster": "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_von <= '2026-03-31' AND gueltig_bis >= '2026-03-31' GROUP BY tarif",
        "reihenfolge": false,
        "pruefe": [],
-       "punkte_ergebnis": 3,
+       "punkte_ergebnis": 2,
        "gegenproben": [
         "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied GROUP BY tarif",
         "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_bis = '9999-12-31' GROUP BY tarif",
@@ -34733,33 +34761,40 @@
       "nr": "bb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die die Zahl der Mitglieder je Tarif für den aktuellen Stand liefert (Spalten tarif, mitglieder)."
+       "Erstellen Sie eine SQL-Abfrage, die die Mitgliedsnummern liefert, bei denen sich zwei Gültigkeitszeiträume überschneiden (Spalte mitglied_nr, jede nur einmal)."
       ],
-      "punkte": 4,
+      "punkte": 5,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied WHERE gueltig_bis = '9999-12-31' GROUP BY tarif",
+       "muster": "SELECT DISTINCT a.mitglied_nr FROM dim_mitglied a JOIN dim_mitglied b ON b.mitglied_nr = a.mitglied_nr AND b.sk > a.sk WHERE a.gueltig_von <= b.gueltig_bis AND b.gueltig_von <= a.gueltig_bis",
        "reihenfolge": false,
        "pruefe": [],
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT tarif, COUNT(*) AS mitglieder FROM dim_mitglied GROUP BY tarif"
+        "SELECT DISTINCT a.mitglied_nr FROM dim_mitglied a JOIN dim_mitglied b ON b.mitglied_nr = a.mitglied_nr AND b.sk <> a.sk WHERE a.gueltig_von < b.gueltig_von",
+        "SELECT DISTINCT a.mitglied_nr FROM dim_mitglied a JOIN dim_mitglied b ON b.mitglied_nr = a.mitglied_nr WHERE a.gueltig_von <= b.gueltig_bis AND b.gueltig_von <= a.gueltig_bis",
+        "SELECT DISTINCT a.mitglied_nr FROM dim_mitglied a JOIN dim_mitglied b ON b.mitglied_nr = a.mitglied_nr AND b.sk > a.sk WHERE a.gueltig_von < b.gueltig_bis AND b.gueltig_von < a.gueltig_bis"
        ]
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "SELECT tarif, COUNT(*) AS mitglieder",
-       "FROM dim_mitglied",
-       "WHERE gueltig_bis = '9999-12-31'",
-       "GROUP BY tarif;",
-       "Ergebnis: Basis 1 (Engel), Öko 2 (Ahrens, Bergmann), Wärme 2 (Claasen, Dietz)."
+       "SELECT DISTINCT a.mitglied_nr",
+       "FROM dim_mitglied a",
+       "JOIN dim_mitglied b ON b.mitglied_nr = a.mitglied_nr AND b.sk > a.sk",
+       "WHERE a.gueltig_von <= b.gueltig_bis AND b.gueltig_von <= a.gueltig_bis;",
+       "Ergebnis: 502 (Basis ab 2026-06-01 liegt im noch offenen Öko-Zeitraum) und 505 (beide Zeilen enthalten den 2026-08-31, weil beide Grenzen eingeschlossen sind).",
+       "Gleichwertig: b.sk <> a.sk statt b.sk > a.sk."
       ],
       "hinweise": [
        {
-        "text": "nur die aktuell gültigen Zeilen",
+        "text": "Selbstverknüpfung über mitglied_nr ohne Vergleich einer Zeile mit sich selbst",
+        "punkte": 1
+       },
+       {
+        "text": "Überschneidungsbedingung mit eingeschlossenen Grenzen",
         "punkte": 1
        }
       ]
@@ -34774,12 +34809,12 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "Zeilen",
-       "ergebnis": 7,
+       "ergebnis": 9,
        "toleranz": 0,
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "Basis 3, Öko 2, Wärme 2, zusammen 7 Zeilen bei nur 5 Mitgliedern"
+       "Basis 4, Öko 3, Wärme 2, zusammen 9 Zeilen bei nur 5 Mitgliedern"
       ]
      },
      {
@@ -34795,41 +34830,35 @@
        "zeilen": 3
       },
       "loesung": [
-       "Jede historische Zeile zählt mit. Mitglieder mit Tarifwechsel wie Ahrens und Claasen werden doppelt gezählt, frühere Tarife erscheinen als heutige Kunden."
+       "Jede historische Zeile zählt mit. Mitglieder mit Tarifwechsel wie Ahrens und Claasen werden mehrfach gezählt, frühere Tarife erscheinen als heutige Kunden."
       ],
       "hinweise": [
        {
-        "text": "historische Zeilen zählen mit, Mitglieder mit Wechsel doppelt",
+        "text": "historische Zeilen zählen mit, Mitglieder mit Wechsel mehrfach",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "cc",
-      "operator": "erstellen",
+      "operator": "beschreiben",
       "text": [
-       "Erstellen Sie eine View v_mitglied_aktuell, die Fachanwendern nur den aktuellen Tarif jedes Mitglieds zeigt."
+       "Beschreiben Sie eine Prüfung im Ladeprozess, die überlappende Gültigkeitszeiträume künftig verhindert."
       ],
       "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "CREATE VIEW v_mitglied_aktuell AS",
-       "SELECT mitglied_nr, name, tarif, gueltig_von",
-       "FROM dim_mitglied",
-       "WHERE gueltig_bis = '9999-12-31';"
+       "Vor dem Einfügen einer neuen Zeile wird die bisher gültige Zeile auf den Vortag des neuen Beginns beendet. Danach prüft der Ladeprozess mit der Abfrage aus bb, ob es Überschneidungen gibt; findet er welche, bricht er ab und meldet die betroffenen Mitglieder.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "CREATE VIEW v_mitglied_aktuell AS SELECT",
-        "punkte": 1
-       },
-       {
-        "text": "Bedingung gueltig_bis = '9999-12-31'",
-        "punkte": 2
+        "text": "richtige Prüfung mit Beschreibung, z. B. alte Zeile auf den Vortag beenden und vor dem Freigeben auf Überschneidungen prüfen",
+        "punkte": 3
        }
       ]
      }
@@ -34895,6 +34924,10 @@
         [
          7,
          0
+        ],
+        [
+         8,
+         1
         ]
        ]
       },
@@ -35070,6 +35103,7 @@
        "gegenproben": [
         "SELECT COUNT(*) AS anzahl FROM kunde k WHERE k.newsletter = 1 AND EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum >= '2026-04-01')",
         "SELECT COUNT(*) AS anzahl FROM kunde k JOIN kauf f ON f.kd = k.kd WHERE k.newsletter = 1 OR f.datum >= '2026-04-01'",
+        "SELECT COUNT(DISTINCT kd) AS anzahl FROM kauf WHERE datum >= '2025-10-01'",
         "SELECT COUNT(*) AS anzahl FROM kunde k WHERE k.newsletter = 1 OR EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum > '2026-04-01')"
        ]
       },
@@ -35082,7 +35116,7 @@
        "WHERE k.newsletter = 1",
        "   OR EXISTS (SELECT 1 FROM kauf f WHERE f.kd = k.kd AND f.datum >= '2026-04-01');",
        "Gleichwertig: COUNT(DISTINCT k.kd) mit LEFT JOIN auf kauf.",
-       "Ergebnis: 5 (Kunden 1, 2, 3, 4 und 6)."
+       "Ergebnis: 6 (Kunden 1, 2, 3, 4, 6 und 8). Die Abfrage des Vertriebs liefert dagegen 5."
       ],
       "hinweise": [
        {
@@ -35111,20 +35145,22 @@
         "4",
         "5",
         "6",
-        "7"
+        "7",
+        "8"
        ],
        "richtig": [
         1,
         3,
         4,
-        6
+        6,
+        7
        ]
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Nur Vertrieb: Kunden 5 und 7 (Kauf im Zeitraum, kein Newsletter, kein Kauf seit April). Nur Marketing: Kunden 2 und 4 (Newsletter, aber kein Kauf in den letzten 12 Monaten). Kunden 1, 3 und 6 sind nach beiden aktiv."
+       "Nur Vertrieb: Kunden 5 und 7 (Kauf im Zeitraum, kein Newsletter, kein Kauf seit April). Nur Marketing: Kunden 2, 4 und 8 (Newsletter, aber kein Kauf in den letzten 12 Monaten). Kunden 1, 3 und 6 sind nach beiden aktiv."
       ]
      },
      {
