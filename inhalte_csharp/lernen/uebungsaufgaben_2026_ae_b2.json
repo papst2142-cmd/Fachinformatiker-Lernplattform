@@ -1106,7 +1106,7 @@
       ],
       "hinweise": [
        {
-        "text": "86,40 € · 0,018 = 1,5552 €",
+        "text": "Gebühr als 1,8 % des Bestellbetrags, also 86,40 € · 0,018",
         "punkte": 1
        },
        {
@@ -9341,7 +9341,7 @@
       ],
       "hinweise": [
        {
-        "text": "34,90 € · 0,05 = 1,745 €",
+        "text": "Rabatt als 5 % des Kistenpreises, also 34,90 € · 0,05",
         "punkte": 1
        },
        {
@@ -15730,7 +15730,8 @@
       "loesung": [
        "Bitmasken sind sehr kompakt und lassen sich mit einer Operation prüfen und speichern.",
        "Nachteile sind die begrenzte Zahl der Bits und die schlechtere Lesbarkeit in der Datenbank.",
-       "Eine eigene Tabelle ist leichter auszuwerten und zu erweitern, braucht aber Verknüpfungen und mehr Abfragen."
+       "Eine eigene Tabelle ist leichter auszuwerten und zu erweitern, braucht aber Verknüpfungen und mehr Abfragen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -19218,7 +19219,8 @@
       },
       "loesung": [
        "Besser ist das Mischen der Liste 1 bis 5 nach Fisher-Yates mit einem kryptografisch sicheren Zufallsgenerator.",
-       "Jede Reihenfolge ist gleich wahrscheinlich und es wird nichts übersprungen."
+       "Jede Reihenfolge ist gleich wahrscheinlich und es wird nichts übersprungen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -23419,7 +23421,8 @@
       },
       "loesung": [
        "Tests, die von der genauen PLZ abhängen, etwa die Zuordnung zum Hausbesuchsbezirk, lassen sich nicht mehr prüfen.",
-       "Für solche Fälle sind künstlich erzeugte Testdaten mit erfundenen Adressen besser geeignet."
+       "Für solche Fälle sind künstlich erzeugte Testdaten mit erfundenen Adressen besser geeignet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -29567,7 +29570,8 @@
       },
       "loesung": [
        "Paarweises Testen reicht nicht, wenn ein Fehler erst bei drei bestimmten Werten zusammen auftritt, etwa nur bei B3 mit Karte und Express. Diese Kombination fehlt in der Tabelle aus Teil e.",
-       "Das Team ergänzt bekannte riskante Dreierkombinationen gezielt als eigene Testfälle oder lässt ein Werkzeug alle Dreierkombinationen abdecken (Abdeckungsgrad 3)."
+       "Das Team ergänzt bekannte riskante Dreierkombinationen gezielt als eigene Testfälle oder lässt ein Werkzeug alle Dreierkombinationen abdecken (Abdeckungsgrad 3).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30435,7 +30439,8 @@
       "loesung": [
        "Ob stornierte Reitstunden beim Tageslimit von 2 Stunden mitzählen, legen die Kriterien nicht fest.",
        "Ob die Gebühr auch fällig wird, wenn die Reitschule die Stunde absagt (etwa wegen Krankheit eines Pferdes), ist offen.",
-       "Gleichwertig: ob „selber Tag“ den Kalendertag meint, wie mit Gruppenstunden umgegangen wird, wie die Gebühr bezahlt wird."
+       "Gleichwertig: ob „selber Tag“ den Kalendertag meint, wie mit Gruppenstunden umgegangen wird, wie die Gebühr bezahlt wird.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -30668,7 +30673,8 @@
       },
       "loesung": [
        "0 Byte: Die Zeile prüft keine Untergrenze, eine leere Datei würde angenommen, obwohl sie laut Anlage 1 ungültig ist.",
-       "5.000.001 Byte: der erste Wert über der Grenze der Schule; die Zeile rechnet mit 1.024 statt 1.000 und nimmt ihn an."
+       "5.000.001 Byte: der erste Wert über der Grenze der Schule; die Zeile rechnet mit 1.024 statt 1.000 und nimmt ihn an.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31321,7 +31327,8 @@
       },
       "loesung": [
        "Beispiel: (Tom, Hansen, vergeben: THA, THA3) erwartet THA2, weil die 2 noch frei ist.",
-       "Gleichwertig: (Tom, Hansen, vergeben: THA, THA2) erwartet THA3. Ein Code, der immer nur 2 anhängt, fällt mit beiden Testfällen auf."
+       "Gleichwertig: (Tom, Hansen, vergeben: THA, THA2) erwartet THA3. Ein Code, der immer nur 2 anhängt, fällt mit beiden Testfällen auf.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31348,7 +31355,8 @@
       "loesung": [
        "Die doppelte Umwandlung (Großbuchstaben, Umlaute ersetzen) wird in eine Hilfsfunktion ausgelagert; so gibt es die Regel nur an einer Stelle.",
        "Die Suche nach der kleinsten freien Zahl wird eine eigene Funktion mit sprechendem Namen; kuerzel liest sich dann wie die Regeln aus Anlage 1.",
-       "Nach jedem Umbau laufen alle Tests erneut und müssen grün bleiben, das Verhalten ändert sich nicht. Gleichwertig: sprechende Variablennamen, Kommentare zu den Regeln."
+       "Nach jedem Umbau laufen alle Tests erneut und müssen grün bleiben, das Verhalten ändert sich nicht. Gleichwertig: sprechende Variablennamen, Kommentare zu den Regeln.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -31783,7 +31791,8 @@
       "loesung": [
        "Synthetische Daten enthalten keine personenbezogenen Daten echter Kunden, Pflichten aus der DSGVO für Echtdaten entfallen im Test.",
        "Sie lassen sich gezielt mit Grenzwerten und ungültigen Fällen anreichern, die in echten Daten selten vorkommen.",
-       "Gleichwertig: beliebige Menge für Lasttests, Daten jederzeit neu erzeugbar."
+       "Gleichwertig: beliebige Menge für Lasttests, Daten jederzeit neu erzeugbar.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32052,7 +32061,8 @@
       "loesung": [
        "Der Schweregrad beschreibt die technische Auswirkung, die Priorität die Dringlichkeit der Behebung.",
        "Beispiel: Ein Tippfehler im Wappen auf der Startseite hat geringen Schweregrad, aber hohe Priorität vor dem Start.",
-       "Ein Absturz bei einem selten genutzten Export hat hohen Schweregrad, kann aber eine niedrigere Priorität haben."
+       "Ein Absturz bei einem selten genutzten Export hat hohen Schweregrad, kann aber eine niedrigere Priorität haben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32137,7 +32147,8 @@
       "loesung": [
        "gültig: „K-A 1“ (kürzeste Form), „HH-XY 9999“ (längste Ziffernfolge), „B-X 7E“ (mit Kennung E)",
        "ungültig: „k-ab 1“ (Kleinbuchstaben), „B-X 12345“ (fünf Ziffern), „B-XYZ 1“ (drei Buchstaben nach dem Bindestrich), „B-X 1A“ (unzulässige Kennung)",
-       "Gleichwertig sind andere Kennzeichen, die je eine Regel gezielt treffen."
+       "Gleichwertig sind andere Kennzeichen, die je eine Regel gezielt treffen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -32187,7 +32198,8 @@
       },
       "loesung": [
        "Das Unterscheidungszeichen erlaubt nur [A-Z], Umlaute fehlen: „LÖ-AB 12“ ist laut Regel gültig, wird aber abgelehnt.",
-       "Die Ziffern [0-9]{1,4} erlauben eine führende Null: „HH-XY 0123“ ist laut Regel ungültig, wird aber angenommen."
+       "Die Ziffern [0-9]{1,4} erlauben eine führende Null: „HH-XY 0123“ ist laut Regel ungültig, wird aber angenommen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -33068,7 +33080,8 @@
       "loesung": [
        "Zuerst die gleiche Bedingung als SELECT ausführen und die Treffer prüfen.",
        "Dann das UPDATE in einer Transaktion ausführen, die Zahl der geänderten Zeilen mit der Vorschau vergleichen und erst dann COMMIT, sonst ROLLBACK.",
-       "Gleichwertig: vorher eine Sicherung der Tabelle anlegen."
+       "Gleichwertig: vorher eine Sicherung der Tabelle anlegen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -34356,7 +34369,8 @@
       },
       "loesung": [
        "Das Portal vergleicht den eingegebenen Stand mit dem letzten gespeicherten Stand.",
-       "Ein kleinerer Stand wird nur nach Bestätigung oder mit der Angabe eines Zählertauschs angenommen; ein Zählertausch wird als eigener Vorgang mit neuem Zähler erfasst."
+       "Ein kleinerer Stand wird nur nach Bestätigung oder mit der Angabe eines Zählertauschs angenommen; ein Zählertausch wird als eigener Vorgang mit neuem Zähler erfasst.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -34706,7 +34720,8 @@
       "loesung": [
        "Die Klassenleitungen bekommen nur Leserechte auf die View (in einem Server-Datenbanksystem GRANT SELECT), die Tabellen bleiben verborgen. SQLite kennt keine Benutzerrechte, dort regelt das die Anwendung.",
        "Verknüpfung und Regel für den Vermerk stehen an einer Stelle; ändert sich die Grenze, wird nur die View angepasst.",
-       "Gleichwertig: Die View zeigt immer den aktuellen Stand, ohne Daten doppelt zu speichern."
+       "Gleichwertig: Die View zeigt immer den aktuellen Stand, ohne Daten doppelt zu speichern.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -35216,7 +35231,8 @@
        "Die Zahl der geänderten Zeilen (rowcount) wird nicht geprüft.",
        "Es gibt kein Rollback; bei einem Fehler im zweiten UPDATE kann die halbe Änderung später mit festgeschrieben werden.",
        "Ob am Quellplatz genug Ware liegt, wird nicht geprüft, der Bestand kann negativ werden.",
-       "Gleichwertig: eine negative oder 0-Menge wird nicht abgewiesen."
+       "Gleichwertig: eine negative oder 0-Menge wird nicht abgewiesen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -38817,7 +38833,8 @@
       "loesung": [
        "Regel 1: vorgesetzter_id ist ein Fremdschlüssel auf ma_id derselben Tabelle; niemand kann auf eine nicht vorhandene Führungskraft verweisen.",
        "Regel 2: Vor dem Speichern prüft das Programm mit der rekursiven Abfrage, dass die neue Führungskraft nicht unter der Person selbst steht; so entsteht kein Kreis, auch kein Verweis auf sich selbst.",
-       "Gleichwertig: genau eine Person ohne Führungskraft (Geschäftsführung) zulassen."
+       "Gleichwertig: genau eine Person ohne Führungskraft (Geschäftsführung) zulassen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -40807,8 +40824,7 @@
       },
       "loesung": [
        "Für die Personalplanung genügen Zählwerte je Wochentag und Stunde; die mitglied_id wird dafür nicht gebraucht (Datenminimierung, Art. 5 DSGVO).",
-       "Die einzelnen Check-ins werden nach einer festen Frist gelöscht oder vorher zu anonymen Zählwerten verdichtet, die keinen Rückschluss auf ein Mitglied zulassen.",
-       "Gleichwertig: Auswertung nur über eine Sicht ohne personenbezogene Spalten, Zugriff darauf nur für die Studioleitung."
+       "Die einzelnen Check-ins werden nach einer festen Frist gelöscht oder vorher zu anonymen Zählwerten verdichtet, die keinen Rückschluss auf ein Mitglied zulassen."
       ],
       "hinweise": [
        {
@@ -47245,7 +47261,8 @@
        "public void VermittelteEntfernen() { tiere.RemoveAll(t => t.Vermittelt); }",
        "public void VermittelteEntfernen() { for (int i = tiere.Count - 1; i >= 0; i--) { if (tiere[i].Vermittelt) tiere.RemoveAt(i); } }",
        "Gleichwertig: eine neue Liste nur mit den nicht vermittelten Tieren aufbauen und tiere damit ersetzen.",
-       "Eine Vorwärtsschleife mit Index wäre fehlerhaft: nach RemoveAt(i) rückt das nächste Element auf i nach und wird übersprungen."
+       "Eine Vorwärtsschleife mit Index wäre fehlerhaft: nach RemoveAt(i) rückt das nächste Element auf i nach und wird übersprungen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
@@ -47559,7 +47576,7 @@
       "loesung": [
        "leere Liste: Ergebnis 0 ohne Uhrzeit",
        "nur Auslässe (Zählung startet zu spät): Belegung negativ, Fehlerhinweis erwartet",
-       "dieselben Meldungen einer Minute in umgekehrter Reihenfolge: gleiches Ergebnis nach der festen Regel",
+       "Meldungen einer Minute in vertauschter Reihenfolge: die Funktion aus Teil b liefert unterschiedliche Ergebnisse (85 oder 100) und deckt so die fehlende feste Regel aus Teil d auf",
        "Meldung mit 0 oder negativer Personenzahl: wird als Fehler abgewiesen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
