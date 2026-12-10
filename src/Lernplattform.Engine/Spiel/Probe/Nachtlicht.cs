@@ -156,14 +156,21 @@ public static class Nachtlicht
     public const float Rand = (StadtSzene.StrassenBreite / 2) + 0.14f;
 
     /// <summary>
-    /// A 1.57.1 (Sammelliste 530, Nico 10.12.2026 P12-734 Frage 1 = b): an einer Strasse mit Gehweg steht der Mast an der
-    /// Hausseite des Gehwegs, so weit vor dem Gehwegrand (die Fussplatte, halbe Breite 0,074, liegt ganz auf dem Gehweg); der
-    /// Gehweg zur Strasse hin bleibt frei fuer die Figur.
+    /// A 1.57.1 (Sammelliste 530, Nico 10.12.2026 P12-734 Frage 1 = b, P12-751 "ganz an die Gehwegkante hinten"): an einer
+    /// Strasse mit Gehweg steht der Mast so weit hinten, dass die Fussplatte des Modells (quadratisch, halbe Breite 0,074,
+    /// gemessen am Paket-Modell in <see cref="Lage"/>) buendig mit der hinteren Gehwegkante abschliesst; der Gehweg zur
+    /// Strasse hin bleibt frei fuer die Figur.
     /// </summary>
-    public const float VorGehwegrand = 0.09f;
+    public const float FussHalb = 0.074f;
+
+    /// <summary>
+    /// A 1.57.1 (P12-751): findet die Laterne buendig hinten hoechstens 0,2 laengs keinen freien Platz (Regeln des Spiels,
+    /// Lichtraum der Bahn), steht sie so weit vor der hinteren Gehwegkante (Mast 0,62 bei Gehweg 0,35, Stand LAT-03).
+    /// </summary>
+    public const float VorRandAusweich = 0.09f;
 
     /// <summary>Abstand des Masts von der Strassenmitte bei diesem Gehweg (je Seite, 0 = ohne Gehweg: <see cref="Rand"/>).</summary>
-    public static float Abstand(float gehweg) => gehweg > 0 && !AlterAbstandFuerTests ? (StadtSzene.StrassenBreite / 2) + gehweg - VorGehwegrand : Rand;
+    public static float Abstand(float gehweg) => gehweg > 0 && !AlterAbstandFuerTests ? (StadtSzene.StrassenBreite / 2) + gehweg - FussHalb : Rand;
 
     /// <summary>Gegenprobe (nur Tests, AsyncLocal): jede Laterne wie bis A 1.57.0 bei <see cref="Rand"/> (auch mit Gehweg).</summary>
     public static bool AlterAbstandFuerTests { get => AlterAbstand.Value; set => AlterAbstand.Value = value; }
@@ -255,30 +262,40 @@ public static class Nachtlicht
             }
             var gesamt = Laenge(strasse);
             var rand = Abstand(gehweg.GetValueOrDefault(strasse));
-            if (rand != Rand)
-            {
-                // A 1.57.1: der Wunschplatz der Datei liegt bei Rand; das Ziel rueckt quer mit an die Hausseite, damit
-                // "verschoben" (Pruefung des Werkzeugs, hoechstens 0,2) weiter nur das Stueck laengs der Strasse zaehlt
-                var (_, d0) = Punkt(strasse, laenge0);
-                ziel += new Vector2(-d0.Y, d0.X) * seite * (rand - Rand);
-            }
+            // A 1.57.1 (P12-751): buendig hinten, wenn dort hoechstens 0,2 laengs ein freier Platz ausserhalb des Lichtraums der
+            // Bahn ist; sonst 0,09 vor der hinteren Kante (Stand LAT-03); sonst wie bisher buendig weiter laengs suchen.
+            // Ohne Gehweg (Rand) unveraendert.
+            var versuche = rand == Rand
+                ? [(rand, float.MaxValue, false)]
+                : ((float Abstand, float Laengs, bool Lichtraum)[])[(rand, 0.2f, true), (rand + FussHalb - VorRandAusweich, 0.2f, true), (rand, float.MaxValue, false)];
             Laterne? gefunden = null;
-            for (var k = 0; gefunden is null && k * 0.05f <= gesamt; k++)
+            foreach (var (r, laengs, lichtraum) in versuche)
             {
-                foreach (var s in k == 0 ? (float[])[laenge0] : [laenge0 + (k * 0.05f), laenge0 - (k * 0.05f)])
+                for (var k = 0; gefunden is null && k * 0.05f <= MathF.Min(gesamt, laengs + 0.0001f); k++)
                 {
-                    if (s < 0 || s > gesamt)
+                    foreach (var s in k == 0 ? (float[])[laenge0] : [laenge0 + (k * 0.05f), laenge0 - (k * 0.05f)])
                     {
-                        continue;
+                        if (s < 0 || s > gesamt)
+                        {
+                            continue;
+                        }
+                        var (p, d) = Punkt(strasse, s);
+                        var quer = new Vector2(-d.Y, d.X) * seite;
+                        var q = p + (quer * r);
+                        if (liste.Any(l => Vector2.Distance(l.Ort, q) < Zwischen) || !regeln.Frei(q)
+                            || (lichtraum && szene.Gleise.Any(g => Kurve.Abstand(q, g) < Bahnuebergang.LichtraumHalb + AbstandModell)))
+                        {
+                            continue;
+                        }
+                        // A 1.57.1: der Wunschplatz der Datei liegt bei Rand; das Ziel rueckt quer mit, damit "verschoben"
+                        // (Pruefung des Werkzeugs, hoechstens 0,2) weiter nur das Stueck laengs der Strasse zaehlt
+                        var (_, d0) = Punkt(strasse, laenge0);
+                        gefunden = new Laterne(nr + 1, q, doppelt, doppelt ? d : -quer, ziel + (new Vector2(-d0.Y, d0.X) * seite * (r - Rand)));
+                        break;
                     }
-                    var (p, d) = Punkt(strasse, s);
-                    var quer = new Vector2(-d.Y, d.X) * seite;
-                    var q = p + (quer * rand);
-                    if (liste.Any(l => Vector2.Distance(l.Ort, q) < Zwischen) || !regeln.Frei(q))
-                    {
-                        continue;
-                    }
-                    gefunden = new Laterne(nr + 1, q, doppelt, doppelt ? d : -quer, ziel);
+                }
+                if (gefunden is not null)
+                {
                     break;
                 }
             }
