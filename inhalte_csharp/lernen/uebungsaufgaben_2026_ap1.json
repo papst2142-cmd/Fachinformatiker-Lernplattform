@@ -599,7 +599,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Auf dem neuen Modul steht „DDR4-3200 CL22“: 3.200 Millionen Übertragungen je Sekunde, zwei Übertragungen je Takt und 22 Takte Wartezeit bis zur ersten Antwort. Berechnen Sie diese Wartezeit in ns (zwei Nachkommastellen)."
+       "Auf dem neuen Modul steht „DDR4-3200 CL22“: 3200 MT/s (Millionen Übertragungen je Sekunde), zwei Übertragungen je Takt und 22 Takte Wartezeit bis zur ersten Antwort. Berechnen Sie diese Wartezeit in ns (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -611,7 +611,7 @@
       },
       "loesung": [
        "Takt: 3200 MT/s / 2 = 1600 MHz",
-       "Dauer eines Takts: 1 / (1.600 · 10⁶ /s) = 0,625 ns",
+       "Dauer eines Takts: 1 / 1600 MHz = 0,625 ns",
        "22 · 0,625 ns = 13,75 ns"
       ],
       "hinweise": [
@@ -19702,23 +19702,23 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Farben, die mit drei Farbkanälen zu je 8 Bit darstellbar sind."
+       "Ein Graustufendrucker rechnet Farben mit der Formel 0,3 · R + 0,59 · G + 0,11 · B in einen Grauwert um. Berechnen Sie den Grauwert der hellen Variante, auf eine ganze Zahl gerundet."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Farben",
-       "ergebnis": 16777216,
+       "einheit": "",
+       "ergebnis": 219,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "je Kanal 2⁸ = 256 Stufen",
-       "256 · 256 · 256 = 2²⁴ = 16.777.216 Farben"
+       "0,3 · 200 + 0,59 · 230 + 0,11 · 215 = 60 + 135,7 + 23,65 = 219,35",
+       "gerundet 219"
       ],
       "hinweise": [
        {
-        "text": "Stufen je Kanal hoch drei bzw. 2²⁴",
+        "text": "die drei gewichteten Kanäle addiert",
         "punkte": 1
        }
       ]
@@ -31029,8 +31029,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Verschiebung aus d den Endtermin nicht verändert.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Verschiebung von D auf AT 9."
+       "Die Schulleitung fragt, ob Kai D auch erst nach E erledigen kann. Begründen Sie mit Anlage 1, warum sich dann der Endtermin verschiebt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31042,20 +31041,19 @@
        "1"
       ],
       "loesung": [
-       "D hat genug Puffer, denn er wird erst vor F benötigt. An AT 7 wartet das Projekt ohnehin auf die Lieferung der Displays; Kai ist an diesem Tag frei.",
-       "Mit dem Vorgabewert (einer Verschiebung von D auf AT 9): D an AT 9 ist vor F fertig; F beginnt weiter erst nach dem Ende von E an AT 11, der Endtermin bleibt."
+       "F hat D und E als Vorgänger. Erledigt Kai D erst nach dem Ende von E, braucht er dafür einen zusätzlichen Tag, bevor F beginnen kann. Da Kai beide Vorgänge allein bearbeitet, endet das Projekt einen Arbeitstag später als geplant."
       ],
       "hinweise": [
        {
-        "text": "D hat genug Puffer",
+        "text": "F darf erst beginnen, wenn D und E fertig sind",
         "punkte": 1
        },
        {
-        "text": "D wird erst vor F benötigt",
+        "text": "Kai erledigt D erst nach dem Ende von E, F kann erst einen Tag später beginnen",
         "punkte": 1
        },
        {
-        "text": "Begründung passend zum Ergebnis aus d (mit dem Ergebnis aus d: an AT 7 wartet das Projekt ohnehin auf die Lieferung)",
+        "text": "Kai kann D und F nicht am selben Tag bearbeiten, das Projekt endet einen Arbeitstag später",
         "punkte": 1
        }
       ]
@@ -32273,8 +32271,8 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Die Geräte sollen in 5 Arbeitstagen zu je 8 Stunden bereitstehen. Berechnen Sie die Anzahl der Techniker, die dafür gleichzeitig arbeiten müssen.",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einer gesamten Technikerzeit von 130 h."
+       "Die Geräte sollen in 5 Arbeitstagen zu je 8 Stunden bereitstehen. Berechnen Sie die Anzahl der Techniker, die dafür gleichzeitig arbeiten müssen, auf ganze Techniker aufgerundet.",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit 16 Arbeitstagen zu je 8 Stunden für einen einzelnen Techniker."
       ],
       "punkte": 4,
       "antwort": {
@@ -32287,12 +32285,12 @@
       },
       "ersatzwert": {
        "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (einer gesamten Technikerzeit von 130 h) rechnet, erhält bei richtigem Weg volle Punkte."
+       "text": "Wer mit dem Vorgabewert (16 Arbeitstagen zu je 8 Stunden für einen einzelnen Techniker) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Arbeitszeit eines Technikers in 5 Tagen: 5 · 8 h = 40 h",
        "90 h / 40 h = 2,25, aufgerundet 3 Techniker",
-       "Mit dem Vorgabewert (einer gesamten Technikerzeit von 130 h): 130 h / 40 h = 3,25, aufgerundet 4 Techniker"
+       "Mit dem Vorgabewert (16 Arbeitstagen zu je 8 Stunden für einen einzelnen Techniker): 16 · 8 h = 128 h; 128 h / 40 h = 3,2, aufgerundet 4 Techniker"
       ],
       "hinweise": [
        {
@@ -33061,7 +33059,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Die Erstsicherung soll nur nachts zwischen 22:00 und 6:00 Uhr laufen. Berechnen Sie die Anzahl der Nächte, die sie dauert.",
+       "Die Erstsicherung soll nur nachts zwischen 22:00 und 6:00 Uhr laufen. Berechnen Sie die Anzahl der Nächte, die sie dauert, auf ganze Nächte aufgerundet.",
        "Falls Sie b nicht gelöst haben, rechnen Sie mit einer Dauer von 50,00 Stunden."
       ],
       "punkte": 3,
@@ -33152,7 +33150,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum für das Büro ein fester Teil des Uploads freigehalten wird."
+       "Begründen Sie, warum die Daten schon auf dem Server der Wohnungsverwaltung verschlüsselt werden sollten und der Schlüssel nicht beim Anbieter liegen darf."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33161,19 +33159,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Büro braucht den Upload weiter, z. B. für E-Mails mit Anhängen, Cloud-Dienste und Telefonie. Nutzt das Backup den ganzen Upload, staut sich der übrige Verkehr; Anwendungen reagieren langsam und Gespräche brechen ab."
+       "Die Sicherung enthält personenbezogene Daten der Mieter, z. B. Bankverbindungen, die nach DSGVO geschützt werden müssen. Liegt der Schlüssel beim Anbieter, könnten dessen Beschäftigte oder Angreifer bei ihm die Daten lesen. Ist nur bei der Verwaltung ein Schlüssel vorhanden, sieht der Anbieter nur verschlüsselte Daten; die Verwaltung muss den Schlüssel dann selbst sicher und getrennt aufbewahren."
       ],
       "hinweise": [
        {
-        "text": "das Büro braucht den Upload weiter, z. B. für E-Mails, Cloud-Dienste und Telefonie",
+        "text": "die Daten enthalten personenbezogene Daten der Mieter, die nach DSGVO geschützt werden müssen",
         "punkte": 1
        },
        {
-        "text": "bei voller Auslastung staut sich der übrige Verkehr",
+        "text": "Beschäftigte des Anbieters oder Angreifer beim Anbieter könnten die Daten sonst lesen",
         "punkte": 1
        },
        {
-        "text": "Anwendungen reagieren dann langsam, Gespräche brechen ab",
+        "text": "nur wer den Schlüssel hat, kann die Sicherung lesen, deshalb bewahrt die Verwaltung ihn selbst sicher auf",
         "punkte": 1
        }
       ]
@@ -33419,7 +33417,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie das Zugriffsverfahren CSMA/CD, das die PCs am Hub verwenden."
+       "Erläutern Sie das Zugriffsverfahren CSMA/CD."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -33662,7 +33660,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei /23 umfasst ein Netz zwei aufeinanderfolgende Werte im dritten Oktett und beginnt bei einer geraden Zahl. 192.168.9.0 ist deshalb keine Netzadresse, sondern eine Hostadresse im Netz 192.168.8.0/23. Die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe."
+       "Bei /23 umfasst ein Netz zwei aufeinanderfolgende Werte im dritten Oktett und beginnt bei einer geraden Zahl. In 192.168.9.0 ist das letzte Bit des dritten Oktetts (9 = 0000 1001) gesetzt; dieses Bit gehört bei /23 zum Hostteil, der bei einer Netzadresse nur Nullen enthält. Die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe; Geräte lehnen sie ab oder deuten sie verschieden."
       ],
       "hinweise": [
        {
@@ -33670,11 +33668,11 @@
         "punkte": 1
        },
        {
-        "text": "192.168.9.0 ist keine Netzadresse, sondern eine Hostadresse im Netz 192.168.8.0/23",
+        "text": "in 192.168.9.0 ist das letzte Bit des dritten Oktetts gesetzt, es gehört zum Hostteil, der bei einer Netzadresse nur Nullen enthält",
         "punkte": 1
        },
        {
-        "text": "die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe",
+        "text": "die Angabe 192.168.9.0/23 ist deshalb keine gültige Netzangabe, Geräte lehnen sie ab oder deuten sie verschieden",
         "punkte": 1
        }
       ]
@@ -33795,7 +33793,7 @@
    "firma": "Gießerei Glutwerk",
    "ausgangssituation": [
     "Ein Mitarbeiter der Gießerei Glutwerk kopiert eine 3-GB-Datei über Gigabit-Ethernet (1.000 Mbit/s) vom Server. Der Explorer zeigt etwa 112 MB/s an. Er beschwert sich: „Bei Gigabit müssten doch mehr als 112 MB/s gehen!“",
-    "Je Frame gilt: MTU 1.500 Byte, IPv4-Header 20 Byte, TCP-Header 20 Byte, Ethernet-Header 14 Byte, Prüfsumme (FCS) 4 Byte, Präambel mit Startzeichen 8 Byte, Pause zwischen zwei Frames (Interframe Gap) 12 Byte. Rechnen Sie mit 1 MB = 1.000.000 Byte."
+    "Je Frame gilt: MTU 1500 Byte, IPv4-Header 20 Byte, TCP-Header 20 Byte, Ethernet-Header 14 Byte, Prüfsumme (FCS) 4 Byte, Präambel mit Startzeichen 8 Byte, Pause zwischen zwei Frames (Interframe Gap) 12 Byte. Rechnen Sie mit 1 MB = 1.000.000 Byte."
    ],
    "aufgabe": {
     "titel": "Nutzdatenrate einer Gigabit-Verbindung berechnen",
@@ -33849,7 +33847,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.500 Byte − 20 Byte − 20 Byte = 1.460 Byte"
+       "MTU 1500 Byte − 20 Byte − 20 Byte = 1.460 Byte"
       ],
       "hinweise": [
        {
@@ -34016,7 +34014,7 @@
       "nr": "h",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum größere Frames (Jumbo-Frames mit 9.000 Byte MTU) den Nutzdatenanteil erhöhen."
+       "Begründen Sie, warum größere Frames (Jumbo-Frames mit MTU 9000 Byte) den Nutzdatenanteil erhöhen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34025,7 +34023,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Header, Prüfsumme, Präambel und Pause haben je Frame eine feste Größe. Bei 9.000 Byte MTU verteilen sie sich auf sechsmal so viele Nutzdaten; für dieselbe Datei sind weniger Frames und Pausen nötig."
+       "Header, Prüfsumme, Präambel und Pause haben je Frame eine feste Größe. Bei MTU 9000 Byte verteilen sie sich auf sechsmal so viele Nutzdaten; für dieselbe Datei sind weniger Frames und Pausen nötig."
       ],
       "hinweise": [
        {
@@ -36535,7 +36533,7 @@
    "ausgangssituation": [
     "Die Grundschule Am Mühlbach will nur noch bekannte Geräte ins Verwaltungs-WLAN lassen. Der Hausmeister hat eine Liste mit MAC-Adressen und Namen erstellt, die als MAC-Filter im Access Point eingetragen wird (Anlage 1).",
     "Nach einiger Zeit kommt das Smartphone von Herrn Yilmaz nicht mehr ins WLAN.",
-    "Hinweis: Ist im ersten Byte einer MAC-Adresse das zweitniedrigste Bit gesetzt, ist die Adresse lokal verwaltet (nicht vom Hersteller vergeben)."
+    "Hinweis: Ist die zweite Hexziffer einer MAC-Adresse 2, 6, A oder E, ist die Adresse lokal verwaltet (nicht vom Hersteller vergeben)."
    ],
    "anlagen": [
     {
@@ -36596,7 +36594,7 @@
        "1"
       ],
       "loesung": [
-       "Das erste Byte DA = 1101 1010 hat das zweitniedrigste Bit gesetzt; die Adresse ist lokal verwaltet. Bei 00 (Drucker) und 3C = 0011 1100 (Notebook) ist dieses Bit 0."
+       "Beim Smartphone ist die zweite Hexziffer ein A (DA-…); die Adresse ist lokal verwaltet. Beim Drucker (00-…) ist sie 0, beim Notebook (3C-…) C."
       ]
      },
      {
@@ -36759,7 +36757,7 @@
       "nr": "h",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Smartphones private WLAN-Adressen verwenden."
+       "Begründen Sie, warum es für den Datenschutz ein Nachteil ist, wenn ein Gerät in jedem WLAN dieselbe MAC-Adresse sendet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36768,7 +36766,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die MAC-Adresse wird bei jeder WLAN-Suche und Verbindung gesendet. Mit einer festen Adresse könnten Betreiber vieler WLANs das Gerät wiedererkennen und Bewegungsprofile bilden. Die private Adresse verhindert das."
+       "Die MAC-Adresse wird bei jeder WLAN-Suche und Verbindung gesendet. Mit einer festen Adresse könnten Betreiber vieler WLANs das Gerät wiedererkennen und Bewegungsprofile bilden. Eine wechselnde Adresse verhindert das."
       ],
       "hinweise": [
        {
@@ -36780,7 +36778,7 @@
         "punkte": 1
        },
        {
-        "text": "so entstehen Bewegungsprofile, die private Adresse verhindert das",
+        "text": "so entstehen Bewegungsprofile des Besitzers",
         "punkte": 1
        }
       ]
@@ -38146,7 +38144,7 @@
    "ausgangssituation": [
     "Der Fahrlehrerbetrieb Lenkrad & Co. hat ein Büro mit Schulungsraum. Es gibt nur ein WLAN für Beschäftigte und Fahrschüler; das Passwort hängt im Schulungsraum aus.",
     "Als Router und DHCP-Server dient eine Internet-Box. Ihr DHCP-Bereich umfasst 60 Adressen, die Lease-Zeit beträgt 7 Tage. Dauerhaft im Netz sind 18 Geräte der Fahrschule mit dynamischer Adresse.",
-    "An jedem Öffnungstag (Montag bis Samstag) verbinden sich im Schnitt 9 neue Smartphones von Fahrschülern. Die Box wurde am Montagmorgen neu gestartet; seit Donnerstag melden Fahrschüler, dass ihr Smartphone keine Verbindung bekommt."
+    "An jedem Öffnungstag (Montag bis Samstag) verbinden sich im Schnitt 9 neue Smartphones von Fahrschülern. Die Box wurde am Montagmorgen neu gestartet; seit Freitag melden Fahrschüler, dass ihr Smartphone keine Verbindung bekommt."
    ],
    "aufgabe": {
     "titel": "Fahrschul-WLAN vergibt keine Adressen mehr",
@@ -38252,7 +38250,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum für die Smartphones der Fahrschüler eine Lease-Zeit von wenigen Stunden besser passt als eine von mehreren Tagen."
+       "Erläutern Sie, warum ein Fahrschüler-Smartphone, das schon eine gültige Lease hat, auch nach dem Überlaufen des Bereichs weiter ins Netz kommt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -38261,15 +38259,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Fahrschüler sind meist nur für eine Unterrichtsstunde im Haus. Mit einer Lease von wenigen Stunden wird ihre Adresse kurz nach dem Gehen wieder frei, statt tagelang belegt zu bleiben. Der Bereich reicht dann auch an Tagen mit vielen Fahrschülern; dass die Geräte ihre Lease öfter verlängern, belastet die Box kaum."
+       "Ein Smartphone mit noch gültiger Lease fragt beim nächsten Besuch nach seiner bisherigen Adresse und verlängert die Lease. Dafür braucht der DHCP-Server keine freie Adresse aus dem Bereich. Keine Adresse bekommen nur Geräte, die zum ersten Mal kommen oder deren Lease abgelaufen ist."
       ],
       "hinweise": [
        {
-        "text": "Fahrschüler sind nur für den Unterricht im Haus, ihre Adresse wird kurz danach wieder frei",
+        "text": "das Smartphone verlängert beim nächsten Besuch seine bestehende Lease und behält dieselbe Adresse",
         "punkte": 2
        },
        {
-        "text": "der Bereich reicht dann auch an Tagen mit vielen Fahrschülern",
+        "text": "der DHCP-Server muss dafür keine freie Adresse aus dem Bereich vergeben, nur neue Geräte gehen leer aus",
         "punkte": 1
        }
       ]
