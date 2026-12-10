@@ -843,15 +843,16 @@
       },
       "loesung": [
        "Verbesserung: Die Handgeräte übertragen jeden Stand nach der Ablesung direkt über eine Schnittstelle an die Abrechnung; eine Prüfung meldet fehlende oder unplausible Stände sofort zurück.",
-       "Prozesseigner: verantwortet den Prozess über Abteilungsgrenzen hinweg, legt Daten, Qualität und Frist der Übergabe fest, überwacht eine Kennzahl (z. B. Zeit zwischen Ablesung und Übernahme) und stößt Verbesserungen an."
+       "Prozesseigner: verantwortet den Prozess über Abteilungsgrenzen hinweg, legt Daten, Qualität und Frist der Übergabe fest, überwacht eine Kennzahl (z. B. Zeit zwischen Ablesung und Übernahme) und stößt Verbesserungen an.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "sinnvolle Verbesserung der Schnittstelle beschrieben, z. B. direkte Übertragung jedes Stands statt Wochendatei",
+        "text": "richtige Verbesserung der Schnittstelle mit Beschreibung, z. B. direkte Übertragung jedes Stands statt Wochendatei",
         "punkte": 2
        },
        {
-        "text": "Aufgabe des Prozesseigners beschrieben, z. B. verantwortet abteilungsübergreifend und legt die Übergabe fest",
+        "text": "richtige Aufgabe des Prozesseigners mit Beschreibung, z. B. verantwortet abteilungsübergreifend und legt die Übergabe fest",
         "punkte": 2
        }
       ]
@@ -1844,7 +1845,7 @@
    "firma": "Versicherungsverein Lindenhof",
    "ausgangssituation": [
     "Der Versicherungsverein Lindenhof reguliert Kfz-Schäden. Nach mehreren Beschwerden über verzögerte Zahlungen soll geklärt werden, wer wofür zuständig ist. Ein Teamleiter hat den Entwurf einer RACI-Matrix in Anlage 1 erstellt; ein Strich bedeutet keine Beteiligung.",
-    "Zahlungen über 5 000 Euro muss laut interner Richtlinie die Teamleitung freigeben. Die Kunden informiert der Kundenservice; verantwortlich für die Kundeninformation ist die Sachbearbeitung."
+    "Zahlungen über 5.000,00 € muss laut interner Richtlinie die Teamleitung freigeben. Die Kunden informiert der Kundenservice; verantwortlich für die Kundeninformation ist die Sachbearbeitung."
    ],
    "anlagen": [
     {
@@ -3040,7 +3041,7 @@
    "firma": "Holzwerk Brandl",
    "ausgangssituation": [
     "Die Schreinerei Holzwerk Brandl erstellt Angebote für Einbaumöbel. Der Meister beschreibt den Ablauf als BPMN-Modell (Anlage 1). Das Erfassen der Anfrage dauert 10 Minuten.",
-    "Pro Jahr gehen 250 Anfragen ein. Aufmaß ist bei 40 % nötig, der Angebotswert liegt bei 30 % über 5 000 Euro. Beide Merkmale werden als unabhängig angenommen."
+    "Pro Jahr gehen 250 Anfragen ein. Aufmaß ist bei 40 % nötig, der Angebotswert liegt bei 30 % über 5.000,00 €. Beide Merkmale werden als unabhängig angenommen."
    ],
    "anlagen": [
     {
@@ -3050,7 +3051,7 @@
      "zeilen": [
       "(Start: Anfrage eingegangen) → [Anfrage erfassen (10 min)] → <XOR: Aufmaß vor Ort nötig?> ja → [Aufmaß nehmen (120 min)]; nein → direkt weiter → <XOR-Join>",
       "→ <XOR: Material?> Standardplatte → [Preis aus Liste (10 min)]; Massivholz → [Preis beim Händler anfragen (40 min)]; Kundenmaterial → [Material begutachten (30 min)] → <XOR-Join>",
-      "→ [Angebot kalkulieren (45 min)] → <XOR: Angebotswert über 5 000 Euro?> ja → [Freigabe durch Meister (15 min)]; nein → direkt weiter → <XOR-Join>",
+      "→ [Angebot kalkulieren (45 min)] → <XOR: Angebotswert über 5.000,00 €?> ja → [Freigabe durch Meister (15 min)]; nein → direkt weiter → <XOR-Join>",
       "→ [Angebot senden (5 min)] → (Ende: Angebot versandt)"
      ]
     }
@@ -3137,7 +3138,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtiger Pfad gewählt",
+        "text": "kürzester Pfad ohne Aufmaß, Standardplatte und Freigabe gewählt",
         "punkte": 1
        }
       ]
@@ -3164,7 +3165,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtiger Pfad gewählt",
+        "text": "längster Pfad mit Aufmaß, Massivholz und Freigabe gewählt",
         "punkte": 1
        }
       ]
@@ -3213,7 +3214,7 @@
       ],
       "hinweise": [
        {
-        "text": "Wahl Aufmaß entfällt",
+        "text": "Material- und Freigabewahl multipliziert",
         "punkte": 1
        }
       ]
@@ -3933,7 +3934,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer, wenn alle Arbeiten nacheinander erledigt werden in Arbeitstagen. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Dauer in Arbeitstagen, wenn alle Arbeiten nacheinander erledigt werden. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -3960,7 +3961,7 @@
       "nr": "ea",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben in Arbeitstagen."
+       "Ermitteln Sie, um wie viele Arbeitstage sich Zweig B verzögern darf, ohne die Fertigstellung zu verschieben."
       ],
       "punkte": 2,
       "antwort": {
@@ -3987,7 +3988,7 @@
       "nr": "eb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, um wie viele Tage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben in Arbeitstagen. Runden Sie auf eine Nachkommastelle."
+       "Ermitteln Sie, um wie viele Arbeitstage sich Zweig C verzögern darf, ohne die Fertigstellung zu verschieben. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -5059,27 +5060,28 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den gesamten geplanten Zeitaufwand in Stunden. Runden Sie auf eine Nachkommastelle."
+       "Für die Ist-Aufnahme sind 20 Stunden freigegeben. Berechnen Sie, um wie viel Prozent der gesamte geplante Zeitaufwand diese Freigabe überschreitet. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 22.5,
+       "einheit": "%",
+       "ergebnis": 12.5,
        "toleranz": 0.05,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 24.0
+       "ersatz_ergebnis": 20.0
       },
       "ersatzwert": {
        "bezug": "1cb",
        "text": "Falls Sie ca) oder cb) nicht lösen konnten, rechnen Sie mit 8 h und 16 h."
       },
       "loesung": [
-       "7,5 + 15 = 22,5 h"
+       "gesamt 7,5 + 15 = 22,5 h",
+       "(22,5 − 20) / 20 = 0,125, also 12,5 %"
       ],
       "hinweise": [
        {
-        "text": "beide Teilsummen addiert",
+        "text": "Überschreitung auf die Freigabe von 20 h bezogen",
         "punkte": 1
        }
       ]
@@ -6860,15 +6862,16 @@
       ],
       "loesung": [
        "Schwachstelle: Wartezeit im Wartezimmer mit 25 min im Mittel (schlechte Terminplanung); dazu der Medienbruch mit dem Leistungszettel, der die Wartezeit an der Theke verursacht.",
-       "Verbesserung: Leistungen direkt in der Behandlung in der Praxissoftware erfassen, Rechnung ist beim Verlassen fertig; Termine nach mittlerer Behandlungsdauer von 15 min plus Puffer vergeben."
+       "Verbesserung: Leistungen direkt in der Behandlung in der Praxissoftware erfassen, Rechnung ist beim Verlassen fertig; Termine nach mittlerer Behandlungsdauer von 15 min plus Puffer vergeben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Schwachstelle mit Beleg aus den Zahlen",
+        "text": "richtige Schwachstelle mit Beleg aus den Zahlen, z. B. Wartezeit im Wartezimmer 25 min im Mittel",
         "punkte": 2
        },
        {
-        "text": "passende Verbesserung",
+        "text": "richtige Verbesserung passend zur Schwachstelle, z. B. Leistungen in der Behandlung direkt in der Praxissoftware erfassen",
         "punkte": 2
        }
       ]
@@ -7454,8 +7457,12 @@
         "punkte": 2
        },
        {
-        "text": "Drucken, Schneiden/Falzen, Versenden, Endknoten; Guards",
-        "punkte": 2
+        "text": "Drucken, Schneiden/Falzen und Versenden bis zum Endknoten",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingungen als Guards an den Kanten der Entscheidungen",
+        "punkte": 1
        }
       ]
      },
@@ -10514,15 +10521,16 @@
       },
       "loesung": [
        "BPMN: 8 Elemente weniger, weil die Zwischenereignisse entfallen; das Modell ist übersichtlicher und für das Softwarehaus direkt verständlich.",
-       "eEPK: beschreibt jeden erreichten Zustand ausdrücklich, das hilft bei der Abstimmung mit der Fachabteilung."
+       "eEPK: beschreibt jeden erreichten Zustand ausdrücklich, das hilft bei der Abstimmung mit der Fachabteilung.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "Vorteil BPMN begründet",
+        "text": "richtiger Vorteil der BPMN-Darstellung mit Erläuterung, z. B. weniger Elemente und dadurch übersichtlicher",
         "punkte": 2
        },
        {
-        "text": "Vorteil eEPK begründet",
+        "text": "richtiger Vorteil der eEPK-Darstellung mit Erläuterung, z. B. jeder erreichte Zustand ausdrücklich beschrieben",
         "punkte": 2
        }
       ]
@@ -12070,7 +12078,7 @@
     {
      "nr": "1",
      "art": "tabelle",
-     "titel": "Tagesumsätze einer typischen Woche in Euro",
+     "titel": "Tagesumsätze einer typischen Woche in €",
      "spalten": [
       "Tag",
       "Mo",
@@ -12104,12 +12112,12 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den arithmetischen Mittelwert der Umsätze aller sechs Tage in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den arithmetischen Mittelwert der Umsätze aller sechs Tage in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 951.67,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -12118,11 +12126,11 @@
        "1"
       ],
       "loesung": [
-       "Summe 800 + 760 + 880 + 820 + 840 + 1 610 = 5 710 Euro; 5 710 / 6 = 951,666…, gerundet 951,67 Euro"
+       "Summe 800 + 760 + 880 + 820 + 840 + 1.610 = 5.710,00 €; 5.710 / 6 = 951,666…, gerundet 951,67 €"
       ],
       "hinweise": [
        {
-        "text": "Summe 5 710 Euro",
+        "text": "Summe 5.710,00 €",
         "punkte": 1
        }
       ]
@@ -12131,12 +12139,12 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Median der Umsätze aller sechs Tage in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie den Median der Umsätze aller sechs Tage in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 830.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -12145,7 +12153,7 @@
        "1"
       ],
       "loesung": [
-       "sortiert 760, 800, 820, 840, 880, 1 610; Mittel der beiden mittleren Werte (820 + 840) / 2 = 830 Euro"
+       "sortiert 760, 800, 820, 840, 880, 1.610; Mittel der beiden mittleren Werte (820 + 840) / 2 = 830 €"
       ],
       "hinweise": [
        {
@@ -12158,12 +12166,12 @@
       "nr": "ac",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Spannweite der Umsätze aller sechs Tage in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie die Spannweite der Umsätze aller sechs Tage in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 850.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -12172,7 +12180,7 @@
        "1"
       ],
       "loesung": [
-       "1 610 − 760 = 850 Euro"
+       "1.610 − 760 = 850 €"
       ],
       "hinweise": [
        {
@@ -12194,7 +12202,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Median: Der Samstag zieht als Ausreißer den Mittelwert stark nach oben, fünf von sechs Tagen liegen unter dem Mittelwert von 951,67 Euro."
+       "Der Median: Der Samstag zieht als Ausreißer den Mittelwert stark nach oben, fünf von sechs Tagen liegen unter dem Mittelwert von 951,67 €."
       ],
       "hinweise": [
        {
@@ -12207,12 +12215,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für Montag bis Freitag die Standardabweichung als Stichprobe (Teiler n − 1) in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie für Montag bis Freitag die Standardabweichung als Stichprobe (Teiler n − 1) in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 44.72,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -12221,13 +12229,13 @@
        "1"
       ],
       "loesung": [
-       "Mittelwert Mo bis Fr 4 100 / 5 = 820 Euro",
+       "Mittelwert Mo bis Fr 4.100 / 5 = 820 €",
        "Abweichungen −20, −60, 60, 0, 20; Quadrate 400, 3 600, 3 600, 0, 400; Summe 8 000",
-       "Varianz 8 000 / 4 = 2 000; Standardabweichung = Wurzel aus 2 000 = 44,72 Euro"
+       "Varianz 8.000 / 4 = 2.000; Standardabweichung = Wurzel aus 2.000 = 44,72 €"
       ],
       "hinweise": [
        {
-        "text": "Mittelwert 820 Euro",
+        "text": "Mittelwert 820 €",
         "punkte": 1
        },
        {
@@ -12257,7 +12265,7 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 45 Euro."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 45 €."
       },
       "loesung": [
        "44,72 / 820 = 0,0545, also 5,45 %"
@@ -12282,7 +12290,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Werktage schwanken nur wenig um 820 Euro; für Montag bis Freitag ist eine einheitliche Planmenge sinnvoll."
+       "Die Werktage schwanken nur wenig um 820 €; für Montag bis Freitag ist eine einheitliche Planmenge sinnvoll."
       ],
       "hinweise": [
        {
@@ -12307,7 +12315,7 @@
        "1"
       ],
       "loesung": [
-       "Mit 951,67 Euro plant sie an den Werktagen etwa 130 Euro zu viel und am Samstag etwa 660 Euro zu wenig; der Samstag ist ein Markttag und gehört zu einer anderen Gruppe."
+       "Mit 951,67 € plant sie an den Werktagen etwa 130 € zu viel und am Samstag etwa 660 € zu wenig; der Samstag ist ein Markttag und gehört zu einer anderen Gruppe."
       ],
       "hinweise": [
        {
@@ -13253,7 +13261,7 @@
       "nr": "ba",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit demselben Verfahren die Prognose für Oktober, nachdem der tatsächliche September-Wert vorliegt in Übernachtungen."
+       "Ermitteln Sie mit demselben Verfahren die Prognose für Oktober in Übernachtungen, nachdem der tatsächliche September-Wert vorliegt."
       ],
       "punkte": 2,
       "antwort": {
@@ -13424,7 +13432,7 @@
    "firma": "Federgras Hausrat Versicherung",
    "ausgangssituation": [
     "Die Federgras Hausrat Versicherung testet ein Klassifikationsmodell, das eingehende Schadenmeldungen als „verdächtig“ oder „unauffällig“ einstuft. Verdächtige Meldungen prüft ein Sachbearbeiter genauer. Anlage 1 zeigt das Ergebnis auf 1 000 Testfällen mit bekanntem Ausgang.",
-    "Eine genauere Prüfung kostet vereinfacht angenommen 50 Euro. Ein erkannter Betrugsfall erspart im Mittel 2 000 Euro Auszahlung."
+    "Eine genauere Prüfung kostet vereinfacht angenommen 50 €. Ein erkannter Betrugsfall erspart im Mittel 2.000,00 € Auszahlung."
    ],
    "anlagen": [
     {
@@ -13612,12 +13620,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten der genaueren Prüfungen auf den 1 000 Testfällen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten der genaueren Prüfungen auf den 1 000 Testfällen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 5000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -13626,7 +13634,7 @@
        "1"
       ],
       "loesung": [
-       "100 verdächtige Fälle · 50 Euro = 5 000 Euro"
+       "100 verdächtige Fälle · 50 € = 5.000,00 €"
       ],
       "hinweise": [
        {
@@ -13639,12 +13647,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettonutzen des Modells auf den 1 000 Testfällen in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Nettonutzen des Modells auf den 1 000 Testfällen in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 75000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -13652,17 +13660,17 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 6 000 Euro."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 6.000,00 €."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Ersparnis 40 · 2 000 = 80 000 Euro; 80 000 − 5 000 = 75 000 Euro"
+       "Ersparnis 40 · 2.000 = 80.000,00 €; 80.000 − 5.000 = 75.000,00 €"
       ],
       "hinweise": [
        {
-        "text": "Ersparnis 80 000 Euro",
+        "text": "Ersparnis 80.000,00 €",
         "punkte": 1
        },
        {
@@ -13684,7 +13692,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja: Der Nettonutzen von 75 000 Euro ist deutlich positiv, die Kosten der 60 Fehlalarme sind gering."
+       "Ja: Der Nettonutzen von 75.000,00 € ist deutlich positiv, die Kosten der 60 Fehlalarme sind gering."
       ],
       "hinweise": [
        {
@@ -14390,7 +14398,7 @@
      "art": "text",
      "titel": "Entscheidungsbaum",
      "zeilen": [
-      "Knoten 1: Nettoeinkommen unter 2 000 Euro? ja → Knoten 2, nein → Knoten 3",
+      "Knoten 1: Nettoeinkommen unter 2.000,00 €? ja → Knoten 2, nein → Knoten 3",
       "Knoten 2: mehr als ein laufender Kredit? ja → Ausfall, nein → kein Ausfall",
       "Knoten 3: Laufzeit über 48 Monate? ja → Knoten 4, nein → kein Ausfall",
       "Knoten 4: Arbeitsvertrag befristet? ja → Ausfall, nein → kein Ausfall"
@@ -14402,7 +14410,7 @@
      "titel": "Testfälle",
      "spalten": [
       "Fall",
-      "Einkommen in Euro",
+      "Einkommen in €",
       "Kredite",
       "Laufzeit in Monaten",
       "befristet",
@@ -14411,7 +14419,7 @@
      "zeilen": [
       [
        "T1",
-       "1 800",
+       "1.800,00",
        "2",
        "36",
        "nein",
@@ -14419,7 +14427,7 @@
       ],
       [
        "T2",
-       "1 700",
+       "1.700,00",
        "1",
        "60",
        "ja",
@@ -14427,7 +14435,7 @@
       ],
       [
        "T3",
-       "2 600",
+       "2.600,00",
        "0",
        "60",
        "ja",
@@ -14435,7 +14443,7 @@
       ],
       [
        "T4",
-       "3 100",
+       "3.100,00",
        "3",
        "24",
        "ja",
@@ -14443,7 +14451,7 @@
       ],
       [
        "T5",
-       "2 400",
+       "2.400,00",
        "1",
        "72",
        "nein",
@@ -14451,7 +14459,7 @@
       ],
       [
        "T6",
-       "1 900",
+       "1.900,00",
        "3",
        "48",
        "nein",
@@ -15148,8 +15156,8 @@
          },
          {
           "loesung": [
-           "1,0",
            "1",
+           "1,0",
            "1.0"
           ],
           "punkte": 1
@@ -16139,7 +16147,7 @@
       ],
       "hinweise": [
        {
-        "text": "Aufträge Monat 8 durch 6",
+        "text": "Aufträge Monat 8 durch Aufträge je Geselle und aufgerundet",
         "punkte": 1
        }
       ]
@@ -17725,7 +17733,7 @@
       "nr": "aa",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die kürzer als 9 Minuten dauern in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche in Prozent, die kürzer als 9 Minuten dauern. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -17752,7 +17760,7 @@
       "nr": "ab",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche, die zwischen 4,5 und 9 Minuten dauern in Prozent. Runden Sie auf eine Nachkommastelle."
+       "Ermitteln Sie mit der Faustregel den Anteil der Gespräche in Prozent, die zwischen 4,5 und 9 Minuten dauern. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -18051,7 +18059,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Q3 liegt im Mittel 40 % über einem durchschnittlichen Quartal; das ist die Biergarten- und Grillsaison im Sommer."
+       "Q3 liegt im Mittel 40 % über einem durchschnittlichen Quartal; das ist die Biergarten- und Grillsaison im Sommer.",
+       "Für die Ursache sind gleichwertige Angaben zulässig."
       ],
       "hinweise": [
        {
@@ -18059,7 +18068,7 @@
         "punkte": 2
        },
        {
-        "text": "sachliche Ursache Sommer",
+        "text": "richtige mögliche Ursache, z. B. Biergarten- und Grillsaison im Sommer",
         "punkte": 1
        }
       ]
@@ -18240,7 +18249,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Obwohl Q4 absolut viel kleiner ist, war es saisonbereinigt besser als Q3, z. B. durch ein neues Winterbier oder ein gutes Weihnachtsgeschäft."
+       "Obwohl Q4 absolut viel kleiner ist, war es saisonbereinigt besser als Q3, z. B. durch ein neues Winterbier oder ein gutes Weihnachtsgeschäft.",
+       "Für die Ursache sind gleichwertige Angaben zulässig."
       ],
       "hinweise": [
        {
@@ -18248,7 +18258,7 @@
         "punkte": 2
        },
        {
-        "text": "mögliche Ursache",
+        "text": "richtige mögliche Ursache, z. B. neues Winterbier oder Weihnachtsgeschäft",
         "punkte": 1
        }
       ]
@@ -18613,7 +18623,7 @@
    "herkunft": 393,
    "firma": "Wohnwerk",
    "ausgangssituation": [
-    "Der Onlineshop Wohnwerk verkauft Möbel und will seine Kundschaft mit k-Means in Gruppen einteilen. Merkmale sind der Bestellwert im Jahr (50 bis 2 050 Euro) und die Zahl der Bestellungen im Jahr (1 bis 11). Anlage 1 zeigt drei Beispielkunden.",
+    "Der Onlineshop Wohnwerk verkauft Möbel und will seine Kundschaft mit k-Means in Gruppen einteilen. Merkmale sind der Bestellwert im Jahr (50 bis 2.050,00 €) und die Zahl der Bestellungen im Jahr (1 bis 11). Anlage 1 zeigt drei Beispielkunden.",
     "Für k = 1 bis 6 wurde nach dem Normieren die Summe der quadrierten Abstände zu den Clusterzentren (SSE) berechnet (Anlage 2). Min-Max-Normierung: x' = (x − min) / (max − min)."
    ],
    "anlagen": [
@@ -18623,23 +18633,23 @@
      "titel": "Beispielkunden",
      "spalten": [
       "Kunde",
-      "Bestellwert in Euro",
+      "Bestellwert in €",
       "Bestellungen"
      ],
      "zeilen": [
       [
        "K1",
-       "850",
+       "850,00",
        "4"
       ],
       [
        "K2",
-       "890",
+       "890,00",
        "10"
       ],
       [
        "K3",
-       "450",
+       "450,00",
        "4"
       ]
      ]
@@ -20534,7 +20544,7 @@
    "firma": "Reisebürokette Sonnenweit",
    "ausgangssituation": [
     "Die Reisebürokette Sonnenweit mit vier Filialen führt ein BI-Werkzeug ein. Für das erste Halbjahr liegen die Zahlen in Anlage 1 vor.",
-    "Die Geschäftsführung, die Filialleitungen und das Marketing sollen jeweils eine eigene Ansicht erhalten. Die Geschäftsführung hat vorgegeben, dass der durchschnittliche Buchungswert mindestens 550 Euro betragen soll."
+    "Die Geschäftsführung, die Filialleitungen und das Marketing sollen jeweils eine eigene Ansicht erhalten. Die Geschäftsführung hat vorgegeben, dass der durchschnittliche Buchungswert mindestens 550 € betragen soll."
    ],
    "anlagen": [
     {
@@ -20548,9 +20558,9 @@
      ],
      "zeilen": [
       [
-       "Umsatz in Euro",
-       "1 200 000",
-       "1 320 000"
+       "Umsatz in €",
+       "1.200.000,00",
+       "1.320.000,00"
       ],
       [
        "Zahl der Buchungen",
@@ -20628,7 +20638,7 @@
          }
         ],
         [
-         "durchschnittlicher Buchungswert Vorjahr in Euro",
+         "durchschnittlicher Buchungswert Vorjahr in €",
          {
           "loesung": [
            "500,00",
@@ -20650,7 +20660,7 @@
          }
         ],
         [
-         "durchschnittlicher Buchungswert aktuelles Jahr in Euro",
+         "durchschnittlicher Buchungswert aktuelles Jahr in €",
          {
           "loesung": [
            "600,00",
@@ -20708,7 +20718,7 @@
       ],
       "loesung": [
        "Umsatz: (1 320 000 − 1 200 000) / 1 200 000 = +10,0 % · Buchungen: (2 200 − 2 400) / 2 400 = −8,3 %",
-       "Buchungswert: 1 200 000 / 2 400 = 500,00 Euro; 1 320 000 / 2 200 = 600,00 Euro · Online-Anteil: 720 / 2 400 = 30,0 %; 880 / 2 200 = 40,0 %"
+       "Buchungswert: 1.200.000 / 2.400 = 500,00 €; 1.320.000 / 2.200 = 600,00 € · Online-Anteil: 720 / 2.400 = 30,0 %; 880 / 2.200 = 40,0 %"
       ]
      },
      {
@@ -20727,7 +20737,7 @@
        "1"
       ],
       "loesung": [
-       "Zielwert: Im Vorjahr lag der Buchungswert mit 500 Euro unter den geforderten 550 Euro, jetzt wird er mit 600 Euro erreicht.",
+       "Zielwert: Im Vorjahr lag der Buchungswert mit 500 € unter den geforderten 550 €, jetzt wird er mit 600 € erreicht.",
        "Online-Anteil: Er steigt um 10 Prozentpunkte von 30 % auf 40 %, der Kanal gewinnt an Bedeutung und sollte im Dashboard eigens gezeigt werden."
       ],
       "hinweise": [
@@ -21484,7 +21494,7 @@
    "firma": "Zahnarztpraxis Dr. Winter",
    "ausgangssituation": [
     "Die Zahnarztpraxis Dr. Winter verschickt seit Kurzem auf Wunsch eine SMS-Erinnerung am Vortag. Wer eine Handynummer angegeben hat, erhält die SMS. Anlage 1 zeigt die Auswertung von 400 Terminen eines Quartals.",
-    "Die Praxis überlegt, künftig allen Patientinnen und Patienten eine SMS zu schicken, und will dafür bei allen die Handynummer abfragen. Ein ausgefallener Termin kostet die Praxis vereinfacht angenommen 80 Euro, eine SMS kostet 0,09 Euro."
+    "Die Praxis überlegt, künftig allen Patientinnen und Patienten eine SMS zu schicken, und will dafür bei allen die Handynummer abfragen. Ein ausgefallener Termin kostet die Praxis vereinfacht angenommen 80 €, eine SMS kostet 0,09 €."
    ],
    "anlagen": [
     {
@@ -21673,12 +21683,12 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die dadurch vermiedenen Kosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die dadurch vermiedenen Kosten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 960.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -21689,11 +21699,11 @@
        "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 10 Ausfällen."
       },
       "loesung": [
-       "12 · 80 = 960 Euro"
+       "12 · 80 = 960 €"
       ],
       "hinweise": [
        {
-        "text": "Ausfälle mal 80 Euro",
+        "text": "Ausfälle mal 80 €",
         "punkte": 1
        }
       ]
@@ -21702,12 +21712,12 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten zusätzlicher SMS für die 150 Termine ohne SMS in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten zusätzlicher SMS für die 150 Termine ohne SMS in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 13.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -21716,7 +21726,7 @@
        "1"
       ],
       "loesung": [
-       "150 · 0,09 = 13,50 Euro; der mögliche Nutzen ist viel größer als die Kosten."
+       "150 · 0,09 = 13,50 €; der mögliche Nutzen ist viel größer als die Kosten."
       ],
       "hinweise": [
        {
@@ -21724,7 +21734,7 @@
         "punkte": 1
        },
        {
-        "text": "mal 0,09 Euro",
+        "text": "mal 0,09 €",
         "punkte": 1
        }
       ]
@@ -21789,7 +21799,7 @@
    "firma": "Coworking-Kette Schreibtischwerk",
    "ausgangssituation": [
     "Die Coworking-Kette Schreibtischwerk vermietet Arbeitsplätze in drei Städten. Die Tabelle umsatz_monat enthält die Gesamtumsätze des ersten Halbjahres (Anlage 1).",
-    "Die Geschäftsführung möchte für jeden Monat die Veränderung zum Vormonat in Euro und in Prozent sehen und alle Monate mit Rückgang gemeldet bekommen."
+    "Die Geschäftsführung möchte für jeden Monat die Veränderung zum Vormonat in € und in Prozent sehen und alle Monate mit Rückgang gemeldet bekommen."
    ],
    "anlagen": [
     {
@@ -21854,7 +21864,7 @@
       "nr": "aa",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage mit der Fensterfunktion LAG, die monat, umsatz, die Veränderung zum Vormonat in Euro (diff) und in Prozent mit ROUND auf eine Nachkommastelle (proz) ausgibt."
+       "Erstellen Sie eine SQL-Abfrage mit der Fensterfunktion LAG, die monat, umsatz, die Veränderung zum Vormonat in € (diff) und in Prozent mit ROUND auf eine Nachkommastelle (proz) ausgibt."
       ],
       "punkte": 6,
       "antwort": {
@@ -22293,7 +22303,7 @@
       ],
       "hinweise": [
        {
-        "text": "Beträge der Fehler 51, 21, 36",
+        "text": "Beträge der drei Fehler des gewichteten Verfahrens",
         "punkte": 1
        },
        {
@@ -22445,7 +22455,7 @@
      "zeilen": [
       [
        "Kosten des Angebots je angesprochenem Kunden",
-       "15 Euro"
+       "15 €"
       ],
       [
        "Anteil der angesprochenen Kündiger, die nach dem Angebot bleiben",
@@ -22453,7 +22463,7 @@
       ],
       [
        "Deckungsbeitrag je gehaltenem Kunden",
-       "300 Euro"
+       "300 €"
       ]
      ]
     }
@@ -22536,22 +22546,23 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für beide Varianten die Kosten, die Zahl der gehaltenen Kunden und das Nettoergebnis (Ertrag aus gehaltenen Kunden minus Kosten), Geldbeträge in Euro mit zwei Nachkommastellen."
+       "Berechnen Sie für beide Varianten die Kosten, die Zahl der gehaltenen Kunden und das Nettoergebnis (Ertrag aus gehaltenen Kunden minus Kosten), Geldbeträge in € mit zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Variante",
-        "Kosten in Euro",
+        "Kosten in €",
         "gehaltene Kunden",
-        "Nettoergebnis in Euro"
+        "Nettoergebnis in €"
        ],
        "zeilen": [
         [
          "1 (oberstes Zehntel)",
          {
           "loesung": [
+           "15.000,00",
            "15 000,00",
            "15000,00",
            "15000.00",
@@ -22586,6 +22597,7 @@
          },
          {
           "loesung": [
+           "6.600,00",
            "6 600,00",
            "6600,00",
            "6600.00",
@@ -22617,6 +22629,7 @@
          "2 (alle Kunden)",
          {
           "loesung": [
+           "150.000,00",
            "150 000,00",
            "150000,00",
            "150000.00",
@@ -22651,6 +22664,7 @@
          },
          {
           "loesung": [
+           "-90.000,00",
            "-90 000,00",
            "−90 000,00",
            "-90000,00",
@@ -22694,7 +22708,8 @@
            "−90 000,00 EUR",
            "−90 000,00EUR",
            "-90 000",
-           "-90000"
+           "-90000",
+           "−90.000,00"
           ],
           "punkte": 1
          }
@@ -22706,8 +22721,8 @@
        "2"
       ],
       "loesung": [
-       "Variante 1: Kosten 1 000 · 15 = 15 000,00 Euro; gehalten 180 · 0,4 = 72; Ertrag 72 · 300 = 21 600 Euro; Netto 21 600 − 15 000 = 6 600,00 Euro",
-       "Variante 2: Kosten 10 000 · 15 = 150 000,00 Euro; gehalten 500 · 0,4 = 200; Ertrag 200 · 300 = 60 000 Euro; Netto 60 000 − 150 000 = −90 000,00 Euro"
+       "Variante 1: Kosten 1.000 · 15 = 15.000,00 €; gehalten 180 · 0,4 = 72; Ertrag 72 · 300 = 21.600,00 €; Netto 21.600 − 15.000 = 6.600,00 €",
+       "Variante 2: Kosten 10.000 · 15 = 150.000,00 €; gehalten 500 · 0,4 = 200; Ertrag 200 · 300 = 60.000,00 €; Netto 60.000 − 150.000 = −90.000,00 €"
       ]
      },
      {
@@ -22728,12 +22743,12 @@
        "2"
       ],
       "loesung": [
-       "Je angesprochenem Kündiger Ertrag 0,4 · 300 = 120 Euro",
-       "Kosten 15 Euro je Kunde: Quote · 120 = 15, also Quote = 15 / 120 = 12,5 %"
+       "Je angesprochenem Kündiger Ertrag 0,4 · 300 = 120 €",
+       "Kosten 15 € je Kunde: Quote · 120 = 15, also Quote = 15 / 120 = 12,5 %"
       ],
       "hinweise": [
        {
-        "text": "Ertrag je angesprochenem Kündiger 120 Euro",
+        "text": "Ertrag je angesprochenem Kündiger 120 €",
         "punkte": 1
        },
        {
@@ -24204,7 +24219,7 @@
    "herkunft": 411,
    "firma": "Taxizentrale Wiesenmühle",
    "ausgangssituation": [
-    "Die Taxizentrale Wiesenmühle hat aus vielen Fahrten ein lineares Modell für den Fahrpreis geschätzt: Preis in Euro = 4,00 + 2,10 · Strecke in km.",
+    "Die Taxizentrale Wiesenmühle hat aus vielen Fahrten ein lineares Modell für den Fahrpreis geschätzt: Preis in € = 4,00 + 2,10 · Strecke in km.",
     "Zur Kontrolle wurden sechs Fahrten der letzten Woche ausgewählt (Anlage 1). Fahrt F6 ging zum Flughafen."
    ],
    "anlagen": [
@@ -24215,7 +24230,7 @@
      "spalten": [
       "Fahrt",
       "Strecke in km",
-      "tatsächlicher Preis in Euro"
+      "tatsächlicher Preis in €"
      ],
      "zeilen": [
       [
@@ -24262,14 +24277,14 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie für jede Fahrt das Residuum (tatsächlicher minus vorhergesagter Preis) in Euro mit zwei Nachkommastellen."
+       "Berechnen Sie für jede Fahrt das Residuum (tatsächlicher minus vorhergesagter Preis) in € mit zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Fahrt",
-        "Residuum in Euro"
+        "Residuum in €"
        ],
        "zeilen": [
         [
@@ -24447,20 +24462,20 @@
        "1"
       ],
       "loesung": [
-       "Vorhersagen: 10,30; 14,50; 20,80; 25,00; 29,20; 46,00 Euro",
-       "Residuen: 0,50; −0,50; 0,50; −0,50; 0,50; 11,00 Euro"
+       "Vorhersagen: 10,30; 14,50; 20,80; 25,00; 29,20; 46,00 €",
+       "Residuen: 0,50; −0,50; 0,50; −0,50; 0,50; 11,00 €"
       ]
      },
      {
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mittleren absoluten Fehler über alle sechs Fahrten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den mittleren absoluten Fehler über alle sechs Fahrten in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 2.25,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -24468,10 +24483,10 @@
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 Euro für F1 bis F5 und 10,00 Euro für F6."
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 € für F1 bis F5 und 10,00 € für F6."
       },
       "loesung": [
-       "(5 · 0,50 + 11,00) / 6 = 13,50 / 6 = 2,25 Euro"
+       "(5 · 0,50 + 11,00) / 6 = 13,50 / 6 = 2,25 €"
       ],
       "hinweise": [
        {
@@ -24488,12 +24503,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den mittleren absoluten Fehler ohne F6 in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den mittleren absoluten Fehler ohne F6 in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 0.50,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -24501,10 +24516,10 @@
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 Euro für F1 bis F5 und 10,00 Euro für F6."
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 € für F1 bis F5 und 10,00 € für F6."
       },
       "loesung": [
-       "2,50 / 5 = 0,50 Euro"
+       "2,50 / 5 = 0,50 €"
       ],
       "hinweise": [
        {
@@ -24530,7 +24545,7 @@
       },
       "ersatzwert": {
        "bezug": "1a",
-       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 Euro für F1 bis F5 und 10,00 Euro für F6."
+       "text": "Falls Sie a) nicht lösen konnten, rechnen Sie mit Beträgen der Residuen von 0,40 € für F1 bis F5 und 10,00 € für F6."
       },
       "loesung": [
        "5 · 0,25 + 121 = 122,25; fast die ganze Summe stammt von F6."
@@ -25817,7 +25832,7 @@
    "firma": "Outdoorversand Gipfelpfad",
    "ausgangssituation": [
     "Der Outdoorversand Gipfelpfad verkauft Zelte, Rucksäcke und Bekleidung online. Im letzten Quartal gab es 1 000 Reklamationen, deren Gründe die Kundenbetreuung erfasst hat (Anlage 1).",
-    "Jede Reklamation verursacht im Schnitt 18 Euro Bearbeitungskosten. Ein Scanner-Abgleich beim Packen würde einmalig 9 000 Euro kosten und die Fälle „falscher Artikel geliefert“ voraussichtlich um 70 % senken."
+    "Jede Reklamation verursacht im Schnitt 18 € Bearbeitungskosten. Ein Scanner-Abgleich beim Packen würde einmalig 9.000,00 € kosten und die Fälle „falscher Artikel geliefert“ voraussichtlich um 70 % senken."
    ],
    "anlagen": [
     {
@@ -26026,12 +26041,12 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Einsparung an Bearbeitungskosten je Quartal durch den Scanner-Abgleich in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Einsparung an Bearbeitungskosten je Quartal durch den Scanner-Abgleich in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 3931.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -26040,7 +26055,7 @@
        "1"
       ],
       "loesung": [
-       "312 · 0,7 = 218,4 vermiedene Fälle (rechnerisch); 218,4 · 18 = 3 931,20 Euro je Quartal"
+       "312 · 0,7 = 218,4 vermiedene Fälle (rechnerisch); 218,4 · 18 = 3.931,20 € je Quartal"
       ],
       "hinweise": [
        {
@@ -26048,7 +26063,7 @@
         "punkte": 1
        },
        {
-        "text": "mal 18 Euro",
+        "text": "mal 18 €",
         "punkte": 1
        }
       ]
@@ -26070,7 +26085,7 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Einsparung von 4 000 Euro je Quartal."
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Einsparung von 4.000,00 € je Quartal."
       },
       "loesung": [
        "9 000 / 3 931,20 = 2,29 Quartale, also knapp sieben Monate"
@@ -26103,7 +26118,7 @@
       ],
       "hinweise": [
        {
-        "text": "Ja, schnelle Amortisation bei der größten Ursache; Schätzung später überprüfen",
+        "text": "Entscheidung mit stichhaltiger Begründung, z. B. ja, weil die Investition bei der größten Ursache ansetzt und sich schnell bezahlt macht",
         "punkte": 3
        }
       ]
@@ -26120,7 +26135,7 @@
    "firma": "Stadtwerke Hügelstein",
    "ausgangssituation": [
     "Die Stadtwerke Hügelstein versenden jährlich 42 000 Abschlagsrechnungen für Strom und Gas. 1,8 % davon sind fehlerhaft, weil ein falscher Zählerstand verwendet wurde.",
-    "Jeder Fall erzeugt im Kundenservice im Schnitt 25 Minuten Nachbearbeitung; eine Stunde kostet 52 Euro. In Interviews wurden die Aussagen in Anlage 1 gesammelt (ungeordnet)."
+    "Jeder Fall erzeugt im Kundenservice im Schnitt 25 Minuten Nachbearbeitung; eine Stunde kostet 52 €. In Interviews wurden die Aussagen in Anlage 1 gesammelt (ungeordnet)."
    ],
    "anlagen": [
     {
@@ -26313,12 +26328,12 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der Nachbearbeitung in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährlichen Kosten der Nachbearbeitung in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 16380.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -26329,11 +26344,11 @@
        "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 300 Stunden."
       },
       "loesung": [
-       "315 · 52 = 16 380,00 Euro"
+       "315 · 52 = 16.380,00 €"
       ],
       "hinweise": [
        {
-        "text": "Stunden mal 52 Euro",
+        "text": "Stunden mal 52 €",
         "punkte": 1
        }
       ]
@@ -26947,7 +26962,7 @@
       ],
       "hinweise": [
        {
-        "text": "ehrgeizig, aber mit technischen Prüfregeln erreichbar; höheres Niveau unwirtschaftlich",
+        "text": "Einschätzung mit stichhaltiger Erläuterung, z. B. ehrgeizig, aber mit technischen Prüfregeln bei der Erfassung erreichbar",
         "punkte": 3
        }
       ]
@@ -27302,19 +27317,19 @@
       ],
       [
        "Personalkosten",
-       "45 Euro je Stunde"
+       "45 € je Stunde"
       ],
       [
        "RPA-Lizenz",
-       "6 000 Euro pro Jahr"
+       "6.000,00 € pro Jahr"
       ],
       [
        "Einrichtung des Roboters (einmalig)",
-       "9 600 Euro"
+       "9.600,00 €"
       ],
       [
        "Betreuung des Roboters",
-       "4 Stunden pro Monat zu 60 Euro je Stunde"
+       "4 Stunden pro Monat zu 60 € je Stunde"
       ]
      ]
     }
@@ -27371,12 +27386,12 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten der Buchung ohne RPA in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten der Buchung ohne RPA in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 4275.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -27385,7 +27400,7 @@
        "1"
       ],
       "loesung": [
-       "1 900 · 3 = 5 700 Minuten = 95 Stunden; 95 · 45 = 4 275,00 Euro"
+       "1.900 · 3 = 5 700 Minuten = 95 Stunden; 95 · 45 = 4.275,00 €"
       ],
       "hinweise": [
        {
@@ -27393,7 +27408,7 @@
         "punkte": 1
        },
        {
-        "text": "mal 45 Euro",
+        "text": "mal 45 €",
         "punkte": 1
        }
       ]
@@ -27402,12 +27417,12 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten mit RPA (Handarbeit, Betreuung und anteilige Lizenz) in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die monatlichen Kosten mit RPA (Handarbeit, Betreuung und anteilige Lizenz) in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 1381.25,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
@@ -27416,20 +27431,20 @@
        "1"
       ],
       "loesung": [
-       "Handarbeit 15 % = 285 Umsätze · 3 = 855 Minuten = 14,25 Stunden · 45 = 641,25 Euro",
-       "Betreuung 4 · 60 = 240 Euro, Lizenz 6 000 / 12 = 500 Euro; Summe 1 381,25 Euro"
+       "Handarbeit 15 % = 285 Umsätze · 3 = 855 Minuten = 14,25 Stunden · 45 = 641,25 €",
+       "Betreuung 4 · 60 = 240 €, Lizenz 6.000 / 12 = 500 €; Summe 1.381,25 €"
       ],
       "hinweise": [
        {
-        "text": "Handarbeit für 285 Umsätze: 641,25 Euro",
+        "text": "Handarbeit für 285 Umsätze: 641,25 €",
         "punkte": 1
        },
        {
-        "text": "Betreuung 240 Euro",
+        "text": "Betreuung 240 €",
         "punkte": 1
        },
        {
-        "text": "Lizenz 500 Euro je Monat",
+        "text": "Lizenz 500 € je Monat",
         "punkte": 1
        }
       ]
@@ -27451,13 +27466,13 @@
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) oder bb) nicht lösen konnten, rechnen Sie mit 4 000 Euro ohne und 1 500 Euro mit RPA."
+       "text": "Falls Sie ba) oder bb) nicht lösen konnten, rechnen Sie mit 4.000,00 € ohne und 1.500,00 € mit RPA."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "monatliche Einsparung 4 275,00 − 1 381,25 = 2 893,75 Euro",
+       "monatliche Einsparung 4.275,00 − 1.381,25 = 2.893,75 €",
        "9 600 / 2 893,75 = 3,32 Monate, also im vierten Monat"
       ],
       "hinweise": [
@@ -28615,7 +28630,7 @@
    "firma": "SV Eintracht Kleewinkel",
    "ausgangssituation": [
     "Der SV Eintracht Kleewinkel hat jährlich etwa 120 Neuaufnahmen; die Aufnahme läuft ehrenamtlich nach Anlage 1. Je Aufnahme fallen insgesamt 35 Minuten Arbeit an.",
-    "Bei jedem zehnten Antrag ist die IBAN unleserlich; jede Rückfrage kostet 15 Minuten. Ein Online-Formular mit Anbindung an eine Vereinssoftware senkt die Arbeit je Aufnahme auf 8 Minuten; Rückfragen zur IBAN entfallen. Die Software kostet 300 Euro im Jahr."
+    "Bei jedem zehnten Antrag ist die IBAN unleserlich; jede Rückfrage kostet 15 Minuten. Ein Online-Formular mit Anbindung an eine Vereinssoftware senkt die Arbeit je Aufnahme auf 8 Minuten; Rückfragen zur IBAN entfallen. Die Software kostet 300 € im Jahr."
    ],
    "anlagen": [
     {
@@ -28784,12 +28799,12 @@
       "nr": "cd",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Softwarekosten je eingesparter Stunde in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Softwarekosten je eingesparter Stunde in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
+       "einheit": "€",
        "ergebnis": 5.26,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
@@ -28801,7 +28816,7 @@
       },
       "loesung": [
        "Ersparnis im Jahr 120 · 28,5 = 3 420 Minuten = 57 Stunden",
-       "300 / 57 = 5,26 Euro je Stunde"
+       "300 / 57 = 5,26 € je Stunde"
       ],
       "hinweise": [
        {
@@ -28868,7 +28883,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja: Die Ehrenamtlichen sparen viele Stunden im Jahr für wenige Euro je Stunde, Übertragungsfehler und Postwege entfallen, und es gibt nur noch einen Datenstand."
+       "Ja: Die Ehrenamtlichen sparen viele Stunden im Jahr für wenige € je Stunde, Übertragungsfehler und Postwege entfallen, und es gibt nur noch einen Datenstand."
       ],
       "hinweise": [
        {
