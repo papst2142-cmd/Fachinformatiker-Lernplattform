@@ -38975,6 +38975,3978 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ap1_u135",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 135,
+   "firma": "Schweißtechnik Ambossgrund",
+   "ausgangssituation": [
+    "Die Schweißtechnik Ambossgrund hat eine CNC-Fräsmaschine gekauft. Ihr Steuerungsrechner hat ab Werk die feste Adresse 192.168.0.50/24 und läuft mit einem Betriebssystem, für das es keine Sicherheitsupdates mehr gibt. Der Hersteller erlaubt keine Änderungen an der Steuerung, sonst erlischt die Gewährleistung.",
+    "Die Fräsprogramme entstehen im Büro auf CAM-PCs im Netz 10.20.0.0/24 (Router 10.20.0.1) und liegen auf dem Programmserver 10.20.0.10. Bisher trägt ein Mitarbeiter sie per USB-Stick zur Maschine: im Schnitt 6 Programme am Tag, je Gang 8 Minuten, an 220 Arbeitstagen im Jahr.",
+    "Geplant ist ein eigenes Produktionsnetz im Bereich 10.20.1.0 für heute 9 Maschinen; in den nächsten Jahren wird mit 30 % mehr Maschinen gerechnet. Der Router erhält im Produktionsnetz die erste nutzbare Adresse, die neue Fräsmaschine die Adresse 10.20.1.2. Die Steuerung empfängt Programme nur per FTP."
+   ],
+   "aufgabe": {
+    "titel": "CNC-Fräsmaschine ins Firmennetz einbinden",
+    "punkte": 24,
+    "einleitung": [
+     "Sie binden die Maschine ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Mitarbeiter hat die Maschine an einen freien Port des Büro-Switches angeschlossen. Erläutern Sie, warum der CAM-PC 10.20.0.23/24 die Maschine trotzdem nicht erreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Maschine liegt im Netz 192.168.0.0/24, der CAM-PC im Netz 10.20.0.0/24. Für ein fremdes Netz schickt der CAM-PC die Pakete an sein Gateway 10.20.0.1; der Router kennt das Netz 192.168.0.0/24 aber nicht. Die Maschine hat außerdem kein Gateway, über das sie antworten könnte. Derselbe Switch reicht nicht, weil es auf Schicht 3 verschiedene Netze sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Maschine und CAM-PC liegen in verschiedenen IP-Netzen, der CAM-PC schickt die Pakete deshalb an sein Gateway",
+        "punkte": 2
+       },
+       {
+        "text": "der Router kennt das Netz 192.168.0.0/24 nicht, und die Maschine hat kein Gateway für die Antwort",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für das kleinste passende Subnetz des Produktionsnetzes die Präfixlänge, die Subnetzmaske und die Broadcastadresse."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Präfixlänge",
+         "art": "text",
+         "loesung": [
+          "/28",
+          "28"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Subnetzmaske",
+         "art": "maske",
+         "loesung": [
+          "255.255.255.240"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Broadcastadresse",
+         "art": "ip",
+         "loesung": [
+          "10.20.1.15"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Bedarf: 9 · 1,3 = 11,7, also 12 Maschinen, dazu der Router: 13 Adressen",
+       "/28 bietet 2⁴ − 2 = 14 nutzbare Adressen (/29 nur 6)",
+       "Maske 255.255.255.240, Netz 10.20.1.0, Broadcast 10.20.1.15"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Firewallregeln zwischen Büronetz und Produktionsnetz um den Port und die Aktion. Nur der Programmserver soll die Maschine erreichen; nach der letzten Regel verwirft die Firewall alles Übrige."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Quelle",
+        "Ziel",
+        "Dienst/Port",
+        "Aktion"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "Programmserver 10.20.0.10",
+         "Fräsmaschine 10.20.1.2",
+         {
+          "loesung": [
+           "21",
+           "TCP 21",
+           "TCP-Port 21",
+           "Port 21"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "erlauben",
+           "zulassen",
+           "allow",
+           "accept"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         "CAM-PCs 10.20.0.0/24",
+         "Fräsmaschine 10.20.1.2",
+         "alle",
+         {
+          "loesung": [
+           "sperren",
+           "verweigern",
+           "blockieren",
+           "verbieten",
+           "deny",
+           "drop"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         "Produktionsnetz 10.20.1.0",
+         "Internet",
+         "alle",
+         {
+          "loesung": [
+           "sperren",
+           "verweigern",
+           "blockieren",
+           "verbieten",
+           "deny",
+           "drop"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Regel 1: FTP nutzt TCP-Port 21, erlauben",
+       "Regel 2: die CAM-PCs dürfen nicht direkt zur Maschine, sperren",
+       "Regel 3: kein Internetzugang für das Produktionsnetz, sperren"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Maßnahmen für die Maschine mit dem Betriebssystem ohne Sicherheitsupdates."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "USB-Anschlüsse sperren oder Sticks vorher an einer Prüfstation scannen",
+       "Fernwartung des Herstellers nur nach Freigabe und protokolliert",
+       "Konfiguration und Programme der Steuerung sichern",
+       "nur benötigte Dienste an der Steuerung aktiv lassen",
+       "Zugriffe auf die Maschine protokollieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie vielen Arbeitstagen zu 8 Stunden die Gänge mit dem USB-Stick im Jahr entsprechen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 8 min · 220 = 10.560 min = 176 h",
+       "176 h / 8 h = 22 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeit der Gänge im Jahr in Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "durch 8 Stunden je Arbeitstag geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beim nächsten Maschinenkauf die Versorgung mit Sicherheitsupdates ein Muss-Kriterium sein sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Werkzeugmaschinen laufen oft 15 Jahre und länger, viel länger als der Support vieler Betriebssysteme. Ohne Updates bleiben bekannte Sicherheitslücken dauerhaft offen. Abschottung, Sonderregeln und Prüfstationen verursachen dann jahrelang Aufwand und lassen ein Restrisiko."
+      ],
+      "hinweise": [
+       {
+        "text": "Maschinen laufen oft 15 Jahre und länger, viel länger als der Support vieler Betriebssysteme",
+        "punkte": 1
+       },
+       {
+        "text": "ohne Updates bleiben bekannte Sicherheitslücken dauerhaft offen",
+        "punkte": 1
+       },
+       {
+        "text": "Abschottung und Sonderregeln verursachen dauerhaft Aufwand und Restrisiko",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gefahren, die von USB-Sticks an der Maschine ausgehen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Schadsoftware gelangt auf die Steuerung",
+       "ein falsches oder veraltetes Fräsprogramm wird geladen",
+       "Sticks gehen verloren, Programme und Zeichnungen gelangen nach außen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Maschine auf die Adresse 10.20.1.2 umgestellt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Umstellung wird mit dem Hersteller abgestimmt, damit die Gewährleistung erhalten bleibt. An der Steuerung werden Adresse 10.20.1.2, die Maske des Produktionsnetzes und Gateway 10.20.1.1 eingetragen; der Switch-Port kommt ins Produktionsnetz. Danach wird die Übertragung eines Fräsprogramms getestet und die Änderung dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "in Abstimmung mit dem Hersteller Adresse, Maske und Gateway 10.20.1.1 an der Steuerung eintragen und den Port dem Produktionsnetz zuordnen",
+        "punkte": 2
+       },
+       {
+        "text": "Programmübertragung testen und die Änderung dokumentieren",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u136",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 136,
+   "firma": "Küchentechnik Dampfhaube",
+   "ausgangssituation": [
+    "Die Küchentechnik Dampfhaube stellt 3 Tage auf einer Messe aus. Am Stand gibt es keinen festen Internetzugang; Sie richten einen 5G-Router mit WLAN ein.",
+    "Je Messetag zeigen 4 Tablets je 2 Stunden ein Produktvideo als Stream mit 5 Mbit/s. Zwei Notebooks übertragen zusammen 0,6 GB Kontaktdaten ins CRM, die Videokonferenz mit der Zentrale verbraucht 1,35 GB (1 GB = 1.000 MB, 1 Byte = 8 Bit).",
+    "Tarife für 30 Tage: 50 GB für 39,00 € oder 100 GB für 59,00 €; danach wird auf 64 kbit/s gedrosselt. Auf der Messe ist das 2,4-GHz-Band durch die WLANs der Nachbarstände stark belegt. Besucher geben am Stand ihre Kontaktdaten in ein Formular auf einem der Tablets ein."
+   ],
+   "aufgabe": {
+    "titel": "Mobiles Internet für einen Messestand",
+    "punkte": 25,
+    "einleitung": [
+     "Sie richten den Internetzugang am Stand ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Datenvolumen der Videostreams je Messetag in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 2 · 3.600 s · 5 Mbit/s = 144.000 Mbit",
+       "144.000 Mbit / 8 = 18.000 MB = 18 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Sekunden aller Streams mit der Datenrate multipliziert",
+        "punkte": 1
+       },
+       {
+        "text": "von Mbit in GB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Videostreams am gesamten Datenvolumen eines Messetages in Prozent (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 20 GB Videovolumen je Tag."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90.23,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 91.12
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (20 GB Videovolumen je Tag) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "Tagesvolumen: 18 GB + 0,6 GB + 1,35 GB = 19,95 GB",
+       "18 GB / 19,95 GB · 100 % = 90,23 %",
+       "Mit dem Vorgabewert (20 GB Videovolumen je Tag): 20 GB + 0,6 GB + 1,35 GB = 21,95 GB; 20 / 21,95 · 100 % = 91,12 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Tagesvolumen aller Nutzungen",
+        "punkte": 1
+       },
+       {
+        "text": "Videovolumen darauf bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Das Video wird stattdessen auf den Tablets gespeichert. Berechnen Sie das Datenvolumen der ganzen Messe in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 5.85,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(0,6 GB + 1,35 GB) · 3 = 5,85 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "übrige Nutzung je Tag mal 3 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent des 50-GB-Tarifs dann ungenutzt bleiben (eine Nachkommastelle).",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit 6,5 GB für die ganze Messe."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 88.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 87.0
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Wer mit dem Vorgabewert (6,5 GB für die ganze Messe) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "(50 GB − 5,85 GB) / 50 GB · 100 % = 88,3 %",
+       "Mit dem Vorgabewert (6,5 GB für die ganze Messe): (50 GB − 6,5 GB) / 50 GB · 100 % = 87 %"
+      ],
+      "hinweise": [
+       {
+        "text": "ungenutztes Volumen",
+        "punkte": 1
+       },
+       {
+        "text": "auf 50 GB bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Sie das WLAN am Stand im 5-GHz-Band betreiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im 2,4-GHz-Band gibt es nur drei überlappungsfreie Kanäle, und die sind durch die WLANs der Nachbarstände belegt; die Geräte stören sich gegenseitig. Das 5-GHz-Band bietet viele freie Kanäle und höhere Datenraten. Seine kürzere Reichweite reicht für den eigenen Stand."
+      ],
+      "hinweise": [
+       {
+        "text": "das 2,4-GHz-Band ist durch die Nachbarstände belegt, es gibt dort nur drei überlappungsfreie Kanäle",
+        "punkte": 2
+       },
+       {
+        "text": "im 5-GHz-Band gibt es viele freie Kanäle und höhere Datenraten, die kürzere Reichweite reicht für den Stand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Punkte, die Sie vor der Messe mit dem Mobilfunkanbieter klären."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzabdeckung mit 5G bzw. LTE am Messegelände",
+       "ob sich Volumen nachbuchen lässt und was es kostet",
+       "Geschwindigkeit nach Verbrauch des Volumens",
+       "Nutzung im Ausland, falls die Messe dort stattfindet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie verhindert wird, dass ein Besucher am Tablet die Eingaben früherer Besucher sieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Tablet läuft im Kiosk-Modus, sodass nur das Formular erreichbar ist. Nach dem Absenden wird das Formular geleert, die Autovervollständigung ist abgeschaltet. Die Eingaben gehen sofort verschlüsselt ins CRM und werden nicht auf dem Tablet gesammelt."
+      ],
+      "hinweise": [
+       {
+        "text": "Tablet im Kiosk-Modus betreiben, das Formular nach dem Absenden leeren und die Autovervollständigung abschalten",
+        "punkte": 2
+       },
+       {
+        "text": "Daten sofort ins CRM übertragen, nicht auf dem Tablet sammeln",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Sie den 5G-Empfang in der Messehalle vor Messebeginn prüfen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Hallen aus Stahl und Beton dämpfen das Funksignal; der Empfang am Stand kann viel schlechter sein als draußen. Während der Messe teilen sich außerdem sehr viele Besucher dieselbe Funkzelle, die Datenrate sinkt. Wer vorher misst, kann eine Außenantenne oder einen anderen Standort für den Router einplanen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Halle aus Stahl und Beton dämpft das Funksignal",
+        "punkte": 2
+       },
+       {
+        "text": "während der Messe teilen sich sehr viele Besucher dieselbe Funkzelle, die Datenrate kann stark sinken",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, am Stand Datenvolumen zu sparen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "automatische Updates an Tablets und Notebooks abschalten",
+       "Abgleich von Dateien während der Messe pausieren",
+       "Konferenz mit der Zentrale nur als Telefonat führen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u137",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Rechnernetze Grundlagen",
+   "herkunft": 137,
+   "firma": "Bildungszentrum Kreidezeit",
+   "ausgangssituation": [
+    "Im Bildungszentrum Kreidezeit waren am Montag von 9:15 Uhr bis 10:45 Uhr, also 1,5 Stunden lang, alle PCs im 2. Obergeschoss extrem langsam. Ursache war ein Switch, den eine Dozentin mitgebracht und mit zwei Patchkabeln an zwei Netzwerkdosen angeschlossen hatte; das Ziehen eines Kabels beendete die Störung.",
+    "Betroffen waren 24 der 80 Beschäftigten; die verlorene Arbeitszeit kostete 1.872,00 €. Die Schutzfunktionen am Etagenswitch einzurichten und zu dokumentieren dauert 3 Stunden zu je 75,00 €.",
+    "Das Netz soll an den 22 Arbeitstagen eines Monats von 7:00 Uhr bis 17:00 Uhr, also 220 Stunden, zu mindestens 99,5 % verfügbar sein."
+   ],
+   "aufgabe": {
+    "titel": "Etagennetz nach einer Störung absichern",
+    "punkte": 25,
+    "einleitung": [
+     "Sie arbeiten die Störung auf."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Beschäftigten, die von der Störung betroffen waren, in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 / 80 · 100 % = 30 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Betroffene durch alle Beschäftigten geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Prozent der Kosten der Störung die Vorbeugung kostet (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 12.02,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Vorbeugung: 3 h · 75,00 € = 225,00 €",
+       "225,00 € / 1.872,00 € · 100 % = 12,02 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kosten der Vorbeugung",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Kosten der Störung bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ausfallzeit, die im Monat höchstens erlaubt ist, in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 66,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "erlaubter Ausfall: 100 % − 99,5 % = 0,5 %",
+       "0,5 % von 220 h = 1,1 h = 66 min"
+      ],
+      "hinweise": [
+       {
+        "text": "0,5 % der Betriebszeit",
+        "punkte": 1
+       },
+       {
+        "text": "in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächliche Verfügbarkeit des Netzes in diesem Monat, wenn es keine weitere Störung gab, in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.32,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(220 h − 1,5 h) / 220 h · 100 % = 99,32 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausfall von der Betriebszeit abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Betriebszeit bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die im Störungsprotokoll stehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beginn und Ende der Störung",
+       "Symptome und betroffene Bereiche",
+       "Ursache",
+       "durchgeführte Maßnahmen",
+       "Zahl der betroffenen Beschäftigten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Beschäftigten während der Störung eine kurze Statusmeldung erhalten sollen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wer weiß, dass die IT schon am Problem arbeitet, meldet die Störung nicht noch einmal; die Hotline bleibt frei. Mit der erwarteten Dauer können die Beschäftigten ihre Arbeit umplanen, z. B. Unterricht ohne PC vorziehen."
+      ],
+      "hinweise": [
+       {
+        "text": "sie wissen, dass die IT am Problem arbeitet, und melden die Störung nicht mehrfach",
+        "punkte": 2
+       },
+       {
+        "text": "sie können ihre Arbeit umplanen, wenn sie die erwartete Dauer kennen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum nicht genutzte Netzwerkdosen am Etagenswitch abgeschaltet werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "An freien, aktiven Dosen kann jeder ein Gerät anschließen, ohne dass die IT davon weiß. Unbefugte erhielten so Zugang zum internen Netz. Abgeschaltete Dosen verhindern außerdem Störungen durch mitgebrachte Geräte wie Switches."
+      ],
+      "hinweise": [
+       {
+        "text": "an freien Dosen können fremde Geräte ohne Kontrolle angeschlossen werden",
+        "punkte": 1
+       },
+       {
+        "text": "Unbefugte erhalten sonst Zugang zum internen Netz",
+        "punkte": 1
+       },
+       {
+        "text": "Fehler durch mitgebrachte Geräte wie Switches werden verhindert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu nach der Störung eine kurze Nachbesprechung dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "In der Nachbesprechung werden Ursache und Ablauf gemeinsam festgehalten. Daraus werden Verbesserungen abgeleitet, z. B. eine Regel für fremde Geräte und Schutzfunktionen am Switch. Das Ergebnis kommt in die Wissensdatenbank, damit eine ähnliche Störung schneller gelöst wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Ursache und Ablauf werden gemeinsam festgehalten und Verbesserungen festgelegt, z. B. Regeln und Einstellungen am Switch",
+        "punkte": 2
+       },
+       {
+        "text": "das Ergebnis geht in die Wissensdatenbank, die nächste Störung wird schneller gelöst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte einer Regel für Dozenten zu Netzwerkgeräten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Netzwerkgeräte schließt nur die IT an",
+       "eigene Geräte nur nach Anmeldung bei der IT",
+       "die Regel steht in der Raumnutzungsordnung",
+       "Dosen sind beschriftet, Störungen werden sofort gemeldet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u138",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 138,
+   "firma": "Seniorenbetreuung Handreich",
+   "ausgangssituation": [
+    "Die ambulante Seniorenbetreuung Handreich digitalisiert die 48 Personalakten seiner Beschäftigten mit zusammen 5.760 Seiten und führt sie künftig in einer Personalsoftware. In den Akten liegen auch Arbeitsunfähigkeitsbescheinigungen und Impfnachweise.",
+    "Der Dokumentenscanner schafft 30 Seiten je Minute. Klammern entfernen und Sortieren dauert je Akte 4 Minuten. Die fertige PDF-Datei hat im Schnitt 60 KB je Seite (1 MB = 1.000 KB).",
+    "Ein Scan-Dienstleister bietet an: 0,09 € je Seite zuzüglich 120,00 € Pauschale für Abholung und Rücktransport. Ein Kollege schlägt vor, dass der IT-Azubi die Akten scannt."
+   ],
+   "aufgabe": {
+    "titel": "Personalakten einscannen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen das Einscannen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Arbeitszeit für das Vorbereiten und Scannen aller Akten in Stunden (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 6.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Scannen: 5.760 / 30 = 192 min, Vorbereiten: 48 · 4 min = 192 min",
+       "384 min = 6,4 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Scanzeit aller Seiten",
+        "punkte": 1
+       },
+       {
+        "text": "Vorbereitung aller Akten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Seiten je Minute ein Scanner schaffen müsste, damit das reine Scannen aller Seiten höchstens 1,5 Stunden dauert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Seiten",
+       "ergebnis": 64,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,5 h = 90 min",
+       "5.760 Seiten / 90 min = 64 Seiten je Minute"
+      ],
+      "hinweise": [
+       {
+        "text": "Seiten durch die verfügbare Zeit in Minuten geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis des Scan-Dienstleisters in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 638.40,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5.760 · 0,09 € = 518,40 €",
+       "518,40 € + 120,00 € = 638,40 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Preis je Seite mal Seiten",
+        "punkte": 1
+       },
+       {
+        "text": "Pauschale addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe aller PDF-Dateien zusammen in MB (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 345.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5.760 · 60 KB = 345.600 KB = 345,6 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "Seiten mal Größe je Seite, in MB umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der IT-Azubi die Akten nicht scannen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Personalakten enthalten vertrauliche Daten, darunter Gesundheitsdaten wie Arbeitsunfähigkeitsbescheinigungen. Der IT-Azubi hat keinen dienstlichen Grund, diese Daten zu sehen (Need-to-know). Scannen sollte die Personalabteilung selbst oder eine ausdrücklich beauftragte, zur Vertraulichkeit verpflichtete Person."
+      ],
+      "hinweise": [
+       {
+        "text": "Personalakten enthalten vertrauliche Daten, auch Gesundheitsdaten",
+        "punkte": 1
+       },
+       {
+        "text": "der Azubi hat keinen dienstlichen Grund, sie zu lesen (Need-to-know)",
+        "punkte": 1
+       },
+       {
+        "text": "scannen sollte die Personalabteilung oder eine ausdrücklich beauftragte, zur Vertraulichkeit verpflichtete Person",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Schritte, mit denen die Akten vor dem Scannen vorbereitet werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Unterlagen aussortieren, die nicht mehr aufbewahrt werden müssen",
+       "Klammern und Heftstreifen entfernen",
+       "Trennblätter oder Barcodes je Beschäftigtem einlegen",
+       "Originale festlegen, die zusätzlich aufbewahrt werden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Einstellungen am Scanner und an der Ablage, damit keine unkontrollierten Kopien der Akten entstehen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Scans direkt in einen geschützten Ordner der Personalsoftware ablegen",
+       "Scan-to-Mail für diese Aufgabe abschalten",
+       "Zwischenspeicher des Scanners nach der Aktion löschen",
+       "keine Ablage auf USB-Sticks oder in allgemeine Netzordner",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum vor dem Vernichten der Papierakten die Scans stichprobenartig kontrolliert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach der Vernichtung lässt sich eine unlesbare oder fehlende Seite nicht mehr ersetzen. Die Stichprobe zeigt, ob die Scans vollständig und lesbar sind und ob jede Seite in der Akte der richtigen Person liegt."
+      ],
+      "hinweise": [
+       {
+        "text": "nach der Vernichtung lässt sich eine unlesbare oder fehlende Seite nicht mehr ersetzen",
+        "punkte": 2
+       },
+       {
+        "text": "die Kontrolle zeigt, ob Seiten vollständig, lesbar und der richtigen Person zugeordnet sind",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Papierakten nach der Kontrolle sicher vernichtet werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bis zur Vernichtung bleiben die Akten verschlossen. Vernichtet wird mit einem Aktenvernichter mindestens der Sicherheitsstufe P-4 nach DIN 66399, bei Gesundheitsdaten besser P-5, oder durch einen zertifizierten Entsorger. Die Vernichtung wird mit einem Nachweis dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "bis zur Vernichtung verschlossen lagern und mit einem Aktenvernichter hoher Sicherheitsstufe nach DIN 66399 (mindestens P-4) oder durch einen zertifizierten Entsorger vernichten",
+        "punkte": 2
+       },
+       {
+        "text": "Vernichtung mit einem Nachweis dokumentieren",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u139",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 139,
+   "firma": "Übersetzungsbüro Wortbrücke",
+   "ausgangssituation": [
+    "Das Übersetzungsbüro Wortbrücke speichert Kundentexte (Verträge, Gutachten) auf einem Server: 1,4 TB Daten (1 TB = 1.000 GB = 1.000.000 MB). Geplant ist ein NAS als Sicherungsziel: freitags eine Vollsicherung, montags bis donnerstags je eine inkrementelle Sicherung. Je Tag ändern sich etwa 2 % der Daten.",
+    "Die Sicherungen der letzten 4 Wochen sollen aufbewahrt werden, dazu 25 % Reserve für Wachstum. Das NAS erhält zwei 8-TB-Festplatten im RAID 1.",
+    "Der Inhaber sagt: „Mit RAID 1 sind die Daten ja doppelt, das reicht als Sicherung.“"
+   ],
+   "aufgabe": {
+    "titel": "NAS-Sicherung planen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen die Sicherung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Größe einer inkrementellen Sicherung in GB."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 28,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.400 GB · 2 % = 28 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "2 % des Datenbestands",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicher für die Sicherungen einer Woche in TB (drei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 30 GB je inkrementeller Sicherung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 1.512,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1.520
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (30 GB je inkrementeller Sicherung) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "1,4 TB + 4 · 0,028 TB = 1,512 TB",
+       "Mit dem Vorgabewert (30 GB je inkrementeller Sicherung): 1,4 TB + 4 · 0,030 TB = 1,520 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung",
+        "punkte": 1
+       },
+       {
+        "text": "vier inkrementelle Sicherungen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicher für 4 Wochen einschließlich Reserve in TB (zwei Nachkommastellen).",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit 1,6 TB je Woche."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "TB",
+       "ergebnis": 7.56,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (1,6 TB je Woche) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "4 · 1,512 TB = 6,048 TB",
+       "6,048 TB · 1,25 = 7,56 TB",
+       "Mit dem Vorgabewert (1,6 TB je Woche): 4 · 1,6 TB · 1,25 = 8,00 TB"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Wochen",
+        "punkte": 1
+       },
+       {
+        "text": "25 % Reserve aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das geplante NAS für die Sicherungen ausreicht.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Bedarf von 8,40 TB."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "RAID 1 spiegelt die beiden Platten; nutzbar sind nur 8 TB. Der Bedarf aus c von 7,56 TB liegt knapp darunter. Das NAS reicht, lässt aber kaum Luft, wenn die Daten stärker wachsen.",
+       "Mit dem Vorgabewert (einem Bedarf von 8,40 TB): 8,40 TB liegen über den 8 TB nutzbarem Speicher; das NAS reicht dann nicht, größere Platten oder mehr Einschübe sind nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID 1 aus zwei 8-TB-Platten bietet nur 8 TB nutzbar",
+        "punkte": 1
+       },
+       {
+        "text": "Bedarf aus c mit den 8 TB verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zum Ergebnis aus c (mit dem Ergebnis aus c: reicht knapp, wenig Luft für stärkeres Wachstum)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Aussage des Inhabers falsch ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "RAID 1 schützt nur gegen den Ausfall einer Festplatte. Wird eine Datei gelöscht oder von Schadsoftware verschlüsselt, ist sie auf beiden Platten sofort weg bzw. verschlüsselt. Diebstahl, Brand oder Überspannung treffen beide Platten zugleich."
+      ],
+      "hinweise": [
+       {
+        "text": "RAID 1 schützt nur gegen den Ausfall einer Festplatte",
+        "punkte": 2
+       },
+       {
+        "text": "gelöschte Dateien, Schadsoftware, Diebstahl oder Brand treffen beide Platten zugleich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der nutzbaren 8 TB, den die Sicherungen von 4 Wochen ohne Reserve belegen, in Prozent (eine Nachkommastelle).",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit 1,6 TB je Woche."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 80.0
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (1,6 TB je Woche) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "4 · 1,512 TB = 6,048 TB",
+       "6,048 TB / 8 TB · 100 % = 75,6 %",
+       "Mit dem Vorgabewert (1,6 TB je Woche): 4 · 1,6 TB = 6,4 TB; 6,4 TB / 8 TB · 100 % = 80 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherungen von 4 Wochen",
+        "punkte": 1
+       },
+       {
+        "text": "auf 8 TB bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Bestandteile, die zu einem vollständigen Sicherungskonzept noch fehlen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eine Kopie außer Haus oder offline",
+       "eigene Zugangsdaten für das NAS, die im normalen Netz nicht genutzt werden",
+       "Überwachung der Sicherungsjobs mit Fehlermeldung",
+       "regelmäßige Wiederherstellungstests",
+       "schriftliches Sicherungskonzept",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum regelmäßige Wiederherstellungstests nötig sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur ein Test zeigt, ob die Sicherung wirklich lesbar und vollständig ist; eine Sicherung, die sich nicht zurückspielen lässt, ist wertlos. Der Test zeigt außerdem, wie lange die Wiederherstellung dauert. Der Ablauf wird geübt und dokumentiert, im Ernstfall passieren weniger Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "nur der Test zeigt, ob die Sicherung lesbar und vollständig ist",
+        "punkte": 1
+       },
+       {
+        "text": "die tatsächliche Dauer der Wiederherstellung wird bekannt",
+        "punkte": 1
+       },
+       {
+        "text": "der Ablauf wird geübt und dokumentiert, im Ernstfall passieren weniger Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen zum Schutz ausgelagerter Sicherungsmedien mit Kundentexten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Medien stark verschlüsseln (z. B. AES-256)",
+       "Passwort getrennt vom Medium aufbewahren",
+       "verschlossen transportieren und lagern",
+       "Zugang zum Lagerort nur für berechtigte Personen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u140",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 140,
+   "firma": "Allgemeinmedizin Lindenblüte",
+   "ausgangssituation": [
+    "Die allgemeinmedizinische Praxis Lindenblüte lässt ihre 7 PCs und den Praxisserver von einem IT-Dienstleister per Fernwartung betreuen. Dabei kann der Dienstleister auf die Praxissoftware mit Patientendaten zugreifen.",
+    "Zwei Abrechnungsmodelle werden angeboten (netto): A nach Aufwand mit 105,00 € je Stunde, abgerechnet je angefangene 15 Minuten; B als Pauschale mit 180,00 € im Monat, darin sind 2 Stunden enthalten, jede weitere Stunde kostet 90,00 €.",
+    "Im letzten Jahr fielen 30 Stunden an, gleichmäßig über die 12 Monate verteilt; nach Modell A hätte die Praxis dafür 3.150,00 € bezahlt. Bisher ist der Fernzugang des Dienstleisters dauerhaft eingeschaltet."
+   ],
+   "aufgabe": {
+    "titel": "Fernwartung für eine Hausarztpraxis vereinbaren",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bereiten den Vertrag und die Fernwartung vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Jahreskosten von Modell B in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2700.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "je Monat: 30 h / 12 = 2,5 h, also 0,5 h über der Pauschale",
+       "180,00 € + 0,5 · 90,00 € = 225,00 € je Monat",
+       "12 · 225,00 € = 2.700,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden je Monat und Mehrstunden über der Pauschale",
+        "punkte": 1
+       },
+       {
+        "text": "Monatsbetrag mit Pauschale und Mehrstunden",
+        "punkte": 1
+       },
+       {
+        "text": "mal 12 Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent Modell B günstiger ist als Modell A (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit Jahreskosten von 2.800,00 € für B."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 14.29,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 11.11
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (Jahreskosten von 2.800,00 € für B) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "(3.150,00 € − 2.700,00 €) / 3.150,00 € · 100 % = 14,29 %",
+       "Mit dem Vorgabewert (Jahreskosten von 2.800,00 € für B): (3.150,00 € − 2.800,00 €) / 3.150,00 € · 100 % = 11,11 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis",
+        "punkte": 1
+       },
+       {
+        "text": "auf Modell A bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Eine Sitzung nach Modell A dauert von 13:52 Uhr bis 14:31 Uhr. Berechnen Sie den Rechnungsbetrag dieser Sitzung in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 78.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Dauer: 39 min, angefangen sind 3 Abschnitte zu 15 min = 45 min",
+       "0,75 h · 105,00 € = 78,75 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer auf angefangene 15 Minuten aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "abgerechnete Zeit mal Stundensatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Praxis den Dienstleister wegen der ärztlichen Schweigepflicht ausdrücklich zur Geheimhaltung verpflichten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Patientendaten unterliegen der ärztlichen Schweigepflicht nach § 203 StGB. Externe Dienstleister dürfen an der Technik nur mitwirken, wenn die Praxis sie ausdrücklich und am besten schriftlich zur Geheimhaltung verpflichtet. Fehlt diese Verpflichtung, kann sich die Praxis strafbar machen, sobald der Dienstleister Patientendaten zu sehen bekommt."
+      ],
+      "hinweise": [
+       {
+        "text": "Patientendaten unterliegen der Schweigepflicht nach § 203 StGB, externe Dienstleister dürfen nur mitwirken, wenn die Praxis sie zur Geheimhaltung verpflichtet",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Verpflichtung macht sich die Praxis strafbar, wenn der Dienstleister Patientendaten sieht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Fernzugang nicht dauerhaft eingeschaltet bleiben sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein dauerhaft offener Fernzugang ist ein ständiges Einfallstor für Angreifer. Werden Zugangsdaten beim Dienstleister gestohlen, hätten Fremde sofort Zugriff auf Patientendaten. Außerdem weiß die Praxis nicht, wann und wozu zugegriffen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "ein dauerhaft offener Zugang ist ein ständiges Einfallstor für Angreifer",
+        "punkte": 1
+       },
+       {
+        "text": "gestohlene Zugangsdaten des Dienstleisters würden sofort Zugriff auf Patientendaten geben",
+        "punkte": 1
+       },
+       {
+        "text": "die Praxis weiß bei dauerhaftem Zugang nicht, wann zugegriffen wird",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Ablauf einer sicheren Fernwartungssitzung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Praxis gibt die Sitzung im Einzelfall frei, z. B. mit einem Einmal-Code. Der Techniker meldet sich über eine verschlüsselte Verbindung mit einem zweiten Faktor an; eine Mitarbeiterin sieht am Bildschirm zu und kann die Sitzung jederzeit beenden. Die Sitzung wird protokolliert und anschließend geschlossen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Praxis gibt die Sitzung im Einzelfall frei, z. B. mit einem Einmal-Code, und der Techniker meldet sich verschlüsselt und mit einem zweiten Faktor an, die Praxis sieht am Bildschirm zu und kann jederzeit beenden",
+        "punkte": 2
+       },
+       {
+        "text": "die Sitzung wird protokolliert und danach beendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die im Protokoll einer Fernwartungssitzung stehen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name des Technikers",
+       "Beginn und Ende der Sitzung",
+       "bearbeitetes System",
+       "durchgeführte Arbeiten",
+       "wer die Sitzung freigegeben hat",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, aus denen die Praxis Modell B wählen könnte."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kosten sind planbar",
+       "Stunden über der Pauschale sind günstiger als bei Modell A",
+       "kleine Anfragen werden gestellt, ohne an die Kosten zu denken",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u141",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 141,
+   "firma": "Medizintechnik Pulsweg",
+   "ausgangssituation": [
+    "Die Medizintechnik Pulsweg stattet 20 Außendienstmitarbeiter mit Diensthandys aus. Darauf liegen E-Mails, Kontakte von Ärzten und Kliniken sowie Angebote; E-Mails und Kontakte werden mit dem Server der Firma abgeglichen.",
+    "Angebot (netto): Smartphone 489,00 € je Gerät, Verwaltung über ein Mobile Device Management (MDM) für 4,50 € je Gerät und Monat. Nutzungsdauer 3 Jahre.",
+    "Die IT schlägt eine 6-stellige Zahlen-PIN vor; nach 10 Fehlversuchen wird das Gerät automatisch gelöscht. Der Vertriebsleiter meint: „Eine 4-stellige PIN reicht doch.“"
+   ],
+   "aufgabe": {
+    "titel": "Diensthandys für den Außendienst absichern",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen die Einführung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten für 3 Jahre in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 13020.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Geräte: 20 · 489,00 € = 9.780,00 €",
+       "MDM: 20 · 4,50 € · 36 = 3.240,00 €",
+       "zusammen 13.020,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Gerätekosten",
+        "punkte": 1
+       },
+       {
+        "text": "MDM über 36 Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten je Gerät und Monat in € (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit Gesamtkosten von 14.400,00 €."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 18.08,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (Gesamtkosten von 14.400,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "13.020,00 € / (20 · 36) = 18,08 €",
+       "Mit dem Vorgabewert (Gesamtkosten von 14.400,00 €): 14.400,00 € / 720 = 20,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "durch Geräte und Monate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wahrscheinlichkeit, eine 4-stellige Zahlen-PIN mit 10 Versuchen zu erraten in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10⁴ = 10.000 Kombinationen",
+       "10 / 10.000 · 100 % = 0,1 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl der Kombinationen",
+        "punkte": 1
+       },
+       {
+        "text": "10 Versuche darauf bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wahrscheinlichkeit, eine 6-stellige Zahlen-PIN mit 10 Versuchen zu erraten in Prozent (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.001,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10⁶ = 1.000.000 Kombinationen",
+       "10 / 1.000.000 · 100 % = 0,001 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl der Kombinationen",
+        "punkte": 1
+       },
+       {
+        "text": "10 Versuche darauf bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung zur PIN."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Empfehlung: 6-stellige PIN mit Löschung nach 10 Fehlversuchen; mit 10 Versuchen ist Raten praktisch aussichtslos. Das MDM verbietet leicht erratbare Folgen wie 123.456 oder Geburtsdaten. Fingerabdruck oder Gesichtserkennung machen das Entsperren im Alltag trotzdem bequem."
+      ],
+      "hinweise": [
+       {
+        "text": "6-stellige PIN mit Löschung nach 10 Fehlversuchen, Raten ist praktisch aussichtslos",
+        "punkte": 1
+       },
+       {
+        "text": "das MDM verbietet leicht erratbare Folgen wie 123.456 oder Geburtsdaten",
+        "punkte": 1
+       },
+       {
+        "text": "Fingerabdruck oder Gesichtserkennung machen das Entsperren im Alltag bequem",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Auswahlkriterien für die Smartphones, die für die Sicherheit wichtig sind."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Sicherheitsupdates für die ganze Nutzungsdauer zugesagt",
+       "vollständig im MDM verwaltbar",
+       "Geräteverschlüsselung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Ein Mitarbeiter verliert sein Diensthandy im Zug. Beschreiben Sie, was zu tun ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Mitarbeiter meldet den Verlust sofort der IT. Diese sperrt das Gerät im MDM und löscht es aus der Ferne. Die SIM-Karte wird gesperrt, angemeldete Sitzungen des E-Mail-Kontos werden beendet und das Passwort geändert. Der Vorfall wird dokumentiert und geprüft, ob er der Aufsichtsbehörde gemeldet werden muss."
+      ],
+      "hinweise": [
+       {
+        "text": "Verlust sofort der IT melden, Gerät im MDM sperren und aus der Ferne löschen, SIM-Karte sperren, Sitzungen des E-Mail-Kontos beenden und das Passwort ändern",
+        "punkte": 2
+       },
+       {
+        "text": "Vorfall dokumentieren und prüfen, ob eine Meldung an die Aufsicht nötig ist",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die automatische Löschung nach 10 Fehlversuchen für die Firma keinen Datenverlust bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "E-Mails und Kontakte werden mit dem Server der Firma abgeglichen und liegen dort vollständig. Ein gelöschtes oder neues Gerät wird über das MDM wieder eingerichtet und holt die Daten vom Server zurück."
+      ],
+      "hinweise": [
+       {
+        "text": "E-Mails und Kontakte liegen abgeglichen auf dem Server der Firma",
+        "punkte": 2
+       },
+       {
+        "text": "ein neues oder gelöschtes Gerät wird über das MDM wieder eingerichtet und holt die Daten zurück",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "berechnen",
+      "text": [
+       "Nach einem Jahr kommen 5 Außendienstmitarbeiter dazu. Berechnen Sie die MDM-Kosten dieser Geräte bis zum Ende der Nutzungsdauer in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 540.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "restliche Laufzeit: 24 Monate",
+       "5 · 4,50 € · 24 = 540,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "restliche Monate",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u142",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 142,
+   "firma": "Sanitärgroßhandel Spülkante",
+   "ausgangssituation": [
+    "Die Buchhalterin des Sanitärgroßhandels Spülkante erhält am Dienstag eine E-Mail des langjährigen Lieferanten. Absender: buchhaltung@rohrtechnik-meyer.de; bisher kamen Mails immer von buchhaltung@rohrtechnik-meier.de. Im Kopf der Mail steht als Antwortadresse zahlung.rohrtechnik@freemail.example.",
+    "Text: „Wegen einer Bankumstellung zahlen Sie bitte ab sofort nur noch auf unser neues Konto. Bitte überweisen Sie heute noch, sonst verfällt der Skonto.“ Angehängt ist eine Rechnung über 15.000,00 € netto zuzüglich 19 % Umsatzsteuer, die zu einer tatsächlichen Lieferung der letzten Woche passt."
+   ],
+   "aufgabe": {
+    "titel": "Lieferant meldet per E-Mail eine neue Bankverbindung",
+    "punkte": 26,
+    "einleitung": [
+     "Sie unterstützen die Buchhaltung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Warnzeichen in der E-Mail."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "leicht veränderte Absenderdomain (meyer statt meier)",
+       "Antwortadresse bei einem fremden Mailanbieter",
+       "Zeitdruck („heute noch“)",
+       "geänderte Bankverbindung per E-Mail",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Bruttobetrag der Rechnung in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 17850.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15.000,00 € · 1,19 = 17.850,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "19 % Umsatzsteuer aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie vorgehen, bevor gezahlt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auf die Mail wird nicht geantwortet, und es wird keine Nummer aus der Mail angerufen. Die Buchhalterin ruft den Lieferanten über die bekannte Telefonnummer aus den Stammdaten an und lässt sich die Änderung bestätigen. Die Mail wird an die IT gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht auf die Mail antworten und keine Nummer aus der Mail anrufen, den Lieferanten über die bekannte Telefonnummer aus den Stammdaten anrufen und die Änderung bestätigen lassen",
+        "punkte": 2
+       },
+       {
+        "text": "die Mail an die IT melden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die abweichende Antwortadresse gefährlich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wer auf die Mail antwortet, schreibt an die Adresse beim fremden Mailanbieter und damit an den Betrüger, auch wenn der Absender vertraut aussieht. Eine Rückfrage per Antwort würde der Betrüger einfach bestätigen."
+      ],
+      "hinweise": [
+       {
+        "text": "Antworten gehen an die Adresse beim fremden Mailanbieter, also an den Betrüger",
+        "punkte": 2
+       },
+       {
+        "text": "auch eine Rückfrage per Antwort landet beim Betrüger, der die Änderung dann bestätigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Änderungen von Bankverbindungen in den Stammdaten nach dem Vier-Augen-Prinzip erfolgen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine zweite Person prüft die Änderung und ob der Kontrollanruf stattgefunden hat. So führt ein einzelner Fehler oder eine getäuschte Person nicht sofort zu einer Fehlzahlung in fünfstelliger Höhe. Außerdem wird Missbrauch durch Beschäftigte erschwert."
+      ],
+      "hinweise": [
+       {
+        "text": "eine zweite Person prüft die Änderung und den Kontrollanruf",
+        "punkte": 1
+       },
+       {
+        "text": "ein einzelner Fehler oder eine getäuschte Person führt nicht sofort zu einer Fehlzahlung",
+        "punkte": 1
+       },
+       {
+        "text": "Missbrauch durch Beschäftigte wird erschwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Eine Kollegin hat die Überweisung bereits ausgeführt. Beschreiben Sie, was jetzt zu tun ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sofort die eigene Bank anrufen und einen Rückruf der Überweisung versuchen; die Bank des Empfängers soll das Geld sperren. Anzeige bei der Polizei erstatten. Den echten Lieferanten warnen, denn möglicherweise wurde sein Postfach geknackt."
+      ],
+      "hinweise": [
+       {
+        "text": "sofort die eigene Bank anrufen und einen Rückruf der Überweisung versuchen und Anzeige bei der Polizei erstatten",
+        "punkte": 2
+       },
+       {
+        "text": "den echten Lieferanten warnen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Aufgaben der IT nach dem Vorfall."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eigene Postfächer auf fremde Weiterleitungsregeln prüfen",
+       "Anmeldungen am Mailsystem auf fremde Zugriffe prüfen",
+       "bei Verdacht Passwörter ändern",
+       "Mailfilter warnt vor ähnlich geschriebenen Domains",
+       "externe Mails im Betreff kennzeichnen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Kennzeichnung externer Mails mit „[EXTERN]“ im Betreff solche Betrugsversuche erschwert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kennzeichnung zeigt sofort, dass die Mail von außen kommt, auch wenn Name und Domain vertraut wirken. Die Beschäftigten werden dadurch aufmerksam und prüfen Absender und Anliegen genauer, bevor sie handeln."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Mail, die wie vom bekannten Lieferanten oder aus dem eigenen Haus aussieht, ist sofort als extern erkennbar",
+        "punkte": 2
+       },
+       {
+        "text": "die Beschäftigten werden aufmerksam und prüfen Absender und Anliegen genauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Betrüger vermutlich Zugriff auf Daten des Lieferanten hatten und was das für den Lieferanten bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Rechnung passt zu einer echten Lieferung; die Betrüger kannten also Geschäftsdaten, vermutlich aus dem geknackten Postfach des Lieferanten. Der Lieferant muss seine Systeme prüfen, Passwörter ändern und klären, ob er eine Datenschutzverletzung melden muss."
+      ],
+      "hinweise": [
+       {
+        "text": "die Rechnung passt zu einer echten Lieferung, die Betrüger kannten also Geschäftsdaten, vermutlich aus dem Postfach des Lieferanten",
+        "punkte": 2
+       },
+       {
+        "text": "der Lieferant muss seine Systeme prüfen und Passwörter ändern, eine Meldung als Datenschutzverletzung kann nötig sein",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u143",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Datenschutz & Sicherheit",
+   "herkunft": 143,
+   "firma": "Systemhaus Glasfaserhof",
+   "ausgangssituation": [
+    "Das Systemhaus Glasfaserhof erhält Bewerbungen bisher per E-Mail an eine allgemeine Adresse; auf das Sammelpostfach haben 8 Beschäftigte Zugriff. Jetzt entsteht ein Bewerbungsformular auf der Webseite.",
+    "Der Entwurf fragt ab: Name, Anschrift, E-Mail, Telefon, Geburtsdatum, Familienstand, Religionszugehörigkeit, Foto (Pflichtfeld), Lebenslauf und Zeugnisse.",
+    "Ansprüche nach dem AGG muss eine abgelehnte Person innerhalb von 2 Monaten nach Zugang der Absage schriftlich geltend machen; danach bleiben 3 Monate für eine Klage. Das Systemhaus löscht Bewerbungen 6 Monate nach der Absage. Im Monat gehen im Schnitt 40 Bewerbungen mit je 6 MB ein (1 GB = 1.000 MB)."
+   ],
+   "aufgabe": {
+    "titel": "Bewerbungsformular auf der Firmenwebseite",
+    "punkte": 24,
+    "einleitung": [
+     "Sie überarbeiten das Formular und die Ablage."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die vier Felder, die gestrichen oder höchstens freiwillig abgefragt werden sollten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Name",
+        "Anschrift",
+        "Geburtsdatum",
+        "Familienstand",
+        "Religionszugehörigkeit",
+        "Foto als Pflichtfeld",
+        "Lebenslauf"
+       ],
+       "richtig": [
+        2,
+        3,
+        4,
+        5
+       ]
+      },
+      "loesung": [
+       "Geburtsdatum, Familienstand, Religionszugehörigkeit und Foto als Pflichtfeld sind für die Auswahl nicht nötig und können zu Benachteiligungen führen."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Abfrage der Religionszugehörigkeit besonders problematisch ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Religionszugehörigkeit gehört zu den besonderen Kategorien personenbezogener Daten nach Art. 9 DSGVO. Für eine Stelle im Systemhaus ist sie nicht erforderlich, und ihre Abfrage kann eine Benachteiligung nach dem AGG nahelegen."
+      ],
+      "hinweise": [
+       {
+        "text": "sie gehört zu den besonderen Kategorien personenbezogener Daten (Art. 9 DSGVO), für die Stelle in einem Systemhaus ist sie nicht erforderlich",
+        "punkte": 2
+       },
+       {
+        "text": "sie kann zu einer Benachteiligung nach dem AGG führen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Eine Bewerberin erhält ihre Absage am 17.03.2027. Ermitteln Sie das Ende der Frist für die Geltendmachung, das Ende der Klagefrist und das Löschdatum."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ende Geltendmachung",
+         "art": "text",
+         "loesung": [
+          "17.05.2027",
+          "17.5.2027",
+          "17.05.27",
+          "17.5.27"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ende Klagefrist",
+         "art": "text",
+         "loesung": [
+          "17.08.2027",
+          "17.8.2027",
+          "17.08.27",
+          "17.8.27"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Löschdatum",
+         "art": "text",
+         "loesung": [
+          "17.09.2027",
+          "17.9.2027",
+          "17.09.27",
+          "17.9.27"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "17.03.2027 + 2 Monate = 17.05.2027",
+       "17.05.2027 + 3 Monate = 17.08.2027",
+       "17.03.2027 + 6 Monate = 17.09.2027"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Bewerbungen nicht schon am Ende der Klagefrist gelöscht werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Klage, die am letzten Tag der Frist eingereicht wird, stellt das Gericht erst einige Tage später zu. Bis dahin weiß das Systemhaus nicht, ob es verklagt wird. Für die Verteidigung braucht es die Bewerbungsunterlagen; der zusätzliche Monat ist deshalb Puffer."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Klage, die am letzten Tag eingereicht wird, wird erst danach zugestellt",
+        "punkte": 1
+       },
+       {
+        "text": "bis dahin weiß das Systemhaus nicht, ob es verklagt wird",
+        "punkte": 1
+       },
+       {
+        "text": "für die Verteidigung braucht es die Bewerbungsunterlagen, der zusätzliche Monat ist Puffer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Eine Bewerberin möchte in einen Talentpool aufgenommen werden. Beschreiben Sie, was dafür gelten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Aufnahme braucht die Einwilligung der Bewerberin. Sie muss freiwillig sein und auf Information über Zweck und Dauer beruhen. Es wird eine feste Dauer festgelegt, z. B. 2 Jahre. Die Bewerberin kann jederzeit widerrufen; dann werden ihre Daten gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "ihre Einwilligung, freiwillig und nach Information über Zweck und Dauer, eine feste Dauer, z. B. 2 Jahre",
+        "punkte": 2
+       },
+       {
+        "text": "Widerruf jederzeit möglich, danach Löschung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische und organisatorische Maßnahmen für das Formular und die Ablage."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Formular nur über HTTPS",
+       "Uploads auf Dateityp und Größe begrenzen und auf Schadsoftware prüfen",
+       "Ablage in einem Bewerbermanagement statt im Sammelpostfach",
+       "Zugriff nur für Personalabteilung und zuständige Fachabteilung",
+       "automatische Löschung nach Fristablauf",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Sammelpostfach für Bewerbungen ungeeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Im Sammelpostfach sehen 8 Beschäftigte alle Bewerbungen, auch wenn sie mit der Stelle nichts zu tun haben. Löschfristen lassen sich dort kaum kontrollieren, und durch Weiterleitungen entstehen weitere Kopien in anderen Postfächern."
+      ],
+      "hinweise": [
+       {
+        "text": "8 Beschäftigte sehen alle Bewerbungen, auch ohne dienstlichen Grund",
+        "punkte": 2
+       },
+       {
+        "text": "Löschfristen lassen sich im Postfach kaum kontrollieren, Kopien entstehen durch Weiterleitungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherplatz für die Bewerbungen, die bei gleichmäßigem Eingang gleichzeitig aufbewahrt werden, in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 6 MB · 6 Monate = 1.440 MB = 1,44 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Bewerbungen von 6 Monaten mal Größe",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u144",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 144,
+   "firma": "Bildungsträger Wissensquell",
+   "ausgangssituation": [
+    "Der Bildungsträger Wissensquell hat 16 neue PCs für einen Schulungsraum gekauft, jeweils mit vorinstalliertem Windows 11 Pro (OEM-Lizenz). Alle PCs sollen dasselbe geprüfte Image mit Schulungssoftware erhalten; es ist 48 GB groß (48.000 MB).",
+    "Der Verteilserver schafft per Unicast insgesamt höchstens 100 MB/s, egal wie viele PCs gleichzeitig laden. Per Multicast erhalten alle PCs die Daten gleichzeitig mit 60 MB/s.",
+    "Nach dem Aufspielen braucht jeder PC 15 Minuten Nacharbeit, zusammen 240 Minuten. Ein Techniker hat 8 Stunden Zeit und beginnt mit der Nacharbeit erst nach der Verteilung."
+   ],
+   "aufgabe": {
+    "titel": "Schulungs-PCs an einem Tag per Image einrichten",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen die Einrichtung."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Verteilung per Unicast in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 128,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "16 · 48.000 MB = 768.000 MB",
+       "768.000 MB / 100 MB/s = 7.680 s = 128 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge aller PCs",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Rate des Servers geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Verteilung per Multicast in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 13.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "48.000 MB / 60 MB/s = 800 s",
+       "800 s / 60 = 13,3 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Image durch die Multicast-Rate geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Techniker mit Unicast an einem Tag fertig wird.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Verteilzeit von 250 Minuten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Verteilung aus a und Nacharbeit: 128 min + 240 min = 368 min. Das liegt unter den 480 Minuten des Arbeitstags; der Techniker wird mit Unicast fertig, Multicast ließe aber mehr Puffer.",
+       "Mit dem Vorgabewert (einer Verteilzeit von 250 Minuten): 250 min + 240 min = 490 min liegen über 480 Minuten; mit Unicast wird der Techniker nicht fertig."
+      ],
+      "hinweise": [
+       {
+        "text": "Verteilzeit aus a und 240 Minuten Nacharbeit addiert",
+        "punkte": 1
+       },
+       {
+        "text": "mit den 480 Minuten des Arbeitstags verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zum Ergebnis aus a (mit dem Ergebnis aus a: 368 Minuten, er wird fertig)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Reihenfolge der Arbeitsschritte."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Nr."
+       ],
+       "zeilen": [
+        [
+         "Inventarliste mit Seriennummern anlegen (Beispiel)",
+         "1"
+        ],
+        [
+         "Image an alle PCs verteilen",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abnahme mit der Schulungsleitung",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Image auf einen Pilot-PC verteilen und testen",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Nacharbeit und Funktionstest",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 Inventarliste, 2 Pilot-PC, 3 alle PCs, 4 Nacharbeit und Funktionstest, 5 Abnahme"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Image zuerst auf einen einzelnen PC verteilt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Fehler im Image, etwa ein fehlender Treiber für die neuen PCs, fällt am Pilot-PC auf. So landet er nicht auf allen 16 PCs, und die doppelte Arbeit bleibt aus."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Fehler im Image oder bei Treibern fällt an einem Gerät auf",
+        "punkte": 2
+       },
+       {
+        "text": "er landet nicht auf allen 16 PCs, die Nacharbeit bleibt aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege meint: „Die PCs haben ja alle eine Windows-Lizenz, also dürfen wir unser Image einfach aufspielen.“ Erläutern Sie, warum das so nicht stimmt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die OEM-Lizenz erlaubt die Nutzung von Windows auf dem jeweiligen Gerät. Das Recht, ein eigenes Image aufzuspielen (Reimaging), setzen die Lizenzbedingungen des Herstellers an einen Volumenlizenzvertrag; Edition und Version müssen dabei übereinstimmen."
+      ],
+      "hinweise": [
+       {
+        "text": "die OEM-Lizenz erlaubt die Nutzung von Windows auf dem Gerät, aber nicht automatisch das Aufspielen eines eigenen Images",
+        "punkte": 2
+       },
+       {
+        "text": "dafür setzen die Lizenzbedingungen einen Volumenlizenzvertrag voraus, Edition und Version müssen übereinstimmen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die Sie bei der Lizenz der Schulungssoftware prüfen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eine Lizenz je Installation bzw. gleichzeitigem Nutzer",
+       "ob Bildungslizenzen für einen Bildungsträger erlaubt sind",
+       "Eintrag ins Lizenzmanagement",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Einstellungen, die bei der Nacharbeit je PC vorgenommen werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "eindeutigen Computernamen vergeben",
+       "PC in die Domäne aufnehmen",
+       "Windows aktivieren",
+       "Funktionstest von Netz und Schulungssoftware",
+       "Inventarnummer zuordnen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Voraussetzungen im Netz für die Verteilung per Multicast."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Switches unterstützen Multicast (IGMP Snooping)",
+       "Server und PCs im selben Netz oder Router leiten Multicast weiter",
+       "Netzwerkstart (PXE) im UEFI eingeschaltet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u145",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 145,
+   "firma": "Kitaträger Sonnenbogen",
+   "ausgangssituation": [
+    "Der Kitaträger Sonnenbogen richtet in 5 Kitas je einen Arbeitsplatz für die Kita-Leitung ein: Notebook für 899,00 €, Multifunktionsdrucker für 349,00 € und Zugang zu einer Verwaltungssoftware in der Cloud mit Daten der Kinder und Eltern.",
+    "Aufwand je Kita: 2,5 Stunden Vorbereitung im Büro, 1,2 Stunden Fahrzeit und 3 Stunden vor Ort. Für Projektmanagement werden 15 % auf die Summe aufgeschlagen; ein Personentag hat 8 Stunden.",
+    "Der Techniker fährt jeden Dienstag und Donnerstag in eine Kita, beginnend am Dienstag, 02.03.2027. Die Kita-Leitungen klagen über Personalmangel und haben wenig Zeit."
+   ],
+   "aufgabe": {
+    "titel": "Leitungsarbeitsplätze für fünf Kitas planen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen das Projekt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Gesamtaufwand einschließlich Projektmanagement in Stunden (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 38.525,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "je Kita: 2,5 h + 1,2 h + 3 h = 6,7 h",
+       "5 · 6,7 h = 33,5 h",
+       "33,5 h · 1,15 = 38,525 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand aller Kitas",
+        "punkte": 1
+       },
+       {
+        "text": "15 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Gesamtaufwand in Personentagen (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Gesamtaufwand von 42 Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personentage",
+       "ergebnis": 4.82,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.25
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einem Gesamtaufwand von 42 Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "38,525 h / 8 h = 4,82 Personentage",
+       "Mit dem Vorgabewert (einem Gesamtaufwand von 42 Stunden): 42 h / 8 h = 5,25 Personentage"
+      ],
+      "hinweise": [
+       {
+        "text": "durch 8 Stunden geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Geräte für alle Kitas in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 6240.00,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "je Kita: 899,00 € + 349,00 € = 1.248,00 €",
+       "5 · 1.248,00 € = 6.240,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Geräte je Kita",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Datum des letzten Einsatzes vor Ort."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Datum",
+         "art": "text",
+         "loesung": [
+          "16.03.2027",
+          "16.3.2027",
+          "16.03.27",
+          "16.3.27",
+          "Dienstag, 16.03.2027"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Kita 1 Dienstag 02.03., Kita 2 Donnerstag 04.03., Kita 3 Dienstag 09.03., Kita 4 Donnerstag 11.03., Kita 5 Dienstag 16.03.2027"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Stakeholder des Projekts und ihr Interesse."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Geschäftsführung: Kosten und Termin",
+       "Kita-Leitungen: einfache Bedienung, wenig Störung im Alltag",
+       "Eltern: Schutz der Daten ihrer Kinder",
+       "Softwareanbieter: reibungslose Einführung",
+       "Datenschutzbeauftragter: rechtskonforme Verarbeitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Termine in den Kitas früh festgelegt werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Leitungen haben wegen Personalmangel wenig Zeit und müssen sich den Termin freihalten. Für die Einweisung muss die Leitung selbst vor Ort sein. Außerdem lassen sich die Fahrten des Technikers dann fest einplanen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Leitungen haben wegen Personalmangel wenig Zeit, sie müssen sich den Termin freihalten",
+        "punkte": 1
+       },
+       {
+        "text": "für die Einweisung muss die Leitung vor Ort sein",
+        "punkte": 1
+       },
+       {
+        "text": "die Fahrten des Technikers lassen sich bündeln und fest einplanen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Rechte in der Verwaltungssoftware so vergeben werden, dass jede Kita nur ihre eigenen Kinder sieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Leitung braucht für ihre Arbeit nur die Daten der Kinder und Eltern ihrer eigenen Kita (Need-to-know). Wird ein Konto missbraucht oder übernommen, sind nur die Daten einer Kita betroffen und nicht die aller fünf."
+      ],
+      "hinweise": [
+       {
+        "text": "jede Leitung braucht nur die Daten ihrer Kita (Need-to-know)",
+        "punkte": 2
+       },
+       {
+        "text": "wird ein Konto übernommen, sind nur die Daten einer Kita betroffen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Inhalte der Einweisung der Kita-Leitung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Anmeldung an Notebook und Software mit zweitem Faktor",
+       "Bildschirm sperren beim Verlassen des Platzes",
+       "Drucken und Scannen am Multifunktionsgerät",
+       "Ansprechpartner und Weg bei Störungen",
+       "Ablage von Dokumenten nur in der Software, nicht lokal",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu der Aufschlag für Projektmanagement dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Planung, Terminabstimmung mit Träger und Kitas, Beschaffung und Dokumentation sind in den Arbeitsschritten je Kita nicht enthalten. Ohne den Aufschlag wäre der Aufwand zu niedrig geplant und das Budget würde überschritten."
+      ],
+      "hinweise": [
+       {
+        "text": "Planung, Abstimmung mit Träger und Kitas sowie Dokumentation sind in den Arbeitsschritten je Kita nicht enthalten",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Aufschlag wäre der Aufwand zu niedrig geplant",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u146",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 146,
+   "firma": "Kreativstudio Plakatwind",
+   "ausgangssituation": [
+    "Ein IT-Dienstleister richtet in den neuen Räumen des Kreativstudios Plakatwind die IT ein (Festpreis nach Angebot). Geplant sind 30 Arbeitsplätze zu je 2 Stunden, Server und Netzwerktechnik mit 12 Stunden sowie Drucker und Besprechungsräume mit 8 Stunden, zusammen 80 Stunden.",
+    "Zwei Techniker arbeiten je 8 Stunden am Tag. Das Kreativstudio teilt mit, dass es 2 Arbeitstage früher einziehen will; für die IT bleiben nur noch 3 Arbeitstage. Ein zusätzlicher Techniker braucht 4 Stunden Einarbeitung, die nicht produktiv sind."
+   ],
+   "aufgabe": {
+    "titel": "Kunde will zwei Tage früher einziehen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie bewerten den Änderungswunsch."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der geplanten Arbeitstage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 · 8 h = 16 h je Tag",
+       "80 h / 16 h = 5 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden beider Techniker je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Techniker, die nötig sind, um in 3 Arbeitstagen fertig zu werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Techniker",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 Techniker: 3 · 3 · 8 h = 72 h verfügbar, gebraucht 80 h + 4 h = 84 h, reicht nicht",
+       "4 Techniker: 4 · 3 · 8 h = 96 h verfügbar, gebraucht 80 h + 2 · 4 h = 88 h, reicht"
+      ],
+      "hinweise": [
+       {
+        "text": "verfügbare Stunden mit Einarbeitung verglichen",
+        "punkte": 1
+       },
+       {
+        "text": "kleinste ausreichende Zahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent der Gesamtaufwand durch die Einarbeitung steigt.",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit 6 Technikern."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 10,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Wer mit dem Vorgabewert (6 Technikern) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "zusätzliche Techniker: 4 − 2 = 2, Einarbeitung 2 · 4 h = 8 h",
+       "8 h / 80 h · 100 % = 10 %",
+       "Mit dem Vorgabewert (6 Technikern): 4 zusätzliche Techniker · 4 h = 16 h; 16 h / 80 h · 100 % = 20 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Einarbeitung der zusätzlichen Techniker",
+        "punkte": 1
+       },
+       {
+        "text": "auf 80 Stunden bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Auswirkung des früheren Einzugs am magischen Dreieck des Projektmanagements."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zeit, Kosten und Leistung bzw. Qualität hängen im magischen Dreieck zusammen. Wird die Zeit von 5 auf 3 Tage verkürzt, steigen die Kosten durch zusätzliche Techniker und Einarbeitung. Bleiben die Kosten gleich, sinken Leistungsumfang oder Qualität."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeit, Kosten und Leistung bzw. Qualität hängen zusammen, wird die Zeit verkürzt, steigen die Kosten durch mehr Techniker",
+        "punkte": 2
+       },
+       {
+        "text": "oder Leistungsumfang bzw. Qualität sinken",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Arbeiten, die zum Einzug unbedingt fertig sein müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Internetanschluss und Netzwerk",
+       "Server bzw. Zugriff auf die Projektdaten",
+       "Zugang zum Mailsystem",
+       "Arbeitsplätze der ersten Beschäftigten",
+       "Telefonie",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Die zwei Techniker erledigen in den 3 Tagen zuerst Server, Netzwerk, Drucker und Besprechungsräume. Berechnen Sie die Anzahl der Arbeitsplätze, die sie danach noch fertig bekommen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitsplätze",
+       "ergebnis": 14,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "verfügbar: 2 · 3 · 8 h = 48 h",
+       "48 h − 12 h − 8 h = 28 h",
+       "28 h / 2 h = 14 Arbeitsplätze"
+      ],
+      "hinweise": [
+       {
+        "text": "verfügbare Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Rest durch 2 Stunden je Arbeitsplatz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie mit dem Änderungswunsch formal umgehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Wunsch wird schriftlich als Änderungsantrag aufgenommen. Die Auswirkungen auf Termin, Kosten und Umfang werden bewertet und dem Kunden als Varianten vorgelegt. Nach der Freigabe des Kunden werden Projektplan und Vertrag angepasst."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderung schriftlich als Änderungsantrag aufnehmen, auswirkungen auf Termin, Kosten und Umfang bewerten und dem Kunden vorlegen",
+        "punkte": 2
+       },
+       {
+        "text": "Freigabe des Kunden einholen und Plan bzw. Vertrag anpassen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Dienstleister die Mehrkosten trotz Festpreis nicht einfach selbst tragen muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Festpreis gilt für den vereinbarten Umfang und den vereinbarten Termin. Der frühere Einzug ist ein Wunsch des Kunden und ändert die Leistung. Für die Mehrkosten kann der Dienstleister deshalb ein Nachtragsangebot stellen."
+      ],
+      "hinweise": [
+       {
+        "text": "der Festpreis gilt für den vereinbarten Umfang und Termin",
+        "punkte": 1
+       },
+       {
+        "text": "der frühere Termin ist ein Wunsch des Kunden, also eine Änderung der Leistung",
+        "punkte": 1
+       },
+       {
+        "text": "dafür kann ein Nachtragsangebot gestellt werden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Risiken, wenn vier Techniker in drei Tagen arbeiten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "mehr Abstimmung zwischen den Technikern",
+       "Fehler durch Zeitdruck",
+       "kein Puffer für Lieferprobleme",
+       "Techniker stehen sich in den Räumen im Weg",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u147",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 147,
+   "firma": "Lagerlogistik Palettenhaus",
+   "ausgangssituation": [
+    "Die Lagerlogistik Palettenhaus stellt am Wochenende auf einen neuen Fileserver um. Auf dem alten Server liegen 1,8 Millionen Dateien. Laut Testlauf dauert eine vollständige Kopie mit Robocopy 9,5 Stunden; im Protokoll des Testlaufs schlugen 0,4 % der Dateien fehl. Am Montag um 6:00 Uhr beginnt die erste Schicht.",
+    "Plan des Kollegen: Samstag 8:00 Uhr Server für alle sperren, alles kopieren, danach umstellen und testen.",
+    "Ihr Vorschlag: Am Freitag läuft eine Vorabkopie im laufenden Betrieb. Am Samstag muss dann nur eine Differenzkopie laufen; sie braucht 3 % der Zeit der vollständigen Kopie und zusätzlich 40 Minuten, um alle Dateien abzugleichen. Die Nutzer erreichen ihre Daten bisher über Netzlaufwerke, die per Gruppenrichtlinie zugeordnet werden."
+   ],
+   "aufgabe": {
+    "titel": "Fileserver-Umzug am Wochenende",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen den Umzug."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Differenzkopie in Minuten (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 57.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9,5 h = 570 min",
+       "3 % von 570 min = 17,1 min",
+       "17,1 min + 40 min = 57,1 min"
+      ],
+      "hinweise": [
+       {
+        "text": "3 % der Kopierzeit",
+        "punkte": 1
+       },
+       {
+        "text": "Abgleich addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der Dateien, die im Testlauf nicht kopiert wurden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Dateien",
+       "ergebnis": 7200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1.800.000 · 0,4 % = 7.200 Dateien"
+      ],
+      "hinweise": [
+       {
+        "text": "0,4 % der Dateien",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Ihr Vorschlag besser ist als der Plan des Kollegen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit der Vorabkopie ist der Server am Samstag nur für die kurze Differenzkopie gesperrt. Bei einem Fehler bleibt bis Montag 6:00 Uhr viel mehr Zeit, ihn zu beheben. Probleme beim Kopieren zeigen sich schon am Freitag."
+      ],
+      "hinweise": [
+       {
+        "text": "der Server ist am Samstag nur kurz gesperrt statt den ganzen Tag",
+        "punkte": 1
+       },
+       {
+        "text": "bei einem Fehler bleibt viel mehr Zeit bis Montag 6:00 Uhr",
+        "punkte": 1
+       },
+       {
+        "text": "die Vorabkopie läuft ohne Druck im Betrieb und zeigt Probleme schon am Freitag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Reihenfolge der Schritte am Samstag."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Nr."
+       ],
+       "zeilen": [
+        [
+         "Nutzer abmelden und alten Server schreibgeschützt setzen (Beispiel)",
+         "1"
+        ],
+        [
+         "Laufwerkszuordnungen auf den neuen Server umstellen",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Entscheidung: Umzug bestätigen oder abbrechen",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Differenzkopie mit Berechtigungen",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Stichproben: Dateien öffnen, Berechtigungen mit Testkonten prüfen",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "neuen Server für alle freigeben und Nutzer informieren",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "1 abmelden und schreibschützen, 2 Differenzkopie, 3 umstellen, 4 Stichproben, 5 Entscheidung, 6 freigeben"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Zweck des Entscheidungspunkts."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Am Entscheidungspunkt wird anhand vorher festgelegter Kriterien bewusst entschieden, ob der neue Server übernommen wird. Sind die Tests nicht bestanden, wird rechtzeitig abgebrochen und der alte Server weiterbenutzt, statt bis Montag weiterzuprobieren."
+      ],
+      "hinweise": [
+       {
+        "text": "anhand vorher festgelegter Kriterien wird bewusst entschieden, ob der neue Server übernommen wird",
+        "punkte": 2
+       },
+       {
+        "text": "bei Fehlern wird rechtzeitig abgebrochen und der alte Server weiterbenutzt, statt bis Montag weiterzuprobieren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Robocopy die Berechtigungen mitkopieren muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ohne mitkopierte NTFS-Berechtigungen erben die Dateien die Standardrechte des Zielordners. Dann sehen Beschäftigte fremde Daten, etwa der Personalabteilung, oder kommen nicht mehr an ihre eigenen. Die Rechte von Hand nachzuarbeiten wäre bei 1,8 Millionen Dateien fehleranfällig."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne mitkopierte NTFS-Berechtigungen erhalten die Dateien die Standardrechte des Zielordners",
+        "punkte": 2
+       },
+       {
+        "text": "dann sehen Beschäftigte fremde Daten oder kommen nicht mehr an ihre eigenen, Nacharbeit von Hand wäre fehleranfällig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Nutzer nach dem Umzug ihre Laufwerke wiederfinden, ohne dass an jedem PC etwas geändert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Laufwerkszuordnung wird zentral in der Gruppenrichtlinie auf den neuen Server geändert; bei der nächsten Anmeldung erhalten alle PCs die neuen Pfade. Mit einem Testkonto wird geprüft, dass die Laufwerke nach der Anmeldung mit den richtigen Buchstaben erscheinen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Laufwerkszuordnung wird zentral in der Gruppenrichtlinie auf den neuen Server geändert",
+        "punkte": 2
+       },
+       {
+        "text": "mit einem Testkonto wird geprüft, dass die Laufwerke nach der Anmeldung erscheinen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen dafür, dass Dateien im Testlauf nicht kopiert wurden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dateien waren geöffnet bzw. gesperrt",
+       "zu lange Pfade",
+       "fehlende Rechte des Kopierkontos",
+       "zu wenig Speicherplatz am Ziel",
+       "ungültige Zeichen in Dateinamen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u148",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 148,
+   "firma": "Servicepartner Bitbrücke",
+   "ausgangssituation": [
+    "Der Servicepartner Bitbrücke betreut Kunden mit diesem Servicevertrag: Servicezeit Montag bis Freitag 8:00 bis 17:00 Uhr; Reaktions- und Erledigungszeiten laufen nur innerhalb der Servicezeit. Priorität 1: Reaktion 2 Stunden, Wiederherstellung 8 Stunden. Priorität 2: Reaktion 4 Stunden, Erledigung 16 Stunden. Priorität 3: Reaktion 9 Stunden, keine feste Erledigungszeit.",
+    "Am Freitag gehen drei Meldungen ein: 11:05 Uhr: Ein Kunde bestellt ein Benutzerkonto für eine neue Mitarbeiterin, die am Montag um 8:00 Uhr anfängt. 15:40 Uhr: Ein Einzelhändler meldet, dass das Kassensystem in seinem Laden komplett ausgefallen ist; er hat auch samstags geöffnet. 16:20 Uhr: Ein Steuerbüro meldet, dass ein Etagendrucker nicht mehr doppelseitig druckt; zwei andere Drucker funktionieren."
+   ],
+   "aufgabe": {
+    "titel": "Drei Störungsmeldungen am Freitagnachmittag",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bearbeiten die Meldungen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Priorität der drei Meldungen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Benutzerkonto",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kassensystem",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Etagendrucker",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Kassensystem: Geschäftsbetrieb steht, Priorität 1",
+       "Benutzerkonto: wichtig mit festem Termin, Priorität 2",
+       "Drucker: geringe Auswirkung, Ausweichdrucker vorhanden, Priorität 3"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für das Kassensystem das Ende der Reaktionszeit und das Ende der Wiederherstellungszeit nach Vertrag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ende der Reaktionszeit",
+         "art": "text",
+         "loesung": [
+          "Montag 8:40",
+          "Montag, 8:40",
+          "Montag 8:40 Uhr",
+          "Montag, 8:40 Uhr",
+          "Mo 8:40",
+          "Mo, 8:40",
+          "Montag 08:40",
+          "Mo 08:40"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Ende der Wiederherstellungszeit",
+         "art": "text",
+         "loesung": [
+          "Montag 14:40",
+          "Montag, 14:40",
+          "Montag 14:40 Uhr",
+          "Montag, 14:40 Uhr",
+          "Mo 14:40",
+          "Mo, 14:40"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Freitag bis 17:00 Uhr: 1 h 20 min",
+       "Reaktion: 2 h − 1 h 20 min = 40 min, also Montag 8:40 Uhr",
+       "Wiederherstellung: 8 h − 1 h 20 min = 6 h 40 min, also Montag 14:40 Uhr"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Einzelhändler trotz Einhaltung des Vertrags unzufrieden sein wird und was Sie ihm anbieten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach Vertrag muss erst am Montag reagiert werden; der Laden hat aber am Samstag geöffnet und verliert ohne Kasse Umsatz. Angeboten wird ein Einsatz am Samstag gegen gesonderte Berechnung oder ein Notbetrieb, z. B. eine Ersatzkasse; künftig passt ein Vertrag mit Servicezeit am Samstag."
+      ],
+      "hinweise": [
+       {
+        "text": "die Servicezeit endet freitags, der Laden hat aber samstags geöffnet und verliert ohne Kasse Umsatz",
+        "punkte": 2
+       },
+       {
+        "text": "ein Einsatz am Samstag gegen gesonderte Berechnung oder ein Notbetrieb der Kasse",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie für das Benutzerkonto das Ende der Erledigungszeit nach Vertrag."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Ende der Erledigungszeit",
+         "art": "text",
+         "loesung": [
+          "Dienstag 9:05",
+          "Dienstag, 9:05",
+          "Dienstag 9:05 Uhr",
+          "Dienstag, 9:05 Uhr",
+          "Di 9:05",
+          "Di, 9:05",
+          "Dienstag 09:05",
+          "Di 09:05"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Freitag 11:05 bis 17:00 Uhr: 5 h 55 min",
+       "Montag 8:00 bis 17:00 Uhr: weitere 9 h",
+       "es fehlen noch 1 h 5 min: Dienstag 9:05 Uhr"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Benutzerkonto trotzdem noch am Freitag eingerichtet werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Mitarbeiterin beginnt am Montag um 8:00 Uhr und braucht das Konto ab dem ersten Moment. Die Frist nach Vertrag endet erst am Dienstag und damit zu spät. Die Aufgabe ist kurz und lässt sich vor dem Wochenende erledigen."
+      ],
+      "hinweise": [
+       {
+        "text": "die Mitarbeiterin beginnt am Montag um 8:00 Uhr und braucht das Konto ab dem ersten Moment",
+        "punkte": 1
+       },
+       {
+        "text": "die Frist nach Vertrag reicht bis Dienstag und damit zu spät",
+        "punkte": 1
+       },
+       {
+        "text": "die Aufgabe ist kurz und lässt sich vor dem Wochenende erledigen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die im Ticket zur Kassenstörung stehen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kunde und Ansprechpartner mit Telefonnummer",
+       "Zeitpunkt der Meldung",
+       "Beschreibung des Fehlerbilds",
+       "Priorität",
+       "betroffenes Gerät bzw. System",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Einzelhändler noch am Freitag informieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Einzelhändler erhält einen Rückruf, der die Meldung und die Priorität bestätigt. Am Telefon wird erste Hilfe versucht, z. B. ein Neustart oder der Notbetrieb der Kasse. Zum Schluss wird ein verbindlicher Termin für die weitere Bearbeitung vereinbart."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückruf mit Bestätigung der Meldung und der Priorität, erste Hilfe am Telefon, z. B. Neustart oder Notbetrieb der Kasse",
+        "punkte": 2
+       },
+       {
+        "text": "verbindlicher Termin für die weitere Bearbeitung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Möglichkeiten, die Druckermeldung ohne Einsatz vor Ort zu bearbeiten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Treiber und Einstellungen per Fernwartung prüfen",
+       "Nutzern den Ausweg über die anderen Drucker nennen",
+       "Anleitung zum Prüfen der Duplexeinheit schicken",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Priorität nach Auswirkung und Dringlichkeit festgelegt wird und nicht nach der Reihenfolge des Eingangs."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine später eingehende Meldung kann viel schwerere Folgen haben, etwa eine ausgefallene Kasse gegenüber einem Drucker ohne Duplex. Mit der Priorität nach Auswirkung und Dringlichkeit arbeiten die knappen Techniker dort, wo der größte Schaden droht."
+      ],
+      "hinweise": [
+       {
+        "text": "eine später eingehende Meldung kann viel schwerere Folgen haben, z. B. eine ausgefallene Kasse",
+        "punkte": 2
+       },
+       {
+        "text": "so werden die knappen Techniker dort eingesetzt, wo der größte Schaden droht",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ap1_u149",
+   "fachrichtung": "alle",
+   "bereich": "ap1",
+   "thema": "Projektplanung",
+   "herkunft": 149,
+   "firma": "Fahrzeughandel Kühlergrill",
+   "ausgangssituation": [
+    "Im Fahrzeughandel Kühlergrill werden 48 Arbeitsplätze auf neue PCs umgestellt. Plan: 4 PCs je Arbeitstag, also 12 Arbeitstage, je PC 2 Stunden Arbeitszeit, zusammen 96 Stunden; Budget für die Arbeitszeit 7.680,00 €.",
+    "Nach 6 Arbeitstagen ist Zwischenbilanz: 19 PCs sind fertig, dafür wurden 44 Stunden gebraucht.",
+    "Für den Statusbericht gilt: grün bis 5 % Abweichung bei Termin oder Kosten, gelb bis 10 %, rot über 10 %."
+   ],
+   "aufgabe": {
+    "titel": "Zwischenstand beim PC-Tausch",
+    "punkte": 25,
+    "einleitung": [
+     "Sie erstellen den Statusbericht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den tatsächlichen Fortschritt in Prozent der PCs (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 39.58,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "19 / 48 · 100 % = 39,58 %"
+      ],
+      "hinweise": [
+       {
+        "text": "fertige PCs durch alle PCs geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent der tatsächliche Fortschritt hinter dem geplanten Fortschritt zurückliegt (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einem Fortschritt von 40 %."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 20.83,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einem Fortschritt von 40 %) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "geplant nach 6 von 12 Tagen: 50 %",
+       "(50 % − 39,58 %) / 50 % · 100 % = 20,83 %",
+       "Mit dem Vorgabewert (einem Fortschritt von 40 %): (50 % − 40 %) / 50 % · 100 % = 20 %"
+      ],
+      "hinweise": [
+       {
+        "text": "geplanter Fortschritt",
+        "punkte": 1
+       },
+       {
+        "text": "Rückstand auf den Plan bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtstunden, wenn es im selben Tempo weitergeht (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 111.16,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "44 h / 19 PCs = 2,3158 h je PC",
+       "2,3158 h · 48 = 111,16 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden je fertigem PC",
+        "punkte": 1
+       },
+       {
+        "text": "auf 48 PCs hochgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die voraussichtliche Überschreitung des Budgets in Prozent (zwei Nachkommastellen).",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit 110 Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 15.79,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 14.58
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Wer mit dem Vorgabewert (110 Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "(111,16 h − 96 h) / 96 h · 100 % = 15,79 %",
+       "Mit dem Vorgabewert (110 Stunden): (110 h − 96 h) / 96 h · 100 % = 14,58 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Mehrstunden gegenüber dem Plan",
+        "punkte": 1
+       },
+       {
+        "text": "auf die geplanten Stunden bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die voraussichtliche Gesamtdauer in ganzen Arbeitstagen, wenn es im selben Tempo weitergeht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Arbeitstage",
+       "ergebnis": 16,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "19 PCs / 6 Tage = 3,17 PCs je Tag",
+       "48 / 3,17 = 15,16, also 16 Arbeitstage"
+      ],
+      "hinweise": [
+       {
+        "text": "PCs je Tag bisher",
+        "punkte": 1
+       },
+       {
+        "text": "auf 48 PCs hochgerechnet und aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Ampelfarbe des Projekts.",
+       "Falls Sie b oder d nicht gelöst haben, rechnen Sie mit einem Rückstand von 8 % und einer Budgetüberschreitung von 9 %."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Rückstand aus b und die Budgetüberschreitung aus d liegen beide über 10 %. Das Projekt steht deshalb auf Rot.",
+       "Mit den Vorgabewerten (einem Rückstand von 8 % und einer Budgetüberschreitung von 9 %): 8 % und 9 % liegen über 5 %, aber nicht über 10 %; das Projekt stünde auf Gelb."
+      ],
+      "hinweise": [
+       {
+        "text": "Terminabweichung aus b liegt über 10 %",
+        "punkte": 1
+       },
+       {
+        "text": "Kostenabweichung aus d liegt über 10 %",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung passend zu den Ergebnissen aus b und d (mit den Ergebnissen aus b und d: rot)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen, die Sie jetzt prüfen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenübernahme dauert länger als geplant",
+       "Sonderfälle wie Diagnosegeräte oder Spezialsoftware",
+       "Beschäftigte sind zum Termin nicht am Platz",
+       "Software fehlt im Image und wird von Hand installiert",
+       "Lieferprobleme bei Zubehör",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Auftraggeber informieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Auftraggeber erhält zeitnah einen Statusbericht mit Ampel, Ist-Stand und Prognose. Darin stehen die Ursachen und die vorgeschlagenen Maßnahmen. Zum Schluss wird seine Entscheidung über Termin, Budget oder Umfang eingeholt."
+      ],
+      "hinweise": [
+       {
+        "text": "Statusbericht mit Ampel, Ist-Stand und Prognose, ursachen und vorgeschlagene Maßnahmen",
+        "punkte": 2
+       },
+       {
+        "text": "Entscheidung des Auftraggebers über Termin, Budget oder Umfang einholen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen, um wieder in den Plan zu kommen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Software ins Image aufnehmen",
+       "Datenübernahme vorab automatisieren",
+       "zusätzlichen Techniker einsetzen",
+       "Termine mit den Beschäftigten fest vereinbaren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }
