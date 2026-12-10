@@ -3648,7 +3648,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie OSPF den Verkehr behandelt, wenn zwei Wege dieselben niedrigsten Gesamtkosten haben."
+       "Zwei Wege haben dieselben niedrigsten Gesamtkosten und werden von OSPF gemeinsam genutzt. Beschreiben Sie, was beim Ausfall eines dieser Wege geschieht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3657,11 +3657,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "OSPF trägt beide Wege in die Routingtabelle ein und nutzt sie gleichzeitig (Equal Cost Multipath). Verteilt wird je Verbindung bzw. Datenstrom, z. B. per Hash über Adressen und Ports, damit die Pakete einer Verbindung auf demselben Weg und in der richtigen Reihenfolge ankommen."
+       "Die Router erkennen den Ausfall (Schnittstelle down oder Nachbar antwortet nicht mehr), verbreiten die Änderung und berechnen die Wege neu. Der ausgefallene Weg verschwindet aus der Routingtabelle, der gesamte Verkehr läuft über den verbleibenden Weg. Dessen Kapazität muss nun für den ganzen Verkehr reichen, sonst entsteht ein Engpass."
       ],
       "hinweise": [
        {
-        "text": "beide Wege werden gleichzeitig genutzt (Equal Cost Multipath); verteilt wird je Verbindung bzw. Datenstrom, z. B. per Hash über Adressen und Ports, damit die Pakete einer Verbindung in der Reihenfolge bleiben",
+        "text": "die Router erkennen den Ausfall, verbreiten die Änderung und berechnen die Wege neu; der ausgefallene Weg wird entfernt, der gesamte Verkehr läuft über den verbleibenden Weg, dessen Kapazität nun für alles reichen muss",
         "punkte": 3
        }
       ]
@@ -7648,7 +7648,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Die Sperre von 172.16.8.0/22 zum Managementnetz kommt in eine eigene Access-Liste. Begründen Sie in zwei Punkten, warum diese Liste an der Schnittstelle zum Netz 172.16.8.0/22 in eingehender Richtung (in) gebunden wird."
+       "Die Einträge aus Teil d werden auf zwei Listen verteilt: Die Sperre von 172.16.8.0/22 zum Managementnetz kommt in eine eigene Access-Liste. Begründen Sie in zwei Punkten, warum diese Liste an der Schnittstelle zum Netz 172.16.8.0/22 in eingehender Richtung (in) gebunden wird."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7659,7 +7659,8 @@
       "loesung": [
        "Nah an der Quelle wird der gesperrte Verkehr schon beim Eintritt in den Router verworfen und belastet keine weiteren Leitungen und Router. Weil der erweiterte Eintrag Quelle und Ziel genau nennt, trifft er dort keinen anderen Verkehr.",
        "In eingehender Richtung werden die Pakete vor der Routingentscheidung geprüft; verworfene Pakete kosten den Router keine weitere Arbeit.",
-       "Die Einträge mit Quelle any (Freigabe und Sperre zum Server 10.50.1.10) bleiben in einer Liste nah am Ziel, weil nur dort Verkehr aller Quellen vorbeikommt."
+       "Die eigene Liste am Eingang von 172.16.8.0/22 braucht nach dem deny-Eintrag ein permit ip any any, sonst sperrt das implizite deny am Ende auch den übrigen Verkehr dieses Netzes.",
+       "Die Einträge zum Server 10.50.1.10 (Freigabe aus 10.20.32.0 0.0.15.255 und Sperre mit Quelle any) bleiben in einer Liste nah am Ziel, weil nur dort der Verkehr aller Quellen zum Server vorbeikommt."
       ],
       "hinweise": [
        {
@@ -8783,11 +8784,11 @@
      ],
      "zeilen": [
       [
-       "Bereich 1 (5.150 bis 5.350 MHz)",
+       "Bereich 1 (5150 bis 5350 MHz)",
        "36, 40, 44, 48, 52, 56, 60, 64 (ab 52 mit DFS)"
       ],
       [
-       "Bereich 2 (5.470 bis 5.725 MHz)",
+       "Bereich 2 (5470 bis 5725 MHz)",
        "von 100 bis 140 jede vierte Nummer (100, 104, 108, …, 140), alle mit DFS"
       ]
      ]
@@ -13864,7 +13865,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1500 - 8 = 1492 Byte"
+       "1500 − 8 = 1492 Byte"
       ],
       "hinweise": [
        {
@@ -13893,7 +13894,7 @@
        "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer MTU von 1490 Byte."
       },
       "loesung": [
-       "1492 - 73 = 1419 Byte"
+       "1492 − 73 = 1419 Byte"
       ],
       "hinweise": [
        {
@@ -13922,7 +13923,7 @@
        "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1400 Byte."
       },
       "loesung": [
-       "1419 - 20 (IP) - 20 (TCP) = 1379 Byte"
+       "1419 − 20 (IP) − 20 (TCP) = 1379 Byte"
       ],
       "hinweise": [
        {
@@ -14007,7 +14008,7 @@
        "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1400 Byte."
       },
       "loesung": [
-       "1419 - 20 (IP) - 8 (ICMP) = 1391 Byte",
+       "1419 − 20 (IP) − 8 (ICMP) = 1391 Byte",
        "ping -f -l 1391 klappt, ping -f -l 1392 nicht mehr"
       ],
       "hinweise": [
@@ -16862,7 +16863,7 @@
    "herkunft": 225,
    "firma": "Ferienpark Wellenkamm",
    "ausgangssituation": [
-    "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5.500 MHz.",
+    "Der Ferienpark Wellenkamm will die Ferienhäuser am Seeufer mit WLAN versorgen. Dort gibt es Strom, aber kein Netzwerkkabel. Zwischen Rezeption und einem Mast am Ufer liegen 800 m freie Sicht über eine Wiese mit Obstbäumen. Geplant ist eine Richtfunkstrecke bei 5500 MHz.",
     "Geräte: Sendeleistung 17 dBm, Antennengewinn je Seite 23 dBi, Kabelverlust je Seite 1 dB. Die Empfängerempfindlichkeit für die höchste Datenrate beträgt -65 dBm, als Reserve (Fading Margin) sind mindestens 10 dB gefordert.",
     "Vereinfacht gilt: höchstens 30 dBm EIRP in diesem Band. Freiraumdämpfung in dB = 20 · log10(d in km) + 20 · log10(f in MHz) + 32,44. Radius der ersten Fresnelzone in der Mitte in m = 17,32 · Wurzel(d in km / (4 · f in GHz))."
    ],
@@ -16958,7 +16959,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "20 · log10(0,8) + 20 · log10(5.500) + 32,44 = -1,94 + 74,81 + 32,44 = 105,3 dB"
+       "20 · log10(0,8) + 20 · log10(5500) + 32,44 = -1,94 + 74,81 + 32,44 = 105,3 dB"
       ],
       "hinweise": [
        {
@@ -20622,7 +20623,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Kasse und Warenwirtschaft erhalten übergangsweise ein eigenes WLAN mit WPA2-Personal. Nennen Sie zwei Anforderungen an dessen neuen Schlüssel."
+       "Kasse und Warenwirtschaft beherrschen ebenfalls nur WPA2 und erhalten deshalb übergangsweise ein eigenes WLAN mit WPA2-Personal. Nennen Sie zwei Anforderungen an dessen neuen Schlüssel."
       ],
       "punkte": 2,
       "angaben": 2,
