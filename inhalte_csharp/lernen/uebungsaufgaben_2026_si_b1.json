@@ -36667,6 +36667,639 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u272",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 272,
+   "firma": "Feinkost Seeblick",
+   "ausgangssituation": [
+    "Der Fischfeinkosthandel Feinkost Seeblick hat 7 Filialen. Preise und Artikel werden bisher in jeder Filiale von Hand an Waagen und Kassen gepflegt. Ihr Systemhaus schlägt eine Warenwirtschaft mit Anbindung der Waagen und einer Online-Vorbestellung für Fischplatten vor. Sie stellen den Vorschlag dem Inhaberehepaar und den Filialleitungen vor.",
+    "Investition 64.000,00 €, Nutzungsdauer 5 Jahre, lineare Abschreibung, laufende Kosten 520,00 € je Monat."
+   ],
+   "aufgabe": {
+    "titel": "Warenwirtschaft für einen Fischfeinkosthandel vorschlagen",
+    "punkte": 22,
+    "einleitung": [
+     "Nutzen je Jahr: Die Preispflege kostet heute je Filiale 2,5 Stunden je Woche an 46 Wochen zu 24,00 € je Stunde und entfällt künftig. Die Abschriften für verdorbene Ware sinken durch bessere Bestellmengen von 4,5 % auf 3,5 % des Wareneinsatzes von 960.000,00 €. Die Online-Vorbestellung bringt zusätzlich 6.400,00 € Deckungsbeitrag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den jährlichen Rückfluss (Nutzen abzüglich laufender Kosten) in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 29080.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Preispflege: 7 · 2,5 · 46 · 24,00 € = 19.320,00 €",
+       "Abschriften: 960.000,00 € · (4,5 % − 3,5 %) = 9.600,00 €",
+       "Nutzen: 19.320,00 € + 9.600,00 € + 6.400,00 € = 35.320,00 €; laufende Kosten 12 · 520,00 € = 6.240,00 €; Rückfluss 29.080,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Preispflege über alle Filialen und Wochen",
+        "punkte": 1
+       },
+       {
+        "text": "Abschriften als ein Prozentpunkt des Wareneinsatzes",
+        "punkte": 1
+       },
+       {
+        "text": "Deckungsbeitrag der Vorbestellung addiert",
+        "punkte": 1
+       },
+       {
+        "text": "laufende Kosten für 12 Monate abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Amortisationsdauer in Jahren. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24.000,00 € Rückfluss je Jahr. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 2.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.7
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "64.000,00 € / 29.080,00 € je Jahr = 2,2 Jahre",
+       "mit dem Vorgabewert: 64.000,00 € / 24.000,00 € = 2,7 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Investition durch den Rückfluss je Jahr geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rentabilität der Investition (Rückfluss abzüglich Abschreibung, bezogen auf die Investition) in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24.000,00 € Rückfluss je Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 25.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 17.50
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Abschreibung 64.000,00 € / 5 = 12.800,00 € je Jahr",
+       "(29.080,00 € − 12.800,00 €) / 64.000,00 € = 25,44 %",
+       "mit dem Vorgabewert: (24.000,00 € − 12.800,00 €) / 64.000,00 € = 17,50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Abschreibung je Jahr abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Investition bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte, wie Sie die Präsentation für das Inhaberehepaar und die Filialleitungen aufbauen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Einstieg mit dem Problem aus ihrem Alltag: Preise von Hand an Waagen und Kassen, verdorbene Ware.",
+       "Wenige Zahlen in einfachen Diagrammen, z. B. Säulen für Nutzen und Kosten je Jahr, eine Linie für den kumulierten Rückfluss bis zur Amortisation; keine Fachbegriffe und keine überladenen Folien.",
+       "Am Ende Ablauf der Einführung, was sich für die Filialen ändert, und eine klare Entscheidungsfrage."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Einstieg mit dem Problem aus dem Alltag der Filialen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. wenige Zahlen in einfachen Diagrammen ohne Fachbegriffe",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Ablauf der Einführung und klare Entscheidungsfrage",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Der Inhaber wendet ein: \"Die Einsparung bei den Abschriften ist doch nur geschätzt.\" Berechnen Sie die Amortisationsdauer in Jahren, wenn nur die Hälfte dieser Einsparung eintritt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 24.000,00 € Rückfluss je Jahr. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 2.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.3
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Hälfte der Einsparung: 4.800,00 €; Rückfluss 29.080,00 € − 4.800,00 € = 24.280,00 €",
+       "64.000,00 € / 24.280,00 € = 2,6 Jahre; auch vorsichtig gerechnet bleibt die Amortisation deutlich unter der Nutzungsdauer",
+       "mit dem Vorgabewert: 64.000,00 € / (24.000,00 € − 4.800,00 €) = 3,3 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "halbe Einsparung bei den Abschriften vom jährlichen Rückfluss abgezogen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Eine Filialleiterin sagt: \"Meine Leute haben keine Zeit für Schulungen.\" Begründen Sie Ihre Antwort."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schulung ist kurz und findet in ruhigen Zeiten in der Filiale statt, z. B. vor Ladenöffnung; danach entfällt die wöchentliche Preispflege von 2,5 Stunden je Filiale, die Zeit kommt also schnell zurück."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Begründung, z. B. kurze Schulung in ruhigen Zeiten, die Preispflege entfällt danach",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u273",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 273,
+   "firma": "Varieté Lichtspiel",
+   "ausgangssituation": [
+    "Ihr Systemhaus bietet dem Varieté Lichtspiel einen Wartungsvertrag für die Medientechnik an: 6 Medienserver für die Videoprojektion, ein Steuerrechner für Licht und Ton, Netzwerk und Kasse, zusammen 14 überwachte Systeme. Vorstellungen finden an 120 Tagen im Jahr statt.",
+    "Annahmen je Jahr: Regelwartung 4-mal, je 6 Stunden vor Ort und 1 Stunde Fahrt. 10 Störungen: 40 % per Fernwartung mit je 1 Stunde, 60 % vor Ort mit je 3 Stunden und 1 Stunde Fahrt. Die Hälfte der Störungen vor Ort fällt in Vorstellungszeiten; auf alle Stunden dieser Einsätze kommt ein Zuschlag von 25 %.",
+    "Fahrtkosten 35,00 € je Einsatz vor Ort, Monitoring 12,00 € je System und Monat, Rufbereitschaft 20,00 € je Vorstellungstag."
+   ],
+   "aufgabe": {
+    "titel": "Wartungspauschale für die Medientechnik kalkulieren",
+    "punkte": 25,
+    "einleitung": [
+     "Kalkuliert wird mit einem Stundensatz von 68,00 € (Selbstkosten), 10 % Wagniszuschlag und 12 % Gewinnzuschlag."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Selbstkosten je Jahr, aufgeteilt in Personalkosten (Stunden mit Zuschlag) und Sachkosten (Fahrt, Monitoring, Rufbereitschaft), in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Personalkosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "4012,00",
+          "4.012,00",
+          "4.012",
+          "4012"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "Sachkosten je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "4766,00",
+          "4.766,00",
+          "4.766",
+          "4766"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Stunden: Regelwartung 4 · 7 h = 28 h; Fernwartung 4 · 1 h = 4 h; vor Ort 6 · 4 h = 24 h; zusammen 56 h · 68,00 € = 3.808,00 €",
+       "Zuschlag: 3 Einsätze · 4 h · 68,00 € · 25 % = 204,00 €; Personalkosten 4.012,00 €",
+       "Sachkosten: Fahrt 10 Einsätze · 35,00 € = 350,00 €; Monitoring 14 · 12,00 € · 12 = 2.016,00 €; Rufbereitschaft 120 · 20,00 € = 2.400,00 €; zusammen 4.766,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatliche Wartungspauschale in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 9.000,00 € Selbstkosten je Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 901.21,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 924.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Selbstkosten 4.012,00 € + 4.766,00 € = 8.778,00 €; Wagnis 10 %: 877,80 €; zusammen 9.655,80 €",
+       "Gewinn 12 %: 1.158,70 €; Jahrespreis 10.814,50 €; je Monat 10.814,50 € / 12 = 901,21 €",
+       "mit dem Vorgabewert: 9.000,00 € · 1,10 · 1,12 / 12 = 924,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Wagniszuschlag auf die Selbstkosten",
+        "punkte": 1
+       },
+       {
+        "text": "Gewinnzuschlag auf Selbstkosten und Wagnis",
+        "punkte": 1
+       },
+       {
+        "text": "Jahrespreis auf 12 Monate verteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Ohne Vertrag würde das Theater nach Aufwand zahlen: 115,00 € je Stunde (auch für Fahrtzeit) und 60,00 € Anfahrt je Einsatz vor Ort, ohne Zuschlag, ohne garantierte Reaktionszeit, ohne Monitoring und ohne Rufbereitschaft. Berechnen Sie die Kosten je Jahr bei gleichen Einsätzen in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 7040.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "56 h · 115,00 € = 6.440,00 €; Anfahrt 10 · 60,00 € = 600,00 €; zusammen 7.040,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "alle 56 Stunden mit 115,00 € bewertet",
+        "punkte": 1
+       },
+       {
+        "text": "Anfahrt für die 10 Einsätze vor Ort",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Eine ausgefallene Vorstellung kostet das Theater 140 Plätze zu je 20,00 €. Begründen Sie zwei Punkte: wie viele Ausfälle der Vertrag im Jahr verhindern muss, damit er sich lohnt, und welchen Nutzen er außerdem hat. Falls Sie b) oder c) nicht lösen konnten, rechnen Sie mit 11.000,00 € Jahrespreis und 7.000,00 € Kosten nach Aufwand."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Mehrkosten des Vertrags: 10.814,50 € − 7.040,00 € = 3.774,50 €; ein Ausfall kostet 2.800,00 €; 3.774,50 € / 2.800,00 € = 1,35, also lohnt sich der Vertrag schon ab 2 verhinderten Ausfällen.",
+       "Dazu kommen garantierte Reaktionszeit, Monitoring, das Störungen vor der Vorstellung erkennt, und Rufbereitschaft an Vorstellungstagen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mehrkosten aus b) und c) durch den Schaden je Ausfall geteilt, auf ganze Ausfälle aufgerundet (folgerichtig)",
+        "punkte": 3
+       },
+       {
+        "text": "weiterer Nutzen: Reaktionszeit, Monitoring oder Rufbereitschaft",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Im ersten Jahr gibt es 20 statt 10 Störungen bei gleicher Verteilung. Berechnen Sie die zusätzlichen Selbstkosten in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2318.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 weitere Störungen: 4 Fernwartungen · 1 h + 6 Einsätze vor Ort · 4 h = 28 h · 68,00 € = 1.904,00 €",
+       "Zuschlag 3 · 4 h · 68,00 € · 25 % = 204,00 €; Fahrt 6 · 35,00 € = 210,00 €; zusammen 2.318,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "zusätzliche Stunden mit dem Stundensatz bewertet",
+        "punkte": 1
+       },
+       {
+        "text": "Zuschlag und Fahrtkosten der neuen Einsätze vor Ort",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Wagnis- und Gewinnzuschlag die zusätzlichen Selbstkosten aus e) auffangen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Wagnis und Gewinn ergeben zusammen 877,80 € + 1.158,70 € = 2.036,50 €; die zusätzlichen Selbstkosten sind höher, der Vertrag bringt im ersten Jahr einen Verlust. Im Vertrag sollte ein Kontingent an Störungen stehen, darüber wird nach Aufwand abgerechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "Wagnis und Gewinn mit den Mehrkosten aus e) verglichen: reicht nicht (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u274",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 274,
+   "firma": "Konditorei Zuckerhut",
+   "ausgangssituation": [
+    "Ihr Systemhaus beschäftigt 4 Techniker. Im Januar und Februar sind wie jedes Jahr etwa 180 Technikerstunden nicht verplant. Die Löhne sind fix und fallen auch ohne Aufträge an.",
+    "Die Konditoreikette Zuckerhut mit 16 Filialen möchte 32 neue Kassen aufbauen, einrichten und das Personal einweisen lassen. Die Hardware kauft sie selbst. Sie bietet 240,00 € netto je Kasse."
+   ],
+   "aufgabe": {
+    "titel": "Kassentausch als Zusatzauftrag bewerten",
+    "punkte": 27,
+    "einleitung": [
+     "Aufwand je Kasse: 5 Technikerstunden einschließlich Fahrt. Variable Kosten je Kasse: 36,00 € Fahrtkosten und 14,00 € Kleinmaterial. Ihr Vollkosten-Stundensatz beträgt 74,00 €."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Deckungsbeitrag des Auftrags und die Vollkosten des Auftrags in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Deckungsbeitrag des Auftrags in €",
+         "art": "zahl",
+         "loesung": [
+          "6080,00",
+          "6.080,00",
+          "6.080",
+          "6080"
+         ],
+         "punkte": 3
+        },
+        {
+         "name": "Vollkosten des Auftrags in €",
+         "art": "zahl",
+         "loesung": [
+          "13440,00",
+          "13.440,00",
+          "13.440",
+          "13440"
+         ],
+         "punkte": 3
+        }
+       ]
+      },
+      "loesung": [
+       "Erlös 32 · 240,00 € = 7.680,00 €; variable Kosten 32 · (36,00 € + 14,00 €) = 1.600,00 €; Deckungsbeitrag 6.080,00 €",
+       "Vollkosten: 32 · 5 h · 74,00 € = 11.840,00 € + 1.600,00 € = 13.440,00 €; auf Vollkostenbasis ein Verlust"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Deckungsbeitrag je Technikerstunde für den Kassenauftrag und für einen Serverumzug eines Stammkunden, der 95,00 € je Stunde zahlt und 5,00 € variable Kosten je Stunde verursacht, in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Deckungsbeitrag je Technikerstunde Kassenauftrag in €",
+         "art": "zahl",
+         "loesung": [
+          "38,00",
+          "38"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Deckungsbeitrag je Technikerstunde Serverumzug in €",
+         "art": "zahl",
+         "loesung": [
+          "90,00",
+          "90"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Kassen: (240,00 € − 36,00 € − 14,00 €) / 5 h = 38,00 € je Stunde",
+       "Serverumzug: 95,00 € − 5,00 € = 90,00 € je Stunde"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Punkte: warum der Kassenauftrag trotz des Verlusts auf Vollkostenbasis sinnvoll ist, solange kein anderer Auftrag die Zeit braucht, und warum dieser Preis keine Dauerlösung ist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Löhne fallen ohnehin an und die 160 benötigten Stunden passen in die 180 freien Stunden; jeder Preis über 50,00 € je Kasse bringt einen Deckungsbeitrag, der Fixkosten deckt.",
+       "Dauerhaft muss der Preis die Vollkosten decken, sonst entsteht ein Verlust, sobald die Techniker ausgelastet sind."
+      ],
+      "hinweise": [
+       {
+        "text": "freie Stunden und fixe Löhne: positiver Deckungsbeitrag deckt Fixkosten",
+        "punkte": 3
+       },
+       {
+        "text": "dauerhaft müssen die Vollkosten gedeckt sein",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Der Stammkunde aus b) meldet den Serverumzug im Februar mit 60 Stunden an. Der Umzug lässt sich nicht teilen, und beide Aufträge passen nicht zusammen in die freie Zeit. Berechnen Sie die neue Preisuntergrenze je Kasse in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 218.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Deckungsbeitrag Serverumzug: 60 · (95,00 € − 5,00 €) = 5.400,00 €; er entfällt bei Annahme des Kassenauftrags",
+       "je Kasse 5.400,00 € / 32 = 168,75 €; Preisuntergrenze 36,00 € + 14,00 € + 168,75 € = 218,75 €; der Preis von 240,00 € liegt darüber, der Kassenauftrag bleibt besser"
+      ],
+      "hinweise": [
+       {
+        "text": "verdrängter Deckungsbeitrag des Serverumzugs",
+        "punkte": 1
+       },
+       {
+        "text": "auf die 32 Kassen verteilt",
+        "punkte": 1
+       },
+       {
+        "text": "zu den variablen Kosten je Kasse addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, welcher Anteil der Personalkosten für die Kassenmontage durch den Deckungsbeitrag gedeckt wird, in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 6.000,00 € Deckungsbeitrag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 51.35,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50.68
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Personalkosten 32 · 5 h · 74,00 € = 11.840,00 €",
+       "6.080,00 € / 11.840,00 € = 51,35 %",
+       "mit dem Vorgabewert: 6.000,00 € / 11.840,00 € = 50,68 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Personalkosten der 160 Stunden",
+        "punkte": 1
+       },
+       {
+        "text": "Deckungsbeitrag auf die Personalkosten bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Risiken, wenn Sie Aufträge unter den Vollkosten annehmen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Kunde erwartet den niedrigen Preis auch künftig; spätere Preiserhöhungen sind schwer durchzusetzen.",
+       "Werden die Techniker durch andere Aufträge ausgelastet, verdrängt der billige Auftrag besser bezahlte Arbeit; auf Dauer entstehen Verluste."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko, z. B. Kunde erwartet den niedrigen Preis auch künftig",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Risiko, z. B. verdrängt später besser bezahlte Aufträge",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
