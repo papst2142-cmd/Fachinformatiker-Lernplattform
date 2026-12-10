@@ -7,9 +7,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 1,
-   "firma": "Kartonagenwerk Faltkunst GmbH",
+   "firma": "Kartonagenwerk Knickfalz GmbH",
    "ausgangssituation": [
-    "Am Montagmorgen stellt die IT der Kartonagenwerk Faltkunst GmbH fest, dass auf dem Fileserver alle Dateien die Endung .crypto tragen; auf jedem Laufwerk liegt ein Erpresserschreiben. Auf dem Fileserver liegen auch Kundendaten. Die nächtliche Sicherung liegt auf einem NAS im selben Netz."
+    "Am Montagmorgen stellt die IT der Kartonagenwerk Knickfalz GmbH fest, dass auf dem Fileserver alle Dateien die Endung .crypto tragen; auf jedem Laufwerk liegt ein Erpresserschreiben. Auf dem Fileserver liegen auch Kundendaten. Die nächtliche Sicherung liegt auf einem NAS im selben Netz."
    ],
    "aufgabe": {
     "titel": "Ransomware-Vorfall und Reaktion nach BSI",
@@ -378,9 +378,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 4,
-   "firma": "Reisebüro Fernweh GmbH",
+   "firma": "Reisebüro Kofferband GmbH",
    "ausgangssituation": [
-    "Mehrere Mitarbeiter der Reisebüro Fernweh GmbH haben eine E-Mail erhalten, die angeblich von der IT stammt und zur Anmeldung auf einer nachgebauten Login-Seite auffordert. Zwei Mitarbeiter haben ihre Zugangsdaten eingegeben."
+    "Mehrere Mitarbeiter der Reisebüro Kofferband GmbH haben eine E-Mail erhalten, die angeblich von der IT stammt und zur Anmeldung auf einer nachgebauten Login-Seite auffordert. Zwei Mitarbeiter haben ihre Zugangsdaten eingegeben."
    ],
    "aufgabe": {
     "titel": "Phishing-Angriff auf Mitarbeiter",
@@ -4448,9 +4448,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 48,
-   "firma": "Messgerätebau Präzis GmbH",
+   "firma": "Messgerätebau Skalenstrich GmbH",
    "ausgangssituation": [
-    "Die Messgerätebau Präzis GmbH möchte eigene Zertifikate für interne Webserver und für die WLAN-Anmeldung per 802.1X ausstellen. Sie plant eine zweistufige PKI mit einer Root-CA und einer ausstellenden CA (Issuing CA)."
+    "Die Messgerätebau Skalenstrich GmbH möchte eigene Zertifikate für interne Webserver und für die WLAN-Anmeldung per 802.1X ausstellen. Sie plant eine zweistufige PKI mit einer Root-CA und einer ausstellenden CA (Issuing CA)."
    ],
    "aufgabe": {
     "titel": "Interne PKI für Server und WLAN aufbauen",
@@ -4775,7 +4775,7 @@
    "herkunft": 53,
    "firma": "Softwarehaus Zeilensprung GmbH",
    "ausgangssituation": [
-    "Bei einem Angriff auf eine alte Anwendung der Softwarehaus Zeilensprung GmbH wurden Passwort-Hashes erbeutet. Die Passwörter sind 8 Zeichen lang und bestehen aus 62 möglichen Zeichen (Groß- und Kleinbuchstaben, Ziffern). Sie wurden ungesalzen mit MD5 gespeichert."
+    "Bei einem Angriff auf eine alte Anwendung der Softwarehaus Zeilensprung GmbH wurden Passwort-Hashes erbeutet. Betroffen sind 20.000 Konten; die Passwörter wurden ungesalzen mit MD5 gespeichert. Der Angreifer nutzt ein Wörterbuch mit 2 Milliarden möglichen Passwörtern."
    ],
    "aufgabe": {
     "titel": "Gestohlene Passwort-Hashes bewerten",
@@ -4788,22 +4788,22 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl aller möglichen Passwörter."
+       "Berechnen Sie die Dauer, das ganze Wörterbuch mit MD5 ohne Salt gegen alle Konten zu prüfen, in Sekunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Passwörter",
-       "ergebnis": 218340105584896,
+       "einheit": "s",
+       "ergebnis": 0.04,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "62^8 = 218.340.105.584.896 Passwörter"
+       "Ohne Salt genügt ein Durchlauf für alle Konten: 2.000.000.000 / 50.000.000.000 je s = 0,04 s"
       ],
       "hinweise": [
        {
-        "text": "62 hoch 8",
+        "text": "ein Durchlauf für alle Konten",
         "punkte": 1
        }
       ]
@@ -4812,23 +4812,23 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer für das Durchprobieren aller Passwörter mit MD5 in Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Wären die Hashes gesalzen, bräuchte jedes Konto einen eigenen Durchlauf. Berechnen Sie dafür die Dauer mit MD5 in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 72.78,
+       "ergebnis": 13.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "218.340.105.584.896 / 50.000.000.000 = 4.366,80 s",
-       "4.366,80 s / 60 = 72,78 min"
+       "2.000.000.000 · 20.000 = 40.000.000.000.000 Berechnungen",
+       "/ 50.000.000.000 je s = 800 s; 800 s / 60 = 13,33 min"
       ],
       "hinweise": [
        {
-        "text": "Anzahl durch 50 Milliarden je Sekunde geteilt",
+        "text": "je Konto ein eigener Durchlauf",
         "punkte": 1
        },
        {
@@ -4841,23 +4841,23 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer für das Durchprobieren aller Passwörter mit bcrypt in Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Dauer mit Salt und bcrypt für alle Konten in Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Jahre",
-       "ergebnis": 138.47,
+       "ergebnis": 25.37,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "218.340.105.584.896 / 50.000 = 4.366.802.111,70 s",
-       "4.366.802.111,70 s / (365 · 86.400 s) = 138,47 Jahre"
+       "40.000.000.000.000 / 50.000 je s = 800.000.000 s",
+       "800.000.000 s / (365 · 86.400 s) = 25,37 Jahre"
       ],
       "hinweise": [
        {
-        "text": "Anzahl durch 50.000 je Sekunde geteilt",
+        "text": "Berechnungen durch 50.000 je Sekunde geteilt",
         "punkte": 1
        },
        {
@@ -4925,7 +4925,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "bcrypt und Argon2 sind absichtlich langsam (und Argon2 speicherintensiv). Für die Anmeldung fällt das nicht auf, beim Durchprobieren von Billionen Kombinationen steigt die Dauer aber von Minuten auf Jahre (siehe a)."
+       "bcrypt und Argon2 sind absichtlich langsam (und Argon2 speicherintensiv). Für die Anmeldung fällt das nicht auf, beim Durchprobieren vieler Kandidaten steigt die Dauer aber von Minuten auf Jahre (siehe a)."
       ],
       "hinweise": [
        {
@@ -7751,7 +7751,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie beide Speicherarten, NAS und SAN, mit Zugriffsart und Protokollen."
+       "Erläutern Sie beide Speicherarten, NAS und SAN, mit ihrer Zugriffsart."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7760,8 +7760,8 @@
        "zeilen": 7
       },
       "loesung": [
-       "NAS arbeitet dateibasiert: Das Gerät verwaltet das Dateisystem selbst, Clients greifen per SMB oder NFS über das LAN auf Freigaben zu.",
-       "SAN arbeitet blockbasiert: Server sehen LUNs wie lokale Platten und formatieren sie selbst; Protokolle sind iSCSI oder Fibre Channel, meist in einem eigenen Speichernetz."
+       "NAS arbeitet dateibasiert: Das Gerät verwaltet das Dateisystem selbst, Clients greifen über das LAN auf Freigaben zu.",
+       "SAN arbeitet blockbasiert: Server sehen LUNs wie lokale Platten und formatieren sie selbst, meist über ein eigenes Speichernetz."
       ],
       "hinweise": [
        {
@@ -7769,7 +7769,7 @@
         "punkte": 3
        },
        {
-        "text": "SAN: blockbasiert, iSCSI/Fibre Channel, LUNs",
+        "text": "SAN: blockbasiert, Server sehen LUNs wie lokale Platten",
         "punkte": 3
        }
       ]
@@ -10648,9 +10648,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 100,
-   "firma": "Fensterbau Glasklar GmbH",
+   "firma": "Fensterbau Rahmenblick GmbH",
    "ausgangssituation": [
-    "Bei einem Penetrationstest der Fensterbau Glasklar GmbH wurde auf einem Client der Passwort-Hash des lokalen Administratorkontos ausgelesen. Weil alle 300 Clients per Image mit demselben Passwort installiert wurden, konnte sich der Tester damit auf allen Clients und zwei Servern anmelden.",
+    "Bei einem Penetrationstest der Fensterbau Rahmenblick GmbH wurde auf einem Client der Passwort-Hash des lokalen Administratorkontos ausgelesen. Weil alle 300 Clients per Image mit demselben Passwort installiert wurden, konnte sich der Tester damit auf allen Clients und zwei Servern anmelden.",
     "Domänen-Admins melden sich außerdem regelmäßig an Clients an, um Software zu installieren."
    ],
    "aufgabe": {
@@ -13436,7 +13436,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Mischung für den Betrieb am günstigsten ist."
+       "Begründen Sie, welche der drei Möglichkeiten für den Betrieb am günstigsten ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -13445,11 +13445,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "In der Produktion nutzen drei Personen ein Gerät, dort ist die Device-CAL günstiger; in der Verwaltung nutzt eine Person zwei Geräte, dort ist die User-CAL günstiger. Die Mischung wählt je Bereich die passende Art."
+       "Die Mischung: In der Produktion nutzen drei Personen ein Gerät, dort ist die Device-CAL günstiger; in der Verwaltung nutzt eine Person zwei Geräte, dort ist die User-CAL günstiger. Die Mischung wählt je Bereich die passende Art."
       ],
       "hinweise": [
        {
-        "text": "je Bereich die Art mit weniger Lizenzen gewählt (Produktion je Gerät, Verwaltung je Person)",
+        "text": "Mischung, weil je Bereich die Art mit weniger Lizenzen gewählt wird (Produktion je Gerät, Verwaltung je Person)",
         "punkte": 3
        }
       ]
@@ -13698,7 +13698,7 @@
        "Firmware-Updates",
        "Support-Hotline und Meldeweg",
        "Laufzeit, Kündigung und Preisanpassung",
-       "Verbleib defekter Datenträger beim Kunden"
+       "Ersatzgerät während der Reparatur"
       ]
      },
      {
@@ -13925,7 +13925,7 @@
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Risiken oder versteckte Kosten der Thin-Client-Lösung."
+       "Nennen Sie drei Risiken oder versteckte Kosten der Thin-Client-Lösung außer der Abhängigkeit vom Terminalserver."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -13933,8 +13933,6 @@
        "form": "angaben"
       },
       "loesung": [
-       "Terminalserver als zentraler Ausfallpunkt",
-       "Redundanz für den Server kostet zusätzlich",
        "grafiklastige Anwendungen und Videokonferenzen laufen schlechter",
        "Scanner oder Signaturpads funktionieren nicht immer",
        "kein Arbeiten ohne Netz",
@@ -14095,7 +14093,7 @@
        "nötige Nettoeinsparung 14.000 € / 2 = 7.000 € je Jahr",
        "plus Wartung: 9.000 € je Jahr",
        "je Installation 40 / 60 h · 55 € = 36,67 €",
-       "9.000 € / 36,67 € = 245,5, aufgerundet 246 Installationen"
+       "9.000 € / 36,666… € = 245,45, aufgerundet 246 Installationen"
       ],
       "hinweise": [
        {
@@ -14293,9 +14291,9 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Werte zum Angebot des Neukunden in Euro, die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Werte zum Angebot des Neukunden und die langfristige Preisuntergrenze bei dann 640 Arbeitsplätzen in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 6,
+      "punkte": 5,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -14324,14 +14322,6 @@
          "punkte": 1
         },
         {
-         "name": "kurzfristige Preisuntergrenze je Arbeitsplatz in €",
-         "art": "zahl",
-         "loesung": [
-          "33"
-         ],
-         "punkte": 1
-        },
-        {
          "name": "langfristige Preisuntergrenze je Arbeitsplatz in €",
          "art": "zahl",
          "loesung": [
@@ -14345,7 +14335,6 @@
        "42 € − 33 € = 9 €",
        "120 · 9 € = 1.080 €",
        "1.920 € + 1.080 € = 3.000 €",
-       "kurzfristig: variable Kosten 33 €",
        "langfristig: 33 € + 6.400 € / 640 = 33 € + 10 € = 43 €"
       ]
      },
@@ -14375,10 +14364,10 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Risiken des niedrigeren Preises für das Systemhaus."
+       "Nennen Sie drei Risiken des niedrigeren Preises für das Systemhaus."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -14440,7 +14429,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Nach zwei gescheiterten Reparaturen behält die Praxis das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie die Beträge netto in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Die Praxis behält das Gerät und mindert den Preis. Ein mangelfreies NAS wäre 2.500 € wert, das defekte 2.000 €. Ergänzen Sie die Beträge netto in Euro. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -14540,7 +14529,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Laufwerke bei der Reparatur in der Praxis bleiben."
+       "Begründen Sie, warum die Praxis trotz der Gewährleistung einen Ersatzplan für den Ausfall des NAS braucht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -14549,11 +14538,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Auf den Laufwerken liegen Patientendaten (besonders schützenswerte Gesundheitsdaten). Für die Reparatur der Backplane werden sie nicht gebraucht; sie bleiben deshalb unter der Kontrolle der Praxis."
+       "Die Gewährleistung regelt nur die Beseitigung des Mangels, nicht wie schnell. Während Prüfung und Reparatur läuft die Datensicherung nicht; die Praxis braucht deshalb ein Ersatzgerät oder einen zweiten Sicherungsweg."
       ],
       "hinweise": [
        {
-        "text": "Patientendaten bleiben unter Kontrolle der Praxis, Laufwerke für die Reparatur nicht nötig",
+        "text": "Gewährleistung ohne Zeitzusage, Sicherung fällt während der Reparatur aus",
         "punkte": 3
        }
       ]
@@ -14619,27 +14608,21 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "begruenden",
+      "operator": "nennen",
       "text": [
-       "Begründen Sie, welches Angebot nicht gewertet wird."
+       "Nennen Sie zwei Angaben zum Angebot, das nicht gewertet wird: das Angebot und das nicht erfüllte Ausschlusskriterium."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 2,
+      "angaben": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "angaben"
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Angebot C wird ausgeschlossen, weil es das Ausschlusskriterium \"Vor-Ort-Service in 4 Stunden\" nicht erfüllt, obwohl es das günstigste Angebot ist."
-      ],
-      "hinweise": [
-       {
-        "text": "Angebot C wegen des nicht erfüllten Ausschlusskriteriums",
-        "punkte": 3
-       }
+       "Angebot C",
+       "Vor-Ort-Service in 4 Stunden nicht erfüllt"
       ]
      },
      {
@@ -14735,10 +14718,10 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Möglichkeiten, die die Bieter vor Ablauf der Angebotsfrist hatten."
+       "Nennen Sie drei Möglichkeiten, die die Bieter vor Ablauf der Angebotsfrist hatten."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -15048,7 +15031,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum eine Verkürzung von D nach der Verkürzung von C keinen Zeitgewinn mehr bringt."
+       "Erläutern Sie, warum nach jeder Verkürzung eines Vorgangs der kritische Pfad neu ermittelt werden muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15057,11 +15040,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Nach der Verkürzung von C sind die Wege über B und über C und D gleich lang (beide 17 Tage bis F). F wartet auf beide Vorgänger; solange B nicht kürzer wird, beginnt F nicht früher, auch wenn D kürzer ist."
+       "Wird ein kritischer Vorgang kürzer, kann ein anderer Weg gleich lang oder länger werden und selbst kritisch sein. Eine weitere Verkürzung auf dem alten Pfad bringt dann keinen Zeitgewinn; man muss den Weg verkürzen, der jetzt die Dauer bestimmt."
       ],
       "hinweise": [
        {
-        "text": "zwei gleich lange kritische Wege, B nicht verkürzbar, F wartet auf den späteren Vorgänger",
+        "text": "anderer Weg kann kritisch werden, Verkürzung am alten Pfad dann ohne Wirkung",
         "punkte": 3
        }
       ]
@@ -15585,7 +15568,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Maßnahme gegen R2 trotz des negativen Nutzens sinnvoll sein kann."
+       "Begründen Sie, warum eine Maßnahme mit negativem Nutzen in dieser Rechnung trotzdem sinnvoll sein kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15594,11 +15577,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Verlust ist klein und beruht auf Schätzungen. Hängt das Wissen an einer Person, bleibt das Unternehmen auch nach dem Projekt verwundbar; eine eingearbeitete Vertretung verbessert dauerhaft die Betriebssicherheit."
+       "Der rechnerische Verlust ist meist klein und beruht auf Schätzungen. Bei R2 gilt: Hängt das Wissen an einer Person, bleibt das Unternehmen auch nach dem Projekt verwundbar; eine eingearbeitete Vertretung verbessert dauerhaft die Betriebssicherheit."
       ],
       "hinweise": [
        {
-        "text": "Schätzwerte und dauerhafter Nutzen der Vertretung über das Projekt hinaus",
+        "text": "Schätzwerte und dauerhafter Nutzen über das Projekt hinaus",
         "punkte": 3
        }
       ]
@@ -15623,58 +15606,72 @@
      "titel": "Gesammelte Arbeitspakete",
      "spalten": [
       "Arbeitspaket",
+      "Phase",
       "Aufwand in PT"
      ],
      "zeilen": [
       [
        "Ist-Aufnahme der Supportprozesse",
+       "Analyse",
        "3"
       ],
       [
        "Anforderungen festlegen",
+       "Analyse",
        "4"
       ],
       [
        "Produktauswahl",
+       "Analyse",
        "3"
       ],
       [
        "Server bereitstellen",
+       "Realisierung",
        "2"
       ],
       [
        "Installation und Konfiguration",
+       "Realisierung",
        "5"
       ],
       [
        "Anbindung an das Active Directory",
+       "Realisierung",
        "2"
       ],
       [
        "E-Mail-Anbindung",
+       "Realisierung",
        "1"
       ],
       [
        "Test",
+       "Einführung",
        "3"
       ],
       [
        "Schulung der Supportmitarbeiter",
+       "Einführung",
        "2"
       ],
       [
        "Anleitung für Anwender",
+       "Einführung",
        "1"
       ],
       [
        "Inbetriebnahme und Abnahme",
+       "Einführung",
        "1"
       ],
       [
        "Dokumentation",
+       "Abschluss",
        "2"
       ],
       [
+       "Projektmanagement",
        "Projektmanagement",
        "3"
       ]
@@ -16408,7 +16405,6 @@
       },
       "loesung": [
        "der Umfang wächst schleichend (Scope Creep)",
-       "Gewinn sinkt, weil das Systemhaus die Mehrkosten trägt",
        "Termine geraten in Gefahr",
        "Gewährleistung und Abnahme sind für nicht vereinbarte Leistungen unklar",
        "die Dokumentation stimmt nicht mehr",
@@ -16675,7 +16671,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie vier weitere Inhalte des Projektabschlussberichts."
+       "Nennen Sie vier weitere Inhalte des Projektabschlussberichts außer den Lessons Learned."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -16688,8 +16684,7 @@
        "Abnahmeprotokoll",
        "Ursachen der Abweichungen",
        "Übergabe an den Betrieb (Dokumentation, Zuständigkeiten, Wartungsverträge)",
-       "Bewertung der Zusammenarbeit",
-       "Lessons Learned"
+       "Bewertung der Zusammenarbeit"
       ]
      },
      {
@@ -17449,9 +17444,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 137,
-   "firma": "Maschinenbau Fräswerk GmbH",
+   "firma": "Maschinenbau Spanwinkel GmbH",
    "ausgangssituation": [
-    "Die Maschinenbau Fräswerk GmbH mit 120 Mitarbeitern will eine Cyberversicherung abschließen (Prämie 6.800 € je Jahr, Selbstbehalt 5.000 € je Schadenfall). Für die Betriebsunterbrechung gilt eine zeitliche Selbstbeteiligung von 12 Stunden.",
+    "Die Maschinenbau Spanwinkel GmbH mit 120 Mitarbeitern will eine Cyberversicherung abschließen (Prämie 6.800 € je Jahr, Selbstbehalt 5.000 € je Schadenfall). Für die Betriebsunterbrechung gilt eine zeitliche Selbstbeteiligung von 12 Stunden.",
     "Der Versicherer verlangt als Obliegenheiten: MFA für alle Fernzugriffe und Admin-Konten, offline oder unveränderbar gespeicherte Backups und das Einspielen kritischer Sicherheitsupdates innerhalb von 14 Tagen.",
     "Ist-Zustand: MFA nur für das VPN, Backups auf einem NAS im Firmennetz, ein Server mit einem Betriebssystem ohne Herstellerunterstützung."
    ],
@@ -18007,7 +18002,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum bei RAID 6 jede SSD mehr schreibt als bei RAID 10."
+       "Erläutern Sie die Schreibverstärkung (Write Amplification) innerhalb einer SSD."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18016,11 +18011,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bei RAID 10 wird jeder Block nur auf die beiden Spiegel geschrieben. Bei RAID 6 müssen für jeden kleinen Schreibvorgang auch die beiden Paritätsblöcke neu berechnet und geschrieben werden; die Gesamtmenge steigt von zweifach auf dreifach."
+       "Eine SSD kann Speicherzellen nur blockweise löschen. Um Seiten zu ändern, kopiert der Controller noch gültige Daten um (Garbage Collection); dadurch schreibt die SSD intern mehr, als der Server sendet, und verschleißt schneller."
       ],
       "hinweise": [
        {
-        "text": "zusätzliche Paritätsblöcke bei jedem Schreibvorgang (dreifach statt zweifach)",
+        "text": "internes Umkopieren beim blockweisen Löschen, mehr Schreiblast als vom Server gesendet",
         "punkte": 3
        }
       ]
@@ -18461,9 +18456,9 @@
    "bereich": "b1",
    "thema": "IT-Sicherheit",
    "herkunft": 157,
-   "firma": "Pflegeheim Herbstzeit GmbH",
+   "firma": "Pflegeheim Teetassenhof GmbH",
    "ausgangssituation": [
-    "Die Pflegeheim Herbstzeit GmbH verlegt ihre IT aus einem Abstellraum in einen eigenen Serverraum. Dort laufen 3 Server mit je 450 W, 1 Speichersystem mit 500 W, 2 Switches mit je 120 W und 1 Firewall mit 80 W (gemessene Dauerleistung)."
+    "Die Pflegeheim Teetassenhof GmbH verlegt ihre IT aus einem Abstellraum in einen eigenen Serverraum. Dort laufen 3 Server mit je 450 W, 1 Speichersystem mit 500 W, 2 Switches mit je 120 W und 1 Firewall mit 80 W (gemessene Dauerleistung)."
    ],
    "aufgabe": {
     "titel": "Neuen Serverraum eines Pflegeheims absichern",
@@ -18669,7 +18664,7 @@
    "herkunft": 169,
    "firma": "Architekturbüro Zirkel & Liebig",
    "ausgangssituation": [
-    "Das NAS der Architekturbüro Zirkel & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
+    "Das NAS des Architekturbüros Zirkel & Liebig hat acht Schächte. Belegt sind vier Festplatten zu je 8 TB im RAID 5, das Volume ist zu 92 % gefüllt. Die Daten wachsen um 3 TB im Jahr, das Volume soll höchstens zu 80 % gefüllt werden. Festplatten kosten 190 € (8 TB) bzw. 330 € (16 TB)."
    ],
    "anlagen": [
     {
@@ -18943,7 +18938,7 @@
     "titel": "Wiederherstellung aus dem Cloud-Backup gegen das RTO prüfen",
     "punkte": 20,
     "einleitung": [
-     "Zusätzlich soll ein NAS vor Ort eine Kopie aufnehmen; es liest mit 400 MB/s."
+     "Zusätzlich soll ein NAS vor Ort eine Kopie aufnehmen; es ist mit 10 GbE an den Server angebunden und liest mit 400 MB/s."
     ],
     "teile": [
      {
@@ -18993,7 +18988,7 @@
       ],
       "hinweise": [
        {
-        "text": "22,22 h gegen 12 h verglichen, dazu Zeit für Hardware und Prüfung",
+        "text": "Dauer aus a mit dem RTO verglichen, dazu Zeit für Hardware und Prüfung",
         "punkte": 3
        }
       ]
@@ -19342,14 +19337,14 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Nutzkapazität für RAID 5 und RAID 6 aus denselben Platten in TB und die Dauer des Rebuilds nach dem richtigen Tausch in Stunden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie für den Rebuild nach dem richtigen Tausch die gelesene und die geschriebene Datenmenge in TB und die Dauer in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "RAID 5: Nutzkapazität in TB",
+         "name": "gelesene Datenmenge in TB",
          "art": "zahl",
          "loesung": [
           "12"
@@ -19357,10 +19352,10 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: Nutzkapazität in TB",
+         "name": "geschriebene Datenmenge in TB",
          "art": "zahl",
          "loesung": [
-          "8"
+          "4"
          ],
          "punkte": 1
         },
@@ -19375,8 +19370,8 @@
        ]
       },
       "loesung": [
-       "RAID 5: (4 − 1) · 4 TB = 12 TB",
-       "RAID 6: (4 − 2) · 4 TB = 8 TB",
+       "gelesen: die drei verbliebenen Platten vollständig, 3 · 4 TB = 12 TB",
+       "geschrieben: die neue Platte vollständig, 4 TB",
        "4.000.000 MB / 120 MB/s = 33.333 s = 9,26 h"
       ]
      },
@@ -19418,7 +19413,6 @@
        "vor dem Ziehen Locate-LED einschalten und Seriennummer abgleichen",
        "Schächte beschriften",
        "Vier-Augen-Prinzip an produktiven Systemen",
-       "Hot-Spare-Platte, damit der Rebuild automatisch startet",
        "Ersatzplatten vorrätig halten",
        "vor dem Eingriff die letzte Sicherung prüfen"
       ]
@@ -19539,7 +19533,12 @@
        "einheit": "TB",
        "ergebnis": 93.31,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 93.3
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Rechnen Sie mit dem gerundeten Bedarf für 72 Stunden aus a), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
        "30 Tage = 720 h, das Zehnfache von 72 h",
@@ -19638,7 +19637,7 @@
     "titel": "Terminalserver für ein Callcenter dimensionieren",
     "punkte": 20,
     "einleitung": [
-     "Jede VM erhält 8 vCPU und 36 GB RAM, davon 4 GB für das Betriebssystem. Eine VM soll ausfallen oder gewartet werden dürfen (N+1). Vereinfacht kostet eine Zugriffslizenz (RDS-CAL) 110 €."
+     "Jede VM erhält 8 vCPU und 36 GB RAM, davon 4 GB für das Betriebssystem. Eine VM soll ausfallen oder gewartet werden dürfen (N+1)."
     ],
     "teile": [
      {
@@ -19736,49 +19735,49 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Lizenzkosten in Euro. Runden Sie auf zwei Nachkommastellen."
+       "Im Normalbetrieb laufen alle VMs aus b) und teilen sich 120 Sitzungen gleichmäßig. Ergänzen Sie die Last je VM (Auslastung in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "mit Benutzer-CALs in €",
+         "name": "Sitzungen je VM im Normalbetrieb (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "19800"
+          "30"
          ],
          "punkte": 1
         },
         {
-         "name": "mit Geräte-CALs in €",
+         "name": "CPU-Auslastung je VM in %",
          "art": "zahl",
          "loesung": [
-          "13200"
+          "75"
          ],
          "punkte": 1
         },
         {
-         "name": "Ersparnis mit Geräte-CALs in €",
+         "name": "RAM-Auslastung je VM in %",
          "art": "zahl",
          "loesung": [
-          "6600"
+          "44,44"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Benutzer-CALs: 180 · 110 € = 19.800 €",
-       "Geräte-CALs: 120 · 110 € = 13.200 €",
-       "Ersparnis 6.600 €"
+       "120 / 4 = 30 Sitzungen",
+       "CPU: 30 · 0,2 vCPU / 8 vCPU = 75 %",
+       "RAM: (4 GB + 30 · 0,4 GB) / 36 GB = 16 / 36 = 44,44 %"
       ]
      },
      {
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, unter welcher Bedingung die Geräte-CALs günstig bleiben."
+       "Begründen Sie, warum nach dem Ausfall einer VM die CPU zum Engpass wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19787,11 +19786,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Zwei Schichten teilen sich dieselben festen Arbeitsplätze. Das bleibt nur günstig, solange niemand von weiteren Geräten zugreift (z. B. aus dem Homeoffice); dann wären zusätzliche Lizenzen nötig."
+       "Die übrigen drei VMs tragen dann je 40 Sitzungen und erreichen damit die volle CPU-Leistung; für Lastspitzen bleibt keine Reserve, der Arbeitsspeicher wäre dagegen nur etwa zur Hälfte belegt."
       ],
       "hinweise": [
        {
-        "text": "nur feste, geteilte Geräte, keine Zugriffe von weiteren Geräten",
+        "text": "verbliebene VMs an der CPU-Grenze, keine Reserve für Lastspitzen",
         "punkte": 3
        }
       ]
