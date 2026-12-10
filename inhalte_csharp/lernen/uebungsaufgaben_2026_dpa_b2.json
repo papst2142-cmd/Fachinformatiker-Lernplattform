@@ -22970,6 +22970,3115 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u570",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 570,
+   "firma": "Hanse Paket",
+   "ausgangssituation": [
+    "Der regionale Zustelldienst Hanse Paket betreibt fünf Paketstationen. Jede Station meldet regelmäßig die Zahl freier Fächer, die Kunden-App zeigt diese Zahl an. Kunden beklagen, dass sie zu vollen Stationen geschickt werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabellen station und meldung",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "station",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "PS1",
+         "Markt"
+        ],
+        [
+         "PS2",
+         "Bahnhof"
+        ],
+        [
+         "PS3",
+         "Hafen"
+        ],
+        [
+         "PS4",
+         "Uni"
+        ],
+        [
+         "PS5",
+         "Klinik"
+        ]
+       ]
+      },
+      {
+       "name": "meldung",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "station_id",
+         "typ": "TEXT",
+         "fk": "station.id"
+        },
+        {
+         "name": "zeitpunkt",
+         "typ": "TEXT"
+        },
+        {
+         "name": "freie_faecher",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "PS1",
+         "2026-10-20 11:20:00",
+         4
+        ],
+        [
+         2,
+         "PS1",
+         "2026-10-20 11:50:00",
+         2
+        ],
+        [
+         3,
+         "PS2",
+         "2026-10-20 10:05:00",
+         7
+        ],
+        [
+         4,
+         "PS4",
+         "2026-10-20 11:29:00",
+         0
+        ],
+        [
+         5,
+         "PS4",
+         "2026-10-20 11:31:00",
+         1
+        ],
+        [
+         6,
+         "PS5",
+         "2026-10-20 11:30:00",
+         3
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Veraltete Statusmeldungen der Paketstationen eines Zustelldienstes erkennen",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabellen station und meldung. Eine Statusmeldung gilt als aktuell, wenn sie höchstens 30 Minuten alt ist. Prüfzeitpunkt ist 2026-10-20 12:00:00."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie mit datetime eine SQL-Abfrage, die je Station die letzte Meldung ermittelt und alle Stationen ausgibt, deren letzte Meldung älter als 30 Minuten ist oder fehlt (Spalten id, letzte)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s LEFT JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) IS NULL OR MAX(m.zeitpunkt) < datetime('2026-10-20 12:00:00', '-30 minutes')",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) < datetime('2026-10-20 12:00:00', '-30 minutes')",
+        "SELECT s.id, MAX(m.zeitpunkt) AS letzte FROM station s LEFT JOIN meldung m ON m.station_id = s.id GROUP BY s.id HAVING MAX(m.zeitpunkt) IS NULL OR MAX(m.zeitpunkt) <= datetime('2026-10-20 12:00:00', '-30 minutes')"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT s.id, MAX(m.zeitpunkt) AS letzte",
+       "FROM station s LEFT JOIN meldung m ON m.station_id = s.id",
+       "GROUP BY s.id",
+       "HAVING MAX(m.zeitpunkt) IS NULL",
+       "  OR MAX(m.zeitpunkt) < datetime('2026-10-20 12:00:00', '-30 minutes');",
+       "Ergebnis: PS2 (letzte Meldung 10:05) und PS3 (keine Meldung). Der LEFT JOIN sorgt dafür, dass PS3 ohne Meldung überhaupt erscheint."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN und IS NULL für Stationen ohne Meldung",
+        "punkte": 1
+       },
+       {
+        "text": "Grenze mit datetime und '-30 minutes'",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Alter der letzten Meldung in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Station",
+        "Alter in min"
+       ],
+       "zeilen": [
+        [
+         "PS1",
+         "10"
+        ],
+        [
+         "PS2",
+         {
+          "loesung": [
+           "115"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "PS3",
+         "keine Meldung"
+        ],
+        [
+         "PS4",
+         {
+          "loesung": [
+           "29"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "PS5",
+         {
+          "loesung": [
+           "30"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "PS2: 12:00 - 10:05 = 115 min. PS4: letzte Meldung 11:31, also 29 min. PS5: 12:00 - 11:30 = 30 min."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil aktueller Stationen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 60,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aktuell sind PS1, PS4 und PS5: 3 von 5 = 60 %"
+      ],
+      "hinweise": [
+       {
+        "text": "PS3 ohne Meldung als nicht aktuell gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob PS5 als aktuell gilt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "PS5 ist mit genau 30 Minuten noch aktuell, weil die Regel höchstens 30 Minuten erlaubt; die Abfrage findet deshalb nur echte Überschreitungen mit kleiner als."
+      ],
+      "hinweise": [
+       {
+        "text": "genau 30 Minuten, höchstens 30 erlaubt, aktuell",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: was die App zu jeder Zahl anzeigt und wie sie mit einer veralteten Meldung umgeht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die App zeigt zu jeder Zahl den Zeitpunkt der Meldung an, etwa Stand 10:05 Uhr.",
+       "Ist die Meldung älter als 30 Minuten, zeigt sie statt der Zahl einen Hinweis, dass der Stand unbekannt ist, und empfiehlt die Station nicht mehr automatisch."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt der Meldung anzeigen",
+        "punkte": 2
+       },
+       {
+        "text": "bei veralteter Meldung Hinweis statt Zahl, keine Empfehlung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine technische Maßnahme an der Quelle, die fehlende Meldungen schnell erkennbar macht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jede Station sendet zusätzlich alle fünf Minuten ein Lebenszeichen (Heartbeat), auch wenn sich nichts ändert; bleibt es aus, alarmiert das System die Technik. Bei Netzausfall puffert die Station ihre Meldungen und sendet sie nach."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Lebenszeichen in festen Abständen mit Alarm, wenn es ausbleibt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u571",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 571,
+   "firma": "Möbelwerkstätten Eichberg KG",
+   "ausgangssituation": [
+    "Die Möbelwerkstätten Eichberg KG führen ein neues ERP-System ein. Für die Übernahme des Artikelstamms mit 4 000 Artikeln wurden Abnahmekriterien vereinbart. Die Geschäftsführung fragt, ob die Übernahme wie geplant stattfinden kann."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis des Probelaufs",
+     "spalten": [
+      "Prüfung",
+      "Ergebnis Probelauf",
+      "Abnahmekriterium"
+     ],
+     "zeilen": [
+      [
+       "Bezeichnung fehlt",
+       "12 Artikel",
+       "Füllgrad mindestens 99 %"
+      ],
+      [
+       "Gewicht fehlt",
+       "180 Artikel",
+       "Füllgrad mindestens 99 %"
+      ],
+      [
+       "Warengruppe nicht im Katalog",
+       "9 Artikel",
+       "100 % gültig"
+      ],
+      [
+       "überzählige Dubletten",
+       "26 Artikel",
+       "höchstens 0,5 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abnahmekriterien für die Übernahme des Artikelstamms eines Möbelherstellers bewerten",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Ergebnisse eines Probelaufs. Die Quote ist bei den Füllgraden und der Warengruppe der Anteil der richtigen Artikel, bei den Dubletten der Anteil der überzähligen Artikel."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Quote in Prozent und ob das Kriterium erfüllt ist (ja oder nein). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Prüfung",
+        "Quote in %",
+        "erfüllt"
+       ],
+       "zeilen": [
+        [
+         "Bezeichnung",
+         {
+          "loesung": [
+           "99,70",
+           "99.70",
+           "99,7",
+           "99.7"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gewicht",
+         {
+          "loesung": [
+           "95,50",
+           "95.50",
+           "95,5",
+           "95.5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Warengruppe",
+         {
+          "loesung": [
+           "99,78",
+           "99.78"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Dubletten",
+         {
+          "loesung": [
+           "0,65",
+           "0.65"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bezeichnung: (4 000 - 12) / 4 000 = 99,70 %, erfüllt.",
+       "Gewicht: (4 000 - 180) / 4 000 = 95,50 %, nicht erfüllt.",
+       "Warengruppe: (4 000 - 9) / 4 000 = 99,78 % (99,775 kaufmännisch gerundet), nicht erfüllt, weil 100 % verlangt sind.",
+       "Dubletten: 26 / 4 000 = 0,65 %, nicht erfüllt."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Gesamtentscheidung zur Übernahme."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Übernahme ist so nicht freigegeben, weil drei von vier Kriterien verfehlt werden; erst nach der Bereinigung und einem erneuten Probelauf kann übernommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "drei von vier Kriterien verfehlt, nicht freigegeben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Gewichte mindestens nachgetragen werden müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Artikel",
+       "ergebnis": 140,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "99 % von 4 000 sind 3 960 gefüllte Werte, vorhanden sind 3 820; es fehlen mindestens 140"
+      ],
+      "hinweise": [
+       {
+        "text": "3 960 gefüllte Werte nötig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Artikel mindestens einer gültigen Warengruppe zugeordnet werden müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Artikel",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "100 % verlangt, also alle 9 Artikel"
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele überzählige Dubletten mindestens bereinigt werden müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Artikel",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,5 % von 4 000 sind 20; mindestens 26 - 20 = 6, sinnvoll ist es, alle 26 zu bereinigen"
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze 20 Dubletten",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob fehlende Gewichte, Warengruppen und Dubletten im Altsystem oder während der Übernahme bereinigt werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie werden im Altsystem oder in einer abgestimmten Korrekturliste bereinigt: Es sind fachliche Lücken, die nur Fachleute füllen können, und das Wissen soll nicht in einem Übernahmeskript versteckt sein; zusammengeführte Dubletten sorgen dafür, dass offene Aufträge auf den richtigen Artikel zeigen. Technische Umwandlungen wie Einheiten oder Formate erledigt dagegen die Übernahme."
+      ],
+      "hinweise": [
+       {
+        "text": "fachliche Lücken im Altsystem durch Fachleute, nicht im Skript",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Schritte des weiteren Ablaufs bis zur Freigabe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach der Bereinigung folgt ein zweiter Probelauf mit denselben Prüfungen.",
+       "Sind alle Kriterien erfüllt, gibt der fachlich Verantwortliche die Übernahme schriftlich frei; die Prüfergebnisse werden dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "zweiter Probelauf mit denselben Prüfungen",
+        "punkte": 2
+       },
+       {
+        "text": "schriftliche Freigabe durch Fachverantwortlichen, Dokumentation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u572",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 572,
+   "firma": "Stern-Apotheke",
+   "ausgangssituation": [
+    "Die Stern-Apotheke dokumentiert die Abgabe bestimmter Arzneimittel mit Chargennummer und Verfallsdatum. Die Angaben werden bisher von Hand von der Packung abgetippt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt der Abgabedokumentation",
+     "spalten": [
+      "Abgabe",
+      "Charge",
+      "Verfall",
+      "Abgabedatum"
+     ],
+     "zeilen": [
+      [
+       "A1",
+       "AB123456",
+       "06/2027",
+       "2026-10-02"
+      ],
+      [
+       "A2",
+       "CD12345",
+       "03/2027",
+       "2026-10-02"
+      ],
+      [
+       "A3",
+       "EF654321",
+       "09/2026",
+       "2026-10-05"
+      ],
+      [
+       "A4",
+       "gh778899",
+       "12/2026",
+       "2026-10-06"
+      ],
+      [
+       "A5",
+       "IJ112233",
+       "10/2026",
+       "2026-10-07"
+      ],
+      [
+       "A6",
+       "KL445566",
+       "13/2027",
+       "2026-10-08"
+      ],
+      [
+       "A7",
+       "MN998877",
+       "01/2028",
+       "2026-10-09"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Chargennummern und Verfallsdaten in der Abgabedokumentation einer Apotheke prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Für das Präparat verwendet der Hersteller Chargennummern aus zwei Großbuchstaben und sechs Ziffern. Das Verfallsdatum steht als MM/JJJJ auf der Packung und gilt bis zum letzten Tag dieses Monats. Anlage 1 zeigt einen Ausschnitt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Validierungsregeln, je eine für die Charge und für das Format des Verfalls."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Charge: genau zwei Großbuchstaben und sechs Ziffern, Muster ^[A-Z]{2}[0-9]{6}$.",
+       "Verfall: Format MM/JJJJ mit Monat 01 bis 12."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Validierungsregel mit Beschreibung, z. B. Charge: zwei Großbuchstaben, sechs Ziffern",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Validierungsregel mit Beschreibung, z. B. Verfall: MM/JJJJ, Monat 01 bis 12",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Abgaben, die gegen eine der beiden Regeln verstoßen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7"
+       ],
+       "richtig": [
+        1,
+        3,
+        5
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A2 hat nur fünf Ziffern, A4 ist kleingeschrieben, A6 hat den Monat 13."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welcher dieser Verstöße sich durch Normalisierung beheben lässt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A2",
+        "A4",
+        "A6"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A4 lässt sich durch Umwandlung in Großbuchstaben normalisieren (GH778899). A2 und A6 nicht, weil unklar ist, welche Ziffer fehlt oder welcher Monat gemeint ist; sie werden mit Packung oder Lieferschein geklärt."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Regel, die Verfallsdatum und Abgabedatum vergleicht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Das Abgabedatum liegt nicht nach dem letzten Tag des Verfallsmonats."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Regel mit Beschreibung, z. B. Abgabe nicht nach dem letzten Tag des Verfallsmonats",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Abgaben, die gegen diese Regel verstoßen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A3 verfällt am 30.09.2026 und wurde am 05.10.2026 abgegeben."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Abgabe A5 zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A5 gilt bis zum 31.10.2026 und wurde am 07.10.2026 abgegeben; die Abgabe ist zulässig, weil das Verfallsdatum bis zum Monatsende gilt."
+      ],
+      "hinweise": [
+       {
+        "text": "gilt bis 31.10.2026, Abgabe am 07.10. zulässig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil fehlerfreier Abgaben nach der Normalisierung. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 57.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlerhaft bleiben A2, A3 und A6; fehlerfrei sind A1, A4, A5 und A7: 4 von 7 = 57,1 %"
+      ],
+      "hinweise": [
+       {
+        "text": "A4 nach Normalisierung fehlerfrei gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine korrekte Chargennummer bei einem Rückruf wichtig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei einem Rückruf gibt der Hersteller die betroffenen Chargen bekannt. Nur mit korrekter Chargennummer findet die Apotheke heraus, welche Packungen an wen abgegeben wurden, und kann Bestände sperren; eine falsche Nummer kann dazu führen, dass ein betroffenes Arzneimittel übersehen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückruf nennt Chargen, Abgaben und Bestände finden",
+        "punkte": 2
+       },
+       {
+        "text": "falsche Nummer: betroffenes Mittel übersehen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, die das Abtippen ersetzt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Charge und Verfall werden mit einem Scanner aus dem Data-Matrix-Code der Packung gelesen, den verschreibungspflichtige Arzneimittel tragen; die Software prüft dabei auch das Verfallsdatum und verhindert eine unzulässige Abgabe."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Scan des Data-Matrix-Codes mit automatischer Prüfung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u573",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 573,
+   "firma": "Autohaus Brückner",
+   "ausgangssituation": [
+    "Das Autohaus Brückner verkauft Gebrauchtwagen und überträgt Fahrzeugdaten an eine Online-Börse. Die Börse lehnt einige Anzeigen ab."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt aus dem Bestand",
+     "spalten": [
+      "Fzg",
+      "FIN",
+      "Baujahr",
+      "Erstzulassung"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "WVWZZZ1KZ8W012345",
+       "2018",
+       "2018-03"
+      ],
+      [
+       "F2",
+       "WDB2030461A12345",
+       "2017",
+       "2017-06"
+      ],
+      [
+       "F3",
+       "VF1RFB00X5Y123456",
+       "2021",
+       "2020-11"
+      ],
+      [
+       "F4",
+       "W0L0SDL68O4123456",
+       "2016",
+       "2016-09"
+      ],
+      [
+       "F5",
+       "TMBJJ7NE8J0123456",
+       "2019",
+       "2019-02"
+      ],
+      [
+       "F6",
+       "ZFA31200000I23456",
+       "2015",
+       "2015-05"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fahrzeug-Identifizierungsnummern im Bestand eines Gebrauchtwagenhändlers validieren",
+    "punkte": 21,
+    "einleitung": [
+     "Die Fahrzeug-Identifizierungsnummer (FIN) hat genau 17 Zeichen aus Ziffern und Großbuchstaben; die Buchstaben I, O und Q kommen nicht vor. Anlage 1 zeigt einen Ausschnitt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die FIN einen regulären Ausdruck."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "^[A-HJ-NPR-Z0-9]{17}$",
+       "Die Zeichenklasse enthält alle Großbuchstaben außer I, O und Q sowie die Ziffern; {17} verlangt genau 17 Zeichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeichenklasse ohne I, O und Q",
+        "punkte": 2
+       },
+       {
+        "text": "genau 17 Zeichen mit ^ und $",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die FIN, die die Regel verletzen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+       ],
+       "richtig": [
+        1,
+        3,
+        5
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F2, F4 und F6 verletzen die Regel."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie für die drei FIN mit Verstoß je den Grund."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F2: nur 16 Zeichen",
+       "F4: O an der zehnten Stelle",
+       "F6: I an der zwölften Stelle"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Konsistenzregel zwischen Baujahr und Erstzulassung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Die Erstzulassung liegt nicht vor dem Baujahr: Das Jahr der Erstzulassung ist größer oder gleich dem Baujahr."
+      ],
+      "hinweise": [
+       {
+        "text": "Jahr der Erstzulassung nicht vor dem Baujahr",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Fahrzeuge, die gegen diese Konsistenzregel verstoßen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F3: Erstzulassung 2020-11 liegt vor dem Baujahr 2021; wahrscheinlich ist das Modelljahr eingetragen oder das Jahr vertippt."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fahrzeuge ohne Verstoß gegen eine der beiden Regeln. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 33.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ohne Verstoß sind F1 und F5: 2 von 6 = 33,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Regeln berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Ein Mitarbeiter will O automatisch durch 0 und I durch 1 ersetzen. Begründen Sie, ob das sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Vorschlag ist naheliegend, weil I, O und Q gerade wegen der Verwechslung mit 1 und 0 ausgeschlossen sind. Ein blindes Ersetzen kann aber eine falsche FIN ergeben, die zufällig gültig aussieht; eine falsche FIN in einer Anzeige ist rechtlich und für den Käufer heikel. Deshalb nicht automatisch ersetzen."
+      ],
+      "hinweise": [
+       {
+        "text": "naheliegend, aber kann falsche gültige FIN ergeben, nicht automatisch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine bessere Maßnahme."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ersetzung wird nur als Vorschlag angezeigt und mit der Zulassungsbescheinigung abgeglichen; dauerhaft wird die FIN per Scanner vom Barcode oder über die Diagnoseschnittstelle gelesen, und die Erfassungsmaske prüft den regulären Ausdruck sofort."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Vorschlag mit Abgleich, Scanner oder Diagnoseschnittstelle, Prüfung in der Maske",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u574",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 574,
+   "firma": "Stadt Hellingen",
+   "ausgangssituation": [
+    "Das Bürgeramt der Stadt Hellingen bietet Online-Anträge an. Viele Anträge sind unvollständig, die Sachbearbeitung muss nachfragen. Ab Mai 2026 prüft das Formular Pflichtfelder und Formate schon bei der Eingabe."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Monatswerte 2026",
+     "spalten": [
+      "Monat",
+      "Anträge",
+      "Anträge mit Rückfrage",
+      "Rückfragequote in %"
+     ],
+     "zeilen": [
+      [
+       "Januar",
+       "400",
+       "40",
+       "10,00"
+      ],
+      [
+       "Februar",
+       "380",
+       "38",
+       "10,00"
+      ],
+      [
+       "März",
+       "420",
+       "46",
+       "10,95"
+      ],
+      [
+       "April",
+       "410",
+       "45",
+       "10,98"
+      ],
+      [
+       "Mai",
+       "450",
+       "27",
+       "?"
+      ],
+      [
+       "Juni",
+       "430",
+       "22",
+       "?"
+      ],
+      [
+       "Juli",
+       "400",
+       "17",
+       "?"
+      ],
+      [
+       "August",
+       "440",
+       "18",
+       "?"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wirkung einer Formularänderung auf die Rückfragequote eines Bürgeramts überwachen",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die Monatswerte 2026. Zielwert für die Rückfragequote (Anträge mit Rückfrage durch alle Anträge) sind höchstens 5 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Rückfragequote für Mai bis August. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monat",
+        "Rückfragequote in %"
+       ],
+       "zeilen": [
+        [
+         "Mai",
+         {
+          "loesung": [
+           "6,00",
+           "6.00",
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juni",
+         {
+          "loesung": [
+           "5,12",
+           "5.12"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juli",
+         {
+          "loesung": [
+           "4,25",
+           "4.25"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "August",
+         {
+          "loesung": [
+           "4,09",
+           "4.09"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mai 27 / 450 = 6,00 %, Juni 22 / 430 = 5,12 %, Juli 17 / 400 = 4,25 %, August 18 / 440 = 4,09 %."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rückfragequote für den Zeitraum Januar bis April. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 10.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(40 + 38 + 46 + 45) / (400 + 380 + 420 + 410) = 169 / 1 610 = 10,50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der Rückfragen durch Summe der Anträge",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rückfragequote für den Zeitraum Mai bis August. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 4.88,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(27 + 22 + 17 + 18) / (450 + 430 + 400 + 440) = 84 / 1 720 = 4,88 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summen 84 und 1 720",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Maßnahme wirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Quote sank nach der Änderung um mehr als die Hälfte und liegt von Mai bis August unter dem Zielwert; die Werte von Juli und August zeigen, dass die Wirkung anhält."
+      ],
+      "hinweise": [
+       {
+        "text": "mehr als halbiert, unter Zielwert, Wirkung hält an",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem gleitenden Durchschnitt über drei Monate (Monat und die beiden Vormonate) aus den ungerundeten Monatsquoten. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monat",
+        "gleitender Durchschnitt in %"
+       ],
+       "zeilen": [
+        [
+         "März",
+         "10,32"
+        ],
+        [
+         "April",
+         "10,64"
+        ],
+        [
+         "Mai",
+         {
+          "loesung": [
+           "9,31",
+           "9.31"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juni",
+         {
+          "loesung": [
+           "7,36",
+           "7.36",
+           "7,37",
+           "7.37"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juli",
+         {
+          "loesung": [
+           "5,12",
+           "5.12"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "August",
+         {
+          "loesung": [
+           "4,49",
+           "4.49"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mai: (10,95 + 10,98 + 6,00) / 3 = 9,31 %.",
+       "Juni: (10,98 + 6,00 + 5,12) / 3 = 7,36 % aus den ungerundeten Quoten (mit gerundeten Quoten 7,37 %, ebenfalls richtig).",
+       "Juli: (6,00 + 5,12 + 4,25) / 3 = 5,12 %. August: (5,12 + 4,25 + 4,09) / 3 = 4,49 %."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wozu der gleitende Durchschnitt in einem Monitoring dient."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der gleitende Durchschnitt glättet zufällige Schwankungen einzelner Monate und macht den Trend sichtbar. Ein Ausreißer in einem Monat löst so nicht sofort einen Alarm aus, eine dauerhafte Verschlechterung fällt trotzdem auf."
+      ],
+      "hinweise": [
+       {
+        "text": "glättet Schwankungen, zeigt Trend",
+        "punkte": 2
+       },
+       {
+        "text": "Ausreißer kein Alarm, Dauerverschlechterung fällt auf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie die Kennzahl dauerhaft berechnet und angezeigt wird und wer bei einer Verschlechterung handelt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kennzahl wird monatlich automatisch aus dem Antragssystem berechnet und in einem Dashboard mit Ampel gezeigt: grün bis 5 %, gelb bis 7 %, rot darüber.",
+       "Eine verantwortliche Person untersucht bei Gelb oder Rot die Ursachen und leitet Maßnahmen ein."
+      ],
+      "hinweise": [
+       {
+        "text": "monatlich automatisch, Dashboard mit Ampel",
+        "punkte": 2
+       },
+       {
+        "text": "verantwortliche Person untersucht bei Gelb oder Rot",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den nächsten Schritt im Sinne des PDCA-Zyklus."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach Plan, Do und Check ist jetzt Act dran: Die Formularprüfung wird als Standard für alle Online-Anträge übernommen. Danach beginnt ein neuer Zyklus, zum Beispiel werden die verbleibenden Rückfragen nach Gründen ausgewertet, um die häufigste Ursache gezielt anzugehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Act: Formularprüfung als Standard übernehmen, neuer Zyklus",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u575",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 575,
+   "firma": "Bürgerenergie Hohe Heide",
+   "ausgangssituation": [
+    "Die Bürgerenergie Hohe Heide betreibt einen Solarpark mit 2 000 kW Nennleistung (kWp). Ein Sensor misst die Einstrahlung in W/m², der Zähler am Wechselrichter die Leistung in kW. Ein Monatsbericht soll nur plausible Daten enthalten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messwerte eines Tages",
+     "spalten": [
+      "Uhrzeit",
+      "Einstrahlung in W/m²",
+      "Leistung in kW"
+     ],
+     "zeilen": [
+      [
+       "06:00",
+       "0",
+       "0"
+      ],
+      [
+       "08:00",
+       "300",
+       "480"
+      ],
+      [
+       "10:00",
+       "700",
+       "1050"
+      ],
+      [
+       "12:00",
+       "850",
+       "2400"
+      ],
+      [
+       "14:00",
+       "800",
+       "1280"
+      ],
+      [
+       "16:00",
+       "400",
+       "120"
+      ],
+      [
+       "22:00",
+       "0",
+       "35"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einstrahlungs- und Leistungsdaten eines Solarparks gegeneinander plausibilisieren",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Messwerte eines Tages. Die Performance Ratio (PR) ist hier vereinfacht PR = Leistung / (Einstrahlung / 1 000 · 2 000); üblich sind Werte zwischen 0,6 und 0,95.",
+     "Zusätzlich gelten zwei Regeln ohne PR: R1 Die Leistung ist nicht größer als die Nennleistung. R2 Ohne Einstrahlung ist die Leistung 0."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der PR. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Uhrzeit",
+        "PR"
+       ],
+       "zeilen": [
+        [
+         "08:00",
+         "0,80"
+        ],
+        [
+         "10:00",
+         {
+          "loesung": [
+           "0,75",
+           "0.75"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "12:00",
+         {
+          "loesung": [
+           "1,41",
+           "1.41"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "14:00",
+         {
+          "loesung": [
+           "0,80",
+           "0.80",
+           "0,8",
+           "0.8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "16:00",
+         {
+          "loesung": [
+           "0,15",
+           "0.15"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "08:00: 480 / (0,3 · 2 000) = 480 / 600 = 0,80.",
+       "10:00: 1 050 / 1 400 = 0,75. 12:00: 2 400 / 1 700 = 1,41.",
+       "14:00: 1 280 / 1 600 = 0,80. 16:00: 120 / 800 = 0,15."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zeitpunkte mit einer PR außerhalb des üblichen Bereichs."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "08:00",
+        "10:00",
+        "12:00",
+        "14:00",
+        "16:00"
+       ],
+       "richtig": [
+        2,
+        4
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12:00 mit 1,41 und 16:00 mit 0,15."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zeitpunkte, die gegen R1 oder R2 verstoßen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "06:00",
+        "08:00",
+        "10:00",
+        "12:00",
+        "14:00",
+        "16:00",
+        "22:00"
+       ],
+       "richtig": [
+        3,
+        6
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 verletzt 12:00 mit 2 400 kW, R2 verletzt 22:00 mit 35 kW bei Einstrahlung 0. Auffällig sind damit insgesamt 12:00, 16:00 und 22:00."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Wert um 12:00 Uhr ein Datenfehler oder eine echte Störung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wahrscheinlich ein Datenfehler: Mehr als die Nennleistung kann die Anlage nicht liefern; möglich ist ein Übertragungsfehler oder ein doppelt gezählter Zähler."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenfehler, mehr als Nennleistung unmöglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Wert um 22:00 Uhr ein Datenfehler oder eine echte Störung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ebenfalls ein Datenfehler: Nachts kann keine Leistung entstehen; vermutlich hat der Zähler einen Nullpunktfehler oder ein anderer Messkanal wurde zugeordnet."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenfehler, nachts keine Leistung möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei mögliche Ursachen für die niedrige PR um 16:00 Uhr."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine echte Störung, etwa ein ausgefallener Wechselrichter, Verschattung oder verschmutzte Module (echter Ertragsverlust).",
+       "Ein falsch kalibrierter oder verstellter Sensor, der zu viel Einstrahlung meldet; ein verschmutzter Sensor scheidet aus, er würde zu wenig messen und die PR zu hoch zeigen. Das muss vor Ort geprüft werden."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Ursache mit Beschreibung, z. B. echte Störung (Wechselrichter, Verschattung, Verschmutzung der Module)",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Ursache mit Beschreibung, z. B. Sensor meldet zu viel Einstrahlung (Kalibrierung, verstellt)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Unterscheidung zwischen Datenfehler und echter Störung für die Bereinigung entscheidend ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Datenfehler werden korrigiert oder ausgeschlossen. Echte Störungen dürfen nicht bereinigt werden, denn sie sind genau die Information, die der Betreiber braucht, um Ertragsverluste zu beheben; jede Entscheidung wird mit Grund dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenfehler korrigieren oder ausschließen",
+        "punkte": 1
+       },
+       {
+        "text": "echte Störungen nicht bereinigen, Betreiber braucht sie",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u576",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 576,
+   "firma": "Musikschule Klangwerk",
+   "ausgangssituation": [
+    "Die Musikschule Klangwerk verwaltet Kurse in einer Kursverwaltung und Lastschriften in der Buchhaltung. Beide Systeme werden getrennt von Hand gepflegt. Beim Jahresabschluss fallen Differenzen auf."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabellen kurs, teilnahme und lastschrift",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kurs",
+       "spalten": [
+        {
+         "name": "kurs",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "gebuehr",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "Klavier",
+         60
+        ],
+        [
+         "Gitarre",
+         45
+        ],
+        [
+         "Gesang",
+         50
+        ]
+       ]
+      },
+      {
+       "name": "teilnahme",
+       "spalten": [
+        {
+         "name": "schueler",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kurs",
+         "typ": "TEXT",
+         "fk": "kurs.kurs"
+        }
+       ],
+       "zeilen": [
+        [
+         "S1",
+         "Klavier"
+        ],
+        [
+         "S2",
+         "Gitarre"
+        ],
+        [
+         "S3",
+         "Gesang"
+        ],
+        [
+         "S4",
+         "Klavier"
+        ],
+        [
+         "S6",
+         "Gitarre"
+        ]
+       ]
+      },
+      {
+       "name": "lastschrift",
+       "spalten": [
+        {
+         "name": "schueler",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "betrag",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "S1",
+         60
+        ],
+        [
+         "S2",
+         45
+        ],
+        [
+         "S3",
+         45
+        ],
+        [
+         "S5",
+         50
+        ],
+        [
+         "S6",
+         45
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kursbelegung und Lastschriften einer Musikschule zwischen zwei Systemen abgleichen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt (Monatsgebühren in Euro). Die Tabelle teilnahme enthält nur aktive Teilnahmen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die aktive Teilnehmer ohne Lastschrift findet (Spalte schueler)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT t.schueler FROM teilnahme t LEFT JOIN lastschrift l ON l.schueler = t.schueler WHERE l.schueler IS NULL",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT t.schueler FROM teilnahme t JOIN lastschrift l ON l.schueler = t.schueler",
+        "SELECT l.schueler FROM lastschrift l LEFT JOIN teilnahme t ON t.schueler = l.schueler WHERE t.schueler IS NULL"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT t.schueler FROM teilnahme t",
+       "LEFT JOIN lastschrift l ON l.schueler = t.schueler",
+       "WHERE l.schueler IS NULL;",
+       "Ergebnis: S4 (Klavier ohne Lastschrift)."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN mit IS NULL",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die Lastschriften ohne aktive Teilnahme findet (Spalte schueler)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT l.schueler FROM lastschrift l LEFT JOIN teilnahme t ON t.schueler = l.schueler WHERE t.schueler IS NULL",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT l.schueler FROM lastschrift l JOIN teilnahme t ON t.schueler = l.schueler",
+        "SELECT t.schueler FROM teilnahme t LEFT JOIN lastschrift l ON l.schueler = t.schueler WHERE l.schueler IS NULL"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT l.schueler FROM lastschrift l",
+       "LEFT JOIN teilnahme t ON t.schueler = l.schueler",
+       "WHERE t.schueler IS NULL;",
+       "Ergebnis: S5 (Lastschrift über 50 Euro ohne aktiven Kurs)."
+      ],
+      "hinweise": [
+       {
+        "text": "Richtung umgekehrt: von lastschrift aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die Lastschriften findet, deren Betrag nicht der Kursgebühr entspricht (Spalten schueler, gebuehr, betrag)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT t.schueler, k.gebuehr, l.betrag FROM teilnahme t JOIN kurs k ON k.kurs = t.kurs JOIN lastschrift l ON l.schueler = t.schueler WHERE l.betrag <> k.gebuehr",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT t.schueler, k.gebuehr, l.betrag FROM teilnahme t JOIN kurs k ON k.kurs = t.kurs JOIN lastschrift l ON l.schueler = t.schueler WHERE l.betrag = k.gebuehr",
+        "SELECT t.schueler, k.gebuehr, l.betrag FROM teilnahme t JOIN kurs k ON k.kurs = t.kurs LEFT JOIN lastschrift l ON l.schueler = t.schueler WHERE l.betrag IS NULL OR l.betrag <> k.gebuehr"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT t.schueler, k.gebuehr, l.betrag",
+       "FROM teilnahme t",
+       "  JOIN kurs k ON k.kurs = t.kurs",
+       "  JOIN lastschrift l ON l.schueler = t.schueler",
+       "WHERE l.betrag <> k.gebuehr;",
+       "Ergebnis: S3 mit Gebühr 50 und Lastschrift 45."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindung aller drei Tabellen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu wenig einzieht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 65,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S4 60 Euro (keine Lastschrift) und S3 5 Euro, zusammen 65 Euro im Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "S4 und S3 berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu viel einzieht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S5 50 Euro im Monat ohne aktiven Kurs; der Betrag muss geprüft und gegebenenfalls erstattet werden"
+      ],
+      "hinweise": [
+       {
+        "text": "Lastschrift von S5 ohne Teilnahme",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache der Unterschiede."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Eine Anmeldung, Kündigung oder ein Kurswechsel wird in einem System eingetragen und im anderen vergessen oder falsch übertragen. S5 hat vermutlich gekündigt, ohne dass die Lastschrift beendet wurde; bei S3 wurde wohl die Gebühr des früheren Gitarrenkurses nicht angepasst."
+      ],
+      "hinweise": [
+       {
+        "text": "getrennte Pflege: Änderung nur in einem System",
+        "punkte": 2
+       },
+       {
+        "text": "Beispiel S5 oder S3 passend erklärt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte einer Lösung, bei der die Daten nur an einer Stelle gepflegt werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Kursverwaltung ist die einzige führende Quelle; die Buchhaltung erzeugt die Lastschriften jeden Monat automatisch aus aktiver Teilnahme und Kursgebühr.",
+       "Bis zur Umstellung laufen die Abfragen aus a und b vor jedem Lastschriftlauf, Treffer werden vor dem Einzug geklärt."
+      ],
+      "hinweise": [
+       {
+        "text": "führende Quelle Kursverwaltung, Lastschriften automatisch erzeugt",
+        "punkte": 2
+       },
+       {
+        "text": "Übergang: Abgleich vor jedem Lastschriftlauf",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u577",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 577,
+   "firma": "Umweltlabor Quellgrund",
+   "ausgangssituation": [
+    "Das Umweltlabor Quellgrund untersucht Wasserproben für Gemeinden und Zweckverbände. Die Messergebnisse liegen als Excel-Dateien auf den persönlichen Laufwerken der Laborkräfte; Dateinamen wie „Messung_neu_final2.xlsx“ sind üblich, Spaltenüberschriften wie „Wert1“ oder „Nitrat“ haben keine Einheit.",
+    "Ein Auftraggeber möchte die Ergebnisse der letzten drei Jahre für eine Studie nachnutzen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Bestandsaufnahme",
+     "spalten": [
+      "Merkmal",
+      "Dateien"
+     ],
+     "zeilen": [
+      [
+       "Dateien insgesamt",
+       "240"
+      ],
+      [
+       "Dateien mit Beschreibung (Ort, Datum, Methode)",
+       "84"
+      ],
+      [
+       "Dateien mit Einheiten in den Spalten",
+       "36"
+      ],
+      [
+       "Dateien mit eindeutiger Kennung",
+       "0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Messdaten eines Umweltlabors nach den FAIR-Prinzipien aufbereiten",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt das Ergebnis einer Bestandsaufnahme."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei FAIR-Prinzipien Findable und Accessible."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Findable (auffindbar): Daten haben eine eindeutige, dauerhafte Kennung und sind mit Metadaten in einem durchsuchbaren Verzeichnis beschrieben.",
+       "Accessible (zugänglich): Daten und Metadaten sind über ein festgelegtes Verfahren mit Anmeldung und Berechtigung abrufbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Findable: Kennung und Metadaten in durchsuchbarem Verzeichnis",
+        "punkte": 2
+       },
+       {
+        "text": "Accessible: festgelegter Abrufweg mit Berechtigung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei FAIR-Prinzipien Interoperable und Reusable."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Interoperable: Daten nutzen offene Formate und ein gemeinsames Vokabular, damit sie mit anderen Daten verknüpft werden können.",
+       "Reusable (wiederverwendbar): Herkunft, Methode und Nutzungsbedingungen sind dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Interoperable: offene Formate, gemeinsames Vokabular",
+        "punkte": 2
+       },
+       {
+        "text": "Reusable: Herkunft, Methode, Nutzungsbedingungen dokumentiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Labor das Prinzip Findable heute erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: Keine Datei hat eine eindeutige Kennung, und es gibt kein zentrales Verzeichnis; die Dateien liegen verstreut auf persönlichen Laufwerken mit nichtssagenden Namen."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Kennung, kein Verzeichnis, nicht erfüllt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Dateien mit Beschreibung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 35,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "84 / 240 = 0,35, also 35 %"
+      ],
+      "hinweise": [
+       {
+        "text": "84 durch 240",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Dateien mit Einheiten in den Spalten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "36 / 240 = 0,15, also 15 %"
+      ],
+      "hinweise": [
+       {
+        "text": "36 durch 240",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Daten in diesem Zustand für eine Nachnutzung durch Dritte geeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nicht geeignet: Bei 85 % der Dateien ist nicht erkennbar, ob ein Wert in mg/l oder µg/l angegeben ist; solche Werte darf ein Dritter nicht ohne Rückfrage auswerten. Ohne eindeutige Kennung kann der Auftraggeber in der Studie nicht angeben, welche Datei er genutzt hat."
+      ],
+      "hinweise": [
+       {
+        "text": "Einheiten fehlen meist, ohne Kennung nicht zitierbar, nicht geeignet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen für das Labor, je eine für jedes FAIR-Prinzip."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Findable: jede Datei erhält eine eindeutige Kennung und Pflicht-Metadaten in einem zentralen Datenkatalog",
+       "Accessible: Ablage auf einem zentralen Server mit Rollenrechten und ein Portal mit Anmeldung für Auftraggeber",
+       "Interoperable: verbindliche Vorlage für Spaltennamen mit Einheit (z. B. nitrat_mg_l) und Bereitstellung als CSV in UTF-8",
+       "Reusable: Messmethode, Gerät, Probenahme und Bearbeiter dokumentieren und eine Lizenz oder Nutzungsvereinbarung festlegen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u578",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 578,
+   "firma": "Nordlicht Versicherung AG",
+   "ausgangssituation": [
+    "Die Nordlicht Versicherung AG hat vor einem Jahr einen Datenkatalog eingeführt. Analystinnen sollen dort vorhandene Datensätze finden, statt neue Auszüge bei der IT zu bestellen. Für jeden Katalogeintrag sind vier Felder Pflicht: Beschreibung, Data Owner, Aktualisierungsrhythmus und Klassifizierung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auswertung der Pflichtfelder (160 Einträge)",
+     "spalten": [
+      "Pflichtfeld",
+      "gefüllt"
+     ],
+     "zeilen": [
+      [
+       "Beschreibung",
+       "128"
+      ],
+      [
+       "Data Owner",
+       "112"
+      ],
+      [
+       "Aktualisierungsrhythmus",
+       "96"
+      ],
+      [
+       "Klassifizierung",
+       "144"
+      ],
+      [
+       "alle vier Felder gefüllt",
+       "72"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Ausschnitt der Tabelle katalog",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "katalog",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "beschreibung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "owner",
+         "typ": "TEXT"
+        },
+        {
+         "name": "rhythmus",
+         "typ": "TEXT"
+        },
+        {
+         "name": "klasse",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Verträge Kfz",
+         "aktive Kfz-Verträge",
+         "Sparte Kfz",
+         "täglich",
+         "intern"
+        ],
+        [
+         2,
+         "Schäden Hausrat",
+         null,
+         "Sparte Hausrat",
+         null,
+         "vertraulich"
+        ],
+        [
+         3,
+         "Makler",
+         "Stammdaten der Makler",
+         null,
+         "monatlich",
+         "intern"
+        ],
+        [
+         4,
+         "Beitragseingänge",
+         null,
+         null,
+         null,
+         "vertraulich"
+        ],
+        [
+         5,
+         "Kunden",
+         "Kundenstamm",
+         "Vertrieb",
+         "täglich",
+         "vertraulich"
+        ],
+        [
+         6,
+         "Tarife",
+         "gültige Tarife",
+         "Produktmanagement",
+         null,
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Füllgrad der Pflicht-Metadaten im Datenkatalog einer Versicherung messen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Auswertung über alle 160 Einträge, Anlage 2 einen Ausschnitt der Tabelle katalog. Leere Felder sind NULL. Ziel sind 85 % vollständige Einträge."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufgabe eines Datenkatalogs."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Datenkatalog ist ein durchsuchbares Verzeichnis aller Datenbestände. Er zeigt, welche Daten es gibt, wo sie liegen, wer verantwortlich ist und wie man Zugang erhält."
+      ],
+      "hinweise": [
+       {
+        "text": "durchsuchbares Verzeichnis der Datenbestände",
+        "punkte": 2
+       },
+       {
+        "text": "zeigt Ort, Verantwortung und Zugang",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Art der Metadaten (fachlich, technisch oder organisatorisch)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Beispiel",
+        "Art der Metadaten"
+       ],
+       "zeilen": [
+        [
+         "Definition „aktiver Vertrag“",
+         {
+          "loesung": [
+           "fachlich",
+           "fachliche"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Tabellenname, Spalten und Datentypen",
+         {
+          "loesung": [
+           "technisch",
+           "technische"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Data Owner und Klassifizierung",
+         {
+          "loesung": [
+           "organisatorisch",
+           "organisatorische"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Fachliche Metadaten beschreiben die Bedeutung, technische Aufbau und Speicherort, organisatorische Verantwortung und Nutzung."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Füllgrad je Pflichtfeld in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Pflichtfeld",
+        "Füllgrad in %"
+       ],
+       "zeilen": [
+        [
+         "Beschreibung",
+         {
+          "loesung": [
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Data Owner",
+         {
+          "loesung": [
+           "70"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Aktualisierungsrhythmus",
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Klassifizierung",
+         {
+          "loesung": [
+           "90"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Beschreibung 128 / 160 = 80 %, Data Owner 112 / 160 = 70 %, Aktualisierungsrhythmus 96 / 160 = 60 %, Klassifizierung 144 / 160 = 90 %."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den durchschnittlichen Füllgrad der vier Pflichtfelder."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(80 + 70 + 60 + 90) / 4 = 75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittel der vier Füllgrade",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil vollständiger Einträge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 45,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "72 / 160 = 45 %"
+      ],
+      "hinweise": [
+       {
+        "text": "72 durch 160",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie das Ergebnis gegenüber dem Ziel zu bewerten ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Durchschnitt von 75 % täuscht, denn nur 45 % der Einträge sind vollständig; das Ziel von 85 % wird um 40 Prozentpunkte verfehlt. Am schwächsten ist der Aktualisierungsrhythmus, ohne ihn kann niemand beurteilen, ob ein Datensatz aktuell genug ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Durchschnitt täuscht, Ziel um 40 Prozentpunkte verfehlt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle unvollständigen Einträge mit der Anzahl fehlender Pflichtfelder liefert, absteigend nach dieser Anzahl (Spalten id, name, fehlend)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL ORDER BY fehlend DESC",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT id, name, (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END + CASE WHEN owner IS NULL THEN 1 ELSE 0 END + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend FROM katalog ORDER BY fehlend DESC",
+        "SELECT id, name, COUNT(*) AS fehlend FROM katalog WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL GROUP BY id, name ORDER BY fehlend DESC"
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "SELECT id, name,",
+       "  (CASE WHEN beschreibung IS NULL THEN 1 ELSE 0 END",
+       "   + CASE WHEN owner IS NULL THEN 1 ELSE 0 END",
+       "   + CASE WHEN rhythmus IS NULL THEN 1 ELSE 0 END",
+       "   + CASE WHEN klasse IS NULL THEN 1 ELSE 0 END) AS fehlend",
+       "FROM katalog",
+       "WHERE beschreibung IS NULL OR owner IS NULL OR rhythmus IS NULL OR klasse IS NULL",
+       "ORDER BY fehlend DESC;",
+       "Ergebnis im Ausschnitt: 4 Beitragseingänge 3, 2 Schäden Hausrat 2, 6 Tarife 2, 3 Makler 1."
+      ],
+      "hinweise": [
+       {
+        "text": "Zählen der NULL-Felder mit CASE",
+        "punkte": 1
+       },
+       {
+        "text": "nur unvollständige Einträge, absteigend sortiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei organisatorische Maßnahmen zur Verbesserung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "ein neuer Eintrag wird erst freigeschaltet, wenn alle Pflichtfelder gefüllt sind",
+       "je Fachbereich ein Data Steward, der offene Einträge bis zu einem Termin ergänzt",
+       "monatlicher Bericht über den Füllgrad an die Data Owner"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u579",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 579,
+   "firma": "Stadtwerke Talheim",
+   "ausgangssituation": [
+    "Die Stadtwerke Talheim erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet waren etwa 450 000 kWh."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Stationen der Daten",
+     "zeilen": [
+      "1. Zählerfernauslesung liefert Impulse je Messstelle (Rohdaten)",
+      "2. Import der Rohdaten als CSV in eine Staging-Tabelle stg_zaehler",
+      "3. Transformation: Impulse mal Wandlerfaktor ergibt kWh, Plausibilitätsprüfung",
+      "4. Faktentabelle fakt_verbrauch im Data Warehouse",
+      "5. View v_netzverlust (Einspeisung minus abgerechneter Verbrauch)",
+      "6. Dashboard „Netzbericht“ für die Geschäftsführung"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Falschen Netzverlust im Bericht eines Stadtwerks über die Data Lineage zurückverfolgen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die Stationen der Daten. Der Wandlerfaktor steht in einer Parametertabelle; er beträgt richtig 0,25 kWh je Impuls. Im Februar hat jemand ihn für die Einspeisezähler auf 0,28 geändert. Eine Dokumentation der Datenwege gibt es nicht. Der abgerechnete Verbrauch stimmt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Data Lineage."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "Data Lineage beschreibt den Weg eines Datums von der Quelle über alle Transformationen bis zur Nutzung in Bericht oder Kennzahl."
+      ],
+      "hinweise": [
+       {
+        "text": "Weg von der Quelle über Transformationen bis zur Kennzahl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nutzen der Data Lineage für ein Stadtwerk."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehler in einer Kennzahl schnell bis zur Ursache zurückverfolgen",
+       "vor einer Änderung sehen, welche Berichte betroffen sind (Auswirkungsanalyse)",
+       "gegenüber Prüfern und Regulierungsbehörde nachweisen, wie eine gemeldete Zahl entstanden ist"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Station, an der die Ursache des falschen Verlusts liegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "1 Zählerfernauslesung",
+        "2 Import",
+        "3 Transformation",
+        "4 fakt_verbrauch",
+        "5 v_netzverlust",
+        "6 Dashboard"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Ursache liegt in der Parametertabelle der Transformation (Station 3), nicht in den Rohdaten oder im Dashboard."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, um wie viel Prozent der falsche Faktor die Einspeisung erhöht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 12,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,28 / 0,25 = 1,12, die Einspeisewerte sind um 12 % zu hoch"
+      ],
+      "hinweise": [
+       {
+        "text": "Verhältnis der Faktoren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die richtige Einspeisung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh",
+       "ergebnis": 9000000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "10 080 000 kWh / 1,12 = 9 000 000 kWh"
+      ],
+      "hinweise": [
+       {
+        "text": "falsche Einspeisung durch 1,12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den richtigen Verlust."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh",
+       "ergebnis": 450000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das entspricht dem erwarteten Wert"
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Einspeisung minus Verbrauch",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, dass der falsche Faktor die Abweichung im Bericht vollständig erklärt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Abweichung beträgt 1 530 000 - 450 000 = 1 080 000 kWh; das sind genau 12 % der richtigen Einspeisung (0,12 · 9 000 000). Der Fehler der Einspeisung geht vollständig in die Differenz ein, deshalb steigt der Verlust um 240 %."
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichung 1 080 000 kWh = 12 % von 9 000 000 kWh",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Auswirkungsanalyse für eine geplante Änderung der Spalte kwh in fakt_verbrauch."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Man geht die Lineage vorwärts und ermittelt alle Views, Berichte, Exporte und Schnittstellen, die fakt_verbrauch.kwh lesen. Die Verantwortlichen werden informiert, die Änderung wird in einer Testumgebung gegen alle Abnehmer geprüft und erst dann übernommen."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Änderung mit Beschreibung, z. B. Lineage vorwärts: alle Abnehmer ermitteln; Verantwortliche informieren, in Testumgebung prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, damit die Lineage künftig dokumentiert ist."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Metadaten-Werkzeug oder Datenkatalog erfasst die Abhängigkeiten automatisch aus den ETL-Jobs und SQL-Views.",
+       "Änderungen an Parametertabellen laufen über ein Änderungsverfahren mit Vier-Augen-Prinzip und Protokoll (wer, wann, alter und neuer Wert)."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Abhängigkeiten automatisch aus ETL und Views erfassen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Änderungsverfahren mit Vier-Augen-Prinzip und Protokoll",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
