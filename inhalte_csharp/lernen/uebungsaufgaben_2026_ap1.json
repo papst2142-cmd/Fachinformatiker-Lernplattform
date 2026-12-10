@@ -604,7 +604,7 @@
        "form": "rechnen",
        "einheit": "GB/s",
        "ergebnis": 25.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2976,7 +2976,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ab welchem Monat sich Vertrag B gegenüber Vertrag A lohnt."
+       "Begründen Sie, ab welchem Monat Vertrag B insgesamt günstiger ist als Vertrag A."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3008,7 +3008,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 600,
+       "ergebnis": 600.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4270,7 +4270,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 21550,
+       "ergebnis": 21550.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4301,7 +4301,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 13.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4385,7 +4385,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2676,
+       "ergebnis": 2676.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4423,7 +4423,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2793.6,
+       "ergebnis": 2793.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4456,7 +4456,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 117.6,
+       "ergebnis": 117.60,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -4480,7 +4480,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 223,
+       "ergebnis": 223.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -5913,32 +5913,21 @@
      },
      {
       "nr": "g",
-      "operator": "beschreiben",
+      "operator": "nennen",
       "text": [
-       "Beschreiben Sie, was der Disponent sofort tun muss, wenn er sein Passwort bereits eingegeben hat."
+       "Nennen Sie drei Schritte, die der Disponent sofort tun muss, wenn er sein Passwort bereits eingegeben hat."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Er ändert sofort sein Passwort, informiert die IT und lässt die letzten Anmeldungen und neue Weiterleitungsregeln im Postfach prüfen."
-      ],
-      "hinweise": [
-       {
-        "text": "Passwort sofort ändern",
-        "punkte": 1
-       },
-       {
-        "text": "IT sofort informieren",
-        "punkte": 1
-       },
-       {
-        "text": "Anmeldungen und Weiterleitungsregeln im Postfach prüfen lassen",
-        "punkte": 1
-       }
+       "Passwort sofort ändern",
+       "IT sofort informieren",
+       "letzte Anmeldungen und Weiterleitungsregeln im Postfach prüfen lassen",
+       "aktive Sitzungen abmelden lassen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6967,7 +6956,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 37.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7374,7 +7363,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 7620,
+       "ergebnis": 7620.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7493,7 +7482,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2200,
+       "ergebnis": 2200.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7521,7 +7510,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2640,
+       "ergebnis": 2640.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -7550,7 +7539,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 240,
+       "ergebnis": 240.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8219,7 +8208,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 640,
+       "ergebnis": 640.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8243,7 +8232,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 384,
+       "ergebnis": 384.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8267,7 +8256,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2176,
+       "ergebnis": 2176.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8350,7 +8339,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 3840,
+       "ergebnis": 3840.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8554,7 +8543,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 12500,
+       "ergebnis": 12500.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -8719,7 +8708,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 36000,
+       "ergebnis": 36000.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -12695,7 +12684,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 43.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -12987,7 +12976,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1500,
+       "ergebnis": 1500.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -13818,7 +13807,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 4.5,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -14053,32 +14042,22 @@
      },
      {
       "nr": "i",
-      "operator": "beschreiben",
+      "operator": "nennen",
       "text": [
-       "Beschreiben Sie, was eine Beschäftigte tun muss, wenn ihr Laptop gestohlen wurde."
+       "Nennen Sie drei Schritte, die nach dem Diebstahl eines dienstlichen Laptops nötig sind."
       ],
       "punkte": 3,
-      "angaben": 1,
+      "angaben": 3,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "angaben"
       },
       "loesung": [
-       "Sie meldet den Diebstahl sofort der IT und den Vorgesetzten. Die IT sperrt Konten und VPN-Zugang und löscht das Gerät wenn möglich aus der Ferne. Der Datenschutzbeauftragte prüft die Meldepflicht; bei der Polizei wird Anzeige erstattet."
-      ],
-      "hinweise": [
-       {
-        "text": "sofort IT und Vorgesetzte informieren",
-        "punkte": 1
-       },
-       {
-        "text": "Konten und VPN-Zugang sperren lassen, ggf. Fernlöschung",
-        "punkte": 1
-       },
-       {
-        "text": "Datenschutzbeauftragten einbinden und Anzeige erstatten",
-        "punkte": 1
-       }
+       "sofort IT und Vorgesetzte informieren",
+       "Konten und VPN-Zugang sperren lassen",
+       "Gerät aus der Ferne löschen, wenn möglich",
+       "Datenschutzbeauftragten einbinden",
+       "Anzeige bei der Polizei erstatten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -14942,13 +14921,13 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der SSD pro TB in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie den Preis der SSD pro TB in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 70,
+       "einheit": "€",
+       "ergebnis": 70.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -14966,13 +14945,13 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der HDD pro TB in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie den Preis der HDD pro TB in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 20,
+       "einheit": "€",
+       "ergebnis": 20.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15014,13 +14993,13 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für ein Archiv aus SSDs in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie die Kosten für ein Archiv aus SSDs in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 2800,
+       "einheit": "€",
+       "ergebnis": 2800.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15038,13 +15017,13 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten für ein Archiv aus HDDs in Euro (zwei Nachkommastellen)."
+       "Berechnen Sie die Kosten für ein Archiv aus HDDs in € (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 960,
+       "einheit": "€",
+       "ergebnis": 960.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -15383,7 +15362,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 55.3,
+       "ergebnis": 55.30,
        "toleranz": 0.005,
        "ersatz_ergebnis": 55.28,
        "punkte_ergebnis": 1
@@ -15568,22 +15547,22 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie mit Anlage 1 die spätesten End- und Anfangszeitpunkte der Vorgänge D, C und B in Stunden ab Beginn. Vorgang E endet spätestens zur Gesamtdauer aus a."
+       "Ergänzen Sie mit Anlage 1 die spätesten End- und Anfangszeitpunkte der Vorgänge D, C und B in Stunden vor dem Ende des Umbaus."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Vorgang",
-        "spätestes Ende",
-        "spätester Anfang"
+        "spätestes Ende (h vor dem Ende)",
+        "spätester Anfang (h vor dem Ende)"
        ],
        "zeilen": [
         [
          "D",
          {
           "loesung": [
-           "8"
+           "2"
           ],
           "punkte": 1
          },
@@ -15598,13 +15577,13 @@
          "C",
          {
           "loesung": [
-           "8"
+           "2"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "4"
+           "6"
           ],
           "punkte": 1
          }
@@ -15619,7 +15598,7 @@
          },
          {
           "loesung": [
-           "2"
+           "8"
           ],
           "punkte": 1
          }
@@ -15630,14 +15609,15 @@
        "1"
       ],
       "loesung": [
-       "E beginnt spätestens bei 10 − 2 = 8 h. D und C müssen deshalb bis 8 h fertig sein: D beginnt spätestens bei 8 − 3 = 5 h, C bei 8 − 4 = 4 h. B muss vor D fertig sein: spätestes Ende 5 h, spätester Anfang 5 − 3 = 2 h."
+       "E dauert 2 h und beginnt spätestens 2 h vor dem Ende. D und C müssen deshalb 2 h vor dem Ende fertig sein: D beginnt spätestens 2 + 3 = 5 h vor dem Ende, C 2 + 4 = 6 h vor dem Ende. B muss vor D fertig sein: spätestes Ende 5 h, spätester Anfang 5 + 3 = 8 h vor dem Ende."
       ]
      },
      {
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Puffer von Vorgang C in Stunden."
+       "Berechnen Sie den Puffer von Vorgang C mit der Gesamtdauer aus a in Stunden.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Gesamtdauer von 11 h."
       ],
       "punkte": 2,
       "antwort": {
@@ -15645,13 +15625,19 @@
        "einheit": "h",
        "ergebnis": 2,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einer Gesamtdauer von 11 h) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "Pfad A-C-E: 2 + 4 + 2 = 8 h; Puffer von C = 10 h − 8 h = 2 h"
+       "Pfad A-C-E: 2 + 4 + 2 = 8 h; Puffer von C = 10 h − 8 h = 2 h",
+       "Mit dem Vorgabewert (einer Gesamtdauer von 11 h): 11 h − 8 h = 3 h"
       ],
       "hinweise": [
        {
@@ -15664,36 +15650,40 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die späteste Uhrzeit, zu der der Umbau beginnen darf, damit er um 21:00 Uhr abgeschlossen ist."
+       "Ermitteln Sie die Uhrzeit, zu der Vorgang C bei einem Beginn des Umbaus um 8:00 Uhr frühestens abgeschlossen ist."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "späteste Uhrzeit",
+         "name": "Uhrzeit",
          "art": "text",
          "loesung": [
-          "11:00",
-          "11:00 Uhr",
-          "11 Uhr",
-          "11.00",
-          "11.00 Uhr",
-          "11"
+          "14:00",
+          "14:00 Uhr",
+          "14 Uhr",
+          "14.00",
+          "14.00 Uhr",
+          "14"
          ],
          "punkte": 2
         }
        ]
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "21:00 Uhr − 10 h = 11:00 Uhr"
+       "A endet um 10:00 Uhr; C dauert 4 h: 10:00 Uhr + 4 h = 14:00 Uhr"
       ]
      },
      {
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Reserve bis 21:00 Uhr, wenn der Umbau wie geplant um 8:00 Uhr beginnt, in Stunden."
+       "Ermitteln Sie mit der Gesamtdauer aus a die Reserve bis 21:00 Uhr, wenn der Umbau wie geplant um 8:00 Uhr beginnt, in Stunden.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Gesamtdauer von 11 h."
       ],
       "punkte": 2,
       "antwort": {
@@ -15701,10 +15691,16 @@
        "einheit": "h",
        "ergebnis": 3,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (einer Gesamtdauer von 11 h) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "8:00 Uhr + 10 h = 18:00 Uhr; bis 21:00 Uhr bleiben 3 h"
+       "8:00 Uhr + 10 h = 18:00 Uhr; bis 21:00 Uhr bleiben 3 h",
+       "Mit dem Vorgabewert (einer Gesamtdauer von 11 h): 8:00 Uhr + 11 h = 19:00 Uhr; bis 21:00 Uhr bleiben 2 h"
       ],
       "hinweise": [
        {
@@ -15811,7 +15807,7 @@
    "herkunft": 55,
    "firma": "Spedition Falkenried",
    "ausgangssituation": [
-    "Die Spedition Falkenried stellt ihre Telefonanlage auf VoIP um. Sie haben die Risiken in Anlage 1 gesammelt und mit Wahrscheinlichkeit und Auswirkung von 1 (gering) bis 3 (hoch) eingeschätzt. Der Risikowert ist Wahrscheinlichkeit mal Auswirkung."
+    "Die Spedition Falkenried stellt ihre Telefonanlage auf VoIP um. Sie haben die Risiken in Anlage 1 gesammelt und mit Wahrscheinlichkeit und Auswirkung von 1 (gering) bis 3 (hoch) eingeschätzt. Der Risikowert ist Wahrscheinlichkeit mal Auswirkung. Bei gleichem Risikowert wird das Risiko mit der höheren Auswirkung zuerst behandelt."
    ],
    "anlagen": [
     {
@@ -16582,7 +16578,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 118.8,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17480,7 +17476,7 @@
    "firma": "Gebäudereinigung Blitzblank",
    "ausgangssituation": [
     "Ein Büro-PC der Gebäudereinigung Blitzblank hat vier DIMM-Steckplätze (A1, A2, B1, B2). Eingebaut ist ein einzelnes Modul mit 8 GB DDR4-3200 in A2. Die Anwenderin klagt über lange Wartezeiten, wenn Browser, Videokonferenz und Warenwirtschaft gleichzeitig laufen.",
-    "Variante A: ein zusätzliches 16-GB-Modul einsetzen. Variante B: zwei neue 16-GB-Module als Kit, das alte Modul wird ausgebaut. DDR4-3200 überträgt 3 200 Millionen Mal je Sekunde 64 Bit je Kanal (1 GB = 10⁹ Byte)."
+    "Variante A: ein zusätzliches 16-GB-Modul in Steckplatz B2 (Kanal B) einsetzen. Variante B: zwei neue 16-GB-Module als Kit, das alte Modul wird ausgebaut. DDR4-3200 überträgt 3 200 Millionen Mal je Sekunde 64 Bit je Kanal (1 GB = 10⁹ Byte)."
    ],
    "aufgabe": {
     "titel": "Arbeitsspeicher eines Büro-PCs aufrüsten",
@@ -17500,7 +17496,7 @@
        "form": "rechnen",
        "einheit": "GB/s",
        "ergebnis": 25.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17533,7 +17529,7 @@
        "form": "rechnen",
        "einheit": "GB/s",
        "ergebnis": 51.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -18706,7 +18702,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1158.3,
+       "ergebnis": 1158.30,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -19020,9 +19016,9 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 911,
+       "ergebnis": 911.00,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 912,
+       "ersatz_ergebnis": 912.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -19052,7 +19048,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 775,
+       "ergebnis": 775.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -19079,9 +19075,9 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1893,
+       "ergebnis": 1893.00,
        "toleranz": 0.005,
-       "ersatz_ergebnis": 1896,
+       "ersatz_ergebnis": 1896.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
@@ -19111,7 +19107,7 @@
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 1945,
+       "ergebnis": 1945.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
@@ -20187,33 +20183,9 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer der Kopie von der SSD auf den neuen PC in Sekunden."
+       "Berechnen Sie die Gesamtdauer über die SSD einschließlich der Kopie von der SSD auf den neuen PC in Minuten mit dem ungerundeten Wert aus b (zwei Nachkommastellen)."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 600,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "240 000 MB / 400 MB/s = 600 s"
-      ],
-      "hinweise": [
-       {
-        "text": "Datenmenge durch Übertragungsrate geteilt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Gesamtdauer über die SSD in Minuten mit dem Wert aus b (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
@@ -20222,17 +20194,22 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "114,2857 min + 10 min = 124,29 min"
+       "Kopie auf den neuen PC: 240 000 MB / 400 MB/s = 600 s = 10 min",
+       "114,2857 min + 10 min = 124,29 min (mit dem gerundeten Wert aus b ebenfalls 124,29 min)"
       ],
       "hinweise": [
        {
-        "text": "beide Kopiervorgänge addiert",
+        "text": "Kopie auf den neuen PC 10 min",
+        "punkte": 1
+       },
+       {
+        "text": "zur Dauer aus b addiert",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "e",
+      "nr": "d",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die theoretische Datenrate von USB 2.0 in MB/s."
@@ -20256,7 +20233,7 @@
       ]
      },
      {
-      "nr": "f",
+      "nr": "e",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie zwei Gründe, warum USB 2.0 real nur etwa 35 MB/s erreicht."
@@ -20283,7 +20260,7 @@
       ]
      },
      {
-      "nr": "g",
+      "nr": "f",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Dauer der direkten Übertragung über das Netzwerk in Minuten."
@@ -20312,7 +20289,7 @@
       ]
      },
      {
-      "nr": "h",
+      "nr": "g",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, welchen Weg Sie empfehlen."
@@ -20338,13 +20315,13 @@
       ]
      },
      {
-      "nr": "i",
+      "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Werkzeuge oder Befehle, mit denen Sie die Daten über das Netzwerk kopieren."
+       "Nennen Sie drei Werkzeuge oder Befehle, mit denen Sie die Daten über das Netzwerk kopieren."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -20358,7 +20335,7 @@
       ]
      },
      {
-      "nr": "j",
+      "nr": "i",
       "operator": "nennen",
       "text": [
        "Nennen Sie zwei Prüfungen nach der Kopie."
@@ -20477,7 +20454,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob die Schrift am neuen Monitor zu klein wird."
+       "Begründen Sie, ob die Schrift am neuen Monitor bei gleicher Skalierung kleiner erscheint."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20486,15 +20463,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei rund 109 statt 92 ppi wird die Schrift etwas kleiner. Der größere 27-Zoll-Bildschirm gleicht das teilweise aus; die Schrift bleibt meist gut lesbar."
+       "Ja. Bei gleicher Skalierung hängt die Schriftgröße nur von der Pixeldichte ab: Ein Zeichen mit gleich vielen Bildpunkten ist bei rund 109 statt 92 ppi nur etwa 92 / 109 = 84 % so groß, also rund 16 % kleiner. Ausgleichen lässt sich das über die Skalierung."
       ],
       "hinweise": [
        {
-        "text": "die Schrift wird bei höherer Pixeldichte etwas kleiner",
+        "text": "ja, kleiner",
         "punkte": 1
        },
        {
-        "text": "der größere Bildschirm gleicht die höhere Pixeldichte teilweise aus, die Schrift bleibt meist gut lesbar",
+        "text": "bei gleicher Skalierung hängt die Schriftgröße nur von der Pixeldichte ab: rund 92 / 109 = 84 %, also etwa 16 % kleiner",
         "punkte": 2
        }
       ]
@@ -20618,7 +20595,7 @@
       "nr": "i",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie einen weiteren Vorteil der Dockingstation."
+       "Erläutern Sie, wie das Notebook über denselben USB-C-Anschluss mit Strom versorgt werden kann."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -20627,11 +20604,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Dockingstation lädt das Notebook per USB Power Delivery. Ein einziges Kabel genügt für Bild, Zubehör und Strom."
+       "Per USB Power Delivery: Das am USB-C-Anschluss angeschlossene Gerät liefert über dasselbe Kabel genug Ladeleistung, z. B. 65 W."
       ],
       "hinweise": [
        {
-        "text": "sie kann das Notebook per USB Power Delivery laden, ein Kabel genügt",
+        "text": "per USB Power Delivery: das angeschlossene Gerät liefert über dasselbe Kabel genug Ladeleistung",
         "punkte": 2
        }
       ]
@@ -20640,7 +20617,7 @@
       "nr": "j",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Anschlüsse, die eine Dockingstation häufig zusätzlich bietet."
+       "Nennen Sie drei Einstellungen, die Sie unter Windows für zwei Monitore prüfen."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -20648,12 +20625,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "HDMI",
-       "DisplayPort",
-       "Netzwerk (LAN)",
-       "USB-A",
-       "Audio",
-       "Kartenleser",
+       "Anordnung der Bildschirme",
+       "Hauptbildschirm",
+       "Skalierung je Monitor",
+       "Auflösung",
+       "Bildwiederholrate",
+       "Anzeige erweitern statt duplizieren",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -20809,7 +20786,7 @@
        "form": "rechnen",
        "einheit": "Wh",
        "ergebnis": 29.6,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -21042,7 +21019,8 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Adressen, die im DHCP-Bereich nach dem Wachstum frei bleiben."
+       "Berechnen Sie die Anzahl der Adressen, die im DHCP-Bereich nach dem Wachstum frei bleiben.",
+       "Falls Sie d nicht gelöst haben, rechnen Sie mit 80 Clients."
       ],
       "punkte": 2,
       "antwort": {
@@ -21050,10 +21028,16 @@
        "einheit": "Adressen",
        "ergebnis": 22,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20
+      },
+      "ersatzwert": {
+       "bezug": "1d",
+       "text": "Wer mit dem Vorgabewert (80 Clients) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "100 − 78 = 22 Adressen"
+       "100 − 78 = 22 Adressen",
+       "Mit dem Vorgabewert (80 Clients): 100 − 80 = 20 Adressen"
       ],
       "hinweise": [
        {
@@ -21375,7 +21359,7 @@
       "nr": "i",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Kabelkategorie, die für Gigabit-Ethernet mindestens nötig ist."
+       "Ermitteln Sie die Kabelkategorie, die für Gigabit-Ethernet nach heutiger Norm mindestens empfohlen ist."
       ],
       "punkte": 2,
       "antwort": {
@@ -21487,7 +21471,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie das Telefon die Frames von Telefon und PC behandelt."
+       "Erläutern Sie, wie das Telefon die VLAN-ID für Sprache erfährt, ohne dass sie am Telefon eingegeben wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -21496,16 +21480,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Telefon markiert seine eigenen Frames mit dem Tag für VLAN 20 und reicht die ungetaggten Frames des PCs unverändert durch."
+       "Der Switch teilt dem Telefon das Sprach-VLAN automatisch mit, z. B. per LLDP-MED; gleichwertig ist eine DHCP-Option, die die VLAN-ID liefert."
       ],
       "hinweise": [
        {
-        "text": "es markiert seine eigenen Frames mit VLAN 20",
-        "punkte": 2
-       },
-       {
-        "text": "die ungetaggten Frames des PCs reicht es unverändert durch",
-        "punkte": 1
+        "text": "der Switch teilt dem Telefon das Sprach-VLAN automatisch mit, z. B. per LLDP-MED oder über eine DHCP-Option",
+        "punkte": 3
        }
       ]
      },
@@ -21704,27 +21684,23 @@
      },
      {
       "nr": "b",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie, wie der Router Antworten aus dem Internet dem richtigen Gerät zuordnet."
+       "Beschreiben Sie, was am Heimrouter eingerichtet werden müsste, damit ein Gerät im Heimnetz aus dem Internet erreichbar ist."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Der Router merkt sich je Verbindung die interne Adresse und den Port in einer Übersetzungstabelle. Kommt eine Antwort, ordnet er sie anhand der Portnummer dem richtigen Gerät zu."
+       "Eine Portweiterleitung: Der Router leitet Anfragen, die an einen bestimmten Port seiner öffentlichen Adresse kommen, an die private Adresse und den Port des Geräts weiter."
       ],
       "hinweise": [
        {
-        "text": "er merkt sich je Verbindung internen Absender und Port in einer Tabelle",
+        "text": "eine Portweiterleitung: Anfragen an einen Port der öffentlichen Adresse leitet der Router an Adresse und Port des Geräts weiter",
         "punkte": 2
-       },
-       {
-        "text": "Antworten ordnet er anhand der Portnummer zu",
-        "punkte": 1
        }
       ]
      },
@@ -21734,7 +21710,7 @@
       "text": [
        "Ergänzen Sie, ob die Adresse eine private Adresse nach RFC 1918 ist (ja oder nein)."
       ],
-      "punkte": 5,
+      "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
@@ -21779,7 +21755,16 @@
          }
         ],
         [
-         "169.254.1.1",
+         "100.64.0.1",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "11.0.0.1",
          {
           "loesung": [
            "nein"
@@ -21790,58 +21775,11 @@
        ]
       },
       "loesung": [
-       "Privat sind 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 bis 172.31.255.255) und 192.168.0.0/16: 10.4.2.1 ja, 172.15.0.1 nein (liegt vor 172.16), 172.31.200.9 ja, 192.168.0.5 ja, 169.254.1.1 nein"
+       "Privat nach RFC 1918 sind 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 bis 172.31.255.255) und 192.168.0.0/16: 10.4.2.1 ja, 172.15.0.1 nein (liegt vor 172.16), 172.31.200.9 ja, 192.168.0.5 ja, 100.64.0.1 nein (Bereich für Anbieter-NAT), 11.0.0.1 nein"
       ]
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Art der Adresse 169.254.1.1."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "link-lokale Adresse (APIPA)",
-        "private Adresse nach RFC 1918",
-        "öffentliche Adresse",
-        "Loopback-Adresse"
-       ],
-       "richtig": [
-        0
-       ]
-      },
-      "loesung": [
-       "Link-lokale Adresse (APIPA), die sich ein Gerät ohne DHCP-Antwort selbst gibt"
-      ]
-     },
-     {
-      "nr": "e",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Anzahl der Adressen im privaten Bereich 172.16.0.0/12."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Adressen",
-       "ergebnis": 1048576,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "32 − 12 = 20 Hostbits, 2²⁰ = 1 048 576 Adressen"
-      ],
-      "hinweise": [
-       {
-        "text": "20 Hostbits erkannt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "f",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, warum das gleiche Netz zu Hause und in der Firma Probleme mit dem VPN macht."
@@ -21867,29 +21805,7 @@
       ]
      },
      {
-      "nr": "g",
-      "operator": "beschreiben",
-      "text": [
-       "Beschreiben Sie, wie die Firma solchen Problemen vorbeugt."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Die Firma wählt für ihr Netz seltene Bereiche, z. B. aus 10.0.0.0/8 oder 172.16.0.0/12, und nicht die typischen Standardnetze von Heimroutern."
-      ],
-      "hinweise": [
-       {
-        "text": "sie wählt seltene Bereiche, z. B. aus 10.0.0.0/8 oder 172.16.0.0/12, statt der typischen Netze von Heimroutern",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "h",
+      "nr": "e",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie das Firmennetz, das am wenigsten mit Heimnetzen zusammenstößt."
@@ -21909,6 +21825,73 @@
       },
       "loesung": [
        "10.47.12.0/24; die anderen sind typische Netze von Heimroutern"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Mitarbeiter das Problem kurzfristig selbst lösen kann, ohne dass die Firma etwas ändert."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Er stellt am eigenen Router das Heimnetz auf einen anderen Bereich um, z. B. 192.168.150.0/24, und verbindet den Laptop neu."
+      ],
+      "hinweise": [
+       {
+        "text": "er stellt das Heimnetz am eigenen Router auf einen anderen Bereich um, z. B. 192.168.150.0/24",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Befehl, mit dem der Mitarbeiter unter Windows die Routingtabelle seines Laptops anzeigt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "route print",
+        "ipconfig /release",
+        "nslookup",
+        "arp -d"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "route print (gleichwertig: netstat -r)"
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein Split-Tunnel beim VPN bedeutet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim Split-Tunnel läuft nur der Verkehr in die Firmennetze durch den VPN-Tunnel; der übrige Internetverkehr geht direkt über den Heimanschluss hinaus."
+      ],
+      "hinweise": [
+       {
+        "text": "nur der Verkehr in die Firmennetze läuft durch den Tunnel, der übrige Internetverkehr geht direkt hinaus",
+        "punkte": 2
+       }
       ]
      },
      {
@@ -21940,126 +21923,21 @@
    "herkunft": 77,
    "firma": "Callcenter Stimmwerk",
    "ausgangssituation": [
-    "Im Großraumbüro des Callcenters Stimmwerk entstehen 22 Arbeitsplätze mit PC und IP-Telefon; der PC hängt am Telefon, je Platz wird ein Switchport gebraucht. Dazu kommen 2 Multifunktionsdrucker, 3 WLAN-Access-Points und 1 Uplink zum Serverraum. 20 % freie Ports sollen als Reserve bleiben.",
-    "Die Telefone brauchen je 6 W, die Access Points je 25 W per PoE. Anlage 1 zeigt drei Angebote."
-   ],
-   "anlagen": [
-    {
-     "nr": "1",
-     "art": "tabelle",
-     "titel": "Angebote",
-     "spalten": [
-      "Switch",
-      "Ports",
-      "Verwaltung",
-      "PoE"
-     ],
-     "zeilen": [
-      [
-       "A",
-       "24",
-       "unmanaged",
-       "kein PoE"
-      ],
-      [
-       "B",
-       "48",
-       "managed",
-       "PoE+ mit 370 W Budget"
-      ],
-      [
-       "C",
-       "48",
-       "managed",
-       "PoE mit 190 W Budget"
-      ]
-     ]
-    }
+    "Im Großraumbüro des Callcenters Stimmwerk werden 22 IP-Telefone und 3 WLAN-Access-Points per Power over Ethernet (PoE) versorgt. Die Telefone brauchen je 6 W, die Access Points je 25 W.",
+    "Der vorhandene managed Switch hat 48 Ports und ein PoE-Budget von 370 W nach PoE+ (IEEE 802.3at). Das Großraumbüro ist an 250 Tagen im Jahr je 10 Stunden in Betrieb; die Kilowattstunde kostet 0,30 €."
    ],
    "aufgabe": {
-    "titel": "Switch für ein neues Großraumbüro auswählen",
+    "titel": "PoE-Budget für ein neues Großraumbüro prüfen",
     "punkte": 24,
     "einleitung": [
-     "Sie wählen den Switch aus."
+     "Sie prüfen die Stromversorgung über das Netzwerk."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der benötigten Ports ohne Reserve."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Ports",
-       "ergebnis": 28,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "22 + 2 + 3 + 1 = 28 Ports"
-      ],
-      "hinweise": [
-       {
-        "text": "alle Geräte und der Uplink gezählt",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Anzahl der Ports mit Reserve, aufgerundet auf ganze Ports."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Ports",
-       "ergebnis": 34,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "28 · 1,2 = 33,6, aufgerundet 34 Ports"
-      ],
-      "hinweise": [
-       {
-        "text": "20 % aufgeschlagen und aufgerundet",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die PoE-Leistung für die Telefone in Watt."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "W",
-       "ergebnis": 132,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "22 · 6 W = 132 W"
-      ],
-      "hinweise": [
-       {
-        "text": "Anzahl mal Leistung",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die gesamte PoE-Leistung in Watt."
+       "Berechnen Sie die gesamte PoE-Leistung aller Telefone und Access Points in Watt."
       ],
       "punkte": 3,
       "antwort": {
@@ -22070,25 +21948,57 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
+       "Telefone: 22 · 6 W = 132 W",
        "Access Points: 3 · 25 W = 75 W",
        "132 W + 75 W = 207 W"
       ],
       "hinweise": [
        {
-        "text": "Access Points mit 75 W",
+        "text": "Leistung der Telefone 132 W",
         "punkte": 1
        },
        {
-        "text": "Telefone und Access Points addiert",
+        "text": "Leistung der Access Points 75 W",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "e",
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des PoE-Budgets in Prozent (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 250 W."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 55.95,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 67.57
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (250 W) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "207 W / 370 W · 100 % = 55,95 %",
+       "Mit dem Vorgabewert (250 W): 250 W / 370 W · 100 % = 67,57 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf durch das Budget geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit Anlage 1, welchen Switch Sie wählen."
+       "Begründen Sie, warum die Access Points einen Switch mit PoE+ brauchen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22096,23 +22006,84 @@
        "form": "zeilen",
        "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Switch B: 48 Ports reichen für 34, das Budget von 370 W für 207 W. Switch A hat kein PoE und zu wenige Ports, das Budget von Switch C reicht mit 190 W nicht."
+       "PoE nach IEEE 802.3af liefert höchstens 15,4 W je Port. Die Access Points brauchen 25 W; PoE+ (IEEE 802.3at) liefert bis 30 W je Port."
       ],
       "hinweise": [
        {
-        "text": "Switch B",
+        "text": "PoE nach IEEE 802.3af liefert höchstens 15,4 W je Port",
         "punkte": 1
        },
        {
-        "text": "B hat genug Ports und genug PoE-Leistung",
+        "text": "25 W liegen darüber, PoE+ liefert bis 30 W je Port",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele weitere Access Points mit 25 W das verbleibende Budget noch versorgen kann.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 250 W."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Access Points",
+       "ergebnis": 6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (250 W) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "370 W − 207 W = 163 W frei",
+       "163 W / 25 W = 6,52, also 6 Access Points",
+       "Mit dem Vorgabewert (250 W): 370 W − 250 W = 120 W; 120 W / 25 W = 4,8, also 4 Access Points"
+      ],
+      "hinweise": [
+       {
+        "text": "freies Budget 163 W",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Stromkosten für die PoE-Leistung aus a in € (zwei Nachkommastellen).",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit 250 W."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 155.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 187.50
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Wer mit dem Vorgabewert (250 W) rechnet, erhält bei richtigem Weg volle Punkte."
+      },
+      "loesung": [
+       "207 W · 250 · 10 h = 517 500 Wh = 517,5 kWh",
+       "517,5 kWh · 0,30 € = 155,25 €",
+       "Mit dem Vorgabewert (250 W): 250 W · 2 500 h = 625 kWh; 625 kWh · 0,30 € = 187,50 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebsstunden im Jahr 2 500 h",
         "punkte": 1
        },
        {
-        "text": "A hat kein PoE und zu wenige Ports, C hat zu wenig PoE-Leistung",
+        "text": "Wh in kWh umgerechnet",
         "punkte": 1
        }
       ]
@@ -22121,106 +22092,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Access Points PoE+ brauchen."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "PoE nach 802.3af liefert höchstens 15,4 W je Port, PoE+ nach 802.3at bis 30 W. Für 25 W ist PoE+ nötig."
-      ],
-      "hinweise": [
-       {
-        "text": "PoE nach 802.3af liefert höchstens 15,4 W, PoE+ nach 802.3at bis 30 W; 25 W brauchen PoE+",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "g",
-      "operator": "nennen",
-      "text": [
-       "Nennen Sie drei Funktionen, die ein managed Switch hier bietet."
-      ],
-      "punkte": 3,
-      "angaben": 3,
-      "antwort": {
-       "form": "angaben"
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "VLANs für PCs und Telefone",
-       "QoS für Sprachdaten",
-       "Überwachung per SNMP",
-       "Anzeige von Portfehlern und PoE-Verbrauch",
-       "Konfiguration aus der Ferne",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "h",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie das freie PoE-Budget des gewählten Switches in Watt."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "W",
-       "ergebnis": 163,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "370 W − 207 W = 163 W"
-      ],
-      "hinweise": [
-       {
-        "text": "Bedarf vom Budget abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "i",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Anzahl der Ports, die am gewählten Switch über den Bedarf mit Reserve hinaus frei bleiben."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Ports",
-       "ergebnis": 14,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "48 − 34 = 14 Ports"
-      ],
-      "hinweise": [
-       {
-        "text": "Bedarf mit Reserve abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "j",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum Reserve-Ports eingeplant werden."
+       "Erläutern Sie, warum das PoE-Budget nicht voll ausgeschöpft werden sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22229,16 +22101,85 @@
        "zeilen": 5
       },
       "loesung": [
-       "Später kommen Arbeitsplätze oder Geräte hinzu, und ein defekter Port lässt sich sofort durch einen freien ersetzen."
+       "Für weitere Geräte muss Reserve bleiben. Außerdem ziehen Geräte beim Start oder unter Last kurzzeitig mehr Leistung als im Mittel."
       ],
       "hinweise": [
        {
-        "text": "es kommen später Arbeitsplätze oder Geräte hinzu",
+        "text": "es braucht Reserve für weitere Geräte",
         "punkte": 2
        },
        {
-        "text": "ein defekter Port lässt sich sofort ersetzen",
+        "text": "beim Einschalten oder unter Last ziehen Geräte kurzzeitig mehr Leistung",
         "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was geschieht, wenn der Bedarf aller PoE-Geräte das Budget übersteigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Switch verteilt das Budget nach Port-Priorität: Ports mit niedriger Priorität werden abgeschaltet oder neue Geräte nicht versorgt. Die Geräte an diesen Ports fallen aus."
+      ],
+      "hinweise": [
+       {
+        "text": "der Switch versorgt Ports nach Priorität und schaltet Ports mit niedriger Priorität ab oder versorgt neue Geräte nicht",
+        "punkte": 2
+       },
+       {
+        "text": "die Geräte an diesen Ports fallen aus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "h",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Funktionen, die der managed Switch hier bietet."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "VLANs für PCs und Telefone",
+       "QoS für Sprachdaten",
+       "Überwachung per SNMP",
+       "Anzeige von Portfehlern und PoE-Verbrauch",
+       "Prioritäten für PoE-Ports",
+       "Konfiguration aus der Ferne",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Administrator ein hängendes IP-Telefon aus der Ferne neu startet, ohne an den Arbeitsplatz zu gehen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Er schaltet in der Verwaltung des Switches die PoE-Versorgung des Ports kurz ab und wieder ein. Das Telefon verliert den Strom und startet neu."
+      ],
+      "hinweise": [
+       {
+        "text": "er schaltet am Switch die PoE-Versorgung des Ports kurz ab und wieder ein, das Telefon startet neu",
+        "punkte": 2
        }
       ]
      }
@@ -22253,13 +22194,13 @@
    "herkunft": 78,
    "firma": "Prüflabor Kristall",
    "ausgangssituation": [
-    "Im Netz 192.168.1.0/24 des Prüflabors Kristall hat ein Laborrechner die Adresse 192.168.1.77 mit der Maske 255.255.255.128 und dem Gateway 192.168.1.254. Alle anderen Geräte nutzen 255.255.255.0. Der Drucker 192.168.1.20 funktioniert, das NAS 192.168.1.150 und das Internet sind nicht erreichbar."
+    "Im Netz 192.168.1.0/24 des Prüflabors Kristall hat ein Laborrechner die Adresse 192.168.1.77 mit der Maske 255.255.255.128. Alle anderen Geräte nutzen 255.255.255.0. Das NAS 192.168.1.150 ist vom Laborrechner aus nicht erreichbar."
    ],
    "aufgabe": {
     "titel": "Falsche Subnetzmaske am Laborrechner",
     "punkte": 24,
     "einleitung": [
-     "Sie suchen den Fehler."
+     "Sie untersuchen die Maske."
     ],
     "teile": [
      {
@@ -22289,40 +22230,24 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die erste und die letzte nutzbare Adresse sowie die Broadcastadresse des Netzes, in dem der Laborrechner nach seiner Maske liegt."
+       "Ermitteln Sie die Broadcastadresse des Netzes, in dem der Laborrechner nach seiner Maske liegt."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
-        {
-         "name": "erste nutzbare Adresse",
-         "art": "ip",
-         "loesung": [
-          "192.168.1.1"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "letzte nutzbare Adresse",
-         "art": "ip",
-         "loesung": [
-          "192.168.1.126"
-         ],
-         "punkte": 1
-        },
         {
          "name": "Broadcastadresse",
          "art": "ip",
          "loesung": [
           "192.168.1.127"
          ],
-         "punkte": 1
+         "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Netz 192.168.1.0/25, Hosts 192.168.1.1 bis 192.168.1.126, Broadcast 192.168.1.127"
+       "Netz 192.168.1.0/25 mit den Adressen .0 bis .127; Broadcast 192.168.1.127"
       ]
      },
      {
@@ -22353,63 +22278,56 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie, ob das Ziel aus Sicht des Laborrechners in seinem eigenen Netz liegt (ja oder nein)."
+       "Ergänzen Sie die UND-Verknüpfung des letzten Oktetts der NAS-Adresse mit dem letzten Oktett der Maske des Laborrechners."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "Ziel",
-        "im eigenen Netz"
+        "Angabe",
+        "Wert"
        ],
        "zeilen": [
         [
-         "Drucker 192.168.1.20",
+         "letztes Oktett der NAS-Adresse binär",
          {
           "loesung": [
-           "ja"
+           "10010110"
           ],
-          "punkte": 1
+          "punkte": 2
          }
         ],
         [
-         "NAS 192.168.1.150",
+         "UND mit 10000000 (binär)",
          {
           "loesung": [
-           "nein"
+           "10000000"
           ],
-          "punkte": 1
+          "punkte": 2
          }
         ],
         [
-         "Gateway 192.168.1.254",
+         "Netzadresse des NAS aus Sicht des Laborrechners",
          {
           "loesung": [
-           "nein"
+           "192.168.1.128"
           ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Server im Internet",
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
+          "punkte": 2
          }
         ]
        ]
       },
       "loesung": [
-       "Nur der Drucker liegt im Netz 192.168.1.0/25; NAS, Gateway und Internet liegen außerhalb"
+       "150 = 10010110",
+       "10010110 UND 10000000 = 10000000 = 128",
+       "Netzadresse aus Sicht des Laborrechners: 192.168.1.128"
       ]
      },
      {
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum NAS und Internet nicht erreichbar sind."
+       "Erläutern Sie, warum das NAS Antworten an den Laborrechner trotzdem direkt zustellen würde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22418,16 +22336,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "NAS und Internet liegen aus Sicht des Rechners außerhalb seines Netzes; er müsste das Gateway nutzen. Das Gateway .254 liegt aber selbst nicht im Netz 192.168.1.0/25 und ist für ihn nicht direkt erreichbar."
+       "Das NAS rechnet mit /24 und hält 192.168.1.77 für ein Gerät im eigenen Netz; es würde direkt antworten. Die Verbindung scheitert in der anderen Richtung, weil der Laborrechner das NAS nicht in seinem Netz sieht."
       ],
       "hinweise": [
        {
-        "text": "für Ziele außerhalb des eigenen Netzes braucht der Rechner das Gateway",
-        "punkte": 1
+        "text": "das NAS rechnet mit /24 und hält 192.168.1.77 für ein Gerät im eigenen Netz",
+        "punkte": 2
        },
        {
-        "text": "das Gateway .254 liegt selbst nicht im Netz 192.168.1.0/25 und ist nicht direkt erreichbar",
-        "punkte": 2
+        "text": "die Verbindung scheitert an der Richtung vom Laborrechner zum NAS",
+        "punkte": 1
        }
       ]
      },
@@ -22444,43 +22362,69 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Maske auf 255.255.255.0 korrigieren oder den Rechner auf DHCP umstellen und die Konfiguration dokumentieren."
+       "Die Maske des Laborrechners auf 255.255.255.0 (/24) ändern, wie bei allen anderen Geräten."
       ],
       "hinweise": [
        {
-        "text": "Maske auf 255.255.255.0 korrigieren oder den Rechner auf DHCP umstellen",
+        "text": "die Maske des Laborrechners auf 255.255.255.0 bzw. /24 ändern",
         "punkte": 2
        }
       ]
      },
      {
       "nr": "g",
-      "operator": "ermitteln",
+      "operator": "berechnen",
       "text": [
-       "Ermitteln Sie den Befehl, der Adresse, Maske und Gateway unter Windows vollständig anzeigt."
+       "Berechnen Sie die Anzahl der Adressen im Netz 192.168.1.0/24, die der Laborrechner wegen seiner Maske außerhalb seines eigenen Netzes sieht."
       ],
       "punkte": 2,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "ipconfig /all",
-        "tracert",
-        "nslookup",
-        "netstat -r"
-       ],
-       "richtig": [
-        0
-       ]
+       "form": "rechnen",
+       "einheit": "Adressen",
+       "ergebnis": 128,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "ipconfig /all"
+       "256 Adressen im /24-Netz, davon liegen 128 (.0 bis .127) im eigenen /25-Netz",
+       "256 − 128 = 128 Adressen (.128 bis .255)"
+      ],
+      "hinweise": [
+       {
+        "text": "eigenes /25-Netz mit 128 Adressen abgezogen",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "h",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Netze in der Größe des Laborrechner-Netzes in ein Netz der Größe /24 passen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Netze",
+       "ergebnis": 2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ein Bit mehr Netzanteil: 2¹ = 2 Netze"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterschied der Präfixlängen als Hochzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "i",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Ziele, die Sie nach der Korrektur per ping prüfen."
+       "Nennen Sie drei Ursachen, durch die ein Rechner eine falsche Subnetzmaske erhalten kann."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -22488,37 +22432,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Gateway 192.168.1.254",
-       "NAS 192.168.1.150",
-       "Drucker 192.168.1.20",
-       "einen Namen im Internet",
+       "Tippfehler bei der festen Konfiguration",
+       "falsche Option im DHCP-Server",
+       "geklontes Image mit fester Konfiguration",
+       "falscher Eintrag im Adressplan",
+       "Skript oder Gruppenrichtlinie mit falschem Wert",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
-      ]
-     },
-     {
-      "nr": "i",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie, warum DHCP solche Fehler vermeidet."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Der DHCP-Server verteilt Adresse, Maske und Gateway zentral und einheitlich; Tippfehler bei der Eingabe am Gerät entfallen. Spätere Änderungen werden einmal am Server eingestellt und gelten für alle Geräte."
-      ],
-      "hinweise": [
-       {
-        "text": "der DHCP-Server verteilt Adresse, Maske und Gateway einheitlich, Tippfehler am Gerät entfallen",
-        "punkte": 2
-       },
-       {
-        "text": "spätere Änderungen werden einmal am Server eingestellt und gelten für alle Geräte",
-        "punkte": 1
-       }
       ]
      }
     ]
@@ -22532,7 +22451,7 @@
    "herkunft": 79,
    "firma": "Getränkegroßhandel Quellgrund",
    "ausgangssituation": [
-    "Der Getränkegroßhandel Quellgrund hatte mehrere Diebstähle im Lager. Er möchte 4 Kameras installieren, die rund um die Uhr aufzeichnen. Jede Kamera erzeugt 4 Mbit/s. Die Aufnahmen sollen 72 Stunden gespeichert werden (1 GB = 1 000 MB, 1 Byte = 8 Bit). Im Betrieb gibt es einen Betriebsrat."
+    "Der Getränkegroßhandel Quellgrund hatte mehrere Diebstähle im Lager. Er möchte 4 Kameras installieren, die rund um die Uhr aufzeichnen. Jede Kamera erzeugt 4 Mbit/s. Die Aufnahmen sollen 72 Stunden gespeichert werden (1 GB = 1 000 MB, 1 Byte = 8 Bit)."
    ],
    "aufgabe": {
     "titel": "Videoüberwachung im Warenlager datenschutzkonform planen",
@@ -22613,7 +22532,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Rolle des Betriebsrats."
+       "Erläutern Sie, warum die Kameras keinen Ton aufzeichnen dürfen."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -22622,11 +22541,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Weil auch Beschäftigte gefilmt werden, ist die Anlage eine technische Einrichtung zur Überwachung; der Betriebsrat hat ein Mitbestimmungsrecht (§ 87 Abs. 1 Nr. 6 BetrVG)."
+       "Das Aufnehmen des nichtöffentlich gesprochenen Wortes ist strafbar (§ 201 StGB) und für den Schutz vor Diebstahl auch nicht nötig."
       ],
       "hinweise": [
        {
-        "text": "weil Beschäftigte gefilmt werden, hat er ein Mitbestimmungsrecht",
+        "text": "das Aufnehmen des nichtöffentlich gesprochenen Wortes ist strafbar und für den Diebstahlschutz nicht nötig",
         "punkte": 2
        }
       ]
@@ -22733,7 +22652,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 518.4,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -22759,7 +22678,7 @@
       "nr": "j",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob eine Festplatte mit 1 TB reicht."
+       "Begründen Sie, warum die Aufnahmen nach 72 Stunden automatisch gelöscht werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22768,15 +22687,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ja. 518,4 GB liegen deutlich unter 1 000 GB, und ältere Aufnahmen werden nach 72 Stunden automatisch überschrieben."
+       "Daten dürfen nur so lange gespeichert werden, wie es für den Zweck nötig ist (Speicherbegrenzung). Ein Diebstahl fällt in der Regel innerhalb von 72 Stunden auf; nur die dazu nötigen Aufnahmen werden gesondert gesichert."
       ],
       "hinweise": [
        {
-        "text": "ja, 518,4 GB liegen unter 1 000 GB",
+        "text": "Daten dürfen nur so lange gespeichert werden, wie es für den Zweck nötig ist (Speicherbegrenzung)",
         "punkte": 2
        },
        {
-        "text": "ältere Aufnahmen werden nach 72 Stunden automatisch überschrieben",
+        "text": "ein Diebstahl fällt in der Regel innerhalb dieser Zeit auf",
         "punkte": 1
        }
       ]
@@ -22796,7 +22715,7 @@
    ],
    "aufgabe": {
     "titel": "Cloud-Speicher mit Kundendaten einführen",
-    "punkte": 25,
+    "punkte": 24,
     "einleitung": [
      "Sie bereiten die Einführung vor."
     ],
@@ -22853,7 +22772,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum dieser Vertrag nötig ist."
+       "Begründen Sie, warum das Büro den Anbieter vor Vertragsschluss prüfen muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22862,16 +22781,16 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Anbieter speichert personenbezogene Daten der Bauherren. Er verarbeitet sie im Auftrag und nach Weisung des Büros, das dafür verantwortlich bleibt."
+       "Nach Art. 28 Abs. 1 DSGVO darf das Büro nur Anbieter beauftragen, die hinreichende Garantien für den Schutz der Daten bieten. Es bleibt verantwortlich und muss die sorgfältige Auswahl nachweisen können."
       ],
       "hinweise": [
        {
-        "text": "der Anbieter verarbeitet personenbezogene Daten der Bauherren",
-        "punkte": 1
+        "text": "es darf nur Anbieter beauftragen, die hinreichende Garantien für den Schutz der Daten bieten",
+        "punkte": 2
        },
        {
-        "text": "er verarbeitet sie im Auftrag und nach Weisung des Büros, das verantwortlich bleibt",
-        "punkte": 2
+        "text": "das Büro bleibt verantwortlich und muss die Auswahl nachweisen können",
+        "punkte": 1
        }
       ]
      },
@@ -22927,19 +22846,19 @@
       "text": [
        "Beschreiben Sie, was bei einem Anbieter mit Servern in einem Drittland zusätzlich nötig ist."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Es braucht eine zusätzliche Grundlage: einen Angemessenheitsbeschluss (z. B. Zertifizierung nach dem EU-US Data Privacy Framework) oder Standardvertragsklauseln. Auch Unterauftragnehmer und Support-Zugriffe aus Drittländern sind zu prüfen."
+       "Es braucht eine zusätzliche Grundlage für die Übermittlung: einen Angemessenheitsbeschluss (z. B. Zertifizierung nach dem EU-US Data Privacy Framework) oder Standardvertragsklauseln."
       ],
       "hinweise": [
        {
-        "text": "eine zusätzliche Grundlage, z. B. Angemessenheitsbeschluss (etwa EU-US Data Privacy Framework) oder Standardvertragsklauseln; auch Unterauftragnehmer und Support-Zugriffe prüfen",
-        "punkte": 3
+        "text": "eine zusätzliche Grundlage für die Übermittlung, z. B. ein Angemessenheitsbeschluss (etwa EU-US Data Privacy Framework) oder Standardvertragsklauseln",
+        "punkte": 2
        }
       ]
      },
@@ -22990,9 +22909,9 @@
      },
      {
       "nr": "i",
-      "operator": "erlaeutern",
+      "operator": "beschreiben",
       "text": [
-       "Erläutern Sie den Vorteil, sensible Ordner vor dem Hochladen zu verschlüsseln."
+       "Beschreiben Sie, wie das Büro herausfindet, wo der Anbieter die Daten speichert."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -23001,35 +22920,32 @@
        "zeilen": 4
       },
       "loesung": [
-       "Der Anbieter und Angreifer, die beim Anbieter eindringen, sehen nur verschlüsselte Daten und können die Inhalte nicht lesen."
+       "Es prüft die Vertragsunterlagen, insbesondere Serverstandorte und die Liste der Unterauftragnehmer, oder lässt sich die Standorte vom Anbieter schriftlich bestätigen."
       ],
       "hinweise": [
        {
-        "text": "der Anbieter und Angreifer beim Anbieter können die Inhalte nicht lesen",
+        "text": "es prüft die Vertragsunterlagen mit Serverstandorten und der Liste der Unterauftragnehmer oder fragt den Anbieter schriftlich",
         "punkte": 2
        }
       ]
      },
      {
       "nr": "j",
-      "operator": "erlaeutern",
+      "operator": "nennen",
       "text": [
-       "Erläutern Sie, wie die Mehrfaktor-Authentifizierung den Zugang zur Cloud schützt."
+       "Nennen Sie zwei Nachweise, mit denen ein Cloud-Anbieter seine Sicherheit belegen kann."
       ],
       "punkte": 2,
-      "angaben": 1,
+      "angaben": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "angaben"
       },
       "loesung": [
-       "Neben dem Passwort ist ein zweiter Faktor nötig, z. B. ein Code aus einer App auf dem Smartphone. Ein gestohlenes Passwort allein reicht dann nicht für die Anmeldung."
-      ],
-      "hinweise": [
-       {
-        "text": "neben dem Passwort ist ein zweiter Faktor nötig, z. B. ein Code vom Smartphone; ein gestohlenes Passwort allein reicht nicht",
-        "punkte": 2
-       }
+       "Zertifikat nach ISO/IEC 27001",
+       "Testat nach BSI C5",
+       "SOC-2-Bericht",
+       "genehmigte Verhaltensregeln oder Zertifizierung nach Art. 40/42 DSGVO",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -23043,11 +22959,11 @@
    "herkunft": 81,
    "firma": "PC-Fachhandel Bitwerk",
    "ausgangssituation": [
-    "Der PC-Fachhandel Bitwerk erhält am 06.10.2026 eine E-Mail eines ehemaligen Kunden: „Löschen Sie sofort alle meine Daten.“ Gespeichert sind ein Kundenkonto im Webshop, eine Newsletter-Anmeldung, Support-E-Mails und Rechnungen über Reparaturen. Die letzte Rechnung stammt vom 15.03.2025. Für Buchungsbelege gilt eine Aufbewahrungsfrist von 8 Jahren ab dem Ende des Kalenderjahres, in dem der Beleg entstanden ist."
+    "Der PC-Fachhandel Bitwerk erhält am 06.10.2026 eine E-Mail eines ehemaligen Kunden: „Löschen Sie sofort alle meine Daten.“ Gespeichert sind ein Kundenkonto im Webshop, eine Newsletter-Anmeldung, Support-E-Mails mit Terminabsprachen und Rückfragen (keine Handelsbriefe), eine Gutschrift über eine Rücksendung und Rechnungen über Reparaturen. Die letzte Rechnung stammt vom 15.03.2025. Für Buchungsbelege gilt eine Aufbewahrungsfrist von 8 Jahren ab dem Ende des Kalenderjahres, in dem der Beleg entstanden ist."
    ],
    "aufgabe": {
     "titel": "Löschanfrage eines ehemaligen Kunden",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [
      "Sie bearbeiten die Anfrage."
     ],
@@ -23077,34 +22993,35 @@
      },
      {
       "nr": "b",
-      "operator": "ermitteln",
+      "operator": "beschreiben",
       "text": [
-       "Ermitteln Sie das Datum, bis zu dem der Händler spätestens antworten muss, wenn er die Frist nicht verlängert."
+       "Beschreiben Sie, wie der Händler mit den Daten des Kunden in seinen Datensicherungen umgeht."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Datum",
-         "art": "text",
-         "loesung": [
-          "06.11.2026",
-          "6.11.2026"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Innerhalb eines Monats nach Eingang (Art. 12 Abs. 3 DSGVO): bis 06.11.2026"
+       "In Datensicherungen werden die Daten meist nicht einzeln gelöscht; sie laufen mit dem regelmäßigen Wechsel der Sicherungen aus. Wird eine Sicherung zurückgespielt, löscht der Händler die Daten sofort erneut."
+      ],
+      "hinweise": [
+       {
+        "text": "in Sicherungen werden die Daten nicht einzeln gelöscht, sondern laufen mit dem Wechsel der Sicherungen aus",
+        "punkte": 2
+       },
+       {
+        "text": "bei einer Rücksicherung werden sie sofort erneut gelöscht",
+        "punkte": 1
+       }
       ]
      },
      {
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wann der Händler die Antwortfrist verlängern darf."
+       "Erläutern Sie, warum der Händler die E-Mail-Adresse des Kunden trotzdem in einer Sperrliste für Werbung führen darf."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -23113,11 +23030,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "In begründeten Fällen, etwa bei vielen oder schwierigen Anträgen, um weitere zwei Monate. Der Kunde muss innerhalb des ersten Monats darüber informiert werden."
+       "Nur mit einer Sperrliste kann der Händler sicherstellen, dass der Kunde keine Werbung mehr erhält, etwa wenn Adressen erneut eingelesen werden. Dafür reicht die E-Mail-Adresse."
       ],
       "hinweise": [
        {
-        "text": "in begründeten Fällen, etwa bei vielen oder schwierigen Anträgen, um höchstens zwei weitere Monate",
+        "text": "nur so stellt er sicher, dass der Kunde künftig keine Werbung mehr erhält, z. B. bei einem neuen Import von Adressen",
         "punkte": 2
        }
       ]
@@ -23164,7 +23081,7 @@
          }
         ],
         [
-         "Rechnungen über Reparaturen",
+         "Gutschrift über eine Rücksendung",
          {
           "loesung": [
            "nein"
@@ -23175,7 +23092,7 @@
        ]
       },
       "loesung": [
-       "Kundenkonto, Newsletter-Anmeldung und nicht mehr benötigte Support-E-Mails werden gelöscht, die Rechnungen nicht"
+       "Kundenkonto, Newsletter-Anmeldung und die Support-E-Mails (keine Handelsbriefe) werden gelöscht; die Gutschrift ist ein Buchungsbeleg und wird aufbewahrt"
       ]
      },
      {
@@ -23240,7 +23157,9 @@
          "name": "Beginn der Frist",
          "art": "text",
          "loesung": [
-          "31.12.2025"
+          "31.12.2025",
+          "01.01.2026",
+          "1.1.2026"
          ],
          "punkte": 1
         },
@@ -23248,7 +23167,8 @@
          "name": "Ende der Frist",
          "art": "text",
          "loesung": [
-          "31.12.2033"
+          "31.12.2033",
+          "31.12.33"
          ],
          "punkte": 1
         },
@@ -23264,7 +23184,7 @@
        ]
       },
       "loesung": [
-       "Beginn mit Ende des Kalenderjahres: 31.12.2025; plus 8 Jahre: 31.12.2033; löschen ab 01.01.2034"
+       "Die Frist beginnt mit dem Schluss des Kalenderjahres 2025 (gleichwertig: 31.12.2025 oder 01.01.2026); plus 8 Jahre: Ende 31.12.2033; löschen ab 01.01.2034"
       ]
      },
      {
@@ -23340,7 +23260,7 @@
    "herkunft": 82,
    "firma": "Heizungsbau Wärmewerk",
    "ausgangssituation": [
-    "Die Monteure des Heizungsbaus Wärmewerk möchten ihre dienstlichen E-Mails und Kundentermine auf ihren privaten Smartphones abrufen (BYOD, Bring Your Own Device). Im Betrieb gibt es einen Betriebsrat."
+    "Die Monteure des Heizungsbaus Wärmewerk möchten ihre dienstlichen E-Mails und Kundentermine auf ihren privaten Smartphones abrufen (BYOD, Bring Your Own Device)."
    ],
    "aufgabe": {
     "titel": "Private Smartphones für dienstliche E-Mails",
@@ -23503,7 +23423,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Betriebsrat beteiligt werden muss."
+       "Erläutern Sie, was beim Ausscheiden eines Monteurs mit den Daten auf seinem Smartphone geschieht."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -23512,11 +23432,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die MDM-Lösung ist eine technische Einrichtung, die Verhalten oder Leistung überwachen kann; dafür hat der Betriebsrat ein Mitbestimmungsrecht."
+       "Die IT löscht per MDM nur den dienstlichen Arbeitsbereich (selektives Löschen); private Fotos, Apps und Daten bleiben erhalten."
       ],
       "hinweise": [
        {
-        "text": "die MDM-Lösung kann Verhalten oder Leistung überwachen, dafür hat er ein Mitbestimmungsrecht",
+        "text": "die IT löscht per MDM nur den dienstlichen Bereich, private Daten bleiben erhalten",
         "punkte": 2
        }
       ]
@@ -23569,23 +23489,19 @@
       "text": [
        "Beschreiben Sie Ihre erste Sofortmaßnahme am Rechner."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Den Rechner sofort vom Netz trennen (Kabel ziehen, WLAN aus), aber nicht gleich neu installieren, damit Spuren erhalten bleiben."
+       "Den Rechner sofort vom Netz trennen (Kabel ziehen, WLAN aus), damit die Schadsoftware keine Daten mehr senden und sich nicht ausbreiten kann."
       ],
       "hinweise": [
        {
-        "text": "Rechner sofort vom Netz trennen (Kabel ziehen, WLAN aus)",
+        "text": "den Rechner sofort vom Netz trennen, z. B. Kabel ziehen und WLAN ausschalten",
         "punkte": 2
-       },
-       {
-        "text": "nicht einfach neu installieren, damit Spuren erhalten bleiben",
-        "punkte": 1
        }
       ]
      },
@@ -23602,8 +23518,9 @@
       },
       "loesung": [
        "IT-Leitung bzw. IT-Sicherheitsbeauftragten informieren",
-       "Uhrzeit, Meldungstext und Ablauf dokumentieren",
        "an diesem Rechner keine Anmeldung mehr an anderen Diensten",
+       "Rechner nicht ausschalten, bis die IT entscheidet",
+       "andere Empfänger derselben E-Mail warnen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -23652,7 +23569,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wann der Vorfall an die Datenschutzaufsicht gemeldet werden muss."
+       "Erläutern Sie, warum die Mitarbeiterin den Vorfall sofort melden sollte, auch wenn sie den Anhang selbst geöffnet hat."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -23661,58 +23578,33 @@
        "zeilen": 4
       },
       "loesung": [
-       "Wenn personenbezogene Daten, z. B. Mieterdaten, betroffen sind und ein Risiko für die Rechte der Betroffenen besteht (Art. 33 DSGVO)."
+       "Eine schnelle Meldung begrenzt den Schaden, weil Passwörter sofort geändert werden können. Damit Beschäftigte Fehler offen melden, darf ihnen daraus kein Nachteil entstehen."
       ],
       "hinweise": [
        {
-        "text": "wenn personenbezogene Daten, z. B. Mieterdaten, betroffen sind und ein Risiko für die Betroffenen besteht",
+        "text": "jede Minute zählt: eine schnelle Meldung begrenzt den Schaden, Fehler offen zu melden muss ohne Strafe möglich sein",
         "punkte": 2
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "ermitteln",
+      "operator": "nennen",
       "text": [
-       "Der Vorfall wurde mit der Meldung des Virenschutzes bekannt. Intern muss eine Meldung an die Aufsichtsbehörde spätestens zwei Stunden vor Ablauf der gesetzlichen Frist abgeschickt sein. Ermitteln Sie diesen Zeitpunkt."
+       "Nennen Sie drei Angaben, die Sie im Protokoll zum Vorfall festhalten."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Wochentag",
-         "art": "text",
-         "loesung": [
-          "Donnerstag"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Datum",
-         "art": "text",
-         "loesung": [
-          "08.10.2026",
-          "8.10.2026"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "Uhrzeit",
-         "art": "text",
-         "loesung": [
-          "07:30",
-          "7:30",
-          "07:30 Uhr",
-          "7:30 Uhr"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "angaben"
       },
       "loesung": [
-       "Gesetzliche Frist 72 Stunden nach Bekanntwerden: Donnerstag, 08.10.2026, 09:30 Uhr",
-       "zwei Stunden vorher: Donnerstag, 08.10.2026, 07:30 Uhr"
+       "Zeitpunkt der Virenschutz-Meldung",
+       "betroffener Rechner und Benutzer",
+       "Name der Schadsoftware laut Meldung",
+       "Absender und Betreff der E-Mail",
+       "ergriffene Maßnahmen mit Uhrzeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -23747,11 +23639,11 @@
       "text": [
        "Beschreiben Sie, wie die Daten der Mitarbeiterin danach zurückgeholt werden."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Die Daten werden aus einer geprüften Sicherung von vor der Infektion zurückgespielt, nicht vom infizierten Rechner kopiert."
@@ -23760,6 +23652,10 @@
        {
         "text": "aus einer geprüften Sicherung von vor der Infektion zurückspielen",
         "punkte": 2
+       },
+       {
+        "text": "nicht vom infizierten Rechner kopieren",
+        "punkte": 1
        }
       ]
      },
@@ -23979,7 +23875,8 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der Kalendertage vom Projektstart bis zum Ende der Abnahme, beide Tage mitgezählt."
+       "Berechnen Sie die Anzahl der Kalendertage vom Projektstart bis zum Ende der Abnahme, beide Tage mitgezählt.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit Montag, 16. November 2026, als Ende der Abnahme."
       ],
       "punkte": 3,
       "antwort": {
@@ -23987,11 +23884,17 @@
        "einheit": "Kalendertage",
        "ergebnis": 11,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 15
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Wer mit dem Vorgabewert (Montag, 16. November 2026, als Ende der Abnahme) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
        "Montag, 02.11.2026, bis Donnerstag, 12.11.2026: 9 Arbeitstage und das Wochenende 07./08.11.",
-       "9 + 2 = 11 Kalendertage"
+       "9 + 2 = 11 Kalendertage",
+       "Mit dem Vorgabewert (Montag, 16. November 2026, als Ende der Abnahme): 2. bis 16. November 2026 = 15 Kalendertage"
       ],
       "hinweise": [
        {
