@@ -4,6 +4,8 @@ using System.Globalization;
 namespace Lernplattform.Programm;
 
 /// <summary>
+/// Weisung L-49: nur in Ruhe (<see cref="Ruhig"/>) und in Stuecken (Bauen, Einhaengen, Vorvermessen je Teil; Optionen je
+/// Gruppe), damit kein Stueck ein Bild lang aufhaelt.
 /// Weisung L-46 Frage 2a (Sammelliste 545): Rechner und Optionen werden nach dem ersten Bild im Leerlauf vorgebaut, einzeln
 /// nacheinander, damit ihr erstes Oeffnen nicht auf das Bauen wartet (Linux 294 ms bzw. 194 ms, Lenovo mehr). Erst nachdem
 /// die Lerninhalte geladen sind (der Start-Messpunkt „Inhalte laden“ bleibt unberuehrt) und nie bei knappem Speicher:
@@ -55,6 +57,7 @@ public static class Vorbauen
         {
             _notizen.Add(text);
         }
+        Avalonia.Threading.Dispatcher.UIThread.Post(SeitenwechselMessung.SchreibenPlanen);
     }
 
     /// <summary>Speicher jetzt: Arbeitsspeicher des Programms und verwalteter Speicher in MB.</summary>
@@ -64,7 +67,47 @@ public static class Vorbauen
         return (p.WorkingSet64 / 1048576.0, GC.GetTotalMemory(false) / 1048576.0);
     }
 
-    internal static string Zeile(string seite, double ms, (double Arbeit, double Verwaltet) vorher, (double Arbeit, double Verwaltet) nachher) =>
-        string.Create(CultureInfo.InvariantCulture,
-            $"Vorgebaut im Leerlauf: {seite} {ms:F0} ms, Arbeitsspeicher {vorher.Arbeit:F0} -> {nachher.Arbeit:F0} MB, verwaltet {vorher.Verwaltet:F1} -> {nachher.Verwaltet:F1} MB");
+    /// <summary>
+    /// Weisung L-49 (Plan V): vorgebaut wird nur in Ruhe, d. h. wenn seit <see cref="RuheSekunden"/> keine Eingabe (Zeiger,
+    /// Taste, Rad), kein Scrollen und kein Seitenwechsel war; am Lenovo legte das Vorbauen in einem Stueck sonst Bilder von
+    /// 191-364 ms direkt nach dem Start an (Meldung L-24).
+    /// </summary>
+    public const double RuheSekunden = 2;
+
+    private static long _letzteUnruhe = Stopwatch.GetTimestamp();
+
+    /// <summary>Waehrend ein Stueck Vorbauen laeuft (Oberflaechen-Faden): Scroll-Ereignisse dabei sind kein Scrollen.</summary>
+    internal static bool ImStueck { get; set; }
+
+    /// <summary>Eine Eingabe, ein Scrollen oder ein Seitenwechsel: die Ruhe beginnt neu.</summary>
+    internal static void Unruhe() => _letzteUnruhe = Stopwatch.GetTimestamp();
+
+    /// <summary>Seit <see cref="RuheSekunden"/> keine Unruhe und kein laufender Seitenwechsel.</summary>
+    internal static bool Ruhig() =>
+        !SeitenwechselMessung.Laeuft && Stopwatch.GetElapsedTime(_letzteUnruhe).TotalSeconds >= RuheSekunden;
+
+    /// <summary>Wartet, bis es <see cref="Ruhig"/> ist (prueft alle 250 ms).</summary>
+    internal static async Task RuheAbwartenAsync()
+    {
+        while (!Ruhig())
+        {
+            await Task.Delay(250);
+        }
+    }
+
+    /// <summary>
+    /// Zeile fuer seitenwechsel.log und die Messung: Dauer je Teil (jedes Teil ein eigener Auftrag im Oberflaechen-Faden mit
+    /// Ruhe dazwischen), das laengste Stueck, Speicher vorher/nachher.
+    /// </summary>
+    internal static string Zeile(string seite, IReadOnlyList<(string Teil, double Ms, double Jit)> teile, (double Arbeit, double Verwaltet) vorher, (double Arbeit, double Verwaltet) nachher)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var gruppen = teile.GroupBy(t => t.Teil).Select(g => g.Count() == 1
+            ? string.Create(inv, $"{g.Key} {g.First().Ms:F0}")
+            : string.Create(inv, $"{g.Key} {g.Count()}x {g.Sum(t => t.Ms):F0}"));
+        var laengstes = teile.Count == 0 ? 0 : teile.Max(t => t.Ms);
+        // Uebersetzen (JIT) im Oberflaechen-Faden; Android ist vorab uebersetzt (AOT), dort faellt dieser Teil weg
+        return string.Create(inv,
+            $"Vorgebaut im Leerlauf: {seite} {teile.Sum(t => t.Ms):F0} ms in {teile.Count} Stuecken ({string.Join(" + ", gruppen)}; laengstes {laengstes:F0} ms; davon Uebersetzen {teile.Sum(t => t.Jit):F0} ms), Arbeitsspeicher {vorher.Arbeit:F0} -> {nachher.Arbeit:F0} MB, verwaltet {vorher.Verwaltet:F1} -> {nachher.Verwaltet:F1} MB");
+    }
 }

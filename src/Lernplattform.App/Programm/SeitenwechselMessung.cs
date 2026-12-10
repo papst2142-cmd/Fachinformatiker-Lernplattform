@@ -48,6 +48,7 @@ internal static class SeitenwechselMessung
     internal static void Beginn(string von, string nach, bool erstes, string alteSeite)
     {
         Abmelden();
+        Vorbauen.Unruhe();   // Weisung L-49: in dieser Zeit nicht vorbauen
         _laufend = new Laufend
         {
             Ab = Stopwatch.GetTimestamp(), Von = von, Nach = nach, Erstes = erstes, Alt = alteSeite,
@@ -124,12 +125,18 @@ internal static class SeitenwechselMessung
         {
             Zeiten.Kopf = string.Create(CultureInfo.InvariantCulture, $"{Environment.ProcessorCount} Kerne");
         }
+        SchreibenPlanen();
+    }
+
+    /// <summary>Datei in einer Sekunde schreiben (hoechstens einmal je Sekunde; der Start-Test wechselt tausendfach). Weisung
+    /// L-49: auch nach einer Notiz des Vorbauens, damit sie ohne Seitenwechsel in der Datei steht.</summary>
+    internal static void SchreibenPlanen()
+    {
         if (_schreibenGeplant)
         {
             return;
         }
         _schreibenGeplant = true;
-        // hoechstens einmal je Sekunde schreiben (der Start-Test wechselt tausendfach)
         DispatcherTimer.RunOnce(Schreiben, TimeSpan.FromSeconds(1));
     }
 

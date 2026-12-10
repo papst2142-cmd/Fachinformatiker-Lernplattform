@@ -506,6 +506,81 @@ public static partial class Hardware
         }, 0.0);
     }
 
+    /// <summary>
+    /// Weisung L-49 (PC-Scrollen 31 ms): Bildrate jedes Bildschirms am Windows-Desktop und der Bildschirm des Fensters
+    /// <paramref name="fenster"/>: „Bildschirme: DISPLAY1 144 Hz (Fenster), DISPLAY2 60 Hz“. Leer ausserhalb von Windows.
+    /// </summary>
+    public static string WindowsBildschirmeText(IntPtr fenster)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return "";
+        }
+        return Sicher(() =>
+        {
+            var hier = "";
+            var monitor = fenster == IntPtr.Zero ? IntPtr.Zero : MonitorFromWindow(fenster, 2);
+            var info = new MonitorInfoEx { Groesse = (uint)Marshal.SizeOf<MonitorInfoEx>(), Geraet = "" };
+            if (monitor != IntPtr.Zero && GetMonitorInfoW(monitor, ref info))
+            {
+                hier = info.Geraet;
+            }
+            var teile = new List<string>();
+            for (uint i = 0; i < 16; i++)
+            {
+                var geraet = new DisplayDevice { Groesse = (uint)Marshal.SizeOf<DisplayDevice>(), Name = "", Text = "", Kennung = "", Schluessel = "" };
+                if (!EnumDisplayDevicesW(null, i, ref geraet, 0))
+                {
+                    break;
+                }
+                if ((geraet.Zustand & 1) == 0)
+                {
+                    continue;   // nicht am Desktop
+                }
+                var modus = new DevMode { Groesse = (ushort)Marshal.SizeOf<DevMode>(), Name = "", Form = "" };
+                var hz = EnumDisplaySettingsW(geraet.Name, -1, ref modus) && modus.Frequenz > 1 ? modus.Frequenz.ToString(CultureInfo.InvariantCulture) + " Hz" : "Bildrate " + Unbekannt;
+                var name = geraet.Name.Replace(@"\\.\", "", StringComparison.Ordinal);
+                teile.Add(name + " " + hz + ((geraet.Zustand & 4) != 0 ? " Haupt" : "")
+                    + (string.Equals(geraet.Name, hier, StringComparison.OrdinalIgnoreCase) ? " (Fenster)" : ""));
+            }
+            return teile.Count == 0 ? "" : "Bildschirme: " + string.Join(", ", teile);
+        }, "");
+    }
+
+    /// <summary>
+    /// Weisung L-49: Aufloesung der Windows-Uhr (Takt, in dem Warten und Schlafen enden) in ms: jetzt, groesste, kleinste;
+    /// null ausserhalb von Windows oder wenn die Abfrage scheitert. Standard ist 15,625 ms.
+    /// </summary>
+    public static (double Jetzt, double Groesste, double Kleinste)? WindowsUhr()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return null;
+        }
+        return Sicher<(double, double, double)?>(() =>
+            NtQueryTimerResolution(out var groesste, out var kleinste, out var jetzt) == 0
+                ? (jetzt / 10000.0, groesste / 10000.0, kleinste / 10000.0) : null, null);
+    }
+
+    /// <summary>Text zu <see cref="WindowsUhr"/>: „Windows-Uhr: Takt 15,6 ms (moeglich 0,5 bis 15,6 ms)“; leer ohne Wert.</summary>
+    public static string WindowsUhrText((double Jetzt, double Groesste, double Kleinste)? uhr) =>
+        uhr is { } u ? string.Create(CultureInfo.GetCultureInfo("de-DE"), $"Windows-Uhr: Takt {u.Jetzt:F1} ms (möglich {u.Kleinste:F1} bis {u.Groesste:F1} ms)") : "";
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct DisplayDevice
+    {
+        public uint Groesse;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string Name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string Text;
+        public uint Zustand;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string Kennung;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string Schluessel;
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct Energiestatus
     {
@@ -609,6 +684,13 @@ public static partial class Hardware
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool EnumDisplaySettingsW(string geraet, int modus, ref DevMode werte);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumDisplayDevicesW(string? geraet, uint nummer, ref DisplayDevice werte, uint flags);
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtQueryTimerResolution(out uint groesste, out uint kleinste, out uint jetzt);
 #pragma warning restore CA1838
 #pragma warning restore SYSLIB1054
 }
