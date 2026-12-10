@@ -342,7 +342,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die wesentlichen Pflichten, die sich aus den Lizenzen MIT, Apache 2.0 und GPL-3.0 bei einer Weitergabe ergeben."
+       "Beschreiben Sie für die drei Lizenzen MIT, Apache 2.0 und GPL-3.0 die wesentlichen Pflichten bei einer Weitergabe."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -861,7 +861,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie Schritt für Schritt, wie Sie die Lücke auf beiden Pfaden schließen und das Ergebnis prüfen."
+       "Beschreiben Sie in drei Schritten, wie Sie die Lücke auf beiden Pfaden schließen und das Ergebnis prüfen."
       ],
       "punkte": 9,
       "angaben": 3,
@@ -1203,7 +1203,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Bedeutung der Konfliktmarkierungen in Anlage 1."
+       "Erläutern Sie die Bedeutung der beiden Bereiche, die die Konfliktmarkierungen in Anlage 1 abgrenzen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1271,7 +1271,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Schritte mit Git-Befehlen, mit denen Sie den Merge abschließen, einschließlich der Prüfung vor dem Commit."
+       "Erstellen Sie die Schritte mit Git-Befehlen, mit denen Sie den Merge abschließen, einschließlich des Testlaufs vor dem Commit."
       ],
       "punkte": 3,
       "antwort": {
@@ -1293,7 +1293,7 @@
         "punkte": 1
        },
        {
-        "text": "vorher Tests laufen lassen",
+        "text": "vor dem Commit die Tests laufen lassen",
         "punkte": 1
        }
       ]
@@ -1881,7 +1881,7 @@
       "nr": "fa",
       "operator": "erlaeutern",
       "text": [
-       "Die Version 2.4.0 ist fertig. Erläutern Sie den Unterschied zwischen leichtgewichtigem und annotiertem Tag."
+       "Die Version 2.4.0 ist fertig. Erläutern Sie die beiden Arten leichtgewichtiger Tag und annotierter Tag."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2979,7 +2979,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 13.8,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3873,7 +3873,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 22.4,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3901,7 +3901,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 153.6,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4196,7 +4196,7 @@
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 7.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4777,7 +4777,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 7.4,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5434,7 +5434,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Folgen des Umschreibens für die 9 Klone."
+       "Beschreiben Sie zwei Folgen des Umschreibens für die 9 Klone."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -6119,7 +6119,7 @@
        "2"
       ],
       "loesung": [
-       "Im ungünstigsten Fall durchsucht der Operator in die Liste vollständig: 50 000 · 8 000 = 400 000 000 Vergleiche."
+       "Im ungünstigsten Fall durchsucht der Operator „in“ die Liste vollständig: 50 000 · 8 000 = 400 000 000 Vergleiche."
       ],
       "hinweise": [
        {
@@ -6566,7 +6566,7 @@
       "nr": "b",
       "operator": "nennen",
       "text": [
-       "Nennen Sie je zwei Vorteile von Monorepo und Polyrepo."
+       "Nennen Sie vier Vorteile, je zwei für Monorepo und für Polyrepo."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -6619,7 +6619,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 72.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6643,7 +6643,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 17.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -6876,7 +6876,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Folgen die AGPL-3.0 für die Webanwendung der Kanzlei hätte."
+       "Erläutern Sie zwei Folgen, die die AGPL-3.0 für die Webanwendung der Kanzlei hätte."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -7855,7 +7855,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 1.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8062,7 +8062,7 @@
        "form": "rechnen",
        "einheit": "Arbeitstage",
        "ergebnis": 4.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8893,14 +8893,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Die Pipeline soll einen fehlgeschlagenen Test einmal wiederholen. Berechnen Sie die Wahrscheinlichkeit in Prozent für einen grünen Build. Runden Sie auf eine Nachkommastelle."
+       "Die Pipeline soll einen fehlgeschlagenen Test einmal wiederholen. Berechnen Sie die Wahrscheinlichkeit in Prozent für einen grünen Build. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 99.7,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -9441,7 +9441,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 6.25,
-       "toleranz": 0.005,
+       "toleranz": 0.001,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -9647,7 +9647,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den einfachen Mittelwert der vier Prozentwerte. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den einfachen Mittelwert der vier ungerundeten Prozentwerte. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -10086,7 +10086,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Bestandteile der Ausgabe v4.2.0-7-g3f9a1c2."
+       "Erläutern Sie die drei Bestandteile der Ausgabe v4.2.0-7-g3f9a1c2."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -12778,39 +12778,39 @@
       ],
       "hinweise": [
        {
-        "text": "Zielbestimmung mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Zielbestimmung: Muss Ruhezeitprüfung, Abgrenzung Lohnabrechnung",
         "punkte": 1
        },
        {
-        "text": "Einsatz des Produkts mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Einsatz: Pflegedienstleitung und Pflegekräfte",
         "punkte": 1
        },
        {
-        "text": "Produktumgebung mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Produktumgebung: Server und App",
         "punkte": 1
        },
        {
-        "text": "Funktionale Anforderungen mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Funktionale Anforderungen: Dienstplan erstellen",
         "punkte": 1
        },
        {
-        "text": "Produktdaten mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Produktdaten: Pflegekraft, Patient, Tour",
         "punkte": 1
        },
        {
-        "text": "Nichtfunktionale Anforderungen mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Nichtfunktionale Anforderungen: Antwortzeiten, Datenschutz",
         "punkte": 1
        },
        {
-        "text": "Schnittstellen mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Schnittstellen: Export an die Abrechnung",
         "punkte": 1
        },
        {
-        "text": "weiterer Hauptpunkt (Oberfläche, Qualität und Abnahme) mit Beispiel",
+        "text": "je richtiger Hauptpunkt mit Beispiel aus dem Projekt (1 P.), z. B. Benutzeroberfläche oder Qualität und Abnahme",
         "punkte": 1
        },
        {
-        "text": "sinnvolle Reihenfolge",
+        "text": "sinnvolle Reihenfolge der Hauptpunkte (1 P.)",
         "punkte": 1
        }
       ]
@@ -12890,7 +12890,8 @@
    "firma": "Bäckerei Hofmann",
    "ausgangssituation": [
     "Die Bäckerei Hofmann mit drei Filialen lässt ein neues Kassensystem entwickeln. Das Budget beträgt 26 000 Euro, der Tagessatz des Entwicklers 650 Euro. Die geschätzten Aufwände stehen in Anlage 1.",
-    "Die Inhaberin sagt: „Ohne Kartenzahlung kommen die Kunden nicht mehr. Die Tortenbestellung machen wir dieses Jahr weiter per Telefon. Allergene stehen auch auf Schildern in der Theke.“"
+    "Die Inhaberin sagt: „Ohne Kartenzahlung kommen die Kunden nicht mehr. Die Tortenbestellung machen wir dieses Jahr weiter per Telefon. Allergene stehen auch auf Schildern in der Theke.“",
+    "Weiter sagt sie: „Jede Kasse muss jeden Abend abgeschlossen werden, und die Preise müssen in allen Filialen gleich und zentral änderbar sein. Eine Auswertung je Stunde würde der Backplanung sehr helfen, bis dahin planen wir nach Erfahrung. Eine Kundenkarte wäre schön, ist aber nur eine Zugabe.“"
    ],
    "anlagen": [
     {
@@ -13027,8 +13028,11 @@
          {
           "loesung": [
            "Won't",
+           "Won’t",
            "Wont",
            "Won't have",
+           "Won’t have",
+           "Wont have",
            "W"
           ],
           "punkte": 1
@@ -13200,11 +13204,11 @@
       ],
       "hinweise": [
        {
-        "text": "Bedeutung und Abgrenzung bei der Abnahme",
+        "text": "Bedeutung: in dieser Version ausdrücklich nicht umgesetzt",
         "punkte": 2
        },
        {
-        "text": "spätere Ergänzung in der Architektur vorsehen",
+        "text": "Grund: Fehlen ist bei der Abnahme kein Mangel bzw. spätere Ergänzung in der Architektur vorsehen",
         "punkte": 2
        }
       ]
@@ -13377,7 +13381,7 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf mit Indizes für eine Aufbewahrung von 3 Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie mit dem ungerundeten Jahreswert aus ba) den Speicherbedarf mit Indizes für eine Aufbewahrung von 3 Jahren. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13535,8 +13539,11 @@
           "loesung": [
            "Warteschlange",
            "Queue",
+           "FIFO",
            "FIFO-Warteschlange",
-           "Warteschlange (Queue)"
+           "Warteschlange (Queue)",
+           "Queue (FIFO)",
+           "Warteschlange (FIFO)"
           ],
           "punkte": 1
          }
@@ -13549,6 +13556,7 @@
            "Priority Queue",
            "PriorityQueue",
            "Heap",
+           "Min-Heap",
            "Vorrangwarteschlange"
           ],
           "punkte": 1
@@ -13561,6 +13569,7 @@
            "Ringpuffer",
            "Ring Buffer",
            "Ringbuffer",
+           "Ringspeicher",
            "zyklischer Puffer"
           ],
           "punkte": 1
@@ -13574,7 +13583,10 @@
            "Dictionary",
            "HashMap",
            "Hash-Tabelle",
-           "Hashmap"
+           "Hashmap",
+           "Hashtable",
+           "Map",
+           "assoziatives Array"
           ],
           "punkte": 1
          }
@@ -13592,7 +13604,7 @@
       "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Wahl für die Anforderungen 2 und 3."
+       "Begründen Sie Ihre Wahl für die beiden Anforderungen 2 und 3."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -13903,7 +13915,7 @@
       },
       "loesung": [
        "Zeichensatz UTF-8 ohne BOM, Zeilenende CRLF, damit Umlaute in Namen richtig ankommen.",
-       "Trennzeichen Semikolon, weil das Komma als Dezimalzeichen vorkommt. Textfelder mit Semikolon stehen in doppelten Anführungszeichen.",
+       "Trennzeichen Semikolon, weil das Komma als Dezimalzeichen vorkommt. Das Feld name steht immer in doppelten Anführungszeichen, weil Namen Kommas oder Semikolons enthalten können.",
        "Die erste Zeile ist eine Kopfzeile mit den Feldnamen.",
        "personalnr: Ganzzahl, 4 Stellen, Pflicht; name: Text, höchstens 60 Zeichen, Format Nachname, Vorname",
        "monat: Text im Format JJJJ-MM",
@@ -13945,14 +13957,14 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Normalstunden von Frau Arslan. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die Normalstunden von Frau Arslan. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Stunden",
        "ergebnis": 162.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -14278,7 +14290,7 @@
    "firma": "Gemeindebibliothek Kirchheide",
    "ausgangssituation": [
     "Die Gemeindebibliothek Kirchheide bekommt eine neue Ausleihsoftware. Der Bürgermeister hat Anforderungen geschrieben (Anlage 1).",
-    "Weitere Informationen aus dem Gespräch: Bücher werden 4 Wochen, Filme 1 Woche ausgeliehen. Leser sollen per E-Mail 3 Tage vor Fristende und am ersten Tag nach Fristende benachrichtigt werden."
+    "Weitere Informationen aus dem Gespräch: Bücher werden 4 Wochen, Filme 1 Woche ausgeliehen. Leser sollen per E-Mail 3 Tage vor Fristende und am ersten Tag nach Fristende benachrichtigt werden. Für Filme gilt die Altersfreigabe des Mediums."
    ],
    "anlagen": [
     {
@@ -14319,7 +14331,8 @@
          "R1",
          {
           "loesung": [
-           "nicht prüfbar"
+           "nicht prüfbar",
+           "mehrdeutig"
           ],
           "punkte": 1
          }
@@ -14328,7 +14341,8 @@
          "R2",
          {
           "loesung": [
-           "mehrdeutig"
+           "mehrdeutig",
+           "nicht prüfbar"
           ],
           "punkte": 1
          }
@@ -14590,11 +14604,11 @@
       ],
       "hinweise": [
        {
-        "text": "Alternative Reservierung mit Abzweig und Ende",
+        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung (2 P.), z. B. Schritt 3: Maschine nicht verfügbar, Reservierung",
         "punkte": 2
        },
        {
-        "text": "Alternative Firmenkunde ohne Kaution mit Rücksprung",
+        "text": "je richtiges Alternativszenario mit Abzweigschritt und Ende bzw. Rücksprung (2 P.), z. B. Schritt 5: Firmenkunde ohne Kaution, weiter mit Schritt 6",
         "punkte": 2
        }
       ]
@@ -14831,7 +14845,7 @@
       ],
       "hinweise": [
        {
-        "text": "alle drei Unterzustände berücksichtigt",
+        "text": "Unterzustände kommissioniert, verladen und Liefertermin vereinbart einzeln gezählt",
         "punkte": 1
        }
       ]
@@ -15400,7 +15414,7 @@
       "Ist die Ware unbeschädigt, wird sie wieder eingelagert. Ist sie beschädigt, wird sie als B-Ware ausgesondert.",
       "Kommt das Paket später als 30 Tage nach Lieferung an, wird die Retoure abgelehnt und die Ware zurückgeschickt.",
       "Die Buchhaltung erstattet den Betrag. Bei B-Ware wird nur erstattet, wenn der Schaden schon beim Versand bestand.",
-      "Der Kunde erhält zum Schluss eine E-Mail mit dem Ergebnis."
+      "Zum Schluss sendet das System dem Kunden automatisch eine E-Mail mit dem Ergebnis, auch bei einer Ablehnung."
      ]
     }
    ],
@@ -15512,7 +15526,7 @@
       "nr": "ca",
       "operator": "nennen",
       "text": [
-       "Nennen Sie sechs Zustände, die das Objekt Retoure in der Software mindestens braucht."
+       "Nennen Sie sechs Zustände, die das Objekt Retoure in der Software annehmen kann."
       ],
       "punkte": 6,
       "angaben": 6,
@@ -15601,11 +15615,11 @@
       ],
       "loesung": [
        "Entitätstypen: Station (StationID, Name), Rad (Rahmennr, Modell, Groesse), EBike als Spezialisierung von Rad, Akku (Seriennr, KapazitaetWh, Ladezyklen), Kunde (KundenID, Name, Telefon), Miete (MieteID, Beginn, Ende).",
-       "Station 1 —— n Rad (Heimatstation).",
-       "EBike 0,1 —— 0,1 Akku (eingesetzt): ein E-Bike hat höchstens einen Akku, ein Akku steckt in höchstens einem E-Bike.",
-       "Kunde 1 —— n Miete.",
-       "Miete m —— n Rad (umfasst), eine Miete hat mindestens ein Rad.",
-       "Miete n —— 1 Station als Abholstation und Miete n —— 1 Station als Rückgabestation."
+       "Kardinalitäten in 1:n-Notation: Station 1 : n Rad (Heimatstation).",
+       "EBike 1 : 1 Akku (eingesetzt), auf beiden Seiten optional: ein E-Bike hat höchstens einen Akku, ein Akku steckt in höchstens einem E-Bike.",
+       "Kunde 1 : n Miete.",
+       "Miete m : n Rad (umfasst), eine Miete hat mindestens ein Rad.",
+       "Miete n : 1 Station als Abholstation und Miete n : 1 Station als Rückgabestation."
       ],
       "hinweise": [
        {
@@ -15701,7 +15715,8 @@
        "  KapazitaetWh INTEGER NOT NULL,",
        "  Ladezyklen INTEGER NOT NULL DEFAULT 0,",
        "  Rahmennr TEXT UNIQUE REFERENCES EBike(Rahmennr));",
-       "Rahmennr in Akku darf leer sein (Akku liegt im Lager). UNIQUE sorgt dafür, dass in einem E-Bike höchstens ein Akku steckt."
+       "Rahmennr in Akku darf leer sein (Akku liegt im Lager). UNIQUE sorgt dafür, dass in einem E-Bike höchstens ein Akku steckt.",
+       "Je nach Datenbanksystem: SQLite, PostgreSQL und MySQL erlauben in einer UNIQUE-Spalte mehrere leere Werte (NULL); SQL Server erlaubt nur einen, dort hilft ein gefilterter eindeutiger Index mit WHERE Rahmennr IS NOT NULL."
       ],
       "hinweise": [
        {
@@ -15807,7 +15822,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 167.4,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15836,7 +15851,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 502.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15884,7 +15899,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 858.6,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -16312,7 +16327,7 @@
       "nr": "ab",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Einstufung für die Änderungen 1 und 2."
+       "Begründen Sie Ihre Einstufung für die beiden Änderungen 1 und 2."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -16411,11 +16426,11 @@
       ],
       "hinweise": [
        {
-        "text": "Ankündigung mit Datum, Deprecation und Sunset",
+        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. Ankündigung mit Datum, Antwortköpfe Deprecation und Sunset",
         "punkte": 3
        },
        {
-        "text": "Nutzung beobachten, gezielt ansprechen, dann 410",
+        "text": "je richtiger Schritt mit Beschreibung (3 P.), z. B. Nutzung beobachten, gezielt ansprechen, danach 410 Gone",
         "punkte": 3
        }
       ]
@@ -16479,7 +16494,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Entscheidung zum Vorschlag des Entwicklers mit Blick auf Wartbarkeit, Testbarkeit und die beiden weiteren Oberflächen."
+       "Begründen Sie mit zwei Argumenten Ihre Entscheidung zum Vorschlag des Entwicklers mit Blick auf Wartbarkeit, Testbarkeit und die beiden weiteren Oberflächen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -16583,7 +16598,7 @@
      "zeilen": [
       "Die Leitwarte zeigt den Wert in einer Grafik an.",
       "Ein Alarmmodul sendet eine SMS an die Bereitschaft, wenn der Füllstand 90 % übersteigt.",
-      "Ein Protokollmodul schreibt jeden Wert in eine Datenbank.",
+      "Ein Protokollmodul schreibt jeden geänderten Wert in eine Datenbank.",
       "Später sollen weitere Empfänger hinzukommen, etwa eine App für den Bereitschaftsdienst."
      ]
     }
@@ -16629,7 +16644,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit Subjekt, Beobachter-Interface und den konkreten Beobachtern."
+       "Erstellen Sie das Klassendiagramm in UML-Textnotation mit Subjekt, Beobachter-Interface und den konkreten Beobachtern, mit Beziehung und Multiplizitäten."
       ],
       "punkte": 7,
       "antwort": {
@@ -16708,7 +16723,7 @@
       "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, welche Nachrichten bei einem Wert von 92 % zwischen den Objekten fließen."
+       "Beschreiben Sie in zwei Schritten, welche Nachrichten bei einem Wert von 92 % zwischen den Objekten fließen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -17001,7 +17016,7 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Ausfallzeit pro Jahr bei 99,5 % Verfügbarkeit."
+       "Berechnen Sie die zulässige Ausfallzeit pro Jahr in Minuten bei 99,5 % Verfügbarkeit."
       ],
       "punkte": 2,
       "antwort": {
@@ -17025,14 +17040,14 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Ausfallzeit pro Jahr bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die zulässige Ausfallzeit pro Jahr in Minuten bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 525.6,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17049,14 +17064,14 @@
       "nr": "ad",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die zulässige Ausfallzeit pro Monat bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie die zulässige Ausfallzeit pro Monat in Minuten bei 99,9 % Verfügbarkeit. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Minuten",
        "ergebnis": 43.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -17167,7 +17182,7 @@
       "nr": "ca",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Verfügbarkeitsanforderung für das Pflichtenheft."
+       "Erstellen Sie die Verfügbarkeitsanforderung für das Pflichtenheft mit drei Festlegungen: Prozentwert mit Bezugszeitraum, höchste Dauer eines einzelnen Ausfalls und Regel für geplante Wartungen."
       ],
       "punkte": 3,
       "antwort": {
@@ -17198,7 +17213,7 @@
       "nr": "cb",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Festlegungen, die neben der Prozentzahl in die Anforderung gehören."
+       "Nennen Sie drei weitere Festlegungen, die über die drei Festlegungen aus ca) hinaus in die Anforderung gehören."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -17207,7 +17222,6 @@
       },
       "loesung": [
        "Messpunkt (Annahme eines Testnotrufs)",
-       "Messzeitraum",
        "wer misst und berichtet",
        "was als Ausfall gilt",
        "Ersatzlösung bei Ausfall der gesamten Software, z. B. Weiterleitung an eine Partnerzentrale"
@@ -17546,19 +17560,19 @@
       ],
       "hinweise": [
        {
-        "text": "Wertebereich des Kanals",
+        "text": "je richtige Prüfregel (1 P.), z. B. Wertebereich des Kanals 1 bis 64",
         "punkte": 1
        },
        {
-        "text": "erlaubte Typen und Pflichtangabe je Typ",
+        "text": "je richtige Prüfregel (1 P.), z. B. erlaubte Typen und Pflichtangabe je Typ",
         "punkte": 1
        },
        {
-        "text": "Eindeutigkeit von Kanal und Kennung",
+        "text": "je richtige Prüfregel (1 P.), z. B. Eindeutigkeit von Kanal und Kennung",
         "punkte": 1
        },
        {
-        "text": "Verweise der Regeln gültig",
+        "text": "je richtige Prüfregel (1 P.), z. B. Verweise der Regeln auf vorhandene Geräte",
         "punkte": 1
        }
       ]
@@ -17580,7 +17594,7 @@
       ],
       "hinweise": [
        {
-        "text": "Eindeutigkeit über die Anlage und Verweise nur im Programm",
+        "text": "richtige Einordnung der eigenen Regeln mit Begründung (3 P.), z. B. Eindeutigkeit über die ganze Anlage und Verweise nur im Programm, Wertebereiche und Typen per Schema",
         "punkte": 3
        }
       ]
@@ -17609,7 +17623,7 @@
       "Mitglieder des Fördervereins sind Besucher, die zusätzlich eine Ermäßigung erhalten können.",
       "Die Veranstaltungsleitung legt Veranstaltungen und Saalpläne an.",
       "Beim Einlass scannt die Einlasskraft die Karten.",
-      "Fällt eine Veranstaltung aus, erstattet das System den Preis über den Zahlungsanbieter."
+      "Die Veranstaltungsleitung kann eine Veranstaltung absagen. Dann erstattet das System den Preis über den Zahlungsanbieter."
      ]
     }
    ],
@@ -18330,7 +18344,7 @@
        "form": "rechnen",
        "einheit": "kg",
        "ergebnis": 6.4,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -18366,7 +18380,7 @@
        "form": "rechnen",
        "einheit": "kg",
        "ergebnis": 11.2,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20488,7 +20502,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 52.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20516,7 +20530,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 82.5,
-       "toleranz": 0.05,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -20613,6 +20627,1171 @@
        {
         "text": "Zufriedenheit mit Messgröße",
         "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u85",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 85,
+   "firma": "Turnverein Eichenhain",
+   "ausgangssituation": [
+    "Der Turnverein Eichenhain hat ein Mitgliederportal, in dem Mitglieder Kurse buchen und ihre Bankverbindung ändern. Viele Mitglieder sind über 60 Jahre alt.",
+    "Die Geschäftsstelle klagt über Anrufe wegen unverständlicher Meldungen (Anlage 1). Sie zählt 120 solcher Anrufe im Monat, je Anruf rund 6 Minuten. Bessere Meldungen sollen 75 % dieser Anrufe vermeiden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Häufige Meldungen im Mitgliederportal",
+     "spalten": [
+      "Nr.",
+      "Meldung",
+      "Situation"
+     ],
+     "zeilen": [
+      [
+       "M1",
+       "ERR_VALIDATION_IBAN",
+       "Änderung der Bankverbindung"
+      ],
+      [
+       "M2",
+       "Ungültige Eingabe!",
+       "Postleitzahl mit vier Ziffern"
+      ],
+      [
+       "M3",
+       "Sie haben das Formular nicht korrekt ausgefüllt.",
+       "ohne Hinweis auf das Feld"
+      ],
+      [
+       "M4",
+       "java.lang.NullPointerException at KursService.buchen",
+       "technischer Fehler beim Buchen"
+      ],
+      [
+       "M5",
+       "Kurs voll.",
+       "der Kurs hat eine Warteliste"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fehlermeldungen im Mitgliederportal verständlich umformulieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie überarbeiten die Fehlermeldungen des Portals."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Merkmale einer guten Fehlermeldung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "in der Sprache der Nutzer, ohne technische Codes",
+       "nennt genau, was falsch ist und an welcher Stelle",
+       "sagt, wie der Fehler behoben werden kann",
+       "höflich, ohne Schuldzuweisung",
+       "nicht nur farblich, sondern auch als Text erkennbar"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Meldungen M1 bis M3 aus Anlage 1 je eine verständliche Meldung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1: „Die IBAN ist nicht vollständig. Eine deutsche IBAN beginnt mit DE und hat 22 Zeichen.“",
+       "M2: „Die Postleitzahl hat nur 4 Ziffern. Bitte geben Sie alle 5 Ziffern ein, z. B. 04109.“",
+       "M3: Statt einer Sammelmeldung steht am Formularanfang „Bitte prüfen Sie 2 Felder“ mit Links zu den Feldern, und jedes Feld zeigt seine eigene Meldung."
+      ],
+      "hinweise": [
+       {
+        "text": "M1: Fehler an der IBAN und Abhilfe (DE, 22 Zeichen) genannt",
+        "punkte": 2
+       },
+       {
+        "text": "M2: fehlende Ziffer und Abhilfe mit Beispiel genannt",
+        "punkte": 2
+       },
+       {
+        "text": "M3: betroffene Felder genannt bzw. Meldung je Feld",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie für die Meldungen M4 und M5 aus Anlage 1 je eine verständliche Meldung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M4: „Die Buchung hat gerade nicht geklappt. Bitte versuchen Sie es in einigen Minuten erneut. Ihre Angaben bleiben gespeichert.“",
+       "M5: „Der Kurs ist ausgebucht. Sie können sich auf die Warteliste setzen. Wir informieren Sie per E-Mail, sobald ein Platz frei wird.“ Daneben steht ein Knopf „Auf die Warteliste“."
+      ],
+      "hinweise": [
+       {
+        "text": "M4: ohne Technik, mit Hinweis zum weiteren Vorgehen",
+        "punkte": 2
+       },
+       {
+        "text": "M5: Warteliste angeboten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was intern mit dem technischen Fehler aus M4 geschehen soll."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der technische Fehler wird mit Zeitpunkt und Vorgangsnummer ins Protokoll geschrieben und an die Entwicklung gemeldet. Den Nutzern wird höchstens die Vorgangsnummer angezeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Protokoll mit Zeitpunkt und Vorgangsnummer, Meldung an die Entwicklung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wann Formatfehler wie bei IBAN und Postleitzahl geprüft werden und wo die Meldung im Formular erscheint."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Formatfehler werden geprüft, wenn das Feld verlassen wird, nicht schon während des Tippens; beim Absenden springt der Fokus auf das erste fehlerhafte Feld.",
+       "Die Meldung steht direkt unter dem Feld und ist mit dem Feld verknüpft, damit Screenreader sie vorlesen."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung beim Verlassen des Feldes bzw. Fokus beim Absenden",
+        "punkte": 2
+       },
+       {
+        "text": "direkt am Feld, für Screenreader verknüpft",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Arbeitszeit in Stunden, die die Geschäftsstelle pro Monat spart."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stunden",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 · 0,75 = 90 vermiedene Anrufe",
+       "90 · 6 min = 540 min = 9 Stunden pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "90 vermiedene Anrufe",
+        "punkte": 1
+       },
+       {
+        "text": "Minuten in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u86",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 86,
+   "firma": "Lieferdienst Pfannenglück",
+   "ausgangssituation": [
+    "Der Lieferdienst Pfannenglück zeigt seine Gerichte als Karten. Die Seite soll auf Smartphone, Tablet und PC gut bedienbar sein; die Vorgaben der Designerin stehen in Anlage 1.",
+    "Bisher hat die Seite eine feste Breite von 1 024 px. Auf Smartphones müssen die Nutzer seitlich wischen und zoomen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorgaben der Designerin",
+     "zeilen": [
+      "Der Inhaltsbereich ist höchstens 1 200 px breit und hat links und rechts je 16 px Innenabstand.",
+      "Eine Karte ist mindestens 260 px breit. Zwischen zwei Karten liegen 20 px Abstand.",
+      "Die Karten teilen sich die verfügbare Breite gleichmäßig.",
+      "Spaltenzahl: n = abrunden((B + 20) / (260 + 20)).",
+      "B ist die verfügbare Breite: Fensterbreite (höchstens 1 200 px) minus 32 px."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Spaltenraster der Bestellseite für mehrere Bildschirmbreiten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie setzen ein flexibles Kartenraster um."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der verfügbaren Breite B und der Spaltenzahl n für die vier Fensterbreiten."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fensterbreite",
+        "B in px",
+        "n"
+       ],
+       "zeilen": [
+        [
+         "360 px",
+         {
+          "loesung": [
+           "328"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "768 px",
+         {
+          "loesung": [
+           "736"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 024 px",
+         {
+          "loesung": [
+           "992"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 440 px",
+         {
+          "loesung": [
+           "1 168",
+           "1168"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "360 px: B = 328, (328 + 20) / 280 = 1,24, also 1 Spalte",
+       "768 px: B = 736, (736 + 20) / 280 = 2,7, also 2 Spalten",
+       "1 024 px: B = 992, (992 + 20) / 280 = 3,61, also 3 Spalten",
+       "1 440 px: Breite auf 1 200 px begrenzt, B = 1 168, (1 168 + 20) / 280 = 4,24, also 4 Spalten"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Breite einer Karte in px bei 768 px Fensterbreite."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "px",
+       "ergebnis": 358,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(736 - 20) / 2 = 358 px"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Abstand abgezogen, durch zwei Spalten geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Ansatz Mobile First."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Seite wird zuerst für den kleinsten Bildschirm entworfen. Größere Bildschirme erhalten zusätzliche Regeln, z. B. über min-width in Media Queries. So steht auf dem Smartphone nur das Wichtigste, und die Seite lädt dort schnell."
+      ],
+      "hinweise": [
+       {
+        "text": "zuerst kleinster Bildschirm, größere über zusätzliche Regeln (min-width)",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine CSS-Regel für die Klasse .karten, die das Kartenraster nach Anlage 1 ohne feste Breakpoints umsetzt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       ".karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; box-sizing: border-box; max-width: 1200px; padding: 0 16px; margin: 0 auto; }",
+       "Mit box-sizing: border-box zählt der Innenabstand zur Höchstbreite von 1 200 px, so wie in der Rechnung."
+      ],
+      "hinweise": [
+       {
+        "text": "display: grid",
+        "punkte": 1
+       },
+       {
+        "text": "repeat(auto-fill bzw. auto-fit, minmax(260px, 1fr))",
+        "punkte": 2
+       },
+       {
+        "text": "gap: 20px",
+        "punkte": 1
+       },
+       {
+        "text": "Höchstbreite 1 200 px mit 16 px Innenabstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei weitere Maßnahmen, damit die Bestellseite auf Smartphones gut bedienbar ist."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Knöpfe und Links bekommen eine ausreichende Größe für Finger, z. B. 44 x 44 px, mit Abstand zueinander.",
+       "Der Warenkorb bleibt als Leiste am unteren Rand sichtbar und zeigt Anzahl und Summe.",
+       "Bilder werden über srcset in passender Größe geladen, damit die Seite im Mobilfunknetz schnell lädt.",
+       "Eingabefelder nutzen passende Typen wie type=\"tel\", damit die richtige Bildschirmtastatur erscheint.",
+       "Im Kopf der Seite steht meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Touch-Ziele von 44 x 44 px",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Warenkorb-Leiste am unteren Rand",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung (2 P.), z. B. Bilder per srcset oder passende Eingabetypen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u87",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 87,
+   "firma": "Linden-Apotheke",
+   "ausgangssituation": [
+    "Die Linden-Apotheke lässt eine Web-Anwendung entwickeln, mit der Kunden Rezepte vorbestellen und eine Abholzeit wählen. Vor dem Start findet ein Usability-Test mit 8 Testpersonen statt.",
+    "Aufgaben, Ergebnisse und Kostensätze stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Testaufgaben, Ergebnisse und Kosten",
+     "zeilen": [
+      "Aufgaben je Testperson: A Foto eines Rezepts hochladen, B Abholzeit wählen, C Zuzahlung online bezahlen, D Bestellung stornieren.",
+      "Erfolgreich gelöst (von 8 Personen): A 7, B 8, C 3, D 5.",
+      "Bearbeitungszeit der drei erfolgreichen Personen bei Aufgabe C: 210 s, 240 s und 180 s.",
+      "Aufwandsentschädigung: 40 Euro je Testperson.",
+      "Je Sitzung arbeiten zwei Personen Ihres Teams 1,5 Stunden (Moderation und Protokoll); die Auswertung dauert 12 Stunden; Stundensatz 55 Euro.",
+      "Raum und Technik: pauschal 150 Euro."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Usability-Test der Rezeptvorbestellung planen und auswerten",
+    "punkte": 27,
+    "einleitung": [
+     "Sie planen den Test und werten ihn aus."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Ablauf des Usability-Tests in drei Schritten: Vorbereitung, Durchführung und Auswertung."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Vorbereitung: Testziel festlegen, z. B. „Kunden können ohne Hilfe ein Rezept vorbestellen“; realistische Aufgaben schriftlich vorbereiten, ohne Begriffe der Oberfläche vorwegzunehmen.",
+       "Durchführung: Die Testpersonen bearbeiten die Aufgaben allein, die Moderation hilft nicht und lenkt nicht; eine zweite Person protokolliert Probleme, Zeiten und Erfolg; danach kurzer Fragebogen und Gespräch.",
+       "Auswertung: Probleme sammeln, nach Schwere bewerten, in Änderungen umsetzen und erneut testen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorbereitung: Testziel und Aufgaben ohne Begriffe der Oberfläche",
+        "punkte": 2
+       },
+       {
+        "text": "Durchführung: Moderation hilft nicht, Protokoll durch zweite Person",
+        "punkte": 2
+       },
+       {
+        "text": "Auswertung: Probleme nach Schwere bewertet, Änderungen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Methode des lauten Denkens."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Testpersonen sagen während der Arbeit laut, was sie denken, suchen und erwarten. So wird sichtbar, warum sie an einer Stelle scheitern, nicht nur dass sie scheitern."
+      ],
+      "hinweise": [
+       {
+        "text": "Gedanken und Erwartungen während der Arbeit ausgesprochen, zeigt Ursachen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Mitarbeitende der Apotheke oder des Softwarehauses als Testpersonen ungeeignet sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie kennen die Abläufe und Begriffe schon und sind nicht die Zielgruppe; Probleme von Kunden, z. B. älteren Menschen mit wenig Erfahrung im Internet, würden nicht sichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorwissen, nicht die Zielgruppe, Probleme bleiben verborgen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Erfolgsquote in Prozent je Aufgabe."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aufgabe",
+        "Erfolgsquote in %"
+       ],
+       "zeilen": [
+        [
+         "A Foto hochladen",
+         {
+          "loesung": [
+           "87,5",
+           "87.5",
+           "87,5 %",
+           "87,5%",
+           "87.5 %",
+           "87.5%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B Abholzeit wählen",
+         {
+          "loesung": [
+           "100",
+           "100 %",
+           "100%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C Zuzahlung bezahlen",
+         {
+          "loesung": [
+           "37,5",
+           "37.5",
+           "37,5 %",
+           "37,5%",
+           "37.5 %",
+           "37.5%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D Bestellung stornieren",
+         {
+          "loesung": [
+           "62,5",
+           "62.5",
+           "62,5 %",
+           "62,5%",
+           "62.5 %",
+           "62.5%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A 7/8 = 87,5 %, B 8/8 = 100 %, C 3/8 = 37,5 %, D 5/8 = 62,5 %"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamterfolgsquote über alle Aufgaben in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 71.9,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(7 + 8 + 3 + 5) / 32 = 23 / 32 = 71,875 %, gerundet 71,9 %"
+      ],
+      "hinweise": [
+       {
+        "text": "23 gelöste von 32 Aufgaben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Bearbeitungszeit der erfolgreichen Personen bei Aufgabe C in Sekunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 210,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(210 + 240 + 180) / 3 = 630 / 3 = 210 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe der drei Zeiten durch 3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Aufgabe zuerst überarbeitet werden soll."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Bezahlung der Zuzahlung (C) hat mit 37,5 % die niedrigste Quote und dauert auch bei Erfolg lange; sie wird zuerst überarbeitet, danach das Stornieren. Nach den Änderungen wird erneut getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufgabe C wegen niedrigster Quote zuerst, danach D, erneuter Test",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten des Tests."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2450,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aufwandsentschädigung: 8 · 40 Euro = 320 Euro",
+       "Sitzungen: 2 · 8 · 1,5 h · 55 Euro = 1 320 Euro",
+       "Auswertung: 12 h · 55 Euro = 660 Euro",
+       "Gesamt: 320 + 1 320 + 660 + 150 = 2 450 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwandsentschädigung 320 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Sitzungen mit zwei Personen 1 320 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Auswertung 660 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Pauschale für Raum und Technik addiert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u88",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 88,
+   "firma": "Umweltlabor Kessler",
+   "ausgangssituation": [
+    "Das Umweltlabor Kessler erfasst Wasserproben in einer Desktop-Anwendung mit C#. Die Maske hat die Felder Probennummer, Entnahmestelle, Entnahmezeit und den Knopf „Speichern“, der erst aktiv ist, wenn alle Felder gefüllt sind.",
+    "Der bisherige Code steht vollständig in der Klasse des Fensters (Anlage 1). Die Anwendung soll künftig auch auf einem Tablet laufen und automatisch getestet werden. Das Team entscheidet sich für das Muster MVVM."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisheriger Code im Fenster",
+     "zeilen": [
+      "private void Speichern_Click(object sender, EventArgs e)",
+      "{",
+      "  if (txtNummer.Text == \"\") { MessageBox.Show(\"Nummer fehlt\"); return; }",
+      "  var sql = \"INSERT INTO probe VALUES ('\" + txtNummer.Text + \"','\" + txtStelle.Text + \"')\";",
+      "  new SqliteCommand(sql, verbindung).ExecuteNonQuery();",
+      "  lblStatus.Text = \"Gespeichert\";",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Probenerfassung von Code-behind auf MVVM umstellen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie planen den Umbau."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Nachteile des bisherigen Codes."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Oberfläche, Prüflogik und Datenbankzugriff sind in einer Methode vermischt; die Logik ist nur mit dem Fenster testbar und lässt sich für das Tablet nicht wiederverwenden.",
+       "SQL wird aus Eingaben zusammengesetzt, was SQL-Injection ermöglicht."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Nachteil mit Erläuterung (2 P.), z. B. Logik mit Oberfläche vermischt, nicht testbar",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Nachteil mit Erläuterung (2 P.), z. B. SQL aus Eingaben zusammengesetzt (SQL-Injection)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Aufgaben der drei Teile Model, View und ViewModel."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Model: fachliche Daten und Regeln, z. B. die Klasse Probe und das Speichern über eine Schnittstelle.",
+       "View: reine Darstellung in XAML ohne Fachlogik; bindet ihre Felder an das ViewModel.",
+       "ViewModel: stellt Daten als Eigenschaften und Aktionen als Befehle bereit, prüft Eingaben und meldet Änderungen; kennt keine Steuerelemente."
+      ],
+      "hinweise": [
+       {
+        "text": "Model: Daten und fachliche Regeln",
+        "punkte": 2
+       },
+       {
+        "text": "View: nur Darstellung, Bindung an das ViewModel",
+        "punkte": 2
+       },
+       {
+        "text": "ViewModel: Eigenschaften und Befehle, ohne Steuerelemente",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Klassen Probe und ProbenViewModel sowie die Schnittstelle IProbenSpeicher in UML-Textnotation mit Attributen und Methoden."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "Probe: - nummer: string, - entnahmestelle: string, - entnahmezeit: DateTime",
+       "ProbenViewModel (implementiert INotifyPropertyChanged): - speicher: IProbenSpeicher, + Nummer: string, + Entnahmestelle: string, + Entnahmezeit: DateTime, + Status: string, + SpeichernBefehl: ICommand, + KannSpeichern(): bool, + Speichern(): void",
+       "<<interface>> IProbenSpeicher: + Speichern(p: Probe): void",
+       "Eine Klasse SqliteProbenSpeicher implementiert IProbenSpeicher und nutzt Parameter statt zusammengesetztem SQL."
+      ],
+      "hinweise": [
+       {
+        "text": "Probe mit drei Attributen und Datentypen",
+        "punkte": 1
+       },
+       {
+        "text": "ViewModel mit Eigenschaften für die drei Felder und Status",
+        "punkte": 2
+       },
+       {
+        "text": "SpeichernBefehl, KannSpeichern und Speichern",
+        "punkte": 2
+       },
+       {
+        "text": "ViewModel kennt nur die Schnittstelle IProbenSpeicher",
+        "punkte": 1
+       },
+       {
+        "text": "Schnittstelle mit Speichern(p: Probe)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte der Datenbindung: wie die Felder der View mit dem ViewModel verbunden sind und wie der Knopf nur bei gefüllten Feldern aktiv wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die View bindet z. B. das Textfeld an die Eigenschaft Nummer. Ändert sich eine Eigenschaft, löst das ViewModel das Ereignis PropertyChanged aus, und die View aktualisiert sich.",
+       "Der Knopf ist an SpeichernBefehl gebunden. Der Befehl fragt KannSpeichern ab, darum ist der Knopf nur aktiv, wenn alle Felder gefüllt sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Felder an Eigenschaften gebunden, PropertyChanged aktualisiert",
+        "punkte": 2
+       },
+       {
+        "text": "Knopf an Befehl, aktiv über KannSpeichern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das ViewModel ohne Oberfläche und ohne Datenbank getestet werden kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Im Unit-Test wird das ViewModel direkt erzeugt und erhält eine Attrappe von IProbenSpeicher (Mock). Der Test setzt die Eigenschaften, prüft KannSpeichern und ruft Speichern auf. Danach prüft er, ob die Attrappe genau eine Probe mit den richtigen Werten erhalten hat."
+      ],
+      "hinweise": [
+       {
+        "text": "ViewModel direkt mit Attrappe der Schnittstelle, Prüfung der übergebenen Probe",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b1_u89",
+   "fachrichtung": "ae",
+   "bereich": "b1",
+   "thema": "Bedienoberflächen",
+   "herkunft": 89,
+   "firma": "Hotel Am Kornmarkt",
+   "ausgangssituation": [
+    "Das Hotel Am Kornmarkt nutzt ein Check-in-Terminal im Foyer. Die Software zeigt bisher nur deutsche Texte, die fest im Quellcode stehen.",
+    "Künftig sollen auch Englisch, Polnisch und Arabisch angeboten werden. Beobachtungen und Planungswerte stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Beobachtungen und Planungswerte",
+     "zeilen": [
+      "Datum und Uhrzeit werden als 03.11.2026 15:00 angezeigt, auch für Gäste aus den USA.",
+      "Preise erscheinen als „129,00 EUR“ in jedem Land gleich.",
+      "Die Knöpfe sind 160 px breit und haben links und rechts je 12 px Innenabstand.",
+      "Knopftexte: „Zimmerschlüssel ausgeben“ (längster deutscher Text, 24 Zeichen) und „Weiter“.",
+      "Planung: ein Zeichen braucht im Mittel 9 px Breite; übersetzte Texte können bis zu 30 % länger sein."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Check-in-Terminal für vier Sprachen lokalisieren",
+    "punkte": 22,
+    "einleitung": [
+     "Sie bereiten die Lokalisierung vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Begriffe Internationalisierung und Lokalisierung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Internationalisierung bereitet die Software technisch auf mehrere Sprachen und Regionen vor, z. B. durch ausgelagerte Texte und Unicode.",
+       "Lokalisierung ist die Anpassung an eine bestimmte Sprache und Region, z. B. Übersetzung und Formate."
+      ],
+      "hinweise": [
+       {
+        "text": "Internationalisierung: technische Vorbereitung",
+        "punkte": 2
+       },
+       {
+        "text": "Lokalisierung: Anpassung an eine Sprache und Region",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Dinge außer Texten, die für die Sprachen angepasst werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Datumsformat und Uhrzeit (12 oder 24 Stunden)",
+       "Zahlenformat mit Dezimal- und Tausendertrennzeichen",
+       "Währungsdarstellung",
+       "Schreibrichtung (Arabisch von rechts nach links, gespiegeltes Layout)",
+       "Sortierung, Bilder und Symbole mit kultureller Bedeutung"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Texte aus dem Quellcode in Ressourcendateien ausgelagert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Jeder Text erhält einen eindeutigen Schlüssel, der Code verwendet nur den Schlüssel. Je Sprache gibt es eine Datei mit Schlüssel und Text, die passend zur gewählten Sprache geladen wird. Fehlt ein Text, wird die Standardsprache angezeigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel im Code, Datei je Sprache, Rückfall auf die Standardsprache",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie je einen Ausschnitt der Ressourcendatei für Deutsch und für Englisch mit den beiden Knopftexten aus Anlage 1."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "texte.de.json: { \"knopf.schluessel\": \"Zimmerschlüssel ausgeben\", \"knopf.weiter\": \"Weiter\" }",
+       "texte.en.json: { \"knopf.schluessel\": \"Issue room key\", \"knopf.weiter\": \"Next\" }"
+      ],
+      "hinweise": [
+       {
+        "text": "gleiche Schlüssel in beiden Dateien",
+        "punkte": 1
+       },
+       {
+        "text": "deutsche Texte",
+        "punkte": 1
+       },
+       {
+        "text": "englische Übersetzungen",
+        "punkte": 1
+       },
+       {
+        "text": "gültiges Format",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nötige Knopfbreite in px für den längsten deutschen Knopftext mit Zuschlag für Übersetzungen und Innenabstand. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "px",
+       "ergebnis": 304.8,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Textbreite deutsch: 24 · 9 px = 216 px",
+       "Mit 30 % Zuschlag: 216 px · 1,3 = 280,8 px",
+       "Mit Innenabstand: 280,8 px + 2 · 12 px = 304,8 px"
+      ],
+      "hinweise": [
+       {
+        "text": "216 px Textbreite",
+        "punkte": 1
+       },
+       {
+        "text": "Faktor 1,3",
+        "punkte": 1
+       },
+       {
+        "text": "zweimal 12 px Innenabstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung der festen Knopfbreite von 160 px."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schon der deutsche Text braucht 216 px + 24 px = 240 px und passt nicht in 160 px. Feste Breiten sind für mehrere Sprachen ungeeignet; die Knöpfe sollen sich der Textlänge anpassen oder den Text umbrechen, und jede Sprache wird mit den echten Übersetzungen auf dem Terminal geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "passt schon deutsch nicht, Knöpfe an Textlänge anpassen bzw. umbrechen",
+        "punkte": 3
        }
       ]
      }
