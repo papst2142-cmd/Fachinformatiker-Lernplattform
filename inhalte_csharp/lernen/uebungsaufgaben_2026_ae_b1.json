@@ -2104,7 +2104,7 @@
       ],
       "hinweise": [
        {
-        "text": "Ersparnis 11 min auf 33 min bezogen",
+        "text": "Ersparnis auf die Laufzeit aus ba) bezogen",
         "punkte": 1
        }
       ]
@@ -4191,7 +4191,7 @@
         "punkte": 1
        },
        {
-        "text": "WARN-Zeilen 7,2 MB dazu",
+        "text": "WARN-Menge in GB umgerechnet und addiert",
         "punkte": 1
        }
       ]
@@ -7884,7 +7884,7 @@
       ],
       "hinweise": [
        {
-        "text": "90 auf 6 000 Reservierungen bezogen",
+        "text": "Fehlschläge auf die Besucher aus ca) bezogen",
         "punkte": 1
        }
       ]
@@ -9789,7 +9789,7 @@
       ],
       "hinweise": [
        {
-        "text": "300 + 250 Zeilen auf 900 bezogen",
+        "text": "zusätzliche Zeilen aus ca) zu den getesteten Zeilen addiert und auf alle Zeilen des Moduls bezogen",
         "punkte": 1
        }
       ]
@@ -10341,7 +10341,7 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ordnen Sie die Aussagen B bis H den funktionalen oder den nichtfunktionalen Anforderungen zu. Zeile A ist ein Beispiel."
+       "Ordnen Sie die Aussagen B bis H den funktionalen oder den nichtfunktionalen Anforderungen zu. Die Zeile „Beispiel A“ ist vorgegeben und wird nicht bewertet."
       ],
       "punkte": 7,
       "antwort": {
@@ -10352,7 +10352,7 @@
        ],
        "zeilen": [
         [
-         "A",
+         "Beispiel A",
          "funktional"
         ],
         [
@@ -24060,7 +24060,7 @@
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. 77 Plätze reichen nicht für 120 Artikel",
+        "text": "je stichhaltiges Argument, z. B. Plätze aus ba) reichen nicht für 120 Artikel",
         "punkte": 3
        }
       ]
@@ -36307,22 +36307,66 @@
    "herkunft": 150,
    "firma": "Kita-Verbund Pustelblume",
    "ausgangssituation": [
-    "Der Kita-Verbund Pustelblume betreibt eine Web-Anwendung für die Anmeldung zu Kitaplätzen. Sie verwendet 56 Bibliotheken, davon 18 direkt eingebunden und 38 transitiv (über andere Bibliotheken eingebunden).",
-    "Ein Werkzeug zur Prüfung der Abhängigkeiten (Software Composition Analysis) meldet 7 Bibliotheken mit bekannten Schwachstellen (CVE), davon 5 transitiv eingebunden.",
-    "Für die fünf zuletzt behobenen Schwachstellen der Stufe hoch vergingen zwischen Veröffentlichung und Behebung 4, 9, 2, 15 und 10 Tage. Die Sicherheitsrichtlinie des Verbunds verlangt für Lücken der Stufe hoch eine Behebung innerhalb von 7 Tagen."
+    "Der Kita-Verbund Pustelblume betreibt eine Web-Anwendung für die Anmeldung zu Kitaplätzen. Ein Werkzeug prüft die eingebundenen Bibliotheken täglich auf bekannte Schwachstellen (CVE) und bewertet sie nach CVSS.",
+    "Die Sicherheitsrichtlinie des Verbunds verlangt eine Behebung innerhalb dieser Fristen ab Veröffentlichung: kritisch 2 Tage, hoch 7 Tage, mittel 30 Tage.",
+    "Die sechs zuletzt behobenen Schwachstellen stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zuletzt behobene Schwachstellen",
+     "spalten": [
+      "Schwachstelle",
+      "Schweregrad",
+      "Tage bis zur Behebung"
+     ],
+     "zeilen": [
+      [
+       "L1",
+       "kritisch",
+       "3"
+      ],
+      [
+       "L2",
+       "hoch",
+       "9"
+      ],
+      [
+       "L3",
+       "hoch",
+       "2"
+      ],
+      [
+       "L4",
+       "mittel",
+       "21"
+      ],
+      [
+       "L5",
+       "hoch",
+       "15"
+      ],
+      [
+       "L6",
+       "mittel",
+       "35"
+      ]
+     ]
+    }
    ],
    "aufgabe": {
-    "titel": "Bekannte Lücken in den Abhängigkeiten der Kita-Anmeldung",
-    "punkte": 23,
+    "titel": "Fristen für die Behebung von Sicherheitslücken überwachen",
+    "punkte": 22,
     "einleitung": [
-     "Sie sollen die Lage bewerten und einen besseren Ablauf vorschlagen."
+     "Sie prüfen, ob die Richtlinie eingehalten wird."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was eine Software Bill of Materials (SBOM) ist."
+       "Erläutern Sie, wie eine Software Bill of Materials (SBOM) bei einer neu veröffentlichten Schwachstelle hilft."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36331,11 +36375,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Eine SBOM ist ein maschinenlesbares Verzeichnis aller Bestandteile einer Software mit Name, Version, Herkunft und Lizenz, etwa im Format CycloneDX oder SPDX. Mit ihr lässt sich bei einer neuen Lücke sofort feststellen, ob die eigene Software betroffen ist."
+       "Eine SBOM ist ein maschinenlesbares Verzeichnis aller Bestandteile einer Software mit Name und Version, etwa im Format CycloneDX oder SPDX. Bei einer neuen Schwachstelle lässt sich damit sofort feststellen, ob und in welcher Version die betroffene Bibliothek verwendet wird."
       ],
       "hinweise": [
        {
-        "text": "maschinenlesbares Verzeichnis aller Bestandteile mit Version, Nutzen bei neuen Lücken",
+        "text": "Verzeichnis aller Bestandteile mit Version, sofortige Prüfung der Betroffenheit",
         "punkte": 3
        }
       ]
@@ -36344,7 +36388,7 @@
       "nr": "ab",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum transitive Abhängigkeiten ein besonderes Risiko darstellen."
+       "Erläutern Sie, warum die Richtlinie Fristen je Schweregrad statt einer einzigen Frist festlegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -36353,61 +36397,121 @@
        "zeilen": 4
       },
       "loesung": [
-       "Das Team hat transitive Bibliotheken nicht bewusst ausgewählt, kennt sie oft nicht und kann sie meist nur über ein Update der direkten Bibliothek aktualisieren."
+       "Kritische Lücken können sofort ausgenutzt werden und verlangen schnelles Handeln; bei mittleren Lücken kann die Behebung mit dem nächsten regulären Release erfolgen. So wird die knappe Zeit des Teams auf die gefährlichsten Lücken gelenkt."
       ],
       "hinweise": [
        {
-        "text": "nicht bewusst gewählt bzw. unbekannt, Update nur über die direkte Bibliothek",
+        "text": "Dringlichkeit nach Gefahr, Aufwand dort einsetzen, wo das Risiko am größten ist",
         "punkte": 3
        }
       ]
      },
      {
       "nr": "ba",
-      "operator": "berechnen",
+      "operator": "ergaenzen",
       "text": [
-       "Berechnen Sie den Anteil der Bibliotheken mit bekannten Schwachstellen (in Prozent). Runden Sie auf eine Nachkommastelle."
+       "Ergänzen Sie die Tabelle mit der Angabe, ob die Frist der Richtlinie eingehalten wurde."
       ],
-      "punkte": 2,
+      "punkte": 6,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 12.5,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "tabelle",
+       "spalten": [
+        "Schwachstelle",
+        "Frist eingehalten"
+       ],
+       "zeilen": [
+        [
+         "L1",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L2",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L3",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L4",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L5",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L6",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
-      "loesung": [
-       "7 / 56 = 0,125",
-       "12,5 %"
+      "anlagen": [
+       "1"
       ],
-      "hinweise": [
-       {
-        "text": "7 durch 56",
-        "punkte": 1
-       }
+      "loesung": [
+       "L1 kritisch, 3 > 2 Tage: nein",
+       "L2 hoch, 9 > 7: nein",
+       "L3 hoch, 2 ≤ 7: ja",
+       "L4 mittel, 21 ≤ 30: ja",
+       "L5 hoch, 15 > 7: nein",
+       "L6 mittel, 35 > 30: nein"
       ]
      },
      {
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der transitiv eingebundenen Bibliotheken an den Bibliotheken mit Schwachstellen (in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Anteil der Schwachstellen, bei denen die Frist eingehalten wurde (in Prozent). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 71.43,
+       "ergebnis": 33.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "5 / 7 = 0,714285...",
-       "rund 71,43 %"
+       "2 / 6 = 0,3333...",
+       "rund 33,33 %"
       ],
       "hinweise": [
        {
-        "text": "5 durch 7",
+        "text": "eingehaltene durch alle sechs",
         "punkte": 1
        }
       ]
@@ -36416,69 +36520,27 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die mittlere Zeit bis zur Behebung (in Tagen)."
+       "Berechnen Sie die mittlere Zeit bis zur Behebung für die Schwachstellen der Stufe hoch (in Tagen). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Tage",
-       "ergebnis": 8,
-       "toleranz": 0,
+       "ergebnis": 8.67,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "(4 + 9 + 2 + 15 + 10) / 5 = 40 / 5 = 8 Tage"
+       "(9 + 2 + 15) / 3 = 26 / 3 = 8,666...",
+       "rund 8,67 Tage"
       ],
       "hinweise": [
        {
-        "text": "Summe der Tage durch 5",
+        "text": "nur die drei Lücken der Stufe hoch",
         "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bd",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie die Zahl der Schwachstellen, bei denen die Frist der Richtlinie verletzt wurde."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Schwachstellen",
-       "ergebnis": 3,
-       "toleranz": 0,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Über 7 Tage lagen 9, 15 und 10 Tage, also 3 Schwachstellen."
-      ],
-      "hinweise": [
-       {
-        "text": "jeden Wert mit 7 Tagen verglichen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "be",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, ob der Verbund die Sicherheitsrichtlinie einhält."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Nein: Der Mittelwert liegt über der Frist von 7 Tagen, und mehr als die Hälfte der Lücken der Stufe hoch blieb länger offen als erlaubt; die Richtlinie gilt für jeden einzelnen Fall, nicht nur im Mittel."
-      ],
-      "hinweise": [
-       {
-        "text": "je stichhaltiges Argument zur Einhaltung der Frist, z. B. Frist gilt je Einzelfall, mehrere Fälle überschritten",
-        "punkte": 3
        }
       ]
      },
@@ -36486,7 +36548,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Schritte eines Ablaufs, mit dem bekannte Lücken künftig schneller erkannt und behoben werden."
+       "Beschreiben Sie drei organisatorische Maßnahmen, damit die Fristen künftig eingehalten werden."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -36495,21 +36557,21 @@
        "zeilen": 7
       },
       "loesung": [
-       "Die Prüfung der Abhängigkeiten läuft bei jedem Build in der CI und zusätzlich täglich gegen den ausgelieferten Stand.",
-       "Ein Fund ab Stufe hoch lässt den Build scheitern und erzeugt automatisch ein Ticket mit Frist.",
-       "Ein Werkzeug schlägt Updates automatisch als Merge Request vor; die automatisierten Tests zeigen, ob das Update etwas zerstört."
+       "Feste Zuständigkeit: Eine Person je Woche ist für neue Funde verantwortlich und bewertet sie am selben Tag.",
+       "Eskalation: Droht eine Frist abzulaufen, wird die Teamleitung automatisch informiert und die Behebung vorgezogen.",
+       "Notfall-Release: Sicherheitskorrekturen werden sofort ausgeliefert, ohne auf das Ende des Sprints zu warten."
       ],
       "hinweise": [
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Prüfung bei jedem Build und täglich",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. feste Zuständigkeit für neue Funde",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. Build scheitert ab Stufe hoch, Ticket mit Frist",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Eskalation vor Fristablauf",
         "punkte": 2
        },
        {
-        "text": "je richtiger Schritt mit Beschreibung, z. B. automatische Update-Vorschläge mit Tests",
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Notfall-Release ohne Warten auf das Sprintende",
         "punkte": 2
        }
       ]
@@ -36719,62 +36781,76 @@
    "ausgangssituation": [
     "Das Softwarehaus Ölkanne entwickelt eine Terminplanung für Kfz-Werkstätten. Fehler werden in einem Ticketsystem verfolgt.",
     "Im letzten Quartal wurden 80 Fehlertickets geschlossen. Die Bearbeitungszeit vom Anlegen bis zum Schließen betrug zusammen 340 Tage. 14 dieser Tickets mussten nach dem Schließen wieder geöffnet werden, weil der Fehler noch auftrat.",
-    "Die Teamleitung möchte einen festen Ablauf für Fehlertickets einführen. Ziel ist eine Wiedereröffnungsquote von höchstens 10 %."
+    "Die Teamleitung möchte die Fehlerverfolgung verbessern. Ziel ist eine Wiedereröffnungsquote von höchstens 10 %."
    ],
    "aufgabe": {
-    "titel": "Lebenszyklus und Kennzahlen der Fehlerverfolgung",
-    "punkte": 23,
+    "titel": "Kennzahlen der Fehlerverfolgung auswerten",
+    "punkte": 21,
     "einleitung": [
      "Sie unterstützen die Teamleitung."
     ],
     "teile": [
      {
       "nr": "aa",
-      "operator": "nennen",
+      "operator": "erlaeutern",
       "text": [
-       "Nennen Sie sechs Zustände eines Lebenszyklus für Fehlertickets."
+       "Erläutern Sie den Unterschied zwischen Schweregrad und Priorität eines Fehlertickets."
       ],
-      "punkte": 6,
-      "angaben": 6,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "Neu",
-       "Zugewiesen",
-       "In Bearbeitung",
-       "Behoben",
-       "Nachgetestet",
-       "Geschlossen",
-       "Abgelehnt oder Wiedereröffnet",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Der Schweregrad beschreibt die technische Auswirkung des Fehlers, etwa Absturz oder Schönheitsfehler. Die Priorität legt fest, wie dringend er behoben wird; sie hängt zusätzlich von Kunden, Terminen und Häufigkeit ab. Ein leichter Fehler auf der Startseite kann daher hohe Priorität haben."
+      ],
+      "hinweise": [
+       {
+        "text": "Auswirkung gegen Dringlichkeit, mit Beispiel",
+        "punkte": 3
+       }
       ]
      },
      {
       "nr": "ab",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Übergänge in den Zustand „Wiedereröffnet“ mit Ausgangszustand und Auslöser."
+       "Beschreiben Sie, wie die Bearbeitungszeit eines Tickets gemessen wird."
       ],
-      "punkte": 4,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 4
       },
       "loesung": [
-       "Behoben -> Wiedereröffnet: Der Nachtest zeigt, dass der Fehler noch auftritt.",
-       "Geschlossen -> Wiedereröffnet: Der Fehler tritt nach der Auslieferung erneut auf; diesen Übergang zählt die Wiedereröffnungsquote."
+       "Gemessen wird vom Anlegen bis zum Schließen in Kalendertagen; wird ein Ticket wieder geöffnet, zählt die Zeit bis zum endgültigen Schließen mit."
       ],
       "hinweise": [
        {
-        "text": "Behoben nach Wiedereröffnet, Nachtest schlägt fehl",
-        "punkte": 2
-       },
-       {
-        "text": "Geschlossen nach Wiedereröffnet, Fehler tritt nach Auslieferung erneut auf",
-        "punkte": 2
+        "text": "Anfang und Ende festgelegt, Umgang mit Wiedereröffnung",
+        "punkte": 3
        }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Kennzahlen für die Fehlerverfolgung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zahl offener Tickets je Schweregrad",
+       "Alter des ältesten offenen Tickets",
+       "neu gemeldete Fehler je Woche",
+       "Anteil der Fehler, die erst beim Kunden gefunden werden",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -37306,8 +37382,8 @@
    "firma": "Spielwarenhandel Kreiselwerk",
    "ausgangssituation": [
     "Der Spielwarenhandel Kreiselwerk entwickelt seinen Onlineshop mit einem Team aus sechs Personen. Jede Änderung wird in einer CI-Pipeline geprüft. Die Prüfschritte stehen mit ihrer Dauer in Anlage 1.",
-    "Unit-Tests und statische Analyse brauchen nur das Ergebnis des Builds und können parallel laufen. Integrations- und End-to-End-Tests starten erst, wenn Unit-Tests und Analyse erfolgreich sind, und können ebenfalls parallel laufen.",
-    "Im letzten Monat liefen 200 Pipelines. Der CI-Dienst berechnet jede Minute eines Prüfschritts mit 0,008 Euro, auch wenn Schritte parallel laufen."
+    "Unit-Tests und statische Analyse laufen nach dem Build. Integrations- und End-to-End-Tests starten nur, wenn Unit-Tests und Analyse erfolgreich sind. Der CI-Dienst berechnet jede Minute eines gestarteten Prüfschritts mit 0,008 Euro.",
+    "Im letzten Monat liefen 200 Pipelines. 30 davon scheiterten an den Unit-Tests oder an der Analyse; dabei liefen Build, Unit-Tests und Analyse jeweils vollständig. Die übrigen Läufe durchliefen alle Schritte."
    ],
    "anlagen": [
     {
@@ -37343,8 +37419,8 @@
     }
    ],
    "aufgabe": {
-    "titel": "Reihenfolge und Laufzeit einer CI-Pipeline planen",
-    "punkte": 21,
+    "titel": "Abbruchregeln und Kosten einer CI-Pipeline planen",
+    "punkte": 20,
     "einleitung": [
      "Sie planen die Pipeline und werten den letzten Monat aus."
     ],
@@ -37419,13 +37495,13 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Laufzeit der Pipeline ohne Parallelisierung (in Minuten)."
+       "Berechnen Sie die berechneten Minuten eines Laufs, der an den Unit-Tests oder an der Analyse scheitert."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 51,
+       "ergebnis": 16,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -37433,11 +37509,11 @@
        "1"
       ],
       "loesung": [
-       "4 + 7 + 5 + 14 + 21 = 51 Minuten"
+       "Build, Unit-Tests und Analyse: 4 + 7 + 5 = 16 Minuten"
       ],
       "hinweise": [
        {
-        "text": "Summe aller Schritte",
+        "text": "nur die drei gestarteten Schritte",
         "punkte": 1
        }
       ]
@@ -37446,13 +37522,13 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Laufzeit der Pipeline mit Parallelisierung (in Minuten)."
+       "Berechnen Sie die berechneten Minuten aller Läufe im letzten Monat."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 32,
+       "ergebnis": 9150,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -37460,18 +37536,18 @@
        "1"
       ],
       "loesung": [
-       "Build 4 Minuten",
-       "Unit-Tests und Analyse parallel: der längere Schritt mit 7 Minuten",
-       "Integrations- und End-to-End-Tests parallel: der längere Schritt mit 21 Minuten",
-       "4 + 7 + 21 = 32 Minuten"
+       "vollständiger Lauf: 4 + 7 + 5 + 14 + 21 = 51 Minuten",
+       "170 · 51 = 8 670 Minuten",
+       "30 · 16 = 480 Minuten",
+       "8 670 + 480 = 9 150 Minuten"
       ],
       "hinweise": [
        {
-        "text": "längerer Schritt von Unit-Tests und Analyse",
+        "text": "51 Minuten je vollständigem Lauf",
         "punkte": 1
        },
        {
-        "text": "längerer Schritt von Integrations- und End-to-End-Tests",
+        "text": "170 vollständige und 30 abgebrochene Läufe",
         "punkte": 1
        }
       ]
@@ -37480,24 +37556,22 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeitersparnis durch die Parallelisierung im Verhältnis zur Laufzeit ohne Parallelisierung (in Prozent). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des CI-Dienstes im letzten Monat (in Euro). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 37.25,
+       "einheit": "Euro",
+       "ergebnis": 73.2,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "51 - 32 = 19 Minuten",
-       "19 / 51 = 0,37254...",
-       "rund 37,25 %"
+       "9 150 · 0,008 = 73,20 Euro"
       ],
       "hinweise": [
        {
-        "text": "Differenz durch 51 Minuten",
+        "text": "Minuten mal 0,008 Euro",
         "punkte": 1
        }
       ]
@@ -37506,13 +37580,13 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die bezahlten Rechenminuten des letzten Monats (in Minuten)."
+       "Berechnen Sie die Minuten, die der Abbruch nach Unit-Tests und Analyse im letzten Monat eingespart hat."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
-       "ergebnis": 10200,
+       "ergebnis": 1050,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -37520,59 +37594,41 @@
        "1"
       ],
       "loesung": [
-       "Bezahlt wird jeder Schritt, auch parallel: 51 Minuten je Pipeline",
-       "200 · 51 = 10 200 Minuten"
+       "je abgebrochenem Lauf entfallen 14 + 21 = 35 Minuten",
+       "30 · 35 = 1 050 Minuten"
       ],
       "hinweise": [
        {
-        "text": "Summe aller Schritte je Lauf",
+        "text": "Integrations- und End-to-End-Minuten je Abbruch",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "cb",
-      "operator": "berechnen",
+      "operator": "beschreiben",
       "text": [
-       "Berechnen Sie die Kosten des CI-Dienstes im letzten Monat (in Euro). Runden Sie auf zwei Nachkommastellen."
+       "Beschreiben Sie zwei Maßnahmen, die die Laufzeit der Pipeline weiter senken, ohne Prüfungen wegzulassen."
       ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Euro",
-       "ergebnis": 81.6,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "10 200 · 0,008 = 81,60 Euro"
-      ],
-      "hinweise": [
-       {
-        "text": "Rechenminuten mal 0,008 Euro",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "cc",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum sich die Parallelisierung lohnt, obwohl sie die Kosten des CI-Dienstes nicht senkt."
-      ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Die Entwickler warten je Lauf 19 Minuten weniger auf die Rückmeldung, im Monat 200 · 19 = 3 800 Minuten; ihre Arbeitszeit ist viel teurer als die Rechenminuten, und Fehler werden schneller behoben."
+       "Abhängigkeiten zwischen den Läufen zwischenspeichern (Cache), damit der Build sie nicht jedes Mal neu lädt.",
+       "Unabhängige Schritte parallel ausführen, z. B. Unit-Tests und Analyse gleichzeitig.",
+       "Tests auf mehrere Rechner verteilen."
       ],
       "hinweise": [
        {
-        "text": "je stichhaltiges Argument, z. B. kürzere Wartezeit der Entwickler, Arbeitszeit teurer als Rechenzeit",
-        "punkte": 3
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Cache für Abhängigkeiten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. unabhängige Schritte parallel",
+        "punkte": 2
        }
       ]
      }
@@ -39566,14 +39622,14 @@
    "herkunft": 164,
    "firma": "Rollerverleih Flitzepunkt",
    "ausgangssituation": [
-    "Der Rollerverleih Flitzepunkt prüft jede Änderung seiner App in einer CI-Pipeline. In den letzten 60 Läufen war die Pipeline 18 Mal rot. In 13 dieser Fälle lag es an denselben 3 Tests, die beim Wiederholen ohne Änderung grün waren. Jeder solche Fehlalarm kostet das Team im Mittel 20 Minuten.",
-    "Abgerechnet wird je Minute in Cent: Minuten zwischen 6 und 22 Uhr kosten 25 Cent, Minuten zwischen 22 und 6 Uhr 15 Cent. Jede Minute wird mit dem Tarif zu ihrem Beginn abgerechnet. Einer der instabilen Tests steht in Anlage 1. Die Pipeline läuft auch nachts."
+    "Der Rollerverleih Flitzepunkt rechnet jede Fahrt je Minute in Cent ab: Minuten zwischen 6 und 22 Uhr kosten 25 Cent, Minuten zwischen 22 und 6 Uhr 15 Cent. Jede Minute wird mit dem Tarif zu ihrem Beginn abgerechnet.",
+    "Der Komponententest für die Preisberechnung steht in Anlage 1. Die CI-Pipeline läuft zu jeder Tageszeit."
    ],
    "anlagen": [
     {
      "nr": "1",
      "art": "code",
-     "titel": "Instabiler Test (Python)",
+     "titel": "Komponententest der Preisberechnung (Python)",
      "zeilen": [
       "def test_preis_fahrt():",
       "    fahrt = Fahrt(beginn=datetime.now(), minuten=20)",
@@ -39582,17 +39638,17 @@
     }
    ],
    "aufgabe": {
-    "titel": "Instabile automatisierte Tests einer Verleih-App",
-    "punkte": 20,
+    "titel": "Zeitabhängige Tarifberechnung testbar machen",
+    "punkte": 21,
     "einleitung": [
-     "Sie untersuchen die instabilen Tests."
+     "Sie überarbeiten den Test der Preisberechnung."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was instabile Tests (flaky tests) sind."
+       "Erläutern Sie, warum ein Test mit datetime.now() kein wiederholbares Ergebnis liefert."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -39600,12 +39656,15 @@
        "form": "zeilen",
        "zeilen": 3
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "Instabile Tests liefern bei gleichem Code mal Erfolg und mal Fehler; das Team ignoriert rote Läufe dann irgendwann und übersieht echte Fehler."
+       "Die Eingabe hängt von der Uhrzeit des Testlaufs ab; derselbe Code liefert je nach Startzeit unterschiedliche Preise, und ein Fehler lässt sich nicht gezielt nachstellen."
       ],
       "hinweise": [
        {
-        "text": "gleicher Code, wechselndes Ergebnis, Gefahr des Ignorierens",
+        "text": "Eingabe hängt von der Laufzeit ab, Ergebnis nicht reproduzierbar",
         "punkte": 2
        }
       ]
@@ -39614,7 +39673,7 @@
       "nr": "ab",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei typische Ursachen instabiler Tests."
+       "Nennen Sie drei Äquivalenzklassen für die Startzeit einer 20-minütigen Fahrt."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -39622,65 +39681,15 @@
        "form": "angaben"
       },
       "loesung": [
-       "Abhängigkeit von Uhrzeit oder Datum",
-       "feste Wartezeiten bei asynchronen Abläufen",
-       "gemeinsame Testdaten, die sich Tests gegenseitig verändern",
-       "Abhängigkeit von externen Diensten",
+       "ganze Fahrt im Tagtarif",
+       "ganze Fahrt im Nachttarif",
+       "Fahrt über die Grenze um 22 Uhr",
+       "Fahrt über die Grenze um 6 Uhr",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "ba",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Anteil der Fehlalarme an den roten Läufen (in Prozent). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 72.22,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "13 / 18 = 0,7222...",
-       "rund 72,22 %"
-      ],
-      "hinweise": [
-       {
-        "text": "13 durch 18",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie den Zeitverlust durch die Fehlalarme (in Stunden). Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "Stunden",
-       "ergebnis": 4.33,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "13 · 20 = 260 Minuten",
-       "260 / 60 = 4,333..., rund 4,33 Stunden"
-      ],
-      "hinweise": [
-       {
-        "text": "Fehlalarme mal 20 Minuten in Stunden",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "ca",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie den Zeitraum der Startzeit, in dem der Test in Anlage 1 fehlschlägt."
@@ -39712,10 +39721,10 @@
       ]
      },
      {
-      "nr": "cb",
+      "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der Fahrt bei einem Start um 23:00 Uhr."
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 23:00 Uhr."
       ],
       "punkte": 2,
       "antwort": {
@@ -39736,10 +39745,10 @@
       ]
      },
      {
-      "nr": "cc",
+      "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis der Fahrt bei einem Start um 21:50 Uhr."
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 21:50 Uhr."
       ],
       "punkte": 2,
       "antwort": {
@@ -39756,16 +39765,42 @@
       ],
       "hinweise": [
        {
-        "text": "Minuten an der Tarifgrenze aufgeteilt",
+        "text": "Minuten an der Grenze 22 Uhr aufgeteilt",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "cd",
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis einer 20-minütigen Fahrt bei einem Start um 5:45 Uhr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Cent",
+       "ergebnis": 350,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5:45 bis 5:59: 15 · 15 = 225 Cent",
+       "6:00 bis 6:04: 5 · 25 = 125 Cent",
+       "225 + 125 = 350 Cent"
+      ],
+      "hinweise": [
+       {
+        "text": "Minuten an der Grenze 6 Uhr aufgeteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine stabile Fassung des Tests mit festen Startzeiten für den Tagtarif und den Nachttarif."
+       "Erstellen Sie zwei Tests mit festen Startzeiten für den Tagtarif und den Nachttarif."
       ],
       "punkte": 4,
       "antwort": {
@@ -39795,6 +39830,28 @@
        {
         "text": "Nachttest mit passendem Erwartungswert",
         "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Klasse Fahrt umgebaut werden kann, wenn sie die Uhrzeit intern selbst abfragt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Uhr wird von außen übergeben (Abhängigkeit einspeisen), z. B. als Parameter oder als Uhr-Objekt im Konstruktor; im Betrieb liefert sie die echte Zeit, im Test eine feste Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Uhr als Parameter oder Objekt von außen, Test gibt feste Zeit vor",
+        "punkte": 3
        }
       ]
      }
