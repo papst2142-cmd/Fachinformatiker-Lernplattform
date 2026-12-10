@@ -7840,7 +7840,7 @@
       "nr": "db",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Maßnahmen, damit die Ladestrecke bei künftigen Änderungen der Schnittstelle nicht unbemerkt falsche Daten bereitstellt."
+       "Beschreiben Sie drei Maßnahmen über die Fehlerprüfung in umwandeln hinaus, damit die Ladestrecke bei künftigen Änderungen der Schnittstelle nicht unbemerkt falsche Daten bereitstellt."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -9162,7 +9162,7 @@
       "nr": "aa",
       "operator": "nennen",
       "text": [
-       "Nennen Sie sechs Angaben, die das Inventar für jede Quelle enthalten sollte."
+       "Nennen Sie sechs Angaben, die das Inventar für jede Quelle zusätzlich zu den Spalten der Tabelle in b enthalten sollte."
       ],
       "punkte": 6,
       "angaben": 6,
@@ -9170,14 +9170,14 @@
        "form": "angaben"
       },
       "loesung": [
-       "Name der Quelle",
        "fachlich verantwortliche Person (Dateneigner)",
-       "Format und Strukturgrad",
-       "Aktualisierungsrhythmus",
-       "Zugriffsweg (Datenbankverbindung, Datei, Schnittstelle)",
+       "technisch zuständige Stelle (Betrieb)",
        "Datenvolumen und Wachstum",
        "enthaltene personenbezogene Daten und Schutzbedarf",
-       "Nutzungsbedingungen",
+       "Nutzungsbedingungen oder Lizenz",
+       "Aufbewahrungs- und Löschfristen",
+       "bekannte Qualitätsmängel",
+       "abhängige Systeme und Auswertungen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -15003,7 +15003,7 @@
       "nr": "db",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum diese Regel das Problem bei P4 vermeidet."
+       "Begründen Sie, ob die Regel aus da die Schwäche der Regel aus ca behebt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -15012,11 +15012,11 @@
        "zeilen": 3
       },
       "loesung": [
-       "Die Regel verlangt zusätzlich gleichen Vornamen, gleiches Geburtsdatum und gleiche Anschrift. P4 hat verschiedene Geburtsdaten und wird deshalb nicht mehr als Kandidat geführt; zwei verschiedene Personen werden nicht zusammengeführt."
+       "Ja: Die Regel verlangt zusätzlich gleichen Vornamen, gleiches Geburtsdatum und gleiche Anschrift. P4 hat verschiedene Geburtsdaten und wird deshalb nicht mehr als Kandidat geführt; zwei verschiedene Personen werden nicht zusammengeführt."
       ],
       "hinweise": [
        {
-        "text": "weitere Merkmale wie das Geburtsdatum müssen übereinstimmen, P4 fällt heraus",
+        "text": "ja, weitere Merkmale wie das Geburtsdatum müssen übereinstimmen, P4 fällt heraus",
         "punkte": 3
        }
       ]
@@ -17730,7 +17730,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die drei Fehlerarten bei P3, P5 und P8 sowie P6 je eine mögliche Ursache."
+       "Erläutern Sie für die drei Fehlerarten aus b (Storno ohne Bezug, Preis, Uhrzeit) je eine mögliche Ursache."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -17749,15 +17749,15 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Ursache mit Beschreibung, z. B. P3: negative Menge statt Stornotaste",
+        "text": "richtige Ursache mit Beschreibung, z. B. Storno ohne Bezug: negative Menge statt Stornotaste",
         "punkte": 2
        },
        {
-        "text": "richtige Ursache mit Beschreibung, z. B. P5, P8: Kassenuhr falsch oder Nachbuchung",
+        "text": "richtige Ursache mit Beschreibung, z. B. Uhrzeit: Kassenuhr falsch oder Nachbuchung",
         "punkte": 2
        },
        {
-        "text": "richtige Ursache mit Beschreibung, z. B. P6: Komma verrutscht bei manueller Eingabe",
+        "text": "richtige Ursache mit Beschreibung, z. B. Preis: Komma verrutscht bei manueller Eingabe",
         "punkte": 2
        }
       ]
@@ -19822,7 +19822,7 @@
       "nr": "bb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die DELETE-Anweisung, die diese Zeilen mithilfe einer CTE löscht."
+       "Erstellen Sie die DELETE-Anweisung, die diese Zeilen mithilfe einer CTE löscht. Die Abfrage aus ba darf dabei übernommen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -19838,7 +19838,7 @@
       ],
       "hinweise": [
        {
-        "text": "CTE mit ROW_NUMBER",
+        "text": "WITH-Klausel mit der nummerierten Abfrage",
         "punkte": 1
        },
        {
@@ -19846,7 +19846,7 @@
         "punkte": 1
        },
        {
-        "text": "WHERE id IN (… rn > 1)",
+        "text": "Löschbedingung id IN (SELECT id FROM …) mit Verweis auf die CTE",
         "punkte": 1
        }
       ]
@@ -20236,7 +20236,7 @@
       "nr": "cb",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum sich A4 nicht automatisch korrigieren lässt."
+       "Erläutern Sie, warum sich ein Paar, bei dem PLZ und Ort einzeln gültig sind, aber nicht zusammenpassen, nicht automatisch korrigieren lässt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -20245,7 +20245,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bei A4 gibt es PLZ und Ort beide im Verzeichnis, sie passen aber nicht zusammen. Ob die PLZ oder der Ort falsch ist, entscheidet erst die Straße oder eine Rückfrage beim Kunden."
+       "PLZ und Ort stehen beide im Verzeichnis, passen aber nicht zusammen (wie bei A4). Ob die PLZ oder der Ort falsch ist, entscheidet erst die Straße oder eine Rückfrage beim Kunden."
       ],
       "hinweise": [
        {
@@ -22826,7 +22826,7 @@
       "nr": "cb",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Sicht bestaetigung_summe, die die Summe aus den Einzelspenden berechnet, sodass bestaetigung keine Summe mehr speichern muss."
+       "Erstellen Sie eine Sicht bestaetigung_summe (Spalten qnr, spender, summe), die die Summe aus den Einzelspenden berechnet, sodass bestaetigung keine Summe mehr speichern muss. Verknüpfung und Summenbildung aus a dürfen übernommen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -22842,15 +22842,15 @@
       ],
       "hinweise": [
        {
-        "text": "CREATE VIEW",
+        "text": "CREATE VIEW bestaetigung_summe AS SELECT",
         "punkte": 1
        },
        {
-        "text": "LEFT JOIN mit COALESCE",
+        "text": "qnr und spender aus bestaetigung",
         "punkte": 1
        },
        {
-        "text": "GROUP BY je Bestätigung",
+        "text": "berechnete Spalte heißt summe wie bisher",
         "punkte": 1
        }
       ]
@@ -24712,7 +24712,7 @@
       "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der Wert um 12:00 Uhr ein Datenfehler oder eine echte Störung ist."
+       "Begründen Sie für den Wert, der gegen R1 verstößt, ob ein Datenfehler oder eine echte Störung vorliegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -24737,7 +24737,7 @@
       "nr": "cb",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob der Wert um 22:00 Uhr ein Datenfehler oder eine echte Störung ist."
+       "Begründen Sie für den Wert, der gegen R2 verstößt, ob ein Datenfehler oder eine echte Störung vorliegt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -24762,7 +24762,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei mögliche Ursachen für die niedrige PR um 16:00 Uhr."
+       "Erläutern Sie zwei mögliche Ursachen für eine PR deutlich unter dem üblichen Bereich."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -31413,22 +31413,22 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gesamtverfügbarkeit, wenn ein Zahlungsdienst mit 99,95 % gewählt wird. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Gesamtverfügbarkeit, wenn die Datenbank durch einen Cluster mit 99,98 % ersetzt wird. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 99.79,
+       "ergebnis": 99.72,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "0,9995 · 0,9999 · 0,999 · 0,9995 = 0,997901, also rund 99,79 %; Ausfall rund 90,7 Minuten, die Vorgabe ist erfüllt"
+       "0,9995 · 0,9999 · 0,9998 · 0,998 = 0,997202, also rund 99,72 %; Ausfall rund 121 Minuten je Monat, die Vorgabe wird knapp verfehlt. Ein besserer Zahlungsdienst (99,95 %) brächte 99,79 %, also deutlich mehr."
       ],
       "hinweise": [
        {
-        "text": "Zahlungsdienst 99,95 % eingesetzt",
+        "text": "Datenbank 99,98 % eingesetzt",
         "punkte": 1
        }
       ]
@@ -31459,7 +31459,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine weitere Möglichkeit, den Einfluss des Zahlungsdienstes zu verringern."
+       "Beschreiben Sie eine Maßnahme, mit der der Ticketkauf bei einer Störung der externen Komponente trotzdem möglich bleibt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31473,7 +31473,7 @@
       ],
       "hinweise": [
        {
-        "text": "richtige Möglichkeit mit Beschreibung, z. B. zweiter Zahlungsdienst parallel oder Zahlung später nachholen",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. zweiter Zahlungsdienst parallel oder Zahlung später nachholen",
         "punkte": 3
        }
       ]
@@ -37104,7 +37104,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie drei Maßnahmen, mit denen der Telematikbestand geschützt und die Datenmenge verringert wird."
+       "Beschreiben Sie drei Maßnahmen, mit denen der Telematikbestand vor unberechtigter Nutzung geschützt wird."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -37113,22 +37113,22 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die Fahrdaten werden in der Box oder direkt nach dem Empfang zu Kennzahlen je Fahrt verdichtet, die Rohpositionen nach kurzer Frist gelöscht.",
        "Die Telematikdaten liegen getrennt vom Kundenbestand und tragen nur ein Pseudonym; zuordnen dürfen nur die Tarifberechnung und im Schadenfall die Schadenabteilung.",
-       "Jeder Zugriff wird protokolliert, die Daten sind verschlüsselt gespeichert.",
+       "Zugriff nur über Rollen mit dem nötigen Recht; jeder Zugriff wird protokolliert und regelmäßig ausgewertet.",
+       "Die Daten sind bei der Übertragung und im Speicher verschlüsselt.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
-       {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. Verdichtung zu Kennzahlen, Rohdaten löschen",
-        "punkte": 2
-       },
        {
         "text": "richtige Maßnahme mit Beschreibung, z. B. getrennt und pseudonymisiert, Zuordnung nur für Berechtigte",
         "punkte": 2
        },
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. Protokollierung oder Verschlüsselung",
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Rollen und Rechte mit Protokollierung der Zugriffe",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Verschlüsselung bei Übertragung und Speicherung",
         "punkte": 2
        }
       ]
