@@ -75,7 +75,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie alle Medienbrüche im beschriebenen Ablauf. Geben Sie jeweils den Schritt und den Wechsel an."
+       "Ermitteln Sie alle Medienbrüche im beschriebenen Ablauf mit dem jeweiligen Schritt und dem Wechsel des Mediums."
       ],
       "punkte": 5,
       "antwort": {
@@ -593,7 +593,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Unterschiede zwischen Kern-, Unterstützungs- und Managementprozessen."
+       "Erläutern Sie die drei Prozessarten Kern-, Unterstützungs- und Managementprozesse."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -625,7 +625,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ordnen Sie die Prozesse a bis j (Anlage 1) zu. Ergänzen Sie die Tabelle."
+       "Ergänzen Sie in der Tabelle die Prozessart der Prozesse a bis j (Anlage 1)."
       ],
       "punkte": 10,
       "antwort": {
@@ -751,7 +751,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Prozesslandkarte in Textform. Zeigen Sie die Lage der Prozessarten zueinander und die Richtung der Wertschöpfung vom Kunden zum Kunden."
+       "Erstellen Sie die Prozesslandkarte in Textform mit der Lage der Prozessarten zueinander und der Richtung der Wertschöpfung vom Kunden zum Kunden."
       ],
       "punkte": 4,
       "antwort": {
@@ -786,7 +786,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie die Ursache der Beschwerden an der Schnittstelle zwischen Zählerablesung und Abrechnung und eine weitere Schwäche dieser Schnittstelle."
+       "Nennen Sie zwei Schwächen der Schnittstelle zwischen Zählerablesung und Abrechnung: die Ursache der Beschwerden und eine weitere Schwäche."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -802,7 +802,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine Verbesserung der Schnittstelle und die Aufgabe eines Prozesseigners an dieser Schnittstelle."
+       "Beschreiben Sie zwei Punkte: eine Verbesserung der Schnittstelle und die Aufgabe eines Prozesseigners an dieser Schnittstelle."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -888,7 +888,7 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Fehler im Entwurf (Anlage 1) und geben Sie jeweils an, gegen welche Regel verstoßen wird."
+       "Ermitteln Sie die Fehler im Entwurf (Anlage 1) jeweils mit der Regel, gegen die verstoßen wird."
       ],
       "punkte": 6,
       "antwort": {
@@ -1664,7 +1664,8 @@
          {
           "loesung": [
            "17",
-           "17 min"
+           "17 min",
+           "17min"
           ],
           "punkte": 1
          }
@@ -1674,7 +1675,8 @@
          {
           "loesung": [
            "26",
-           "26 min"
+           "26 min",
+           "26min"
           ],
           "punkte": 1
          }
@@ -1684,7 +1686,8 @@
          {
           "loesung": [
            "28",
-           "28 min"
+           "28 min",
+           "28min"
           ],
           "punkte": 1
          }
@@ -1875,7 +1878,7 @@
       "nr": "a",
       "operator": "nennen",
       "text": [
-       "Nennen Sie die Bedeutung der Buchstaben R, A, C und I in einer RACI-Matrix."
+       "Nennen Sie die Bedeutung der vier Buchstaben R, A, C und I in einer RACI-Matrix."
       ],
       "punkte": 4,
       "angaben": 4,
@@ -2033,7 +2036,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die Zuständigkeiten in einem BPMN-Modell sichtbar gemacht werden."
+       "Beschreiben Sie zwei Möglichkeiten, wie die Zuständigkeiten in einem BPMN-Modell sichtbar gemacht werden."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2174,14 +2177,14 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Einsparung an Bearbeitungszeit in Stunden."
+       "Berechnen Sie die jährliche Einsparung an Bearbeitungszeit in Stunden (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 693.33,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -2256,7 +2259,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Unterschied zwischen Pool und Lane sowie zwischen Sequenzfluss und Nachrichtenfluss."
+       "Beschreiben Sie zwei Unterschiede: zwischen Pool und Lane sowie zwischen Sequenzfluss und Nachrichtenfluss."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2452,7 +2455,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen funktionalen und nicht funktionalen Anforderungen."
+       "Erläutern Sie die beiden Begriffe funktionale und nicht funktionale Anforderung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2479,7 +2482,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ordnen Sie die Aussagen a bis g (Anlage 1) zu. Ergänzen Sie die Tabelle mit „funktional“ oder „nicht funktional“."
+       "Ergänzen Sie in der Tabelle für die Aussagen a bis g (Anlage 1) „funktional“ oder „nicht funktional“."
       ],
       "punkte": 7,
       "antwort": {
@@ -2503,7 +2506,8 @@
          {
           "loesung": [
            "nicht funktional",
-           "nichtfunktional"
+           "nichtfunktional",
+           "nicht-funktional"
           ],
           "punkte": 1
          }
@@ -2522,7 +2526,8 @@
          {
           "loesung": [
            "nicht funktional",
-           "nichtfunktional"
+           "nichtfunktional",
+           "nicht-funktional"
           ],
           "punkte": 1
          }
@@ -2541,7 +2546,8 @@
          {
           "loesung": [
            "nicht funktional",
-           "nichtfunktional"
+           "nichtfunktional",
+           "nicht-funktional"
           ],
           "punkte": 1
          }
@@ -3165,7 +3171,7 @@
       "nr": "db",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie sich das AND-Gateway auf die Zahl der Pfade und auf die Bearbeitungszeit des Blocks auswirkt."
+       "Erläutern Sie die beiden Auswirkungen des AND-Gateways: auf die Zahl der Pfade und auf die Bearbeitungszeit des Blocks."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3296,7 +3302,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Legen Sie Start- und Endpunkt des Prozesses fest und begründen Sie die Abgrenzung."
+       "Begründen Sie Ihre Festlegung der beiden Grenzen des Prozesses, des Startpunkts und des Endpunkts."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -3326,7 +3332,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie, wer Prozesseigner sein sollte, und einen Grund dafür."
+       "Nennen Sie zwei Angaben: wer Prozesseigner sein sollte und einen Grund dafür."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -4007,7 +4013,7 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Ablauf als eEPK (Anlagen 1 und 2). Ordnen Sie den Funktionen „Antrag prüfen“, „Mitglied anlegen“ und „Spielerpass beantragen“ je eine Organisationseinheit und ein Informationsobjekt zu."
+       "Erstellen Sie den Ablauf als eEPK (Anlagen 1 und 2), in der die Funktionen „Antrag prüfen“, „Mitglied anlegen“ und „Spielerpass beantragen“ je eine Organisationseinheit und ein Informationsobjekt haben."
       ],
       "punkte": 12,
       "antwort": {
@@ -4436,7 +4442,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum hier ein ODER-Konnektor nötig ist und wie viele Kombinationen er bei n Zweigen zulässt."
+       "Erläutern Sie zwei Punkte: warum hier ein ODER-Konnektor nötig ist und wie viele Kombinationen er bei n Zweigen zulässt."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -4511,7 +4517,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was eine Organisationseinheit und ein Informationsobjekt in der eEPK aussagen."
+       "Erläutern Sie die beiden Elemente Organisationseinheit und Informationsobjekt in der eEPK."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4946,7 +4952,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 15,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -4973,7 +4979,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 22.5,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 24
       },
@@ -5072,7 +5078,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen einem exklusiven und einem ereignisbasierten Gateway."
+       "Erläutern Sie die beiden Gatewayarten exklusives und ereignisbasiertes Gateway."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5192,7 +5198,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine Änderung im Modell, um die Wartezeit zu senken, und wie sie dargestellt wird."
+       "Beschreiben Sie zwei Punkte: eine Änderung im Modell, um die Wartezeit zu senken, und ihre Darstellung im Modell."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -5326,7 +5332,9 @@
           "loesung": [
            "70",
            "70,0",
-           "70 %"
+           "70 %",
+           "70.0",
+           "70%"
           ],
           "punkte": 1
          }
@@ -5338,7 +5346,9 @@
           "loesung": [
            "30",
            "30,0",
-           "30 %"
+           "30 %",
+           "30.0",
+           "30%"
           ],
           "punkte": 1
          }
@@ -5349,7 +5359,11 @@
          {
           "loesung": [
            "64,3",
-           "64,3 %"
+           "64,3 %",
+           "64.3",
+           "64.3 %",
+           "64,3%",
+           "64.3%"
           ],
           "punkte": 1
          }
@@ -5360,7 +5374,11 @@
          {
           "loesung": [
            "21,4",
-           "21,4 %"
+           "21,4 %",
+           "21.4",
+           "21.4 %",
+           "21,4%",
+           "21.4%"
           ],
           "punkte": 1
          }
@@ -5371,7 +5389,11 @@
          {
           "loesung": [
            "14,3",
-           "14,3 %"
+           "14,3 %",
+           "14.3",
+           "14.3 %",
+           "14,3%",
+           "14.3%"
           ],
           "punkte": 1
          }
@@ -5451,7 +5473,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Bewerten Sie, an welcher Stelle sich eine Verbesserung am meisten lohnt. Begründen Sie Ihre Antwort."
+       "Begründen Sie, an welcher Stelle sich eine Verbesserung am meisten lohnt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -5581,7 +5603,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die 15-Minuten-Regel vollständig in BPMN-Textform. Geben Sie dazu das Gateway nach „Bereitschaftsmonteur alarmieren“ mit allen Ausgängen an."
+       "Erstellen Sie die 15-Minuten-Regel vollständig in BPMN-Textform, einschließlich des Gateways nach „Bereitschaftsmonteur alarmieren“ mit allen Ausgängen."
       ],
       "punkte": 6,
       "antwort": {
@@ -5820,7 +5842,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Vergabe als Folge von Prozessschritten und ordnen Sie jedem Schritt die Anforderungen aus a zu, die er erfüllt."
+       "Erstellen Sie die Vergabe als Folge von Prozessschritten, jeweils mit den Anforderungen aus a, die der Schritt erfüllt."
       ],
       "punkte": 6,
       "antwort": {
@@ -5889,7 +5911,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie mit dem Bild der Token, was beim Ausführen des Modells am AND-Join und am XOR-Join passiert."
+       "Beschreiben Sie mit dem Bild der Token, was beim Ausführen des Modells an den beiden Zusammenführungen AND-Join und XOR-Join passiert."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -6049,7 +6071,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen einem Datenobjekt und einem Datenspeicher in BPMN."
+       "Erläutern Sie die beiden BPMN-Elemente Datenobjekt und Datenspeicher."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -6102,7 +6124,7 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den Soll-Ablauf in BPMN-Textform mit den Lanes Disposition, Lager, Montage und Innendienst. Geben Sie zu den Aufgaben die gelesenen und erzeugten Datenobjekte und die genutzten Datenspeicher an."
+       "Erstellen Sie den Soll-Ablauf in BPMN-Textform mit den Lanes Disposition, Lager, Montage und Innendienst, mit den gelesenen und erzeugten Datenobjekten und den genutzten Datenspeichern der Aufgaben."
       ],
       "punkte": 10,
       "antwort": {
@@ -6146,7 +6168,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie das Modell sicherstellt, dass keine Mängelmeldung mehr verloren geht."
+       "Erläutern Sie zwei Merkmale des Modells, die sicherstellen, dass keine Mängelmeldung mehr verloren geht."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -6257,7 +6279,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie eine solche Beobachtung vorbereitet und durchgeführt werden sollte, damit die Ergebnisse brauchbar sind."
+       "Beschreiben Sie zwei Punkte, wie eine solche Beobachtung vorbereitet und durchgeführt werden sollte, damit die Ergebnisse brauchbar sind."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -6412,7 +6434,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 60.4,
-       "toleranz": 0.1,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6685,7 +6707,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die wichtigste Schwachstelle und eine Verbesserung."
+       "Beschreiben Sie zwei Punkte: die wichtigste Schwachstelle und eine Verbesserung."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -7364,7 +7386,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Arten von Start- und Zwischenereignissen in BPMN hier benötigt werden und wofür."
+       "Erläutern Sie die drei Arten von Start- und Zwischenereignissen, die hier in BPMN benötigt werden, und wofür."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -7655,7 +7677,9 @@
           "loesung": [
            "0,65",
            "65 %",
-           "65"
+           "65",
+           "0.65",
+           "65%"
           ],
           "punkte": 1
          },
@@ -7672,7 +7696,9 @@
           "loesung": [
            "0,28",
            "28 %",
-           "28"
+           "28",
+           "0.28",
+           "28%"
           ],
           "punkte": 1
          },
@@ -7689,7 +7715,9 @@
           "loesung": [
            "0,07",
            "7 %",
-           "7"
+           "7",
+           "0.07",
+           "7%"
           ],
           "punkte": 1
          },
@@ -7720,7 +7748,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 19.34,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 21.8
       },
@@ -7761,7 +7789,8 @@
          "First Level",
          {
           "loesung": [
-           "9,05"
+           "9,05",
+           "9.05"
           ],
           "punkte": 1
          },
@@ -7776,13 +7805,15 @@
          "Second Level",
          {
           "loesung": [
-           "7,14"
+           "7,14",
+           "7.14"
           ],
           "punkte": 1
          },
          {
           "loesung": [
-           "142,8"
+           "142,8",
+           "142.8"
           ],
           "punkte": 1
          }
@@ -7791,7 +7822,8 @@
          "Fachabteilung",
          {
           "loesung": [
-           "3,15"
+           "3,15",
+           "3.15"
           ],
           "punkte": 1
          },
@@ -7831,6 +7863,6557 @@
       "hinweise": [
        {
         "text": "Summe der Lanes gleich erwartete Zeit, mit Zahlen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u355",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 355,
+   "firma": "Gärtnerei Blütenhof",
+   "ausgangssituation": [
+    "Die Gärtnerei Blütenhof beliefert Blumengeschäfte mit Topfpflanzen. Kunden klagen über unvollständige Lieferungen. Bei der Prozessaufnahme haben Sie drei Interviews geführt (Anlage 1).",
+    "Eine Auswertung der Lieferscheine zeigt: Von täglich etwa 40 Bestellungen haben 15 % Fehlmengen. Nur bei einem Drittel davon wurde der Kunde vorab informiert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aussagen aus den Interviews",
+     "spalten": [
+      "Bereich",
+      "Aussage"
+     ],
+     "zeilen": [
+      [
+       "Verkauf",
+       "„Bestellungen kommen per Telefon. Wir prüfen den Bestand im System und bestätigen dem Kunden sofort die volle Menge.“"
+      ],
+      [
+       "Gewächshaus",
+       "„Wir bekommen morgens eine ausgedruckte Kommissionierliste. Wenn Pflanzen fehlen, rufen wir im Verkauf an, dann informiert der Verkauf den Kunden.“"
+      ],
+      [
+       "Versand",
+       "„Wir packen nach der Liste. Was das Gewächshaus nicht bringt, streichen wir auf dem Lieferschein. Der Kunde merkt es bei der Lieferung.“"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Widersprüchliche Interviewaussagen klären",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen die Widersprüche klären und den tatsächlichen Ablauf darstellen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Widersprüche zwischen den Aussagen (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Verkauf bestätigt sofort die volle Menge, die tatsächliche Verfügbarkeit stellt aber erst das Gewächshaus am nächsten Morgen fest.",
+       "Das Gewächshaus sagt, Fehlmengen würden an den Verkauf gemeldet; der Versand sagt, Fehlmengen würden gestrichen, ohne dass der Kunde informiert wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestätigung voller Menge gegen späte Verfügbarkeitsprüfung",
+        "punkte": 2
+       },
+       {
+        "text": "Meldung an Verkauf gegen Streichen ohne Information",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei mögliche Ursachen für die Widersprüche."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Systembestand stimmt nicht mit dem Bestand im Gewächshaus überein (z. B. nicht gebuchte Ausfälle).",
+       "Die Meldung an den Verkauf ist nicht verbindlich geregelt und unterbleibt bei Zeitdruck."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie die Widersprüche in der weiteren Prozessaufnahme klären."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Beobachtung der Kommissionierung an mehreren Tagen: zeigt, wann und ob gemeldet wird.",
+       "Dokumentenanalyse: Kommissionierlisten, gestrichene Positionen und Gesprächsnotizen des Verkaufs vergleichen.",
+       "Gemeinsamer Workshop: Ergebnisse allen drei Bereichen vorstellen und den Ist-Prozess gemeinsam bestätigen, sachlich und ohne Schuldzuweisung."
+      ],
+      "hinweise": [
+       {
+        "text": "Beobachtung mit Zweck",
+        "punkte": 2
+       },
+       {
+        "text": "Dokumentenanalyse mit Zweck",
+        "punkte": 2
+       },
+       {
+        "text": "Workshop/gemeinsame Bestätigung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Bestellungen pro Tag Fehlmengen haben."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bestellungen",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 0,15 = 6 Bestellungen pro Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "15 % von 40",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, bei wie vielen Bestellungen pro Tag der Kunde nicht vorab informiert wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bestellungen",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 6
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 9 Bestellungen."
+      },
+      "loesung": [
+       "vorab informiert 6 / 3 = 2, nicht informiert 6 − 2 = 4"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Drittel informiert, Rest",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den tatsächlichen Ist-Prozess in BPMN-Textform mit den Lanes Verkauf, Gewächshaus und Versand und beiden Wegen bei Fehlmengen."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lane Verkauf: (Start: Bestellung per Telefon) → [Systembestand prüfen] → [volle Menge bestätigen]",
+       "Lane Gewächshaus: (Zwischenereignis, Zeit: nächster Morgen) → [nach Liste kommissionieren] → <XOR: alles vorhanden?> ja → Lane Versand [packen und liefern]; nein → <XOR: Meldung an Verkauf?> ja → Lane Verkauf [Kunden informieren] → Lane Versand [Fehlmenge streichen]; nein → Lane Versand [Fehlmenge streichen]",
+       "Lane Versand: [Fehlmenge streichen] → [packen und liefern] → (Ende: Lieferung zugestellt)",
+       "Das Modell zeigt eine ungeregelte Entscheidung, die im Soll-Prozess durch eine verpflichtende Meldung ersetzt werden muss."
+      ],
+      "hinweise": [
+       {
+        "text": "drei Lanes, Bestätigung vor Kommissionierung",
+        "punkte": 2
+       },
+       {
+        "text": "Zeitereignis nächster Morgen",
+        "punkte": 1
+       },
+       {
+        "text": "XOR alles vorhanden",
+        "punkte": 2
+       },
+       {
+        "text": "zweites XOR: mit und ohne Kundeninformation",
+        "punkte": 2
+       },
+       {
+        "text": "Ende nach Packen und Liefern",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u356",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 356,
+   "firma": "Reisebüro Fernweh Krause",
+   "ausgangssituation": [
+    "Das Reisebüro Fernweh Krause organisiert Busreisen für Vereine. Der Buchungsprozess für Gruppen soll digital werden. Für die erste Ausbaustufe stehen 30 Personentage (PT) zur Verfügung. Die Anforderungen wurden bereits priorisiert und geschätzt (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Priorisierte Anforderungen",
+     "spalten": [
+      "Nr",
+      "Anforderung",
+      "Priorität",
+      "Aufwand"
+     ],
+     "zeilen": [
+      [
+       "A1",
+       "Gruppenanmeldung online mit Teilnehmerdaten",
+       "Must",
+       "8 PT"
+      ],
+      [
+       "A2",
+       "Teilnehmerliste als Datei für das Busunternehmen",
+       "Must",
+       "3 PT"
+      ],
+      [
+       "A3",
+       "Anzahlung automatisch anfordern",
+       "Must",
+       "5 PT"
+      ],
+      [
+       "A4",
+       "Zimmerliste für das Hotel erzeugen",
+       "Should",
+       "4 PT"
+      ],
+      [
+       "A5",
+       "Erinnerung an die Restzahlung",
+       "Should",
+       "3 PT"
+      ],
+      [
+       "A6",
+       "Sitzplatzwahl im Bus",
+       "Could",
+       "6 PT"
+      ],
+      [
+       "A7",
+       "Fotogalerie nach der Reise",
+       "Could",
+       "5 PT"
+      ],
+      [
+       "A8",
+       "Bewertungen anderer Gruppen anzeigen",
+       "Won't",
+       "4 PT"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gruppenreisebuchung nach MoSCoW priorisieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen den Umfang der ersten Ausbaustufe festlegen und den Ablauf darstellen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Bedeutung der vier Stufen der MoSCoW-Methode."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Must have: unverzichtbar, ohne sie ist der Prozess nicht nutzbar.",
+       "Should have: wichtig, zur Not mit Übergangslösung verschiebbar.",
+       "Could have: wünschenswert, wenn Zeit und Budget reichen.",
+       "Won't have: in dieser Stufe bewusst nicht umgesetzt."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum A1 bis A3 als Must eingestuft sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A1 bis A3 bilden den Kern der Buchung: ohne Anmeldung keine Buchung, ohne Teilnehmerliste kann das Busunternehmen nicht planen, ohne Anzahlung trägt das Reisebüro das volle Ausfallrisiko."
+      ],
+      "hinweise": [
+       {
+        "text": "Kern der Buchung mit Bezug auf die drei Anforderungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Zuerst werden alle Must, dann alle Should und danach Could in der Tabellenreihenfolge umgesetzt, solange das Budget reicht. Ergänzen Sie, ob die Anforderung in die erste Ausbaustufe kommt (ja/nein)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Anforderung",
+        "erste Ausbaustufe"
+       ],
+       "zeilen": [
+        [
+         "A4",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A5",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A6",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A7",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "A8",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Must 8 + 3 + 5 = 16 PT; mit Should 16 + 4 + 3 = 23 PT, Rest 7 PT; A6 (6 PT) passt (29 PT), A7 (5 PT) nicht mehr; A8 ist Won't."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den verbrauchten Aufwand der ersten Ausbaustufe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "PT",
+       "ergebnis": 29,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "8 + 3 + 5 + 4 + 3 + 6 = 29 PT"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe A1 bis A6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Buchungsprozess der ersten Ausbaustufe in BPMN-Textform mit den Pools Verein und Reisebüro, sodass die umgesetzten Must- und Should-Anforderungen sichtbar sind."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Pool Verein: (Start: Reise beschlossen) → [Gruppe online anmelden (A1)] → [Sitzplätze wählen (A6)] → (Nachricht: Anzahlungsaufforderung erhalten) → [Anzahlung überweisen] → (Nachricht: Erinnerung Restzahlung erhalten) → [Restzahlung überweisen] → (Ende: Reise gebucht und bezahlt)",
+       "Pool Reisebüro: (Start, Nachricht: Gruppenanmeldung eingegangen) → [Anzahlung automatisch anfordern (A3)] → [Teilnehmerliste an Busunternehmen senden (A2)] → [Zimmerliste an Hotel senden (A4)] → (Zwischenereignis, Zeit: 4 Wochen vor Abreise) → [Erinnerung Restzahlung senden (A5)] → (Ende: Buchung abgeschlossen)",
+       "Nachrichtenflüsse: Anmeldung Verein → Reisebüro, Anzahlungsaufforderung und Erinnerung Reisebüro → Verein, Zahlungen Verein → Reisebüro."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Pools mit Start- und Endereignis",
+        "punkte": 2
+       },
+       {
+        "text": "A1 bis A3 als Aufgaben sichtbar",
+        "punkte": 2
+       },
+       {
+        "text": "A4 und A5 (mit Zeitereignis) sichtbar",
+        "punkte": 2
+       },
+       {
+        "text": "Nachrichtenflüsse zwischen den Pools",
+        "punkte": 2
+       },
+       {
+        "text": "Zahlungen des Vereins nach Aufforderung/Erinnerung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u357",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 357,
+   "firma": "Abfallwirtschaftsbetrieb Landkreis Hollenstedt",
+   "ausgangssituation": [
+    "Der Abfallwirtschaftsbetrieb des Landkreises Hollenstedt nutzt sechs IT-Systeme: Behälterverwaltung, Tourenplanung, Fahrzeugtelematik, Gebührenveranlagung, Finanzbuchhaltung und Kundenportal. Eine Aufnahme ergab die Datenflüsse in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenflüsse zwischen den Systemen",
+     "spalten": [
+      "Von",
+      "Nach",
+      "Daten",
+      "Übertragung"
+     ],
+     "zeilen": [
+      [
+       "Behälterverwaltung",
+       "Gebührenveranlagung",
+       "Behälterbestand",
+       "nächtliche Datei"
+      ],
+      [
+       "Behälterverwaltung",
+       "Tourenplanung",
+       "Standorte",
+       "nächtliche Datei"
+      ],
+      [
+       "Tourenplanung",
+       "Fahrzeugtelematik",
+       "Touren",
+       "Datei"
+      ],
+      [
+       "Fahrzeugtelematik",
+       "Behälterverwaltung",
+       "Leerungen (RFID)",
+       "USB-Stick nach Schichtende"
+      ],
+      [
+       "Fahrzeugtelematik",
+       "Tourenplanung",
+       "Ist-Zeiten",
+       "Datei"
+      ],
+      [
+       "Kundenportal",
+       "Behälterverwaltung",
+       "Behälteränderungen",
+       "E-Mail, manuell eingetippt"
+      ],
+      [
+       "Kundenportal",
+       "Gebührenveranlagung",
+       "SEPA-Mandate",
+       "E-Mail, manuell eingetippt"
+      ],
+      [
+       "Gebührenveranlagung",
+       "Finanzbuchhaltung",
+       "Forderungen",
+       "Schnittstelle"
+      ],
+      [
+       "Finanzbuchhaltung",
+       "Kundenportal",
+       "Zahlstatus",
+       "Schnittstelle"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Systemschnittstellen erfassen und zählen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Schnittstellen erfassen und ihr Risiko bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf von der Tourenplanung über die Leerung eines Behälters bis zur gebuchten Forderung als Folge von Schritten mit dem jeweils beteiligten System."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 Tour planen (Tourenplanung, nutzt Standorte aus der Behälterverwaltung)",
+       "2 Tour an Fahrzeug übertragen (Fahrzeugtelematik)",
+       "3 Behälter leeren und per RFID erfassen (Fahrzeugtelematik)",
+       "4 Leerungen nach Schichtende übernehmen (Behälterverwaltung, per USB-Stick)",
+       "5 Gebühren aus Behälterbestand und Leerungen berechnen (Gebührenveranlagung)",
+       "6 Forderung buchen (Finanzbuchhaltung)"
+      ],
+      "hinweise": [
+       {
+        "text": "je Schritt mit richtigem System 1 Punkt (6 Schritte)",
+        "punkte": 6
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der verbundenen Systempaare."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Paare",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "9 Datenflüsse; Tourenplanung und Fahrzeugtelematik tauschen in beide Richtungen aus (ein Paar): 9 − 1 = 8"
+      ],
+      "hinweise": [
+       {
+        "text": "doppeltes Paar erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchstmögliche Zahl an Paaren bei sechs Systemen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Paare",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 5 / 2 = 15"
+      ],
+      "hinweise": [
+       {
+        "text": "n · (n − 1) / 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Verbindungen, wenn alle Systeme über eine zentrale Integrationsplattform angebunden werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Verbindungen",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "jedes System genau eine Verbindung zur Plattform: 6"
+      ],
+      "hinweise": [
+       {
+        "text": "eine Verbindung je System",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Medienbrüche und manuellen Übertragungen (Anlage 1)."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Leerungen per USB-Stick",
+       "Behälteränderungen per E-Mail, manuell eingetippt",
+       "SEPA-Mandate per E-Mail, manuell eingetippt"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie das Risiko dieser Stellen für die Gebührenabrechnung mit einer Begründung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Risiko ist hoch: Ein vergessener Stick lässt Leerungen und Gebühren fehlen, Tippfehler führen zu falscher Behältergröße und falschen Gebühren, ein falsches Mandat zu fehlgeschlagenen Lastschriften. Alle drei gehen direkt in die Gebühren ein, Fehler fallen erst beim Bürger auf."
+      ],
+      "hinweise": [
+       {
+        "text": "hoch, weil direkt in der Gebührenberechnung und erst beim Bürger bemerkt, mit Beispiel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die Vorrang haben sollten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Leerungen per Mobilfunk direkt aus der Fahrzeugtelematik übertragen.",
+       "Behälteränderungen und SEPA-Mandate direkt aus dem Kundenportal übernehmen (Schnittstelle statt E-Mail)."
+      ],
+      "hinweise": [
+       {
+        "text": "Mobilfunk statt USB-Stick",
+        "punkte": 2
+       },
+       {
+        "text": "direkte Übernahme aus dem Kundenportal",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u358",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 358,
+   "firma": "Apotheke am Rathausplatz",
+   "ausgangssituation": [
+    "Die Apotheke am Rathausplatz bestellt etwa 600 Mal im Jahr Arzneimittel, die nicht vorrätig sind. Den Ablauf zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ablauf einer Sonderbestellung",
+     "zeilen": [
+      "Die Apotheke fragt einen Großhändler an (6 Minuten je Anfrage). Mit einer Wahrscheinlichkeit von 75 % kann er liefern.",
+      "Kann er nicht liefern, wird der nächste Großhändler angefragt. Die Wahrscheinlichkeit gilt für jede Anfrage gleich und unabhängig.",
+      "Nach höchstens drei erfolglosen Anfragen ruft die Apotheke die verordnende Arztpraxis an, um ein anderes Präparat abzustimmen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wiederholte Großhandelsanfragen als Schleife",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Wiederholung modellieren und den Aufwand berechnen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf in BPMN-Textform, mit der Wiederholung als Rücksprung über ein Gateway."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Sonderbestellung nötig) → <XOR-Join> → [Großhändler anfragen] → <XOR: lieferbar?> ja → [Bestellung auslösen] → (Ende: Arzneimittel bestellt)",
+       "nein → <XOR: weniger als 3 Anfragen?> ja → zurück zu <XOR-Join>; nein → [Arztpraxis wegen Alternative anrufen] → (Ende: Alternative abgestimmt)"
+      ],
+      "hinweise": [
+       {
+        "text": "XOR-Join vor der Anfrage als Rücksprungziel",
+        "punkte": 2
+       },
+       {
+        "text": "XOR lieferbar mit Bestellung",
+        "punkte": 2
+       },
+       {
+        "text": "Zähler-Gateway höchstens 3 Anfragen",
+        "punkte": 2
+       },
+       {
+        "text": "Arztanruf und zwei Endereignisse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Wiederholung alternativ mit der Schleifenmarkierung an einer Aufgabe dargestellt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Aufgabe „Großhändler anfragen“ trägt die Schleifenmarkierung (kreisförmiger Pfeil) mit der Abbruchbedingung „lieferbar oder 3 Anfragen erreicht“. Danach entscheidet ein Gateway, ob bestellt oder die Arztpraxis angerufen wird."
+      ],
+      "hinweise": [
+       {
+        "text": "Schleifenmarkierung an der Aufgabe",
+        "punkte": 1
+       },
+       {
+        "text": "Abbruchbedingung",
+        "punkte": 1
+       },
+       {
+        "text": "Gateway danach",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wahrscheinlichkeit in Prozent, dass alle drei Anfragen erfolglos sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 1.5625,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Misserfolg je Anfrage 1 − 0,75 = 0,25",
+       "0,25³ = 0,015625 = 1,5625 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Misserfolg 0,25",
+        "punkte": 1
+       },
+       {
+        "text": "hoch drei",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl der Anfragen je Sonderbestellung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 1.3125,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die erste Anfrage findet immer statt, die zweite nur nach einem, die dritte nur nach zwei Misserfolgen.",
+       "1 + 0,25 + 0,25² = 1,3125"
+      ],
+      "hinweise": [
+       {
+        "text": "1 + 0,25 + 0,0625 angesetzt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl der Arztkontakte pro Jahr mit dem ungerundeten Wert aus ca)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kontakte",
+       "ergebnis": 9.375,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 2 %."
+      },
+      "loesung": [
+       "600 · 0,015625 = 9,375, also etwa 9 pro Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "Sonderbestellungen mal Wahrscheinlichkeit aus ca",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den erwarteten Zeitaufwand für Anfragen pro Jahr in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 78.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 1,5 Anfragen."
+      },
+      "loesung": [
+       "Je Sonderbestellung 1,3125 · 6 = 7,875 min",
+       "600 · 7,875 = 4 725 min = 78,75 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeit je Bestellung",
+        "punkte": 1
+       },
+       {
+        "text": "hochgerechnet und in Stunden",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u359",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 359,
+   "firma": "Bytehafen IT-Service",
+   "ausgangssituation": [
+    "Der IT-Dienstleister Bytehafen betreut Arztpraxen und Kanzleien. Für Störungen der Priorität 1 gilt laut Vertrag: Die Lösung muss innerhalb von 4 Stunden erfolgen. Die internen Regeln stehen in Anlage 1.",
+    "Im letzten Monat gab es 80 Prio-1-Tickets. 30 % waren nach 2 Stunden noch offen, 10 % nach 4 Stunden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Interne Regeln für Prio-1-Tickets",
+     "zeilen": [
+      "Ist ein Prio-1-Ticket nach 2 Stunden noch offen, wird die Teamleitung informiert. Der Techniker arbeitet dabei weiter.",
+      "Ist es nach 4 Stunden noch offen, bricht der First-Level-Techniker ab, und das Ticket geht mit Bearbeitungsnotiz an den Second Level."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zeitgrenzen im Störungsticket",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Zeitgrenzen modellieren und auswerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Arten unterbrechendes und nicht unterbrechendes Grenzereignis."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Grenzereignis ist an den Rand einer Aufgabe angeheftet und wird ausgelöst, während die Aufgabe läuft.",
+       "Unterbrechend (durchgezogener Doppelrand): bricht die Aufgabe ab, der Ablauf geht nur über den Ausgang des Ereignisses weiter.",
+       "Nicht unterbrechend (gestrichelter Doppelrand): startet einen zusätzlichen Zweig, die Aufgabe läuft weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "unterbrechend: Aufgabe wird abgebrochen",
+        "punkte": 3
+       },
+       {
+        "text": "nicht unterbrechend: zusätzlicher Zweig, Aufgabe läuft weiter",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Bearbeitung eines Prio-1-Tickets in BPMN-Textform mit den Lanes First Level, Teamleitung und Second Level (Anlage 1)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lane First Level: (Start: Prio-1-Störung gemeldet) → [Störung beheben] → (Ende: Störung gelöst)",
+       "An [Störung beheben] angeheftet: (Grenzereignis, Zeit, nicht unterbrechend: 2 Stunden) → Lane Teamleitung: [Lage bewerten und Kunden informieren] → (Ende: Teamleitung informiert)",
+       "An [Störung beheben] angeheftet: (Grenzereignis, Zeit, unterbrechend: 4 Stunden) → Lane First Level: [Bearbeitungsnotiz schreiben] → Lane Second Level: [Störung vertieft beheben] → (Ende: Störung durch Second Level gelöst)"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufgabe Störung beheben mit Start und Ende",
+        "punkte": 2
+       },
+       {
+        "text": "nicht unterbrechendes Zeitereignis 2 h zur Teamleitung",
+        "punkte": 3
+       },
+       {
+        "text": "unterbrechendes Zeitereignis 4 h mit Notiz und Second Level",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Informationen an die Teamleitung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Informationen",
+       "ergebnis": 24,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "80 · 0,3 = 24"
+      ],
+      "hinweise": [
+       {
+        "text": "30 % von 80",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Übergaben an den Second Level."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Übergaben",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "80 · 0,1 = 8"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % von 80",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Quote der im First Level fristgerecht gelösten Tickets."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 90,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 87.5
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 10 Übergaben."
+      },
+      "loesung": [
+       "80 − 8 = 72 Tickets, 72 / 80 = 90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "gelöste Tickets 72",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Bewerten Sie das Ergebnis mit einer Begründung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei 8 Tickets ist die vertragliche Frist schon überschritten, wenn der Second Level übernimmt; die Regel eskaliert zu spät. Besser: Übergabe schon nach etwa 3 Stunden oder frühere Einbindung des Second Level, wenn die Teamleitung nach 2 Stunden keine Lösung absehen kann."
+      ],
+      "hinweise": [
+       {
+        "text": "Eskalation zu spät (Frist bei Übergabe schon verletzt), mit Verbesserung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u360",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 360,
+   "firma": "Molkerei Grünland eG",
+   "ausgangssituation": [
+    "Die Molkerei Grünland eG nimmt täglich Milch von Landwirten an. Bei jeder Anlieferung werden drei Prüfungen gemacht. Die Regeln stehen in Anlage 1.",
+    "Im letzten Monat gab es 300 Anlieferungen: 3 zurückgewiesen, 240 zum vollen Preis, 45 mit 5 % Abzug, 12 als Industriemilch."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Annahmeregeln",
+     "zeilen": [
+      "Ist der Hemmstofftest positiv (Rückstände von Medikamenten), wird die Milch immer zurückgewiesen, egal wie die anderen Prüfungen ausfallen.",
+      "Ist der Hemmstofftest negativ und die Keimzahl über dem Grenzwert, wird die Milch als Industriemilch mit 20 % Preisabzug angenommen, egal wie die Temperatur ist.",
+      "Ist der Hemmstofftest negativ, die Keimzahl in Ordnung, aber die Temperatur über 8 °C, wird mit 5 % Abzug angenommen.",
+      "Sind alle drei Prüfungen in Ordnung, wird zum vollen Preis angenommen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Annahmeregeln als Entscheidungstabelle",
+    "punkte": 28,
+    "einleitung": [
+     "Sie sollen die Regeln als Entscheidungstabelle fassen und ins Prozessmodell übernehmen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Regeln einer vollständigen Entscheidungstabelle mit den Bedingungen Hemmstoff positiv, Keimzahl zu hoch und Temperatur zu hoch."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Regeln",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Drei Bedingungen mit je zwei Werten: 2³ = 8 Regeln"
+      ],
+      "hinweise": [
+       {
+        "text": "2 hoch Zahl der Bedingungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Aktion jeder Regel der vollständigen Tabelle (Anlage 1) mit „zurückweisen“, „Industriemilch“, „5 % Abzug“ oder „voller Preis“."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Hemmstoff positiv",
+        "Keimzahl zu hoch",
+        "Temperatur zu hoch",
+        "Aktion"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         "ja",
+         "ja",
+         "ja",
+         {
+          "loesung": [
+           "zurückweisen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         "ja",
+         "ja",
+         "nein",
+         {
+          "loesung": [
+           "zurückweisen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         "ja",
+         "nein",
+         "ja",
+         {
+          "loesung": [
+           "zurückweisen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R4",
+         "ja",
+         "nein",
+         "nein",
+         {
+          "loesung": [
+           "zurückweisen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R5",
+         "nein",
+         "ja",
+         "ja",
+         {
+          "loesung": [
+           "Industriemilch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R6",
+         "nein",
+         "ja",
+         "nein",
+         {
+          "loesung": [
+           "Industriemilch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R7",
+         "nein",
+         "nein",
+         "ja",
+         {
+          "loesung": [
+           "5 % Abzug",
+           "5 %",
+           "5% Abzug",
+           "5%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R8",
+         "nein",
+         "nein",
+         "nein",
+         {
+          "loesung": [
+           "voller Preis"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1–R4 zurückweisen, R5–R6 Industriemilch (20 % Abzug), R7 annehmen mit 5 % Abzug, R8 annehmen zum vollen Preis"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Vereinfachen Sie die Tabelle: Regeln mit gleicher Aktion sind zusammengefasst, irrelevante Bedingungen werden mit „-“ gekennzeichnet. Ergänzen Sie die Bedingungen (ja, nein oder -)."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Hemmstoff positiv",
+        "Keimzahl zu hoch",
+        "Temperatur zu hoch",
+        "Aktion"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "–",
+           "egal"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "–",
+           "egal"
+          ],
+          "punkte": 1
+         },
+         "zurückweisen"
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "-",
+           "–",
+           "egal"
+          ],
+          "punkte": 1
+         },
+         "Industriemilch, 20 % Abzug"
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         "annehmen, 5 % Abzug"
+        ],
+        [
+         "D",
+         "nein",
+         "nein",
+         "nein",
+         "annehmen, voller Preis"
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: ja | - | - (deckt R1–R4) · B: nein | ja | - (deckt R5, R6) · C: nein | nein | ja · D: nein | nein | nein",
+       "Prüfung: 4 + 2 + 1 + 1 = 8 Fälle, jeder Fall genau einer Regel zugeordnet: vollständig und widerspruchsfrei."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Annahme in BPMN-Textform mit einer Geschäftsregel-Aufgabe und einem Gateway."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "(Start: Milchwagen angekommen) → [Proben ziehen und messen] → [Geschäftsregel-Aufgabe: Annahmeentscheidung nach Entscheidungstabelle] → <XOR: Ergebnis?>",
+       "zurückweisen → [Landwirt und Veterinäramt informieren] → (Ende: Milch zurückgewiesen); Industriemilch → [in Industriemilchtank einlagern] → (Ende: Milch angenommen); 5 % Abzug oder voller Preis → [in Rohmilchtank einlagern] → (Ende: Milch angenommen)",
+       "Die Regeln stehen nur in der Tabelle; ändert sich ein Grenzwert, bleibt das Prozessmodell unverändert."
+      ],
+      "hinweise": [
+       {
+        "text": "Geschäftsregel-Aufgabe nach dem Messen",
+        "punkte": 2
+       },
+       {
+        "text": "XOR mit passenden Ausgängen",
+        "punkte": 2
+       },
+       {
+        "text": "Endereignisse",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Anteil jeder Aktion im letzten Monat in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Aktion",
+        "Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "zurückgewiesen",
+         {
+          "loesung": [
+           "1",
+           "1 %",
+           "1%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "voller Preis",
+         {
+          "loesung": [
+           "80",
+           "80 %",
+           "80%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "5 % Abzug",
+         {
+          "loesung": [
+           "15",
+           "15 %",
+           "15%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Industriemilch",
+         {
+          "loesung": [
+           "4",
+           "4 %",
+           "4%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "3 / 300 = 1 %, 240 / 300 = 80 %, 45 / 300 = 15 %, 12 / 300 = 4 %"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u361",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 361,
+   "firma": "Kunsthalle Nordstadt",
+   "ausgangssituation": [
+    "Die Kunsthalle Nordstadt plant eine Ausstellung mit Leihgaben anderer Museen. Die Registrarin beschreibt den Leihverkehr in Anlage 1.",
+    "Wie die Versicherung den Nachweis intern erstellt, ist für die Kunsthalle nicht bekannt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Beschreibung des Leihverkehrs",
+     "zeilen": [
+      "Die Kunsthalle sendet eine Leihanfrage an das leihgebende Museum. Dieses prüft die Anfrage und schickt einen Leihvertrag mit der Bitte um einen Sicherheitsbericht über die Ausstellungsräume.",
+      "Die Kunsthalle sendet den Sicherheitsbericht und einen Versicherungsnachweis zurück. Den Nachweis fordert sie vorher bei ihrer Versicherung an und erhält ihn von dort.",
+      "Danach sendet der Leihgeber den unterschriebenen Vertrag. Die Kunsthalle beauftragt eine Kunstspedition, die den Transport bestätigt und das Werk beim Leihgeber abholt.",
+      "Nach Ankunft meldet die Kunsthalle dem Leihgeber den Eingang."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Leihverkehr als BPMN-Kollaboration",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Zusammenarbeit der Partner darstellen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die vier Teilnehmer, die als Pools modelliert werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kunsthalle Nordstadt",
+       "leihgebendes Museum",
+       "Versicherung",
+       "Kunstspedition"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Versicherung als zugeklappter Pool dargestellt werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ihr interner Ablauf ist unbekannt und für die Kunsthalle unerheblich. Ein zugeklappter Pool (Black Box) zeigt nur, dass die Versicherung Nachrichten empfängt und sendet, ohne ihren Ablauf zu modellieren."
+      ],
+      "hinweise": [
+       {
+        "text": "interner Ablauf unbekannt/unerheblich, Black Box zeigt nur Nachrichten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf aus Sicht der Kunsthalle in BPMN-Textform mit allen Nachrichtenflüssen zu den anderen Pools."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Pool Kunsthalle: (Start: Ausstellung beschlossen) → [Leihanfrage senden] → (Nachricht: Vertragsentwurf erhalten) → [Versicherungsnachweis anfordern] → (Nachricht: Nachweis erhalten) → [Sicherheitsbericht und Nachweis senden] → (Nachricht: unterschriebener Vertrag erhalten) → [Spedition beauftragen] → (Nachricht: Transport bestätigt) → (Zwischenereignis: Werk angekommen) → [Eingang an Leihgeber melden] → (Ende: Leihgabe eingetroffen)",
+       "Nachrichtenflüsse: N1 Leihanfrage K → L; N2 Vertragsentwurf mit Bitte um Sicherheitsbericht L → K; N3 Anforderung Nachweis K → V; N4 Versicherungsnachweis V → K; N5 Sicherheitsbericht und Nachweis K → L; N6 unterschriebener Vertrag L → K; N7 Transportauftrag K → S; N8 Transportbestätigung S → K; N9 Eingangsmeldung K → L"
+      ],
+      "hinweise": [
+       {
+        "text": "Reihenfolge der Aufgaben der Kunsthalle",
+        "punkte": 3
+       },
+       {
+        "text": "Nachrichten-Zwischenereignisse beim Warten",
+        "punkte": 2
+       },
+       {
+        "text": "Nachrichtenflüsse mit dem Leihgeber",
+        "punkte": 2
+       },
+       {
+        "text": "Nachrichtenflüsse mit Versicherung und Spedition",
+        "punkte": 2
+       },
+       {
+        "text": "Start- und Endereignis",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Nachrichtenflüsse."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichtenflüsse",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "9 Nachrichtenflüsse: 5 mit dem Leihgeber, 2 mit der Versicherung, 2 mit der Spedition"
+      ],
+      "hinweise": [
+       {
+        "text": "je Partner gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum die Zahl der Partner und Nachrichten für die Durchlaufzeit wichtig ist und wie sie hier verkürzt werden kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei jeder Nachricht wartet der Ablauf auf einen fremden Partner, dessen Bearbeitungszeit die Kunsthalle nicht steuern kann; je mehr Nachrichten nacheinander, desto länger und unsicherer die Durchlaufzeit.",
+       "Der Versicherungsnachweis kann schon parallel zur Leihanfrage angefordert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Warten auf fremde Partner verlängert und macht unsicher",
+        "punkte": 2
+       },
+       {
+        "text": "Nachweis parallel anfordern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u362",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 362,
+   "firma": "Fahrradverleih Speiche und Co.",
+   "ausgangssituation": [
+    "Der Fahrradverleih Speiche und Co. verleiht Räder über eine App. Ablauf: Der Kunde scannt den Code am Rad. Die App führt den Unterprozess Zahlung vorbereiten aus: Zahlungsmittel prüfen und einen Betrag vormerken. Danach wird das Schloss geöffnet, und die Fahrt beginnt. Am Ende stellt der Kunde das Rad ab, schließt es, und die Fahrt wird abgerechnet. Die Fehlerfälle stehen in Anlage 1.",
+    "Im Monat werden 5 000 Ausleihen begonnen. Bei 2 % wird das Zahlungsmittel abgelehnt. Bei 1,5 % der tatsächlich gestarteten Fahrten wird ein Defekt gemeldet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Fehlerfälle",
+     "zeilen": [
+      "Wird das Zahlungsmittel abgelehnt, bricht der Unterprozess mit einem Fehler ab. Die Ausleihe wird abgebrochen, und der Kunde erhält einen Hinweis.",
+      "Meldet der Kunde während der Fahrt einen Defekt, läuft die Fahrt weiter, aber der Service erhält einen Reparaturauftrag."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fehlerfälle der App-Ausleihe",
+    "punkte": 26,
+    "einleitung": [
+     "Sie sollen die Fehlerfälle modellieren und ihre Häufigkeit bestimmen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Ereignisarten Fehler-Endereignis, Fehler-Grenzereignis und nicht unterbrechendes Nachrichten-Grenzereignis."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fehler-Endereignis: beendet einen Unterprozess und wirft einen benannten Fehler.",
+       "Fehler-Grenzereignis: am Rand des Unterprozesses, fängt den Fehler, bricht den Unterprozess ab und leitet auf einen Ausnahmepfad.",
+       "Nicht unterbrechendes Nachrichten-Grenzereignis: reagiert an einer Aufgabe auf eine eingehende Nachricht mit einem zusätzlichen Zweig, ohne die Aufgabe zu beenden."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler-Endereignis",
+        "punkte": 2
+       },
+       {
+        "text": "Fehler-Grenzereignis",
+        "punkte": 2
+       },
+       {
+        "text": "nicht unterbrechendes Nachrichten-Grenzereignis",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf in BPMN-Textform mit dem Unterprozess Zahlung vorbereiten und beiden Fehlerfällen (Anlage 1)."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Code am Rad gescannt) → [Unterprozess: Zahlung vorbereiten]; innen: (Start) → [Zahlungsmittel prüfen] → <XOR: gültig?> ja → [Betrag vormerken] → (Ende); nein → (Fehler-Ende: Zahlung abgelehnt)",
+       "An [Unterprozess: Zahlung vorbereiten] angeheftet: (Fehler-Grenzereignis: Zahlung abgelehnt) → [Hinweis an Kunden senden] → (Ende: Ausleihe abgebrochen)",
+       "[Unterprozess: Zahlung vorbereiten] → [Schloss öffnen] → [Fahrt durchführen] → [Rad abstellen und schließen] → [Fahrt abrechnen] → (Ende: Ausleihe beendet)",
+       "An [Fahrt durchführen] angeheftet: (Nachrichten-Grenzereignis, nicht unterbrechend: Defekt gemeldet) → [Reparaturauftrag an Service senden] → (Ende: Reparatur beauftragt)"
+      ],
+      "hinweise": [
+       {
+        "text": "Unterprozess mit Prüfung, XOR und Fehler-Ende",
+        "punkte": 3
+       },
+       {
+        "text": "Fehler-Grenzereignis mit Hinweis und Abbruch",
+        "punkte": 2
+       },
+       {
+        "text": "Hauptablauf Schloss, Fahrt, Abstellen, Abrechnen",
+        "punkte": 2
+       },
+       {
+        "text": "nicht unterbrechendes Nachrichten-Grenzereignis an der Fahrt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der abgebrochenen Ausleihen pro Monat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ausleihen",
+       "ergebnis": 100,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 000 · 0,02 = 100"
+      ],
+      "hinweise": [
+       {
+        "text": "2 % von 5 000",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der gestarteten Fahrten pro Monat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fahrten",
+       "ergebnis": 4900,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 000 − 100 = 4 900"
+      ],
+      "hinweise": [
+       {
+        "text": "Abbrüche abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Reparaturaufträge pro Monat (eine Nachkommastelle, nicht auf ganze Aufträge runden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Aufträge",
+       "ergebnis": 73.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 72
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 4 800 Fahrten."
+      },
+      "loesung": [
+       "4 900 · 0,015 = 73,5 Aufträge pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf gestartete Fahrten",
+        "punkte": 1
+       },
+       {
+        "text": "1,5 % angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum sich die Defektquote auf die gestarteten Fahrten und nicht auf alle begonnenen Ausleihen bezieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei abgebrochenen Ausleihen findet keine Fahrt statt, also kann dort auch kein Defekt während der Fahrt gemeldet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Fahrt bei Abbruch, also kein Defekt möglich",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u363",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 363,
+   "firma": "Elektrobetrieb Schuster",
+   "ausgangssituation": [
+    "Der Elektrobetrieb Schuster tauscht Zählerschränke in Einfamilienhäusern. Kunden warten im Mittel über einen Monat. Die Aufnahme ergab die Schritte in Anlage 1 mit Bearbeitungszeit und der Wartezeit vor dem jeweils nächsten Schritt.",
+    "Ein Arbeitstag hat 8 Stunden. Die Anmeldung beim Netzbetreiber erfolgt bisher erst nach der Montage."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schritte der Zählerschrankmontage",
+     "spalten": [
+      "Schritt",
+      "Bearbeitungszeit",
+      "Wartezeit danach"
+     ],
+     "zeilen": [
+      [
+       "Anfrage erfassen",
+       "0,5 h",
+       "2 Tage"
+      ],
+      [
+       "Angebot erstellen",
+       "2 h",
+       "5 Tage (Kundenzusage)"
+      ],
+      [
+       "Material bestellen",
+       "0,5 h",
+       "4 Tage (Lieferung)"
+      ],
+      [
+       "Zählerschrank montieren",
+       "6 h",
+       "6 Tage (Inbetriebnahme durch Netzbetreiber)"
+      ],
+      [
+       "Inbetriebnahme begleiten",
+       "1 h",
+       "3 Tage"
+      ],
+      [
+       "Rechnung schreiben",
+       "0,5 h",
+       "keine"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wertstrom der Zählerschrankmontage auswerten",
+    "punkte": 25,
+    "einleitung": [
+     "Sie sollen den Wertstrom darstellen, auswerten und eine Verbesserung bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Elemente eines Wertstromdiagramms mit ihrer Bedeutung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prozesskasten: ein Bearbeitungsschritt",
+       "Datenkasten: Kennzahlen eines Schritts, z. B. Bearbeitungszeit",
+       "Bestandsdreieck: Vorgänge, die zwischen zwei Schritten warten",
+       "Zeitlinie: Treppenlinie mit Bearbeitungszeiten unten und Wartezeiten oben",
+       "Informationsfluss: Pfeil für Daten, z. B. Bestellung an den Lieferanten"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Wertstrom in Textform mit Prozesskästen, Beständen und Zeitlinie (Anlage 1)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "[Anfrage erfassen 0,5 h] → (Bestand 2 Tage) → [Angebot 2 h] → (Bestand 5 Tage) → [Material bestellen 0,5 h] → (Bestand 4 Tage) → [Montage 6 h] → (Bestand 6 Tage) → [Inbetriebnahme 1 h] → (Bestand 3 Tage) → [Rechnung 0,5 h]",
+       "Zeitlinie oben (Warten): 2 | 5 | 4 | 6 | 3 Tage",
+       "Zeitlinie unten (Bearbeiten): 0,5 | 2 | 0,5 | 6 | 1 | 0,5 h"
+      ],
+      "hinweise": [
+       {
+        "text": "sechs Prozesskästen in richtiger Reihenfolge",
+        "punkte": 2
+       },
+       {
+        "text": "fünf Bestände mit Wartezeiten",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitlinie oben und unten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Bearbeitungszeit in Arbeitstagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 1.3125,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,5 + 2 + 0,5 + 6 + 1 + 0,5 = 10,5 h; 10,5 / 8 = 1,3125 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 10,5 h",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung mit 8 h je Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Durchlaufzeit in Arbeitstagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 21.3125,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 21.5
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 1,5 Tagen."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wartezeit 2 + 5 + 4 + 6 + 3 = 20 Tage; Durchlaufzeit 20 + 1,3125 = 21,3125 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeit 20 Tage",
+        "punkte": 1
+       },
+       {
+        "text": "Wartezeit plus Bearbeitungszeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Flussgrad in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 6.16,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.97
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 22 Tagen."
+      },
+      "loesung": [
+       "1,3125 / 21,3125 = 0,0616, also 6,16 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bearbeitungszeit durch Durchlaufzeit",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Prozent",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Die Anmeldung beim Netzbetreiber erfolgt künftig direkt nach der Kundenzusage, die Wartezeit nach der Montage sinkt dadurch auf 1 Tag. Berechnen Sie die neue Durchlaufzeit in Arbeitstagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 16.3125,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Wartezeit 2 + 5 + 4 + 1 + 3 = 15 Tage; 15 + 1,3125 = 16,3125 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Wartezeit 15 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den neuen Flussgrad in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 8.05,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8.2
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 16 Tagen."
+      },
+      "loesung": [
+       "1,3125 / 16,3125 = 0,0805, also 8,05 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bearbeitungszeit durch neue Durchlaufzeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Flussgrad trotz der Maßnahme niedrig bleibt und mit welchem nächsten Schritt er weiter steigen würde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Maßnahme spart 5 Tage ohne zusätzliche Arbeitszeit, weil nur die Reihenfolge geändert wird. Die Wartezeiten auf Kundenzusage und Lieferung dominieren weiter; als Nächstes helfen eine Erinnerung an den Kunden und Material auf Lager für Standardschränke."
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeiten Zusage/Lieferung dominieren",
+        "punkte": 2
+       },
+       {
+        "text": "passender nächster Schritt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u364",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 364,
+   "firma": "Dentallabor Weißgold",
+   "ausgangssituation": [
+    "Das Dentallabor Weißgold fertigt Kronen und Brücken für Zahnarztpraxen. Der Ablauf ist als eEPK dokumentiert (Anlage 1). Für die Zusammenarbeit mit einem Softwarehaus soll er in BPMN vorliegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "eEPK der Zahnersatzfertigung (Textform, Organisationseinheit in eckigen Klammern)",
+     "zeilen": [
+      "(E1: Abdruck eingegangen) → (F1: Auftrag erfassen [Empfang]) → (E2: Auftrag erfasst) → (F2: Modell herstellen [Technik]) → (E3: Modell hergestellt) → (AND-Split)",
+      "Zweig 1: (F3: Gerüst fräsen [Technik]) → (E4: Gerüst gefräst)",
+      "Zweig 2: (F4: Zahnfarbe mit Praxis abstimmen [Empfang]) → (E5: Zahnfarbe festgelegt)",
+      "(AND-Join) → (F5: Verblenden [Technik]) → (E6: Verblendung fertig) → (XOR-Join) → (F6: Endkontrolle [Meister]) → (XOR-Split)",
+      "Zweig ja: (E7: Kontrolle bestanden) → (F7: Ausliefern [Fahrdienst]) → (E8: Arbeit ausgeliefert)",
+      "Zweig nein: (E9: Mangel festgestellt) → (F8: Nacharbeiten [Technik]) → (E10: Nacharbeit erledigt) → zurück zum XOR-Join vor F6"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zahnersatzfertigung von eEPK nach BPMN übertragen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen das Modell übertragen und die beiden Darstellungen vergleichen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die drei Elementarten Funktionen, Ereignisse und Organisationseinheiten einer eEPK in BPMN übertragen werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Funktionen werden zu Aufgaben, Konnektoren zu Gateways (XOR exklusiv, AND parallel, OR inklusiv).",
+       "Das erste Ereignis wird zum Startereignis, das letzte zum Endereignis; reine Zustandsereignisse dazwischen entfallen, Ereignisse nach einem XOR-Split werden Beschriftungen der Gateway-Ausgänge.",
+       "Organisationseinheiten werden zu Lanes, Informationsobjekte zu Datenobjekten."
+      ],
+      "hinweise": [
+       {
+        "text": "Funktionen/Konnektoren",
+        "punkte": 2
+       },
+       {
+        "text": "Ereignisse",
+        "punkte": 2
+       },
+       {
+        "text": "Organisationseinheiten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das BPMN-Modell in Textform mit Lanes (Anlage 1)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lane Empfang: (Start: Abdruck eingegangen) → [Auftrag erfassen]",
+       "Lane Technik: [Modell herstellen] → <AND-Split> → [Gerüst fräsen] → <AND-Join>",
+       "Lane Empfang: vom <AND-Split> → [Zahnfarbe mit Praxis abstimmen] → <AND-Join>",
+       "Lane Technik: <AND-Join> → [Verblenden] → <XOR-Join>",
+       "Lane Meister: <XOR-Join> → [Endkontrolle] → <XOR: Kontrolle bestanden?> nein → Lane Technik [Nacharbeiten] → zurück zu <XOR-Join>; ja → Lane Fahrdienst [Ausliefern] → (Ende: Arbeit ausgeliefert)"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Lanes mit richtiger Zuordnung",
+        "punkte": 2
+       },
+       {
+        "text": "Start- und Endereignis, Zwischenereignisse entfallen",
+        "punkte": 2
+       },
+       {
+        "text": "AND-Split und AND-Join",
+        "punkte": 2
+       },
+       {
+        "text": "XOR mit Schleife über Nacharbeiten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Elemente der eEPK (Ereignisse, Funktionen, Konnektoren; ohne Organisationseinheiten)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Elemente",
+       "ergebnis": 22,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "10 Ereignisse + 8 Funktionen + 4 Konnektoren = 22 Elemente"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Ereignisse",
+        "punkte": 1
+       },
+       {
+        "text": "8 Funktionen und 4 Konnektoren",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Elemente Ihres BPMN-Modells (Ereignisse, Aufgaben, Gateways)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Elemente",
+       "ergebnis": 14,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 Startereignis + 1 Endereignis + 8 Aufgaben + 4 Gateways = 14 Elemente"
+      ],
+      "hinweise": [
+       {
+        "text": "2 Ereignisse",
+        "punkte": 1
+       },
+       {
+        "text": "8 Aufgaben und 4 Gateways",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile: je einen der BPMN-Darstellung und der eEPK-Darstellung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "BPMN: 8 Elemente weniger, weil die Zwischenereignisse entfallen; das Modell ist übersichtlicher und für das Softwarehaus direkt verständlich.",
+       "eEPK: beschreibt jeden erreichten Zustand ausdrücklich, das hilft bei der Abstimmung mit der Fachabteilung."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorteil BPMN begründet",
+        "punkte": 2
+       },
+       {
+        "text": "Vorteil eEPK begründet",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u365",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 365,
+   "firma": "Klinikum Talblick",
+   "ausgangssituation": [
+    "Die Küche des Klinikums Talblick produziert täglich das Mittagessen. Das Hygienekonzept legt kritische Kontrollpunkte fest (Anlage 1). Jede Messung wird mit Uhrzeit, Wert und Kürzel dokumentiert. Bisher werden die Werte auf Papierlisten notiert, die bei Kontrollen oft unvollständig sind.",
+    "Mengengerüst pro Tag: 4 Lieferungen Kühlware (je 1 Messung), 12 Garchargen (je 1 Messung, Nachmessungen nicht eingerechnet), 6 Ausgabebehälter bei einer Ausgabedauer von 150 Minuten. Eine Messung mit Dokumentation dauert 1 Minute."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Kritische Kontrollpunkte",
+     "spalten": [
+      "Kontrollpunkt",
+      "Grenzwert",
+      "Reaktion"
+     ],
+     "zeilen": [
+      [
+       "Wareneingang Kühlware",
+       "höchstens 7 °C",
+       "Ware zurückweisen"
+      ],
+      [
+       "Garen",
+       "Kerntemperatur mindestens 72 °C",
+       "weitergaren und erneut messen"
+      ],
+      [
+       "Heißhalten bei der Ausgabe",
+       "mindestens 65 °C, Messung zu Beginn und alle 30 Minuten",
+       "Speise verwerfen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Hygienekontrollpunkte der Küche ins Modell aufnehmen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie sollen die Kontrollpunkte als Anforderungen fassen, modellieren und den Aufwand berechnen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie aus Anlage 1 drei prüfbare Prozessanforderungen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A1: Jede Lieferung Kühlware wird bei Annahme gemessen; Ware über 7 °C wird nicht angenommen.",
+       "A2: Jede Garcharge wird erst freigegeben, wenn eine Kerntemperatur von mindestens 72 °C gemessen wurde.",
+       "A3: Jeder Ausgabebehälter wird zu Beginn und alle 30 Minuten gemessen; Speisen unter 65 °C werden verworfen.",
+       "Zu allen gehört: Jede Messung wird mit Uhrzeit, Wert und Kürzel dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "A1 prüfbar mit Grenzwert und Reaktion",
+        "punkte": 2
+       },
+       {
+        "text": "A2 prüfbar mit Grenzwert und Reaktion",
+        "punkte": 2
+       },
+       {
+        "text": "A3 mit Takt, Grenzwert und Reaktion",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Ablauf vom Wareneingang bis zur Ausgabe in BPMN-Textform. Jede Anforderung soll als Prüfung mit Gateway und Dokumentation sichtbar sein."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Lieferung eingetroffen) → [Temperatur messen und dokumentieren] → <XOR: höchstens 7 °C?> nein → [Ware zurückweisen] → (Ende: Lieferung abgelehnt); ja → [Ware einlagern]",
+       "→ [Speise zubereiten und garen] → <XOR-Join> → [Kerntemperatur messen und dokumentieren] → <XOR: mindestens 72 °C?> nein → [weitergaren] → zurück zu <XOR-Join>; ja → [in Ausgabebehälter füllen]",
+       "→ [Anfangstemperatur messen und dokumentieren] → <XOR: mindestens 65 °C?> nein → [Speise verwerfen] → (Ende: Behälter verworfen); ja → [Speise ausgeben] → (Ende: Ausgabe beendet)",
+       "An [Speise ausgeben] hängt ein nicht unterbrechendes, wiederkehrendes Zeit-Grenzereignis (alle 30 Minuten) → [Temperatur messen und dokumentieren] → <XOR: mindestens 65 °C?> nein → [Speise verwerfen und Ersatz anfordern] → (Ende: Behälter ersetzt); ja → (Ende: Messung in Ordnung)",
+       "Alle Messaufgaben schreiben in das Datenobjekt Temperaturprotokoll."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung Wareneingang mit Gateway und Abweisung",
+        "punkte": 2
+       },
+       {
+        "text": "Garprüfung mit Schleife",
+        "punkte": 2
+       },
+       {
+        "text": "Anfangsmessung vor der Ausgabe",
+        "punkte": 1
+       },
+       {
+        "text": "wiederkehrendes Zeit-Grenzereignis an der Ausgabe",
+        "punkte": 2
+       },
+       {
+        "text": "Dokumentation als Datenobjekt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Messungen beim Heißhalten je Ausgabebehälter."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Messungen",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "zu Beginn und nach 30, 60, 90, 120, 150 Minuten: 150 / 30 + 1 = 6 Messungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Ausgabedauer durch Takt plus Anfangsmessung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Zeitaufwand für alle Messungen pro Tag in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 52,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 46
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 5 Messungen je Behälter."
+      },
+      "loesung": [
+       "4 + 12 + 6 · 6 = 52 Messungen; 52 · 1 min = 52 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Heißhalten 6 · 6 = 36 Messungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das Grenzereignis an der Ausgabe nicht unterbrechend sein muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nur der betroffene Behälter wird verworfen und ersetzt, die Ausgabe der übrigen Speisen läuft weiter; ein unterbrechendes Ereignis würde die ganze Ausgabe abbrechen."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausgabe läuft weiter, nur ein Behälter betroffen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Verbesserung für die Dokumentation der Messungen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Funkthermometer übertragen Wert und Uhrzeit automatisch in ein digitales Protokoll; fehlende Messungen lösen eine Erinnerung aus, bei Kontrollen liegt das Protokoll vollständig vor."
+      ],
+      "hinweise": [
+       {
+        "text": "automatische Erfassung",
+        "punkte": 2
+       },
+       {
+        "text": "Erinnerung/Vollständigkeit",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u366",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 366,
+   "firma": "Hausverwaltung Burgblick",
+   "ausgangssituation": [
+    "Die Hausverwaltung Burgblick verwaltet 1 400 Wohnungen. Reparaturmeldungen kommen über vier Wege. Anlage 1 zeigt die Auswertung des letzten Quartals.",
+    "Eine Rückfrage beim Mieter kostet im Mittel 8 Minuten. Das Mieterportal fragt Wohnung, Raum, Art des Schadens und ein Foto verpflichtend ab."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Meldungen im letzten Quartal",
+     "spalten": [
+      "Kanal",
+      "Meldungen",
+      "Erfassungszeit je Meldung",
+      "Anteil mit Rückfrage"
+     ],
+     "zeilen": [
+      [
+       "Telefon",
+       "420",
+       "6 min",
+       "30 %"
+      ],
+      [
+       "E-Mail",
+       "310",
+       "4 min",
+       "45 %"
+      ],
+      [
+       "Mieterportal",
+       "190",
+       "1 min",
+       "5 %"
+      ],
+      [
+       "Zettel vom Hausmeister",
+       "80",
+       "5 min",
+       "20 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Meldewege für Reparaturen auswerten und bündeln",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen die Meldewege auswerten und den Eingang auf das Portal bündeln."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Anteil jedes Kanals an allen Meldungen in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kanal",
+        "Anteil in %"
+       ],
+       "zeilen": [
+        [
+         "Telefon",
+         {
+          "loesung": [
+           "42",
+           "42 %",
+           "42%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E-Mail",
+         {
+          "loesung": [
+           "31",
+           "31 %",
+           "31%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mieterportal",
+         {
+          "loesung": [
+           "19",
+           "19 %",
+           "19%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zettel vom Hausmeister",
+         {
+          "loesung": [
+           "8",
+           "8 %",
+           "8%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gesamt 420 + 310 + 190 + 80 = 1 000 Meldungen; Anteile 42 %, 31 %, 19 %, 8 %."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe für die unterschiedlichen Rückfragequoten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Im Portal sind alle nötigen Angaben Pflichtfelder, ein Foto zeigt den Schaden.",
+       "Bei E-Mails fehlen oft Wohnungsnummer oder genaue Beschreibung, weil es keine Vorgabe gibt."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zeitaufwand je Kanal im Quartal einschließlich Rückfragen in Minuten (Zeit je Meldung = Erfassungszeit + Rückfrageanteil · 8 min)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kanal",
+        "Aufwand in min"
+       ],
+       "zeilen": [
+        [
+         "Telefon",
+         {
+          "loesung": [
+           "3528",
+           "3 528",
+           "3.528"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E-Mail",
+         {
+          "loesung": [
+           "2356",
+           "2 356",
+           "2.356"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mieterportal",
+         {
+          "loesung": [
+           "266"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zettel vom Hausmeister",
+         {
+          "loesung": [
+           "528"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Telefon 6 + 0,3 · 8 = 8,4 min, 420 · 8,4 = 3 528 min; E-Mail 7,6 min · 310 = 2 356 min; Portal 1,4 min · 190 = 266 min; Hausmeister 6,6 min · 80 = 528 min."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Gesamtaufwand im Quartal in Stunden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 111.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 528 + 2 356 + 266 + 528 = 6 678 min; 6 678 / 60 = 111,3 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 6 678 min",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Die Hälfte der Telefon- und E-Mail-Meldungen soll künftig über das Portal kommen. Berechnen Sie den neuen Gesamtaufwand im Quartal in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 70.78,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Telefon 210, E-Mail 155, Portal 190 + 210 + 155 = 555, Hausmeister 80; 210 · 8,4 + 155 · 7,6 + 555 · 1,4 + 528 = 1 764 + 1 178 + 777 + 528 = 4 247 min = 70,78 h"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Mengen je Kanal",
+        "punkte": 1
+       },
+       {
+        "text": "Portal 555 Meldungen",
+        "punkte": 1
+       },
+       {
+        "text": "Summe 4 247 min",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ersparnis im Quartal in Stunden (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 40.52,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 36.3
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 75 Stunden."
+      },
+      "loesung": [
+       "6 678 − 4 247 = 2 431 min = 40,52 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz alt minus neu",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Soll-Eingang der Meldungen in BPMN-Textform."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "(Start, Nachricht: Meldung über Portal) → <XOR-Join>",
+       "(Start, Nachricht: Meldung per Telefon, E-Mail oder Zettel) → [Meldung im Portal für den Mieter erfassen] → <XOR-Join>",
+       "<XOR-Join> → [Pflichtangaben prüfen] → <XOR: vollständig?> nein → [Rückfrage stellen] → zurück zu [Pflichtangaben prüfen]; ja → [Handwerker beauftragen] → (Ende: Reparatur beauftragt)"
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Starts, andere Kanäle werden im Portal erfasst",
+        "punkte": 2
+       },
+       {
+        "text": "Zusammenführung vor der Prüfung",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung mit Rückfrage-Schleife und Ende",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u367",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 367,
+   "firma": "Lagerhaus Nordring",
+   "ausgangssituation": [
+    "Das Lagerhaus Nordring wickelt Versandaufträge für Onlinehändler ab. Es gibt kein dokumentiertes Prozessmodell. Aus dem Lagerverwaltungssystem liegt ein Auszug des Ereignisprotokolls vor (Anlage 1), je Fall als Folge der Aktivitäten nach Zeitstempel."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus dem Ereignisprotokoll",
+     "spalten": [
+      "Fall",
+      "Aktivitäten in zeitlicher Reihenfolge"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "Auftrag anlegen, Kommissionieren, Verpacken, Versenden"
+      ],
+      [
+       "F2",
+       "Auftrag anlegen, Kommissionieren, Verpacken, Versenden"
+      ],
+      [
+       "F3",
+       "Auftrag anlegen, Bestand nachfüllen, Kommissionieren, Verpacken, Versenden"
+      ],
+      [
+       "F4",
+       "Auftrag anlegen, Kommissionieren, Qualitätsprüfung, Verpacken, Versenden"
+      ],
+      [
+       "F5",
+       "Auftrag anlegen, Kommissionieren, Verpacken, Versenden"
+      ],
+      [
+       "F6",
+       "Auftrag anlegen, Bestand nachfüllen, Kommissionieren, Qualitätsprüfung, Verpacken, Versenden"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Versandprozess aus einem Ereignisprotokoll ableiten",
+    "punkte": 25,
+    "einleitung": [
+     "Sie sollen aus dem Protokoll ein Prozessmodell ableiten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Bedeutung der vier Begriffe Fall, Aktivität, Zeitstempel und Variante in einem Ereignisprotokoll."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fall: ein einzelner Durchlauf des Prozesses, hier ein Versandauftrag mit eindeutiger Nummer",
+       "Aktivität: ein Arbeitsschritt, der im Protokoll als Ereignis erscheint",
+       "Zeitstempel: Zeitpunkt des Ereignisses, bestimmt die Reihenfolge",
+       "Variante: eine Abfolge von Aktivitäten, die bei einem oder mehreren Fällen gleich auftritt"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, wie viele Fälle jede Variante hat (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Variante",
+        "Anzahl Fälle"
+       ],
+       "zeilen": [
+        [
+         "V1: ohne Zusatzschritt",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V2: mit Bestand nachfüllen",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V3: mit Qualitätsprüfung",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "V4: mit Bestand nachfüllen und Qualitätsprüfung",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V1 = F1, F2, F5; V2 = F3; V3 = F4; V4 = F6; 4 Varianten bei 6 Fällen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fälle mit der Aktivität Bestand nachfüllen in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 33.3,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 von 6 Fällen (F3, F6) = 33,3 %"
+      ],
+      "hinweise": [
+       {
+        "text": "2 Fälle erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Fälle mit mindestens einer Zusatzaktivität in Prozent."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "F3, F4, F6 = 3 von 6 Fällen = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "3 Fälle erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Anteil an 6 Fällen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein BPMN-Modell in Textform, das genau die beobachteten Varianten zulässt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Versandauftrag eingegangen) → [Auftrag anlegen] → <XOR: Bestand ausreichend?> nein → [Bestand nachfüllen] → <XOR-Join>; ja → <XOR-Join>",
+       "→ [Kommissionieren] → <XOR: Prüfung nötig?> ja → [Qualitätsprüfung] → <XOR-Join>; nein → <XOR-Join>",
+       "→ [Verpacken] → [Versenden] → (Ende: Auftrag versandt)"
+      ],
+      "hinweise": [
+       {
+        "text": "Start, feste Schritte in richtiger Reihenfolge, Ende",
+        "punkte": 2
+       },
+       {
+        "text": "XOR mit optionalem Bestand nachfüllen vor dem Kommissionieren",
+        "punkte": 3
+       },
+       {
+        "text": "XOR mit optionaler Qualitätsprüfung nach dem Kommissionieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der möglichen Pfade Ihres Modells."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pfade",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "zwei unabhängige Verzweigungen mit je 2 Wegen: 2 · 2 = 4 Pfade, genau die 4 Varianten"
+      ],
+      "hinweise": [
+       {
+        "text": "2 · 2",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Grenze dieser Ableitung aus dem Protokoll."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sechs Fälle sind eine sehr kleine Stichprobe: seltene Varianten (z. B. Stornierung) fehlen vielleicht nur im Auszug, und die Gründe für die Entscheidungen an den Gateways stehen nicht im Protokoll, sondern müssen im Gespräch geklärt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "kleine Stichprobe oder fehlende Entscheidungsgründe erklärt",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u368",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 368,
+   "firma": "Stadtbibliothek Kranichstein",
+   "ausgangssituation": [
+    "Die Stadtbibliothek Kranichstein bietet Fernleihe an: Leser bestellen Bücher, die die Bibliothek nicht besitzt, bei anderen Bibliotheken. Den Ablauf zeigt Anlage 1.",
+    "Die Bibliotheksleitung möchte ein Modell für den Jahresbericht und eines für die Einarbeitung neuer Mitarbeiter."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ablauf der Fernleihe",
+     "zeilen": [
+      "Die Bestellung wird angenommen und die Gebühr kassiert.",
+      "Danach wird das Medium beschafft: Die Bibliothek sucht im Verbundkatalog eine besitzende Bibliothek, sendet eine Bestellung und erhält das Buch per Post. Ist keine Bibliothek gefunden, wird der Leser informiert.",
+      "Das erhaltene Buch wird verliehen. Bei Überschreitung der Leihfrist läuft das Mahnwesen der Bibliothek, das genauso auch bei normalen Ausleihen verwendet wird.",
+      "Am Ende geht das Buch an die gebende Bibliothek zurück."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fernleihe auf mehreren Modellierungsebenen darstellen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Fernleihe in einem Übersichts- und einem Detailmodell darstellen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Prozesse auf mehreren Ebenen modelliert werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein einziges Modell mit allen Einzelheiten wäre für viele Leser zu unübersichtlich; mehrere Ebenen zeigen jeder Zielgruppe den passenden Detailgrad und erlauben den Weg von grob nach fein."
+      ],
+      "hinweise": [
+       {
+        "text": "Übersichtlichkeit und passender Detailgrad je Zielgruppe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei typische Modellierungsebenen mit ihrer Zielgruppe."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Prozesslandkarte: alle Prozesse im Überblick, für Leitung und Träger",
+       "Übersichtsmodell mit Unterprozessen: für Jahresbericht und Prozesseigner",
+       "Detailmodell mit Entscheidungen und Ausnahmen: für Einarbeitung und IT-Umsetzung"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Übersichtsmodell der Fernleihe in BPMN-Textform mit einem zugeklappten Unterprozess „Medium beschaffen“ und dem Mahnwesen als Aufrufaktivität (Anlage 1)."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Fernleihbestellung eingegangen) → [Bestellung annehmen und Gebühr kassieren] → [Unterprozess, zugeklappt (+): Medium beschaffen]",
+       "→ <XOR: Medium erhalten?> nein → [Leser informieren] → (Ende: Fernleihe nicht möglich); ja → [Buch verleihen]",
+       "→ <ereignisbasiertes Gateway> (Nachricht: Buch zurückgegeben) → <XOR-Join>; (Zeit: Leihfrist überschritten) → [Aufruf: Mahnwesen] → <XOR-Join>",
+       "<XOR-Join> → [Buch zurücksenden] → (Ende: Fernleihe abgeschlossen)"
+      ],
+      "hinweise": [
+       {
+        "text": "Annahme und zugeklappter Unterprozess",
+        "punkte": 2
+       },
+       {
+        "text": "XOR mit Information des Lesers",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe oder Fristüberschreitung mit Aufruf Mahnwesen",
+        "punkte": 2
+       },
+       {
+        "text": "Rücksendung und Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Detailmodell des Unterprozesses „Medium beschaffen“ in BPMN-Textform."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start) → [im Verbundkatalog suchen] → <XOR: besitzende Bibliothek gefunden?> nein → (Ende: nicht beschaffbar)",
+       "ja → [Bestellung an Bibliothek senden] → (Zwischenereignis, Nachricht: Buch per Post erhalten) → [Eingang verbuchen] → (Ende: Medium beschafft)"
+      ],
+      "hinweise": [
+       {
+        "text": "Suche und XOR mit eigenem Ende",
+        "punkte": 2
+       },
+       {
+        "text": "Bestellung und Nachrichten-Zwischenereignis",
+        "punkte": 2
+       },
+       {
+        "text": "Eingang verbuchen und Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einem eingebetteten Unterprozess und einer Aufrufaktivität."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein eingebetteter Unterprozess gehört fest zu genau einem Prozess und wird dort definiert. Eine Aufrufaktivität (dicker Rahmen) ruft einen eigenständig, global definierten Prozess auf, der in mehreren Prozessen wiederverwendet werden kann."
+      ],
+      "hinweise": [
+       {
+        "text": "eingebettet: gehört zu einem Prozess",
+        "punkte": 1
+       },
+       {
+        "text": "Aufrufaktivität: globaler, wiederverwendbarer Prozess",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum für das Mahnwesen eine Aufrufaktivität geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Derselbe Ablauf gilt bei Fernleihe und normaler Ausleihe; Änderungen am Mahnwesen werden nur an einer Stelle gepflegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Wiederverwendung in zwei Prozessen, Pflege an einer Stelle",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u369",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 369,
+   "firma": "Farbwerk Rehberg",
+   "ausgangssituation": [
+    "Die Lackfabrik Farbwerk Rehberg ändert etwa 120 Mal im Jahr Rezepturen. Ein Audit fordert, dass keine Änderung ohne unabhängige Prüfung in die Produktion geht. Anlage 1 zeigt das aktuelle Modell und die neuen Regeln.",
+    "In der Praxis ändert, prüft und gibt dieselbe Laborkraft frei. Die Änderungen werden per E-Mail an die Produktion geschickt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Aktuelles Modell (BPMN-Textform) und neue Regeln",
+     "zeilen": [
+      "Lane Labor: (Start: Änderung nötig) → [Rezeptur ändern] → [Rezeptur prüfen] → [Rezeptur freigeben]",
+      "Lane Produktion: [neue Rezeptur verwenden] → (Ende: Rezeptur in Produktion)",
+      "Neue Regel 1: Die Prüfung macht die Laborleitung, also eine andere Person als die ändernde. Danach gibt die Qualitätssicherung frei.",
+      "Neue Regel 2: Jede Änderung wird als Änderungsantrag mit Versionsnummer gespeichert.",
+      "Erfahrungswerte: Die Laborleitung lehnt 15 % der Änderungen ab, die Qualitätssicherung 10 % der von der Laborleitung bestätigten."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Vier-Augen-Prinzip bei Rezepturänderungen abbilden",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen den Freigabeprozess auditfest gestalten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Begriffe Vier-Augen-Prinzip und Funktionstrennung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vier-Augen-Prinzip: Eine zweite, unabhängige Person prüft eine Entscheidung, bevor sie wirksam wird.",
+       "Funktionstrennung: Ausführende, prüfende und freigebende Tätigkeiten liegen bei verschiedenen Personen oder Stellen, damit Fehler und Manipulation auffallen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vier-Augen-Prinzip",
+        "punkte": 2
+       },
+       {
+        "text": "Funktionstrennung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie drei Schwächen des aktuellen Modells (Anlage 1)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ändern, Prüfen und Freigeben liegen in einer Lane und damit bei derselben Rolle.",
+       "Es gibt keinen Weg für abgelehnte Änderungen.",
+       "Die Übergabe per E-Mail ist nicht nachvollziehbar, es gibt keine Versionierung."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Rolle für alles",
+        "punkte": 1
+       },
+       {
+        "text": "kein Ablehnungsweg",
+        "punkte": 1
+       },
+       {
+        "text": "E-Mail ohne Versionierung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Soll-Prozess in BPMN-Textform mit den Lanes Labor, Laborleitung, Qualitätssicherung und Produktion sowie dem Datenobjekt Änderungsantrag. Abgelehnte Änderungen gehen zurück ins Labor."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Lane Labor: (Start: Änderung nötig) → <XOR-Join> → [Rezeptur ändern] schreibt Datenobjekt Änderungsantrag mit neuer Versionsnummer",
+       "Lane Laborleitung: [Änderung fachlich prüfen] → <XOR: bestätigt?> nein → zurück zu <XOR-Join> im Labor; ja →",
+       "Lane Qualitätssicherung: [Änderung freigeben] → <XOR: freigegeben?> nein → zurück zu <XOR-Join> im Labor; ja →",
+       "Lane Produktion: [freigegebene Version aus dem System übernehmen] → (Ende: Rezeptur in Produktion)"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Lanes mit getrennten Rollen",
+        "punkte": 2
+       },
+       {
+        "text": "Datenobjekt Änderungsantrag mit Version",
+        "punkte": 2
+       },
+       {
+        "text": "zwei Prüfungen mit Rückweg ins Labor",
+        "punkte": 3
+       },
+       {
+        "text": "Produktion übernimmt freigegebene Version",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele der 120 Änderungen pro Jahr die Laborleitung beim ersten Durchlauf bestätigt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Änderungen",
+       "ergebnis": 102,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "120 · 0,85 = 102"
+      ],
+      "hinweise": [
+       {
+        "text": "85 % von 120",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Änderungen die Qualitätssicherung beim ersten Durchlauf freigibt (eine Nachkommastelle, nicht auf ganze Änderungen runden)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Änderungen",
+       "ergebnis": 91.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 90
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Falls Sie da) nicht lösen konnten, rechnen Sie mit 100 Änderungen."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "102 · 0,9 = 91,8 Änderungen"
+      ],
+      "hinweise": [
+       {
+        "text": "90 % der bestätigten",
+        "punkte": 1
+       },
+       {
+        "text": "bestätigte Änderungen aus da) als Grundlage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Änderungen beim ersten Durchlauf zurück ins Labor gehen (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Änderungen",
+       "ergebnis": 28.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 30
+      },
+      "ersatzwert": {
+       "bezug": "1db",
+       "text": "Falls Sie db) nicht lösen konnten, rechnen Sie mit 90 Änderungen."
+      },
+      "loesung": [
+       "120 · 0,15 + 102 · 0,1 = 18 + 10,2 = 28,2; Probe 91,8 + 28,2 = 120"
+      ],
+      "hinweise": [
+       {
+        "text": "Ablehnungen beider Stufen addiert oder 120 minus Freigaben",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u370",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Prozessdarstellung und Anforderungen",
+   "herkunft": 370,
+   "firma": "Landestheater Nordheide",
+   "ausgangssituation": [
+    "Das Landestheater Nordheide geht sechs Mal im Jahr mit einer Produktion auf Gastspiel an andere Häuser. Vor jedem Gastspiel stimmt die Technische Leitung die Anforderungen mit vier Abteilungen ab (Anlage 1). Jede Abstimmung ist gleich aufgebaut: Anforderungen sammeln, mit dem Gastgeberhaus klären, Ergebnis dokumentieren.",
+    "Bisher erledigt eine Person die Abstimmungen nacheinander. Künftig sollen die vier Abteilungen ihre Abstimmung gleichzeitig selbst durchführen. Erst wenn alle fertig sind, wird der Gastspielvertrag unterschrieben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Dauer der Abstimmung je Abteilung",
+     "spalten": [
+      "Abteilung",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Licht",
+       "3 h"
+      ],
+      [
+       "Ton",
+       "2 h"
+      ],
+      [
+       "Bühne",
+       "5 h"
+      ],
+      [
+       "Requisite",
+       "1 h"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gastspiel-Abstimmung als Mehrfachinstanz modellieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen den neuen Ablauf modellieren und die Wirkung berechnen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Markierungen für eine sequenzielle und eine parallele Mehrfachinstanz-Aufgabe in BPMN und grenzen Sie beide von einer Schleife ab."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine Mehrfachinstanz-Aufgabe läuft für jedes Element einer Sammlung einmal; die Zahl steht vor dem Start fest. Drei waagerechte Striche: nacheinander, drei senkrechte Striche: gleichzeitig.",
+       "Eine Schleife (kreisförmiger Pfeil) wiederholt die Aufgabe, bis eine Bedingung erfüllt ist; die Zahl der Durchläufe ist vorher nicht bekannt."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Markierungen richtig zugeordnet",
+        "punkte": 3
+       },
+       {
+        "text": "Abgrenzung zur Schleife",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Soll-Ablauf in BPMN-Textform mit einer Mehrfachinstanz-Aufgabe."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(Start: Gastspiel vereinbart) → [Abteilungsliste festlegen] erzeugt Datenobjekt Abteilungen (Licht, Ton, Bühne, Requisite)",
+       "→ [Aufgabe, parallele Mehrfachinstanz (III): technische Anforderungen je Abteilung abstimmen] → [Gastspielvertrag unterschreiben] → (Ende: Gastspiel vorbereitet)"
+      ],
+      "hinweise": [
+       {
+        "text": "Start, Abteilungsliste als Sammlung",
+        "punkte": 2
+       },
+       {
+        "text": "parallele Mehrfachinstanz-Aufgabe",
+        "punkte": 2
+       },
+       {
+        "text": "Vertrag danach und Ende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum kein AND-Gateway mit vier gleichen Zweigen nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Mehrfachinstanz-Aufgabe ist erst abgeschlossen, wenn alle Instanzen fertig sind; sie ist kürzer und bleibt richtig, wenn sich die Zahl der Abteilungen ändert."
+      ],
+      "hinweise": [
+       {
+        "text": "Abschluss erst nach allen Instanzen, Änderungsfestigkeit",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Abstimmungsphase bisher je Gastspiel."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3 + 2 + 5 + 1 = 11 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aller Abstimmungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Dauer der Abstimmungsphase künftig je Gastspiel."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "parallel: so lange wie die längste Abstimmung, Bühne 5 h"
+      ],
+      "hinweise": [
+       {
+        "text": "längste Abstimmung bestimmt die Dauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Arbeitsstunden für die Abstimmungen pro Jahr."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 66,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 72
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 12 Stunden."
+      },
+      "loesung": [
+       "6 Gastspiele · 11 h = 66 h, bisher und künftig gleich"
+      ],
+      "hinweise": [
+       {
+        "text": "Arbeitszeit je Gastspiel 11 h",
+        "punkte": 1
+       },
+       {
+        "text": "mal 6 Gastspiele",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, worin der Nutzen der Parallelisierung liegt und worin nicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Durchlaufzeit sinkt von 11 h auf 5 h, also um mehr als die Hälfte; die Arbeitszeit bleibt mit 66 h pro Jahr gleich, sie verteilt sich nur auf vier Abteilungen. Der Vorteil ist die frühere Vertragsunterzeichnung, nicht geringere Kosten."
+      ],
+      "hinweise": [
+       {
+        "text": "kürzere Durchlaufzeit",
+        "punkte": 1
+       },
+       {
+        "text": "keine Arbeitszeitersparnis",
+        "punkte": 1
+       },
+       {
+        "text": "Folgerung zum Nutzen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u371",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 371,
+   "firma": "Backstube Lindner",
+   "ausgangssituation": [
+    "Die Backstube Lindner betreibt eine Filiale in einer Kleinstadt. Die Inhaberin möchte die Menge der Backwaren besser planen, weil abends oft Ware übrig bleibt. Sie hat Ihnen die Tagesumsätze einer typischen Woche gegeben (Anlage 1, die Filiale ist sonntags geschlossen).",
+    "Bisher plant die Inhaberin jeden Tag mit dem Wochenmittelwert. Am Samstag findet vor der Filiale ein Wochenmarkt statt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Tagesumsätze einer typischen Woche in Euro",
+     "spalten": [
+      "Tag",
+      "Mo",
+      "Di",
+      "Mi",
+      "Do",
+      "Fr",
+      "Sa"
+     ],
+     "zeilen": [
+      [
+       "Umsatz",
+       "800",
+       "760",
+       "880",
+       "820",
+       "840",
+       "1 600"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Tagesumsätze für die Backplanung auswerten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen die Umsätze statistisch auswerten und eine bessere Planung vorschlagen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den arithmetischen Mittelwert der Umsätze aller sechs Tage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 950,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Summe 800 + 760 + 880 + 820 + 840 + 1 600 = 5 700 Euro; 5 700 / 6 = 950 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 5 700 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Median der Umsätze aller sechs Tage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 830,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "sortiert 760, 800, 820, 840, 880, 1 600; Mittel der beiden mittleren Werte (820 + 840) / 2 = 830 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "sortiert, Mittel der beiden mittleren Werte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Spannweite der Umsätze aller sechs Tage."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 840,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 600 − 760 = 840 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Maximum minus Minimum",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welcher Lagewert die üblichen Werktage besser beschreibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Median: Der Samstag zieht als Ausreißer den Mittelwert stark nach oben, fünf von sechs Tagen liegen unter dem Mittelwert von 950 Euro."
+      ],
+      "hinweise": [
+       {
+        "text": "Median mit Begründung Ausreißer Samstag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für Montag bis Freitag die Standardabweichung als Stichprobe (Teiler n − 1) in Euro (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 44.72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mittelwert Mo bis Fr 4 100 / 5 = 820 Euro",
+       "Abweichungen −20, −60, 60, 0, 20; Quadrate 400, 3 600, 3 600, 0, 400; Summe 8 000",
+       "Varianz 8 000 / 4 = 2 000; Standardabweichung = Wurzel aus 2 000 = 44,72 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert 820 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Quadratsumme 8 000",
+        "punkte": 1
+       },
+       {
+        "text": "Teiler 4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Variationskoeffizienten für Montag bis Freitag in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 5.45,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.49
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 45 Euro."
+      },
+      "loesung": [
+       "44,72 / 820 = 0,0545, also 5,45 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Standardabweichung durch Mittelwert",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was der Variationskoeffizient für die Planung von Montag bis Freitag bedeutet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Werktage schwanken nur wenig um 820 Euro; für Montag bis Freitag ist eine einheitliche Planmenge sinnvoll."
+      ],
+      "hinweise": [
+       {
+        "text": "geringe Schwankung, einheitliche Planmenge",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Bewertung des bisherigen Vorgehens der Inhaberin."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit 950 Euro plant sie an den Werktagen etwa 130 Euro zu viel und am Samstag etwa 650 Euro zu wenig; der Samstag ist ein Markttag und gehört zu einer anderen Gruppe."
+      ],
+      "hinweise": [
+       {
+        "text": "Über- und Unterplanung mit Bezug auf den Samstag",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine bessere Auswertung für die Backplanung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kennwerte je Wochentag über mehrere Wochen bilden, Feiertage und Sonderereignisse markieren und den Median je Wochentag als Planwert nutzen; die übrig gebliebene Ware je Tag erfassen, um die neue Planung zu prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "je Wochentag über mehrere Wochen",
+        "punkte": 2
+       },
+       {
+        "text": "Planwert oder Erfolgskontrolle",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u372",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 372,
+   "firma": "Physiotherapiepraxis Sonnenhof",
+   "ausgangssituation": [
+    "Die Physiotherapiepraxis Sonnenhof erhält Beschwerden über lange Wartezeiten im Wartezimmer. Die Praxisleitung hat an einem Vormittag für elf Patientinnen und Patienten die Wartezeit notiert (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Wartezeiten und Auswertungsregeln",
+     "zeilen": [
+      "Wartezeiten in Minuten, sortiert: 4, 6, 7, 7, 9, 10, 12, 14, 15, 18, 41",
+      "Quartile: Der Median teilt die Reihe. Q1 ist der Median der unteren Hälfte und Q3 der Median der oberen Hälfte, jeweils ohne den Median selbst.",
+      "Ausreißer: ein Wert außerhalb von Q1 − 1,5 · IQR bis Q3 + 1,5 · IQR."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wartezeiten mit Quartilen und Box-Plot beschreiben",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Wartezeiten auswerten und darstellen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennwerte der Wartezeiten in Minuten (Anlage 1)."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kennwert",
+        "Wert in Minuten"
+       ],
+       "zeilen": [
+        [
+         "Median",
+         {
+          "loesung": [
+           "10"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Q1",
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Q3",
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Interquartilsabstand",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "untere Ausreißergrenze",
+         {
+          "loesung": [
+           "-5",
+           "−5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "obere Ausreißergrenze",
+         {
+          "loesung": [
+           "27"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ausreißer",
+         {
+          "loesung": [
+           "41"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Median = 6. Wert = 10; untere Hälfte 4, 6, 7, 7, 9: Q1 = 7; obere Hälfte 12, 14, 15, 18, 41: Q3 = 15; IQR 8; Grenzen 7 − 12 = −5 und 15 + 12 = 27; einziger Ausreißer 41."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Wartezeiten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 13,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Summe 143 min; 143 / 11 = 13 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 143",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was der Vergleich von Mittelwert und Median über die Form der Verteilung aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Mittelwert liegt drei Minuten über dem Median: rechtsschiefe Verteilung, die meisten warten kurz, wenige Fälle warten sehr lange und ziehen den Mittelwert nach oben."
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwert über Median",
+        "punkte": 1
+       },
+       {
+        "text": "rechtsschief mit Erklärung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten, wie ein Box-Plot dieser Daten aussieht: Box mit Median sowie Whisker mit Ausreißer."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Box reicht von Q1 = 7 bis Q3 = 15, der Strich in der Box liegt beim Median 10.",
+       "Der untere Whisker reicht bis 4, der obere bis 18 (größter Wert innerhalb der Grenzen); 41 wird als einzelner Punkt über dem Whisker gezeichnet."
+      ],
+      "hinweise": [
+       {
+        "text": "Box 7 bis 15",
+        "punkte": 2
+       },
+       {
+        "text": "Median 10 in der Box",
+        "punkte": 1
+       },
+       {
+        "text": "Whisker 4 und 18",
+        "punkte": 2
+       },
+       {
+        "text": "41 als Einzelpunkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum der Box-Plot für die Praxisleitung aussagekräftiger ist als nur der Mittelwert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Er zeigt auf einen Blick, dass die Hälfte der Patienten zwischen 7 und 15 Minuten wartet.",
+       "Er macht den einzelnen Extremfall sichtbar, den die Praxisleitung gezielt untersuchen kann (z. B. Terminüberschneidung), statt pauschal alle Abläufe zu ändern."
+      ],
+      "hinweise": [
+       {
+        "text": "Streuung der mittleren Hälfte sichtbar",
+        "punkte": 2
+       },
+       {
+        "text": "Ausreißer sichtbar und gezielt untersuchbar",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u373",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 373,
+   "firma": "Gasnetz Talheim",
+   "ausgangssituation": [
+    "Die Gasnetz Talheim GmbH möchte den Gasabsatz besser einschätzen. Eine Auszubildende hat für fünf Wochen im Herbst die mittlere Außentemperatur und den Gasabsatz im Netz zusammengestellt (Anlage 1).",
+    "Ein Kollege aus dem Vertrieb hat außerdem festgestellt, dass in denselben Wochen die Zahl verkaufter Speiseeisportionen im Freibadkiosk stark negativ mit dem Gasabsatz zusammenhängt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Temperatur und Gasabsatz",
+     "spalten": [
+      "Woche",
+      "Temperatur in °C",
+      "Gasabsatz in MWh"
+     ],
+     "zeilen": [
+      [
+       "W1",
+       "0",
+       "50"
+      ],
+      [
+       "W2",
+       "4",
+       "44"
+      ],
+      [
+       "W3",
+       "8",
+       "36"
+      ],
+      [
+       "W4",
+       "12",
+       "28"
+      ],
+      [
+       "W5",
+       "16",
+       "22"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zusammenhang von Außentemperatur und Gasabsatz prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen den Zusammenhang berechnen und fachlich einordnen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Abweichungsprodukte Sxy von Temperatur und Gasabsatz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": -288,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mittelwerte 40 / 5 = 8 °C und 180 / 5 = 36 MWh",
+       "Abweichungen x: −8, −4, 0, 4, 8; y: 14, 8, 0, −8, −14",
+       "Sxy = −112 − 32 + 0 − 32 − 112 = −288"
+      ],
+      "hinweise": [
+       {
+        "text": "beide Mittelwerte",
+        "punkte": 1
+       },
+       {
+        "text": "Abweichungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Korrelationskoeffizienten nach Pearson (drei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": -0.998,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": -0.971
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit −280."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sxx = 64 + 16 + 0 + 16 + 64 = 160, Syy = 196 + 64 + 0 + 64 + 196 = 520",
+       "r = −288 / Wurzel(160 · 520) = −288 / 288,44 = −0,998"
+      ],
+      "hinweise": [
+       {
+        "text": "Sxx 160",
+        "punkte": 1
+       },
+       {
+        "text": "Syy 520",
+        "punkte": 1
+       },
+       {
+        "text": "Formel Sxy / Wurzel(Sxx · Syy)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Bestimmtheitsmaß mit dem ungerundeten Wert aus ab) (drei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 0.997,
+       "toleranz": 0.0005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 0.81
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit r = −0,9."
+      },
+      "loesung": [
+       "r² = (−288)² / (160 · 520) = 82 944 / 83 200 = 0,997"
+      ],
+      "hinweise": [
+       {
+        "text": "r quadriert",
+        "punkte": 1
+       },
+       {
+        "text": "ungerundet gerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Aussagen der Ergebnisse: Vorzeichen, Stärke und Bestimmtheitsmaß."
+      ],
+      "punkte": 7,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Negatives Vorzeichen: je wärmer, desto weniger Gas wird abgesetzt.",
+       "Betrag nahe 1: sehr starker linearer Zusammenhang, hier fachlich begründet, weil Gas überwiegend zum Heizen genutzt wird.",
+       "Etwa 99,7 % der Schwankung des Gasabsatzes in diesen Wochen lassen sich rechnerisch durch die Temperatur erklären."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorzeichen",
+        "punkte": 2
+       },
+       {
+        "text": "Stärke",
+        "punkte": 2
+       },
+       {
+        "text": "Bestimmtheitsmaß als erklärter Anteil",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Beispiel Speiseeis die beiden Begriffe Korrelation und Kausalität."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Korrelation misst nur, ob sich zwei Größen gemeinsam verändern: Eis und Gas hängen beide von der Temperatur ab.",
+       "Kausalität verlangt eine fachliche Begründung oder ein Experiment: Eis verursacht keinen geringeren Gasabsatz, es ist eine Scheinkorrelation mit der Temperatur als Drittvariable."
+      ],
+      "hinweise": [
+       {
+        "text": "Korrelation am Beispiel",
+        "punkte": 2
+       },
+       {
+        "text": "Kausalität fehlt, Drittvariable Temperatur",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, warum fünf Wochen für eine belastbare Aussage nicht ausreichen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fünf Wertepaare sind eine sehr kleine Stichprobe, ein einzelner Messfehler verändert r deutlich.",
+       "Die Wochen decken nur 0 bis 16 °C im Herbst ab; Frost, Feiertage oder Ferien kommen nicht vor."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u374",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 374,
+   "firma": "Krämer Transporte",
+   "ausgangssituation": [
+    "Die Spedition Krämer Transporte plant ihre Auslieferungstouren bisher nach Erfahrung. Die Disposition möchte die Tourdauer aus der Zahl der Stopps vorhersagen. Aus dem Telematiksystem liegen fünf Touren vor (Anlage 1).",
+    "Eine Fahrerin darf laut Arbeitszeitplanung vereinfacht angenommen höchstens 360 Minuten auf Tour sein."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Touren aus dem Telematiksystem",
+     "spalten": [
+      "Tour",
+      "Stopps x",
+      "Dauer y in Minuten"
+     ],
+     "zeilen": [
+      [
+       "T1",
+       "10",
+       "200"
+      ],
+      [
+       "T2",
+       "14",
+       "236"
+      ],
+      [
+       "T3",
+       "18",
+       "268"
+      ],
+      [
+       "T4",
+       "22",
+       "300"
+      ],
+      [
+       "T5",
+       "26",
+       "336"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Tourdauer mit linearer Regression vorhersagen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen eine Regressionsgerade y = a + b · x nach der Methode der kleinsten Quadrate bestimmen und nutzen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Steigung b der Regressionsgeraden."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min je Stopp",
+       "ergebnis": 8.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mittelwerte 90 / 5 = 18 und 1 340 / 5 = 268",
+       "Sxy = 544 + 128 + 0 + 128 + 544 = 1 344, Sxx = 160",
+       "b = 1 344 / 160 = 8,4"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittelwerte",
+        "punkte": 1
+       },
+       {
+        "text": "Sxy 1 344",
+        "punkte": 1
+       },
+       {
+        "text": "Sxx 160",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Achsenabschnitt a der Regressionsgeraden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 116.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 124
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit b = 8."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "a = 268 − 8,4 · 18 = 268 − 151,2 = 116,8; y = 116,8 + 8,4 · x"
+      ],
+      "hinweise": [
+       {
+        "text": "a = y quer − b · x quer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der beiden Werte a und b im Sachzusammenhang."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "b = 8,4: Jeder zusätzliche Stopp verlängert die Tour im Mittel um 8,4 Minuten.",
+       "a = 116,8: fester Anteil der Tour, etwa Beladen sowie An- und Rückfahrt zum Depot, unabhängig von der Zahl der Stopps."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedeutung b",
+        "punkte": 2
+       },
+       {
+        "text": "Bedeutung a",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die vorhergesagte Dauer einer Tour mit 30 Stopps."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 368.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 372
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit a = 120."
+      },
+      "loesung": [
+       "116,8 + 8,4 · 30 = 116,8 + 252 = 368,8 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Werte in die Gerade eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob diese Tour in die Höchstdauer passt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie passt nicht: 368,8 Minuten überschreiten 360 Minuten um 8,8 Minuten; die Tour muss aufgeteilt oder gekürzt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 360 Minuten und Folgerung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste ganze Zahl an Stopps, die laut Modell in 360 Minuten passt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Stopps",
+       "ergebnis": 28,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "116,8 + 8,4 · x ≤ 360, also x ≤ 243,2 / 8,4 = 28,95; höchstens 28 Stopps"
+      ],
+      "hinweise": [
+       {
+        "text": "Ungleichung aufgestellt",
+        "punkte": 1
+       },
+       {
+        "text": "abgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen dieses einfachen Modells."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "30 Stopps liegen außerhalb der beobachteten Werte (10 bis 26); eine solche Extrapolation ist unsicher.",
+       "Das Modell kennt nur die Zahl der Stopps; Entfernungen, Verkehr, Wetter und Paketmenge fehlen, und es beruht auf nur fünf Touren."
+      ],
+      "hinweise": [
+       {
+        "text": "Extrapolation",
+        "punkte": 2
+       },
+       {
+        "text": "fehlende Merkmale oder kleine Datenbasis",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u375",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 375,
+   "firma": "Ferienhotel Seeblick",
+   "ausgangssituation": [
+    "Das Ferienhotel Seeblick an der Ostsee will den Personalbedarf für den Herbst planen. Die Buchhaltung liefert die Übernachtungen der ersten acht Monate des Jahres (Anlage 1).",
+    "Der Hotelleiter erstellt die Prognose für September mit einem nachlaufenden gleitenden Durchschnitt über drei Monate (Mittel der drei letzten Monate). Später zeigt sich: Im September gab es tatsächlich 2 400 Übernachtungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Übernachtungen Januar bis August",
+     "spalten": [
+      "Monat",
+      "Jan",
+      "Feb",
+      "Mär",
+      "Apr",
+      "Mai",
+      "Jun",
+      "Jul",
+      "Aug"
+     ],
+     "zeilen": [
+      [
+       "Übernachtungen",
+       "1 200",
+       "1 290",
+       "1 500",
+       "1 860",
+       "2 250",
+       "2 640",
+       "3 030",
+       "2 910"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Übernachtungen glätten und prognostizieren",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen die Prognose nachrechnen und das Verfahren beurteilen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den nachlaufenden gleitenden Durchschnitt über drei Monate für März bis August."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Monat",
+        "gleitender Durchschnitt"
+       ],
+       "zeilen": [
+        [
+         "März",
+         {
+          "loesung": [
+           "1330",
+           "1 330",
+           "1.330"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "April",
+         {
+          "loesung": [
+           "1550",
+           "1 550",
+           "1.550"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Mai",
+         {
+          "loesung": [
+           "1870",
+           "1 870",
+           "1.870"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juni",
+         {
+          "loesung": [
+           "2250",
+           "2 250",
+           "2.250"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Juli",
+         {
+          "loesung": [
+           "2640",
+           "2 640",
+           "2.640"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "August",
+         {
+          "loesung": [
+           "2860",
+           "2 860",
+           "2.860"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "März (1 200 + 1 290 + 1 500) / 3 = 1 330; April 4 650 / 3 = 1 550; Mai 5 610 / 3 = 1 870; Juni 6 750 / 3 = 2 250; Juli 7 920 / 3 = 2 640; August 8 580 / 3 = 2 860."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Prognose für September."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Übernachtungen",
+       "ergebnis": 2860,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Prognose September = gleitender Durchschnitt August = (2 640 + 3 030 + 2 910) / 3 = 2 860"
+      ],
+      "hinweise": [
+       {
+        "text": "Mittel Juni bis August",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die absolute Abweichung der Prognose vom tatsächlichen Wert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Übernachtungen",
+       "ergebnis": 460,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 400
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 2 800 Übernachtungen."
+      },
+      "loesung": [
+       "2 860 − 2 400 = 460 Übernachtungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Prognose minus Ist",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung in Prozent des tatsächlichen Werts (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 19.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 20.8
+      },
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Falls Sie bb) nicht lösen konnten, rechnen Sie mit 500 Übernachtungen."
+      },
+      "loesung": [
+       "460 / 2 400 = 0,1917, also 19,2 %; die Prognose ist deutlich zu hoch"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf den tatsächlichen Wert",
+        "punkte": 1
+       },
+       {
+        "text": "in Prozent",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der gleitende Durchschnitt hier systematisch falsch liegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Er glättet nur und läuft den Daten hinterher: In der Steigphase liegt er unter den Werten, beim Rückgang nach der Hauptsaison darüber."
+      ],
+      "hinweise": [
+       {
+        "text": "Nachlaufen erklärt",
+        "punkte": 2
+       },
+       {
+        "text": "Bezug auf Saisonverlauf",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Begriffe Trend und Saison an diesen Daten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Saison: regelmäßig wiederkehrendes Muster innerhalb eines Jahres, hier der Höhepunkt im Juli und der Rückgang ab August.",
+       "Trend: langfristige Entwicklung über mehrere Jahre, z. B. ob das Hotel jährlich mehr Gäste hat; aus acht Monaten lässt er sich nicht von der Saison trennen."
+      ],
+      "hinweise": [
+       {
+        "text": "Saison mit Bezug auf die Daten",
+        "punkte": 2
+       },
+       {
+        "text": "Trend mit Abgrenzung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein besseres Prognoseverfahren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Übernachtungen der Vorjahre heranziehen und je Monat einen Saisonfaktor bilden, z. B. September des Vorjahres mal Wachstum gegenüber dem Vorjahr; bekannte Einflüsse wie Ferientermine und vorliegende Buchungen einbeziehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorjahreswerte mit Saisonfaktor",
+        "punkte": 2
+       },
+       {
+        "text": "weitere Einflüsse",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u376",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 376,
+   "firma": "Hanse Hausrat Versicherung",
+   "ausgangssituation": [
+    "Die Hanse Hausrat Versicherung testet ein Klassifikationsmodell, das eingehende Schadenmeldungen als „verdächtig“ oder „unauffällig“ einstuft. Verdächtige Meldungen prüft ein Sachbearbeiter genauer. Anlage 1 zeigt das Ergebnis auf 1 000 Testfällen mit bekanntem Ausgang.",
+    "Eine genauere Prüfung kostet vereinfacht angenommen 50 Euro. Ein erkannter Betrugsfall erspart im Mittel 2 000 Euro Auszahlung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis auf 1 000 Testfällen",
+     "spalten": [
+      "",
+      "Modell: verdächtig",
+      "Modell: unauffällig"
+     ],
+     "zeilen": [
+      [
+       "tatsächlich Betrug",
+       "40",
+       "10"
+      ],
+      [
+       "tatsächlich kein Betrug",
+       "60",
+       "890"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Betrugsverdacht mit der Konfusionsmatrix bewerten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen das Modell mit Kennzahlen bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen des Modells in Prozent (eine Nachkommastelle, Betrug ist die positive Klasse)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kennzahl",
+        "Wert in %"
+       ],
+       "zeilen": [
+        [
+         "Genauigkeit (Accuracy)",
+         {
+          "loesung": [
+           "93",
+           "93,0",
+           "93 %",
+           "93,0 %",
+           "93.0",
+           "93%",
+           "93.0 %",
+           "93,0%",
+           "93.0%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Präzision",
+         {
+          "loesung": [
+           "40",
+           "40,0",
+           "40 %",
+           "40,0 %",
+           "40.0",
+           "40%",
+           "40.0 %",
+           "40,0%",
+           "40.0%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Sensitivität (Recall)",
+         {
+          "loesung": [
+           "80",
+           "80,0",
+           "80 %",
+           "80,0 %",
+           "80.0",
+           "80%",
+           "80.0 %",
+           "80,0%",
+           "80.0%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Spezifität",
+         {
+          "loesung": [
+           "93,7",
+           "93,7 %",
+           "93.7",
+           "93.7 %",
+           "93,7%",
+           "93.7%"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F1-Maß",
+         {
+          "loesung": [
+           "53,3",
+           "53,3 %",
+           "53.3",
+           "53.3 %",
+           "53,3%",
+           "53.3%"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "TP 40, FN 10, FP 60, TN 890; Genauigkeit 930 / 1 000 = 93 %; Präzision 40 / 100 = 40 %; Sensitivität 40 / 50 = 80 %; Spezifität 890 / 950 = 93,7 %; F1 = 2 · 0,4 · 0,8 / 1,2 = 0,533 = 53,3 %."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Ein Kollege sagt: „Ein Modell, das nie Betrug meldet, hätte eine höhere Genauigkeit.“ Berechnen Sie die Genauigkeit eines solchen Modells."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 95,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es liegt bei allen 950 Fällen ohne Betrug richtig: 950 / 1 000 = 95 %; es findet aber keinen Betrugsfall (Sensitivität 0 %)."
+      ],
+      "hinweise": [
+       {
+        "text": "950 richtige Fälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Kennzahlen, die für diesen Anwendungsfall wichtiger sind als die Genauigkeit."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sensitivität: wie viele Betrugsfälle gefunden werden; das Modell aus ba) hat 0 %, bei unausgewogenen Klassen ist die Genauigkeit irreführend.",
+       "Präzision: wie viele Prüfungen berechtigt sind; beide werden im F1-Maß zusammengefasst."
+      ],
+      "hinweise": [
+       {
+        "text": "Sensitivität mit Begründung",
+        "punkte": 2
+       },
+       {
+        "text": "Präzision mit Begründung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der genaueren Prüfungen auf den 1 000 Testfällen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 5000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "100 verdächtige Fälle · 50 Euro = 5 000 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "100 als verdächtig eingestufte Fälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Nettonutzen des Modells auf den 1 000 Testfällen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 75000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 74000
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 6 000 Euro."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ersparnis 40 · 2 000 = 80 000 Euro; 80 000 − 5 000 = 75 000 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Ersparnis 80 000 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob sich der Einsatz des Modells lohnt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: Der Nettonutzen von 75 000 Euro ist deutlich positiv, die Kosten der 60 Fehlalarme sind gering."
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf Nettonutzen und Fehlalarme",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Punkt, den die Versicherung beim Einsatz gegenüber den Kunden beachten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Entscheidung über eine Ablehnung darf nicht allein automatisiert getroffen werden (Art. 22 DSGVO): Ein Mensch prüft den Verdacht und entscheidet; ehrliche Kunden dürfen durch die Prüfung keine unangemessene Verzögerung erleben."
+      ],
+      "hinweise": [
+       {
+        "text": "menschliche Entscheidung oder keine unangemessene Verzögerung, mit Begründung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u377",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 377,
+   "firma": "Petri Angelbedarf",
+   "ausgangssituation": [
+    "Der Onlineshop Petri Angelbedarf möchte passende Produktempfehlungen anzeigen. Zur Probe wurden zehn Warenkörbe ausgewertet (Anlage 1).",
+    "Eine Regel gilt als brauchbar, wenn sie mindestens 30 % Support und 60 % Konfidenz erreicht."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zehn Warenkörbe",
+     "spalten": [
+      "Korb",
+      "Artikel"
+     ],
+     "zeilen": [
+      [
+       "K01",
+       "Rute, Schnur, Haken"
+      ],
+      [
+       "K02",
+       "Schnur, Haken"
+      ],
+      [
+       "K03",
+       "Rute, Schnur"
+      ],
+      [
+       "K04",
+       "Köder, Haken"
+      ],
+      [
+       "K05",
+       "Rute, Schnur, Köder"
+      ],
+      [
+       "K06",
+       "Schnur"
+      ],
+      [
+       "K07",
+       "Rute, Haken"
+      ],
+      [
+       "K08",
+       "Rute, Schnur, Haken"
+      ],
+      [
+       "K09",
+       "Köder"
+      ],
+      [
+       "K10",
+       "Schnur, Köder"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Warenkörbe mit Support, Konfidenz und Lift auswerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen drei Regeln auswerten und Empfehlungen ableiten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie Support und Konfidenz in Prozent und den Lift (zwei Nachkommastellen) der drei Regeln (Anlage 1)."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Support in %",
+        "Konfidenz in %",
+        "Lift"
+       ],
+       "zeilen": [
+        [
+         "{Rute} → {Schnur}",
+         {
+          "loesung": [
+           "40"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "80"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,14",
+           "1.14"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "{Rute} → {Haken}",
+         {
+          "loesung": [
+           "30"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "60"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,2",
+           "1,20",
+           "1.2",
+           "1.20"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "{Köder} → {Haken}",
+         {
+          "loesung": [
+           "10"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "25"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,5",
+           "0,50",
+           "0.5",
+           "0.50"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Support Rute 50 %, Schnur 70 %, Haken 50 %, Köder 40 %.",
+       "Rute und Schnur in K01, K03, K05, K08: 40 %, Konfidenz 0,4 / 0,5 = 80 %, Lift 0,8 / 0,7 = 1,14.",
+       "Rute und Haken in K01, K07, K08: 30 %, Konfidenz 60 %, Lift 0,6 / 0,5 = 1,2.",
+       "Köder und Haken nur in K04: 10 %, Konfidenz 0,1 / 0,4 = 25 %, Lift 0,25 / 0,5 = 0,5."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der beiden Fälle Lift größer 1 und Lift kleiner 1 an diesen Regeln."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Lift größer 1 (Rute → Schnur, Rute → Haken): die Artikel werden häufiger gemeinsam gekauft als bei Unabhängigkeit zu erwarten.",
+       "Lift kleiner 1 (Köder → Haken): sie werden seltener zusammen gekauft als bei Unabhängigkeit."
+      ],
+      "hinweise": [
+       {
+        "text": "Lift größer 1 mit Regel",
+        "punkte": 2
+       },
+       {
+        "text": "Lift kleiner 1 mit Regel",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, ob die Regel die Mindestwerte erfüllt (ja/nein)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Mindestwerte erfüllt"
+       ],
+       "zeilen": [
+        [
+         "{Rute} → {Schnur}",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "{Rute} → {Haken}",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "{Köder} → {Haken}",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Rute → Schnur (40 %, 80 %) und Rute → Haken (30 %, 60 %) erfüllen die Mindestwerte, Köder → Haken (10 %, 25 %) nicht."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Artikel Schnur, warum eine hohe Konfidenz allein nicht genügt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schnur ist ohnehin in 70 % aller Körbe; eine Regel mit Schnur auf der rechten Seite hat deshalb fast immer eine hohe Konfidenz. Erst der Lift zeigt, ob die linke Seite die Wahrscheinlichkeit wirklich erhöht."
+      ],
+      "hinweise": [
+       {
+        "text": "hoher Grund-Support von Schnur",
+        "punkte": 2
+       },
+       {
+        "text": "Lift als Ergänzung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte: wie der Shop die Ergebnisse nutzt und eine Grenze der Auswertung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nutzung: Wer eine Rute in den Warenkorb legt, bekommt Schnur und Haken als Ergänzung angezeigt; Köder und Haken werden nicht gemeinsam beworben.",
+       "Grenze: Zehn Körbe sind viel zu wenig, die Auswertung muss auf allen Bestellungen eines längeren Zeitraums laufen; Regeln zeigen nur gemeinsames Auftreten, keinen Grund."
+      ],
+      "hinweise": [
+       {
+        "text": "passende Nutzung",
+        "punkte": 2
+       },
+       {
+        "text": "Grenze",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u378",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 378,
+   "firma": "Fitnessstudio Kraftwerk",
+   "ausgangssituation": [
+    "Das Fitnessstudio Kraftwerk möchte seine Mitglieder in zwei Gruppen einteilen, um passende Angebote zu machen. Für sieben Mitglieder liegen die Besuche je Monat (x) und die gebuchten Kurse je Monat (y) vor (Anlage 1).",
+    "Für k-Means mit k = 2 werden die Startzentren auf die Mitglieder A (2 | 0) und F (10 | 10) gelegt. Als Abstandsmaß dient das Quadrat des euklidischen Abstands (x1 − x2)² + (y1 − y2)²."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mitgliederdaten",
+     "spalten": [
+      "Mitglied",
+      "Besuche x",
+      "Kurse y"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "2",
+       "0"
+      ],
+      [
+       "B",
+       "3",
+       "1"
+      ],
+      [
+       "C",
+       "4",
+       "2"
+      ],
+      [
+       "D",
+       "12",
+       "6"
+      ],
+      [
+       "E",
+       "14",
+       "8"
+      ],
+      [
+       "F",
+       "10",
+       "10"
+      ],
+      [
+       "G",
+       "7",
+       "4"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Mitglieder mit einem k-Means-Durchlauf gruppieren",
+    "punkte": 26,
+    "einleitung": [
+     "Sie sollen einen Durchlauf von k-Means von Hand ausführen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für D und G die quadrierten Abstände zu beiden Startzentren und das nächste Zentrum (A oder F)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mitglied",
+        "Abstand² zu A",
+        "Abstand² zu F",
+        "nächstes Zentrum"
+       ],
+       "zeilen": [
+        [
+         "D",
+         {
+          "loesung": [
+           "136"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "20"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "F"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "G",
+         {
+          "loesung": [
+           "41"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "45"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "D: 10² + 6² = 136 und 2² + 4² = 20, also F; G: 5² + 4² = 41 und 3² + 6² = 45, also A."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das nächste Startzentrum der übrigen Mitglieder."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mitglied",
+        "nächstes Zentrum"
+       ],
+       "zeilen": [
+        [
+         "B",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E",
+         {
+          "loesung": [
+           "F"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B (2 zu 130) und C (8 zu 100) liegen bei A, E (208 zu 20) bei F; Cluster 1: A, B, C, G; Cluster 2: D, E, F."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die neuen Clusterzentren."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zentrum",
+        "x",
+        "y"
+       ],
+       "zeilen": [
+        [
+         "Cluster 1 (A, B, C, G)",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1,75",
+           "1.75"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Cluster 2 (D, E, F)",
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zentrum 1 = ((2 + 3 + 4 + 7) / 4 | (0 + 1 + 2 + 4) / 4) = (4 | 1,75); Zentrum 2 = ((12 + 14 + 10) / 3 | (6 + 8 + 10) / 3) = (12 | 8)."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie im zweiten Zuordnungsschritt den quadrierten Abstand von G zum neuen Zentrum von Cluster 1."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 14.0625,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "3² + 2,25² = 9 + 5,0625 = 14,0625; zu Zentrum 2: 5² + 4² = 41, G bleibt in Cluster 1"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenzen 3 und 2,25",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Verfahren nach diesem Schritt beendet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: G und alle anderen Mitglieder bleiben bei ihrem Zentrum; da sich keine Zuordnung ändert, ändern sich die Zentren nicht mehr, das Verfahren ist konvergiert."
+      ],
+      "hinweise": [
+       {
+        "text": "keine Zuordnung ändert sich, Zentren bleiben gleich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die beiden entstandenen Gruppen mit je einem passenden Angebot für das Marketing."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Cluster 1: Gelegenheitsnutzer mit wenigen Besuchen und kaum Kursen, z. B. Einsteigerkurse oder eine Erinnerung.",
+       "Cluster 2: Vielnutzer mit vielen Besuchen und Kursen, z. B. Premium-Tarife oder Treueangebote."
+      ],
+      "hinweise": [
+       {
+        "text": "Cluster 1 mit Angebot",
+        "punkte": 2
+       },
+       {
+        "text": "Cluster 2 mit Angebot",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte, die man bei k-Means mit echten Mitgliederdaten beachten muss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Merkmale mit unterschiedlichen Größenordnungen (z. B. Alter und Umsatz) vorher normieren, sonst bestimmt das Merkmal mit den größten Zahlen den Abstand.",
+       "Das Ergebnis hängt von den Startzentren und von k ab: mehrere Starts vergleichen und k z. B. mit der Ellbogenmethode wählen."
+      ],
+      "hinweise": [
+       {
+        "text": "Normierung",
+        "punkte": 2
+       },
+       {
+        "text": "Startzentren und Wahl von k",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u379",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Analysewerkzeuge",
+   "herkunft": 379,
+   "firma": "Autoleasing Weserland GmbH",
+   "ausgangssituation": [
+    "Die Autoleasing Weserland GmbH hat ein Modell trainiert, das Zahlungsausfälle bei Privatkunden vorhersagen soll. Das Modell ist ein Entscheidungsbaum (Anlage 1). Für sechs Testfälle ist der Ausgang bekannt (Anlage 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Entscheidungsbaum",
+     "zeilen": [
+      "Knoten 1: Nettoeinkommen unter 2 000 Euro? ja → Knoten 2, nein → Knoten 3",
+      "Knoten 2: mehr als ein laufender Kredit? ja → Ausfall, nein → kein Ausfall",
+      "Knoten 3: Laufzeit über 48 Monate? ja → Knoten 4, nein → kein Ausfall",
+      "Knoten 4: Arbeitsvertrag befristet? ja → Ausfall, nein → kein Ausfall"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Testfälle",
+     "spalten": [
+      "Fall",
+      "Einkommen in Euro",
+      "Kredite",
+      "Laufzeit in Monaten",
+      "befristet",
+      "tatsächlich"
+     ],
+     "zeilen": [
+      [
+       "T1",
+       "1 800",
+       "2",
+       "36",
+       "nein",
+       "Ausfall"
+      ],
+      [
+       "T2",
+       "1 700",
+       "1",
+       "60",
+       "ja",
+       "kein Ausfall"
+      ],
+      [
+       "T3",
+       "2 600",
+       "0",
+       "60",
+       "ja",
+       "Ausfall"
+      ],
+      [
+       "T4",
+       "3 100",
+       "3",
+       "24",
+       "ja",
+       "Ausfall"
+      ],
+      [
+       "T5",
+       "2 400",
+       "1",
+       "72",
+       "nein",
+       "kein Ausfall"
+      ],
+      [
+       "T6",
+       "1 900",
+       "3",
+       "48",
+       "nein",
+       "kein Ausfall"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Entscheidungsbaum auf Testfälle anwenden und bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie sollen das Modell auf die Testfälle anwenden und bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Vorhersage des Baums für jeden Testfall (Ausfall/kein Ausfall)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fall",
+        "Vorhersage"
+       ],
+       "zeilen": [
+        [
+         "T1",
+         {
+          "loesung": [
+           "Ausfall"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T2",
+         {
+          "loesung": [
+           "kein Ausfall"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T3",
+         {
+          "loesung": [
+           "Ausfall"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T4",
+         {
+          "loesung": [
+           "kein Ausfall"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T5",
+         {
+          "loesung": [
+           "kein Ausfall"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "T6",
+         {
+          "loesung": [
+           "Ausfall"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "T1: unter 2 000, mehr als ein Kredit → Ausfall; T2: unter 2 000, ein Kredit → kein Ausfall; T3: ab 2 000, 60 > 48, befristet → Ausfall;",
+       "T4: ab 2 000, 24 Monate → kein Ausfall; T5: ab 2 000, 72 > 48, unbefristet → kein Ausfall; T6: unter 2 000, mehr als ein Kredit → Ausfall."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Genauigkeit auf den Testfällen in Prozent (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 66.7,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "richtig T1, T2, T3, T5; falsch T4, T6: 4 / 6 = 66,7 %"
+      ],
+      "hinweise": [
+       {
+        "text": "4 richtige Fälle",
+        "punkte": 1
+       },
+       {
+        "text": "durch 6 Fälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Konfusionsmatrix mit „Ausfall“ als positiver Klasse (Anzahl Fälle)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Feld",
+        "Anzahl"
+       ],
+       "zeilen": [
+        [
+         "richtig positiv (TP)",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "falsch negativ (FN)",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "falsch positiv (FP)",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "richtig negativ (TN)",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "TP 2 (T1, T3), FN 1 (T4), FP 1 (T6), TN 2 (T2, T5)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Baum den Ausfall bei T4 übersieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Bei hohem Einkommen fragt der Baum nur nach Laufzeit und Befristung, nicht nach der Zahl der Kredite; T4 hat drei Kredite, wird aber wegen der kurzen Laufzeit als kein Ausfall eingestuft."
+      ],
+      "hinweise": [
+       {
+        "text": "fehlende Frage nach Krediten im rechten Ast",
+        "punkte": 2
+       },
+       {
+        "text": "Bezug auf T4",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie einen Vorteil von Entscheidungsbäumen gegenüber anderen Verfahren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Entscheidungsbaum ist gut erklärbar: Jede Vorhersage lässt sich als Folge einfacher Regeln nachvollziehen und dem Kunden begründen."
+      ],
+      "hinweise": [
+       {
+        "text": "Erklärbarkeit mit Begründung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei rechtliche Punkte, die die Leasinggesellschaft beim Einsatz für Kreditentscheidungen beachten muss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Kreditwürdigkeitsprüfungen natürlicher Personen gelten nach der KI-Verordnung (EU) als Hochrisiko-Anwendung: Pflichten zu Risikomanagement, Datenqualität, Dokumentation und menschlicher Aufsicht.",
+       "Nach Art. 22 DSGVO darf die Ablehnung nicht ausschließlich automatisiert erfolgen; der Kunde kann eine Überprüfung durch einen Menschen verlangen. Diskriminierende Merkmale dürfen nicht verwendet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "KI-Verordnung Hochrisiko oder Diskriminierungsverbot",
+        "punkte": 2
+       },
+       {
+        "text": "Art. 22 DSGVO menschliche Überprüfung",
         "punkte": 2
        }
       ]
