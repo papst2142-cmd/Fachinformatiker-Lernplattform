@@ -552,8 +552,20 @@
         "punkte": 2
        },
        {
-        "text": "vier Dimensionen mit sinnvollen Attributen (je 1 Punkt)",
-        "punkte": 4
+        "text": "Dimension Datum mit sinnvollen Attributen",
+        "punkte": 1
+       },
+       {
+        "text": "Dimension Filiale mit sinnvollen Attributen",
+        "punkte": 1
+       },
+       {
+        "text": "Dimension Artikel mit sinnvollen Attributen",
+        "punkte": 1
+       },
+       {
+        "text": "Dimension Aktion mit sinnvollen Attributen",
+        "punkte": 1
        },
        {
         "text": "Körnung je Artikel, Filiale und Tag",
@@ -1392,14 +1404,14 @@
       "nr": "ca",
       "operator": "ermitteln",
       "text": [
-       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert."
+       "Der Partner bildet in seiner Tabellenkalkulation die Summe der Spalte fracht. Ermitteln Sie seinen Wert. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 274.0,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1416,14 +1428,14 @@
       "nr": "cb",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die richtige Frachtsumme."
+       "Ermitteln Sie die richtige Frachtsumme. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 113.0,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 2
       },
       "loesung": [
@@ -2855,7 +2867,7 @@
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen einer sich langsam ändernden Dimension vom Typ 1 und vom Typ 2."
+       "Erläutern Sie je Typ, wie eine sich langsam ändernde Dimension vom Typ 1 und vom Typ 2 eine Änderung speichert."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2869,11 +2881,11 @@
       ],
       "hinweise": [
        {
-        "text": "Typ 1 überschreibt, Historie geht verloren",
+        "text": "richtige Änderung mit Beschreibung, z. B. Typ 1 überschreibt, Historie geht verloren",
         "punkte": 2
        },
        {
-        "text": "Typ 2 neue Zeile mit Gültigkeitszeitraum, alte bleibt",
+        "text": "richtige Änderung mit Beschreibung, z. B. Typ 2 neue Zeile mit Gültigkeitszeitraum, alte bleibt",
         "punkte": 2
        }
       ]
@@ -3022,14 +3034,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Bei Typ 1 stünde nur die aktuelle Region in der Dimension. Berechnen Sie, um wie viel Euro die Summe der Region Süd dann zu hoch wäre."
+       "Bei Typ 1 stünde nur die aktuelle Region in der Dimension. Berechnen Sie, um wie viel Euro die Summe der Region Süd dann zu hoch wäre. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 60.0,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -7687,14 +7699,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Preise aller vier Buchungen."
+       "Berechnen Sie die Summe der Preise aller vier Buchungen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 3199,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8785,14 +8797,14 @@
       "nr": "aa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden."
+       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 4,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8840,14 +8852,14 @@
       "nr": "ac",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den richtigen Preis."
+       "Berechnen Sie den richtigen Preis. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 6,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13813,13 +13825,13 @@
       "nr": "bc",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, wie viele Zeilen geändert werden."
+       "Ermitteln Sie die Zahl der verschiedenen Fachbezeichnungen nach der Bereinigung."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Zeilen",
-       "ergebnis": 4,
+       "einheit": "Fachbezeichnungen",
+       "ergebnis": 3,
        "toleranz": 0,
        "punkte_ergebnis": 1
       },
@@ -13827,12 +13839,12 @@
        "1"
       ],
       "loesung": [
-       "Es werden 4 Zeilen geändert (id 3, 4, 7 und 8).",
-       "Danach liefert die Abfrage aus aa nur noch Deutsch 3, Englisch 3, Mathematik 4."
+       "Geändert werden die Zeilen mit id 3, 4, 7 und 8; danach gibt es nur noch 3 Fachbezeichnungen.",
+       "Die Abfrage aus aa liefert dann Deutsch 3, Englisch 3, Mathematik 4."
       ],
       "hinweise": [
        {
-        "text": "id 3, 4, 7 und 8",
+        "text": "nur noch Deutsch, Englisch und Mathematik",
         "punkte": 1
        }
       ]
@@ -14115,14 +14127,14 @@
       "nr": "cc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen."
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 456,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -18119,14 +18131,14 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten."
+       "Berechnen Sie die jährlichen Kosten der Rückfragen wegen fehlender Schadendaten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 15552,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -20382,15 +20394,15 @@
          {
           "loesung": [
            "-0,42",
-           "-0.42",
-           "−0,42",
-           "−0.42",
            "-0,42 %",
            "-0,42%",
+           "-0.42",
            "-0.42 %",
            "-0.42%",
+           "−0,42",
            "−0,42 %",
            "−0,42%",
+           "−0.42",
            "−0.42 %",
            "−0.42%"
           ],
@@ -20408,27 +20420,35 @@
          {
           "loesung": [
            "-20,00",
-           "-20.00",
-           "-20",
-           "−20,00",
-           "−20.00",
-           "−20",
-           "-20,0",
-           "-20.0",
-           "−20,0",
-           "−20.0",
            "-20,00 %",
            "-20,00%",
+           "-20.00",
            "-20.00 %",
            "-20.00%",
+           "-20",
            "-20 %",
            "-20%",
+           "−20,00",
            "−20,00 %",
            "−20,00%",
+           "−20.00",
            "−20.00 %",
            "−20.00%",
+           "−20",
            "−20 %",
-           "−20%"
+           "−20%",
+           "-20,0",
+           "-20,0 %",
+           "-20,0%",
+           "-20.0",
+           "-20.0 %",
+           "-20.0%",
+           "−20,0",
+           "−20,0 %",
+           "−20,0%",
+           "−20.0",
+           "−20.0 %",
+           "−20.0%"
           ],
           "punkte": 1
          }
@@ -20439,21 +20459,29 @@
          {
           "loesung": [
            "1,50",
-           "1.50",
-           "1,5",
-           "1.5",
-           "+1,50",
-           "+1.50",
-           "+1,5",
-           "+1.5",
            "1,50 %",
            "1,50%",
+           "1.50",
            "1.50 %",
            "1.50%",
+           "1,5",
            "1,5 %",
            "1,5%",
+           "1.5",
            "1.5 %",
-           "1.5%"
+           "1.5%",
+           "+1,50",
+           "+1,50 %",
+           "+1,50%",
+           "+1.50",
+           "+1.50 %",
+           "+1.50%",
+           "+1,5",
+           "+1,5 %",
+           "+1,5%",
+           "+1.5",
+           "+1.5 %",
+           "+1.5%"
           ],
           "punkte": 1
          }
@@ -21114,14 +21142,14 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht."
+       "Berechnen Sie die Gebühr für L3 mit dem erfassten Gewicht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 160,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -21141,14 +21169,14 @@
       "nr": "cb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg."
+       "Berechnen Sie die Gebühr für L3 mit dem vermutlich richtigen Gewicht von 64 kg. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 16,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -22842,14 +22870,14 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen)."
+       "Berechnen Sie die Summe der Beträge der Abweichungen (ohne Vorzeichen). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 75,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -23370,9 +23398,17 @@
          {
           "loesung": [
            "99,70",
+           "99,70 %",
+           "99,70%",
            "99.70",
+           "99.70 %",
+           "99.70%",
            "99,7",
-           "99.7"
+           "99,7 %",
+           "99,7%",
+           "99.7",
+           "99.7 %",
+           "99.7%"
           ],
           "punkte": 1
          },
@@ -23388,9 +23424,17 @@
          {
           "loesung": [
            "95,50",
+           "95,50 %",
+           "95,50%",
            "95.50",
+           "95.50 %",
+           "95.50%",
            "95,5",
-           "95.5"
+           "95,5 %",
+           "95,5%",
+           "95.5",
+           "95.5 %",
+           "95.5%"
           ],
           "punkte": 1
          },
@@ -23406,7 +23450,11 @@
          {
           "loesung": [
            "99,78",
-           "99.78"
+           "99,78 %",
+           "99,78%",
+           "99.78",
+           "99.78 %",
+           "99.78%"
           ],
           "punkte": 1
          },
@@ -23422,7 +23470,11 @@
          {
           "loesung": [
            "0,65",
-           "0.65"
+           "0,65 %",
+           "0,65%",
+           "0.65",
+           "0.65 %",
+           "0.65%"
           ],
           "punkte": 1
          },
@@ -24273,8 +24325,14 @@
          {
           "loesung": [
            "6,00",
+           "6,00 %",
+           "6,00%",
            "6.00",
-           "6"
+           "6.00 %",
+           "6.00%",
+           "6",
+           "6 %",
+           "6%"
           ],
           "punkte": 1
          }
@@ -24284,7 +24342,11 @@
          {
           "loesung": [
            "5,12",
-           "5.12"
+           "5,12 %",
+           "5,12%",
+           "5.12",
+           "5.12 %",
+           "5.12%"
           ],
           "punkte": 1
          }
@@ -24294,7 +24356,11 @@
          {
           "loesung": [
            "4,25",
-           "4.25"
+           "4,25 %",
+           "4,25%",
+           "4.25",
+           "4.25 %",
+           "4.25%"
           ],
           "punkte": 1
          }
@@ -24304,7 +24370,11 @@
          {
           "loesung": [
            "4,09",
-           "4.09"
+           "4,09 %",
+           "4,09%",
+           "4.09",
+           "4.09 %",
+           "4.09%"
           ],
           "punkte": 1
          }
@@ -24421,7 +24491,11 @@
          {
           "loesung": [
            "9,31",
-           "9.31"
+           "9,31 %",
+           "9,31%",
+           "9.31",
+           "9.31 %",
+           "9.31%"
           ],
           "punkte": 1
          }
@@ -24431,9 +24505,17 @@
          {
           "loesung": [
            "7,36",
+           "7,36 %",
+           "7,36%",
            "7.36",
+           "7.36 %",
+           "7.36%",
            "7,37",
-           "7.37"
+           "7,37 %",
+           "7,37%",
+           "7.37",
+           "7.37 %",
+           "7.37%"
           ],
           "punkte": 1
          }
@@ -24443,7 +24525,11 @@
          {
           "loesung": [
            "5,12",
-           "5.12"
+           "5,12 %",
+           "5,12%",
+           "5.12",
+           "5.12 %",
+           "5.12%"
           ],
           "punkte": 1
          }
@@ -24453,7 +24539,11 @@
          {
           "loesung": [
            "4,49",
-           "4.49"
+           "4,49 %",
+           "4,49%",
+           "4.49",
+           "4.49 %",
+           "4.49%"
           ],
           "punkte": 1
          }
@@ -25089,14 +25179,14 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu wenig einzieht."
+       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu wenig einzieht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 65,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -25116,14 +25206,14 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu viel einzieht."
+       "Berechnen Sie, um wie viel Euro die Musikschule monatlich zu viel einzieht. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "Euro",
        "ergebnis": 50,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -25654,7 +25744,9 @@
          "Beschreibung",
          {
           "loesung": [
-           "80"
+           "80",
+           "80 %",
+           "80%"
           ],
           "punkte": 1
          }
@@ -25663,7 +25755,9 @@
          "Data Owner",
          {
           "loesung": [
-           "70"
+           "70",
+           "70 %",
+           "70%"
           ],
           "punkte": 1
          }
@@ -25672,7 +25766,9 @@
          "Aktualisierungsrhythmus",
          {
           "loesung": [
-           "60"
+           "60",
+           "60 %",
+           "60%"
           ],
           "punkte": 1
          }
@@ -25681,7 +25777,9 @@
          "Klassifizierung",
          {
           "loesung": [
-           "90"
+           "90",
+           "90 %",
+           "90%"
           ],
           "punkte": 1
          }
@@ -25843,7 +25941,7 @@
    "herkunft": 579,
    "firma": "Stadtwerke Talheim",
    "ausgangssituation": [
-    "Die Stadtwerke Talheim erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet waren etwa 450 000 kWh."
+    "Die Stadtwerke Talheim erstellen monatlich einen Bericht über Netzverluste im Stromnetz. Im März zeigte der Bericht 1 530 000 kWh Verlust (Einspeisung 10 080 000 kWh minus abgerechneter Verbrauch 8 550 000 kWh), erwartet war ein Verlust von etwa 5 % der Einspeisung."
    ],
    "anlagen": [
     {
@@ -25997,7 +26095,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das entspricht dem erwarteten Wert"
+       "9 000 000 kWh - 8 550 000 kWh = 450 000 kWh, das sind 5 % der richtigen Einspeisung und entspricht der Erwartung"
       ],
       "hinweise": [
        {
@@ -27384,7 +27482,9 @@
          "1",
          {
           "loesung": [
-           "98"
+           "98",
+           "98 %",
+           "98%"
           ],
           "punkte": 1
          }
@@ -27394,7 +27494,11 @@
          {
           "loesung": [
            "99,96",
-           "99.96"
+           "99,96 %",
+           "99,96%",
+           "99.96",
+           "99.96 %",
+           "99.96%"
           ],
           "punkte": 1
          }
@@ -27404,7 +27508,11 @@
          {
           "loesung": [
            "99,9992",
-           "99.9992"
+           "99,9992 %",
+           "99,9992%",
+           "99.9992",
+           "99.9992 %",
+           "99.9992%"
           ],
           "punkte": 1
          }
