@@ -38878,9 +38878,9 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ermitteln",
+      "operator": "ergaenzen",
       "text": [
-       "Ermitteln Sie für P1 bis P4 die entscheidende Regel und das Ergebnis (erlaubt oder verworfen)."
+       "Ergänzen Sie für P1 bis P4 die entscheidende Regel und das Ergebnis (erlaubt oder verworfen)."
       ],
       "punkte": 8,
       "antwort": {
@@ -39622,22 +39622,20 @@
       ]
      },
      {
-      "nr": "b",
+      "nr": "ba",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in vier Punkten das Sicherungskonzept mit Zeitpunkt, Ablageort, Versionierung und Zugriffsrechten."
+       "Beschreiben Sie in zwei Punkten für das Sicherungskonzept den Zeitpunkt der Sicherungen und den Ablageort."
       ],
-      "punkte": 8,
-      "angaben": 4,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 10
+       "zeilen": 6
       },
       "loesung": [
        "Zeitpunkt: Gesichert wird nach jeder Programmänderung, bevor die Maschine wieder produziert, und zusätzlich monatlich automatisch, um unbemerkte Änderungen zu erfassen.",
-       "Ablageort: Ein zentraler Sicherungsserver in der OT-Zone ersetzt die Notebooks, dazu kommt die Kopie auf dem getrennten Datenträger.",
-       "Versionierung: Jede Sicherung erhält Gerät, Datum, Version und Änderungsgrund. Der freigegebene Stand ist gekennzeichnet.",
-       "Zugriffsrechte: Nur Instandhaltung und Automatisierungstechnik dürfen Sicherungen ablegen und zurückspielen, löschen darf nur die verantwortliche Person."
+       "Ablageort: Ein zentraler Sicherungsserver in der OT-Zone ersetzt die Notebooks, dazu kommt die Kopie auf dem getrennten Datenträger."
       ],
       "hinweise": [
        {
@@ -39647,7 +39645,26 @@
        {
         "text": "Ablageort: zentraler Sicherungsserver in der OT-Zone statt Notebooks, dazu die getrennte Kopie",
         "punkte": 2
-       },
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in zwei Punkten für das Sicherungskonzept die Versionierung und die Zugriffsrechte."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Versionierung: Jede Sicherung erhält Gerät, Datum, Version und Änderungsgrund. Der freigegebene Stand ist gekennzeichnet.",
+       "Zugriffsrechte: Nur Instandhaltung und Automatisierungstechnik dürfen Sicherungen ablegen und zurückspielen, löschen darf nur die verantwortliche Person."
+      ],
+      "hinweise": [
        {
         "text": "Versionierung: Gerät, Datum, Version und Änderungsgrund je Stand, freigegebener Stand gekennzeichnet",
         "punkte": 2
@@ -40017,7 +40034,7 @@
    ],
    "aufgabe": {
     "titel": "Industrial Switch im Mahlwerk härten",
-    "punkte": 22,
+    "punkte": 20,
     "einleitung": [
      "Belegt sind 9 der 16 Ports."
     ],
@@ -40061,13 +40078,13 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie vier Härtungsmaßnahmen für den Switch."
+       "Beschreiben Sie drei Härtungsmaßnahmen für den Switch."
       ],
-      "punkte": 8,
-      "angaben": 4,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 10
+       "zeilen": 8
       },
       "anlagen": [
        "1"
@@ -40076,7 +40093,7 @@
        "Das Werkskennwort wird durch ein langes eigenes Kennwort ersetzt, persönliche Konten machen Änderungen zuordenbar.",
        "HTTP und Telnet werden abgeschaltet, verwaltet wird nur noch über HTTPS und SSH.",
        "SNMP wird auf Version 3 mit Authentifizierung und Verschlüsselung umgestellt, nur lesend und nur von der Überwachungsstation.",
-       "Die 7 freien Ports werden abgeschaltet. Gleichwertig: Firmware nach Freigabe aktualisieren oder Protokolle per Syslog an einen zentralen Server senden."
+       "Gleichwertig: die 7 freien Ports abschalten, Firmware nach Freigabe aktualisieren oder Protokolle per Syslog an einen zentralen Server senden."
       ],
       "hinweise": [
        {
@@ -40089,10 +40106,6 @@
        },
        {
         "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. SNMP v3 mit Authentifizierung und Verschlüsselung, nur lesend, nur von der Überwachungsstation",
-        "punkte": 2
-       },
-       {
-        "text": "je richtige Härtungsmaßnahme mit Beschreibung, z. B. die 7 freien Ports abschalten",
         "punkte": 2
        }
       ]
@@ -40215,7 +40228,7 @@
    ],
    "aufgabe": {
     "titel": "Offene Dienste auf dem Edge-Gateway eines Milchviehbetriebs schließen",
-    "punkte": 21,
+    "punkte": 20,
     "einleitung": [
      "Anlage 1 zeigt die offenen Dienste laut Befehl ss -tlnp."
     ],
@@ -40251,19 +40264,19 @@
       "text": [
        "Erläutern Sie, warum die Portweiterleitung die Lage verschärft."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
        "Durch die Portweiterleitung sind alle Dienste aus dem ganzen Internet erreichbar. Automatische Scanner finden offene Dienste wie Node-RED oder VNC in kurzer Zeit."
       ],
       "hinweise": [
        {
-        "text": "alle Dienste sind weltweit erreichbar, automatische Scanner finden sie in kurzer Zeit",
-        "punkte": 2
+        "text": "alle Dienste sind weltweit erreichbar, automatische Scanner finden sie in kurzer Zeit und probieren Zugänge durch",
+        "punkte": 3
        }
       ]
      },
@@ -40271,13 +40284,13 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie vier Maßnahmen für die Dienste des Gateways."
+       "Beschreiben Sie drei Maßnahmen für die Dienste des Gateways."
       ],
-      "punkte": 8,
-      "angaben": 4,
+      "punkte": 6,
+      "angaben": 3,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 10
+       "zeilen": 8
       },
       "anlagen": [
        "1"
@@ -40285,8 +40298,7 @@
       "loesung": [
        "SSH wird nur mit Schlüssel erlaubt, die Kennwortanmeldung abgeschaltet und der Benutzer pi durch einen eigenen ersetzt.",
        "Node-RED wird mit Anmeldung abgesichert und nur im Stallnetz angeboten.",
-       "VNC wird deinstalliert, weil es nicht gebraucht wird.",
-       "Das Grafana-Kennwort wird geändert, der Landwirt erhält ein Konto nur mit Leserecht. Gleichwertig: MQTT ohne anonyme Anmeldung mit Zugriffsliste."
+       "Das Grafana-Kennwort wird geändert, der Landwirt erhält ein Konto nur mit Leserecht. Gleichwertig: VNC deinstallieren oder MQTT ohne anonyme Anmeldung mit Zugriffsliste."
       ],
       "hinweise": [
        {
@@ -40295,10 +40307,6 @@
        },
        {
         "text": "je richtige Maßnahme mit Beschreibung, z. B. Node-RED mit Anmeldung absichern und nur im Stallnetz anbieten",
-        "punkte": 2
-       },
-       {
-        "text": "je richtige Maßnahme mit Beschreibung, z. B. VNC deinstallieren",
         "punkte": 2
        },
        {
