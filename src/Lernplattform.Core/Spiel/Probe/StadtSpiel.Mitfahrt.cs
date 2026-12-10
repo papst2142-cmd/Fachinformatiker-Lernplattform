@@ -12,7 +12,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// Druecken haelt der Bus an der naechsten Haltestelle und die Figur steht neben ihr; ohne Druecken faehrt sie weiter, Haltestelle
 /// fuer Haltestelle. Der Bus ist der Bus der Darstellung (<see cref="Verkehr"/>), die Oberflaeche ruft je Bild
 /// <see cref="MitfahrtTakt"/>. Die Fahrt kostet die Minuten der gefahrenen Strecke wie die Fahrt der Ortsliste
-/// (<see cref="Busfahrt.MinutenJeZelleBus"/> je Zelle) und ist ein einziges Ereignis beim Aussteigen
+/// (<see cref="Gehuhr.BusMinutenJeZelle"/> je Zelle, alte Fassungen <see cref="Busfahrt.MinutenJeZelleBus"/>) und ist ein einziges Ereignis beim Aussteigen
 /// (<see cref="Stadt.Mitfahrt"/>, vorhandene Art <see cref="Stadt.Gelaufen"/> mit <c>"mit": "bus"</c>), kostenlos. Ohne
 /// Haltestellen (Fassung 0) und ohne 3D (kein Verkehr) aendert sich nichts.
 /// </summary>
@@ -400,7 +400,7 @@ public sealed partial class StadtSpiel
     /// <summary>An Haltestelle <paramref name="h"/> aussteigen: Fahrt schreiben, an der Tuer erscheinen, zum Wartplatz gehen.</summary>
     private void AussteigenAn(Haltestelle h, Verkehr.Auto? bus)
     {
-        var minuten = Math.Max(1L, (long)Math.Ceiling((_gefahren / Stadt.Zelle * Busfahrt.MinutenJeZelleBus) - 1e-9));
+        var minuten = Math.Max(1L, (long)Math.Ceiling((_gefahren / Stadt.Zelle * Stadt.Gehuhr.BusMinutenJeZelle) - 1e-9));
         _ausHalt = h.Nr;
         var ergebnis = Schreiben(() => Stadt.Mitfahrt(Ablauf, minuten, _einHalt, h.Nr));
         LetzteMitfahrt = (_gefahren, minuten, _einHalt, h.Nr);

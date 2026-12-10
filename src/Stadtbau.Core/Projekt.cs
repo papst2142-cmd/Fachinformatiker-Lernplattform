@@ -39,9 +39,11 @@ public sealed partial class Projekt
     /// (Weisung P12-381): nur eine Datei mit einem geaenderten Raum des Spiels (Schluessel „spiel:…“ in den Grundrissen oder im
     /// Verlauf); jede andere bleibt bitgleich. 8 seit S 0.77.0 (Welle G5a, Weisungen P12-576 c und P12-594): nur eine Datei mit
     /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf). 9 seit S 0.78.0 (Welle G5c,
-    /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf).
+    /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf). 10 seit S 0.81.0
+    /// (Weisungen P12-747 und P12-753): nur eine Datei, deren Uhr einen Nenner hat (13 Minuten je 105 Schritte); ein aelteres Werkzeug
+    /// wuerde ihn uebergehen und 13 Minuten je Schritt zeigen.
     /// </summary>
-    public const long FormatVersion = 9;
+    public const long FormatVersion = 10;
 
     /// <summary>
     /// Formatnummer beim Schreiben: 5 fuer eine leere Stadt groesser als 64 je Seite oder mit dem Teil "stadtdaten/stadtteile"
@@ -50,7 +52,8 @@ public sealed partial class Projekt
     /// Frage) steht dort maskiert (<c>\"arbeitsort\": </c>) und zaehlt darum nicht.
     /// </summary>
     internal static long FormatFuer(string aussenText, string verlaufText, (double Breite, double Hoehe)? leer = null, bool spielRaeume = false, bool texturen = false) =>
-        SenkeImText(aussenText) || SenkeImText(verlaufText) ? 9
+        aussenText.Contains(NennerSchluesselText, StringComparison.Ordinal) || verlaufText.Contains(NennerSchluesselText, StringComparison.Ordinal) ? 10
+        : SenkeImText(aussenText) || SenkeImText(verlaufText) ? 9
         : texturen || aussenText.Contains(TexturSchluessel, StringComparison.Ordinal) || verlaufText.Contains(TexturSchluessel, StringComparison.Ordinal)
             || verlaufText.Contains(BodenTexturSchluessel, StringComparison.Ordinal) ? 8
         : spielRaeume || verlaufText.Contains(SpielOrtSchluessel, StringComparison.Ordinal) ? 7
@@ -69,6 +72,9 @@ public sealed partial class Projekt
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\[\d+, \d+, -\d+\]")]
     private static partial System.Text.RegularExpressions.Regex SenkeMuster();
+
+    /// <summary>Nenner der Uhr als Schluessel im Text (S 0.81.0).</summary>
+    private const string NennerSchluesselText = "\"" + Gehuhr.NennerSchluessel + "\": ";
 
     /// <summary>Teil der Texturwahl der Haeuser in "aussen" und im Verlauf (S 0.77.0).</summary>
     private const string TexturSchluessel = "\"stadtdaten/" + Texturen.Schluessel + "\": ";
@@ -892,7 +898,7 @@ public sealed partial class Projekt
             throw new IOException("Ein Projekt mit diesem Namen gibt es schon.");
         }
         p._aussen = Aussen.Aus(f);
-        // W4b (Weisung P12-228 Punkt 2): eine Stadt-Datei wird als neue Stadt mit 1 Minute je Schritt geoeffnet
+        // W4b (Weisung P12-228 Punkt 2): eine Stadt-Datei wird als neue Stadt mit der Vorgabe-Uhr geoeffnet (seit S 0.81.0 13 Minuten je 105 Schritte)
         Aussen.UhrVorgabeSetzen(p._aussen);
         p.SpielortInnenAbgleichen();
         foreach (var ort in StadtDateiOhneInnenFuerTests.Value ? [] : p.Orte)

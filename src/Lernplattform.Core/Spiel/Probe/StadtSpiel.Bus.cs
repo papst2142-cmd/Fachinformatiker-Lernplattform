@@ -68,9 +68,9 @@ public sealed partial class StadtSpiel
         if (ImFreien && !ImInnenraum && Szene.Ort(ziel) is { } o)
         {
             var weg = Szene.LaufWeg((FigurX, FigurZ), (o.StehX, o.StehZ));
-            return weg.Count == 0 ? null : Schritte(weg) * Stadt.MinutenJeSchritt;
+            return weg.Count == 0 ? null : Stadt.Gehminuten(FussVorher, Schritte(weg));
         }
-        return Jetzt.Ort != ziel && Stadt.Weg(Jetzt.Ort, ziel) is { } w ? w.Schritte * Stadt.MinutenJeSchritt : null;
+        return Jetzt.Ort != ziel && Stadt.Weg(Jetzt.Ort, ziel) is { } w ? Stadt.Gehminuten(FussVorher, w.Schritte) : null;
     }
 
     /// <summary>Die beste Busfahrt zum Ort oder null (keine Linie, kein Weg, schon da).</summary>
@@ -81,7 +81,7 @@ public sealed partial class StadtSpiel
             return null;
         }
         return Busfahrt.Planen(linie, Szene.Haltestellen, Szene.Laufraster, start, (o.StehX, o.StehZ), Stadt.Zelle,
-            Stadt.MinutenJeSchritt, Jetzt.Uhr, Stadt.Beginn);
+            Stadt.Gehuhr, FussVorher, Jetzt.Uhr, Stadt.Beginn);
     }
 
     /// <summary>Zeiten fuer die Ortsliste: zu Fuss und mit dem Bus, nur wenn der Bus weniger Minuten braucht, sonst null.</summary>
@@ -98,7 +98,7 @@ public sealed partial class StadtSpiel
     /// Faden genommen). Damit rechnet <see cref="BusLohntAus"/> dasselbe auch im Hintergrund: Szene, Laufraster (sperrt sich
     /// selbst), Stadt-Wege und Merker (sperrt sich selbst) aendern sich dabei nicht.
     /// </summary>
-    private sealed record BusLage(StadtSzene Szene, Buslinie.Linie? Linie, bool Frei, float X, float Z, string Ort, long Uhr, Busfahrt.Merker? Merker);
+    private sealed record BusLage(StadtSzene Szene, Buslinie.Linie? Linie, bool Frei, float X, float Z, string Ort, long Uhr, Busfahrt.Merker? Merker, long Vorher);
 
     private BusLage BusLageJetzt()
     {
@@ -116,7 +116,7 @@ public sealed partial class StadtSpiel
                 merker = BusMerker((hier.StehX, hier.StehZ));
             }
         }
-        return new BusLage(Szene, linie, frei, FigurX, FigurZ, Jetzt.Ort, Jetzt.Uhr, merker);
+        return new BusLage(Szene, linie, frei, FigurX, FigurZ, Jetzt.Ort, Jetzt.Uhr, merker, FussVorher);
     }
 
     private (long ZuFuss, long Bus)? BusLohntAus(BusLage lage, string ziel)
@@ -124,7 +124,7 @@ public sealed partial class StadtSpiel
         if (!lage.Frei)
         {
             // an einem Ort (vor der Tuer oder drinnen): dieselbe Rechnung, die das Werkzeug fuer jeden Weg nutzt
-            return lage.Linie is null || lage.Szene.Ort(lage.Ort) is null ? null : BusLohntVon(lage.Szene, lage.Linie, lage.Ort, ziel, lage.Uhr, lage.Merker);
+            return lage.Linie is null || lage.Szene.Ort(lage.Ort) is null ? null : BusLohntVon(lage.Szene, lage.Linie, lage.Ort, ziel, lage.Uhr, lage.Merker, lage.Vorher);
         }
         if (lage.Linie is not { } linie || lage.Szene.Ort(ziel) is not { } o)
         {
@@ -137,10 +137,10 @@ public sealed partial class StadtSpiel
         {
             return null;
         }
-        var fuss = (long)Math.Ceiling((Wegsuche.Laenge(start, weg) / Stadt.Zelle) - 1e-9) * Stadt.MinutenJeSchritt;
+        var fuss = Stadt.Gehminuten(lage.Vorher, (long)Math.Ceiling((Wegsuche.Laenge(start, weg) / Stadt.Zelle) - 1e-9));
         // wie BusPlan(ziel), nur mit gemerkten Wegen zu Fuss
         if (Busfahrt.Planen(linie, lage.Szene.Haltestellen, lage.Szene.Laufraster, start, (o.StehX, o.StehZ), Stadt.Zelle,
-            Stadt.MinutenJeSchritt, lage.Uhr, Stadt.Beginn, lage.Merker) is not { } plan || plan.Minuten >= fuss)
+            Stadt.Gehuhr, lage.Vorher, lage.Uhr, Stadt.Beginn, lage.Merker) is not { } plan || plan.Minuten >= fuss)
         {
             return null;
         }
@@ -232,14 +232,16 @@ public sealed partial class StadtSpiel
     /// Welle A 0.83.0: <paramref name="merker"/> (nur die Karte „Laufzeiten“ des Werkzeugs, je Spiel einer) merkt sich die
     /// Wege zu Fuss zwischen Tuer und Haltestelle; das Ergebnis bleibt gleich.
     /// </remarks>
-    public (long ZuFuss, long Bus)? BusLohntVon(string von, string ziel, long uhr, Busfahrt.Merker? merker = null) =>
-        Linie is { } linie ? BusLohntVon(Szene, linie, von, ziel, uhr, merker) : null;
+    /// <remarks>Welle A 1.59.0 (Weisung P12-747): <paramref name="vorher"/> = heute schon gegangene Schritte (Gehuhr ohne Drift;
+    /// das Werkzeug rechnet ab Tagesbeginn mit 0).</remarks>
+    public (long ZuFuss, long Bus)? BusLohntVon(string von, string ziel, long uhr, Busfahrt.Merker? merker = null, long vorher = 0) =>
+        Linie is { } linie ? BusLohntVon(Szene, linie, von, ziel, uhr, merker, vorher) : null;
 
-    private (long ZuFuss, long Bus)? BusLohntVon(StadtSzene szene, Buslinie.Linie linie, string von, string ziel, long uhr, Busfahrt.Merker? merker)
+    private (long ZuFuss, long Bus)? BusLohntVon(StadtSzene szene, Buslinie.Linie linie, string von, string ziel, long uhr, Busfahrt.Merker? merker, long vorher)
     {
-        if (MinutenVon(von, ziel) is not { } fuss || szene.Ort(von) is not { } a || szene.Ort(ziel) is not { } b
+        if (MinutenVon(von, ziel, vorher) is not { } fuss || szene.Ort(von) is not { } a || szene.Ort(ziel) is not { } b
             || Busfahrt.Planen(linie, szene.Haltestellen, szene.Laufraster, (a.StehX, a.StehZ), (b.StehX, b.StehZ), Stadt.Zelle,
-                Stadt.MinutenJeSchritt, uhr, Stadt.Beginn, merker) is not { } plan || plan.Minuten >= fuss)
+                Stadt.Gehuhr, vorher, uhr, Stadt.Beginn, merker) is not { } plan || plan.Minuten >= fuss)
         {
             return null;
         }
@@ -247,8 +249,11 @@ public sealed partial class StadtSpiel
     }
 
     /// <summary>Minuten zu Fuss von Tuer zu Tuer (<see cref="Stadt.Weg"/>), null = kein Weg oder derselbe Ort.</summary>
-    public long? MinutenVon(string von, string ziel) =>
-        von != ziel && Stadt.Weg(von, ziel) is { } w ? w.Schritte * Stadt.MinutenJeSchritt : null;
+    public long? MinutenVon(string von, string ziel, long vorher = 0) =>
+        von != ziel && Stadt.Weg(von, ziel) is { } w ? Stadt.Gehminuten(vorher, w.Schritte) : null;
+
+    /// <summary>Welle A 1.59.0 (Weisung P12-747): die heute schon gegangenen Fussschritte (fuer die Gehuhr ohne Drift).</summary>
+    private long FussVorher => Stadt.SchritteHeute(Ablauf.Stand);
 
     /// <summary>Mit dem Bus zum Ort: Ereignis schreiben (Uhr springt), dann zur Haltestelle, fahren, zum Ziel gehen.</summary>
     public StadtGrund MitBusZu(string ziel) => Gemessen(() => MitBusZuOrt(ziel));

@@ -37,16 +37,19 @@ public sealed class StadtFassung
     /// (Abschnitt <see cref="SpielRaumErsatz.Abschnitt"/>); jede andere Datei bleibt bitgleich. 6 seit Welle G5a (A 1.50.0 /
     /// S 0.77.0, Weisungen P12-576 c und P12-594): nur eine Stadt mit Texturwahl aus dem Werkzeug (<c>stadtdaten.texturen</c>
     /// oder ein Raum mit <c>bodentextur</c>, <see cref="Texturen.HatWahl"/>). 7 seit Welle G5c (A 1.51.0 / S 0.78.0, Weisung P12-619
-    /// Punkt 3): nur eine Stadt mit einer Senke im Gelaende (gemalte Hoehe unter 0, <see cref="Gelaende.HatSenke"/>).
+    /// Punkt 3): nur eine Stadt mit einer Senke im Gelaende (gemalte Hoehe unter 0, <see cref="Gelaende.HatSenke"/>). 8 seit Welle
+    /// A 1.59.0 / S 0.81.0 (Weisungen P12-747 und P12-753): nur eine Stadt, deren Uhr einen Nenner hat (<c>stadtdaten.uhr</c> mit
+    /// <see cref="Spiel.Probe.Gehuhr.NennerSchluessel"/>, z. B. 13 Minuten je 105 Schritte); ein aelteres Programm wuerde den Nenner
+    /// still uebergehen und 13 Minuten je Schritt rechnen, darum lehnt es die Datei klar ab.
     /// </summary>
-    public const long FormatVersion = 7;
+    public const long FormatVersion = 8;
 
     /// <summary>
-    /// Formatnummer, die eine Datei bekommt: 7 mit einer Senke, sonst 6 mit Texturwahl oder gebackenem Licht (Abschnitt "licht", G5b), sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
+    /// Formatnummer, die eine Datei bekommt: 8 mit Nenner der Uhr, sonst 7 mit einer Senke, sonst 6 mit Texturwahl oder gebackenem Licht (Abschnitt "licht", G5b), sonst 5 mit geaenderten Raeumen des Spiels, sonst 4 bei einer Paket-Stadt, sonst 3 bei einer Karte groesser als 64 oder mit
     /// Stadtteil-Namen, sonst 2 mit Arbeitsort, sonst 1 (bitgleich wie vorher).
     /// </summary>
     public static long FormatFuer(PyObjekt? stadtdaten, PyObjekt? karte, object? innenraeume = null, bool licht = false) =>
-        Gelaende.HatSenke(stadtdaten) ? 7 : licht || Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
+        Spiel.Probe.Gehuhr.HatNenner(stadtdaten) ? 8 : Gelaende.HatSenke(stadtdaten) ? 7 : licht || Texturen.HatWahl(stadtdaten, innenraeume) ? 6 : SpielRaumErsatz.Hat(stadtdaten) ? 5 : StadtPaket.Hat(stadtdaten) ? 4 :
         Stadtteile.GrosseKarte(karte) || Stadtteile.HatNamen(stadtdaten) ? 3 : Questebene.HatArbeitsort(stadtdaten) ? 2 : 1;
 
     /// <summary>Dateiendung der Fassungen und Exporte.</summary>

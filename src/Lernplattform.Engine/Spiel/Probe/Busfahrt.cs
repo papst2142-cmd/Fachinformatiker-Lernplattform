@@ -5,9 +5,9 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// Rechnet ohne Oberflaeche und ohne Zufall, auf allen Geraeten gleich:
 /// <list type="bullet">
 /// <item>zu Fuss zur Einstiegs-Haltestelle und von der Ausstiegs-Haltestelle zum Ziel ueber das Laufraster der Stadt, je
-/// angefangene Zelle ein Schritt (wie jeder freie Weg), je Schritt <c>minutenJeSchritt</c>;</item>
+/// angefangene Zelle ein Schritt (wie jeder freie Weg), Minuten nach der <see cref="Gehuhr"/> der Stadt;</item>
 /// <item>fahren: Weg der Front auf der Spur der Buslinie von Haltestelle zu Haltestelle, je Zelle
-/// <see cref="MinutenJeZelleBus"/> (4 × so schnell wie zu Fuss);</item>
+/// <see cref="Gehuhr.BusMinutenJeZelle"/> (alte Fassungen <see cref="MinutenJeZelleBus"/>; doppelt so schnell wie zu Fuss);</item>
 /// <item>warten: der Takt ist der Umlauf geteilt durch die Zahl der Busse (<see cref="Buslinie.Busse"/>), die Abfahrt an
 /// einer Haltestelle folgt aus der Lage des ersten Busses beim Tagesbeginn; gewartet wird von der Ankunft an der Haltestelle
 /// bis zur naechsten Abfahrt.</item>
@@ -17,7 +17,7 @@ namespace Lernplattform.Core.Spiel.Probe;
 /// </summary>
 public static class Busfahrt
 {
-    /// <summary>Minuten je Zelle im Bus (zu Fuss 2 Minuten je Schritt, der Bus 4 × so schnell).</summary>
+    /// <summary>Minuten je Zelle im Bus bis A 1.58.0 und fuer Staedte ohne Nenner der Uhr (zu Fuss 1 Minute je Schritt, der Bus doppelt so schnell).</summary>
     public const double MinutenJeZelleBus = 0.5;
 
     /// <summary>Hoechstens so lange dauert die Fahrt im Zeitraffer (Nico 5a); Antippen ueberspringt.</summary>
@@ -47,11 +47,13 @@ public static class Busfahrt
     /// <summary>
     /// Die beste Fahrt von <paramref name="start"/> zu <paramref name="ziel"/>; null ohne Linie, ohne zwei erreichbare
     /// Haltestellen oder ohne Weg zu Fuss. <paramref name="uhr"/> = Uhr beim Losgehen, <paramref name="beginn"/> = Beginn
-    /// des Tages (Minuten).
+    /// des Tages (Minuten). Welle A 1.59.0 (Weisung P12-747/753): zu Fuss nach <paramref name="gehuhr"/> ab den heute schon
+    /// gegangenen <paramref name="vorher"/> Schritten (ohne Drift), im Bus <see cref="Gehuhr.BusMinutenJeZelle"/>.
     /// </summary>
     public static Plan? Planen(Buslinie.Linie? linie, IReadOnlyList<Haltestelle> haltestellen, Wegsuche raster,
-        (double X, double Y) start, (double X, double Y) ziel, double zelle, long minutenJeSchritt, long uhr, long beginn, Merker? merker = null)
+        (double X, double Y) start, (double X, double Y) ziel, double zelle, Gehuhr gehuhr, long vorher, long uhr, long beginn, Merker? merker = null)
     {
+        var busJeZelle = gehuhr.BusMinutenJeZelle;
         if (linie is null || linie.Spur.Count < 3 || linie.Halte.Count < 2 || zelle <= 0)
         {
             return null;
@@ -62,8 +64,8 @@ public static class Busfahrt
             return null;
         }
         var laenge = busse[0].Laenge;
-        var umlauf = laenge / zelle * MinutenJeZelleBus;
-        var takt = Math.Min(TaktHoechstens, umlauf / busse.Count);
+        var umlauf = laenge / zelle * busJeZelle;
+        var takt = Math.Min(gehuhr.TaktHoechstens, umlauf / busse.Count);
         var startWeg = busse[0].Weg;
         // je Haltestelle der Linie: Weg zu Fuss hin und zurueck (einmal gerechnet)
         var halte = linie.Halte.Select(h => (h.Front, Nr: h.Haltestelle, Punkt: Wartepunkt(haltestellen, h.Haltestelle))).ToList();
@@ -83,14 +85,24 @@ public static class Busfahrt
                     continue;
                 }
                 var schritte = checked(zuFussHin.Schritte + zuFussWeg.Schritte);
-                var minutenFuss = checked(schritte * minutenJeSchritt);
+                var minutenFuss = gehuhr.Kosten(vorher, schritte);
                 // Abfahrt: der erste Bus steht bei Tagesbeginn auf startWeg; die Front erreicht die Haltestelle nach
                 // (Front - Weg) mod Laenge, danach alle takt Minuten ein Bus
-                var ankunft = (double)checked(uhr + (zuFussHin.Schritte * minutenJeSchritt) - beginn);
-                var erste = Mod(halte[a].Front - startWeg, laenge) / zelle * MinutenJeZelleBus;
-                var warten = (long)Math.Ceiling(Mod(erste - ankunft, takt) - 1e-9);
+                var ankunft = (double)checked(uhr + gehuhr.Kosten(vorher, zuFussHin.Schritte) - beginn);
+                var erste = Mod(halte[a].Front - startWeg, laenge) / zelle * busJeZelle;
+                var wartenGenau = Mod(erste - ankunft, takt);
+                var warten = (long)Math.Ceiling(wartenGenau - 1e-9);
                 var strecke = Mod(halte[b].Front - halte[a].Front, laenge);
-                var fahrt = (long)Math.Ceiling((strecke / zelle * MinutenJeZelleBus) - 1e-9);
+                var fahrtGenau = strecke / zelle * busJeZelle;
+                var fahrt = (long)Math.Ceiling(fahrtGenau - 1e-9);
+                if (gehuhr.Schritte > 1)
+                {
+                    // Welle A 1.59.0 (Weisung P12-753): bei der langsameren Uhr sind Warten und Fahrt nur wenige Minuten; je fuer
+                    // sich aufgerundet verlore der Bus bis zu 2 Minuten. Darum Warten abgerundet und die Fahrt bis zur aufgerundeten
+                    // Summe (Summe = Warten und Fahrt zusammen aufgerundet); ohne Nenner wie bisher
+                    warten = (long)Math.Floor(wartenGenau + 1e-9);
+                    fahrt = checked((long)Math.Ceiling(wartenGenau + fahrtGenau - 1e-9) - warten);
+                }
                 var minuten = checked(minutenFuss + warten + fahrt);
                 if (bester is null || minuten < bester.Minuten)
                 {
