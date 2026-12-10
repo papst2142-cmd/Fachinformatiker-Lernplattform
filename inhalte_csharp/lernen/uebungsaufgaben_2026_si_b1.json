@@ -34,7 +34,8 @@
        "Sicherungen sichern und vom Netz trennen",
        "Incident-Response-Team bzw. Notfallverantwortliche aktivieren",
        "Vorfall dokumentieren und Beweise sichern",
-       "keine Lösegeldzahlung ohne Abstimmung"
+       "keine Lösegeldzahlung ohne Abstimmung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -344,7 +345,8 @@
        "RAID 6 statt RAID 5 einsetzen",
        "Platten aus verschiedenen Chargen verwenden",
        "Plattenzustand (SMART) überwachen und Warnungen per E-Mail senden",
-       "vor dem Rebuild prüfen, dass die letzte Datensicherung vollständig ist"
+       "vor dem Rebuild prüfen, dass die letzte Datensicherung vollständig ist",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -427,7 +429,8 @@
        "betroffene Konten auf Missbrauch prüfen (Anmeldungen, Weiterleitungen)",
        "IT-Sicherheitsteam informieren",
        "alle Mitarbeiter warnen",
-       "Absender und Link im Mailfilter sperren"
+       "Absender und Link im Mailfilter sperren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -447,7 +450,8 @@
        "Zeitdruck oder Drohung",
        "allgemeine Anrede",
        "Rechtschreibfehler",
-       "Aufforderung zur Eingabe von Zugangsdaten"
+       "Aufforderung zur Eingabe von Zugangsdaten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -636,7 +640,8 @@
        "Kosten durch Ausfallzeiten",
        "Software-Lizenzen",
        "Entsorgung bzw. Restwert",
-       "Stellfläche im Serverraum"
+       "Stellfläche im Serverraum",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -924,7 +929,8 @@
        "Backupsystem nicht in der Domäne",
        "MFA für die Backupverwaltung",
        "Offline-Kopie",
-       "Löschschutz mit Wartezeit"
+       "Löschschutz mit Wartezeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -985,7 +991,8 @@
        "Zeitdruck bzw. Stress",
        "Hilfsbereitschaft",
        "Angst vor Fehlern oder Ärger",
-       "Vertrauen in bekannte Firmennamen"
+       "Vertrauen in bekannte Firmennamen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1097,7 +1104,8 @@
        "MFA für Administratoren",
        "persönliche Administratorkonten statt gemeinsamer Passwörter",
        "regelmäßige Awareness-Schulungen",
-       "Liste der Ansprechpartner beim Dienstleister mit Rückrufnummern"
+       "Liste der Ansprechpartner beim Dienstleister mit Rückrufnummern",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1355,7 +1363,8 @@
        "Controller-Cache mit Akku- oder Flash-Schutz",
        "Überwachung der Plattenwerte (SMART) mit Alarm",
        "regelmäßige Datensicherung",
-       "Wartungsvertrag mit kurzer Reaktionszeit"
+       "Wartungsvertrag mit kurzer Reaktionszeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1468,7 +1477,8 @@
        "geringere Hardware- und Wartungskosten",
        "Snapshots vor Änderungen",
        "neue Server schneller bereitstellen",
-       "VMs lassen sich leicht auf neue Hardware verschieben"
+       "VMs lassen sich leicht auf neue Hardware verschieben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1588,7 +1598,8 @@
        "Hochverfügbarkeit mit automatischem Neustart der VMs (HA/Failover)",
        "Replikation der VMs auf einen zweiten Host",
        "regelmäßige Sicherung der VMs",
-       "redundante Netzteile und USV"
+       "redundante Netzteile und USV",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1762,7 +1773,8 @@
        "mindestens alle 4 Stunden sichern (inkrementell)",
        "Snapshots in kurzen Abständen",
        "laufende Sicherung der Datenbank-Transaktionsprotokolle",
-       "Replikation auf einen zweiten Server"
+       "Replikation auf einen zweiten Server",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -1800,7 +1812,8 @@
        "Geräte gehören dem Büro und können länger genutzt oder verkauft werden",
        "keine Zinsanteile bzw. Gebühren des Leasinggebers",
        "Restwert bleibt beim Büro",
-       "keine Bindung an einen Vertrag"
+       "keine Bindung an einen Vertrag",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1818,7 +1831,8 @@
        "keine hohe einmalige Ausgabe, Kapital bleibt frei",
        "gleichbleibende, planbare Raten",
        "Raten sind als Aufwand absetzbar",
-       "nach Vertragsende leicht neue Geräte"
+       "nach Vertragsende leicht neue Geräte",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -1959,7 +1973,8 @@
        "Einrichtung und Verteilung der Software",
        "Support und Reparatur",
        "Entsorgung bzw. Datenlöschung am Ende",
-       "Zinsen bzw. entgangene Zinsen auf das eingesetzte Geld"
+       "Zinsen bzw. entgangene Zinsen auf das eingesetzte Geld",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2143,7 +2158,8 @@
        "Zahlungsbedingungen",
        "Gültigkeit des Angebots (Bindefrist)",
        "Gewährleistung bzw. Wartung",
-       "Ansprechpartner"
+       "Ansprechpartner",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -2180,7 +2196,8 @@
       "loesung": [
        "Product Owner",
        "Scrum Master",
-       "Entwicklungsteam (Developers)"
+       "Entwicklungsteam (Developers)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2551,7 +2568,8 @@
        "Punkteskala mit klaren Kriterien beschreiben",
        "mehrere Personen bewerten lassen",
        "Sensitivitätsbetrachtung mit anderen Gewichten",
-       "Bewertung schriftlich begründen"
+       "Bewertung schriftlich begründen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -2572,7 +2590,8 @@
        "Hochverfügbarkeit (Cluster)",
        "Laufzeit der Sicherheitsupdates bzw. Lizenzen",
        "Protokollierung und Berichte",
-       "zentrale Verwaltung"
+       "zentrale Verwaltung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3040,7 +3059,8 @@
        "Zugriff nur von bekannten IP-Adressen erlauben",
        "betroffene Funktion abschalten",
        "Workaround des Herstellers umsetzen",
-       "Protokolle verstärkt überwachen"
+       "Protokolle verstärkt überwachen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3081,7 +3101,8 @@
        "neue oder geänderte Konten",
        "ungewöhnliche Verbindungen nach außen",
        "vom Hersteller genannte Indicators of Compromise",
-       "geänderte Dateien oder Konfiguration"
+       "geänderte Dateien oder Konfiguration",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3121,7 +3142,8 @@
        "Warnmeldungen des BSI (CERT-Bund)",
        "Sicherheitshinweise des Herstellers",
        "CVE-Datenbank",
-       "Mailinglisten oder Newsletter zu Sicherheitslücken"
+       "Mailinglisten oder Newsletter zu Sicherheitslücken",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3462,7 +3484,8 @@
        "Löschfristen festlegen und alte Daten löschen",
        "Deduplizierung",
        "Kompression",
-       "Speicher-Tiering"
+       "Speicher-Tiering",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3706,7 +3729,8 @@
        "Arbeitsspeicher für den Hypervisor selbst",
        "Wachstum bzw. neue VMs",
        "Spitzenlast einzelner VMs",
-       "Reserve für Wartung eines zweiten Hosts"
+       "Reserve für Wartung eines zweiten Hosts",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -3859,7 +3883,8 @@
        "eigener Aufwand und Wissen für die Administration",
        "Skalierbarkeit",
        "Abhängigkeit vom Anbieter",
-       "Internetanbindung als Voraussetzung"
+       "Internetanbindung als Voraussetzung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -3961,7 +3986,8 @@
        "Mit welchen Programmen arbeiten Sie täglich?",
        "Wie viele Mitarbeiter arbeiten an den Geräten?",
        "Welche Pläne haben Sie für die nächsten Jahre?",
-       "Wie sichern Sie heute Ihre Daten?"
+       "Wie sichern Sie heute Ihre Daten?",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4008,7 +4034,8 @@
       "loesung": [
        "nur 4 GB Arbeitsspeicher, das CAD-Programm braucht 16 GB",
        "Festplatte (HDD) statt SSD",
-       "Rechner sind sieben Jahre alt"
+       "Rechner sind sieben Jahre alt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4150,7 +4177,8 @@
        "Sprint Planning",
        "Daily Scrum",
        "Sprint Review",
-       "Sprint Retrospektive"
+       "Sprint Retrospektive",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4264,7 +4292,8 @@
       "loesung": [
        "Product Backlog",
        "Sprint Backlog",
-       "Inkrement"
+       "Inkrement",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -4304,7 +4333,8 @@
        "Umfang ermitteln",
        "alle Passwörter zurücksetzen",
        "Sitzungen ungültig machen",
-       "nach weiteren Hintertüren suchen"
+       "nach weiteren Hintertüren suchen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4392,7 +4422,8 @@
        "Eingaben prüfen",
        "Datenbankbenutzer mit minimalen Rechten",
        "Web Application Firewall als zusätzliche Schicht",
-       "Code-Reviews und Penetrationstests"
+       "Code-Reviews und Penetrationstests",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4575,7 +4606,8 @@
        "Gültigkeitszeitraum",
        "Signatur der CA",
        "Adresse der Sperrliste bzw. des OCSP-Dienstes",
-       "Seriennummer"
+       "Seriennummer",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4690,7 +4722,8 @@
        "starke Cipher Suites mit Forward Secrecy",
        "HSTS aktivieren",
        "vollständige Zertifikatskette ausliefern",
-       "HTTP auf HTTPS umleiten"
+       "HTTP auf HTTPS umleiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4909,7 +4942,8 @@
        "Nutzer informieren und vor Wiederverwendung des Passworts warnen",
        "Lücke schließen",
        "Sitzungen ungültig machen",
-       "Anmeldungen überwachen"
+       "Anmeldungen überwachen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -4949,7 +4983,8 @@
        "größere Mindestlänge (z. B. 12 Zeichen)",
        "Passphrasen aus mehreren Wörtern",
        "Abgleich mit Listen bekannter Passwörter",
-       "Sperre bzw. Verzögerung nach Fehlversuchen"
+       "Sperre bzw. Verzögerung nach Fehlversuchen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5014,7 +5049,8 @@
        "EDR bzw. Virenschutz",
        "Proxy bzw. DNS",
        "wichtige Netzwerkgeräte",
-       "Cloud-Dienste"
+       "Cloud-Dienste",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5033,7 +5069,8 @@
        "Admin-Anmeldung zu ungewöhnlicher Zeit oder aus dem Ausland",
        "neue Mitglieder in Admin-Gruppen",
        "abgeschalteter Virenschutz",
-       "auffällige Datenabflüsse"
+       "auffällige Datenabflüsse",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5079,7 +5116,8 @@
        "manipulationssichere Speicherung",
        "verschlüsselte Übertragung",
        "ausreichender Speicherplatz",
-       "Sicherung der Logs"
+       "Sicherung der Logs",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5231,7 +5269,8 @@
        "keine Auswertung einzelner Personen gegenüber Vorgesetzten",
        "nach einem Klick sofort eine kurze Lernseite zeigen",
        "realistische Szenarien mit steigender Schwierigkeit",
-       "einfache Meldefunktion im Mailprogramm"
+       "einfache Meldefunktion im Mailprogramm",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5345,7 +5384,8 @@
        "Zeitdruck oder Drohung",
        "Link führt auf eine fremde Adresse",
        "unerwarteter Anhang",
-       "Aufforderung zur Eingabe von Zugangsdaten"
+       "Aufforderung zur Eingabe von Zugangsdaten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -5521,7 +5561,8 @@
       "loesung": [
        "Risiko vermeiden",
        "Risiko übertragen (z. B. Versicherung)",
-       "Risiko bewusst akzeptieren"
+       "Risiko bewusst akzeptieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5670,7 +5711,8 @@
        "Verschlüsselung (BitLocker To Go) per Richtlinie erzwingen",
        "unbekannte Geräte per Gerätesteuerung sperren",
        "Datenaustausch bevorzugt über gesicherte Cloud-Freigaben",
-       "Nutzung protokollieren"
+       "Nutzung protokollieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5783,7 +5825,8 @@
        "eigene Switches für iSCSI",
        "eigene VLANs für iSCSI",
        "eigene Subnetze ohne Routing ins LAN",
-       "eigene physische Netzwerkports"
+       "eigene physische Netzwerkports",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -5897,7 +5940,8 @@
        "Flow Control nach Herstellerempfehlung",
        "CHAP-Authentifizierung",
        "Zugriff auf die LUNs nur für die IQNs der Hosts",
-       "Verwaltungszugang des Speichersystems in einem eigenen Netz"
+       "Verwaltungszugang des Speichersystems in einem eigenen Netz",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -6011,7 +6055,8 @@
        "Hypervisor routet nicht zwischen den VLANs",
        "DMZ-VM hat nur eine Netzwerkkarte im VLAN 20",
        "Verkehr zwischen VLANs nur über die Firewall",
-       "Verwaltungsnetz für VMs nicht erreichbar"
+       "Verwaltungsnetz für VMs nicht erreichbar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6235,7 +6280,8 @@
        "Anmeldedienst (z. B. Domain Controller) ist dort erreichbar",
        "Netzverbindung der Arbeitsplätze zum zweiten Standort",
        "Umschaltung ist dokumentiert",
-       "Umschaltung wird regelmäßig getestet"
+       "Umschaltung wird regelmäßig getestet",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -6359,7 +6405,8 @@
        "Wartungsfenster",
        "Ansprechpartner und Eskalation",
        "Mitwirkungspflichten des Kunden",
-       "Laufzeit und Kündigung"
+       "Laufzeit und Kündigung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -6894,7 +6941,8 @@
        "beim Anbieter eskalieren",
        "Auftraggeber informieren und Termine anpassen",
        "künftig die Leitung früher beauftragen (parallel zum Konzept)",
-       "Inbetriebnahme so weit wie möglich vorbereiten"
+       "Inbetriebnahme so weit wie möglich vorbereiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7330,7 +7378,8 @@
        "Ersatzplatte liegt im Lager",
        "Überwachung meldet Ausfälle sofort",
        "jemand kann die Platte zeitnah tauschen",
-       "Schreibleistung reicht für die Anwendungen"
+       "Schreibleistung reicht für die Anwendungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -7699,7 +7748,8 @@
        "zusätzlicher SSD-Cache",
        "wichtige Volumes fest auf der SSD-Stufe halten (Pinning)",
        "Verschiebung häufiger ausführen",
-       "vor bekannten Spitzen Daten vorab verschieben"
+       "vor bekannten Spitzen Daten vorab verschieben",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7864,7 +7914,8 @@
        "redundante Netzteile",
        "redundante Netzwerkanschlüsse",
        "Replikation auf ein zweites System",
-       "Wartungsvertrag mit kurzer Reaktionszeit"
+       "Wartungsvertrag mit kurzer Reaktionszeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -7977,7 +8028,8 @@
        "verlustfreies, eigenes Speichernetz",
        "sehr niedrige Latenz",
        "vollständig vom LAN getrennt, keine Störung durch anderen Verkehr",
-       "kleinere Angriffsfläche"
+       "kleinere Angriffsfläche",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -7995,7 +8047,8 @@
        "teure HBAs",
        "teure FC-Switches",
        "eigenes Fachwissen nötig (Zoning, WWN)",
-       "eigene Verkabelung"
+       "eigene Verkabelung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8159,7 +8212,8 @@
        "verschlüsselte Datenbanken",
        "von Ransomware verschlüsselte Dateien",
        "PDF-Dateien mit eingebetteten Bildern",
-       "(Unveränderte Kopien solcher Dateien in späteren Vollsicherungen werden dagegen weiter dedupliziert.)"
+       "(Unveränderte Kopien solcher Dateien in späteren Vollsicherungen werden dagegen weiter dedupliziert.)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8397,7 +8451,8 @@
        "gelöschte Dateien schnell wiederherstellen",
        "Vorgängerversionen für die Mitarbeiter",
        "Stand vor Updates sichern",
-       "konsistenter Stand für die Datensicherung"
+       "konsistenter Stand für die Datensicherung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -8436,7 +8491,8 @@
        "2: auf zwei verschiedenen Medien bzw. Systemen",
        "1: eine Kopie außer Haus",
        "1: eine Kopie offline oder unveränderbar",
-       "0: null Fehler bei der geprüften Wiederherstellung"
+       "0: null Fehler bei der geprüften Wiederherstellung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -8714,7 +8770,8 @@
        "lange haltbar",
        "günstig je TB",
        "als WORM-Band unveränderbar",
-       "leicht außer Haus zu bringen"
+       "leicht außer Haus zu bringen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -9281,7 +9338,8 @@
        "gleiche Netzwerke und VLANs auf beiden Hosts",
        "genug freie Ressourcen auf dem Zielhost",
        "eigenes, schnelles Migrationsnetz",
-       "keine lokal eingebundenen Geräte wie USB-Dongles oder lokale ISO-Dateien"
+       "keine lokal eingebundenen Geräte wie USB-Dongles oder lokale ISO-Dateien",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -9469,7 +9527,8 @@
       },
       "loesung": [
        "Namespaces",
-       "cgroups (Control Groups)"
+       "cgroups (Control Groups)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -9707,7 +9766,8 @@
        "Zugriffslizenzen (CALs) für Benutzer oder Geräte",
        "RDS-CALs für Remotedesktop",
        "Übertragung auf andere Hardware nur alle 90 Tage ohne Zusatzrechte",
-       "Software Assurance für flexible Übertragung"
+       "Software Assurance für flexible Übertragung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -9855,7 +9915,8 @@
       "loesung": [
        "schnelle SSDs",
        "Desktops vor Kursbeginn automatisch gestaffelt starten",
-       "Lese-Cache im Speichersystem bzw. Host"
+       "Lese-Cache im Speichersystem bzw. Host",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10071,7 +10132,8 @@
        "technische und organisatorische Maßnahmen des Anbieters",
        "SLA und Verfügbarkeit",
        "Kosten",
-       "Ausstiegsstrategie gegen Abhängigkeit"
+       "Ausstiegsstrategie gegen Abhängigkeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10294,7 +10356,8 @@
        "öffentliche IP-Adressen",
        "Backup und Snapshots",
        "Betriebssystemlizenzen",
-       "Supportverträge"
+       "Supportverträge",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10459,7 +10522,8 @@
        "mit Name, Datum und Zweck beschriften",
        "Alarm für alte Snapshots",
        "Füllstand der Datenspeicher überwachen (Warnung ab 80 %)",
-       "Snapshots sind kein Backup"
+       "Snapshots sind kein Backup",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -10614,7 +10678,8 @@
        "SSH-Hostschlüssel löschen",
        "feste Netzwerk- und MAC-Zuordnungen entfernen",
        "Logs und Befehlshistorie bereinigen",
-       "cloud-init für Hostname, IP-Adresse, Benutzer und SSH-Schlüssel einrichten"
+       "cloud-init für Hostname, IP-Adresse, Benutzer und SSH-Schlüssel einrichten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -10801,7 +10866,8 @@
        "eigene Admin-Arbeitsplätze (PAW)",
        "NTLM einschränken",
        "Gruppe Protected Users",
-       "lokale Admin-Konten für Netzwerkanmeldung sperren"
+       "lokale Admin-Konten für Netzwerkanmeldung sperren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -11018,7 +11084,8 @@
        "verschiedene Anbieter",
        "getrennte Hauseinführungen bzw. Kabelwege",
        "unterschiedliche Technik (z. B. Glasfaser und Mobilfunk)",
-       "eigene USV für die Router"
+       "eigene USV für die Router",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -11209,7 +11276,8 @@
        "MFA für die Hypervisor-Verwaltung",
        "verschlüsselte Sicherungen",
        "Protokollierung der Admin-Zugriffe",
-       "zeitnahes Patchen des Hypervisors"
+       "zeitnahes Patchen des Hypervisors",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11273,7 +11341,8 @@
        "IOCs des Herstellers in Logs, EDR und Firewall suchen",
        "Passwort des Dienstkontos ändern und Konto sperren",
        "alle Server und Domänencontroller prüfen",
-       "Meldepflichten prüfen"
+       "Meldepflichten prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11454,7 +11523,8 @@
        "Passwort zurücksetzen",
        "neu registrierte MFA-Methoden entfernen",
        "Weiterleitungs- und Posteingangsregeln löschen",
-       "Anmeldeprotokolle auswerten"
+       "Anmeldeprotokolle auswerten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11472,7 +11542,8 @@
        "Buchhaltung und Lieferanten warnen",
        "Zahlungen mit geänderter Bankverbindung stoppen",
        "Datenschutzverletzung prüfen",
-       "Vorfall dokumentieren"
+       "Vorfall dokumentieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11705,7 +11776,8 @@
        "zusätzliche Lizenzkosten (z. B. Windows Server Datacenter, Hypervisor)",
        "Schulung der Administratoren",
        "Restwert oder Entsorgung der Altgeräte",
-       "weniger Platzbedarf im Serverraum"
+       "weniger Platzbedarf im Serverraum",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -11899,7 +11971,8 @@
        "Datenschutz (AV-Vertrag, Speicherort)",
        "Abhängigkeit vom Dienstleister und Ausstieg",
        "Kontrolle über die Daten",
-       "Geschwindigkeit der Rücksicherung"
+       "Geschwindigkeit der Rücksicherung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -12103,7 +12176,8 @@
        "Umfang priorisieren und Nebensächliches verschieben",
        "zusätzliche oder erfahrenere Ressourcen einsetzen",
        "Änderungen nur noch über ein formales Änderungsverfahren",
-       "zusätzliches Budget beantragen"
+       "zusätzliches Budget beantragen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -12348,7 +12422,8 @@
       "loesung": [
        "Standortvernetzung per VPN mit zentralem Server",
        "Terminalserver am Hauptstandort",
-       "Praxissoftware aus der Cloud mit AV-Vertrag"
+       "Praxissoftware aus der Cloud mit AV-Vertrag",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -12833,7 +12908,8 @@
        "Datenschutz und AV-Vertrag",
        "Datenexport und Ausstieg",
        "Anpassbarkeit der Software",
-       "Aufwand für Updates und Sicherung im Eigenbetrieb"
+       "Aufwand für Updates und Sicherung im Eigenbetrieb",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -13063,7 +13139,8 @@
        "sichere Datenlöschung nach anerkanntem Verfahren",
        "Nachweis bzw. Protokoll der Löschung",
        "Vollständigkeit und Zustand der Geräte bei Rückgabe",
-       "fachgerechte Entsorgung"
+       "fachgerechte Entsorgung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -13503,7 +13580,8 @@
        "RDS-CALs für Remotedesktop-Zugriffe",
        "Lizenz für die Datensicherungssoftware",
        "Lizenz des Hypervisors bei virtuellem Betrieb",
-       "Lizenz für den Virenschutz auf dem Server"
+       "Lizenz für den Virenschutz auf dem Server",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -13698,7 +13776,8 @@
        "Firmware-Updates",
        "Support-Hotline und Meldeweg",
        "Laufzeit, Kündigung und Preisanpassung",
-       "Ersatzgerät während der Reparatur"
+       "Ersatzgerät während der Reparatur",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -13936,7 +14015,8 @@
        "grafiklastige Anwendungen und Videokonferenzen laufen schlechter",
        "Scanner oder Signaturpads funktionieren nicht immer",
        "kein Arbeiten ohne Netz",
-       "Fachwissen und Wartungsfenster für den Server nötig"
+       "Fachwissen und Wartungsfenster für den Server nötig",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14126,7 +14206,8 @@
        "Sicherheitsupdates schneller verteilt",
        "Protokoll und Überblick über installierte Lizenzen",
        "weniger Fehler als bei Installation von Hand",
-       "Installation auch außerhalb der Arbeitszeit"
+       "Installation auch außerhalb der Arbeitszeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14375,7 +14456,8 @@
        "Bestandskunden verlangen ebenfalls Rabatt",
        "Preis deckt auf Dauer die Fixkosten nicht",
        "mehr Arbeitsplätze brauchen mehr Personal, die Fixkosten steigen",
-       "höherer Supportaufwand als geplant"
+       "höherer Supportaufwand als geplant",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -14496,7 +14578,8 @@
        "Mangel prüfen und Nacherfüllung anbieten",
        "Leihgerät stellen, damit die Sicherung weiterläuft",
        "Rückgriff beim eigenen Lieferanten nehmen",
-       "Termin und Ergebnis der Reparatur der Praxis mitteilen"
+       "Termin und Ergebnis der Reparatur der Praxis mitteilen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14622,7 +14705,8 @@
       ],
       "loesung": [
        "Angebot C",
-       "Vor-Ort-Service in 4 Stunden nicht erfüllt"
+       "Vor-Ort-Service in 4 Stunden nicht erfüllt",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14728,7 +14812,8 @@
       "loesung": [
        "Fragen zu den Vergabeunterlagen stellen (Antwort geht an alle Bieter)",
        "unklare oder benachteiligende Anforderungen rügen",
-       "Angebot bis zum Fristende ändern oder zurückziehen"
+       "Angebot bis zum Fristende ändern oder zurückziehen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -14748,7 +14833,8 @@
        "Erweiterbarkeit",
        "Garantiedauer",
        "Rechenleistung",
-       "Ausfallsicherheit (z. B. redundante Netzteile)"
+       "Ausfallsicherheit (z. B. redundante Netzteile)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -15561,7 +15647,8 @@
        "vermeiden (Ursache beseitigen)",
        "vermindern (Wahrscheinlichkeit oder Schaden senken)",
        "übertragen (z. B. Versicherung, Vertrag mit Dienstleister)",
-       "akzeptieren (bewusst tragen, Reserve bilden)"
+       "akzeptieren (bewusst tragen, Reserve bilden)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -15820,7 +15907,8 @@
        "Tätigkeiten",
        "Aufwand und Kosten",
        "Voraussetzungen und Schnittstellen",
-       "Abnahmekriterien"
+       "Abnahmekriterien",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -16038,7 +16126,8 @@
        "Tagesgeschäft zeitweise an Kollegen abgeben",
        "Umfang von B verringern oder in Stufen umsetzen",
        "begrenzte Mehrarbeit im Rahmen des Arbeitszeitgesetzes",
-       "einen zweiten Mitarbeiter einarbeiten"
+       "einen zweiten Mitarbeiter einarbeiten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -16408,7 +16497,8 @@
        "Termine geraten in Gefahr",
        "Gewährleistung und Abnahme sind für nicht vereinbarte Leistungen unklar",
        "die Dokumentation stimmt nicht mehr",
-       "der Kunde erwartet weitere kostenlose Zusatzleistungen"
+       "der Kunde erwartet weitere kostenlose Zusatzleistungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -16684,7 +16774,8 @@
        "Abnahmeprotokoll",
        "Ursachen der Abweichungen",
        "Übergabe an den Betrieb (Dokumentation, Zuständigkeiten, Wartungsverträge)",
-       "Bewertung der Zusammenarbeit"
+       "Bewertung der Zusammenarbeit",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -16882,7 +16973,8 @@
        "Ansprechpartner und Erreichbarkeiten",
        "Schritt-für-Schritt-Anleitung der Rücksicherung",
        "Zugangsdaten bzw. Ablageort der Zugangsdaten",
-       "Meldewege"
+       "Meldewege",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -17043,7 +17135,8 @@
        "Kontaktdaten von Forensik-Dienstleistern",
        "Entscheidungsbefugnis für Meldungen",
        "lückenloses Protokoll aller Zeitpunkte",
-       "regelmäßige Übungen"
+       "regelmäßige Übungen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -17126,7 +17219,8 @@
        "Wareneingang",
        "Rechnungsprüfung",
        "Zahlungsfreigabe",
-       "Stammdatenpflege Lieferanten"
+       "Stammdatenpflege Lieferanten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -17332,7 +17426,8 @@
        "erlaubte Methoden",
        "Ansprechpartner und Notfallabbruch",
        "Umgang mit gefundenen Daten und Vertraulichkeit",
-       "Haftung"
+       "Haftung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -17613,7 +17708,8 @@
        "Imageschaden",
        "verlorene Kunden",
        "Bußgelder",
-       "Wertverlust gestohlener Daten"
+       "Wertverlust gestohlener Daten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -17807,7 +17903,8 @@
        "Lesen braucht Fragmente von vielen Knoten (höhere Latenz)",
        "Wiederherstellung erzeugt viel Netzlast",
        "mehr Knoten nötig",
-       "kleine Objekte werden ineffizient gespeichert"
+       "kleine Objekte werden ineffizient gespeichert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18036,7 +18133,8 @@
        "SSDs mit höherem DWPD-Wert einsetzen",
        "RAID 10 statt RAID 6",
        "Überprovisionierung (Teil der Kapazität frei lassen)",
-       "Warnung bei Grenzwert einrichten"
+       "Warnung bei Grenzwert einrichten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18243,7 +18341,8 @@
        "Reserve einplanen",
        "Änderungen mit den Verantwortlichen der Anwendungen abstimmen",
        "in Wartungsfenstern umsetzen (Neustart nötig)",
-       "danach die Leistung beobachten"
+       "danach die Leistung beobachten",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18444,7 +18543,8 @@
        "weitere Knoten",
        "größere SSDs",
        "mehr SSDs je Knoten",
-       "Kompression bzw. Deduplizierung nutzen"
+       "Kompression bzw. Deduplizierung nutzen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -18484,7 +18584,8 @@
        "geeigneter Feuerlöscher (CO2)",
        "keine Wasserleitungen über den Racks",
        "Wasser- und Temperaturfühler",
-       "abschließbare Racks"
+       "abschließbare Racks",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18502,7 +18603,8 @@
        "Zutritt nur für Berechtigte",
        "Zutrittsprotokoll",
        "keine Nutzung als Lager",
-       "fremde Techniker nur in Begleitung"
+       "fremde Techniker nur in Begleitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -18918,7 +19020,8 @@
        "Firmware aktualisieren",
        "Platten gleichen Typs einsetzen",
        "NAS an der USV betreiben",
-       "große Schreibvorgänge vermeiden und Nutzer über langsamere Zugriffe informieren"
+       "große Schreibvorgänge vermeiden und Nutzer über langsamere Zugriffe informieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -19055,7 +19158,8 @@
        "eigene Zugangsdaten mit MFA",
        "nur die Backupsoftware darf schreiben",
        "Snapshots oder unveränderbarer Speicherbereich",
-       "Aufstellung in einem anderen Brandabschnitt als der Server"
+       "Aufstellung in einem anderen Brandabschnitt als der Server",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19127,7 +19231,8 @@
        "geordnet",
        "jederzeit lesbar",
        "maschinell auswertbar",
-       "Änderungen und Löschungen verhindert oder protokolliert"
+       "Änderungen und Löschungen verhindert oder protokolliert",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19414,7 +19519,8 @@
        "Schächte beschriften",
        "Vier-Augen-Prinzip an produktiven Systemen",
        "Ersatzplatten vorrätig halten",
-       "vor dem Eingriff die letzte Sicherung prüfen"
+       "vor dem Eingriff die letzte Sicherung prüfen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -19595,7 +19701,8 @@
        "Firmware aktuell halten",
        "Cloud-Funktionen und UPnP abschalten",
        "Switchports mit Port-Security oder 802.1X absichern",
-       "Switch und Rekorder an die USV"
+       "Switch und Rekorder an die USV",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -19833,7 +19940,8 @@
        "erlaubte Anwendungen per Richtlinie festlegen",
        "Laufwerks- und Zwischenablageumleitung nur wenn nötig",
        "getrennte Sitzungen nach Leerlaufzeit abmelden",
-       "Virenschutz für den Mehrbenutzerbetrieb konfigurieren"
+       "Virenschutz für den Mehrbenutzerbetrieb konfigurieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
