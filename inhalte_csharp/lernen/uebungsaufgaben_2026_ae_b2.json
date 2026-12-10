@@ -898,7 +898,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Verbrauch je Tag und Ausgabe der Leckerkennung für Fall a (1 520,0 m³ und 1 527,5 m³ nach 3 Tagen) und Fall b (1 527,5 m³ und 1 533,1 m³ nach 4 Tagen)."
+       "Ermitteln Sie Verbrauch je Tag und Ausgabe der Leckerkennung für Fall a (1.520,0 m³ und 1.527,5 m³ nach 3 Tagen) und Fall b (1.527,5 m³ und 1.533,1 m³ nach 4 Tagen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -939,9 +939,9 @@
        ]
       },
       "loesung": [
-       "Fall a: Verbrauch 1 527,5 − 1 520,0 = 7,5 m³, 7,5 / 3 = 2,5 m³ pro Tag liegt über 2,0, Ausgabe \"Alarm: 7.5\".",
-       "Fall b: Verbrauch 1 533,1 − 1 527,5 = 5,6 m³, 5,6 / 4 = 1,4 m³ pro Tag liegt darunter, Ausgabe \"ok\".",
-       "Bei Gleitkommazahlen ergibt 1 533,1 − 1 527,5 intern etwa 5,599999999999909, für den Vergleich mit 2,0 ist das ohne Bedeutung."
+       "Fall a: Verbrauch 1.527,5 − 1.520,0 = 7,5 m³, 7,5 / 3 = 2,5 m³ pro Tag liegt über 2,0, Ausgabe \"Alarm: 7.5\".",
+       "Fall b: Verbrauch 1.533,1 − 1.527,5 = 5,6 m³, 5,6 / 4 = 1,4 m³ pro Tag liegt darunter, Ausgabe \"ok\".",
+       "Bei Gleitkommazahlen ergibt 1.533,1 − 1.527,5 intern etwa 5,599999999999909, für den Vergleich mit 2,0 ist das ohne Bedeutung."
       ],
       "anlagen": [
        "1"
@@ -1698,7 +1698,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "int reicht von −2 147 483 648 bis 2 147 483 647 (2 hoch 31 minus 1)."
+       "int reicht von −2.147.483.648 bis 2.147.483.647 (2 hoch 31 minus 1)."
       ],
       "hinweise": [
        {
@@ -1724,17 +1724,17 @@
       },
       "ersatzwert": {
        "bezug": "1aa",
-       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit einem größten Wert von 2 000 000 000."
+       "text": "Rechnen Sie, falls Sie in Teil aa kein Ergebnis haben, mit einem größten Wert von 2.000.000.000."
       },
       "loesung": [
-       "2 147 483 647 µs = 2 147,483647 s = 35,79 min",
+       "2.147.483.647 µs = 2.147,483647 s = 35,79 min",
        "35 Minuten und 0,79 · 60 s, also etwa 35 min 47 s",
        "Nach knapp 36 Minuten springt der Zähler auf den kleinsten negativen Wert.",
-       "Mit dem Vorgabewert: 2 000 000 000 µs = 2 000 s = 33,33 min."
+       "Mit dem Vorgabewert: 2.000.000.000 µs = 2.000 s = 33,33 min."
       ],
       "hinweise": [
        {
-        "text": "Umrechnung µs in s (2 147,483647 s)",
+        "text": "Umrechnung µs in s (2.147,483647 s)",
         "punkte": 1
        },
        {
@@ -1829,7 +1829,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Sie wählen den Datentyp long (64 Bit, größter Wert 9 223 372 036 854 775 807). Berechnen Sie die neue Grenze in ganzen Jahren (Jahr mit 365 Tagen, Nachkommaanteil abgeschnitten)."
+       "Sie wählen den Datentyp long (64 Bit, größter Wert 9.223.372.036.854.775.807). Berechnen Sie die neue Grenze in ganzen Jahren (Jahr mit 365 Tagen, Nachkommaanteil abgeschnitten)."
       ],
       "punkte": 4,
       "antwort": {
@@ -1840,7 +1840,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "9 223 372 036 854 775 807 µs / 1 000 000 / 3 600 / 24 / 365 = 292 471,2 Jahre, abgeschnitten 292 471 Jahre"
+       "9.223.372.036.854.775.807 µs / 1.000.000 / 3.600 / 24 / 365 = 292.471,2 Jahre, abgeschnitten 292.471 Jahre"
       ],
       "hinweise": [
        {
@@ -2929,7 +2929,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie speichere und pruefe neu in Python mit einem zufälligen Salt und einem langsamen Verfahren aus der Standardbibliothek (PBKDF2 mit SHA-256, 600 000 Runden)."
+       "Erstellen Sie speichere und pruefe neu in Python mit einem zufälligen Salt und einem langsamen Verfahren aus der Standardbibliothek (PBKDF2 mit SHA-256, 600.000 Runden)."
       ],
       "punkte": 8,
       "antwort": {
@@ -2956,7 +2956,7 @@
         "punkte": 2
        },
        {
-        "text": "pbkdf2_hmac mit sha256 und 600 000 Runden",
+        "text": "pbkdf2_hmac mit sha256 und 600.000 Runden",
         "punkte": 2
        },
        {
@@ -3014,13 +3014,13 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "Anzahl Passwörter: 62 hoch 8 = 218 340 105 584 896",
-       "MD5: 218 340 105 584 896 / 10 000 000 000 = 21 834 s",
-       "21 834 s / 3 600 = 6,07 h"
+       "Anzahl Passwörter: 62 hoch 8 = 218.340.105.584.896",
+       "MD5: 218.340.105.584.896 / 10.000.000.000 = 21.834 s",
+       "21.834 s / 3.600 = 6,07 h"
       ],
       "hinweise": [
        {
-        "text": "62 hoch 8 = 218 340 105 584 896 Passwörter",
+        "text": "62 hoch 8 = 218.340.105.584.896 Passwörter",
         "punkte": 1
        },
        {
@@ -3033,7 +3033,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600 000-mal so teuer ist (Jahr mit 365 Tagen). Verwenden Sie die ungerundete Sekundenzahl aus Teil da. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele Jahre es dauert, wenn jeder Versuch 600.000-mal so teuer ist (Jahr mit 365 Tagen). Verwenden Sie die ungerundete Sekundenzahl aus Teil da. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -3046,17 +3046,17 @@
       },
       "ersatzwert": {
        "bezug": "1da",
-       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 20 000 s für MD5."
+       "text": "Rechnen Sie, falls Sie in Teil da kein Ergebnis haben, mit 20.000 s für MD5."
       },
       "loesung": [
-       "PBKDF2: 21 834 s · 600 000 = etwa 13,1 Milliarden s",
-       "13 100 406 335 s / 3 600 / 24 / 365 = 415,41 Jahre",
+       "PBKDF2: 21.834 s · 600.000 = etwa 13,1 Milliarden s",
+       "13.100.406.335 s / 3.600 / 24 / 365 = 415,41 Jahre",
        "Das langsame Verfahren macht das vollständige Durchprobieren praktisch unmöglich.",
-       "Mit dem Vorgabewert: 20 000 s · 600 000 = 12 000 000 000 s; 12 000 000 000 / 3 600 / 24 / 365 = 380,52 Jahre."
+       "Mit dem Vorgabewert: 20.000 s · 600.000 = 12.000.000.000 s; 12.000.000.000 / 3.600 / 24 / 365 = 380,52 Jahre."
       ],
       "hinweise": [
        {
-        "text": "21 834 s · 600 000 = etwa 13,1 Milliarden s",
+        "text": "21.834 s · 600.000 = etwa 13,1 Milliarden s",
         "punkte": 1
        },
        {
@@ -6148,11 +6148,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "50 Anfragen/s · 86 400 s · 30 Tage = 129 600 000 Anfragen, · 0,002 € = 259.200,00 €"
+       "50 Anfragen/s · 86.400 s · 30 Tage = 129.600.000 Anfragen, · 0,002 € = 259.200,00 €"
       ],
       "hinweise": [
        {
-        "text": "50 · 86 400 s · 30 Tage = 129 600 000 Anfragen",
+        "text": "50 · 86.400 s · 30 Tage = 129.600.000 Anfragen",
         "punkte": 1
        },
        {
@@ -6659,11 +6659,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Dauer: 1 793 523 600 − 1 793 520 000 = 3 600 s = 60 Minuten"
+       "Dauer: 1.793.523.600 − 1.793.520.000 = 3.600 s = 60 Minuten"
       ],
       "hinweise": [
        {
-        "text": "exp − iat = 3 600 s",
+        "text": "exp − iat = 3.600 s",
         "punkte": 1
        }
       ],
@@ -6726,11 +6726,11 @@
        ]
       },
       "loesung": [
-       "1 793 522 400 liegt 2 400 s nach iat und vor exp, das Token wird angenommen, Restzeit 1 200 s = 20 Minuten.",
-       "1 793 524 000 liegt 400 s nach exp, das Token wird abgelehnt.",
+       "1.793.522.400 liegt 2.400 s nach iat und vor exp, das Token wird angenommen, Restzeit 1.200 s = 20 Minuten.",
+       "1.793.524.000 liegt 400 s nach exp, das Token wird abgelehnt.",
        "Am 1. November gilt Winterzeit, MEZ ist UTC + 1 Stunde.",
-       "1 793 522 400 entspricht 08:40 Uhr UTC, also 09:40 Uhr MEZ.",
-       "1 793 524 000 entspricht 09:06:40 Uhr UTC, also 10:06:40 Uhr MEZ."
+       "1.793.522.400 entspricht 08:40 Uhr UTC, also 09:40 Uhr MEZ.",
+       "1.793.524.000 entspricht 09:06:40 Uhr UTC, also 10:06:40 Uhr MEZ."
       ],
       "anlagen": [
        "1"
@@ -7956,7 +7956,7 @@
       "loesung": [
        "r1 und r2: Math.round rundet auf die nächste ganze Zahl, bei genau 0,5 in Richtung plus unendlich, deshalb 8 und −7.",
        "q und rest: Java dividiert ganzzahlig in Richtung null, −7 / 2 ist −3 und der Rest hat das Vorzeichen des Dividenden, also −1.",
-       "f: float hat nur 24 Bit Mantisse, 16 777 217 ist nicht darstellbar und wird auf 16 777 216 gerundet, der Vergleich ist true.",
+       "f: float hat nur 24 Bit Mantisse, 16.777.217 ist nicht darstellbar und wird auf 16.777.216 gerundet, der Vergleich ist true.",
        "In Python ergäbe −7 // 2 dagegen −4, weil dort nach unten gerundet wird."
       ],
       "hinweise": [
@@ -7969,7 +7969,7 @@
         "punkte": 2
        },
        {
-        "text": "float 24 Bit Mantisse, 16 777 217 nicht darstellbar, Vergleich true",
+        "text": "float 24 Bit Mantisse, 16.777.217 nicht darstellbar, Vergleich true",
         "punkte": 2
        }
       ],
@@ -8647,7 +8647,7 @@
       },
       "loesung": [
        "String ist unveränderlich, jede Verkettung erzeugt ein neues Objekt und kopiert den bisherigen Text vollständig.",
-       "Zusätzlich entstehen 1 000 kurzlebige Objekte, die der Garbage Collector wieder entfernen muss."
+       "Zusätzlich entstehen 1.000 kurzlebige Objekte, die der Garbage Collector wieder entfernen muss."
       ],
       "hinweise": [
        {
@@ -8667,7 +8667,7 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Zeichen bei 1 000 Bemerkungen insgesamt kopiert werden. Im k-ten Durchlauf werden dabei die 10 · k Zeichen des neuen Gesamttexts gezählt."
+       "Berechnen Sie, wie viele Zeichen bei 1.000 Bemerkungen insgesamt kopiert werden. Im k-ten Durchlauf werden dabei die 10 · k Zeichen des neuen Gesamttexts gezählt."
       ],
       "punkte": 4,
       "antwort": {
@@ -8679,15 +8679,15 @@
       },
       "loesung": [
        "Beim k-ten Durchlauf werden 10 · k Zeichen kopiert.",
-       "Summe: 10 · (1 + 2 + ... + 1 000) = 10 · 1 000 · 1 001 / 2 = 5 005 000 Zeichen"
+       "Summe: 10 · (1 + 2 + ... + 1.000) = 10 · 1.000 · 1.001 / 2 = 5.005.000 Zeichen"
       ],
       "hinweise": [
        {
-        "text": "Summe 10 · (1 + 2 + ... + 1 000) aufgestellt",
+        "text": "Summe 10 · (1 + 2 + ... + 1.000) aufgestellt",
         "punkte": 1
        },
        {
-        "text": "Summenformel 1 000 · 1 001 / 2 angewendet",
+        "text": "Summenformel 1.000 · 1.001 / 2 angewendet",
         "punkte": 1
        }
       ],
@@ -9362,7 +9362,7 @@
    "firma": "Fotostudio Mertens",
    "ausgangssituation": [
     "Das Fotostudio Mertens nutzt eine eigene Java-Anwendung zum Zuschneiden und Retuschieren. Nach längerer Arbeit stürzt sie mit java.lang.OutOfMemoryError ab. Den Code für die Rückgängig-Funktion zeigt Anlage 1.",
-    "Die Kamerabilder haben 6 000 · 4 000 Pixel, jedes Pixel braucht im Speicher 4 Byte. Die Anwendung startet mit höchstens 2 GiB Heap (-Xmx2g). Für Programm und Oberfläche wird der übrige Speicherbedarf vereinfacht nicht betrachtet."
+    "Die Kamerabilder haben 6.000 · 4.000 Pixel, jedes Pixel braucht im Speicher 4 Byte. Die Anwendung startet mit höchstens 2 GiB Heap (-Xmx2g). Für Programm und Oberfläche wird der übrige Speicherbedarf vereinfacht nicht betrachtet."
    ],
    "anlagen": [
     {
@@ -9436,17 +9436,17 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 000 · 4 000 = 24 000 000 Pixel",
-       "24 000 000 · 4 Byte = 96 000 000 Byte",
-       "96 000 000 / 1 048 576 = etwa 91,55 MiB"
+       "6.000 · 4.000 = 24.000.000 Pixel",
+       "24.000.000 · 4 Byte = 96.000.000 Byte",
+       "96.000.000 / 1.048.576 = etwa 91,55 MiB"
       ],
       "hinweise": [
        {
-        "text": "24 000 000 Pixel · 4 Byte = 96 000 000 Byte",
+        "text": "24.000.000 Pixel · 4 Byte = 96.000.000 Byte",
         "punkte": 1
        },
        {
-        "text": "geteilt durch 1 048 576",
+        "text": "geteilt durch 1.048.576",
         "punkte": 1
        }
       ]
@@ -9466,12 +9466,12 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2 GiB = 2 147 483 648 Byte, 2 147 483 648 / 96 000 000 = etwa 22,4",
+       "2 GiB = 2.147.483.648 Byte, 2.147.483.648 / 96.000.000 = etwa 22,4",
        "Es passen höchstens 22 Kopien in den Heap, spätestens mit der 23. Kopie kommt der OutOfMemoryError."
       ],
       "hinweise": [
        {
-        "text": "2 GiB = 2 147 483 648 Byte geteilt durch 96 000 000 Byte",
+        "text": "2 GiB = 2.147.483.648 Byte geteilt durch 96.000.000 Byte",
         "punkte": 1
        },
        {
@@ -9542,9 +9542,9 @@
        "text": "Rechnen Sie, falls Sie in Teil ba kein Ergebnis haben, mit 100 MiB je Kopie."
       },
       "loesung": [
-       "Maximaler Bedarf je Bearbeitung: 5 · 96 000 000 Byte = 480 000 000 Byte",
-       "480 000 000 / 1 073 741 824 = 0,45 GiB (ebenso 5 · 91,55 MiB / 1 024 = 0,45 GiB).",
-       "Mit dem Vorgabewert: 5 · 100 MiB = 500 MiB; 500 / 1 024 = 0,49 GiB."
+       "Maximaler Bedarf je Bearbeitung: 5 · 96.000.000 Byte = 480.000.000 Byte",
+       "480.000.000 / 1.073.741.824 = 0,45 GiB (ebenso 5 · 91,55 MiB / 1.024 = 0,45 GiB).",
+       "Mit dem Vorgabewert: 5 · 100 MiB = 500 MiB; 500 / 1.024 = 0,49 GiB."
       ],
       "hinweise": [
        {
@@ -10162,10 +10162,10 @@
      "art": "text",
      "titel": "Regeln des Vertriebs",
      "zeilen": [
-      "Bestellwert unter 500 €: kein Rabatt",
-      "ab 500 €: 3 Prozent, ab 1.000,00 €: 5 Prozent, ab 2.500,00 €: 8 Prozent",
+      "Bestellwert unter 500,00 €: kein Rabatt",
+      "ab 500,00 €: 3 Prozent, ab 1.000,00 €: 5 Prozent, ab 2.500,00 €: 8 Prozent",
       "Stammkunden erhalten immer 2 Prozentpunkte mehr, auch ohne Staffelrabatt, höchstens aber 9 Prozent insgesamt",
-      "Liegt der rabattierte Wert unter 150 €, kommen 6,90 € Versand hinzu, sonst ist der Versand frei"
+      "Liegt der rabattierte Wert unter 150,00 €, kommen 6,90 € Versand hinzu, sonst ist der Versand frei"
      ]
     },
     {
@@ -10333,6 +10333,11 @@
          {
           "loesung": [
            "2.366,00",
+           "2.366,00 €",
+           "2.366,00€",
+           "2.366",
+           "2.366 €",
+           "2.366€",
            "2366,00",
            "2366.00",
            "2366",
@@ -10393,10 +10398,10 @@
        ]
       },
       "loesung": [
-       "A: 480 € liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 €, kein Versand",
+       "A: 480,00 € liegt unter 500, Grundrabatt 0, Stammkunde ergibt 2 Prozent, 480 * 0,98 = 470,40 €, kein Versand",
        "B: 1.000,00 € ergibt 5 Prozent, 1000 * 0,95 = 950,00 €, kein Versand",
        "C: 2.600,00 € ergibt 8 Prozent, plus 2 wären 10, gekappt auf 9 Prozent, 2600 * 0,91 = 2.366,00 €",
-       "D: 120 € ergibt 0 Prozent, 120 € liegt unter 150, also 120 + 6,90 = 126,90 €"
+       "D: 120,00 € ergibt 0 Prozent, 120,00 € liegt unter 150, also 120 + 6,90 = 126,90 €"
       ],
       "anlagen": [
        "1"
@@ -10415,7 +10420,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die Bedingung wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500 € wahr.",
+       "Die Bedingung wert >= 500 wird zuerst geprüft und ist für jeden Wert ab 500,00 € wahr.",
        "Die Zweige für 5 und 8 Prozent werden deshalb nie erreicht.",
        "Abhilfe ist die absteigende Reihenfolge der Grenzen oder Bereichsbedingungen wie wert >= 500 UND wert < 1000."
       ],
@@ -10455,7 +10460,7 @@
       },
       "loesung": [
        "Bestellung B erhält 3 statt 5 Prozent und Bestellung C 3 statt 8 Prozent Grundrabatt, beide sind falsch.",
-       "Bestellungen A und D liegen unter 500 € und werden zufällig richtig berechnet."
+       "Bestellungen A und D liegen unter 500,00 € und werden zufällig richtig berechnet."
       ],
       "anlagen": [
        "2"
@@ -12006,7 +12011,7 @@
       "nr": "da",
       "operator": "berechnen",
       "text": [
-       "Das bisherige Programm nutzt ein O(n²)-Verfahren und braucht für 1 000 Werte 0,5 Sekunden. Berechnen Sie die zu erwartende Zeit für 64 000 Werte mit dem alten Verfahren."
+       "Das bisherige Programm nutzt ein O(n²)-Verfahren und braucht für 1.000 Werte 0,5 Sekunden. Berechnen Sie die zu erwartende Zeit für 64.000 Werte mit dem alten Verfahren."
       ],
       "punkte": 3,
       "antwort": {
@@ -12017,16 +12022,16 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "64 000 Werte sind 64 mal so viele wie 1 000 Werte.",
-       "Beim O(n²)-Verfahren wächst die Zeit um 64² = 4 096, also 0,5 s * 4 096 = 2 048 Sekunden, gut 34 Minuten."
+       "64.000 Werte sind 64 mal so viele wie 1.000 Werte.",
+       "Beim O(n²)-Verfahren wächst die Zeit um 64² = 4.096, also 0,5 s * 4.096 = 2.048 Sekunden, gut 34 Minuten."
       ],
       "hinweise": [
        {
-        "text": "64 000 Werte sind 64 mal so viele",
+        "text": "64.000 Werte sind 64 mal so viele",
         "punkte": 1
        },
        {
-        "text": "Zeit wächst um 64² = 4 096, 0,5 s · 4 096",
+        "text": "Zeit wächst um 64² = 4.096, 0,5 s · 4.096",
         "punkte": 1
        }
       ]
@@ -12035,7 +12040,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Mergesort (O(n log n)) braucht für 1 000 Werte ebenfalls 0,5 Sekunden (vereinfacht angenommen). Berechnen Sie den Faktor, um den die Zeit bei 64 000 Werten wächst, mit log2(64 000) = 15,9658 und log2(1 000) = 9,9658. Runden Sie auf zwei Nachkommastellen."
+       "Mergesort (O(n log n)) braucht für 1.000 Werte ebenfalls 0,5 Sekunden (vereinfacht angenommen). Berechnen Sie den Faktor, um den die Zeit bei 64.000 Werten wächst, mit log2(64.000) = 15,9658 und log2(1.000) = 9,9658. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -12046,11 +12051,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Bei O(n log n) wächst die Zeit um 64 · log2(64 000) / log2(1 000) = 64 · 15,9658 / 9,9658 = 102,53."
+       "Bei O(n log n) wächst die Zeit um 64 · log2(64.000) / log2(1.000) = 64 · 15,9658 / 9,9658 = 102,53."
       ],
       "hinweise": [
        {
-        "text": "64 · log2(64 000) / log2(1 000)",
+        "text": "64 · log2(64.000) / log2(1.000)",
         "punkte": 1
        }
       ]
@@ -12059,7 +12064,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Sekunden die zu erwartende Zeit für 64 000 Werte mit Mergesort mit dem Faktor aus Teil db. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Sekunden die zu erwartende Zeit für 64.000 Werte mit Mergesort mit dem Faktor aus Teil db. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -12623,14 +12628,14 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Der vollständige Katalog hat 1 000 Teile, im nächsten Jahr sollen es 1 000 000 werden. Ermitteln Sie die höchste Zahl der Vergleiche der binären Suche für beide Größen."
+       "Der vollständige Katalog hat 1.000 Teile, im nächsten Jahr sollen es 1.000.000 werden. Ermitteln Sie die höchste Zahl der Vergleiche der binären Suche für beide Größen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Vergleiche bei 1 000 Teilen (Anzahl)",
+         "name": "Vergleiche bei 1.000 Teilen (Anzahl)",
          "art": "zahl",
          "loesung": [
           "10"
@@ -12638,7 +12643,7 @@
          "punkte": 1
         },
         {
-         "name": "Vergleiche bei 1 000 000 Teilen (Anzahl)",
+         "name": "Vergleiche bei 1.000.000 Teilen (Anzahl)",
          "art": "zahl",
          "loesung": [
           "20"
@@ -12649,9 +12654,9 @@
       },
       "loesung": [
        "Die binäre Suche halbiert den Bereich mit jedem Vergleich, sie braucht höchstens aufgerundet log2(n + 1) Vergleiche.",
-       "Für 1 000 Teile sind das 10 Vergleiche, weil 2^10 = 1 024 > 1 000 ist.",
-       "Für 1 000 000 Teile sind es 20 Vergleiche, weil 2^20 = 1 048 576 ist.",
-       "Die lineare Suche bräuchte im schlechtesten Fall 1 000 000 Vergleiche."
+       "Für 1.000 Teile sind das 10 Vergleiche, weil 2^10 = 1.024 > 1.000 ist.",
+       "Für 1.000.000 Teile sind es 20 Vergleiche, weil 2^20 = 1.048.576 ist.",
+       "Die lineare Suche bräuchte im schlechtesten Fall 1.000.000 Vergleiche."
       ]
      },
      {
@@ -13125,7 +13130,7 @@
        "gesamtgroesse(Mandant_B) liefert 85 + 410 + 230 = 725",
        "gesamtgroesse(Vorlagen) liefert 15",
        "gesamtgroesse(Kanzlei) liefert 120 + 340 + 725 + 15 = 1200",
-       "Die Gesamtgröße beträgt 1200 MB."
+       "Die Gesamtgröße beträgt 1.200 MB."
       ],
       "anlagen": [
        "1"
@@ -13719,16 +13724,16 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "B(20) = 2^20 - 1 = 1 048 575 Bewegungen.",
-       "1 048 575 * 2 s = 2 097 150 s, das sind 582,54 Stunden oder gut 24 Tage."
+       "B(20) = 2^20 - 1 = 1.048.575 Bewegungen.",
+       "1.048.575 * 2 s = 2.097.150 s, das sind 582,54 Stunden oder gut 24 Tage."
       ],
       "hinweise": [
        {
-        "text": "B(20) = 2^20 - 1 = 1 048 575 Bewegungen",
+        "text": "B(20) = 2^20 - 1 = 1.048.575 Bewegungen",
         "punkte": 1
        },
        {
-        "text": "· 2 s = 2 097 150 s, geteilt durch 3 600",
+        "text": "· 2 s = 2.097.150 s, geteilt durch 3.600",
         "punkte": 1
        }
       ]
@@ -13768,7 +13773,7 @@
    "firma": "Rankwerk24",
    "ausgangssituation": [
     "Der Onlinehändler Rankwerk24 prüft vor dem Saisonstart die Leistung seines Warenkorbdienstes. Drei Funktionen arbeiten auf der Liste aller Bestellpositionen eines Tages mit n Einträgen (Anlage 1).",
-    "Messung bei n = 10 000: A 2 ms, B 400 ms, C 20 ms. Am Aktionstag werden n = 200 000 Positionen erwartet."
+    "Messung bei n = 10.000: A 2 ms, B 400 ms, C 20 ms. Am Aktionstag werden n = 200.000 Positionen erwartet."
    ],
    "anlagen": [
     {
@@ -13886,7 +13891,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Vergleiche, die B bei n = 10 000 ausführt."
+       "Ermitteln Sie die Zahl der Vergleiche, die B bei n = 10.000 ausführt."
       ],
       "punkte": 2,
       "antwort": {
@@ -13897,11 +13902,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Der Vergleich in B läuft n * (n - 1) / 2 = 10 000 * 9 999 / 2 = 49 995 000 Mal."
+       "Der Vergleich in B läuft n * (n - 1) / 2 = 10.000 * 9.999 / 2 = 49.995.000 Mal."
       ],
       "hinweise": [
        {
-        "text": "n · (n - 1) / 2 = 10 000 · 9 999 / 2",
+        "text": "n · (n - 1) / 2 = 10.000 · 9.999 / 2",
         "punkte": 1
        }
       ],
@@ -13913,7 +13918,7 @@
       "nr": "da",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die erwarteten Laufzeiten von A und B für n = 200 000 in Millisekunden."
+       "Ermitteln Sie die erwarteten Laufzeiten von A und B für n = 200.000 in Millisekunden."
       ],
       "punkte": 2,
       "antwort": {
@@ -13938,16 +13943,16 @@
        ]
       },
       "loesung": [
-       "200 000 sind 20 mal so viele Positionen wie 10 000.",
+       "200.000 sind 20 mal so viele Positionen wie 10.000.",
        "A: 2 ms * 20 = 40 ms",
-       "B: 400 ms * 20² = 400 ms * 400 = 160 000 ms, also 160 Sekunden"
+       "B: 400 ms * 20² = 400 ms * 400 = 160.000 ms, also 160 Sekunden"
       ]
      },
      {
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie log2(200 000). Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie log2(200.000). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13958,11 +13963,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "log2(200 000) = ln(200 000) / ln(2) = 12,2061 / 0,6931 = 17,61"
+       "log2(200.000) = ln(200.000) / ln(2) = 12,2061 / 0,6931 = 17,61"
       ],
       "hinweise": [
        {
-        "text": "log2(200 000) = ln(200 000) / ln(2)",
+        "text": "log2(200.000) = ln(200.000) / ln(2)",
         "punkte": 1
        }
       ]
@@ -13971,7 +13976,7 @@
       "nr": "dc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie in Millisekunden die erwartete Laufzeit von C für n = 200 000 mit log2(10 000) = 13,2877. Runden Sie auf eine Nachkommastelle."
+       "Berechnen Sie in Millisekunden die erwartete Laufzeit von C für n = 200.000 mit log2(10.000) = 13,2877. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -13984,15 +13989,15 @@
       },
       "ersatzwert": {
        "bezug": "1db",
-       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Wert 18 für log2(200 000)."
+       "text": "Rechnen Sie, falls Sie in Teil db kein Ergebnis haben, mit dem Wert 18 für log2(200.000)."
       },
       "loesung": [
-       "C: 20 ms · 20 · log2(200 000) / log2(10 000) = 20 ms · 20 · 17,61 / 13,2877 = 530,1 ms (mit ungerundetem Logarithmus ebenso 530,1 ms)",
+       "C: 20 ms · 20 · log2(200.000) / log2(10.000) = 20 ms · 20 · 17,61 / 13,2877 = 530,1 ms (mit ungerundetem Logarithmus ebenso 530,1 ms)",
        "Mit dem Vorgabewert: 20 ms · 20 · 18 / 13,2877 = 541,9 ms."
       ],
       "hinweise": [
        {
-        "text": "20 ms · 20 · log2(200 000) / log2(10 000)",
+        "text": "20 ms · 20 · log2(200.000) / log2(10.000)",
         "punkte": 1
        }
       ]
@@ -16749,7 +16754,7 @@
    "herkunft": 230,
    "firma": "Verkehrsbetriebe Musterstadt",
    "ausgangssituation": [
-    "Die Verkehrsbetriebe Musterstadt stellen an den Haltestellen der Linie 7 neue Anzeigen auf. Sie zeigen die nächste Abfahrt und die Ankunftszeiten an den folgenden Haltestellen. Die Software rechnet intern mit Minuten seit Mitternacht (0 bis 1 439).",
+    "Die Verkehrsbetriebe Musterstadt stellen an den Haltestellen der Linie 7 neue Anzeigen auf. Sie zeigen die nächste Abfahrt und die Ankunftszeiten an den folgenden Haltestellen. Die Software rechnet intern mit Minuten seit Mitternacht (0 bis 1.439).",
     "Fahrplan und Fahrzeiten stehen in Anlage 1."
    ],
    "anlagen": [
@@ -16786,16 +16791,16 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5:10 Uhr entspricht 5 · 60 + 10 = 310 Minuten, 23:00 Uhr entspricht 1 380 Minuten.",
-       "Zahl der Abfahrten = (1 380 − 310) DIV 20 + 1 = 53 + 1 = 54."
+       "5:10 Uhr entspricht 5 · 60 + 10 = 310 Minuten, 23:00 Uhr entspricht 1.380 Minuten.",
+       "Zahl der Abfahrten = (1.380 − 310) DIV 20 + 1 = 53 + 1 = 54."
       ],
       "hinweise": [
        {
-        "text": "5:10 Uhr = 310 Minuten, 23:00 Uhr = 1 380 Minuten",
+        "text": "5:10 Uhr = 310 Minuten, 23:00 Uhr = 1.380 Minuten",
         "punkte": 1
        },
        {
-        "text": "(1 380 − 310) DIV 20 + 1",
+        "text": "(1.380 − 310) DIV 20 + 1",
         "punkte": 1
        }
       ],
@@ -16835,7 +16840,7 @@
        ]
       },
       "loesung": [
-       "Die letzte Abfahrt liegt bei 310 + 53 · 20 = 1 370 Minuten, also um 22:50 Uhr.",
+       "Die letzte Abfahrt liegt bei 310 + 53 · 20 = 1.370 Minuten, also um 22:50 Uhr.",
        "Eine weitere Abfahrt um 23:10 Uhr läge nach der Grenze von 23:00 Uhr."
       ],
       "anlagen": [
@@ -16869,7 +16874,7 @@
         "punkte": 1
        },
        {
-        "text": "nach der letzten Abfahrt (1 370): Rückgabe -1",
+        "text": "nach der letzten Abfahrt (1.370): Rückgabe -1",
         "punkte": 1
        },
        {
@@ -17661,7 +17666,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das zeilenweise Durchlaufen einer großen Matrix (z. B. 10 000 x 10 000 Werte) schneller sein kann als das spaltenweise."
+       "Erläutern Sie, warum das zeilenweise Durchlaufen einer großen Matrix (z. B. 10.000 x 10.000 Werte) schneller sein kann als das spaltenweise."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -18384,7 +18389,7 @@
    "herkunft": 236,
    "firma": "Parkhausbetrieb Hafenkante",
    "ausgangssituation": [
-    "Der Parkhausbetrieb Hafenkante lässt die Software seiner Parkscheinautomaten erneuern. Der Automat gibt Rückgeld mit möglichst wenigen Münzen aus. Vorhandene Münzwerte: 2 €, 1 €, 50 Cent, 20 Cent, 10 Cent. Alle Preise sind Vielfache von 10 Cent.",
+    "Der Parkhausbetrieb Hafenkante lässt die Software seiner Parkscheinautomaten erneuern. Der Automat gibt Rückgeld mit möglichst wenigen Münzen aus. Vorhandene Münzwerte: 2,00 €, 1,00 €, 50 Cent, 20 Cent, 10 Cent. Alle Preise sind Vielfache von 10 Cent.",
     "Im Test hing der Automat bei einem Rückgeld von 3,70 € fest. Den bisherigen Code zeigt Anlage 1."
    ],
    "anlagen": [
@@ -18448,7 +18453,7 @@
        ],
        "zeilen": [
         [
-         "2 €",
+         "2,00 €",
          {
           "loesung": [
            "1"
@@ -18463,7 +18468,7 @@
          }
         ],
         [
-         "1 €",
+         "1,00 €",
          {
           "loesung": [
            "1"
@@ -18525,8 +18530,8 @@
        ]
       },
       "loesung": [
-       "3,70 €: 2 €, 1 €, 50 Cent, 20 Cent, also 4 Münzen",
-       "1,90 €: 1 €, 50 Cent, 20 Cent, 20 Cent, also 4 Münzen",
+       "3,70 €: 2,00 €, 1,00 €, 50 Cent, 20 Cent, also 4 Münzen",
+       "1,90 €: 1,00 €, 50 Cent, 20 Cent, 20 Cent, also 4 Münzen",
        "10-Cent-Münzen werden in beiden Fällen nicht gebraucht."
       ]
      },
@@ -19806,9 +19811,9 @@
       "Lieferzeit: 4 Tage",
       "Sicherheitsbestand: Verbrauch von 2 Tagen",
       "Meldebestand = Verbrauch je Tag · Lieferzeit + Sicherheitsbestand",
-      "Höchstbestand: 2000 Packungen, bestellt wird die Differenz zum Höchstbestand",
+      "Höchstbestand: 2.000 Packungen, bestellt wird die Differenz zum Höchstbestand",
       "Bestellt wird am Ende des ersten Tages, an dem der Bestand den Meldebestand erreicht oder unterschreitet, und nur, wenn keine Bestellung offen ist. Die Ware trifft am Morgen des vierten Tages danach ein (Bestellung an Tag t, Eingang am Morgen von Tag t + 4).",
-      "Anfangsbestand: 1500 Packungen",
+      "Anfangsbestand: 1.500 Packungen",
       "Tatsächlicher Verbrauch an den Tagen 1 bis 10: 130, 110, 140, 120, 125, 115, 135, 120, 110, 130"
      ]
     }
@@ -19972,7 +19977,7 @@
        ]
       },
       "loesung": [
-       "Tag 1 bis 4: 1370, 1260, 1120, 1000",
+       "Tag 1 bis 4: 1.370, 1.260, 1.120, 1.000",
        "Tag 5: 875, Tag 6: 760, Tag 7: 760 - 135 = 625",
        "Tag 8: 505, Tag 9: 395, Tag 10: 265"
       ],
@@ -19984,7 +19989,7 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Tag und Menge der Bestellung in Packungen sowie den Tag des Wareneingangs."
+       "Ermitteln Sie Tag und Menge der Bestellung in Packungen sowie den Tag des Wareneingangs. Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit einem Meldebestand von 700 Packungen."
       ],
       "punkte": 3,
       "antwort": {
@@ -20002,7 +20007,8 @@
          "name": "Bestellmenge in Packungen",
          "art": "zahl",
          "loesung": [
-          "1375"
+          "1375",
+          "1.375"
          ],
          "punkte": 1
         },
@@ -20017,8 +20023,9 @@
        ]
       },
       "loesung": [
-       "An Tag 7 fällt der Bestand mit 625 erstmals unter 720, bestellt werden 2000 - 625 = 1375 Packungen.",
-       "Die Ware trifft am Morgen von Tag 11 ein, der Bestand steigt dann auf 265 + 1375 = 1640 Packungen."
+       "An Tag 7 fällt der Bestand mit 625 erstmals unter 720, bestellt werden 2.000 - 625 = 1.375 Packungen.",
+       "Die Ware trifft am Morgen von Tag 11 ein, der Bestand steigt dann auf 265 + 1.375 = 1.640 Packungen.",
+       "Mit dem Vorgabewert 700 ergibt sich dasselbe: Tag 6 liegt mit 760 darüber, Tag 7 mit 625 darunter."
       ],
       "anlagen": [
        "1"
@@ -20059,7 +20066,7 @@
    "firma": "Kundenservice Hellwerk",
    "ausgangssituation": [
     "Der Kundenservice Hellwerk betreut die Hotline eines Stromanbieters. Bei jedem Anruf wird der Kunde über seine Kundennummer im Kundenstamm gesucht. Neue Kunden kommen täglich hinzu.",
-    "Der Kundenstamm hat 50 000 Einträge, täglich gehen 12 000 Anrufe ein. Die drei Verfahren, die zur Wahl stehen, zeigt Anlage 1."
+    "Der Kundenstamm hat 50.000 Einträge, täglich gehen 12.000 Anrufe ein. Die drei Verfahren, die zur Wahl stehen, zeigt Anlage 1."
    ],
    "anlagen": [
     {
@@ -20134,9 +20141,9 @@
        ]
       },
       "loesung": [
-       "V1: (n + 1) / 2 = 50 001 / 2 = 25 000,5 Vergleiche je Suche, 12 000 · 25 000,5 = 300 006 000 je Tag",
-       "V2: aufgerundet log2(50 001) = 16, weil 2^16 = 65 536 > 50 000, 12 000 · 16 = 192 000 je Tag",
-       "V2 braucht damit über 1 500-mal weniger Vergleiche als V1."
+       "V1: (n + 1) / 2 = 50.001 / 2 = 25.000,5 Vergleiche je Suche, 12.000 · 25.000,5 = 300.006.000 je Tag",
+       "V2: aufgerundet log2(50.001) = 16, weil 2^16 = 65.536 > 50.000, 12.000 · 16 = 192.000 je Tag",
+       "V2 braucht damit über 1.500-mal weniger Vergleiche als V1."
       ],
       "anlagen": [
        "1"
@@ -21035,7 +21042,7 @@
       "nr": "e",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie Kantenlänge und Fliesenzahl für F1 bei höchstens 60 cm Kantenlänge."
+       "Eine Terrasse F3 misst 450 cm × 300 cm. Ermitteln Sie Kantenlänge und Fliesenzahl für F3 bei höchstens 60 cm Kantenlänge."
       ],
       "punkte": 2,
       "antwort": {
@@ -21045,7 +21052,7 @@
          "name": "Kantenlänge in cm",
          "art": "zahl",
          "loesung": [
-          "35"
+          "50"
          ],
          "punkte": 1
         },
@@ -21053,15 +21060,15 @@
          "name": "Fliesen (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "108"
+          "54"
          ],
          "punkte": 1
         }
        ]
       },
       "loesung": [
-       "Die Teiler von 105 sind 1, 3, 5, 7, 15, 21, 35 und 105, der größte bis 60 ist 35 cm.",
-       "Mit 35 cm braucht F1 12 · 9 = 108 Fliesen."
+       "ggT(450, 300) = 150; die Teiler von 150 sind 1, 2, 3, 5, 6, 10, 15, 25, 30, 50, 75 und 150, der größte bis 60 ist 50 cm.",
+       "Mit 50 cm braucht F3 9 · 6 = 54 Fliesen."
       ],
       "anlagen": [
        "1"
@@ -21502,12 +21509,16 @@
          {
           "loesung": [
            "5.000,00",
+           "5.000,00 €",
+           "5.000,00€",
+           "5.000",
+           "5.000 €",
+           "5.000€",
            "5000,00",
            "5000.00",
            "5000",
            "5 000,00",
            "5 000",
-           "5.000",
            "5000,00 €",
            "5000,00€",
            "5000.00 €",
@@ -21520,8 +21531,6 @@
            "5000.00Euro",
            "5000 Euro",
            "5000Euro",
-           "5.000 €",
-           "5.000€",
            "5.000 Euro",
            "5.000Euro"
           ],
@@ -21530,6 +21539,8 @@
          {
           "loesung": [
            "5.000,01",
+           "5.000,01 €",
+           "5.000,01€",
            "5000,01",
            "5000.01",
            "5 000,01",
@@ -21707,10 +21718,10 @@
      "art": "text",
      "titel": "Beitragsgruppen",
      "zeilen": [
-      "Kinder unter 6 Jahren: 0 €",
-      "Jugend ab 6 Jahren: 45 €",
-      "Erwachsene ab 18 Jahren: 96 €",
-      "Senioren ab 65 Jahren bis einschließlich 120 Jahre: 70 €",
+      "Kinder unter 6 Jahren: 0,00 €",
+      "Jugend ab 6 Jahren: 45,00 €",
+      "Erwachsene ab 18 Jahren: 96,00 €",
+      "Senioren ab 65 Jahren bis einschließlich 120 Jahre: 70,00 €",
       "negatives Alter oder über 120 Jahre: ungültig, Fehlermeldung"
      ]
     }
@@ -25164,13 +25175,13 @@
        "zeilen": 8
       },
       "loesung": [
-       "TF1: 2 500 / 48 / 35, erwartet genehmigt",
-       "TF2: 1 200 / 24 / 60, erwartet Bürge nötig",
+       "TF1: 2.500 / 48 / 35, erwartet genehmigt",
+       "TF2: 1.200 / 24 / 60, erwartet Bürge nötig",
        "TF3: -100 / 48 / 35, erwartet Fehler Einkommen",
-       "TF4: 2 500 / 6 / 35, erwartet Fehler Laufzeit",
-       "TF5: 2 500 / 96 / 35, erwartet Fehler Laufzeit",
-       "TF6: 2 500 / 48 / 16, erwartet Fehler Alter",
-       "TF7: 2 500 / 48 / 80, erwartet Fehler Alter"
+       "TF4: 2.500 / 6 / 35, erwartet Fehler Laufzeit",
+       "TF5: 2.500 / 96 / 35, erwartet Fehler Laufzeit",
+       "TF6: 2.500 / 48 / 16, erwartet Fehler Alter",
+       "TF7: 2.500 / 48 / 80, erwartet Fehler Alter"
       ],
       "hinweise": [
        {
@@ -30554,7 +30565,7 @@
    "firma": "Pflegeschule am Rosenhang",
    "ausgangssituation": [
     "Die Pflegeschule am Rosenhang nimmt Bewerbungen über ein Webportal an. Die Regeln aus dem Pflichtenheft stehen in Anlage 1.",
-    "Der Entwickler prüft die Dateigröße nur mit der Zeile aus Anlage 2. Die Schule versteht unter 5 MB genau 5 000 000 Byte."
+    "Der Entwickler prüft die Dateigröße nur mit der Zeile aus Anlage 2. Die Schule versteht unter 5 MB genau 5.000.000 Byte."
    ],
    "anlagen": [
     {
@@ -30596,7 +30607,7 @@
        ],
        "zeilen": [
         [
-         "4 PDF-Dateien mit je 1 000 000 Byte",
+         "4 PDF-Dateien mit je 1.000.000 Byte",
          {
           "loesung": [
            "Anzahl"
@@ -30605,7 +30616,7 @@
          }
         ],
         [
-         "1 Datei plan.docx mit 300 000 Byte",
+         "1 Datei plan.docx mit 300.000 Byte",
          {
           "loesung": [
            "Typ"
@@ -30614,7 +30625,7 @@
          }
         ],
         [
-         "2 Dateien: foto.jpg mit 0 Byte und brief.pdf mit 80 000 Byte",
+         "2 Dateien: foto.jpg mit 0 Byte und brief.pdf mit 80.000 Byte",
          {
           "loesung": [
            "Größe"
@@ -30623,7 +30634,7 @@
          }
         ],
         [
-         "3 Dateien: a.pdf, b.jpg, c.png mit je 4 000 000 Byte",
+         "3 Dateien: a.pdf, b.jpg, c.png mit je 4.000.000 Byte",
          {
           "loesung": [
            "keine"
@@ -30657,7 +30668,7 @@
       },
       "loesung": [
        "0 Byte: Die Zeile prüft keine Untergrenze, eine leere Datei würde angenommen, obwohl sie laut Anlage 1 ungültig ist.",
-       "5 000 001 Byte: der erste Wert über der Grenze der Schule; die Zeile rechnet mit 1 024 statt 1 000 und nimmt ihn an."
+       "5.000.001 Byte: der erste Wert über der Grenze der Schule; die Zeile rechnet mit 1.024 statt 1.000 und nimmt ihn an."
       ],
       "hinweise": [
        {
@@ -30665,7 +30676,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtiger Wert mit Erläuterung, z. B. 5 000 001 Byte: knapp über der Grenze der Schule, die Zeile nimmt ihn an",
+        "text": "je richtiger Wert mit Erläuterung, z. B. 5.000.001 Byte: knapp über der Grenze der Schule, die Zeile nimmt ihn an",
         "punkte": 2
        }
       ],
@@ -30689,11 +30700,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "5 · 1 024 · 1 024 = 5 242 880 Byte"
+       "5 · 1.024 · 1.024 = 5.242.880 Byte"
       ],
       "hinweise": [
        {
-        "text": "5 · 1 024 · 1 024",
+        "text": "5 · 1.024 · 1.024",
         "punkte": 1
        }
       ],
@@ -30718,11 +30729,11 @@
       },
       "ersatzwert": {
        "bezug": "1c",
-       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 5 200 000 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 5.200.000 Byte."
       },
       "loesung": [
-       "(5 242 880 - 5 000 000) / 5 000 000 · 100 = 4,86 %",
-       "Mit dem Vorgabewert: (5 200 000 - 5 000 000) / 5 000 000 · 100 = 4,00 %."
+       "(5.242.880 - 5.000.000) / 5.000.000 · 100 = 4,86 %",
+       "Mit dem Vorgabewert: (5.200.000 - 5.000.000) / 5.000.000 · 100 = 4,00 %."
       ],
       "hinweise": [
        {
@@ -30730,7 +30741,7 @@
         "punkte": 1
        },
        {
-        "text": "Differenz / 5 000 000 · 100",
+        "text": "Differenz / 5.000.000 · 100",
         "punkte": 1
        }
       ]
@@ -31832,7 +31843,7 @@
        ]
       },
       "loesung": [
-       "40 · 60 = 2 400 Namenskombinationen"
+       "40 · 60 = 2.400 Namenskombinationen"
       ],
       "anlagen": [
        "1"
@@ -31877,7 +31888,7 @@
    "herkunft": 286,
    "firma": "Gemeindeverwaltung Musterstadt",
    "ausgangssituation": [
-    "Die Gemeindeverwaltung Musterstadt lässt ihr Bürgerportal für Anträge auf Anwohnerparkausweise prüfen. Das Programm hat 24 000 Zeilen Code (24 KLOC).",
+    "Die Gemeindeverwaltung Musterstadt lässt ihr Bürgerportal für Anträge auf Anwohnerparkausweise prüfen. Das Programm hat 24.000 Zeilen Code (24 KLOC).",
     "Vor dem Systemtest pflanzt die Qualitätssicherung 20 bekannte Fehler ein (Defect Seeding), ohne die Tester zu informieren. Im Systemtest werden 16 der eingepflanzten Fehler und 48 echte Fehler gefunden."
    ],
    "aufgabe": {
@@ -32256,12 +32267,12 @@
       },
       "loesung": [
        "Buchstabenfolgen nach dem Bindestrich: 26 + 26² = 702",
-       "Zahlen ohne führende Null: 1 bis 9 999, also 9 999",
-       "702 · 9 999 = 7 019 298 Kennzeichen"
+       "Zahlen ohne führende Null: 1 bis 9.999, also 9.999",
+       "702 · 9.999 = 7.019.298 Kennzeichen"
       ],
       "hinweise": [
        {
-        "text": "(26 + 26²) Buchstabenfolgen · 9 999 Zahlen",
+        "text": "(26 + 26²) Buchstabenfolgen · 9.999 Zahlen",
         "punkte": 1
        }
       ],
@@ -32617,7 +32628,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage, die den Umsatz und die Zahl der Behandlungen je Tierart ausgibt, aber nur für Tierarten mit mehr als 50 € Umsatz."
+       "Erstellen Sie eine SQL-Abfrage, die den Umsatz und die Zahl der Behandlungen je Tierart ausgibt, aber nur für Tierarten mit mehr als 50,00 € Umsatz."
       ],
       "punkte": 5,
       "antwort": {
@@ -33660,28 +33671,27 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Auslastung vom 01.11. bis zum 10.11.2026 (9 Nächte) in Prozent. Buchungen, die über den Zeitraum hinausgehen, zählen nur mit den Nächten im Zeitraum. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Auslastung der Zimmer in der Nacht vom 05. auf den 06.11.2026 in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 22.22,
+       "ergebnis": 33.33,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Kapazität: 6 · 9 = 54 Zimmernächte",
-       "belegt: 4 + 2 + 2 (Buchung 3 nur 08. bis 10.11.) + 2 + 2 = 12",
-       "12 / 54 · 100 = 22,22 %"
+       "Belegt: Buchung 1 (02. bis 06.11.) und Buchung 2 (05. bis 07.11.); Buchung 5 ist schon am 03.11. abgereist, Buchung 3 und 4 reisen erst später an.",
+       "2 / 6 · 100 = 33,33 %"
       ],
       "hinweise": [
        {
-        "text": "Kapazität 6 Zimmer · 9 Nächte",
+        "text": "belegt sind die Zimmer mit Anreise bis 05.11. und Abreise nach dem 05.11.",
         "punkte": 1
        },
        {
-        "text": "belegte Nächte je Buchung auf den Zeitraum gekappt und summiert",
+        "text": "belegte Zimmer / 6 Zimmer · 100",
         "punkte": 1
        }
       ],
@@ -34027,7 +34037,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der 03.10. im Ergebnis von Teil c fehlt und wie er mit 0 € erscheinen würde."
+       "Erläutern Sie, warum der 03.10. im Ergebnis von Teil c fehlt und wie er mit 0,00 € erscheinen würde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -34223,7 +34233,7 @@
        "SELECT zaehler_id, datum, stand,",
        "  stand - LAG(stand) OVER (PARTITION BY zaehler_id ORDER BY datum) AS verbrauch",
        "FROM ablesung;",
-       "Ergebnis: Zähler 1 NULL, 900, 600; Zähler 2 NULL, 4 500, -600; Zähler 3 NULL, 0, 1 090.",
+       "Ergebnis: Zähler 1 NULL, 900, 600; Zähler 2 NULL, 4.500, -600; Zähler 3 NULL, 0, 1.090.",
        "Die erste Ablesung je Zähler hat keinen Vorgänger, der Verbrauch ist dort NULL."
       ],
       "hinweise": [
@@ -34315,8 +34325,8 @@
       },
       "loesung": [
        "Tage: 31 + 28 + 31 + 30 + 31 + 30 = 181",
-       "Verbrauch: 11 700 - 10 200 = 1 500 kWh",
-       "1 500 / 181 = 8,29 kWh je Tag"
+       "Verbrauch: 11.700 - 10.200 = 1.500 kWh",
+       "1.500 / 181 = 8,29 kWh je Tag"
       ],
       "hinweise": [
        {
@@ -35205,7 +35215,7 @@
       "loesung": [
        "Die Zahl der geänderten Zeilen (rowcount) wird nicht geprüft.",
        "Es gibt kein Rollback; bei einem Fehler im zweiten UPDATE kann die halbe Änderung später mit festgeschrieben werden.",
-       "Ob am Quellplatz genug Ware liegt, wird nicht geprüft, der Bestand kann negativ werden; ein CHECK (menge >= 0) fehlt.",
+       "Ob am Quellplatz genug Ware liegt, wird nicht geprüft, der Bestand kann negativ werden.",
        "Gleichwertig: eine negative oder 0-Menge wird nicht abgewiesen."
       ],
       "hinweise": [
@@ -35629,7 +35639,7 @@
    "herkunft": 298,
    "firma": "Bücherei am Eichplatz Musterstadt",
    "ausgangssituation": [
-    "Die Bücherei am Eichplatz in Musterstadt hat in der Tabelle ausleihe rund 2 000 000 Zeilen aus zwölf Jahren, bisher ohne Index außer dem Primärschlüssel. Die Ausleihtheke zeigt beim Scannen des Leseausweises alle offenen Ausleihen an, das dauert inzwischen mehrere Sekunden.",
+    "Die Bücherei am Eichplatz in Musterstadt hat in der Tabelle ausleihe rund 2.000.000 Zeilen aus zwölf Jahren, bisher ohne Index außer dem Primärschlüssel. Die Ausleihtheke zeigt beim Scannen des Leseausweises alle offenen Ausleihen an, das dauert inzwischen mehrere Sekunden.",
     "Einen Ausschnitt der Daten zeigt Anlage 1, die beiden langsamen Abfragen Anlage 2. Offene Ausleihen haben rueckgabe NULL. Stichtag ist der 30.10.2026."
    ],
    "anlagen": [
@@ -37149,7 +37159,7 @@
       "nr": "d",
       "operator": "korrigieren",
       "text": [
-       "Freikarten sollen mit 0 € in den Durchschnitt eingehen. Korrigieren Sie den Ausdruck AVG(preis) aus Anlage 2 entsprechend."
+       "Freikarten sollen mit 0,00 € in den Durchschnitt eingehen. Korrigieren Sie den Ausdruck AVG(preis) aus Anlage 2 entsprechend."
       ],
       "punkte": 2,
       "antwort": {
@@ -37183,12 +37193,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Zur Frage „Erlös je Besucher“ passt der Durchschnitt mit Freikarten als 0 €, weil auch Besucher mit Freikarte einen Platz belegen.",
+       "Zur Frage „Erlös je Besucher“ passt der Durchschnitt mit Freikarten als 0,00 €, weil auch Besucher mit Freikarte einen Platz belegen.",
        "Der Durchschnitt nur über bezahlte Tickets beantwortet die Frage nach dem Erlös je verkaufter Karte."
       ],
       "hinweise": [
        {
-        "text": "der Durchschnitt mit Freikarten als 0 €, weil auch Besucher mit Freikarte im Saal sitzen; der Durchschnitt ohne Freikarten beantwortet den Erlös je bezahlter Karte",
+        "text": "der Durchschnitt mit Freikarten als 0,00 €, weil auch Besucher mit Freikarte im Saal sitzen; der Durchschnitt ohne Freikarten beantwortet den Erlös je bezahlter Karte",
         "punkte": 3
        }
       ]
@@ -37492,12 +37502,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Miete 4 beginnt bei 30 600 km, Miete 2 endet aber erst bei 30 650 km.",
+       "Miete 4 beginnt bei 30.600 km, Miete 2 endet aber erst bei 30.650 km.",
        "Die Kilometerstände desselben Fahrzeugs überschneiden sich, das Fahrzeug kann nicht zugleich bei zwei Kunden gewesen sein."
       ],
       "hinweise": [
        {
-        "text": "Miete 4 beginnt bei 30 600 km, Miete 2 endet erst bei 30 650 km; die Kilometerstände desselben Fahrzeugs überschneiden sich",
+        "text": "Miete 4 beginnt bei 30.600 km, Miete 2 endet erst bei 30.650 km; die Kilometerstände desselben Fahrzeugs überschneiden sich",
         "punkte": 3
        }
       ],
@@ -37829,7 +37839,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Für die Tabelle einsatz soll die Regel CHECK (ende > beginn) gelten. Erläutern Sie, warum die Regel mit dem gespeicherten Format auch Einsatz 8 richtig annimmt und warum sie mit einer Uhrzeit ohne Datum (HH:MM) falsch prüfen würde."
+       "Eine Plausibilitätsabfrage sucht Einsätze mit WHERE ende <= beginn. Erläutern Sie, warum der Vergleich mit dem gespeicherten Format Einsatz 8 richtig als gültig einordnet und warum er mit einer Uhrzeit ohne Datum (HH:MM) falsch wäre."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -37839,8 +37849,8 @@
       },
       "loesung": [
        "Im Format JJJJ-MM-TT HH:MM stehen Jahr, Monat, Tag, Stunde und Minute von links nach rechts mit fester Länge, der Textvergleich ordnet deshalb wie die Zeit.",
-       "Einsatz 8 endet am Folgetag um 00:12 Uhr; das Datum ist größer, also ist ende > beginn erfüllt.",
-       "Mit HH:MM allein wäre '00:12' < '22:30', die Regel würde den gültigen Einsatz über Mitternacht ablehnen."
+       "Einsatz 8 endet am Folgetag um 00:12 Uhr; das Datum ist größer, also ist ende > beginn und die Abfrage meldet ihn nicht.",
+       "Mit HH:MM allein wäre '00:12' < '22:30', die Abfrage würde den gültigen Einsatz über Mitternacht als fehlerhaft melden."
       ],
       "hinweise": [
        {
@@ -37848,7 +37858,7 @@
         "punkte": 2
        },
        {
-        "text": "ohne Datum wäre '00:12' kleiner als '22:30', der gültige Einsatz über Mitternacht würde abgelehnt",
+        "text": "ohne Datum wäre '00:12' kleiner als '22:30', der gültige Einsatz über Mitternacht würde als fehlerhaft gemeldet",
         "punkte": 1
        }
       ]
@@ -38260,7 +38270,8 @@
         },
         {
          "name": "beitrag",
-         "typ": "REAL"
+         "typ": "REAL",
+         "geld": true
         }
        ],
        "zeilen": [
@@ -38805,7 +38816,7 @@
       },
       "loesung": [
        "Regel 1: vorgesetzter_id ist ein Fremdschlüssel auf ma_id derselben Tabelle; niemand kann auf eine nicht vorhandene Führungskraft verweisen.",
-       "Regel 2: CHECK (vorgesetzter_id <> ma_id) verbietet den Verweis auf sich selbst; längere Kreise prüft das Programm vor dem Speichern mit der rekursiven Abfrage.",
+       "Regel 2: Vor dem Speichern prüft das Programm mit der rekursiven Abfrage, dass die neue Führungskraft nicht unter der Person selbst steht; so entsteht kein Kreis, auch kein Verweis auf sich selbst.",
        "Gleichwertig: genau eine Person ohne Führungskraft (Geschäftsführung) zulassen."
       ],
       "hinweise": [
@@ -38814,7 +38825,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtige Regel mit Beschreibung, z. B. CHECK (vorgesetzter_id <> ma_id) gegen den Verweis auf sich selbst",
+        "text": "je richtige Regel mit Beschreibung, z. B. vor dem Speichern prüft das Programm mit der rekursiven Abfrage, dass kein Kreis entsteht",
         "punkte": 2
        }
       ]
@@ -39636,34 +39647,33 @@
       "nr": "a",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine SQL-Abfrage mit ROW_NUMBER, die je Charge nur die neueste Messung mit Charge, Tag, Temperatur und Extrakt ausgibt."
+       "Erstellen Sie eine SQL-Abfrage, die je Charge die Zahl der Messungen, die höchste Temperatur und den Abbau des Extrakts (höchster minus niedrigster Wert, eine Nachkommastelle) ausgibt."
       ],
       "punkte": 5,
       "antwort": {
        "form": "sql",
        "datenbank": "1",
-       "muster": "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung m) WHERE nr = 1",
+       "muster": "SELECT charge, COUNT(*), MAX(temperatur), ROUND(MAX(extrakt) - MIN(extrakt), 1) FROM messung GROUP BY charge",
        "reihenfolge": false,
        "punkte_ergebnis": 3,
        "gegenproben": [
-        "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag) AS nr FROM messung m) WHERE nr = 1",
-        "SELECT charge, tag, temperatur, extrakt FROM (SELECT m.*, ROW_NUMBER() OVER (ORDER BY tag DESC) AS nr FROM messung m) WHERE nr = 1"
+        "SELECT charge, COUNT(*), MAX(temperatur), ROUND(MAX(extrakt) - MIN(extrakt), 1) FROM messung",
+        "SELECT charge, COUNT(*), MAX(temperatur), ROUND(MIN(extrakt) - MAX(extrakt), 1) FROM messung GROUP BY charge"
        ]
       },
       "loesung": [
-       "SELECT charge, tag, temperatur, extrakt FROM (",
-       "  SELECT m.*, ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC) AS nr FROM messung m)",
-       "WHERE nr = 1;",
-       "Ergebnis: C-41 Tag 5 12,0 Grad 3,9 °P; C-42 Tag 4 14,0 Grad 8,4 °P.",
-       "Der Filter steht außen, weil Fensterfunktionen erst nach WHERE berechnet werden."
+       "SELECT charge, COUNT(*) AS messungen, MAX(temperatur) AS hoechst,",
+       "  ROUND(MAX(extrakt) - MIN(extrakt), 1) AS abbau",
+       "FROM messung GROUP BY charge;",
+       "Ergebnis: C-41 5 Messungen, 13,0 Grad, 8,6 °P; C-42 4 Messungen, 14,0 Grad, 4,6 °P."
       ],
       "hinweise": [
        {
-        "text": "ROW_NUMBER() OVER (PARTITION BY charge ORDER BY tag DESC)",
+        "text": "GROUP BY charge mit COUNT(*) und MAX(temperatur)",
         "punkte": 1
        },
        {
-        "text": "Filter nr = 1 in der äußeren Abfrage",
+        "text": "Abbau als MAX(extrakt) - MIN(extrakt), gerundet",
         "punkte": 1
        }
       ],
@@ -40457,12 +40467,12 @@
        "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit einem Rückstand von 1.000,00 €."
       },
       "loesung": [
-       "940 € / 720 € = 1,3056, also 1,31 Monatsmieten",
-       "Mit dem Vorgabewert: 1.000,00 € / 720 € = 1,39 Monatsmieten."
+       "940,00 € / 720,00 € = 1,3056, also 1,31 Monatsmieten",
+       "Mit dem Vorgabewert: 1.000,00 € / 720,00 € = 1,39 Monatsmieten."
       ],
       "hinweise": [
        {
-        "text": "Rückstand geteilt durch die Monatsmiete von 720 €",
+        "text": "Rückstand geteilt durch die Monatsmiete von 720,00 €",
         "punkte": 1
        }
       ]
@@ -41152,68 +41162,54 @@
    "herkunft": 315,
    "firma": "Reisebüro Fernweh Musterstadt",
    "ausgangssituation": [
-    "Das Reisebüro Fernweh in Musterstadt verkauft Plätze aus Buskontingenten. Zwei Mitarbeitende buchen oft gleichzeitig auf dieselbe Reise. Die C#-Anwendung liest die freien Plätze, prüft im Programm und schreibt den neu berechneten Wert zurück (Anlage 1).",
-    "Vor den Buchungen standen für den Gardasee 4 freie Plätze. Frau Ott bucht 3 Plätze für Familie Cramm, Herr Pohl gleichzeitig 3 Plätze für Familie Diel. Anlage 2 zeigt die Datenbank danach (SQLite)."
+    "Das Reisebüro Fernweh in Musterstadt speichert Kunden und Buchungen auf einem Datenbankserver mit Rollen. Bisher arbeiten alle Abteilungen mit demselben Konto, das alle Rechte hat.",
+    "Künftig erhält jede Abteilung eine eigene Rolle. Anlage 1 zeigt einen Ausschnitt der Daten als SQLite-Testdatenbank, Anlage 2 die Anforderungen der Abteilungen."
    ],
    "anlagen": [
     {
      "nr": "1",
-     "art": "code",
-     "titel": "Buchung in der C#-Anwendung (vereinfacht)",
-     "zeilen": [
-      "int frei = LeseFreiePlaetze(id); // SELECT plaetze_frei FROM reise WHERE reise_id = @id",
-      "if (frei >= anzahl) {",
-      "    Ausfuehren(\"UPDATE reise SET plaetze_frei = @neu WHERE reise_id = @id\", (\"@neu\", frei - anzahl), (\"@id\", id));",
-      "    Ausfuehren(\"INSERT INTO buchung (reise_id, kunde, personen) VALUES (@id, @kunde, @anzahl)\", ...);",
-      "}"
-     ]
-    },
-    {
-     "nr": "2",
      "art": "datenbank",
-     "titel": "Datenbank nach den beiden Buchungen",
+     "titel": "Testdatenbank des Reisebüros (Ausschnitt)",
      "heute": "2026-10-26",
      "zeigen": "modell_und_daten",
      "tabellen": [
       {
-       "name": "reise",
+       "name": "kunde",
        "spalten": [
         {
-         "name": "reise_id",
+         "name": "kunde_id",
          "typ": "INTEGER",
          "pk": true
         },
         {
-         "name": "ziel",
+         "name": "name",
          "typ": "TEXT"
         },
         {
-         "name": "kontingent",
-         "typ": "INTEGER"
-        },
-        {
-         "name": "plaetze_frei",
-         "typ": "INTEGER"
+         "name": "email",
+         "typ": "TEXT"
         }
        ],
        "zeilen": [
         [
-         7,
-         "Gardasee",
-         40,
-         1
+         1,
+         "Familie Abt",
+         "abt@example.com"
         ],
         [
-         8,
-         "Wien",
-         30,
-         12
+         2,
+         "Chor Harmonie",
+         "chor@example.com"
         ],
         [
-         9,
-         "Prag",
-         25,
-         23
+         3,
+         "Familie Berg",
+         "berg@example.com"
+        ],
+        [
+         4,
+         "Kegelclub Neun",
+         "kegel@example.com"
         ]
        ]
       },
@@ -41226,123 +41222,171 @@
          "pk": true
         },
         {
-         "name": "reise_id",
+         "name": "kunde_id",
          "typ": "INTEGER",
-         "fk": "reise.reise_id"
+         "fk": "kunde.kunde_id"
         },
         {
-         "name": "kunde",
+         "name": "reise",
          "typ": "TEXT"
         },
         {
-         "name": "personen",
-         "typ": "INTEGER"
+         "name": "preis",
+         "typ": "REAL",
+         "geld": true
+        },
+        {
+         "name": "status",
+         "typ": "TEXT"
         }
        ],
        "zeilen": [
         [
          1,
-         7,
-         "Gruppe Seniorenkreis",
-         20
+         1,
+         "Seenland Nord",
+         1240.0,
+         "bezahlt"
         ],
         [
          2,
-         7,
-         "Familie Abt",
-         10
+         2,
+         "Seenland Nord",
+         3720.0,
+         "bezahlt"
         ],
         [
          3,
-         7,
-         "Kegelclub Neun",
-         6
+         3,
+         "Bergdorf Talheim",
+         890.0,
+         "offen"
         ],
         [
          4,
-         8,
-         "Chor Harmonie",
-         10
+         4,
+         "Bergdorf Talheim",
+         1460.0,
+         "storniert"
         ],
         [
          5,
-         8,
-         "Familie Berg",
-         8
+         3,
+         "Möwenbucht",
+         615.5,
+         "offen"
         ],
         [
          6,
-         7,
-         "Familie Cramm",
-         3
-        ],
-        [
-         7,
-         7,
-         "Familie Diel",
-         3
+         4,
+         "Möwenbucht",
+         1231.0,
+         "bezahlt"
         ]
        ]
       }
      ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Anforderungen der Abteilungen",
+     "spalten": [
+      "Rolle",
+      "Aufgabe"
+     ],
+     "zeilen": [
+      [
+       "vertrieb",
+       "legt Kunden und Buchungen an und ändert Kundendaten; löscht nichts"
+      ],
+      [
+       "buchhaltung",
+       "liest Buchungen und setzt den Status (bezahlt, storniert); ändert sonst nichts"
+      ],
+      [
+       "praktikum",
+       "liest nur die Auswertung je Reise, keine Kundendaten"
+      ]
+     ]
     }
    ],
    "aufgabe": {
-    "titel": "Überbuchung eines Reisekontingents durch gleichzeitige Buchungen verhindern",
-    "punkte": 23,
+    "titel": "Rechte der Abteilungen in der Buchungsdatenbank eines Reisebüros vergeben",
+    "punkte": 25,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle für einen zeitlichen Ablauf, bei dem beide Buchungen gelingen."
+       "Ergänzen Sie die Tabelle, ob die Rolle die Anweisung nach Anlage 2 ausführen darf (ja oder nein)."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "Zeitpunkt",
-        "Vorgang",
-        "Wert, den der Vorgang liest oder schreibt"
+        "Rolle",
+        "Anweisung",
+        "erlaubt"
        ],
        "zeilen": [
         [
-         "t1",
-         "Frau Ott liest plaetze_frei",
+         "vertrieb",
+         "INSERT INTO buchung ...",
          {
           "loesung": [
-           "4"
+           "ja"
           ],
           "punkte": 1
          }
         ],
         [
-         "t2",
-         "Herr Pohl liest plaetze_frei",
+         "vertrieb",
+         "DELETE FROM kunde ...",
          {
           "loesung": [
-           "4"
+           "nein"
           ],
           "punkte": 1
          }
         ],
         [
-         "t3",
-         "Frau Ott schreibt plaetze_frei",
+         "vertrieb",
+         "UPDATE kunde SET email = ...",
          {
           "loesung": [
-           "1"
+           "ja"
           ],
           "punkte": 1
          }
         ],
         [
-         "t4",
-         "Herr Pohl schreibt plaetze_frei",
+         "buchhaltung",
+         "UPDATE buchung SET preis = ...",
          {
           "loesung": [
-           "1"
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "buchhaltung",
+         "UPDATE buchung SET status = ...",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "praktikum",
+         "SELECT name FROM kunde",
+         {
+          "loesung": [
+           "nein"
           ],
           "punkte": 1
          }
@@ -41350,43 +41394,19 @@
        ]
       },
       "loesung": [
-       "t1 und t2: beide lesen 4, weil noch niemand geschrieben hat",
-       "t3: Frau Ott schreibt 4 - 3 = 1",
-       "t4: Herr Pohl rechnet mit seinem alten Wert 4 - 3 = 1 und überschreibt",
-       "Beide Prüfungen 4 >= 3 gelingen, beide Buchungen werden angelegt."
+       "vertrieb darf anlegen und Kundendaten ändern, aber nicht löschen: ja, nein, ja",
+       "buchhaltung darf nur den Status ändern, nicht den Preis: nein, ja",
+       "praktikum sieht keine Kundendaten: nein"
       ],
       "anlagen": [
-       "1"
+       "2"
       ]
      },
      {
       "nr": "b",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie das Problem, das dieser Ablauf zeigt, mit seinem Fachbegriff."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Das Problem heißt Lost Update (verlorene Änderung).",
-       "Herr Pohl rechnet mit dem veralteten Wert 4 und überschreibt die Änderung von Frau Ott; es sind 6 Plätze gebucht, aber nur 3 abgezogen, der Bus ist überbucht."
-      ],
-      "hinweise": [
-       {
-        "text": "Lost Update: die Änderung von Frau Ott wird überschrieben, weil Herr Pohl mit einem veralteten Wert rechnet; der Bus ist überbucht",
-        "punkte": 3
-       }
-      ]
-     },
-     {
-      "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die SQL-Anweisung, mit der Prüfung und Abbuchung für die Buchung von Herrn Pohl in einer einzigen Anweisung geschehen (Parameter @anzahl, @id)."
+       "Erstellen Sie die SQL-Anweisungen, die der Rolle buchhaltung genau die Rechte aus Anlage 2 auf die Tabelle buchung geben."
       ],
       "punkte": 4,
       "antwort": {
@@ -41394,53 +41414,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "UPDATE reise SET plaetze_frei = plaetze_frei - @anzahl",
-       "WHERE reise_id = @id AND plaetze_frei >= @anzahl;",
-       "Die Datenbank rechnet mit dem aktuellen Wert und sperrt die Zeile während des UPDATE; bei der zweiten Buchung trifft die Bedingung keine Zeile mehr (0 geänderte Zeilen), das Programm lehnt ab."
+       "GRANT SELECT ON buchung TO buchhaltung;",
+       "GRANT UPDATE (status) ON buchung TO buchhaltung;",
+       "Ein UPDATE-Recht auf die ganze Tabelle wäre zu weit, weil die Buchhaltung den Preis nicht ändern darf."
       ],
       "hinweise": [
        {
-        "text": "UPDATE mit plaetze_frei = plaetze_frei - @anzahl (Rechnung in der Datenbank)",
+        "text": "GRANT SELECT ON buchung TO buchhaltung",
         "punkte": 2
        },
        {
-        "text": "Bedingung plaetze_frei >= @anzahl in der WHERE-Klausel",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "erstellen",
-      "text": [
-       "Erstellen Sie eine SQL-Prüfabfrage, die Ziel, belegte Plätze laut Tabelle reise und gebuchte Personen aller Reisen ausgibt, bei denen beides nicht zusammenpasst."
-      ],
-      "punkte": 6,
-      "antwort": {
-       "form": "sql",
-       "datenbank": "2",
-       "muster": "SELECT r.ziel, r.kontingent - r.plaetze_frei, COALESCE(SUM(b.personen), 0) FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0)",
-       "reihenfolge": false,
-       "punkte_ergebnis": 3,
-       "gegenproben": [
-        "SELECT r.ziel, r.kontingent - r.plaetze_frei, COALESCE(SUM(b.personen), 0) FROM reise r JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0)",
-        "SELECT r.ziel, r.kontingent - r.plaetze_frei, COUNT(b.buchung_id) FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei HAVING r.kontingent - r.plaetze_frei <> COUNT(b.buchung_id)"
-       ]
-      },
-      "loesung": [
-       "SELECT r.ziel, r.kontingent - r.plaetze_frei AS laut_reise, COALESCE(SUM(b.personen), 0) AS laut_buchungen",
-       "FROM reise r LEFT JOIN buchung b ON b.reise_id = r.reise_id GROUP BY r.reise_id, r.ziel, r.kontingent, r.plaetze_frei",
-       "HAVING r.kontingent - r.plaetze_frei <> COALESCE(SUM(b.personen), 0);",
-       "Ergebnis: Gardasee 39 / 42; Prag 2 / 0.",
-       "Fallen der Testdaten: Prag hat keine Buchung (mit JOIN fehlt die Reise), Wien ist stimmig (30 - 12 = 18 = 10 + 8); gezählt werden Personen, nicht Buchungen."
-      ],
-      "hinweise": [
-       {
-        "text": "LEFT JOIN auf buchung, Summe der Personen mit COALESCE",
-        "punkte": 1
-       },
-       {
-        "text": "Vergleich kontingent - plaetze_frei mit der Summe in HAVING",
+        "text": "GRANT UPDATE (status) ON buchung TO buchhaltung, Änderungsrecht nur für die Spalte status",
         "punkte": 2
        }
       ],
@@ -41449,10 +41433,77 @@
       ]
      },
      {
-      "nr": "e",
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage für die Auswertung des Praktikums: je Reise die Zahl der Buchungen und den Umsatz in € aller nicht stornierten Buchungen."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT reise, COUNT(*), ROUND(SUM(preis), 2) FROM buchung WHERE status <> 'storniert' GROUP BY reise",
+       "reihenfolge": false,
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT reise, COUNT(*), ROUND(SUM(preis), 2) FROM buchung GROUP BY reise",
+        "SELECT reise, COUNT(*), ROUND(SUM(preis), 2) FROM buchung WHERE status = 'bezahlt' GROUP BY reise"
+       ]
+      },
+      "loesung": [
+       "SELECT reise, COUNT(*) AS buchungen, ROUND(SUM(preis), 2) AS umsatz",
+       "FROM buchung WHERE status <> 'storniert'",
+       "GROUP BY reise;",
+       "Ergebnis: Seenland Nord 2 / 4.960,00 €; Bergdorf Talheim 1 / 890,00 €; Möwenbucht 2 / 1.846,50 €.",
+       "Fallen der Testdaten: Buchung 4 ist storniert (ohne Bedingung zählt Bergdorf Talheim doppelt), offene Buchungen zählen mit (nur 'bezahlt' wäre zu eng)."
+      ],
+      "hinweise": [
+       {
+        "text": "WHERE status <> 'storniert' vor der Gruppierung",
+        "punkte": 1
+       },
+       {
+        "text": "GROUP BY reise mit COUNT(*) und SUM(preis)",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie das optimistische Sperren mit einer Versionsspalte als zweite Möglichkeit gegen den Fehler aus Teil b."
+       "Erläutern Sie zwei Vorteile, Rechte an Rollen statt an einzelne Datenbankbenutzer zu vergeben."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine neue Mitarbeiterin bekommt nur die Rolle ihrer Abteilung und hat damit sofort die richtigen Rechte, niemand vergisst ein Einzelrecht.",
+       "Ändert sich eine Anforderung, wird sie einmal an der Rolle geändert und gilt für alle; beim Wechsel der Abteilung wird nur die Rolle getauscht.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. eine neue Mitarbeiterin erhält nur die Rolle und hat sofort alle nötigen Rechte",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Vorteil mit Erläuterung, z. B. eine geänderte Anforderung wird einmal an der Rolle geändert und gilt für alle Mitglieder",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Buchungsanwendung nicht mit einem Datenbankkonto arbeiten soll, das alle Rechte hat."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -41461,13 +41512,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Tabelle erhält eine Spalte version. Das Programm liest sie mit plaetze_frei.",
-       "Das UPDATE setzt den neuen Wert und version = version + 1, aber nur WHERE version = gelesene Version.",
-       "Ändert es 0 Zeilen, hat jemand anderes inzwischen geschrieben; das Programm liest neu und prüft erneut oder meldet einen Konflikt. Es sperrt nichts vorab (optimistisch)."
+       "Nach dem Prinzip der minimalen Rechte bekommt die Anwendung nur, was sie braucht.",
+       "Gelingt eine SQL-Injection oder hat das Programm einen Fehler, kann ein Konto mit allen Rechten alle Daten lesen, ändern oder Tabellen löschen; ein eingeschränktes Konto begrenzt den Schaden."
       ],
       "hinweise": [
        {
-        "text": "Spalte version wird mitgelesen; das UPDATE schreibt nur mit WHERE version = gelesene Version und erhöht sie; trifft es keine Zeile, hat jemand anderes geändert, das Programm liest neu oder meldet einen Konflikt",
+        "text": "Prinzip der minimalen Rechte: bei einer SQL-Injection oder einem Programmfehler könnte das Konto alle Daten lesen, ändern oder löschen; ein eingeschränktes Konto begrenzt den Schaden",
         "punkte": 3
        }
       ]
@@ -41476,7 +41526,7 @@
       "nr": "f",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Tabellenregel (Constraint) für reise, die negative oder zu große Werte in plaetze_frei verhindert."
+       "Die Rolle praktikum hat versehentlich das Leserecht auf die Tabelle kunde erhalten. Erstellen Sie die SQL-Anweisung, die dieses Recht wieder entzieht."
       ],
       "punkte": 3,
       "antwort": {
@@ -41484,13 +41534,20 @@
        "zeilen": 4
       },
       "loesung": [
-       "CHECK (plaetze_frei BETWEEN 0 AND kontingent)",
-       "Gleichwertig: CHECK (plaetze_frei >= 0 AND plaetze_frei <= kontingent)."
+       "REVOKE SELECT ON kunde FROM praktikum;"
       ],
       "hinweise": [
        {
-        "text": "CHECK (plaetze_frei BETWEEN 0 AND kontingent) oder gleichwertig zwei Vergleiche",
-        "punkte": 3
+        "text": "REVOKE als Befehl",
+        "punkte": 1
+       },
+       {
+        "text": "Recht SELECT auf kunde",
+        "punkte": 1
+       },
+       {
+        "text": "FROM praktikum",
+        "punkte": 1
        }
       ]
      }
@@ -42170,7 +42227,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Jede noch fehlende Sonderfahrstunde kostet 65 €. Ein neuer Fahrschüler hat 3 Überland-, 4 Autobahn- und 1 Nachtfahrstunde absolviert. Berechnen Sie in €, was er bis zur Zulassung noch für Sonderfahrten zahlt (zwei Nachkommastellen)."
+       "Jede noch fehlende Sonderfahrstunde kostet 65,00 €. Ein neuer Fahrschüler hat 3 Überland-, 4 Autobahn- und 1 Nachtfahrstunde absolviert. Berechnen Sie in €, was er bis zur Zulassung noch für Sonderfahrten zahlt (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -42392,8 +42449,8 @@
        "text": "Rechnen Sie, falls Sie in Teil a kein Ergebnis haben, mit 300 Abfragen."
       },
       "loesung": [
-       "251 · 20 ms = 5 020 ms = 5,02 s",
-       "Mit dem Vorgabewert: 300 · 20 ms = 6 000 ms = 6,00 s."
+       "251 · 20 ms = 5.020 ms = 5,02 s",
+       "Mit dem Vorgabewert: 300 · 20 ms = 6.000 ms = 6,00 s."
       ],
       "hinweise": [
        {
@@ -43376,7 +43433,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Vorteile der Historientabelle gegenüber einer einzelnen Spalte status in der Tabelle auftrag."
+       "Nennen Sie zwei Nachteile der Historientabelle gegenüber einer einzelnen Spalte status in der Tabelle auftrag."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -43384,10 +43441,10 @@
        "form": "angaben"
       },
       "loesung": [
-       "jeder frühere Status mit Zeitpunkt bleibt nachvollziehbar",
-       "Durchlaufzeiten je Schritt lassen sich auswerten",
-       "keine Änderung bestehender Zeilen, dadurch revisionssicher",
-       "Status zu jedem Zeitpunkt rekonstruierbar",
+       "der aktuelle Status braucht eine Unterabfrage oder Fensterfunktion statt eines einfachen Lesens",
+       "die Tabelle wächst mit jeder Änderung weiter",
+       "eine Fehlbuchung lässt sich nur durch eine weitere Zeile korrigieren",
+       "Abfragen werden ohne passenden Index langsamer",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -43395,7 +43452,7 @@
       "nr": "f",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Tabellenregel, die in status_log nur die Statuswerte angenommen, Druck und versendet zulässt."
+       "Der Auftrag D-504 wird am Stichtag um 14:30 Uhr versendet. Erstellen Sie die SQL-Anweisung, die diese Änderung nach dem Verfahren aus der Ausgangssituation speichert."
       ],
       "punkte": 3,
       "antwort": {
@@ -43403,14 +43460,21 @@
        "zeilen": 4
       },
       "loesung": [
-       "CHECK (status IN ('angenommen', 'Druck', 'versendet')) in der Tabellendefinition von status_log.",
-       "Ein Eintrag mit einem Tippfehler wie 'Drcuk' wird dann abgelehnt, die Auswertungen in Teil b und d übersehen keinen Auftrag.",
-       "Gleichwertig: eigene Tabelle der Statuswerte mit Fremdschlüssel aus status_log."
+       "INSERT INTO status_log (auftrag_nr, zeit, status) VALUES ('D-504', '2026-10-30 14:30', 'versendet');",
+       "Die bestehenden Zeilen bleiben unverändert; log_id vergibt die Datenbank."
       ],
       "hinweise": [
        {
-        "text": "CHECK-Bedingung auf status mit IN und genau den drei Werten",
-        "punkte": 3
+        "text": "INSERT in status_log statt UPDATE einer bestehenden Zeile",
+        "punkte": 1
+       },
+       {
+        "text": "Spalten auftrag_nr, zeit und status mit 'D-504' und 'versendet'",
+        "punkte": 1
+       },
+       {
+        "text": "Zeit im gespeicherten Format '2026-10-30 14:30'",
+        "punkte": 1
        }
       ]
      }
@@ -43461,7 +43525,7 @@
         ],
         [
          2,
-         "Herr Quandt",
+         "Herr Quellmann",
          "0000 1002"
         ],
         [
@@ -43579,7 +43643,7 @@
        "SELECT k.name, k.telefon, COUNT(*) AS packungen FROM abgabe a JOIN kunde k ON k.kunde_id = a.kunde_id",
        "WHERE a.pzn = '01234567' AND a.charge = 'X24A' GROUP BY k.kunde_id, k.name, k.telefon;",
        "Ergebnis: Frau Peschel 2 Packungen, Frau Roloff 1 Packung.",
-       "Fallen der Testdaten: Herr Quandt hat X24B erhalten und dieselbe Chargenbezeichnung X24A nur bei einem anderen Arzneimittel (PZN 07654321); die Laufkundschaft gehört nicht in die Kundenliste."
+       "Fallen der Testdaten: Herr Quellmann hat X24B erhalten und dieselbe Chargenbezeichnung X24A nur bei einem anderen Arzneimittel (PZN 07654321); die Laufkundschaft gehört nicht in die Kundenliste."
       ],
       "hinweise": [
        {
@@ -43826,8 +43890,7 @@
        "spalten": [
         "Einsatz",
         "Ausrückzeit in Minuten",
-        "Fahrzeit in Minuten",
-        "Gesamtzeit in Minuten"
+        "Fahrzeit in Minuten"
        ],
        "zeilen": [
         [
@@ -43859,26 +43922,6 @@
            "5,5Minuten",
            "5.5 Minuten",
            "5.5Minuten"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "11,0",
-           "11.0",
-           "11",
-           "11,0 min",
-           "11,0min",
-           "11.0 min",
-           "11.0min",
-           "11 min",
-           "11min",
-           "11,0 Minuten",
-           "11,0Minuten",
-           "11.0 Minuten",
-           "11.0Minuten",
-           "11 Minuten",
-           "11Minuten"
           ],
           "punkte": 1
          }
@@ -43924,24 +43967,42 @@
            "5Minuten"
           ],
           "punkte": 1
+         }
+        ],
+        [
+         "E-03",
+         {
+          "loesung": [
+           "7,0",
+           "7.0",
+           "7",
+           "7,0 min",
+           "7,0min",
+           "7.0 min",
+           "7.0min",
+           "7 min",
+           "7min",
+           "7,0 Minuten",
+           "7,0Minuten",
+           "7.0 Minuten",
+           "7.0Minuten",
+           "7 Minuten",
+           "7Minuten"
+          ],
+          "punkte": 1
          },
          {
           "loesung": [
-           "9,0",
-           "9.0",
-           "9",
-           "9,0 min",
-           "9,0min",
-           "9.0 min",
-           "9.0min",
-           "9 min",
-           "9min",
-           "9,0 Minuten",
-           "9,0Minuten",
-           "9.0 Minuten",
-           "9.0Minuten",
-           "9 Minuten",
-           "9Minuten"
+           "4,5",
+           "4.5",
+           "4,5 min",
+           "4,5min",
+           "4.5 min",
+           "4.5min",
+           "4,5 Minuten",
+           "4,5Minuten",
+           "4.5 Minuten",
+           "4.5Minuten"
           ],
           "punkte": 1
          }
@@ -43949,8 +44010,9 @@
        ]
       },
       "loesung": [
-       "E-01: 14:12:00 bis 14:17:30 = 5,5 min; 14:17:30 bis 14:23:00 = 5,5 min; zusammen 11,0 min",
-       "E-02: 02:40:00 bis 02:44:00 = 4,0 min; 02:44:00 bis 02:49:00 = 5,0 min; zusammen 9,0 min"
+       "E-01: 14:12:00 bis 14:17:30 = 5,5 min; 14:17:30 bis 14:23:00 = 5,5 min",
+       "E-02: 02:40:00 bis 02:44:00 = 4,0 min; 02:44:00 bis 02:49:00 = 5,0 min",
+       "E-03: 10:05:00 bis 10:12:00 = 7,0 min; 10:12:00 bis 10:16:30 = 4,5 min"
       ],
       "anlagen": [
        "1"
@@ -44095,7 +44157,7 @@
      "art": "code",
      "titel": "Antwort der Spedition zur Lieferung L-7781",
      "zeilen": [
-      "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kiel\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
+      "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kai\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
      ]
     },
     {
@@ -44121,7 +44183,7 @@
        "zeilen": [
         [
          1,
-         "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kiel\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
+         "{\"lieferung\": \"L-7781\", \"auftrag\": \"M-3304\", \"status\": \"zugestellt\", \"positionen\": [{\"artikel\": \"Kommode Fjordlinie\", \"menge\": 1}, {\"artikel\": \"Stuhl Kai\", \"menge\": 3}, {\"artikel\": \"Regal Hafen\", \"menge\": 2}]}"
         ],
         [
          2,
@@ -44196,7 +44258,7 @@
         [
          2,
          "M-3304",
-         "Stuhl Kiel",
+         "Stuhl Kai",
          4
         ],
         [
@@ -44310,7 +44372,7 @@
        "SELECT ap.auftrag, ap.artikel, ap.menge AS bestellt, COALESCE(g.menge, 0) AS geliefert",
        "FROM auftragsposition ap LEFT JOIN geliefert g ON g.auftrag = ap.auftrag AND g.artikel = ap.artikel",
        "WHERE ap.menge > COALESCE(g.menge, 0);",
-       "Ergebnis: M-3304 Stuhl Kiel bestellt 4, geliefert 3; M-3304 Lampe Mole bestellt 1, geliefert 0; M-3315 Sessel Brise bestellt 1, geliefert 0.",
+       "Ergebnis: M-3304 Stuhl Kai bestellt 4, geliefert 3; M-3304 Lampe Mole bestellt 1, geliefert 0; M-3315 Sessel Brise bestellt 1, geliefert 0.",
        "Fallen der Testdaten: Lampe Mole und Sessel Brise stehen nur in der Lieferung zu M-3310 (ohne Auftrag in der Verknüpfung gelten sie bei M-3304 und M-3315 als geliefert); Regal Hafen und Lampe Mole bei M-3310 wurden zu viel geliefert (mit <> statt > erschiene es); ohne LEFT JOIN oder ohne COALESCE fehlt die Lampe."
       ],
       "hinweise": [
@@ -44606,7 +44668,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Stellplatz Buchung 1 laut Abfrage",
+         "name": "Stellplatz Buchung 1 laut Abfrage in €",
          "art": "zahl",
          "loesung": [
           "110"
@@ -44614,7 +44676,7 @@
          "punkte": 2
         },
         {
-         "name": "Stellplatz Buchung 2 laut Abfrage",
+         "name": "Stellplatz Buchung 2 laut Abfrage in €",
          "art": "zahl",
          "loesung": [
           "155"
@@ -44624,8 +44686,8 @@
        ]
       },
       "loesung": [
-       "Buchung 1: Anreise in der Vorsaison, 5 Nächte · 22 € = 110 €.",
-       "Buchung 2: Anreise in der Hauptsaison, 5 Nächte · 31 € = 155 €."
+       "Buchung 1: Anreise in der Vorsaison, 5 Nächte · 22,00 € = 110,00 €.",
+       "Buchung 2: Anreise in der Hauptsaison, 5 Nächte · 31,00 € = 155,00 €."
       ],
       "anlagen": [
        "1",
@@ -44715,7 +44777,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "Stellplatz: 3 · 31 € + 2 · 20 € = 133,00 €",
+       "Stellplatz: 3 · 31,00 € + 2 · 20,00 € = 133,00 €",
        "Kurtaxe: 5 Nächte · 4 Personen · 2,00 € = 40,00 €",
        "Gesamt: 173,00 €"
       ],
@@ -44942,21 +45004,21 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Rang der offenen Anträge der Krippe."
+       "Der Elternbeirat schlägt vor, den Vorrang für Geschwisterkinder zu streichen; es zählen dann nur Eingang und Los. Ergänzen Sie die Tabelle mit dem Rang der offenen Anträge der Krippe nach diesem Vorschlag."
       ],
       "punkte": 4,
       "antwort": {
        "form": "tabelle",
        "spalten": [
         "Kind",
-        "Rang in der Krippe"
+        "Rang in der Krippe ohne Geschwistervorrang"
        ],
        "zeilen": [
         [
          "Mila S.",
          {
           "loesung": [
-           "4"
+           "3"
           ],
           "punkte": 1
          }
@@ -44965,7 +45027,7 @@
          "Jonte K.",
          {
           "loesung": [
-           "1"
+           "4"
           ],
           "punkte": 1
          }
@@ -44974,7 +45036,7 @@
          "Ava R.",
          {
           "loesung": [
-           "2"
+           "1"
           ],
           "punkte": 1
          }
@@ -44983,7 +45045,7 @@
          "Ole M.",
          {
           "loesung": [
-           "3"
+           "2"
           ],
           "punkte": 1
          }
@@ -44991,8 +45053,9 @@
        ]
       },
       "loesung": [
-       "Jonte K. ist Geschwisterkind und steht vorn, dann Ava R. (Eingang 01.12.2025).",
-       "Mila S. und Ole M. kamen am selben Tag; das Los 3 von Ole M. ist kleiner als 7."
+       "Ava R. hat den frühesten Eingang (01.12.2025).",
+       "Mila S. und Ole M. kamen am selben Tag; das Los 3 von Ole M. ist kleiner als 7.",
+       "Jonte K. verliert ohne Geschwistervorrang den ersten Platz, weil sein Antrag am spätesten einging."
       ],
       "anlagen": [
        "1"
@@ -45997,25 +46060,26 @@
       "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Zahl der Sendungen, die gegen mindestens eine Prüfregel verstoßen."
+       "Ermitteln Sie in Kilogramm das Gesamtgewicht der Sendungen, die ohne Klärung in die neue Datenbank übernommen werden können."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "fehlerhafte Sendungen (Anzahl)",
+         "name": "Gesamtgewicht in Kilogramm",
          "art": "zahl",
          "loesung": [
-          "5"
+          "11.2"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Fehlerhaft sind P-9002, P-9003, P-9004, P-9006 und P-9008.",
-       "P-9006 verstößt gegen alle drei Regeln und zählt nur einmal."
+       "Ohne Verstoß sind nur P-9001 (2,4 kg), P-9005 (5,6 kg) und P-9007 (3,2 kg).",
+       "2,4 kg + 5,6 kg + 3,2 kg = 11,2 kg",
+       "P-9006 verstößt gegen alle drei Regeln, P-9008 hat kein Depot; beide fallen weg."
       ],
       "anlagen": [
        "1"
@@ -46134,7 +46198,7 @@
    "firma": "Rollwerk eG Musterstadt",
    "ausgangssituation": [
     "Die Rollwerk eG verleiht in Musterstadt Lastenräder. Für die Verleih-App sollen Sie Auswertungsmethoden in Pseudocode schreiben. Vorgegeben sind die Klassen Rad (nummer: Text, typ: Text) und Ausleihe (nummer: Text, rad: Rad, kundenNr: Ganzzahl, minuten: Ganzzahl, zurueck: Wahrheitswert).",
-    "Die Methoden erhalten die Liste ausleihen: Liste von Ausleihe; auf Attribute wird mit Punkt zugegriffen (a.rad.typ). Ein Wörterbuch entsteht mit leeres Wörterbuch und bietet enthält(schlüssel), lesen mit w[schlüssel], schreiben mit w[schlüssel] = wert und schlüssel(). Eine Liste entsteht mit leere Liste und bietet hinzufügen(wert); sortiere(liste) sortiert Ganzzahlen aufsteigend. Noch nicht zurückgegebene Ausleihen haben zurueck = falsch. Die Testdaten zeigt Anlage 1."
+    "Die Methoden erhalten die Liste ausleihen: Liste von Ausleihe; auf Attribute wird mit Punkt zugegriffen (a.rad.typ). Ein Wörterbuch entsteht mit leeres Wörterbuch und bietet enthält(schlüssel), lesen mit w[schlüssel], schreiben mit w[schlüssel] = wert und schlüssel(). Eine Liste entsteht mit leere Liste und bietet hinzufügen(wert); NICHTS steht für „keine Ausleihe“. Noch nicht zurückgegebene Ausleihen haben zurueck = falsch. Die Testdaten zeigt Anlage 1."
    ],
    "anlagen": [
     {
@@ -46308,39 +46372,35 @@
       "nr": "c",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Methode vielnutzer(ausleihen, min: Ganzzahl): Liste von Ganzzahl in Pseudocode. Sie liefert jede Kundennummer mit mindestens min Ausleihen (auch offene) genau einmal, aufsteigend sortiert."
+       "Erstellen Sie die Methode laengsteAusleihe(ausleihen, typ: Text): Ausleihe in Pseudocode. Sie liefert die zurückgegebene Ausleihe dieses Radtyps mit den meisten Minuten, bei Gleichstand die zuerst in der Liste stehende, und NICHTS, wenn es keine gibt."
       ],
       "punkte": 6,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 14
+       "zeilen": 10
       },
       "loesung": [
-       "FUNKTION vielnutzer(ausleihen, min): Liste",
-       "  anzahl = leeres Wörterbuch",
+       "FUNKTION laengsteAusleihe(ausleihen, typ): Ausleihe",
+       "  beste = NICHTS",
        "  FÜR JEDE a IN ausleihen",
-       "    WENN anzahl.enthält(a.kundenNr) DANN anzahl[a.kundenNr] = anzahl[a.kundenNr] + 1",
-       "    SONST anzahl[a.kundenNr] = 1",
+       "    WENN a.zurueck UND a.rad.typ = typ DANN",
+       "      WENN beste = NICHTS ODER a.minuten > beste.minuten DANN beste = a",
+       "    ENDE WENN",
        "  ENDE FÜR",
-       "  ergebnis = leere Liste",
-       "  FÜR JEDEN k IN anzahl.schlüssel()",
-       "    WENN anzahl[k] >= min DANN ergebnis.hinzufügen(k)",
-       "  ENDE FÜR",
-       "  sortiere(ergebnis)",
-       "  RÜCKGABE ergebnis"
+       "  RÜCKGABE beste"
       ],
       "hinweise": [
        {
-        "text": "Zählen je Kundennummer in einem Wörterbuch",
-        "punkte": 3
-       },
-       {
-        "text": "Filter mit größer gleich min über die Schlüssel, dadurch keine Doppelung",
+        "text": "nur zurückgegebene Ausleihen des gesuchten Radtyps vergleichen",
         "punkte": 2
        },
        {
-        "text": "Sortieren und Rückgabe",
-        "punkte": 1
+        "text": "Vergleich nur mit echt größer, damit bei Gleichstand die erste bleibt",
+        "punkte": 2
+       },
+       {
+        "text": "Startwert NICHTS, beim ersten Treffer übernehmen, Rückgabe",
+        "punkte": 2
        }
       ]
      },
@@ -46348,30 +46408,25 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Kundennummern, die vielnutzer für die Testdaten aus Anlage 1 mit min = 2 liefert."
+       "Ermitteln Sie die Nummer der Ausleihe, die laengsteAusleihe für die Testdaten aus Anlage 1 mit dem Typ E-Lastenrad liefert."
       ],
       "punkte": 2,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "Kundennummern für min = 2",
+         "name": "Nummer der Ausleihe",
          "art": "text",
          "loesung": [
-          "501, 502",
-          "501,502",
-          "[501, 502]",
-          "[501,502]",
-          "501 und 502",
-          "501; 502"
+          "A1"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "Zählung: 501 dreimal (auch die offene A3), 502 zweimal, 503 und 504 je einmal.",
-       "Ergebnis: [501, 502]"
+       "Zurückgegeben sind A1 (95), A5 (30) und A7 (95); A3 mit 120 Minuten ist noch offen und zählt nicht.",
+       "Bei Gleichstand bleibt die erste: A1."
       ],
       "anlagen": [
        "1"
@@ -46416,7 +46471,7 @@
    "herkunft": 1041,
    "firma": "Bäckerei Krume Musterstadt",
    "ausgangssituation": [
-    "Die Bäckerei Krume in Musterstadt vergibt in ihrer Kunden-App Bonuspunkte: je volle € einen Punkt, und jeder dritte Einkauf in Folge ab 10,00 € zählt doppelt. Ein Kollege hat die Berechnung in Pseudocode entworfen (Anlage 1).",
+    "Die Bäckerei Krume in Musterstadt vergibt in ihrer Kunden-App Bonuspunkte: je volle Euro einen Punkt, und jeder dritte Einkauf in Folge ab 10,00 € zählt doppelt. Ein Kollege hat die Berechnung in Pseudocode entworfen (Anlage 1).",
     "Die Beträge werden in Cent übergeben, div ist die ganzzahlige Division (der Rest wird abgeschnitten). Testliste L1 = [1250, 480, 1000, 2399, 1500, 990], Testliste L2 = [1000, 1000, 1000, 1000, 1000, 1000].",
     "Die Fachabteilung ändert später die Regel: In einer Folge von Einkäufen ab 10,00 € soll jeder Einkauf ab dem dritten doppelt zählen, bis die Folge abreißt."
    ],
@@ -46614,7 +46669,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum L1 den Unterschied zwischen alter und neuer Regel nicht zeigt."
+       "Erläutern Sie, welche Testdaten ein Regressionstest der neuen Regel mindestens enthalten muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46623,12 +46678,12 @@
        "zeilen": 4
       },
       "loesung": [
-       "In L1 folgt auf den dritten Einkauf ab 10,00 € ein Einkauf unter 10,00 €; die Folge reißt ab.",
-       "Alte und neue Regel unterscheiden sich erst ab dem vierten Einkauf in Folge; ein Test der Änderung braucht deshalb Daten wie L2."
+       "Der Test braucht eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander.",
+       "Alte und neue Regel unterscheiden sich erst ab dem vierten Einkauf in Folge; kürzere Folgen liefern mit beiden Regeln dasselbe und zeigen die Änderung nicht."
       ],
       "hinweise": [
        {
-        "text": "in L1 gibt es keine Folge von mehr als drei Einkäufen ab 10,00 €; der Unterschied zeigt sich erst ab vier Einkäufen in Folge, wie in L2",
+        "text": "eine Folge von mindestens vier Einkäufen ab 10,00 € hintereinander, weil sich alte und neue Regel erst ab dem vierten Einkauf in Folge unterscheiden",
         "punkte": 3
        }
       ]
@@ -46665,12 +46720,12 @@
       ],
       [
        "short",
-       "-32 768 bis 32 767",
+       "-32 768 bis 32.767",
        "2"
       ],
       [
        "int",
-       "-2 147 483 648 bis 2 147 483 647",
+       "-2 147.483.648 bis 2.147.483.647",
        "4"
       ],
       [
@@ -46718,7 +46773,7 @@
        "zeilen": [
         [
          "stationsNr",
-         "ganze Zahl von 1 bis 40 000",
+         "ganze Zahl von 1 bis 40.000",
          {
           "loesung": [
            "int"
@@ -46779,7 +46834,7 @@
        ]
       },
       "loesung": [
-       "stationsNr: short reicht nur bis 32 767, also int.",
+       "stationsNr: short reicht nur bis 32.767, also int.",
        "zeitstempel: bis 2200 rund 7,26 · 10^9 Sekunden; int reicht nur bis etwa 2,1 · 10^9 (Jahr 2038), also long.",
        "temperatur short, luftfeuchte byte, wind float, sensorFehler bool."
       ],
@@ -46800,7 +46855,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bis zum Jahr 2200 vergehen rund 230 Jahre, also etwa 230 · 365,25 · 86 400 ≈ 7,26 · 10^9 Sekunden.",
+       "Bis zum Jahr 2200 vergehen rund 230 Jahre, also etwa 230 · 365,25 · 86.400 ≈ 7,26 · 10^9 Sekunden.",
        "int reicht nur bis etwa 2,1 · 10^9; diese Grenze wäre schon im Jahr 2038 erreicht."
       ],
       "hinweise": [
@@ -46863,10 +46918,10 @@
        "text": "Rechnen Sie, falls Sie in Teil c kein Ergebnis haben, mit 16 Byte je Datensatz."
       },
       "loesung": [
-       "250 Stationen · 288 Messungen am Tag · 365 Tage = 26 280 000 Datensätze",
-       "26 280 000 · 20 Byte · 1,3 = 683 280 000 Byte",
-       "683 280 000 / 1 073 741 824 = 0,64 GiB",
-       "Mit dem Vorgabewert: 26 280 000 · 16 Byte · 1,3 = 546 624 000 Byte = 0,51 GiB."
+       "250 Stationen · 288 Messungen am Tag · 365 Tage = 26.280.000 Datensätze",
+       "26.280.000 · 20 Byte · 1,3 = 683.280.000 Byte",
+       "683.280.000 / 1.073.741.824 = 0,64 GiB",
+       "Mit dem Vorgabewert: 26.280.000 · 16 Byte · 1,3 = 546.624.000 Byte = 0,51 GiB."
       ],
       "hinweise": [
        {
@@ -46900,8 +46955,8 @@
       },
       "loesung": [
        "6 · 8 Byte = 48 Byte, Mehrbedarf 48 - 20 = 28 Byte je Datensatz",
-       "26 280 000 · 28 · 1,3 = 956 592 000 Byte = 0,89 GiB",
-       "Mit dem Vorgabewert: Mehrbedarf 48 - 16 = 32 Byte; 26 280 000 · 32 Byte · 1,3 = 1 093 248 000 Byte = 1,02 GiB."
+       "26.280.000 · 28 · 1,3 = 956.592.000 Byte = 0,89 GiB",
+       "Mit dem Vorgabewert: Mehrbedarf 48 - 16 = 32 Byte; 26.280.000 · 32 Byte · 1,3 = 1.093.248.000 Byte = 1,02 GiB."
       ],
       "hinweise": [
        {
@@ -47210,333 +47265,139 @@
    "herkunft": 1044,
    "firma": "Freibad Musterstadt",
    "ausgangssituation": [
-    "Die Stadtwerke Musterstadt lassen für ihr Freibad eine Kassensoftware entwickeln. Sie testen die Funktion eintritt(alter, minuten) aus Anlage 1. alter ist eine ganze Zahl in Jahren, minuten die Uhrzeit des Einlasses in Minuten seit Mitternacht (ganze Zahl).",
-    "Fachliche Regeln: Einlass ist von 9:00 Uhr (540) bis einschließlich 19:30 Uhr (1170) möglich, sonst Fehler. Gültiges Alter: 0 bis 120 Jahre, sonst Fehler. Preise: 0 bis 5 Jahre 0,00 €; 6 bis 17 Jahre 2,00 €; 18 bis 64 Jahre 4,50 €; ab 65 Jahre 3,00 €. Feierabendtarif: Bei Einlass ab 18:00 Uhr (1080) gilt der halbe Preis."
+    "Das Freibad Musterstadt zählt am Drehkreuz jeden Einlass und jeden Auslass. Gruppen werden mit der Zahl der Personen gebucht.",
+    "Für die Belegungsampel am Eingang soll eine Funktion die höchste gleichzeitige Belegung eines Tages mit ihrer Uhrzeit ermitteln. Anlage 1 zeigt die Testdaten, nach Uhrzeit sortiert; bei gleicher Uhrzeit stehen sie in der Reihenfolge, in der das Drehkreuz sie gemeldet hat."
    ],
    "anlagen": [
     {
      "nr": "1",
-     "art": "code",
-     "titel": "Funktion eintritt",
+     "art": "tabelle",
+     "titel": "Testdaten des Drehkreuzes",
+     "spalten": [
+      "Nr.",
+      "Uhrzeit",
+      "Richtung",
+      "Personen"
+     ],
      "zeilen": [
-      "FUNKTION eintritt(alter: Ganzzahl, minuten: Ganzzahl): Kommazahl",
-      "  WENN alter < 0 ODER alter > 120 ODER minuten < 540 ODER minuten > 1170 DANN MELDE Fehler",
-      "  WENN alter <= 5 DANN preis = 0,00",
-      "  SONST WENN alter < 17 DANN preis = 2,00",
-      "  SONST WENN alter < 65 DANN preis = 4,50",
-      "  SONST preis = 3,00",
-      "  WENN minuten > 1080 DANN preis = preis / 2",
-      "  RÜCKGABE preis"
+      [
+       "1",
+       "09:00",
+       "ein",
+       "40"
+      ],
+      [
+       "2",
+       "09:30",
+       "ein",
+       "25"
+      ],
+      [
+       "3",
+       "10:00",
+       "aus",
+       "10"
+      ],
+      [
+       "4",
+       "10:15",
+       "ein",
+       "30"
+      ],
+      [
+       "5",
+       "11:00",
+       "ein",
+       "15"
+      ],
+      [
+       "6",
+       "11:00",
+       "aus",
+       "20"
+      ],
+      [
+       "7",
+       "12:00",
+       "aus",
+       "35"
+      ]
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Eintrittspreise eines Freibads mit Grenzwerten testen und Fehler im Code finden",
-    "punkte": 20,
+    "titel": "Höchste Belegung eines Freibads aus den Drehkreuzdaten ermitteln und testen",
+    "punkte": 22,
     "einleitung": [],
     "teile": [
      {
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem fachlich erwarteten Ergebnis in € oder Fehler."
+       "Ergänzen Sie die Tabelle mit der Belegung nach jedem Ereignis, wenn die Ereignisse in der Reihenfolge der Anlage 1 verarbeitet werden."
       ],
       "punkte": 6,
       "antwort": {
        "form": "tabelle",
        "spalten": [
-        "alter",
-        "minuten",
-        "erwartetes Ergebnis in €"
+        "Ereignis",
+        "Belegung danach (Personen)"
        ],
        "zeilen": [
+        [
+         "Beispiel: 1",
+         "40"
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "65"
+          ],
+          "punkte": 1
+         }
+        ],
         [
          "3",
-         "600",
          {
           "loesung": [
-           "0,00",
-           "0.00",
-           "0",
-           "0,00 €",
-           "0,00€",
-           "0.00 €",
-           "0.00€",
-           "0 €",
-           "0€",
-           "0,00 Euro",
-           "0,00Euro",
-           "0.00 Euro",
-           "0.00Euro",
-           "0 Euro",
-           "0Euro"
+           "55"
           ],
           "punkte": 1
          }
         ],
         [
-         "10",
-         "1100",
+         "4",
          {
           "loesung": [
-           "1,00",
-           "1.00",
-           "1",
-           "1,00 €",
-           "1,00€",
-           "1.00 €",
-           "1.00€",
-           "1 €",
-           "1€",
-           "1,00 Euro",
-           "1,00Euro",
-           "1.00 Euro",
-           "1.00Euro",
-           "1 Euro",
-           "1Euro"
+           "85"
           ],
           "punkte": 1
          }
         ],
-        [
-         "64",
-         "1080",
-         {
-          "loesung": [
-           "2,25",
-           "2.25",
-           "2,25 €",
-           "2,25€",
-           "2.25 €",
-           "2.25€",
-           "2,25 Euro",
-           "2,25Euro",
-           "2.25 Euro",
-           "2.25Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "65",
-         "1079",
-         {
-          "loesung": [
-           "3,00",
-           "3.00",
-           "3",
-           "3,00 €",
-           "3,00€",
-           "3.00 €",
-           "3.00€",
-           "3 €",
-           "3€",
-           "3,00 Euro",
-           "3,00Euro",
-           "3.00 Euro",
-           "3.00Euro",
-           "3 Euro",
-           "3Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "70",
-         "1170",
-         {
-          "loesung": [
-           "1,50",
-           "1.50",
-           "1,5",
-           "1.5",
-           "1,50 €",
-           "1,50€",
-           "1.50 €",
-           "1.50€",
-           "1,5 €",
-           "1,5€",
-           "1.5 €",
-           "1.5€",
-           "1,50 Euro",
-           "1,50Euro",
-           "1.50 Euro",
-           "1.50Euro",
-           "1,5 Euro",
-           "1,5Euro",
-           "1.5 Euro",
-           "1.5Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "30",
-         "1171",
-         {
-          "loesung": [
-           "Fehler"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
-      },
-      "loesung": [
-       "3 Jahre um 10:00 Uhr: 0,00 €",
-       "10 Jahre ab 18:00 Uhr: 2,00 / 2 = 1,00 €",
-       "64 Jahre genau um 18:00 Uhr: 4,50 / 2 = 2,25 €",
-       "65 Jahre um 17:59 Uhr: 3,00 €",
-       "70 Jahre um 19:30 Uhr (letzter Einlass): 3,00 / 2 = 1,50 €",
-       "Einlass um 19:31 Uhr: Fehler"
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "ergaenzen",
-      "text": [
-       "Ergänzen Sie die Tabelle mit dem Ergebnis, das die Funktion aus Anlage 1 in € liefert."
-      ],
-      "punkte": 5,
-      "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "alter",
-        "minuten",
-        "Ergebnis der Funktion in €"
-       ],
-       "zeilen": [
         [
          "5",
-         "600",
          {
           "loesung": [
-           "0,00",
-           "0.00",
-           "0",
-           "0,00 €",
-           "0,00€",
-           "0.00 €",
-           "0.00€",
-           "0 €",
-           "0€",
-           "0,00 Euro",
-           "0,00Euro",
-           "0.00 Euro",
-           "0.00Euro",
-           "0 Euro",
-           "0Euro"
+           "100"
           ],
           "punkte": 1
          }
         ],
         [
-         "17",
-         "600",
+         "6",
          {
           "loesung": [
-           "4,50",
-           "4.50",
-           "4,5",
-           "4.5",
-           "4,50 €",
-           "4,50€",
-           "4.50 €",
-           "4.50€",
-           "4,5 €",
-           "4,5€",
-           "4.5 €",
-           "4.5€",
-           "4,50 Euro",
-           "4,50Euro",
-           "4.50 Euro",
-           "4.50Euro",
-           "4,5 Euro",
-           "4,5Euro",
-           "4.5 Euro",
-           "4.5Euro"
+           "80"
           ],
           "punkte": 1
          }
         ],
         [
-         "18",
-         "1080",
+         "7",
          {
           "loesung": [
-           "4,50",
-           "4.50",
-           "4,5",
-           "4.5",
-           "4,50 €",
-           "4,50€",
-           "4.50 €",
-           "4.50€",
-           "4,5 €",
-           "4,5€",
-           "4.5 €",
-           "4.5€",
-           "4,50 Euro",
-           "4,50Euro",
-           "4.50 Euro",
-           "4.50Euro",
-           "4,5 Euro",
-           "4,5Euro",
-           "4.5 Euro",
-           "4.5Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "12",
-         "1100",
-         {
-          "loesung": [
-           "1,00",
-           "1.00",
-           "1",
-           "1,00 €",
-           "1,00€",
-           "1.00 €",
-           "1.00€",
-           "1 €",
-           "1€",
-           "1,00 Euro",
-           "1,00Euro",
-           "1.00 Euro",
-           "1.00Euro",
-           "1 Euro",
-           "1Euro"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "120",
-         "1170",
-         {
-          "loesung": [
-           "1,50",
-           "1.50",
-           "1,5",
-           "1.5",
-           "1,50 €",
-           "1,50€",
-           "1.50 €",
-           "1.50€",
-           "1,5 €",
-           "1,5€",
-           "1.5 €",
-           "1.5€",
-           "1,50 Euro",
-           "1,50Euro",
-           "1.50 Euro",
-           "1.50Euro",
-           "1,5 Euro",
-           "1,5Euro",
-           "1.5 Euro",
-           "1.5Euro"
+           "45"
           ],
           "punkte": 1
          }
@@ -47544,40 +47405,49 @@
        ]
       },
       "loesung": [
-       "5 Jahre: alter <= 5, 0,00 €",
-       "17 Jahre: alter < 17 ist falsch, alter < 65 wahr, also 4,50 €",
-       "18 Jahre um genau 1080: minuten > 1080 ist falsch, kein halber Preis, 4,50 €",
-       "12 Jahre um 1100: 2,00 / 2 = 1,00 €",
-       "120 Jahre um 1170: 3,00 / 2 = 1,50 €"
+       "40 + 25 = 65; 65 - 10 = 55; 55 + 30 = 85; 85 + 15 = 100; 100 - 20 = 80; 80 - 35 = 45"
       ],
       "anlagen": [
        "1"
       ]
      },
      {
-      "nr": "c",
-      "operator": "erlaeutern",
+      "nr": "b",
+      "operator": "erstellen",
       "text": [
-       "Erläutern Sie die zwei Fehler im Code aus Anlage 1 jeweils mit der richtigen Bedingung."
+       "Erstellen Sie die Funktion hoechsteBelegung(ereignisse: Liste) in Pseudocode, die die höchste Belegung und ihre Uhrzeit zurückgibt. Jedes Ereignis hat die Attribute uhrzeit, richtung und personen."
       ],
       "punkte": 6,
-      "angaben": 2,
       "antwort": {
        "form": "zeilen",
        "zeilen": 7
       },
       "loesung": [
-       "Fehler 1: alter < 17 schließt das Alter 17 aus; 17-Jährige zahlen 4,50 statt 2,00 €. Richtig ist alter <= 17 (oder alter < 18).",
-       "Fehler 2: minuten > 1080 gewährt den halben Preis erst ab 18:01 Uhr. Richtig ist minuten >= 1080."
+       "FUNKTION hoechsteBelegung(ereignisse: Liste)",
+       "  belegung = 0; hoechste = 0; zeit = \"\"",
+       "  FÜR JEDES e IN ereignisse",
+       "    WENN e.richtung = \"ein\" DANN belegung = belegung + e.personen",
+       "    SONST belegung = belegung - e.personen",
+       "    WENN belegung > hoechste DANN",
+       "      hoechste = belegung; zeit = e.uhrzeit",
+       "  RÜCKGABE (hoechste, zeit)"
       ],
       "hinweise": [
        {
-        "text": "alter < 17 schließt die 17-Jährigen aus, sie zahlen den Erwachsenenpreis; richtig alter <= 17",
-        "punkte": 3
+        "text": "belegung und hoechste mit 0 vorbelegt",
+        "punkte": 1
        },
        {
-        "text": "minuten > 1080 gibt den Feierabendtarif erst ab 18:01 Uhr; richtig minuten >= 1080",
-        "punkte": 3
+        "text": "Schleife über alle Ereignisse, bei ein personen addieren, bei aus abziehen",
+        "punkte": 2
+       },
+       {
+        "text": "nach jedem Ereignis mit hoechste vergleichen und die Uhrzeit merken",
+        "punkte": 2
+       },
+       {
+        "text": "Rückgabe von höchster Belegung und Uhrzeit",
+        "punkte": 1
        }
       ],
       "anlagen": [
@@ -47585,10 +47455,48 @@
       ]
      },
      {
-      "nr": "d",
-      "operator": "begruenden",
+      "nr": "c",
+      "operator": "ermitteln",
       "text": [
-       "Begründen Sie, warum die Testdaten 10 und 1100 keinen der beiden Fehler aufdecken."
+       "Ermitteln Sie die höchste Belegung und ihre Uhrzeit, wenn bei gleicher Uhrzeit alle Auslässe vor den Einlässen verarbeitet werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "höchste Belegung (Personen)",
+         "art": "zahl",
+         "loesung": [
+          "85"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Uhrzeit (HH:MM)",
+         "art": "text",
+         "loesung": [
+          "10:15",
+          "10.15",
+          "10:15 Uhr"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Um 11:00 Uhr zuerst der Auslass: 85 - 20 = 65, dann der Einlass: 65 + 15 = 80.",
+       "Die höchste Belegung ist damit 85 Personen um 10:15 Uhr."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Funktion bei gleicher Uhrzeit die Auslässe vor den Einlässen verarbeiten soll."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -47597,14 +47505,56 @@
        "zeilen": 4
       },
       "loesung": [
-       "10 Jahre und 18:20 Uhr liegen mitten in ihrer Klasse; dort rechnen falscher und richtiger Code gleich.",
-       "Die Fehler stecken in den Vergleichen an den Grenzen 17 und 1080; nur Testwerte genau an der Grenze zeigen sie."
+       "Innerhalb derselben Minute ist die Reihenfolge der Meldungen zufällig.",
+       "Werden zuerst die Einlässe gezählt, stehen kurz auch Personen in der Belegung, die in dieser Minute schon gegangen sind; die höchste Belegung wird zu hoch und die Ampel springt unnötig auf Rot."
       ],
       "hinweise": [
        {
-        "text": "beide Werte liegen mitten in ihrer Klasse; die Fehler stecken an der Grenze (17, 1080) und zeigen sich nur mit Grenzwerten",
+        "text": "Ereignisse derselben Minute geschehen für die Auswertung gleichzeitig; zuerst die Einlässe zu zählen, rechnet Personen mit, die in dieser Minute schon gegangen sind, die höchste Belegung wird zu hoch",
         "punkte": 3
        }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Das Bad darf höchstens 1.200 Personen gleichzeitig einlassen. Begründen Sie, ob die Ampel die laufende Belegung oder die Zahl der Einlässe seit Öffnung auswerten muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ampel muss die laufende Belegung auswerten.",
+       "Gehende Personen geben Plätze frei; die Zahl der Einlässe seit Öffnung steigt nur und würde das Bad schließen, obwohl weniger als 1.200 Personen im Bad sind."
+      ],
+      "hinweise": [
+       {
+        "text": "laufende Belegung, weil gehende Personen Plätze freigeben; die Zahl der Einlässe steigt nur und würde das Bad zu früh sperren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere Testfälle für hoechsteBelegung neben den Daten aus Anlage 1."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "leere Liste: Ergebnis 0 ohne Uhrzeit",
+       "nur Auslässe (Zählung startet zu spät): Belegung negativ, Fehlerhinweis erwartet",
+       "Höchstwert wird zweimal erreicht: die erste Uhrzeit bleibt",
+       "eine einzige große Gruppe",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -48739,7 +48689,7 @@
       "nr": "b",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine UPDATE-Anweisung, die alle offenen Buchungen mit abgelaufener Zahlungsfrist auf storniert setzt."
+       "Für Buchungen bis einschließlich 14.08.2026 ist die Zahlungsfrist abgelaufen. Erstellen Sie eine UPDATE-Anweisung, die alle offenen Buchungen mit abgelaufener Zahlungsfrist auf storniert setzt."
       ],
       "punkte": 4,
       "antwort": {
