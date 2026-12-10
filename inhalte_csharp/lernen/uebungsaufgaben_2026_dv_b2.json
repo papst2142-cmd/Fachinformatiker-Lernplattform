@@ -94,7 +94,7 @@
        "form": "rechnen",
        "einheit": "ms",
        "ergebnis": 0.57,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -115,14 +115,14 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer einer vollständigen Abfrage eines Reglers (Anfrage, Antwort, Pausen und Antwortzeit) in Millisekunden."
+       "Berechnen Sie die Dauer einer vollständigen Abfrage eines Reglers (Anfrage, Antwort, Pausen und Antwortzeit) in Millisekunden, mit ungerundeten Zwischenwerten gerechnet und erst am Ende auf zwei Nachkommastellen gerundet."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "ms",
        "ergebnis": 32.92,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -154,7 +154,7 @@
       "nr": "bc",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dauer eines vollständigen Abfragezyklus über alle sechs Regler in Millisekunden."
+       "Berechnen Sie die Dauer eines vollständigen Abfragezyklus über alle sechs Regler in Millisekunden, mit dem ungerundeten Wert aus bb) gerechnet und auf eine Nachkommastelle gerundet."
       ],
       "punkte": 2,
       "antwort": {
@@ -320,7 +320,7 @@
     ],
     "teile": [
      {
-      "nr": "aa",
+      "nr": "a",
       "operator": "nennen",
       "text": [
        "Nennen Sie fünf Auswahlkriterien für das Gateway an diesem Einsatzort."
@@ -341,7 +341,7 @@
       ]
      },
      {
-      "nr": "ab",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie zwei der genannten Kriterien mit den Bedingungen im Hebewerk."
@@ -369,7 +369,7 @@
       ]
      },
      {
-      "nr": "b",
+      "nr": "c",
       "operator": "ergaenzen",
       "text": [
        "Ergänzen Sie für die drei Datenpunkte den Funktionscode und die Protokolladresse (ab 0 gezählt, dezimal)."
@@ -447,7 +447,7 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "d",
       "operator": "ermitteln",
       "text": [
        "Ermitteln Sie die Anfrage des Gateways an die Pumpensteuerung für den Füllstand ohne CRC als Bytefolge in Hex."
@@ -479,10 +479,10 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, welche Parameter Sie im Gateway konfigurieren, damit das Leitsystem die Pumpensteuerung erreicht."
+       "Beschreiben Sie drei Parameter, die Sie im Gateway konfigurieren, damit das Leitsystem die Pumpensteuerung erreicht."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -564,7 +564,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Aufbau der Nachrüstung vom Sensor bis zur Auswertung."
+       "Beschreiben Sie in drei Schritten den Aufbau der Nachrüstung vom Sensor bis zur Auswertung."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -620,7 +620,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 3.46,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -653,7 +653,7 @@
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 2.76,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -858,7 +858,8 @@
       "loesung": [
        "Image-Kennzeichen latest ist keine feste Version",
        "keine Volumes für Konfiguration und Daten",
-       "keine Neustartregel"
+       "keine Neustartregel",
+       "nur der unverschlüsselte Port 1883 freigegeben"
       ]
      },
      {
@@ -1107,10 +1108,23 @@
          {
           "loesung": [
            "T1, T3",
-           "T1 und T3",
            "T1,T3",
+           "T1 und T3",
+           "T1 T3",
+           "T1; T3",
+           "T1;T3",
+           "T1/T3",
+           "T1 / T3",
+           "T1 + T3",
            "T3, T1",
-           "T1 T3"
+           "T3,T1",
+           "T3 und T1",
+           "T3 T1",
+           "T3; T1",
+           "T3;T1",
+           "T3/T1",
+           "T3 / T1",
+           "T3 + T1"
           ],
           "punkte": 2
          }
@@ -1120,10 +1134,23 @@
          {
           "loesung": [
            "T3, T4",
-           "T3 und T4",
            "T3,T4",
+           "T3 und T4",
+           "T3 T4",
+           "T3; T4",
+           "T3;T4",
+           "T3/T4",
+           "T3 / T4",
+           "T3 + T4",
            "T4, T3",
-           "T3 T4"
+           "T4,T3",
+           "T4 und T3",
+           "T4 T3",
+           "T4; T3",
+           "T4;T3",
+           "T4/T3",
+           "T4 / T3",
+           "T4 + T3"
           ],
           "punkte": 2
          }
@@ -1133,10 +1160,23 @@
          {
           "loesung": [
            "T4, T6",
-           "T4 und T6",
            "T4,T6",
+           "T4 und T6",
+           "T4 T6",
+           "T4; T6",
+           "T4;T6",
+           "T4/T6",
+           "T4 / T6",
+           "T4 + T6",
            "T6, T4",
-           "T4 T6"
+           "T6,T4",
+           "T6 und T4",
+           "T6 T4",
+           "T6; T4",
+           "T6;T4",
+           "T6/T4",
+           "T6 / T4",
+           "T6 + T4"
           ],
           "punkte": 2
          }
@@ -1147,6 +1187,9 @@
           "loesung": [
            "keines",
            "keine",
+           "kein",
+           "keins",
+           "nichts",
            "kein Topic",
            "-"
           ],
@@ -1289,7 +1332,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wozu Profinet-Geräte einen Gerätenamen brauchen und wie die IP-Adresse dem Gerät zugewiesen wird."
+       "Erläutern Sie die beiden folgenden Punkte: wozu Profinet-Geräte einen Gerätenamen brauchen und wie die IP-Adresse dem Gerät zugewiesen wird."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1459,9 +1502,11 @@
        "felder": [
         {
          "name": "Präfixlänge",
-         "art": "zahl",
+         "art": "text",
          "loesung": [
-          "26"
+          "26",
+          "/26",
+          "/ 26"
          ],
          "punkte": 1
         },
@@ -1476,7 +1521,8 @@
        ]
       },
       "loesung": [
-       "Ein /26 bietet 2^6 − 2 = 62 nutzbare Adressen, ein /27 nur 30; kleinste passende Präfixlänge /26."
+       "Bedarf: 14 Geräte je Gasse, mit 30 % Reserve 18,2, aufgerundet 19 je Gasse; 3 · 19 = 57 Geräteadressen plus Router und Engineering-Laptop = 59 Adressen.",
+       "Ein /26 bietet 2^6 − 2 = 62 nutzbare Adressen und reicht für 59, ein /27 nur 30; kleinste passende Präfixlänge /26."
       ]
      },
      {
@@ -1493,7 +1539,8 @@
       "loesung": [
        "Netz 10.20.30.0/26, Router 10.20.30.1.",
        "Je Gasse ein Block von 19 Adressen (14 · 1,3 = 18,2, aufgerundet 19): Gasse 1 .2 bis .20, Gasse 2 .21 bis .39, Gasse 3 .40 bis .58.",
-       "Engineering-Laptop .62; Adressen fest in der Projektierung, kein DHCP."
+       "Engineering-Laptop .62; Adressen fest in der Projektierung, kein DHCP.",
+       "Belegt sind damit 57 Geräteadressen (.2 bis .58) und 2 weitere (.1 und .62), zusammen 59 von 62; .59 bis .61 bleiben frei."
       ],
       "hinweise": [
        {
@@ -1545,7 +1592,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen Lastenheft und Pflichtenheft."
+       "Erläutern Sie die beiden Dokumente Lastenheft und Pflichtenheft und ihren Unterschied."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -1601,7 +1648,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum eine direkt aus dem Internet erreichbare SPS nicht vertretbar ist. Gehen Sie auf IT-Sicherheit und Verfügbarkeit sowie auf die Pflichten des Betreibers ein."
+       "Begründen Sie mit zwei Argumenten, warum eine direkt aus dem Internet erreichbare SPS nicht vertretbar ist: eines zu IT-Sicherheit und Verfügbarkeit, eines zu den Pflichten des Betreibers."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -1631,7 +1678,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie eine sichere Lösung für den Fernzugriff der Bereitschaft."
+       "Beschreiben Sie drei Bestandteile einer sicheren Lösung für den Fernzugriff der Bereitschaft."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -1747,7 +1794,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, welche Unterlagen und Messungen Sie vor der Erweiterung auswerten."
+       "Beschreiben Sie drei Unterlagen oder Messungen, die Sie vor der Erweiterung auswerten."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -1786,7 +1833,7 @@
        "form": "rechnen",
        "einheit": "ms",
        "ergebnis": 3.15,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1824,7 +1871,7 @@
        "form": "rechnen",
        "einheit": "ms",
        "ergebnis": 4.18,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 4.37
       },
@@ -1882,7 +1929,7 @@
       "nr": "da",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die Länge des Strangs nach der Erweiterung."
+       "Ermitteln Sie die Länge des Strangs nach der Erweiterung und ob sie innerhalb der zulässigen 200 m bleibt."
       ],
       "punkte": 2,
       "antwort": {
@@ -1909,7 +1956,7 @@
       "nr": "db",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie die neuen Antriebe mechanisch und elektrisch richtig in den Strang eingebunden werden."
+       "Beschreiben Sie drei Punkte, mit denen die neuen Antriebe mechanisch und elektrisch richtig in den Strang eingebunden werden."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -2104,7 +2151,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Schritte, mit denen Sie die Verbindung des Qualitätsrechners zum Server einrichten und testen."
+       "Beschreiben Sie drei Schritte, mit denen Sie die Verbindung des Qualitätsrechners zum Server einrichten und testen."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -2191,7 +2238,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, was eine Unit Load angibt und welche Folgen eine Überschreitung der zulässigen Buslast hat."
+       "Beschreiben Sie die beiden folgenden Punkte: was eine Unit Load angibt und welche Folgen eine Überschreitung der zulässigen Buslast hat."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2280,7 +2327,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 1.8,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2300,7 +2347,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welche Variante Sie empfehlen und ob die Vorgabe für den Abfragezyklus eingehalten wird."
+       "Begründen Sie mit zwei Argumenten, welche Variante Sie empfehlen; eines davon betrifft die Vorgabe für den Abfragezyklus."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2327,7 +2374,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, worauf Sie bei Verdrahtung, Abschluss und Adressierung der neuen Geräte achten."
+       "Erläutern Sie je einen Punkt zu den drei Themen Verdrahtung, Abschluss und Adressierung der neuen Geräte."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -2479,7 +2526,7 @@
        "form": "rechnen",
        "einheit": "kW",
        "ergebnis": 74.52,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 66.24
       },
@@ -2544,7 +2591,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, welcher Ersatzstrom für den Ausfall des Energiemanagers sicher ist."
+       "Begründen Sie, welcher höchste ganzzahlige Ersatzstrom in Ampere bei einem Ausfall des Energiemanagers sicher ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2651,7 +2698,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Begriffe Knoten, Objekt und Variable im Informationsmodell von OPC UA."
+       "Erläutern Sie die drei Begriffe Knoten, Objekt und Variable im Informationsmodell von OPC UA."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -2683,7 +2730,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Begriffe Objekttyp und Namensraum."
+       "Erläutern Sie die beiden Begriffe Objekttyp und Namensraum."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -2878,7 +2925,14 @@
           "loesung": [
            "2320",
            "2.320",
-           "2 320"
+           "2 320",
+           "2320 €",
+           "2.320 €",
+           "2 320 €",
+           "2320 euro",
+           "2.320 euro",
+           "2320€",
+           "2.320€"
           ],
           "punkte": 2
          }
@@ -2889,7 +2943,14 @@
           "loesung": [
            "3400",
            "3.400",
-           "3 400"
+           "3 400",
+           "3400 €",
+           "3.400 €",
+           "3 400 €",
+           "3400 euro",
+           "3.400 euro",
+           "3400€",
+           "3.400€"
           ],
           "punkte": 2
          }
@@ -2900,7 +2961,14 @@
           "loesung": [
            "3190",
            "3.190",
-           "3 190"
+           "3 190",
+           "3190 €",
+           "3.190 €",
+           "3 190 €",
+           "3190 euro",
+           "3.190 euro",
+           "3190€",
+           "3.190€"
           ],
           "punkte": 2
          }
@@ -2954,7 +3022,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie Ihre Empfehlung für eine Variante."
+       "Begründen Sie in zwei Punkten Ihre Empfehlung für eine Variante und unter welcher Bedingung Variante C vorzuziehen wäre."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -2981,7 +3049,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Folgen der empfohlenen Variante für den laufenden Betrieb der Sortieranlage."
+       "Beschreiben Sie zwei Folgen der empfohlenen Variante für den laufenden Betrieb der Sortieranlage."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3016,7 +3084,8 @@
    "firma": "Windpark Hohe Heide",
    "ausgangssituation": [
     "Im Windpark Hohe Heide stehen acht Windenergieanlagen, die über einen Lichtwellenleiter-Ring mit dem Übergabegebäude verbunden sind. Ein Edge-Gerät mit Node-RED soll als Parkregler die Wirkleistung begrenzen, wenn der Netzbetreiber dies vorgibt. Jede Anlage stellt einen Modbus-TCP-Server bereit.",
-    "Je Anlage sind in jedem Zyklus drei Anfragen nötig: Wirkleistung lesen, Status lesen, Leistungsvorgabe schreiben. Die Steuerungen erlauben je Anlage bis zu zwei gleichzeitige Modbus-TCP-Verbindungen, eine davon nutzt bereits der Hersteller für die Fernüberwachung."
+    "Je Anlage sind in jedem Zyklus drei Anfragen nötig: Wirkleistung lesen, Status lesen, Leistungsvorgabe schreiben. Die Steuerungen erlauben je Anlage bis zu zwei gleichzeitige Modbus-TCP-Verbindungen, eine davon nutzt bereits der Hersteller für die Fernüberwachung.",
+    "Ein Kollege hat im Node-RED-Flow alle 24 Anfragen eines Zyklus nacheinander in einer Kette über eine einzige Verbindung geschaltet; jede Anfrage startet erst, wenn die vorige beantwortet ist."
    ],
    "anlagen": [
     {
@@ -3047,7 +3116,7 @@
     "titel": "Abfrageintervall des Parkreglers im Windpark festlegen",
     "punkte": 23,
     "einleitung": [
-     "Ein Kollege hat im Node-RED-Flow alle 24 Anfragen in einer Kette über eine einzige Verbindung hintereinander geschaltet."
+     "Sie prüfen den Aufbau des Kollegen (Anlage 1) und schlagen einen besseren vor."
     ],
     "teile": [
      {
@@ -3243,7 +3312,7 @@
       "nr": "e",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie der Parkregler reagieren soll, wenn eine Anlage nicht antwortet."
+       "Beschreiben Sie zwei Reaktionen des Parkreglers, wenn eine Anlage nicht antwortet."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3328,7 +3397,7 @@
       "nr": "b",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den geplanten Datenfluss vom Check-in bis zum Raumcontroller."
+       "Beschreiben Sie in drei Schritten den geplanten Datenfluss vom Check-in bis zum Raumcontroller."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -3435,7 +3504,7 @@
       "nr": "eb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie sich die Lösung bei einem Ausfall des Buchungssystems oder der Internetverbindung verhalten soll."
+       "Beschreiben Sie für die beiden Fälle Ausfall des Buchungssystems und Ausfall der Internetverbindung, wie sich die Lösung verhalten soll."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3588,7 +3657,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Folgen der Einführung des Systems für den Betrieb in der Klinik."
+       "Beschreiben Sie zwei Folgen der Einführung des Systems für den Betrieb in der Klinik."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -3623,12 +3692,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Alarmkette mit Vertretungen",
-       "Betrieb, Kalibrierung und Batteriewechsel",
-       "Aufbewahrungsdauer der Daten",
-       "Zugriffsrechte",
-       "Vorgehen bei Ausfall des Systems",
-       "Beteiligung des Datenschutzbeauftragten bei gespeicherten Benutzernamen"
+       "wer die Alarmkette mit Vertretungen pflegt",
+       "wer Betrieb, Kalibrierung und Batteriewechsel übernimmt",
+       "wer über Aufbewahrung und Löschung der Daten entscheidet",
+       "wer Zugriffsrechte vergibt und prüft",
+       "wer bei einem Ausfall des Systems handelt",
+       "wer den Datenschutzbeauftragten beteiligt"
       ]
      }
     ]
@@ -3692,7 +3761,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Komponenten der Lösung und den Weg einer Messung vom Sensor bis zum Hofserver."
+       "Beschreiben Sie in drei Schritten die Komponenten der Lösung und den Weg einer Messung vom Sensor bis zum Hofserver."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -3847,7 +3916,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die MQTT-Topics, unter denen Sie die drei Werte der Tränke 1 auf der Weide 1 auf dem Hofserver ablegen, und begründen Sie den Aufbau kurz."
+       "Erstellen Sie die MQTT-Topics, unter denen Sie die drei Werte der Tränke 1 auf der Weide 1 auf dem Hofserver ablegen, nach einem Schema, das bei einem Sensortausch unverändert bleibt."
       ],
       "punkte": 3,
       "antwort": {
@@ -3864,7 +3933,7 @@
         "punkte": 2
        },
        {
-        "text": "Begründung: unabhängig vom Sensor",
+        "text": "keine Sensorkennung (DevEUI) im Topic",
         "punkte": 1
        }
       ]
@@ -3938,14 +4007,14 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Datenmenge je Monat in MB (zwei Nachkommastellen)."
+       "Berechnen Sie die Datenmenge je Monat in MB, mit ungerundeten Zwischenwerten gerechnet und erst am Ende auf zwei Nachkommastellen gerundet."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 124.42,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 144
       },
@@ -3974,7 +4043,7 @@
       ]
      },
      {
-      "nr": "ac",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob der Tarif ausreicht."
@@ -4003,10 +4072,10 @@
       ]
      },
      {
-      "nr": "b",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, welche Informationen Sie über die Schnittstelle der Parkhauszentrale ermitteln müssen, bevor das Edge-Gerät konfiguriert werden kann."
+       "Beschreiben Sie drei Informationen über die Schnittstelle der Parkhauszentrale, die vorliegen müssen, bevor das Edge-Gerät konfiguriert werden kann."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -4035,7 +4104,7 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "d",
       "operator": "begruenden",
       "text": [
        "Die Stadt fragt, ob sie den Belegungszustand jedes einzelnen Stellplatzes bekommen kann. Begründen Sie zwei Nachteile zyklischer Daten je Stellplatz."
@@ -4062,7 +4131,7 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "e",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie eine Lösung für den Wunsch der Stadt."
@@ -4139,7 +4208,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie die Aufgabe eines Geräteservers und die Betriebsarten virtueller COM-Port und TCP-Server (Raw) mit je einem Vorteil."
+       "Erläutern Sie drei Punkte: die Aufgabe eines Geräteservers sowie die Betriebsarten virtueller COM-Port und TCP-Server (Raw) mit je einem Vorteil."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -4198,7 +4267,12 @@
           "loesung": [
            "8N1",
            "8 N 1",
-           "8, keine, 1"
+           "8, keine, 1",
+           "8/N/1",
+           "8-N-1",
+           "8/keine/1",
+           "8, none, 1",
+           "8/none/1"
           ],
           "punkte": 1
          },
@@ -4206,7 +4280,8 @@
           "loesung": [
            "keine",
            "kein",
-           "ohne"
+           "ohne",
+           "none"
           ],
           "punkte": 1
          },
@@ -4225,15 +4300,21 @@
           "loesung": [
            "7E1",
            "7 E 1",
-           "7, gerade, 1"
+           "7, gerade, 1",
+           "7/E/1",
+           "7-E-1",
+           "7/gerade/1",
+           "7, even, 1",
+           "7/even/1"
           ],
           "punkte": 1
          },
          {
           "loesung": [
            "RTS/CTS",
-           "rts/cts",
-           "Hardware"
+           "Hardware",
+           "Hardware-Flusskontrolle",
+           "RTS-CTS"
           ],
           "punkte": 1
          },
@@ -4272,7 +4353,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Sie die Anbindung einer Waage nach der Installation testen."
+       "Beschreiben Sie zwei Schritte, mit denen Sie die Anbindung einer Waage nach der Installation testen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4311,7 +4392,7 @@
        "vertauschte Sende- und Empfangsleitung (Nullmodemkabel nötig oder nicht)",
        "fehlende Handshake-Leitungen beim Titrator",
        "Kabel zu lang oder ungeschirmt",
-       "Firewall sperrt den Port"
+       "falscher Steckverbinder oder falsche Pinbelegung (z. B. DB9 gegen RJ45-Adapter)"
       ]
      }
     ]
@@ -4430,7 +4511,7 @@
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie die Befehle zum Aktivieren und Prüfen des Dienstes."
+       "Nennen Sie drei Befehle zum Aktivieren und Prüfen des Dienstes."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -4465,7 +4546,7 @@
           "loesung": [
            "22/TCP",
            "22",
-           "22/tcp"
+           "TCP 22"
           ],
           "punkte": 1
          },
@@ -4477,27 +4558,32 @@
           "loesung": [
            "3000/TCP",
            "3000",
-           "3000/tcp"
+           "TCP 3000"
           ],
           "punkte": 1
          },
          "erlauben"
         ],
         [
+         "10.8.1.0/24",
          {
           "loesung": [
-           "10.8.1.0/24"
+           "8883/TCP",
+           "8883",
+           "8883/tcp",
+           "TCP 8883"
           ],
           "punkte": 1
          },
-         "8883/TCP",
          "erlauben"
         ],
         [
          {
           "loesung": [
            "127.0.0.1",
+           "127.0.0.0/8",
            "localhost",
+           "lo",
            "das Gerät selbst"
           ],
           "punkte": 1
@@ -4513,8 +4599,11 @@
            "verwerfen",
            "ablehnen",
            "sperren",
+           "blockieren",
+           "verweigern",
            "drop",
-           "deny"
+           "deny",
+           "reject"
           ],
           "punkte": 1
          }
@@ -4581,7 +4670,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum bei 32-Bit-Werten in Modbus die Reihenfolge der beiden 16-Bit-Register festgelegt werden muss und welche Varianten es gibt."
+       "Erläutern Sie die beiden folgenden Punkte: warum bei 32-Bit-Werten in Modbus die Reihenfolge der beiden 16-Bit-Register festgelegt werden muss und welche Varianten es gibt."
       ],
       "punkte": 5,
       "angaben": 2,
@@ -4652,7 +4741,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie die falschen Anzeigen durch die vertauschte Wortreihenfolge entstehen."
+       "Erläutern Sie in zwei Schritten, wie die falschen Anzeigen durch die vertauschte Wortreihenfolge entstehen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4682,7 +4771,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Sie die Konfiguration der 30 Edge-Geräte korrigieren und prüfen."
+       "Beschreiben Sie zwei Schritte, mit denen Sie die Konfiguration der 30 Edge-Geräte korrigieren und prüfen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -4872,7 +4961,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 87.5,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -4899,7 +4988,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 8.75,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -4916,7 +5005,7 @@
       ]
      },
      {
-      "nr": "bd",
+      "nr": "c",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie den Leistungsgrad (Soll-Zykluszeit mal Zyklen geteilt durch Laufzeit) in Prozent (zwei Nachkommastellen)."
@@ -4926,7 +5015,7 @@
        "form": "rechnen",
        "einheit": "%",
        "ergebnis": 97.14,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -4948,7 +5037,7 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "d",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie zwei Grenzen dieser Erfassung."
@@ -4975,7 +5064,7 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "e",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie, wie die Daten der sechs Edge-Geräte einheitlich bereitgestellt werden."
@@ -5086,7 +5175,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Koppler hier besser geeignet ist als ein Umbau der Ofensteuerung."
+       "Begründen Sie mit zwei Argumenten, warum der Koppler hier besser geeignet ist als ein Umbau der Ofensteuerung."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -5155,7 +5244,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Konfiguration des Kopplers in den beiden Projektierungen mit den benötigten Dateien und Einstellungen."
+       "Beschreiben Sie in drei Schritten die Konfiguration des Kopplers in den beiden Projektierungen mit den benötigten Dateien und Einstellungen."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -5213,7 +5302,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Linie und Ofen reagieren sollen, wenn die Verbindung ausfällt."
+       "Beschreiben Sie für die beiden Seiten Linie und Ofen, wie sie reagieren sollen, wenn die Verbindung ausfällt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -5301,7 +5390,7 @@
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 829.44,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -5334,7 +5423,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 22.12,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 24
       },
@@ -5361,7 +5450,7 @@
       ]
      },
      {
-      "nr": "ac",
+      "nr": "b",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, ob der freie Speicher genügt."
@@ -5373,24 +5462,24 @@
        "zeilen": 3
       },
       "loesung": [
-       "1 GB reicht mit etwa 170 MB Reserve. Die laufenden Werte (25,6 kbit/s) werden während des Nachsendens zusätzlich übertragen und passen in die übrigen 5 Mbit/s."
+       "1 GB = 1000 MB reicht für 829,44 MB mit etwa 170 MB Reserve (rund 17 %), auch wenn der Ausfall etwas länger dauert."
       ],
       "hinweise": [
        {
-        "text": "Vergleich mit 1 GB: reicht mit Reserve",
+        "text": "Vergleich mit 1 GB: reicht",
         "punkte": 2
        },
        {
-        "text": "laufende Werte passen zusätzlich",
+        "text": "Reserve von etwa 170 MB benannt",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "b",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie die Einstellungen im Gateway und am MQTT-Client, damit bei einem Ausfall keine Werte verloren gehen und die Reihenfolge erhalten bleibt."
+       "Beschreiben Sie drei Einstellungen im Gateway und am MQTT-Client, damit bei einem Ausfall keine Werte verloren gehen und die Reihenfolge erhalten bleibt."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -5419,7 +5508,7 @@
       ]
      },
      {
-      "nr": "c",
+      "nr": "d",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, warum der Zeitstempel im Gateway und nicht in der zentralen Plattform gesetzt werden muss."
@@ -5445,7 +5534,7 @@
       ]
      },
      {
-      "nr": "d",
+      "nr": "e",
       "operator": "nennen",
       "text": [
        "Nennen Sie zwei weitere Maßnahmen, die das Gateway selbst ausfallsicherer machen."
@@ -5524,7 +5613,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Sie die tatsächliche Topologie und die Adressen der Wechselrichter überprüfen, bevor der Datenlogger konfiguriert wird."
+       "Beschreiben Sie drei Schritte, mit denen Sie die tatsächliche Topologie und die Adressen der Wechselrichter überprüfen, bevor der Datenlogger konfiguriert wird."
       ],
       "punkte": 6,
       "angaben": 3,
@@ -5579,8 +5668,9 @@
           "loesung": [
            "0x9C93",
            "9C93",
-           "9c93",
-           "0x9c93"
+           "9C93h",
+           "9C93 h",
+           "0x 9C93"
           ],
           "punkte": 1
          }
@@ -5597,8 +5687,9 @@
           "loesung": [
            "0x9C94",
            "9C94",
-           "9c94",
-           "0x9c94"
+           "9C94h",
+           "9C94 h",
+           "0x 9C94"
           ],
           "punkte": 1
          }
@@ -5625,7 +5716,7 @@
        "form": "rechnen",
        "einheit": "kW",
        "ergebnis": 48.75,
-       "toleranz": 0.01,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -5720,6 +5811,5998 @@
         "text": "Skalierungsfaktor nur einmal lesen",
         "punkte": 2
        }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u850",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 850,
+   "firma": "Papierfabrik Weißenbach",
+   "ausgangssituation": [
+    "In der Papierfabrik Weißenbach läuft an der Rollenschneidmaschine eine Steuerung aus den 1990er-Jahren. Sie hat nur eine serielle Programmierschnittstelle mit herstellereigenem Protokoll, keine Ethernet-Schnittstelle. Ersatzteile sind nur noch gebraucht erhältlich.",
+    "Die Produktionsleitung möchte Bahngeschwindigkeit, Rollendurchmesser und Störmeldungen im neuen Leitsystem sehen. Ein Austausch der Steuerung ist erst in zwei Jahren eingeplant. Das Programm ist nur als ausgedruckte Liste vorhanden, die letzte Sicherung ist unbekannten Alters."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Ermittelte Möglichkeiten",
+     "zeilen": [
+      "a) Nachrüsten eines Kommunikationsprozessors für die alte Steuerung (gebraucht verfügbar, Programmänderung nötig)",
+      "b) Edge-Gerät mit Protokolltreiber, das die Programmierschnittstelle zyklisch ausliest",
+      "c) Parallelabgriff: freie Ausgänge der Steuerung werden auf ein neues E/A-Modul verdrahtet, zusätzlich werden Sensoren direkt an ein neues E/A-Modul angeschlossen"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenabgriff an einer Steuerung ohne Netzwerkanschluss",
+    "punkte": 25,
+    "einleitung": [
+     "Sie planen, wie die Werte der alten Steuerung ins Leitsystem kommen (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, die vor jeder Änderung an der alten Steuerung unbedingt nötig sind."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Aktuelles Programm aus der Steuerung auslesen und mehrfach sichern; ein passendes Programmiergerät oder eine lauffähige alte Software muss vorhanden sein.",
+       "Hardware dokumentieren (Baugruppen, Steckplätze, Firmwarestände) und Ersatzteilbestand prüfen.",
+       "Änderungen nur im abgestimmten Stillstand und mit Rückfallplan."
+      ],
+      "hinweise": [
+       {
+        "text": "Programm auslesen und mehrfach sichern",
+        "punkte": 2
+       },
+       {
+        "text": "Hardware dokumentieren, Ersatzteile prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Stillstand und Rückfallplan",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Programmsicherung vor jeder Änderung unverzichtbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die vorhandene Sicherung kann veraltet sein; ohne aktuelle Sicherung wäre bei einem Fehler kein Wiederanlauf der Maschine möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherung unbekannten Alters",
+        "punkte": 1
+       },
+       {
+        "text": "sonst kein Wiederanlauf nach einem Fehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bewertung der drei Möglichkeiten nach dem Risiko für die Produktion."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Möglichkeit",
+        "Risiko (gering, mittel, hoch)"
+       ],
+       "zeilen": [
+        [
+         "a) Kommunikationsprozessor",
+         {
+          "loesung": [
+           "hoch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "b) Protokolltreiber",
+         {
+          "loesung": [
+           "mittel"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "c) Parallelabgriff",
+         {
+          "loesung": [
+           "gering"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "a) hoch: Programmänderung an einem schlecht dokumentierten System, gebrauchte Baugruppe mit unsicherer Lebensdauer.",
+       "b) mittel: kein Eingriff ins Programm, aber Programmierschnittstelle dauerhaft belegt, Protokoll oft nur teilweise unterstützt.",
+       "c) gering: kein Eingriff ins Programm, wenn nur bereits ausgegebene Signale genutzt werden."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die drei Möglichkeiten nach Aufwand und Nutzen für die spätere Erneuerung."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "a) Aufwand für Programmänderung und Beschaffung, Nutzen endet mit der Erneuerung.",
+       "b) Aufwand gering bis mittel, Nutzen endet ebenfalls mit der alten Steuerung.",
+       "c) mittlerer Verdrahtungsaufwand; neues E/A-Modul und Sensoren können bei der Erneuerung weiterverwendet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufwand der drei Möglichkeiten",
+        "punkte": 3
+       },
+       {
+        "text": "Nutzen für die Erneuerung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Empfehlung für das Gespräch mit der Produktionsleitung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Möglichkeit c), ergänzt um eine einmalige Programmsicherung: Sie greift am wenigsten in die laufende Maschine ein, liefert die gewünschten Werte und schafft Komponenten, die bei der Erneuerung erhalten bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Empfehlung c) mit geringem Eingriff",
+        "punkte": 2
+       },
+       {
+        "text": "Weiterverwendung bei der Erneuerung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die Sie im Gespräch festhalten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "genaue Liste der Signale und Messgrößen",
+       "Termin des Stillstands für die Verdrahtung",
+       "Verantwortlichkeit für die Programmsicherung",
+       "Kosten",
+       "Grenzen der Lösung (nur Störmeldungen, die schon an Ausgängen anliegen)",
+       "schriftliche Freigabe durch die Produktionsleitung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u851",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 851,
+   "firma": "Zementwerk Kalkberg",
+   "ausgangssituation": [
+    "Das Zementwerk Kalkberg betreibt sechs Ofensteuerungen, die je 300 Prozessvariablen über OPC UA bereitstellen. Drei Systeme sollen die Werte alle 100 ms erhalten: das Prozessleitsystem, ein Optimierungsrechner und ein Datenarchiv. Bisher baut jedes System eigene Client/Server-Verbindungen zu jeder Steuerung auf; die Steuerungen melden eine hohe Auslastung durch Kommunikation.",
+    "Das Netz zwischen Steuerungen und Leitsystem ist ein 100-Mbit/s-Netz. Vorgeschlagen ist, auf OPC UA PubSub über UDP-Multicast umzustellen: Jede Steuerung veröffentlicht ihre Werte einmal je Intervall, alle Empfänger lesen mit."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vereinfachte Annahmen",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Datenmenge je übertragenem Wert (mit Zeitstempel und Kopfdaten anteilig)",
+       "30 Byte"
+      ],
+      [
+       "Werte ändern sich in jedem Intervall",
+       "ja"
+      ],
+      [
+       "Abonnenten je Steuerung",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "OPC UA Client/Server oder PubSub für die Ofensteuerungen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie vergleichen Client/Server und PubSub für die sechs Ofensteuerungen (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Verfahren OPC UA Client/Server mit Subscriptions und OPC UA PubSub und ihren Unterschied."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Client/Server: Jeder Client baut eine eigene Sitzung auf und erhält Änderungen über seine Subscription; der Server verwaltet jede Sitzung und sendet dieselben Werte für jeden Client erneut.",
+       "PubSub: Ein Publisher veröffentlicht Datensätze ohne Sitzung, beliebig viele Subscriber empfangen sie (UDP-Multicast oder Broker); der Aufwand hängt nicht von der Zahl der Empfänger ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Client/Server mit Sitzung je Client",
+        "punkte": 2
+       },
+       {
+        "text": "PubSub ohne Sitzung, unabhängig von der Empfängerzahl",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate je Steuerung und Empfänger in Mbit/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 0.72,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "300 Werte · 10 je Sekunde · 30 Byte = 90 000 Byte/s = 0,72 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "10 Intervalle je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "Byte in Bit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Datenraten in Mbit/s."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Variante",
+        "eine Steuerung",
+        "sechs Steuerungen"
+       ],
+       "zeilen": [
+        [
+         "Client/Server mit drei Abonnenten",
+         {
+          "loesung": [
+           "2,16",
+           "2.16"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "12,96",
+           "12.96"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "PubSub",
+         {
+          "loesung": [
+           "0,72",
+           "0.72"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4,32",
+           "4.32"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Client/Server: 3 · 0,72 = 2,16 Mbit/s; sechs Steuerungen 6 · 2,16 = 12,96 Mbit/s",
+       "PubSub: 0,72 Mbit/s; sechs Steuerungen 4,32 Mbit/s"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Variante Netz und Steuerungen besser entlastet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das 100-Mbit/s-Netz trägt beide Varianten. Entscheidend ist die Steuerung: Mit PubSub sendet sie jeden Wert nur einmal statt dreimal und verwaltet keine Sitzungen; ein weiterer Empfänger kostet sie nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "Netz trägt beide Varianten",
+        "punkte": 1
+       },
+       {
+        "text": "Steuerung sendet einmal und ohne Sitzungen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Voraussetzungen im Netz und in der Konfiguration für PubSub über UDP-Multicast."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Steuerungen und Empfänger unterstützen PubSub mit demselben Profil und derselben Kodierung; Multicast-Adressen, Ports, PublisherId und WriterGroup werden festgelegt und dokumentiert.",
+       "Switches mit IGMP-Snooping; alle Teilnehmer im selben Segment oder Multicast-Routing eingerichtet.",
+       "Signatur und Verschlüsselung mit gemeinsam verteilten Schlüsseln."
+      ],
+      "hinweise": [
+       {
+        "text": "gleiches Profil, festgelegte Adressen und Kennungen",
+        "punkte": 2
+       },
+       {
+        "text": "IGMP-Snooping und Segment",
+        "punkte": 2
+       },
+       {
+        "text": "Signatur und Verschlüsselung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Nachteile von PubSub gegenüber Client/Server."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "UDP bestätigt nicht, verlorene Nachrichten werden nicht wiederholt",
+       "Schreiben von Werten braucht weiter Client/Server",
+       "Durchsuchen des Adressraums braucht weiter Client/Server",
+       "aufwendigere Schlüsselverwaltung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u852",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 852,
+   "firma": "Regionalflughafen Heideland",
+   "ausgangssituation": [
+    "Der Regionalflughafen Heideland erweitert seine Gepäckförderanlage um einen Abschnitt mit Förderbändern, Weichen und einer Röntgenstation. Im neuen Abschnitt werden 52 Sensoren mit IO-Link eingebaut (Lichtschranken, Ultraschallsensoren für die Gepäckhöhe, Näherungsschalter an den Weichen), davon 12 Ultraschallsensoren.",
+    "Die Sensoren werden an IO-Link-Master mit je 8 Ports angeschlossen, die über Profinet an der Steuerung hängen. Ultraschallsensoren liefern 2 Byte Prozessdaten, alle anderen 1 Byte. Jeder Master stellt der Steuerung je Port 2 Byte Eingangsdaten bereit."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorgaben des Betreibers",
+     "zeilen": [
+      "Reserve: 20 Prozent auf die Anzahl der Sensoren (auf ganze Ports aufrunden).",
+      "Sensoren müssen bei Ausfall von Fachpersonal ohne Programmiergerät getauscht werden können.",
+      "Jeder Sensor ist in Plan, Steuerung und Vor-Ort-Schild gleich bezeichnet."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "IO-Link-Master und Sensoradressierung für eine Gepäckförderanlage",
+    "punkte": 20,
+    "einleitung": [
+     "Sie planen die IO-Link-Ebene des neuen Abschnitts (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl benötigter Ports mit Reserve."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ports",
+       "ergebnis": 63,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "52 · 1,2 = 62,4, aufgerundet 63 Ports"
+      ],
+      "hinweise": [
+       {
+        "text": "Reserve 20 % aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Anzahl der IO-Link-Master."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Master",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 9
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 70 Ports."
+      },
+      "loesung": [
+       "63 / 8 = 7,875, aufgerundet 8 Master mit 64 Ports"
+      ],
+      "hinweise": [
+       {
+        "text": "auf ganze Master aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Prozessdaten aller Sensoren und die Eingangsdaten aller Master zusammen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Prozessdaten der Sensoren in Byte",
+         "art": "zahl",
+         "loesung": [
+          "64"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Eingangsdaten aller Master in Byte",
+         "art": "zahl",
+         "loesung": [
+          "128"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Sensoren: 12 · 2 Byte + 40 · 1 Byte = 64 Byte",
+       "Master: 8 · 8 Ports · 2 Byte = 128 Byte; die Steuerung projektiert 128 Byte Eingänge, davon 64 Byte belegt."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Vorgabe zum Sensortausch ohne Programmiergerät mit IO-Link erfüllt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit der Datenhaltung (Data Storage) speichert der Master die Parameter jedes angeschlossenen Sensors. Wird ein Sensor gegen ein gleiches Modell getauscht, überträgt der Master die Parameter automatisch auf das neue Gerät."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenhaltung im Master",
+        "punkte": 2
+       },
+       {
+        "text": "automatische Übertragung auf das Ersatzgerät",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die drei Einstellungen am Master-Port, die dafür nötig sind."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Betriebsart IO-Link",
+       "Datenhaltung mit Sicherung und Wiederherstellung",
+       "Geräteprüfung auf Hersteller- und Gerätekennung",
+       "Parameter nach der Inbetriebnahme einmal in den Master übernehmen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Bezeichnungsschema für Master und Sensoren und geben Sie drei Beispiele an."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Master iol-<abschnitt>-<nummer>, Sensor <abschnitt>-<förderer>-<sensorart><nummer>, ohne Umlaute.",
+       "Beispiele: iol-a7-03 (dritter Master in Abschnitt A7), a7-f12-ls02 (zweite Lichtschranke an Förderer 12), a7-w03-ns01 (erster Näherungsschalter an Weiche 3)."
+      ],
+      "hinweise": [
+       {
+        "text": "Schema für Master",
+        "punkte": 1
+       },
+       {
+        "text": "Schema für Sensoren mit Ort und Art",
+        "punkte": 2
+       },
+       {
+        "text": "drei passende Beispiele",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Zuordnung von Port zu Sensor dokumentiert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Porttabelle mit Master, Port, Sensorbezeichnung, Gerätetyp, Prozessdatenlänge und Einbauort, die mit Projektierung und Schildern vor Ort übereinstimmt."
+      ],
+      "hinweise": [
+       {
+        "text": "Porttabelle mit den nötigen Spalten",
+        "punkte": 2
+       },
+       {
+        "text": "Übereinstimmung mit Projektierung und Schildern",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u853",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 853,
+   "firma": "Biogasanlage Grünmoor",
+   "ausgangssituation": [
+    "Die Biogasanlage Grünmoor ersetzt ihren alten Gasanalysator. Das neue Gerät misst Methan (CH4) und Schwefelwasserstoff (H2S). Es hat zwei Stromausgänge 4 bis 20 mA und eine Modbus-TCP-Schnittstelle mit weiteren Werten (Sauerstoff, Gerätestatus, Kalibrierdatum).",
+    "Die SPS hat freie Analogeingänge, die 4 bis 20 mA als Rohwert 0 bis 27648 abbilden (unter 4 mA negative Rohwerte), und eine Ethernet-Schnittstelle. Die Abschaltung des Blockheizkraftwerks bei zu hohem H2S-Gehalt soll weiterhin über das Analogsignal laufen, die übrigen Werte über Modbus TCP."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messbereiche und Rohwerte bei der Inbetriebnahme",
+     "spalten": [
+      "Kanal",
+      "Messgröße",
+      "Messbereich",
+      "Rohwert"
+     ],
+     "zeilen": [
+      [
+       "Stromausgang 1",
+       "CH4",
+       "0 bis 100 Vol-%",
+       "16 589"
+      ],
+      [
+       "Stromausgang 2",
+       "H2S",
+       "0 bis 2000 ppm",
+       "2765"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gasanalysator der Biogasanlage in die Steuerung einbinden",
+    "punkte": 26,
+    "einleitung": [
+     "Sie binden den neuen Gasanalysator ein (Anlage 1). Es gilt Strom = 4 mA + 16 mA · Rohwert / 27648."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für beide Kanäle den Strom und den Messwert (zwei Nachkommastellen)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kanal",
+        "Strom in mA",
+        "Messwert"
+       ],
+       "zeilen": [
+        [
+         "1 (CH4 in Vol-%)",
+         {
+          "loesung": [
+           "13,60",
+           "13,6",
+           "13.60",
+           "13.6"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "60,00",
+           "60",
+           "60,0",
+           "60.00",
+           "60.0"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "2 (H2S in ppm)",
+         {
+          "loesung": [
+           "5,60",
+           "5,6",
+           "5.60",
+           "5.6"
+          ],
+          "punkte": 2
+         },
+         {
+          "loesung": [
+           "200,01",
+           "200.01"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Kanal 1: 16 · 16 589 / 27 648 = 9,60 mA, Strom 13,60 mA; CH4 = 16 589 / 27 648 · 100 = 60,00 Vol-%",
+       "Kanal 2: 16 · 2765 / 27 648 = 1,60 mA, Strom 5,60 mA; H2S = 2765 / 27 648 · 2000 = 200,01 ppm"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Rohwert, der 3,6 mA entspricht, kaufmännisch gerundet auf eine ganze Zahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Rohwert",
+       "ergebnis": -691,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(3,6 − 4) / 16 · 27 648 = −691,2, also Rohwert unter −691"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel nach dem Rohwert umgestellt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie in Structured Text eine Skalierung des Rohwerts für Kanal 2 auf ppm, die zusätzlich einen Drahtbruch erkennt, wenn der Strom unter 3,6 mA fällt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "IF Rohwert2 < -691 THEN Drahtbruch2 := TRUE; H2S_ppm := 2000.0;",
+       "ELSE Drahtbruch2 := FALSE; H2S_ppm := INT_TO_REAL(Rohwert2) / 27648.0 * 2000.0;",
+       "END_IF;",
+       "Bei Drahtbruch wird der Messwert auf den Bereichsendwert gesetzt, damit die H2S-Abschaltung sicher auslöst; zusätzlich eine Störmeldung."
+      ],
+      "hinweise": [
+       {
+        "text": "Abfrage auf Drahtbruch mit Grenze −691",
+        "punkte": 2
+       },
+       {
+        "text": "Skalierung mit Gleitkomma",
+        "punkte": 2
+       },
+       {
+        "text": "sicherer Ersatzwert 2000 ppm bei Drahtbruch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die beiden Entscheidungen: Abschaltung über das Analogsignal und die übrigen Werte über Modbus TCP."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Analogsignal ist einfach, schnell und unabhängig vom Netzwerk; ein Drahtbruch ist durch das Live Zero erkennbar, deshalb eignet es sich für die schutzrelevante Abschaltung.",
+       "Modbus TCP liefert mehr Werte mit weniger Verdrahtung, ist aber auf Netz und Software angewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "Analogsignal für die Schutzfunktion",
+        "punkte": 3
+       },
+       {
+        "text": "Modbus TCP für die übrigen Werte",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Einstellungen, die beim Einbinden über Modbus TCP konfiguriert werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "IP-Adresse und Port 502 des Analysators",
+       "Unit-ID",
+       "Registeradressen",
+       "Datentypen und Byte-Reihenfolge",
+       "Abfrageintervall",
+       "Zeitüberschreitung",
+       "Verhalten der SPS bei ausbleibender Antwort"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u854",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 854,
+   "firma": "Weberei Fadenfein",
+   "ausgangssituation": [
+    "Die Weberei Fadenfein betreibt zwölf Webmaschinen, deren Steuerungen über einen gemeinsamen CAN-Bus Status und Schussfadenzähler an einen Hallenrechner melden. Der Hallenrechner wird ersetzt, ein CAN-zu-MQTT-Gateway soll die Nachrichten an einen Broker weitergeben.",
+    "Bei der Begehung wird eine Buslänge von 180 m gemessen. Der Bus läuft mit 500 kbit/s und hat sporadische Fehlerrahmen. Jede Maschine sendet alle 50 ms vier Nachrichten mit je 8 Byte Nutzdaten, vereinfacht je 130 Bit. Die Buslast soll höchstens 60 Prozent betragen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Größte Leitungslänge je Bitrate (vereinfacht, für dieses Kabel)",
+     "spalten": [
+      "Bitrate",
+      "größte Leitungslänge"
+     ],
+     "zeilen": [
+      [
+       "500 kbit/s",
+       "100 m"
+      ],
+      [
+       "250 kbit/s",
+       "250 m"
+      ],
+      [
+       "125 kbit/s",
+       "500 m"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "CAN-Bus der Webmaschinen vor der Anbindung an MQTT bewerten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie bewerten den CAN-Bus vor dem Anschluss des Gateways (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Schritten, warum Bitrate und Leitungslänge beim CAN-Bus zusammenhängen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Alle Teilnehmer müssen innerhalb einer Bitzeit denselben Pegel sehen, weil die Arbitrierung bitweise geschieht und im ACK-Slot jeder Empfänger im selben Bit antwortet.",
+       "Die Laufzeit zum entferntesten Teilnehmer und zurück muss in einen Teil der Bitzeit passen; je höher die Bitrate, desto kürzer die zulässige Leitung."
+      ],
+      "hinweise": [
+       {
+        "text": "bitweise Arbitrierung und ACK im selben Bit",
+        "punkte": 2
+       },
+       {
+        "text": "Laufzeit muss in die Bitzeit passen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1 die sporadischen Fehlerrahmen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei 500 kbit/s sind nur 100 m zulässig; der Bus ist mit 180 m zu lang. Das erklärt die Fehlerrahmen."
+      ],
+      "hinweise": [
+       {
+        "text": "zulässige Länge 100 m gegen 180 m",
+        "punkte": 2
+       },
+       {
+        "text": "Folge Fehlerrahmen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bit je Sekunde auf dem Bus."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Bit/s",
+       "ergebnis": 124800,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 4 · (1000 ms / 50 ms) = 960 Nachrichten je Sekunde",
+       "960 · 130 = 124 800 Bit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "960 Nachrichten je Sekunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Buslast in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bitrate",
+        "Buslast in %"
+       ],
+       "zeilen": [
+        [
+         "500 kbit/s",
+         {
+          "loesung": [
+           "24,96",
+           "24.96"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "250 kbit/s (zulässig für 180 m)",
+         {
+          "loesung": [
+           "49,92",
+           "49.92"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "124 800 / 500 000 = 24,96 %",
+       "124 800 / 250 000 = 49,92 %"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Bus nach Umstellung auf 250 kbit/s geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei 250 kbit/s liegt die Buslast mit 49,92 % unter 60 % und die Länge passt; die Reserve für weitere Maschinen ist aber gering."
+      ],
+      "hinweise": [
+       {
+        "text": "Last unter 60 %, Länge passt",
+        "punkte": 2
+       },
+       {
+        "text": "geringe Reserve",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie je einen Punkt zu den beiden Themen Anschluss des Gateways und Umstellung der Bitrate."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gateway ohne lange Stichleitung anschließen, genau zwei Abschlusswiderstände von 120 Ohm an den Enden.",
+       "Bitrate an allen Teilnehmern gleichzeitig im Stillstand umstellen und danach Fehlerzähler und Buslast mit einem CAN-Analysator prüfen."
+      ],
+      "hinweise": [
+       {
+        "text": "Anschluss und Abschluss",
+        "punkte": 2
+       },
+       {
+        "text": "gleichzeitige Umstellung und Prüfung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die das Gateway braucht, um CAN-Nachrichten in MQTT-Topics umzusetzen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "CAN-Identifier",
+       "Bedeutung der Bytes",
+       "Datentyp und Byte-Reihenfolge",
+       "Skalierung und Einheit",
+       "Ziel-Topic (z. B. fadenfein/weberei/wm07/schusszaehler)",
+       "Sendeverhalten (bei Änderung oder zyklisch)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u855",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 855,
+   "firma": "Stadtmuseum Alte Münze",
+   "ausgangssituation": [
+    "Das Stadtmuseum Alte Münze überwacht Temperatur und Feuchte in zwölf Ausstellungsräumen und zwei Depots. Bisher stehen dort 45 Datenlogger, die einmal im Monat per Bluetooth ausgelesen werden; fällt ein Logger aus, bemerkt das niemand.",
+    "Geplant sind funkende Sensoren, die ihre Werte über zwei Gateways an einen Server im Museum senden. Kabel dürfen in den denkmalgeschützten Räumen nicht verlegt werden. Die Restauratorin wünscht eine Messung und Übertragung alle 30 s, die Verwaltung einen Batteriewechsel höchstens alle fünf Jahre."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenblatt des vorgeschlagenen Sensors",
+     "spalten": [
+      "Zustand",
+      "Strom",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Ruhezustand",
+       "5 µA",
+       "dauerhaft"
+      ],
+      [
+       "Messen",
+       "1 mA",
+       "0,2 s je Messung"
+      ],
+      [
+       "Senden",
+       "40 mA",
+       "0,05 s je Nachricht"
+      ],
+      [
+       "Batterie",
+       "2400 mAh",
+       "-"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Batterielaufzeit funkender Klimasensoren im Museum abschätzen",
+    "punkte": 25,
+    "einleitung": [
+     "Vereinfacht ist die Batterie vollständig nutzbar und das Jahr hat 365 Tage. Mittlerer Strom = Ruhestrom + Summe aus Strom mal Dauer geteilt durch das Intervall."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen Sie den Bestand vor der Planung aufnehmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Liste der 45 Logger mit Standort, Messgröße und Alter; Grundriss mit Wandstärken, Vitrinen und Depots.",
+       "Probemessung der Funkverbindung mit einem Testsensor an allen geplanten Orten, Störquellen wie Metallregale im Depot.",
+       "Vorhandene Netzwerkdosen und Steckdosen für die Gateways, Vorgaben des Denkmalschutzes und der Restaurierung."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand der Logger und Räume",
+        "punkte": 2
+       },
+       {
+        "text": "Probemessung des Funks",
+        "punkte": 2
+       },
+       {
+        "text": "Anschlüsse für Gateways und Vorgaben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Strom in mA bei einem Intervall von 60 s, mit ungerundeten Zwischenwerten gerechnet und am Ende auf vier Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mA",
+       "ergebnis": 0.0417,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,005 mA + 40 mA · 0,05 s / 60 s + 1 mA · 0,2 s / 60 s = 0,005 + 0,033333 + 0,003333 = 0,041667 mA, gerundet 0,0417 mA"
+      ],
+      "hinweise": [
+       {
+        "text": "Ruhestrom in mA umgerechnet",
+        "punkte": 1
+       },
+       {
+        "text": "Anteile von Senden und Messen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der Batterie in Jahren bei 60 s, mit dem ungerundeten Strom aus ba) gerechnet und auf zwei Nachkommastellen gerundet (1 Jahr = 8760 h)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 6.58,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5.48
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 0,05 mA."
+      },
+      "loesung": [
+       "2400 mAh / 0,041667 mA = 57 600 h; 57 600 / 8760 = 6,58 Jahre",
+       "Mit dem Ersatzwert: 2400 / 0,05 = 48 000 h = 5,48 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunden durch 8760",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit der Batterie in Jahren bei 30 s, mit ungerundeten Zwischenwerten gerechnet und auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 3.5,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,005 + 40 · 0,05 / 30 + 1 · 0,2 / 30 = 0,078333 mA",
+       "2400 / 0,078333 = 30 638,30 h; 30 638,30 / 8760 = 3,50 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "mittlerer Strom 0,078333 mA",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in Jahre",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob beide Wünsche gleichzeitig erfüllbar sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit 60 s wird die Vorgabe der Verwaltung erfüllt, mit 30 s nicht (3,50 Jahre). Beide Wünsche gleichzeitig sind mit diesem Sensor nicht erfüllbar; das Senden verbraucht den größten Teil der Energie."
+      ],
+      "hinweise": [
+       {
+        "text": "30 s erfüllt fünf Jahre nicht",
+        "punkte": 2
+       },
+       {
+        "text": "Senden als Hauptverbraucher erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Bestandteile eines Kompromisses für das Abstimmungsgespräch mit Restauratorin und Verwaltung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Sensor misst alle 30 s, sendet aber nur alle 60 s oder sofort, wenn sich ein Wert um mehr als eine vereinbarte Schwelle ändert oder eine Alarmgrenze überschritten wird; die Messungen dazwischen werden gemittelt.",
+       "Raumklima ändert sich träge, deshalb gehen keine wichtigen Informationen verloren."
+      ],
+      "hinweise": [
+       {
+        "text": "messen 30 s, senden 60 s oder bei Änderung",
+        "punkte": 2
+       },
+       {
+        "text": "Begründung mit trägem Raumklima",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die schriftlich vereinbart werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Mess- und Sendeintervall",
+       "Änderungsschwelle",
+       "Alarmgrenzen je Raum und Empfänger der Alarme",
+       "Batteriewechsel-Intervall und Zuständigkeit",
+       "Meldung bei schwacher Batterie und Sensorausfall",
+       "Aufbewahrungsdauer der Messdaten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u856",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 856,
+   "firma": "Bergbahn Gamskopf",
+   "ausgangssituation": [
+    "Die Bergbahn Gamskopf verbindet Tal-, Mittel- und Bergstation über Lichtwellenleiter. In jeder Station steht ein managed Industrial Switch. Bisher laufen Seilbahnsteuerung, Videoüberwachung und Kassensystem in einem gemeinsamen Netz; künftig werden sie getrennt.",
+    "Der Switch der Mittelstation (SW-MI) läuft bisher mit Werkseinstellungen und ist über HTTP mit Standardpasswort erreichbar."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Festgelegte VLANs",
+     "spalten": [
+      "VLAN",
+      "Zweck",
+      "Netz"
+     ],
+     "zeilen": [
+      [
+       "10",
+       "Seilbahnsteuerung",
+       "10.1.10.0/24"
+      ],
+      [
+       "20",
+       "Videoüberwachung",
+       "10.1.20.0/24"
+      ],
+      [
+       "30",
+       "Kassensystem",
+       "10.1.30.0/24"
+      ],
+      [
+       "99",
+       "Verwaltung der Switches",
+       "10.1.99.0/24"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Belegung von SW-MI",
+     "zeilen": [
+      "Port 1: LWL zur Talstation",
+      "Port 2: LWL zur Bergstation",
+      "Port 3: Steuerung der Mittelstation",
+      "Port 4 und 5: Kameras",
+      "Port 6: Kassenterminal",
+      "Ports 7 und 8: nicht belegt"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Industrial Switches einer Bergbahn mit VLANs konfigurieren",
+    "punkte": 26,
+    "einleitung": [
+     "Sie trennen die drei Anwendungen mit VLANs und konfigurieren den Switch der Mittelstation (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Porttypen Access-Port und Trunk-Port."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Access-Port gehört genau einem VLAN an, die Rahmen sind ungetaggt, das Endgerät weiß nichts vom VLAN.",
+       "Ein Trunk-Port transportiert mehrere VLANs mit VLAN-Kennung nach IEEE 802.1Q und verbindet Switches miteinander."
+      ],
+      "hinweise": [
+       {
+        "text": "Access-Port",
+        "punkte": 2
+       },
+       {
+        "text": "Trunk-Port mit 802.1Q",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Trennung der drei Anwendungen mit zwei Argumenten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Fehler oder Angriff im Kassen- oder Videonetz erreicht die Seilbahnsteuerung nicht; zwischen den Netzen sind nur gezielt freigegebene Verbindungen über Router mit Firewall möglich.",
+       "Der hohe Datenverkehr der Kameras stört die Steuerung nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz der Steuerung vor Fehlern und Angriffen",
+        "punkte": 3
+       },
+       {
+        "text": "Kamera-Datenverkehr getrennt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Portkonfiguration von SW-MI."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Port",
+        "Modus",
+        "VLAN",
+        "Status"
+       ],
+       "zeilen": [
+        [
+         "1",
+         "Trunk",
+         {
+          "loesung": [
+           "10, 20, 30, 99",
+           "10,20,30,99",
+           "10 und 20 und 30 und 99",
+           "10 20 30 99",
+           "10; 20; 30; 99",
+           "10;20;30;99",
+           "10/20/30/99",
+           "10 / 20 / 30 / 99",
+           "10 + 20 + 30 + 99",
+           "10, 20, 30 und 99",
+           "10, 20, 30, 99 getaggt",
+           "10,20,30,99 getaggt",
+           "10 und 20 und 30 und 99 getaggt",
+           "10 20 30 99 getaggt",
+           "10; 20; 30; 99 getaggt",
+           "10;20;30;99 getaggt",
+           "10/20/30/99 getaggt",
+           "10 / 20 / 30 / 99 getaggt",
+           "10 + 20 + 30 + 99 getaggt",
+           "10, 20, 30 und 99 getaggt"
+          ],
+          "punkte": 1
+         },
+         "aktiv"
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "Trunk"
+          ],
+          "punkte": 1
+         },
+         "10, 20, 30, 99 getaggt",
+         "aktiv"
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "Access"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "10",
+           "10 ungetaggt"
+          ],
+          "punkte": 1
+         },
+         "aktiv"
+        ],
+        [
+         "4 und 5",
+         "Access",
+         {
+          "loesung": [
+           "20",
+           "20 ungetaggt"
+          ],
+          "punkte": 1
+         },
+         "aktiv"
+        ],
+        [
+         "6",
+         "Access",
+         {
+          "loesung": [
+           "30",
+           "30 ungetaggt"
+          ],
+          "punkte": 1
+         },
+         "aktiv"
+        ],
+        [
+         "7 und 8",
+         "Access",
+         "ungenutztes VLAN 999",
+         {
+          "loesung": [
+           "abgeschaltet",
+           "deaktiviert",
+           "aus"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Ports 1 und 2 Trunk mit VLAN 10, 20, 30, 99 getaggt; Port 3 Access VLAN 10; Ports 4 und 5 Access VLAN 20; Port 6 Access VLAN 30; Ports 7 und 8 im ungenutzten VLAN 999 abgeschaltet.",
+       "Verwaltungsadresse 10.1.99.12/24 im VLAN 99; natives VLAN der Trunks nicht VLAN 10."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Einstellungen, mit denen Sie die Verwaltung des Switches absichern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Standardpasswort durch starkes eigenes ersetzen, eigene Benutzerkonten mit Rollen.",
+       "Verwaltung nur über HTTPS und SSH, HTTP und Telnet abschalten, Zugriff nur aus VLAN 99.",
+       "Firmware aktualisieren und Konfiguration sichern."
+      ],
+      "hinweise": [
+       {
+        "text": "Passwort und Benutzerkonten",
+        "punkte": 2
+       },
+       {
+        "text": "verschlüsselte Verwaltung nur aus VLAN 99",
+        "punkte": 2
+       },
+       {
+        "text": "Firmware und Sicherung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Einstellungen, die die Überwachung des Switches ermöglichen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "SNMPv3 mit Authentifizierung und Verschlüsselung",
+       "Syslog an einen zentralen Server",
+       "Zeitsynchronisation über NTP",
+       "Alarme bei Linkverlust an den LWL-Ports"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u857",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 857,
+   "firma": "Wohnungsbaugenossenschaft Lindenhof",
+   "ausgangssituation": [
+    "Die Wohnungsbaugenossenschaft Lindenhof versorgt eine Wohnanlage mit Fernwärme. In 180 Wohnungen sind Wärmemengenzähler mit M-Bus-Schnittstelle eingebaut, die bisher einmal im Jahr vor Ort abgelesen werden.",
+    "Künftig soll ein M-Bus-Pegelwandler mit Ethernet-Anschluss alle Zähler alle 15 Minuten auslesen und die Werte an die Abrechnung und an ein Dashboard der Haustechnik liefern. Bei der Begehung zeigt sich: 150 Zähler haben eine Primäradresse, 30 stehen noch auf der Werkseinstellung 0."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angaben",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Übertragungsrate",
+       "2400 Baud, je Zeichen 11 Bit"
+      ],
+      [
+       "Anfrage an einen Zähler",
+       "5 Byte"
+      ],
+      [
+       "Antwort eines Zählers",
+       "120 Byte"
+      ],
+      [
+       "Pause zwischen zwei Abfragen",
+       "0,1 s"
+      ],
+      [
+       "Pegelwandler",
+       "bis 250 Standardlasten"
+      ],
+      [
+       "Zähler",
+       "je 1 Standardlast"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wärmemengenzähler über M-Bus an die Abrechnung anbinden",
+    "punkte": 23,
+    "einleitung": [
+     "Sie planen die Fernauslesung der 180 Zähler (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die beiden Verfahren Primär- und Sekundäradressierung beim M-Bus."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Primäradressierung: jeder Zähler hat eine eindeutig zu vergebende Adresse von 1 bis 250.",
+       "Sekundäradressierung: der Zähler wird über seine fest eingetragene Kennung angesprochen, meist die achtstellige Identnummer mit Hersteller und Gerätetyp."
+      ],
+      "hinweise": [
+       {
+        "text": "Primäradresse 1 bis 250",
+        "punkte": 2
+       },
+       {
+        "text": "Sekundäradresse über Identnummer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie mit den 30 Zählern ohne eigene Primäradresse umgehen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mit Adresse 0 würden sie bei Primäradressierung gleichzeitig antworten und kollidieren. Sie werden über ihre Identnummer per Sekundäradressierung angesprochen oder bekommen auf diesem Weg einzeln eine freie Primäradresse; die Zuordnung von Adresse, Identnummer und Wohnung wird dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "Kollision bei Adresse 0 erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekundäradressierung oder Neuvergabe über sie",
+        "punkte": 1
+       },
+       {
+        "text": "Dokumentation der Zuordnung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zeit je Zähler einschließlich Pause in Sekunden, auf vier Nachkommastellen gerundet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 0.6729,
+       "toleranz": 5e-05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(5 + 120) · 11 = 1375 Bit",
+       "1375 / 2400 s = 0,5729 s, mit Pause 0,6729 s"
+      ],
+      "hinweise": [
+       {
+        "text": "1375 Bit je Abfrage",
+        "punkte": 1
+       },
+       {
+        "text": "Pause addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines vollständigen Auslesezyklus aller 180 Zähler in Minuten (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 2.02,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 0,7 s je Zähler."
+      },
+      "loesung": [
+       "180 · 0,672917 s = 121,1 s = 2,02 min",
+       "Mit dem Ersatzwert: 180 · 0,7 s = 126 s = 2,10 min"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 180 Zählern multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Pegelwandler und Ausleseintervall passen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Zyklus dauert gut 2 Minuten und passt in das Intervall von 15 Minuten. Der Pegelwandler trägt 180 von 250 Standardlasten, es bleiben 70 Lasten Reserve."
+      ],
+      "hinweise": [
+       {
+        "text": "Zyklus passt in 15 Minuten",
+        "punkte": 1
+       },
+       {
+        "text": "180 von 250 Lasten, Reserve 70",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen der Lösung für den Datenschutz."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Viertelstundenwerte je Wohnung zeigen, wann Bewohner zu Hause sind; sie sind personenbezogen. Die Genossenschaft legt Zweck, Rechtsgrundlage und Speicherdauer fest und informiert die Mieter.",
+       "Für Abrechnung und monatliche Verbrauchsinformation genügen Monatswerte; Viertelstundenwerte nur für technische Zwecke und möglichst zusammengefasst."
+      ],
+      "hinweise": [
+       {
+        "text": "Viertelstundenwerte sind personenbezogen, Pflichten der Genossenschaft",
+        "punkte": 2
+       },
+       {
+        "text": "Monatswerte genügen für die Abrechnung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Abstimmungspunkte mit dem Kunden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ausleseintervall je Zweck",
+       "Zugriffsrechte auf Einzelwerte",
+       "Speicherdauer",
+       "Einbindung des Datenschutzbeauftragten",
+       "Vorgehen bei ausgefallenen Zählern",
+       "Zuständigkeit für Wartung und Eichfristen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u858",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 858,
+   "firma": "Wertstoffsortierung Kreis Mittelland",
+   "ausgangssituation": [
+    "Die Wertstoffsortierung Kreis Mittelland erkennt Kunststoffarten auf dem Sortierband künftig mit Kameras. Ein Edge-Rechner mit Grafikprozessor wertet die Bilder aus und steuert über Profinet die Druckluftdüsen, die Teile vom Band blasen.",
+    "Die Kameras werden über PoE versorgt; im Schaltschrank ist ein Switch mit acht PoE-Ports und zwei Gigabit-Uplinks vorgesehen. Es gibt bereits ein Profinet-Netz der Sortieranlage mit den Ventilinseln. Der Edge-Rechner hat zwei Netzwerkschnittstellen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angaben",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Kameras",
+       "6"
+      ],
+      [
+       "Bilder je Sekunde und Kamera",
+       "5"
+      ],
+      [
+       "Größe eines Bildes (unkomprimiert)",
+       "2 MB (10^6 Byte)"
+      ],
+      [
+       "Leistungsaufnahme je Kamera",
+       "12,95 W"
+      ],
+      [
+       "PoE-Budget des Switches",
+       "120 W"
+      ],
+      [
+       "Verbindung Switch zum Edge-Rechner",
+       "1 Gbit/s"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kamerasystem einer Sortieranlage an Edge-Rechner und Switch anbinden",
+    "punkte": 20,
+    "einleitung": [
+     "Sie prüfen Bandbreite und PoE-Leistung (Anlage 1) und planen die Netze."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate aller Kameras in Mbit/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 480,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Je Kamera: 5 · 2 MB = 10 MB/s = 80 Mbit/s",
+       "Alle: 6 · 80 = 480 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "80 Mbit/s je Kamera",
+        "punkte": 1
+       },
+       {
+        "text": "Byte in Bit umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung der Verbindung zum Edge-Rechner in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 48,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 50
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 500 Mbit/s."
+      },
+      "loesung": [
+       "480 / 1000 = 48 %",
+       "Mit dem Ersatzwert: 500 / 1000 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf 1000 Mbit/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die PoE-Leistung aller Kameras in W."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 77.7,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 · 12,95 W = 77,70 W von 120 W"
+      ],
+      "hinweise": [
+       {
+        "text": "sechs Kameras mal 12,95 W",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für die beiden Bauteile Verbindung und Switch, ob sie für die Kameras und eine spätere Erweiterung ausreichen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Verbindung ist knapp zur Hälfte ausgelastet, vertretbar, aber keine Verdopplung möglich; Komprimierung oder Bildausschnitt senken die Datenrate.",
+       "Das PoE-Budget reicht mit 42,30 W Reserve; begrenzend sind die Ports (6 von 8 belegt). Reserviert der Switch je Port 15,4 W (Klasse 3), sind 92,40 W vergeben und es passt nur noch eine Kamera."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindung: ausreichend, wenig Reserve",
+        "punkte": 3
+       },
+       {
+        "text": "PoE und Ports als Grenze",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie Kamera-Netz und bestehendes Profinet-Netz verbunden bzw. getrennt werden sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Kamera-Netz bleibt ein eigenes Netz am ersten Anschluss des Edge-Rechners, der zweite Anschluss ist Profinet-Teilnehmer; der Edge-Rechner leitet keine Pakete weiter. So stört der große Kamera-Datenstrom die zeitkritische Profinet-Kommunikation nicht, und ein Fehler im Kamera-Netz erreicht die Ventilinseln nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "getrennte Netze an zwei Schnittstellen ohne Weiterleitung",
+        "punkte": 1
+       },
+       {
+        "text": "Schutz der Profinet-Kommunikation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die Sie in der Bestandsanalyse prüfen, bevor die Komponenten bestellt werden."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Platz, Kühlung und Temperatur im Schaltschrank",
+       "Kabelwege bis 100 m, Staub und Schutzart an den Kamerapositionen",
+       "Projektierung des Profinet-Netzes, freie Ports, Zykluszeit, Gerätenamen",
+       "Beleuchtung, Bandgeschwindigkeit und Schaltzeit der Düsen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u859",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 859,
+   "firma": "Landesbetrieb Straßen",
+   "ausgangssituation": [
+    "Der Landesbetrieb Straßen betreibt den 1,2 km langen Tunnel Burgberg. Die Lüftung wird von einer SPS gesteuert, die über Profibus acht CO- und Sichttrübe-Messstellen und zwölf Strahlventilatoren anspricht.",
+    "Nach einer Überprüfung sollen vier zusätzliche Messstellen eingebaut, die Werte über OPC UA an die Verkehrsrechnerzentrale übertragen und die Lüftungsprogramme angepasst werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Randbedingungen",
+     "zeilen": [
+      "Arbeiten im Tunnel nur bei Vollsperrung in der Nacht von 22:00 bis 5:00 Uhr, höchstens zwei Nächte.",
+      "Während der Sperrung muss die Lüftung für Einsatzkräfte bedienbar bleiben.",
+      "Die Verkehrsrechnerzentrale wird von einem anderen Dienstleister betrieben.",
+      "Jede Änderung an Sicherheitsfunktionen erfordert eine dokumentierte Prüfung vor Freigabe."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erweiterung der Tunnellüftung im Wartungsfenster abstimmen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie planen die Erweiterung der Tunnellüftung unter den Randbedingungen (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Folgen der Erweiterung für den laufenden Betrieb des Tunnels."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Tunnel wird in zwei Nächten gesperrt, Umleitungen und Verkehrsinformation sind nötig.",
+       "Die Lüftung arbeitet danach mit neuen Programmen, das Bedienpersonal wird eingewiesen; die Verkehrsrechnerzentrale erhält zusätzliche Werte und passt ihre Anzeigen an."
+      ],
+      "hinweise": [
+       {
+        "text": "Sperrung mit Umleitung",
+        "punkte": 2
+       },
+       {
+        "text": "neue Programme, Einweisung, Anpassung der Zentrale",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Risiken bei der Umsetzung."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Arbeiten werden nicht im Zeitfenster fertig",
+       "Fehler im geänderten Programm schaltet Ventilatoren falsch",
+       "neue Messstellen stören den Profibus",
+       "OPC-UA-Verbindung wird von der Gegenseite nicht rechtzeitig freigegeben"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Ablaufplan für die Vorbereitung und die beiden Sperrnächte mit Schritten, Prüfungen und Rückfallpunkt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vorher: Programm offline erstellen und im Simulator prüfen, laufendes Programm sichern, Material und Ansprechpartner bereit.",
+       "Nacht 1: Sperrung bestätigen, Lüftung auf Handbetrieb, Einsatzkräfte informiert; vier Messstellen montieren und anschließen, Busdiagnose ohne Fehler; Messwerte mit Prüfgas kontrollieren, altes Programm läuft weiter. Rückfallpunkt: Messstellen abklemmen.",
+       "Nacht 2: neues Programm laden, alle Ventilatoren und Lüftungsstufen nach Prüfliste prüfen; OPC-UA-Verbindung testen; Prüfung dokumentieren und Freigabe einholen, sonst bis 4:00 Uhr Rückkehr zum gesicherten Programm."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorbereitung mit Simulation und Sicherung",
+        "punkte": 2
+       },
+       {
+        "text": "Nacht 1 mit Handbetrieb, Montage, Prüfung",
+        "punkte": 2
+       },
+       {
+        "text": "Nacht 2 mit Funktionsprüfung und OPC-UA-Test",
+        "punkte": 2
+       },
+       {
+        "text": "Rückfallpunkt und dokumentierte Freigabe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Punkte, die Sie mit dem Landesbetrieb und dem Dienstleister der Verkehrsrechnerzentrale vorab schriftlich abstimmen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sperrzeiten, Ansprechpartner, Abnahmekriterien und Prüfliste für die Sicherheitsfunktionen, wer die Freigabe erteilt.",
+       "Schnittstellenbeschreibung für OPC UA (Namensraum, Variablen, Einheiten, Sicherheitsmodus, Zertifikate) und Firewall-Freigaben.",
+       "Verhalten bei Abbruch und Ersatztermin, Einweisung des Personals, Übergabe der Dokumentation."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeiten, Abnahme und Freigabe",
+        "punkte": 2
+       },
+       {
+        "text": "OPC-UA-Schnittstelle und Firewall",
+        "punkte": 2
+       },
+       {
+        "text": "Abbruch, Einweisung, Dokumentation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u860",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 860,
+   "firma": "Naturkosmetik Lavendula",
+   "ausgangssituation": [
+    "Die Naturkosmetik Lavendula stellt Cremes in vier Rührkesseln her. Jeder Kessel wird von einer anderen Steuerung geführt, die Werte gelangen über ein Edge-Gerät per MQTT an eine Chargendokumentation. Bisher erzeugt jede Steuerung ihr eigenes Format.",
+    "Alle Werte müssen eindeutig der Charge zugeordnet, ohne Nachfrage interpretierbar und auch in zehn Jahren noch lesbar sein. Ein Wert muss als ungültig erkennbar sein, wenn der Sensor gestört ist."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Zwei Beispiele der vorhandenen Formate",
+     "zeilen": [
+      "Kessel 1: {\"T\": 72.5, \"rpm\": \"350\", \"time\": \"03.11.26 14:05\"}",
+      "Kessel 3: {\"temperatur_f\": 162.5, \"drehzahl\": 350, \"ts\": 1793711100}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Einheitliches JSON-Format für die Rührkessel festlegen",
+    "punkte": 26,
+    "einleitung": [
+     "Sie legen ein einheitliches Nachrichtenformat für die Chargendokumentation fest (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Mängel der beiden vorhandenen Formate."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "unterschiedliche, abgekürzte Feldnamen (T, temperatur_f)",
+       "Einheiten fehlen oder stecken im Namen, Kessel 3 liefert Fahrenheit",
+       "Drehzahl bei Kessel 1 als Text statt Zahl",
+       "Zeit in verschiedenen Formaten (zweistelliges Jahr ohne Zeitzone, Unix-Zeit)",
+       "Kessel- und Chargennummer fehlen",
+       "keine Angabe zur Gültigkeit des Werts"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein einheitliches JSON-Format als vollständige Beispielnachricht für Kessel 1."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "{\"schema\": \"lavendula-kessel/1\", \"kessel\": \"k1\", \"charge\": \"C-2026-0417\", \"zeit\": \"2026-11-03T13:05:00Z\",",
+       "\"werte\": [{\"name\": \"temperatur\", \"wert\": 72.5, \"einheit\": \"°C\", \"gueltig\": true}, {\"name\": \"drehzahl\", \"wert\": 350, \"einheit\": \"1/min\", \"gueltig\": true}]}"
+      ],
+      "hinweise": [
+       {
+        "text": "Formatname mit Version",
+        "punkte": 1
+       },
+       {
+        "text": "Kessel und Charge",
+        "punkte": 2
+       },
+       {
+        "text": "Zeit nach ISO 8601 mit Zeitzone",
+        "punkte": 1
+       },
+       {
+        "text": "je Wert Zahl, Einheit und Gültigkeit",
+        "punkte": 3
+       },
+       {
+        "text": "gültiges JSON",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung der drei Feldgruppen Ihres Formats: Zuordnung, Zeit und Werte."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "schema nennt Formatname und Version; kessel und charge ordnen die Nachricht eindeutig zu.",
+       "zeit ist ein Zeitstempel nach ISO 8601 in UTC, damit Werte verschiedener Kessel ohne Umrechnung vergleichbar sind.",
+       "werte enthält je Messgröße Name, Zahl, Einheit und ein Gültigkeitskennzeichen, das bei Sensorstörung auf false steht; die Temperatur von Kessel 3 wird vor dem Senden in °C umgerechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "schema, kessel, charge",
+        "punkte": 2
+       },
+       {
+        "text": "zeit mit Zeitzone",
+        "punkte": 2
+       },
+       {
+        "text": "werte mit Gültigkeit",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Regeln für den Umgang mit späteren Änderungen am Format."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jede Änderung erhöht die Version im Feld schema; neue Felder werden nur ergänzt, bestehende nicht umbenannt oder umgedeutet, damit alte Auswertungen weiterlaufen.",
+       "Das Format steht in einer Schnittstellenbeschreibung und wird vor Freigabe mit der Qualitätssicherung abgestimmt."
+      ],
+      "hinweise": [
+       {
+        "text": "Versionierung, nur ergänzen",
+        "punkte": 2
+       },
+       {
+        "text": "Schnittstellenbeschreibung und Abstimmung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wo im Datenfluss die Umsetzung der alten Formate in das neue Format stattfinden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Im Edge-Gerät unmittelbar nach dem Lesen aus der Steuerung: Dort sind die Eigenheiten jeder Steuerung bekannt, und alle nachfolgenden Systeme erhalten nur noch das einheitliche Format."
+      ],
+      "hinweise": [
+       {
+        "text": "im Edge-Gerät",
+        "punkte": 1
+       },
+       {
+        "text": "Begründung: Eigenheiten bekannt, nachfolgende Systeme einheitlich",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u861",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 861,
+   "firma": "Großwäscherei Schneeweiß",
+   "ausgangssituation": [
+    "Die Großwäscherei Schneeweiß reinigt Wäsche für Hotels und Pflegeheime. Die Geschäftsführung möchte den Wasser- und Stromverbrauch je Kilogramm Wäsche kennen. Die Zähler haben keine Datenschnittstelle, aber einen S0-Impulsausgang; ein Edge-Gerät mit Zähleingängen soll die Impulse zählen.",
+    "In der Schicht wurden 3650 kg Wäsche verarbeitet. Wasser einschließlich Abwasser kostet 4,20 Euro je m³, Strom 0,24 Euro je kWh. Die höchste Leistung der Waschstraße beträgt 300 kW. Die Zähleingänge erkennen Impulse bis 20 Hz."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zähler und Impulse einer Schicht",
+     "spalten": [
+      "Zähler",
+      "Impulswertigkeit",
+      "gezählte Impulse in der Schicht"
+     ],
+     "zeilen": [
+      [
+       "Hauptwasserzähler",
+       "1 Impuls je 10 Liter",
+       "4380"
+      ],
+      [
+       "Stromzähler Waschstraße",
+       "100 Impulse je kWh",
+       "61 200"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verbrauchszähler einer Großwäscherei über S0-Impulse anschließen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie schließen die Zähler an das Edge-Gerät an und werten die erste Schicht aus (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie ein S0-Ausgang funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein potenzialfreier Halbleiterschalter, meist ein Optokoppler, schaltet für jede gezählte Menge kurz durch; er wird mit einer kleinen Gleichspannung (z. B. 24 V) gespeist, der Zähleingang erkennt jeden Impuls."
+      ],
+      "hinweise": [
+       {
+        "text": "potenzialfreier Schalter je Menge",
+        "punkte": 2
+       },
+       {
+        "text": "Speisung mit Gleichspannung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Informationen, die Sie für den Anschluss an das Edge-Gerät erheben."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Impulswertigkeit je Zähler",
+       "Impulsdauer und höchste Impulsfrequenz",
+       "Polarität der Anschlüsse",
+       "benötigte Spannung und Strom",
+       "Leitungslänge zum Edge-Gerät",
+       "freie Eingänge",
+       "Zählerstand zu Beginn für den Abgleich"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Auswertung der Schicht."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Größe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "Wasser in m³",
+         {
+          "loesung": [
+           "43,8",
+           "43,80",
+           "43.8",
+           "43.80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kosten Wasser in Euro",
+         {
+          "loesung": [
+           "183,96",
+           "183.96"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Strom in kWh",
+         {
+          "loesung": [
+           "612"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kosten Strom in Euro",
+         {
+          "loesung": [
+           "146,88",
+           "146.88"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Wasser je kg in Liter",
+         {
+          "loesung": [
+           "12",
+           "12,0",
+           "12,00",
+           "12.0",
+           "12.00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Strom je kg in kWh",
+         {
+          "loesung": [
+           "0,168",
+           "0.168"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Wasser: 4380 · 10 l = 43 800 l = 43,8 m³; 43,8 · 4,20 = 183,96 Euro",
+       "Strom: 61 200 / 100 = 612 kWh; 612 · 0,24 = 146,88 Euro",
+       "Je kg: 43 800 l / 3650 kg = 12 l/kg; 612 kWh / 3650 kg = 0,168 kWh/kg"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Impulsfrequenz des Stromzählers bei Höchstleistung in Hz."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hz",
+       "ergebnis": 8.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "300 kWh je Stunde · 100 = 30 000 Impulse je Stunde; 30 000 / 3600 s = 8,33 Hz"
+      ],
+      "hinweise": [
+       {
+        "text": "Impulse je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Zähleingänge die Impulse bei Höchstleistung sicher erfassen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "8,33 Hz liegen unter den 20 Hz der Zähleingänge, die Impulse werden auch bei Höchstleistung sicher erfasst."
+      ],
+      "hinweise": [
+       {
+        "text": "Vergleich mit 20 Hz",
+        "punkte": 2
+       },
+       {
+        "text": "Ergebnis: sicher erfasst",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Fehlerquellen bei der Impulszählung und wie sie im Betrieb erkannt werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Störimpulse durch eingekoppelte Spannungen bei langen, ungeschirmten Leitungen neben Motorleitungen erhöhen den Zählerstand.",
+       "Verlorene Impulse bei Stromausfall oder Neustart, wenn der Zählerstand nicht gespeichert wird.",
+       "Erkennung: regelmäßiger Vergleich mit der Zähleranzeige; unplausible Werte (über 300 kW, Verbrauch im Stillstand) lösen eine Meldung aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Störimpulse",
+        "punkte": 2
+       },
+       {
+        "text": "verlorene Impulse",
+        "punkte": 2
+       },
+       {
+        "text": "Erkennung durch Abgleich und Plausibilität",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u862",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 862,
+   "firma": "Agrargenossenschaft Ährental",
+   "ausgangssituation": [
+    "Die Agrargenossenschaft Ährental lässt ihre Siloanlage mit einer neuen Steuerung und Fernüberwachung ausrüsten. Füllstand, Belüftung und Förderanlagen sind im Pflichtenheft beschrieben und zur Hälfte umgesetzt.",
+    "Der Lagerleiter wünscht zusätzlich Temperaturseile in acht Silozellen, um Erwärmung im Getreide früh zu erkennen. Für die Montage muss jede Zelle leer sein; drei der acht Zellen sind derzeit gefüllt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufwandsschätzung",
+     "spalten": [
+      "Position",
+      "Menge",
+      "Preis"
+     ],
+     "zeilen": [
+      [
+       "Temperaturseil mit Funkmodul",
+       "8 Stück",
+       "380 Euro je Stück"
+      ],
+      [
+       "Funk-Gateway mit Modbus-TCP-Schnittstelle",
+       "1 Stück",
+       "650 Euro"
+      ],
+      [
+       "Montage, Einbindung, Programmanpassung, Test",
+       "14 h",
+       "78 Euro je Stunde"
+      ],
+      [
+       "Risikozuschlag auf die Gesamtsumme",
+       "10 %",
+       "-"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Wunsch nach Temperaturseilen im Getreidesilo bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Sie behandeln den Wunsch des Lagerleiters als Änderungsantrag (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zwischensumme aus Material und Arbeit in Euro."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 4782,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Temperaturseile 8 · 380 = 3040 Euro; Gateway 650 Euro; Material 3690 Euro",
+       "Arbeit 14 · 78 = 1092 Euro",
+       "Zwischensumme 3690 + 1092 = 4782 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Material 3690 Euro",
+        "punkte": 1
+       },
+       {
+        "text": "Arbeit 1092 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten einschließlich Risikozuschlag in Euro."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 5260.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 5500
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 5000 Euro."
+      },
+      "loesung": [
+       "Risikozuschlag 4782 · 0,1 = 478,20 Euro; gesamt 5260,20 Euro",
+       "Mit dem Ersatzwert: 5000 · 1,1 = 5500 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Angaben, die ein Änderungsantrag enthalten muss."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Antragsteller und Datum",
+       "Beschreibung der Änderung",
+       "Begründung und Nutzen",
+       "betroffene Teile des Pflichtenhefts",
+       "Aufwand und Kosten",
+       "Auswirkung auf Termine",
+       "Risiken und Abhängigkeiten",
+       "Entscheidung mit Unterschrift"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie den Änderungsantrag für den vorliegenden Wunsch in Stichpunkten."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Antragsteller: Lagerleiter. Änderung: acht Temperaturseile mit Funk-Gateway, Anbindung an die Steuerung, Anzeige und Alarm bei Erwärmung.",
+       "Nutzen: Schutz vor Verderb und Selbstentzündung des Lagerguts. Betroffen: Signalliste, Bedienoberfläche, Alarmkonzept, Testplan.",
+       "Kosten 5260,20 Euro. Risiko: Montage nur in leeren Zellen, Funkreichweite durch Betonwände."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderung und Antragsteller",
+        "punkte": 1
+       },
+       {
+        "text": "Nutzen",
+        "punkte": 1
+       },
+       {
+        "text": "betroffene Teile",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten und Risiken",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie je eine Folge für die beiden Bereiche laufendes Projekt und späterer Betrieb."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Projekt: zusätzliche Programmierung und Tests, größerer Abnahmeumfang, ein Teil kann erst später montiert werden.",
+       "Betrieb: neue Alarme brauchen eine verantwortliche Person, Batterien der Funkmodule werden gewechselt und Seile regelmäßig geprüft."
+      ],
+      "hinweise": [
+       {
+        "text": "Folgen für das Projekt",
+        "punkte": 2
+       },
+       {
+        "text": "Folgen für den Betrieb",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Empfehlung zum Vorgehen bei den drei gefüllten Zellen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Gateway und fünf Seile in den leeren Zellen jetzt einbauen; die drei übrigen Seile nach Entleerung der Zellen, Abnahme dafür gesondert vereinbaren. Bis dahin Kontrollmessungen von Hand."
+      ],
+      "hinweise": [
+       {
+        "text": "Teilumsetzung jetzt, Rest nach Entleerung",
+        "punkte": 2
+       },
+       {
+        "text": "gesonderte Abnahme und Handmessung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u863",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 863,
+   "firma": "Tierpark Uferwald",
+   "ausgangssituation": [
+    "Der Tierpark Uferwald erweitert die Steuerung seines Meerwasseraquariums. Ein neues Wasserqualitätsmessgerät wird über Modbus TCP angebunden; die SPS liest jede Sekunde drei Holding Register.",
+    "Bedeutung der Bits im Statuswort: Bit 0 Messung aktiv, Bit 1 Kalibrierung fällig, Bit 3 Sensorfehler, Bit 4 Durchfluss zu gering. Die Variable PumpeLaeuft ist zum Zeitpunkt der Messung TRUE."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Gelesene Register",
+     "spalten": [
+      "Protokolladresse",
+      "Inhalt",
+      "Datentyp",
+      "gelesener Wert"
+     ],
+     "zeilen": [
+      [
+       "0",
+       "pH-Wert in 0,01",
+       "Int16",
+       "812"
+      ],
+      [
+       "1",
+       "Temperatur in 0,1 °C",
+       "Int16",
+       "245"
+      ],
+      [
+       "2",
+       "Statuswort",
+       "Word",
+       "16#0013"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "ST-Programm des Programmierers",
+     "zeilen": [
+      "pH := INT_TO_REAL(Reg0) / 100.0;",
+      "Temp := INT_TO_REAL(Reg1) / 10.0;",
+      "MessungAktiv := (Status AND 16#0001) <> 0;",
+      "KalibFaellig := (Status AND 16#0002) <> 0;",
+      "SensorFehler := (Status AND 16#0008) <> 0;",
+      "DurchflussGering := (Status AND 16#0010) <> 0;",
+      "Alarm := SensorFehler OR (DurchflussGering AND PumpeLaeuft);",
+      "Gueltig := MessungAktiv AND NOT SensorFehler;"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Statusregister eines Wasserqualitätsmessgeräts auswerten",
+    "punkte": 20,
+    "einleitung": [
+     "Sie binden das Messgerät ein und prüfen das Programm (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Schritte, mit denen das Messgerät in Netz und SPS-Projekt eingebunden wird, mit den nötigen Parametern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Feste IP-Adresse im Netz der Aquarientechnik am Gerät einstellen; Modbus TCP aktivieren, Port 502 und Unit-ID festlegen.",
+       "Im SPS-Projekt einen Modbus-TCP-Client mit IP-Adresse, Port, Unit-ID, Funktionscode 03, Startadresse 0, Anzahl 3 und Intervall 1 s einrichten; Zeitüberschreitung und Fehlermeldung festlegen.",
+       "Werte mit dem Display des Messgeräts vergleichen und die Prüfung protokollieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Netz und Modbus am Gerät",
+        "punkte": 2
+       },
+       {
+        "text": "Client-Baustein mit FC 03, Start 0, Anzahl 3",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleichsprüfung und Protokoll",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Statuswort binär sowie pH-Wert und Temperatur."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Statuswort binär",
+         "art": "text",
+         "loesung": [
+          "0000 0000 0001 0011",
+          "0000000000010011",
+          "10011",
+          "1 0011",
+          "0001 0011"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "pH",
+         "art": "zahl",
+         "loesung": [
+          "8,12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Temperatur in °C",
+         "art": "zahl",
+         "loesung": [
+          "24,5"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "16#0013 = 0000 0000 0001 0011, gesetzt sind Bit 0, Bit 1 und Bit 4",
+       "pH = 812 / 100 = 8,12; Temp = 245 / 10 = 24,5 °C"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte der booleschen Variablen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Variable",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "MessungAktiv",
+         {
+          "loesung": [
+           "TRUE",
+           "wahr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "KalibFaellig",
+         {
+          "loesung": [
+           "TRUE",
+           "wahr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "SensorFehler",
+         {
+          "loesung": [
+           "FALSE",
+           "falsch"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "DurchflussGering",
+         {
+          "loesung": [
+           "TRUE",
+           "wahr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Alarm",
+         {
+          "loesung": [
+           "TRUE",
+           "wahr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Gueltig",
+         {
+          "loesung": [
+           "TRUE",
+           "wahr"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "MessungAktiv TRUE, KalibFaellig TRUE, SensorFehler FALSE, DurchflussGering TRUE",
+       "Alarm = FALSE OR (TRUE AND TRUE) = TRUE; Gueltig = TRUE AND NOT FALSE = TRUE",
+       "Der Alarm kommt vom zu geringen Durchfluss bei laufender Pumpe, der Messwert gilt als gültig."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Der Kunde möchte bei fälliger Kalibrierung keinen Alarm, aber nach sieben Tagen eine Wartungsmeldung. Ergänzen Sie das Programm um einen Zähler der Tage, der über das Signal NeuerTag (TRUE für einen Zyklus) erhöht wird."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "IF KalibFaellig THEN IF NeuerTag THEN TageFaellig := TageFaellig + 1; END_IF; ELSE TageFaellig := 0; END_IF;",
+       "Wartungsmeldung := TageFaellig >= 7;",
+       "TageFaellig remanent anlegen, damit der Zähler einen Neustart übersteht; nach der Kalibrierung geht Bit 1 zurück, Zähler und Meldung werden 0 bzw. FALSE."
+      ],
+      "hinweise": [
+       {
+        "text": "Zählen nur bei fälliger Kalibrierung und NeuerTag",
+        "punkte": 2
+       },
+       {
+        "text": "Rücksetzen ohne fällige Kalibrierung",
+        "punkte": 1
+       },
+       {
+        "text": "Meldung ab 7 Tagen",
+        "punkte": 1
+       },
+       {
+        "text": "remanente Variable",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u864",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 864,
+   "firma": "Bürohaus Kanalblick",
+   "ausgangssituation": [
+    "Im Bürohaus Kanalblick sammelt ein Edge-Gateway Werte von Lüftung, Heizung, Zählern und Raumsensoren. Darauf laufen drei Container: ein Protokollumsetzer für die Gebäudeautomation, ein MQTT-Broker und eine Zeitreihendatenbank. Ein Dienstleister hat das Gerät eingerichtet, Unterlagen gibt es kaum.",
+    "Es gibt keine Sicherung von Konfiguration und Datenbank. Ein automatisches Update aller Images in der letzten Woche hat dazu geführt, dass der Umsetzer zwei Tage lang keine Werte lieferte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Vorgefundene Compose-Datei",
+     "zeilen": [
+      "services:",
+      "  umsetzer:",
+      "    image: umsetzer:latest",
+      "    environment:",
+      "      - DB_PASSWORT=Sommer2024",
+      "  broker:",
+      "    image: mosquitto:latest",
+      "  datenbank:",
+      "    image: zeitreihe:latest"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Updates und Konfiguration der Edge-Container verwalten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie übernehmen das Edge-Gateway in Ihre Betreuung (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die vorgefundene Konfiguration die Störung der letzten Woche begünstigt hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mit dem Kennzeichen latest holt ein Update jeweils die neueste Version, auch mit inkompatiblen Änderungen. Welche Version vorher lief, ist nicht nachvollziehbar, deshalb ist kein gezielter Rückfall möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "latest holt ungeprüft neue Versionen",
+        "punkte": 2
+       },
+       {
+        "text": "kein gezielter Rückfall möglich",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei weitere Schwachstellen der Konfiguration."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Datenbankpasswort im Klartext und schwach",
+       "Datenbank ohne Volume, Daten gehen beim Neuerstellen verloren",
+       "keine Neustartregel",
+       "keine Sicherung"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen verbesserten Ausschnitt der Compose-Datei für den Umsetzer."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "umsetzer: image: umsetzer:3.4.2 · restart: unless-stopped · env_file: ./geheim/umsetzer.env · volumes: ./config/umsetzer:/config:ro",
+       "Das Datenbankpasswort wird durch ein neues, starkes Passwort ersetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "feste Versionsnummer",
+        "punkte": 1
+       },
+       {
+        "text": "Geheimnis in eigener Datei",
+        "punkte": 1
+       },
+       {
+        "text": "Neustartregel",
+        "punkte": 1
+       },
+       {
+        "text": "Konfiguration als Volume",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Konfiguration künftig verwalten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Geheimnisse liegen in einer eigenen Datei mit eingeschränkten Rechten, nicht in der Versionsverwaltung.",
+       "Compose- und Konfigurationsdateien liegen in einer Versionsverwaltung, jede Änderung mit Kommentar."
+      ],
+      "hinweise": [
+       {
+        "text": "Geheimnisse getrennt",
+        "punkte": 2
+       },
+       {
+        "text": "Versionsverwaltung mit Kommentaren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein Vorgehen für künftige Updates der Container mit Test, Wartungsfenster und Rückfall."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Versionshinweise lesen; Update auf einem Testgerät oder einer Kopie mit echten Konfigurationsdateien prüfen.",
+       "Wartungsfenster mit der Haustechnik abstimmen, Nutzer informieren; vorher Konfiguration und Datenbank sichern.",
+       "Versionsnummer ändern, neu starten, Werte und Protokolle prüfen; bei Fehlern alte Version zurücksetzen; Ergebnis dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Test vor dem Update",
+        "punkte": 2
+       },
+       {
+        "text": "Wartungsfenster und Sicherung",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung und Rückfall auf alte Version",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Sicherung der Datenbank."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Täglich mit dem eigenen Sicherungswerkzeug der Datenbank auf ein anderes System sichern, mehrere Generationen aufbewahren und die Wiederherstellung regelmäßig testen."
+      ],
+      "hinweise": [
+       {
+        "text": "tägliche Sicherung auf anderes System",
+        "punkte": 1
+       },
+       {
+        "text": "Generationen und Wiederherstellungstest",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u865",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Heterogene Systeme einbinden",
+   "herkunft": 865,
+   "firma": "Obstgroßhandel Sonnenfrucht",
+   "ausgangssituation": [
+    "Der Obstgroßhandel Sonnenfrucht reift Bananen und Avocados in sechs Reifekammern. Jede Kammer hat eine Steuerung des Kammerherstellers, die Temperatur, Feuchte, Ethylen und CO2 regelt. Die Steuerungen senden ihre Daten über einen Mobilfunkrouter in die Cloud des Herstellers (Webportal und kostenpflichtige Programmierschnittstelle). Jede Steuerung hat zusätzlich eine bisher ungenutzte lokale Modbus-TCP-Schnittstelle.",
+    "Die Geschäftsführung möchte die Reifedaten im eigenen Warenwirtschaftssystem sehen. Der IT-Leiter möchte keine Daten außer Haus. Der Hersteller betreut die Steuerungen per Fernwartung über die Cloud und weist darauf hin, dass Änderungen an der Steuerung die Gewährleistung berühren können."
+   ],
+   "aufgabe": {
+    "titel": "Reifekammern zwischen Herstellercloud und lokaler Anbindung entscheiden",
+    "punkte": 23,
+    "einleitung": [
+     "Sie bereiten die Entscheidung über den Anbindungsweg vor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Bestand als Datenfluss, einschließlich der Fernwartung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Sensoren der Kammer, Kammersteuerung, Mobilfunkrouter, Cloud des Herstellers, Webportal bzw. Programmierschnittstelle.",
+       "Fernwartung: Hersteller, Cloud, Router, Steuerung."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenfluss der Messwerte",
+        "punkte": 2
+       },
+       {
+        "text": "Weg der Fernwartung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Informationen, die Sie beim Hersteller für beide Anbindungswege anfragen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Beschreibung und Kosten der Programmierschnittstelle",
+       "Abfragegrenzen, Datenumfang und Verzögerung",
+       "Registerliste der Modbus-TCP-Schnittstelle mit Datentypen und Zugriffsrechten",
+       "ob lesender Modbus-Zugriff die Gewährleistung berührt",
+       "Speicherort und Speicherdauer der Daten in der Cloud",
+       "Sicherheitsmaßnahmen der Fernwartung"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die Anbindung über die Programmierschnittstelle der Cloud mit der lokalen Anbindung über Modbus TCP."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kriterium",
+        "Cloud",
+        "lokal"
+       ],
+       "zeilen": [
+        [
+         "Datenhoheit",
+         {
+          "loesung": [
+           "beim Hersteller",
+           "Hersteller",
+           "außer Haus"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "im Haus",
+           "eigenes Haus",
+           "bleiben im Haus"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kosten",
+         {
+          "loesung": [
+           "laufende Gebühren",
+           "laufend"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "einmalig",
+           "einmalige Kosten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abhängigkeit",
+         {
+          "loesung": [
+           "Mobilfunk, Internet und Dienst",
+           "Internet",
+           "Mobilfunk"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "eigenes Netz",
+           "nur eigenes Netz"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Datenhoheit: Cloud beim Hersteller, lokal im Haus.",
+       "Kosten: Cloud laufende Gebühren, lokal einmalig Edge-Gerät und Einrichtung.",
+       "Abhängigkeit: Cloud von Mobilfunk, Internet und Fortbestand des Dienstes, lokal nur vom eigenen Netz.",
+       "Aufwand und Gewährleistung: Cloud ohne Eingriff an der Steuerung; lokal sind Netz, Firewall und Registerliste eigene Aufgabe, der Zugriff muss vom Hersteller freigegeben werden."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie eine Empfehlung für das Gespräch mit Geschäftsführung, IT-Leiter und Hersteller mit zwei Argumenten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Lokale Anbindung über Modbus TCP, nur lesend, über ein Edge-Gerät in einem eigenen Netzsegment, das die Werte an das Warenwirtschaftssystem weitergibt: Daten bleiben im Haus, keine laufenden Gebühren.",
+       "Die Fernwartung über die Cloud bleibt unverändert, Regelung und Sollwerte werden nicht angefasst."
+      ],
+      "hinweise": [
+       {
+        "text": "lokal, nur lesend, eigenes Segment, mit Begründung",
+        "punkte": 3
+       },
+       {
+        "text": "Fernwartung und Regelung unberührt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Punkte, die schriftlich vereinbart werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zustimmung des Herstellers zum lesenden Zugriff und Bestätigung der Gewährleistung",
+       "Registerliste als Teil der Dokumentation",
+       "Information bei Firmware-Änderungen, die Register verändern",
+       "Zuständigkeit für Edge-Gerät und Netz",
+       "Regeln der Fernwartung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u866",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 866,
+   "firma": "Gemüsegärtnerei Blattgrün",
+   "ausgangssituation": [
+    "Die Gärtnerei Blattgrün betreibt drei Gewächshäuser für Tomaten. In jedem Haus hängen acht Klimasensoren (Temperatur, relative Luftfeuchte, CO2) über Modbus RTU an einer RS-485-Leitung. Ein Edge-Gateway je Haus fragt die Sensoren ab und veröffentlicht jeden Messwert einzeln per MQTT. Eine kleine SPS je Haus steuert Lüftungsklappen und Heizungsventile.",
+    "Die Gärtnerin möchte alle Werte auf einem Grafana-Dashboard im Büro und auf dem Tablet sehen und dort auch Sollwerte ändern. Jedes Gateway sendet je Sensor und Messgröße alle 30 Sekunden eine Nachricht von im Mittel 120 Byte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Blockschaltbild in Textform (unvollständig)",
+     "zeilen": [
+      "Klimasensor (Modbus RTU) -> [ A ] -> Edge-Gateway -> [ B ] -> Node-RED -> [ C ] -> Grafana-Dashboard",
+      "SPS Haus 1 <- Sollwert <- [ D ] <- Dashboard",
+      "SPS Haus 1 -> Lüftungsklappe und Heizungsventil"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenfluss vom Klimasensor bis zum Dashboard",
+    "punkte": 21,
+    "einleitung": [
+     "Sie vervollständigen die Unterlagen zum Datenfluss (Anlage 1). Es gilt 1 MB = 1 000 000 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie in drei Schritten den Datenfluss eines Temperaturwerts vom Sensor bis zur Anzeige auf dem Dashboard."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Sensor legt den Wert in einem Register ab; das Gateway fragt es als Modbus-Master zyklisch über RS-485 ab.",
+       "Das Gateway wandelt den Rohwert in einen Wert mit Einheit um und veröffentlicht ihn per MQTT an den Broker.",
+       "Node-RED abonniert, prüft und schreibt mit Zeitstempel in eine Zeitreihendatenbank; Grafana liest sie aus und zeigt den Verlauf."
+      ],
+      "hinweise": [
+       {
+        "text": "Abfrage über Modbus RTU",
+        "punkte": 2
+       },
+       {
+        "text": "Umwandlung und MQTT",
+        "punkte": 2
+       },
+       {
+        "text": "Datenbank und Anzeige",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Blöcke A bis D."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Block",
+        "Komponente oder Protokoll"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "RS-485-Bus mit Modbus RTU",
+           "Modbus RTU",
+           "RS-485",
+           "RS-485 mit Modbus RTU"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "MQTT-Broker",
+           "MQTT",
+           "Broker"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "Zeitreihendatenbank",
+           "InfluxDB",
+           "Datenbank"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "Node-RED mit MQTT-Broker und Gateway",
+           "Node-RED",
+           "Gateway",
+           "Protokollumsetzer"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "A: RS-485-Bus mit Modbus RTU; B: MQTT-Broker; C: Zeitreihendatenbank (z. B. InfluxDB); D: Node-RED mit MQTT-Broker und Gateway bzw. Protokollumsetzer, der den Sollwert in ein Register der SPS schreibt."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der MQTT-Nachrichten je Tag für alle drei Häuser."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten",
+       "ergebnis": 207360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 8 = 24 Sensoren; 24 · 3 = 72 Werte",
+       "86 400 s / 30 s = 2880 Nachrichten je Wert und Tag",
+       "72 · 2880 = 207 360"
+      ],
+      "hinweise": [
+       {
+        "text": "72 Werte",
+        "punkte": 1
+       },
+       {
+        "text": "2880 je Wert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge je Tag in MB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 24.88,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 24
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 200 000 Nachrichten."
+      },
+      "loesung": [
+       "207 360 · 120 Byte = 24 883 200 Byte = 24,88 MB",
+       "Mit dem Ersatzwert: 200 000 · 120 = 24 000 000 Byte = 24 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 120 Byte multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum die Regelung der Lüftung in der SPS bleiben soll und nur der Sollwert vom Dashboard kommt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Regelung braucht kurze, verlässliche Reaktionszeiten und muss weiterlaufen, wenn Netz, Broker oder Dashboard ausfallen; die SPS regelt mit dem zuletzt gültigen Sollwert weiter. Das Dashboard ist nur Bedien- und Beobachtungsebene."
+      ],
+      "hinweise": [
+       {
+        "text": "kurze, verlässliche Reaktionszeiten",
+        "punkte": 2
+       },
+       {
+        "text": "Weiterbetrieb bei Ausfall mit letztem Sollwert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Schutzmaßnahmen für den Rückweg vom Dashboard zur SPS."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Sollwerte nur für angemeldete Benutzer mit eigener Rolle, Broker mit TLS und Benutzerkonten",
+       "SPS oder Gateway prüft jeden Sollwert auf einen erlaubten Bereich (z. B. 12 bis 30 °C) und verwirft andere"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u867",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 867,
+   "firma": "Brauerei Hopfenkessel",
+   "ausgangssituation": [
+    "Die Brauerei Hopfenkessel erweitert ihr Sudhaus und den Gärkeller.",
+    "Neu geplant ist ein Funksensor für den Restzucker im Gärtank, der seine Werte über Mobilfunk direkt an einen Cloud-Dienst sendet. Von dort sollen sie im MES und im ERP erscheinen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorhandene Komponenten laut Berater",
+     "zeilen": [
+      "a) PT100-Temperaturfühler an jedem Gärtank",
+      "b) Magnetventil für das Kühlmittel am Tankmantel",
+      "c) SPS für das Sudhaus mit E/A-Modulen",
+      "d) Bedienpanel (HMI) neben dem Läuterbottich",
+      "e) Leitsystem (SCADA) im Leitstand mit Archiv und Alarmliste",
+      "f) MES mit Chargenverfolgung vom Malz bis zur Flasche",
+      "g) ERP mit Rohstoffbestellung und Rechnungen"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Komponenten der Brauerei der Automatisierungspyramide zuordnen",
+    "punkte": 27,
+    "einleitung": [
+     "Sie ordnen die Komponenten (Anlage 1) der Automatisierungspyramide zu und bewerten den geplanten Funksensor."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Ebene der Automatisierungspyramide für jede Komponente."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Komponente",
+        "Ebene"
+       ],
+       "zeilen": [
+        [
+         "a) PT100",
+         {
+          "loesung": [
+           "Feldebene",
+           "Feld"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "b) Magnetventil",
+         {
+          "loesung": [
+           "Feldebene",
+           "Feld"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "c) SPS",
+         {
+          "loesung": [
+           "Steuerungsebene",
+           "Steuerung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "d) HMI",
+         {
+          "loesung": [
+           "Prozessleitebene",
+           "Prozessleit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "e) SCADA",
+         {
+          "loesung": [
+           "Prozessleitebene",
+           "Prozessleit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "f) MES",
+         {
+          "loesung": [
+           "Betriebsleitebene",
+           "Betriebsleit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "g) ERP",
+         {
+          "loesung": [
+           "Unternehmensebene",
+           "Unternehmensleitebene",
+           "Unternehmen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Feldebene a, b; Steuerungsebene c; Prozessleitebene d, e; Betriebsleitebene f; Unternehmensebene g."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie für jede der fünf Ebenen eine typische Reaktionszeit."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Feldebene: wenige Millisekunden",
+       "Steuerungsebene: etwa 1 bis 100 ms",
+       "Prozessleitebene: etwa eine Sekunde",
+       "Betriebsleitebene: Sekunden bis Minuten",
+       "Unternehmensebene: Stunden bis Tage"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die drei Verbindungen im Datenfluss vom Temperaturfühler bis zum ERP, jeweils mit einem geeigneten Protokoll."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "PT100 über analoges Signal oder IO-Link zum E/A-Modul, E/A-Modul und SPS über einen Feldbus wie Profinet.",
+       "SPS zu HMI und SCADA über Profinet oder OPC UA; SCADA zum MES über OPC UA oder Datenbankschnittstelle.",
+       "MES zum ERP über REST mit JSON oder Dateiaustausch; die Daten werden nach oben verdichtet, z. B. vom Einzelwert zur Charge."
+      ],
+      "hinweise": [
+       {
+        "text": "Feld- und Steuerungsebene",
+        "punkte": 2
+       },
+       {
+        "text": "Prozessleit- und Betriebsleitebene",
+        "punkte": 2
+       },
+       {
+        "text": "Unternehmensebene und Verdichtung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am geplanten Funksensor, was mit der Auflösung der Automatisierungspyramide gemeint ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "In der klassischen Pyramide gehen Daten nur von Ebene zu Ebene. Der Funksensor überspringt die Ebenen und liefert direkt an einen Cloud-Dienst, auf den MES und ERP zugreifen; Geräte kommunizieren als Netz statt streng hierarchisch."
+      ],
+      "hinweise": [
+       {
+        "text": "klassisch von Ebene zu Ebene",
+        "punkte": 1
+       },
+       {
+        "text": "Sensor überspringt Ebenen, Netz statt Hierarchie",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Punkte: je einen Vorteil und einen Nachteil des Funksensors für die Brauerei."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vorteil: neue Messwerte lassen sich schnell und ohne Umbau der SPS nachrüsten.",
+       "Nachteil: Daten laufen an Leitsystem und Archiv vorbei, neue Angriffswege und Abhängigkeit von Mobilfunk und Cloud; deshalb nur für Auswertungen nutzen, nicht für die Regelung der Gärtemperatur."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorteil begründet",
+        "punkte": 3
+       },
+       {
+        "text": "Nachteil begründet",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u868",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 868,
+   "firma": "Energiegenossenschaft Nordbrise",
+   "ausgangssituation": [
+    "Die Energiegenossenschaft Nordbrise betreibt sechs Windkraftanlagen. Für die Zustandsüberwachung der Getriebe soll jede Anlage vier Beschleunigungssensoren erhalten. Ein Dienstleister schlägt vor, alle Rohdaten in eine Cloud zu senden und dort auszuwerten.",
+    "Alternative: Ein Edge-Rechner in jeder Anlage berechnet alle 10 Sekunden je Sensor 200 Kennwerte (Spektrum und Effektivwerte) zu je 4 Byte und sendet nur diese."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Datenblattwerte",
+     "spalten": [
+      "Größe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Abtastrate je Sensor",
+       "25 600 Werte je Sekunde"
+      ],
+      [
+       "Auflösung je Wert",
+       "24 Bit"
+      ],
+      [
+       "Nutzbare Datenrate der Richtfunkstrecke zum Netzbetreiber",
+       "10 Mbit/s für den ganzen Park"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schwingungsdaten eines Windparks zwischen Edge und Cloud aufteilen",
+    "punkte": 20,
+    "einleitung": [
+     "Sie bewerten den Vorschlag des Dienstleisters (Anlage 1). Es gilt 1 Mbit = 1 000 000 Bit."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rohdatenrate einer Anlage in Mbit/s (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 2.46,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 Sensoren · 25 600 Werte/s · 24 Bit = 2 457 600 Bit/s = 2,46 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit vier Sensoren und 24 Bit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Rohdatenrate des ganzen Parks in Mbit/s, mit dem ungerundeten Wert aus aa) gerechnet und auf zwei Nachkommastellen gerundet."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 14.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "6 · 2 457 600 Bit/s = 14 745 600 Bit/s = 14,75 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "mit sechs Anlagen multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorschlag des Dienstleisters umsetzbar ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Rohdatenrate des Parks liegt über den nutzbaren 10 Mbit/s der Richtfunkstrecke, noch ohne Kopfdaten und Reserve. Der Vorschlag ist so nicht umsetzbar."
+      ],
+      "hinweise": [
+       {
+        "text": "14,75 Mbit/s gegen 10 Mbit/s",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Kopfdaten und Reserve: nicht umsetzbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate der Edge-Lösung je Anlage in Byte je Sekunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte/s",
+       "ergebnis": 320,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 · 200 · 4 Byte = 3200 Byte alle 10 s = 320 Byte/s"
+      ],
+      "hinweise": [
+       {
+        "text": "3200 Byte je Zyklus",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Faktor, um den sich die Datenmenge verringert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "fach",
+       "ergebnis": 960,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 768
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 400 Byte/s."
+      },
+      "loesung": [
+       "Rohdaten je Anlage: 2 457 600 Bit/s / 8 = 307 200 Byte/s",
+       "307 200 / 320 = 960"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohdaten in Byte/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine sinnvolle Aufgabenverteilung zwischen den drei Ebenen Sensor, Edge-Rechner und Cloud."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Sensoren erfassen die Schwingungen mit hoher Abtastrate.",
+       "Der Edge-Rechner speichert Rohdaten kurzzeitig, berechnet Spektren und Kennwerte und prüft Grenzwerte, damit Warnungen auch ohne Verbindung entstehen.",
+       "Die Cloud sammelt die Kennwerte aller Anlagen, vergleicht Anlagen, erkennt Trends über Monate und zeigt sie im Dashboard."
+      ],
+      "hinweise": [
+       {
+        "text": "Sensor",
+        "punkte": 1
+       },
+       {
+        "text": "Edge-Rechner mit Kennwerten und Warnungen",
+        "punkte": 3
+       },
+       {
+        "text": "Cloud mit Vergleich und Trends",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie trotz Vorverarbeitung Rohdaten für eine genaue Schadensanalyse verfügbar bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Edge-Rechner hält einen Ringpuffer mit den Rohdaten der letzten Stunden und lädt bei einer Auffälligkeit oder auf Anforderung nur diesen Ausschnitt in die Cloud, z. B. nachts bei geringer Last."
+      ],
+      "hinweise": [
+       {
+        "text": "Ringpuffer der Rohdaten",
+        "punkte": 2
+       },
+       {
+        "text": "gezieltes Hochladen bei Bedarf",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u869",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 869,
+   "firma": "Stadtwerk Lindenau",
+   "ausgangssituation": [
+    "Das Stadtwerk Lindenau betreibt 14 Ladestandorte für E-Autos mit je 8 Ladepunkten. Jeder Ladepunkt meldet fünf Größen: Status, Leistung, Energie, Fehlercode und Temperatur des Steckers. Alle Daten gehen über einen zentralen MQTT-Broker an ein Leitstellen-Dashboard und an die Abrechnung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Topics des Praktikanten",
+     "spalten": [
+      "Nr.",
+      "Topic"
+     ],
+     "zeilen": [
+      [
+       "a",
+       "stadtwerk/marktplatz/lp01/leistung"
+      ],
+      [
+       "b",
+       "stadtwerk/marktplatz/lp02/status"
+      ],
+      [
+       "c",
+       "stadtwerk/bahnhof/lp01/leistung"
+      ],
+      [
+       "d",
+       "stadtwerk/bahnhof/lp01/zaehler/energie"
+      ],
+      [
+       "e",
+       "stadtwerk/marktplatz/status"
+      ],
+      [
+       "f",
+       "Stadtwerk/bahnhof/lp02/status"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Abonnierte Filter",
+     "spalten": [
+      "Nr.",
+      "Filter"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "stadtwerk/+/lp01/leistung"
+      ],
+      [
+       "F2",
+       "stadtwerk/marktplatz/#"
+      ],
+      [
+       "F3",
+       "stadtwerk/+/+/status"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "MQTT-Topic-Schema für die Ladesäulen entwerfen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie entwerfen das Topic-Schema und prüfen die Vorschläge des Praktikanten (Anlagen 1 und 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein einheitliches Topic-Schema für alle Ladepunkte mit einem Beispiel."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "stadtwerk/<standort>/<ladepunkt>/<messgroesse>, z. B. stadtwerk/bahnhof/lp03/temperatur"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Ebenen vom Allgemeinen zum Besonderen",
+        "punkte": 2
+       },
+       {
+        "text": "passendes Beispiel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Regeln, die beim Benennen von Topics eingehalten werden sollen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alles kleinschreiben, weil MQTT Groß- und Kleinschreibung unterscheidet",
+       "kein führender Schrägstrich",
+       "keine Leerzeichen, Umlaute oder Platzhalterzeichen + und #",
+       "gleiche Tiefe für alle Ladepunkte"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie, welche Topics die Filter jeweils empfangen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Filter",
+        "empfangene Topics"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "a, c",
+           "a,c",
+           "a und c",
+           "a c",
+           "a; c",
+           "a;c",
+           "a/c",
+           "a / c",
+           "a + c",
+           "c, a",
+           "c,a",
+           "c und a",
+           "c a",
+           "c; a",
+           "c;a",
+           "c/a",
+           "c / a",
+           "c + a"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "a, b, e",
+           "a,b,e",
+           "a und b und e",
+           "a b e",
+           "a; b; e",
+           "a;b;e",
+           "a/b/e",
+           "a / b / e",
+           "a + b + e",
+           "a, b und e",
+           "a, e, b",
+           "a,e,b",
+           "a und e und b",
+           "a e b",
+           "a; e; b",
+           "a;e;b",
+           "a/e/b",
+           "a / e / b",
+           "a + e + b",
+           "a, e und b",
+           "b, a, e",
+           "b,a,e",
+           "b und a und e",
+           "b a e",
+           "b; a; e",
+           "b;a;e",
+           "b/a/e",
+           "b / a / e",
+           "b + a + e",
+           "b, a und e",
+           "b, e, a",
+           "b,e,a",
+           "b und e und a",
+           "b e a",
+           "b; e; a",
+           "b;e;a",
+           "b/e/a",
+           "b / e / a",
+           "b + e + a",
+           "b, e und a",
+           "e, a, b",
+           "e,a,b",
+           "e und a und b",
+           "e a b",
+           "e; a; b",
+           "e;a;b",
+           "e/a/b",
+           "e / a / b",
+           "e + a + b",
+           "e, a und b",
+           "e, b, a",
+           "e,b,a",
+           "e und b und a",
+           "e b a",
+           "e; b; a",
+           "e;b;a",
+           "e/b/a",
+           "e / b / a",
+           "e + b + a",
+           "e, b und a"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "b",
+           "nur b"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "F1 empfängt a und c (+ ersetzt genau eine Ebene).",
+       "F2 empfängt a, b und e (# umfasst alle Ebenen ab marktplatz).",
+       "F3 empfängt nur b. d hat fünf Ebenen und passt weder zu F1 noch zu F3."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die beiden Fälle: warum e) nicht zu F3 und f) zu keinem Filter passt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "e) hat nur drei Ebenen, F3 verlangt vier.",
+       "f) beginnt mit großem S; MQTT unterscheidet Groß- und Kleinschreibung, deshalb passt es zu keinem Filter."
+      ],
+      "hinweise": [
+       {
+        "text": "e): Ebenenzahl",
+        "punkte": 3
+       },
+       {
+        "text": "f): Großschreibung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Topics nach Ihrem Schema für alle Standorte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Topics",
+       "ergebnis": 560,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 · 8 = 112 Ladepunkte; 112 · 5 = 560 Topics"
+      ],
+      "hinweise": [
+       {
+        "text": "112 Ladepunkte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "berechnen",
+      "text": [
+       "Die Leistung wird alle 5 Sekunden gesendet. Berechnen Sie die Zahl dieser Leistungsnachrichten je Tag für alle Ladepunkte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten",
+       "ergebnis": 1935360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "86 400 s / 5 s = 17 280 je Ladepunkt",
+       "112 · 17 280 = 1 935 360"
+      ],
+      "hinweise": [
+       {
+        "text": "17 280 je Ladepunkt",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u870",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 870,
+   "firma": "Kühllogistik Frostweg",
+   "ausgangssituation": [
+    "Die Kühllogistik Frostweg lagert Lebensmittel bei −22 °C. Alle Meldungen laufen über einen MQTT-Broker zum Lagerverwaltungssystem und zum Dashboard der Schichtleitung.",
+    "Bisher senden alle Geräte mit QoS 2. Die WLAN-Verbindung der Stapler-Scanner bricht in den Gängen oft kurz ab. Bei einem Neustart des Lagerverwaltungssystems gingen zuletzt Türalarme verloren."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Nachrichtenarten",
+     "spalten": [
+      "Art",
+      "Anzahl Quellen",
+      "Häufigkeit"
+     ],
+     "zeilen": [
+      [
+       "Temperaturmesswert",
+       "40 Sensoren",
+       "je Sensor alle 60 Sekunden"
+      ],
+      [
+       "Türalarm offen/zu",
+       "12 Türkontakte",
+       "im Mittel 150 Ereignisse je Tür und Tag"
+      ],
+      [
+       "Einlagerungsbuchung",
+       "Scanner der Stapler",
+       "2 400 Buchungen je Tag"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "QoS-Stufen im Kühlhaus festlegen",
+    "punkte": 24,
+    "einleitung": [
+     "Sie legen die QoS-Stufen der drei Nachrichtenarten fest (Anlage 1). Vereinfacht: QoS 0 = 1 Paket, QoS 1 = 2 Pakete, QoS 2 = 4 Pakete."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei QoS-Stufen 0, 1 und 2."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "QoS 0, höchstens einmal: ohne Bestätigung, kann verloren gehen.",
+       "QoS 1, mindestens einmal: Bestätigung mit PUBACK, Wiederholung, Doppelte möglich.",
+       "QoS 2, genau einmal: vierstufiger Austausch verhindert Verlust und Doppelte, kostet die meisten Pakete."
+      ],
+      "hinweise": [
+       {
+        "text": "QoS 0",
+        "punkte": 2
+       },
+       {
+        "text": "QoS 1",
+        "punkte": 2
+       },
+       {
+        "text": "QoS 2",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Nachrichtenart eine sinnvolle QoS-Stufe."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Nachrichtenart",
+        "QoS"
+       ],
+       "zeilen": [
+        [
+         "Temperaturmesswert",
+         {
+          "loesung": [
+           "0",
+           "QoS 0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Türalarm",
+         {
+          "loesung": [
+           "1",
+           "QoS 1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Einlagerungsbuchung",
+         {
+          "loesung": [
+           "2",
+           "QoS 2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Temperatur QoS 0, Türalarm QoS 1, Buchung QoS 2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Wahl für die beiden Nachrichtenarten Türalarme und Einlagerungsbuchungen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Türalarme dürfen nicht verloren gehen, eine doppelte Meldung ist harmlos: QoS 1.",
+       "Eine doppelte Buchung würde den Bestand verfälschen: QoS 2. (Temperaturwerte kommen jede Minute neu, ein fehlender schadet nicht: QoS 0.)"
+      ],
+      "hinweise": [
+       {
+        "text": "Türalarm mit QoS 1 begründet",
+        "punkte": 3
+       },
+       {
+        "text": "Buchung mit QoS 2 begründet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der MQTT-Pakete je Tag, wenn alles mit QoS 2 gesendet wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pakete",
+       "ergebnis": 247200,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Temperatur 40 · 1440 = 57 600; Türalarme 12 · 150 = 1800; Buchungen 2400",
+       "(57 600 + 1800 + 2400) · 4 = 247 200 Pakete"
+      ],
+      "hinweise": [
+       {
+        "text": "Nachrichten je Art",
+        "punkte": 1
+       },
+       {
+        "text": "mal 4 Pakete",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Pakete je Tag mit der Zuordnung Temperaturmesswert QoS 0, Türalarm QoS 1 und Einlagerungsbuchung QoS 2."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Pakete",
+       "ergebnis": 70800,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "57 600 · 1 + 1800 · 2 + 2400 · 4 = 57 600 + 3600 + 9600 = 70 800 Pakete, das sind 176 400 weniger."
+      ],
+      "hinweise": [
+       {
+        "text": "Pakete je Art nach QoS",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Einstellungen am Abonnenten, die verhindern, dass Türalarme während eines Neustarts des Lagerverwaltungssystems verloren gehen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Feste Client-ID und dauerhafte Sitzung (Clean Session false, bei MQTT 5 Clean Start false mit ausreichendem Session Expiry Interval), Abonnement der Türalarme mit QoS 1; der Broker hebt die Nachrichten auf und stellt sie nach dem Neustart zu.",
+       "Zusätzlich den letzten Türzustand als Retained Message senden, damit das Dashboard nach einer Verbindung sofort den Zustand kennt."
+      ],
+      "hinweise": [
+       {
+        "text": "feste Client-ID und dauerhafte Sitzung mit QoS 1",
+        "punkte": 2
+       },
+       {
+        "text": "Retained Message für den letzten Zustand",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u871",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 871,
+   "firma": "Wasserverband Talsperre Ost",
+   "ausgangssituation": [
+    "Der Wasserverband Talsperre Ost modernisiert die Pumpstation Nord. Die neue SPS stellt ihre Daten über einen eingebauten OPC-UA-Server bereit, das Leitsystem greift als Client darauf zu.",
+    "In der Station gibt es außerdem Pumpe 2 mit gleichem Aufbau und einen Vorlagebehälter mit Füllstand in m und einem Grenzwertschalter für Überlauf."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisheriges Modell des Programmierers",
+     "zeilen": [
+      "Objects",
+      "  Pumpstation_Nord (Objekt)",
+      "    Pumpe_1 (Objekt vom Typ PumpeTyp)",
+      "      Drehzahl (Variable, Double, Einheit 1/min)",
+      "      Durchfluss (Variable, Double, Einheit m³/h)",
+      "      Betriebszustand (Variable, Aufzählung Aus/Bereit/Läuft/Störung)",
+      "      Start (Methode)",
+      "      Stop (Methode)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "OPC-UA-Informationsmodell der Pumpstation ergänzen",
+    "punkte": 23,
+    "einleitung": [
+     "Sie ergänzen das Informationsmodell (Anlage 1) und richten die Anzeige im Leitsystem ein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Begriff ein Beispiel aus der Pumpstation."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Begriff",
+        "Beispiel"
+       ],
+       "zeilen": [
+        [
+         "Objekt",
+         {
+          "loesung": [
+           "Pumpe_1",
+           "Pumpstation_Nord",
+           "Pumpe 1",
+           "Pumpstation Nord"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Variable",
+         {
+          "loesung": [
+           "Drehzahl",
+           "Durchfluss",
+           "Betriebszustand"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Methode",
+         {
+          "loesung": [
+           "Start",
+           "Stop"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Objekttyp",
+         {
+          "loesung": [
+           "PumpeTyp"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Objekt: Pumpstation_Nord oder Pumpe_1; Variable: Drehzahl, Durchfluss, Betriebszustand; Methode: Start, Stop; Objekttyp: PumpeTyp."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Begriffe Knoten, Variable und Methode im OPC-UA-Informationsmodell."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Jedes Element im Adressraum ist ein Knoten mit eindeutiger NodeId, verbunden über Referenzen.",
+       "Eine Variable enthält einen Wert mit Datentyp und Zeitstempel, z. B. die Drehzahl als Double.",
+       "Eine Methode ist eine aufrufbare Funktion des Servers, z. B. Start oder Stop."
+      ],
+      "hinweise": [
+       {
+        "text": "Knoten mit NodeId und Referenzen",
+        "punkte": 2
+       },
+       {
+        "text": "Variable",
+        "punkte": 2
+       },
+       {
+        "text": "Methode",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Informationsmodell in Textform um Pumpe 2 und den Vorlagebehälter."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Pumpe_2 (Objekt vom Typ PumpeTyp) mit Drehzahl, Durchfluss, Betriebszustand, Start und Stop wie Pumpe 1.",
+       "Vorlagebehaelter (Objekt vom Typ BehaelterTyp) mit Fuellstand (Variable, Double, Einheit m) und Ueberlauf (Variable, Boolean, true bei Überlauf)."
+      ],
+      "hinweise": [
+       {
+        "text": "Pumpe_2 als Instanz von PumpeTyp",
+        "punkte": 2
+       },
+       {
+        "text": "Behälter als Objekt mit Füllstand und Einheit",
+        "punkte": 2
+       },
+       {
+        "text": "Überlauf als Boolean",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Objekttyp PumpeTyp sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Pumpen sind gleich aufgebaut; das Leitsystem legt Bilder und Abfragen einmal für den Typ an und verwendet sie für jede Pumpe, eine dritte Pumpe lässt sich ohne Änderung am Client ergänzen."
+      ],
+      "hinweise": [
+       {
+        "text": "gleicher Aufbau, Wiederverwendung im Client",
+        "punkte": 2
+       },
+       {
+        "text": "Erweiterung ohne Änderung am Client",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, warum für die aktuelle Anzeige von Drehzahl und Füllstand eine Subscription besser geeignet ist als zyklisches Lesen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der Client legt Monitored Items an; der Server tastet im Sampling-Intervall ab und sendet nur geänderte Werte gesammelt im Publishing-Intervall. Das verringert Netz- und SPS-Last und liefert Änderungen trotzdem zeitnah."
+      ],
+      "hinweise": [
+       {
+        "text": "Monitored Items, nur Änderungen",
+        "punkte": 2
+       },
+       {
+        "text": "weniger Last, trotzdem zeitnah",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Einstellungen für die Verbindung: den Sicherheitsmodus und eine weitere Einstellung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "SignAndEncrypt mit aktueller Sicherheitsrichtlinie",
+       "nur gegenseitig ausgetauschte Zertifikate vertrauen",
+       "Modus None abschalten"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u872",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 872,
+   "firma": "Parkhausgesellschaft Altstadt",
+   "ausgangssituation": [
+    "Die Parkhausgesellschaft Altstadt rüstet 640 Stellplätze auf vier Ebenen mit Belegungssensoren aus. Jeder Sensor sendet bei jeder Änderung und zusätzlich alle 15 Minuten ein Lebenszeichen; im Mittel ändert sich ein Platz 18-mal am Tag.",
+    "Ein Gateway leitet die Nachrichten an ein Dashboard weiter, das vor der Einfahrt die freien Plätze je Ebene anzeigt. Eine Ebene wird rot angezeigt, wenn weniger als 5 % ihrer Plätze frei sind."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Nachrichten der Sensoren",
+     "zeilen": [
+      "korrekt (ohne Leerzeichen, 67 Byte): {\"id\":\"P2-117\",\"belegt\":true,\"ts\":\"2026-10-30T08:15:00Z\",\"batt\":87}",
+      "neue Lieferung: {'id':'P3-004','belegt':ja,'ts':'30.10.2026 08:16','batt':'87 %',}"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Aktueller Stand laut Dashboard",
+     "spalten": [
+      "Ebene",
+      "Plätze",
+      "belegt"
+     ],
+     "zeilen": [
+      [
+       "E0",
+       "160",
+       "142"
+      ],
+      [
+       "E1",
+       "160",
+       "97"
+      ],
+      [
+       "E2",
+       "160",
+       "155"
+      ],
+      [
+       "E3",
+       "160",
+       "60"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "JSON-Nachrichten der Stellplatzsensoren prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Sie prüfen die Nachrichten der Sensoren (Anlage 1) und die Anzeige (Anlage 2). Es gilt 1 MB = 1 000 000 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Fehler in der Nachricht der neuen Lieferung."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "einfache statt doppelte Anführungszeichen",
+       "ja ist kein gültiger JSON-Wert (true)",
+       "Zeitstempel nicht nach ISO 8601 mit Zeitzone",
+       "batt als Text mit Einheit statt Zahl",
+       "Komma nach dem letzten Feld"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "korrigieren",
+      "text": [
+       "Korrigieren Sie die Nachricht der neuen Lieferung (Ortszeit 08:16 MEZ)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "{\"id\":\"P3-004\",\"belegt\":true,\"ts\":\"2026-10-30T07:16:00Z\",\"batt\":87}"
+      ],
+      "hinweise": [
+       {
+        "text": "doppelte Anführungszeichen, true, kein Schlusskomma",
+        "punkte": 2
+       },
+       {
+        "text": "Zeitstempel ISO 8601 in UTC",
+        "punkte": 1
+       },
+       {
+        "text": "batt als Zahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Nachrichten je Tag für alle Stellplätze."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten",
+       "ergebnis": 72960,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 h · 4 = 96 Lebenszeichen; 18 + 96 = 114 je Sensor",
+       "640 · 114 = 72 960"
+      ],
+      "hinweise": [
+       {
+        "text": "96 Lebenszeichen",
+        "punkte": 1
+       },
+       {
+        "text": "114 je Sensor",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenmenge der Nutzlast je Tag in MB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 4.89,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4.69
+      },
+      "anlagen": [
+       "1"
+      ],
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 70 000 Nachrichten."
+      },
+      "loesung": [
+       "72 960 · 67 Byte = 4 888 320 Byte = 4,89 MB",
+       "Mit dem Ersatzwert: 70 000 · 67 = 4 690 000 Byte = 4,69 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 67 Byte multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die freien Plätze je Ebene und insgesamt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ebene",
+        "frei"
+       ],
+       "zeilen": [
+        [
+         "E0",
+         {
+          "loesung": [
+           "18"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E1",
+         {
+          "loesung": [
+           "63"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E2",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E3",
+         {
+          "loesung": [
+           "100"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gesamt",
+         {
+          "loesung": [
+           "186"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "E0 160 − 142 = 18; E1 160 − 97 = 63; E2 160 − 155 = 5; E3 160 − 60 = 100; insgesamt 186"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Ebene rot erscheint."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "E0",
+        "E1",
+        "E2",
+        "E3"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Grenze 160 · 0,05 = 8 Plätze; nur E2 liegt mit 5 freien Plätzen (3,13 %) darunter."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u873",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 873,
+   "firma": "Hallenbad Wellenreich",
+   "ausgangssituation": [
+    "Das Hallenbad Wellenreich misst den Gehalt an freiem Chlor im Sportbecken. Der Sollbereich ist 0,3 bis 0,6 mg/l. Ein Messumformer veröffentlicht jede Minute einen Wert per MQTT.",
+    "Der Filter lässt die erste Nachricht immer durch. Danach gibt er eine Nachricht nur aus, wenn sich zustand geändert hat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Node-RED-Fluss des Auszubildenden (Textform)",
+     "zeilen": [
+      "[mqtt in: bad/sportbecken/chlor] -> [json: Text in Objekt]",
+      "-> [switch: payload.wert < 0,3 -> Ausgang 1 | payload.wert > 0,6 -> Ausgang 2 | sonst -> Ausgang 3]",
+      "Ausgang 1 -> [change: zustand = niedrig] -> [filter: nur bei Änderung von zustand] -> [Dashboard-Text und Telegramm an Schwimmmeister]",
+      "Ausgang 2 -> [change: zustand = hoch] -> (an denselben Filter)",
+      "Ausgang 3 -> [change: zustand = ok] -> (an denselben Filter)"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Messwerte in mg/l ab 09:00 Uhr im Minutentakt",
+     "zeilen": [
+      "0,45 | 0,28 | 0,27 | 0,52 | 0,63 | 0,64 | 0,40"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Node-RED-Fluss für den Chlorwert eines Hallenbads auswerten",
+    "punkte": 25,
+    "einleitung": [
+     "Sie prüfen den Fluss des Auszubildenden (Anlage 1) mit den Messwerten (Anlage 2)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Aufgabe der Knoten in den drei Gruppen mqtt in mit json, switch mit change sowie Filter."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "mqtt in abonniert das Topic und empfängt den Wert als Text; json wandelt den Text in ein Objekt, damit payload.wert als Zahl verfügbar ist.",
+       "switch vergleicht mit den Grenzen und leitet an genau einen Ausgang; die change-Knoten setzen den Zustand.",
+       "Der Filter unterdrückt Wiederholungen desselben Zustands."
+      ],
+      "hinweise": [
+       {
+        "text": "mqtt in und json",
+        "punkte": 2
+       },
+       {
+        "text": "switch und change",
+        "punkte": 2
+       },
+       {
+        "text": "Filter",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Weg eines Messwerts von 0,63 mg/l durch den Fluss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0,63 ist größer als 0,6: der Wert verlässt den switch an Ausgang 2, erhält zustand = hoch und wird ausgegeben, wenn der vorige Zustand nicht hoch war."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausgang 2 mit zustand hoch",
+        "punkte": 2
+       },
+       {
+        "text": "Ausgabe nur bei Zustandswechsel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Zustand nach dem switch-Knoten und ob der Filter eine Nachricht ausgibt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Uhrzeit",
+        "Wert",
+        "Zustand",
+        "Ausgabe (ja/nein)"
+       ],
+       "zeilen": [
+        [
+         "09:00",
+         "0,45",
+         "ok",
+         "ja"
+        ],
+        [
+         "09:01",
+         "0,28",
+         {
+          "loesung": [
+           "niedrig"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "09:02",
+         "0,27",
+         "niedrig",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "09:03",
+         "0,52",
+         {
+          "loesung": [
+           "ok"
+          ],
+          "punkte": 1
+         },
+         "ja"
+        ],
+        [
+         "09:04",
+         "0,63",
+         {
+          "loesung": [
+           "hoch"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "09:05",
+         "0,64",
+         "hoch",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "09:06",
+         "0,40",
+         "ok",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Zustände: ok, niedrig, niedrig, ok, hoch, hoch, ok",
+       "Ausgaben: ok (09:00), niedrig (09:01), ok (09:03), hoch (09:04), ok (09:06)"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele der ausgegebenen Nachrichten Alarme (niedrig oder hoch) sind."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme",
+       "ergebnis": 2,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "5 Nachrichten, davon 2 Alarme (niedrig um 09:01, hoch um 09:04)"
+      ],
+      "hinweise": [
+       {
+        "text": "nur Zustandswechsel gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Der Schwimmmeister beklagt Fehlalarme, wenn der Wert kurz um die Grenze schwankt. Beschreiben Sie zwei Änderungen am Fluss."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Alarm erst nach drei aufeinanderfolgenden Werten außerhalb des Bereichs.",
+       "Hysterese: Rückkehr nach ok erst unter 0,58 mg/l bzw. über 0,32 mg/l."
+      ],
+      "hinweise": [
+       {
+        "text": "Verzögerung über mehrere Werte",
+        "punkte": 2
+       },
+       {
+        "text": "Hysterese mit Beispielwerten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei geeignete Elemente für das Dashboard."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Zeigeranzeige (Gauge) mit farbigen Bereichen niedrig, ok, hoch",
+       "Liniendiagramm der letzten Stunden"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u874",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "herkunft": 874,
+   "firma": "Abwasserzweckverband Mühlbach",
+   "ausgangssituation": [
+    "Der Abwasserzweckverband Mühlbach betreibt eine Kläranlage mit SCADA-Leitsystem. In der Nachtschicht ist ein Bediener allein zuständig; er klagt, dass er wichtige Alarme in der Menge nicht mehr erkennt. Die Bilder zeigen alle Anlagenteile in kräftigen Farben, laufende Pumpen grün, stehende rot.",
+    "Vereinfacht kann ein Bediener im Mittel höchstens 6 Alarme je Stunde sicher bearbeiten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Alarmliste einer Nachtschicht von 20:00 bis 06:00 Uhr",
+     "spalten": [
+      "Alarmquelle",
+      "Anzahl"
+     ],
+     "zeilen": [
+      [
+       "Füllstand Pumpensumpf Zulauf (Grenzwert schwankt)",
+       "180"
+      ],
+      [
+       "Sauerstoff Belebungsbecken 2 unter Grenzwert",
+       "95"
+      ],
+      [
+       "Kommunikationsstörung Messstelle 12",
+       "60"
+      ],
+      [
+       "alle übrigen Alarmquellen zusammen",
+       "85"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Alarmflut im Leitsystem einer Kläranlage bewerten",
+    "punkte": 21,
+    "einleitung": [
+     "Sie werten die Alarmliste aus (Anlage 1) und schlagen Verbesserungen vor."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Zahl der Alarme je Stunde."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Alarme/h",
+       "ergebnis": 42,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "180 + 95 + 60 + 85 = 420 Alarme in 10 Stunden = 42 je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 420",
+        "punkte": 1
+       },
+       {
+        "text": "Schicht 10 Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Verhältnis zur handhabbaren Menge."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "fach",
+       "ergebnis": 7,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 48 Alarmen je Stunde."
+      },
+      "loesung": [
+       "42 / 6 = 7: siebenmal so viele Alarme wie sicher bearbeitet werden können"
+      ],
+      "hinweise": [
+       {
+        "text": "Bezug auf 6 Alarme je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der drei häufigsten Alarmquellen an allen Alarmen in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 79.76,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "180 + 95 + 60 = 335; 335 / 420 · 100 = 79,76 %"
+      ],
+      "hinweise": [
+       {
+        "text": "335 Alarme der drei Quellen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jede der drei häufigsten Alarmquellen eine Maßnahme, die die Zahl der Alarme senkt, ohne wichtige Informationen zu verlieren."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Füllstand Pumpensumpf: Hysterese und Einschaltverzögerung (z. B. 30 s), damit Schwankungen um den Grenzwert keine neuen Alarme erzeugen.",
+       "Sauerstoff Becken 2: Ursache prüfen (Sonde verschmutzt, Gebläse zu schwach), Grenzwert mit dem Verfahrenstechniker abstimmen, eine Meldung statt vieler Wiederholungen.",
+       "Messstelle 12: Störung beheben lassen und Folgealarme unterdrücken, solange die Verbindung gestört ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Pumpensumpf",
+        "punkte": 2
+       },
+       {
+        "text": "Sauerstoff",
+        "punkte": 2
+       },
+       {
+        "text": "Messstelle 12",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Grundsätze für die Gestaltung der Leitstellenbilder und der Alarmanzeige."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Neutrale, gedeckte Farben im Normalzustand, kräftige Farben nur für Abweichungen und Alarme.",
+       "Alarme nach Priorität einteilen (hoch, mittel, niedrig) mit eigener Farbe und eigenem Ton, Liste nach Priorität sortiert.",
+       "Jeder Alarm mit klarer Handlungsanweisung und Bezug zum Anlagenbild; Farben nicht allein, zusätzlich Symbole oder Text."
+      ],
+      "hinweise": [
+       {
+        "text": "gedeckte Farben im Normalzustand",
+        "punkte": 2
+       },
+       {
+        "text": "Prioritäten",
+        "punkte": 2
+       },
+       {
+        "text": "Handlungsanweisung und Bezug zum Bild",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Kennzahlen, mit denen Sie nach den Änderungen den Erfolg in der Nachtschicht überwachen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alarme je Stunde (Ziel höchstens 6)",
+       "Anteil der häufigsten Alarmquellen an allen Alarmen",
+       "Zahl der Alarme in den ersten zehn Minuten nach einer Störung (Alarmschwall)",
+       "Zahl der stehenden Alarme, die länger als eine Schicht anstehen",
+       "Zahl der quittierten Alarme ohne Bedienhandlung"
       ]
      }
     ]
