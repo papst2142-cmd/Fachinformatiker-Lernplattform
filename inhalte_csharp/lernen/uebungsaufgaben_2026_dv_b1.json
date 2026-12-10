@@ -13889,7 +13889,7 @@
       "nr": "c",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Maßnahmen gegen Ausgleichsströme über die Masse, falls sich Hypothese B bestätigt."
+       "Die Fehlersuche ergibt bei laufender Säge 3,8 V Wechselspannung zwischen Sensormasse und Modulmasse. Nennen Sie zwei Maßnahmen, die diese Ursache beseitigen."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -28774,7 +28774,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie in drei Punkten, welche weiteren Daten aus Roboter und Herdenmanagement Sie auswerten würden."
@@ -34943,7 +34943,7 @@
       ]
      },
      {
-      "nr": "ca",
+      "nr": "c",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie drei technische Maßnahmen, mit denen eine solche Manipulation verhindert oder schnell erkannt wird."
@@ -35785,13 +35785,13 @@
        "zeilen": 8
       },
       "loesung": [
-       "Die beiden auffälligen Bedienrechner vom Netz trennen, aber eingeschaltet lassen, und die Meldungen dokumentieren.",
+       "Die beiden auffälligen Bedienrechner isolieren und ihre Meldungen mit Uhrzeit fotografieren und dokumentieren.",
        "Die Verbindung zwischen Druckmaschinennetz und Büronetz am Router unterbrechen.",
        "Prüfen, ob die verbleibenden Bedienrechner unauffällig sind, und den Druck mit ihnen fortsetzen. Den Vorfall an die IT-Leitung und den Maschinenlieferanten melden, damit Stick und Herkunft geprüft werden."
       ],
       "hinweise": [
        {
-        "text": "je richtige Erstmaßnahme mit Beschreibung, z. B. die beiden auffälligen Bedienrechner vom Netz trennen, eingeschaltet lassen und Meldungen dokumentieren",
+        "text": "je richtige Erstmaßnahme mit Beschreibung, z. B. die beiden auffälligen Bedienrechner isolieren und ihre Meldungen mit Uhrzeit fotografieren und dokumentieren",
         "punkte": 2
        },
        {
@@ -37151,7 +37151,7 @@
       ]
      },
      {
-      "nr": "ad",
+      "nr": "ac",
       "operator": "berechnen",
       "text": [
        "Berechnen Sie die Abweichung der aktuellen Nacht vom Mittelwert in Prozent. Rechnen Sie mit dem gerundeten Wert aus aa). Runden Sie auf zwei Nachkommastellen."
@@ -37217,13 +37217,13 @@
        "zeilen": 8
       },
       "loesung": [
-       "Die Verbindung zur unbekannten Adresse wird an der Firewall gesperrt, der Bedienrechner wird vom Netz getrennt, aber nicht ausgeschaltet.",
+       "Die Verbindungen zur unbekannten Zieladresse werden an der Firewall für alle Rechner gesperrt.",
        "Firewallprotokolle und ein Mitschnitt werden gesichert, und es wird geprüft, ob weitere Rechner diese Adresse ansprechen.",
        "Der Vorfall wird nach dem Meldeweg an die IT-Sicherheit gemeldet. Die pauschale Freigabe für Port 443 wird entfernt, nötige Ziele werden einzeln freigegeben."
       ],
       "hinweise": [
        {
-        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Verbindung an der Firewall sperren und den Bedienrechner vom Netz trennen, ohne ihn auszuschalten",
+        "text": "je richtige Sofortmaßnahme mit Beschreibung, z. B. Verbindungen zur auffälligen Zieladresse an der Firewall für alle Rechner sperren",
         "punkte": 2
        },
        {
@@ -41793,7 +41793,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Möglichkeiten, mit denen die Zentrale gefälschte Positionen erkennt, auch wenn ein echter Bordrechner übernommen wurde."
+       "Beschreiben Sie außer einer Geschwindigkeitsprüfung zwei Möglichkeiten, mit denen die Zentrale gefälschte Positionen erkennt, auch wenn ein echter Bordrechner übernommen wurde."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -42039,7 +42039,7 @@
       ],
       "hinweise": [
        {
-        "text": "Bitrate durch Bit je Telegramm",
+        "text": "Telegramme je Sekunde als Kehrwert der Belegungszeit gebildet",
         "punkte": 1
        }
       ]
@@ -42215,7 +42215,7 @@
       ],
       "hinweise": [
        {
-        "text": "echte Vorfälle durch alle Alarme",
+        "text": "Anteil mit den Zahlen nach der Anpassung gebildet",
         "punkte": 1
        }
       ]
@@ -42297,7 +42297,7 @@
       ],
       "hinweise": [
        {
-        "text": "Alarme durch 28 Tage",
+        "text": "Alarmzahl nach der Anpassung auf einen Tag umgerechnet",
         "punkte": 1
        }
       ]
@@ -43772,7 +43772,7 @@
    "herkunft": 821,
    "firma": "Gewässerlabor Uferweide",
    "ausgangssituation": [
-    "Das Gewässerlabor Uferweide überwacht Messstationen an Gewässern. Die Stationen liefern ihre Werte per OPC UA an einen zentralen Server. Bei einem Hochwasser wurde am 12.10.2026 das Funkmodem der Station Nord beschädigt, die Messtechnik der Station arbeitet seitdem weiter. Heute, am 30.10.2026, wird das Modem getauscht.",
+    "Das Gewässerlabor Uferweide überwacht Messstationen an Gewässern. Die Stationen liefern ihre Werte per OPC UA an einen zentralen Server. Bei einem Hochwasser wurde am 12.10.2026 das Funkmodem der Station Nord beschädigt, die Messtechnik der Station arbeitet seitdem weiter. Bemerkt wurde der Ausfall erst gestern bei einer Durchsicht der Messreihen. Heute, am 30.10.2026, wird das Modem getauscht.",
     "Jede Station speichert ihre Messwerte zusätzlich in einem eigenen Speicher, der die Werte der letzten 14 Tage behält. Der Server kann gespeicherte Werte über den OPC-UA-Dienst für historische Daten nachträglich abrufen. Die Messwerte dienen Behörden als Grundlage für Entscheidungen zum Gewässerschutz."
    ],
    "aufgabe": {
@@ -44092,15 +44092,15 @@
       ],
       "hinweise": [
        {
-        "text": "Regeln mit Zeitfenstern, etwa Fernwartung nur zu Bürozeiten oder nächtliche Sicherungen, greifen bei falscher Zeit zur falschen Zeit",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Regeln mit Zeitfenstern, etwa Fernwartung nur zu Bürozeiten oder nächtliche Sicherungen, greifen bei falscher Zeit zur falschen Zeit",
         "punkte": 2
        },
        {
-        "text": "Protokolle mehrerer Geräte lassen sich bei einem Vorfall nur mit gleicher Zeit zusammenführen",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Protokolle mehrerer Geräte lassen sich bei einem Vorfall nur mit gleicher Zeit zusammenführen",
         "punkte": 2
        },
        {
-        "text": "Zeitpläne für Laden und Entladen und die Abrechnung der Energie hängen von der richtigen Zeit ab",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Zeitpläne für Laden und Entladen und die Abrechnung der Energie hängen von der richtigen Zeit ab",
         "punkte": 2
        }
       ]
@@ -44650,32 +44650,29 @@
       "Prüfung",
       "Ziel",
       "Prüfabstand",
-      "Alarm nach",
-      "Datenmenge je Prüfung (hin und zurück)"
+      "Alarm nach"
      ],
      "zeilen": [
       [
        "Ping",
        "LTE-Router",
        "30 s",
-       "4 Fehlversuchen in Folge",
-       "168 Byte"
+       "4 Fehlversuchen in Folge"
       ],
       [
        "Statusabfrage",
        "SPS des Pumpwerks",
        "60 s",
-       "3 Fehlversuchen in Folge",
-       "260 Byte"
+       "3 Fehlversuchen in Folge"
       ]
      ]
     }
    ],
    "aufgabe": {
     "titel": "Überwachung der Mobilfunkanbindung eines Pumpwerks einrichten und Alarmzeiten bewerten",
-    "punkte": 23,
+    "punkte": 20,
     "einleitung": [
-     "Der Mobilfunkvertrag enthält 500 MB je Monat (1 MB = 1 000 000 Byte), die Prozessdaten belegen davon bereits 380 MB. Rechnen Sie mit 30 Tagen je Monat."
+     "Die Rufbereitschaft muss einen Alarm innerhalb von 15 Minuten quittieren, sonst wird die Vertretung alarmiert. Die Vertretung braucht bis zum Pumpwerk 40 Minuten. Bei einem Stromausfall im Pumpwerk fallen Pumpen und Router gemeinsam aus; der Pumpensumpf läuft dann nach 75 Minuten über."
     ],
     "teile": [
      {
@@ -44710,25 +44707,28 @@
       "nr": "ab",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Sekunden nach einem Ausfall der SPS der Alarm spätestens ausgelöst wird."
+       "Die Rufbereitschaft quittiert einen Alarm wegen Ausfall des Routers nicht. Berechnen Sie, nach wie vielen Minuten ab dem Ausfall die Vertretung spätestens am Pumpwerk ist."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "s",
-       "ergebnis": 180,
+       "einheit": "min",
+       "ergebnis": 57,
        "toleranz": 0,
+       "ersatz_ergebnis": 58,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 3 Minuten bis zum Alarm."
+      },
       "loesung": [
-       "3 Fehlversuche · 60 s = 180 s"
+       "120 s = 2 min",
+       "2 min + 15 min + 40 min = 57 min"
       ],
       "hinweise": [
        {
-        "text": "Fehlversuche mal Prüfabstand",
+        "text": "Alarmverzug, Quittierfrist und Anfahrt addiert",
         "punkte": 1
        }
       ]
@@ -44759,66 +44759,33 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie das Datenvolumen der Überwachung je Monat in MB. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie für einen Stromausfall im Pumpwerk, wie viele Minuten der Vertretung vor dem Überlaufen des Pumpensumpfs bleiben."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "MB",
-       "ergebnis": 25.75,
-       "toleranz": 0.005,
+       "einheit": "min",
+       "ergebnis": 18,
+       "toleranz": 0,
+       "ersatz_ergebnis": 15,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 60 Minuten bis zur Ankunft."
+      },
       "loesung": [
-       "Ping: 86 400 s / 30 s = 2 880 Prüfungen je Tag · 168 Byte = 483 840 Byte",
-       "Status: 86 400 s / 60 s = 1 440 Abfragen je Tag · 260 Byte = 374 400 Byte",
-       "(483 840 + 374 400) Byte · 30 = 25 747 200 Byte = 25,75 MB"
+       "75 min − 57 min = 18 min"
       ],
       "hinweise": [
        {
-        "text": "Prüfungen je Tag aus dem Prüfabstand ermittelt",
-        "punkte": 1
-       },
-       {
-        "text": "beide Prüfungen addiert und auf den Monat hochgerechnet",
+        "text": "Zeit bis zum Überlaufen minus Zeit bis zur Ankunft",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "bb",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, wie viele MB des Vertrags je Monat nach Prozessdaten und Überwachung frei bleiben. Runden Sie auf zwei Nachkommastellen."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "MB",
-       "ergebnis": 94.25,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 90.00,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 30 MB für die Überwachung."
-      },
-      "loesung": [
-       "500 MB − 380 MB − 25,75 MB = 94,25 MB"
-      ],
-      "hinweise": [
-       {
-        "text": "Prozessdaten und Überwachung vom Vertragsvolumen abgezogen",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, warum die Prüfung des Routers per Ping allein nicht ausreicht."
@@ -44843,7 +44810,7 @@
       "nr": "ca",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie den Ablauf der Alarmierung bis zur Behebung."
+       "Beschreiben Sie, wie die Alarmierung vor dem Echtbetrieb getestet wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44852,11 +44819,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Monitoring alarmiert die Rufbereitschaft per SMS oder App. Sie quittiert den Alarm innerhalb einer festgelegten Zeit, sonst geht er an eine Vertretung. Nach der Behebung meldet das Monitoring die Wiederkehr der Verbindung, Dauer und Ursache werden dokumentiert."
+       "Im Wartungsfenster wird der Router vom Netz genommen. Gemessen wird die Zeit bis zum Alarm und mit dem Sollwert verglichen. Geprüft wird, dass der Alarm bei der Rufbereitschaft ankommt und ohne Quittung an die Vertretung weitergeht. Das Ergebnis wird protokolliert."
       ],
       "hinweise": [
        {
-        "text": "Ablauf mit Beschreibung, z. B.: Monitoring alarmiert die Rufbereitschaft per SMS oder App; diese quittiert innerhalb einer festen Zeit, sonst geht der Alarm an eine Vertretung; nach der Behebung meldet das Monitoring die Wiederkehr, Dauer und Ursache werden dokumentiert",
+        "text": "Test mit Beschreibung, z. B. Router im Wartungsfenster vom Netz nehmen, Zeit bis zum Alarm messen und mit dem Sollwert vergleichen, Eingang bei der Rufbereitschaft und die Weitergabe ohne Quittung prüfen, Ergebnis protokollieren",
         "punkte": 3
        }
       ]
@@ -45417,7 +45384,7 @@
       ]
      },
      {
-      "nr": "ba",
+      "nr": "b",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie in zwei Punkten je eine wahrscheinliche Ursache für die Fehler in T2 und T4."
@@ -46122,7 +46089,7 @@
    "firma": "Staudengärtnerei Moosbühl",
    "ausgangssituation": [
     "Die Staudengärtnerei Moosbühl misst in ihren Gewächshäusern mit 180 Funksensoren die Bodenfeuchte. Defekte Sensoren werden nicht repariert, sondern getauscht. Die Sensoren laufen das ganze Jahr (8 760 h).",
-    "Sie sind beim betreuenden Systemhaus und sollen den Jahresbedarf an Ersatzsensoren und das Intervall für den Batteriewechsel planen. Anlage 1 zeigt einen Auszug aus dem englischen Datenblatt."
+    "Sie sind beim betreuenden Systemhaus und sollen den Jahresbedarf an Ersatzsensoren und den Meldebestand für die Nachbestellung planen. Anlage 1 zeigt einen Auszug aus dem englischen Datenblatt."
    ],
    "anlagen": [
     {
@@ -46131,17 +46098,15 @@
      "titel": "Auszug aus dem englischen Datenblatt",
      "zeilen": [
       "MTTF: 150,000 h at 25 °C.",
-      "MTTF is reduced by half for every 10 K increase in average operating temperature.",
-      "Battery: 3.6 V, 3,400 mAh.",
-      "Average current at 10 min reporting interval: 95.5 µA."
+      "MTTF is reduced by half for every 10 K increase in average operating temperature."
      ]
     }
    ],
    "aufgabe": {
-    "titel": "Ersatzteilvorrat und Batteriewechsel für die Funksensoren einer Gärtnerei aus Datenblatt und MTTF planen",
+    "titel": "Ersatzteilvorrat und Meldebestand für die Funksensoren einer Gärtnerei aus Datenblatt und MTTF planen",
     "punkte": 22,
     "einleitung": [
-     "Ein Sensor misst und sendet alle 10 Minuten. Von der Batteriekapazität sollen 90 % eingeplant werden. Die mittlere Temperatur in den Gewächshäusern liegt bei 35 °C."
+     "Die mittlere Temperatur in den Gewächshäusern liegt bei 35 °C. Ersatzsensoren haben eine Lieferzeit von 6 Wochen, ein Jahr hat 52 Wochen."
     ],
     "teile": [
      {
@@ -46225,31 +46190,27 @@
       "nr": "ba",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Laufzeit einer Batterie in Stunden. Runden Sie auf ganze Stunden."
+       "Berechnen Sie den Bedarf an Ersatzsensoren während der Lieferzeit. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 32042,
-       "toleranz": 0.5,
+       "einheit": "Sensoren",
+       "ergebnis": 2.43,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 2.31,
        "punkte_ergebnis": 1
       },
-      "anlagen": [
-       "1"
-      ],
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 20 Ausfällen je Jahr."
+      },
       "loesung": [
-       "eingeplante Kapazität: 3 400 mAh · 0,9 = 3 060 mAh",
-       "95,5 µA = 0,0955 mA",
-       "3 060 mAh / 0,0955 mA = 32 042 h"
+       "21,02 Ausfälle je Jahr · 6 Wochen / 52 Wochen = 2,43 Sensoren"
       ],
       "hinweise": [
        {
-        "text": "90 % der Kapazität eingeplant",
-        "punkte": 1
-       },
-       {
-        "text": "µA in mA umgerechnet",
+        "text": "Jahresbedarf auf die Lieferzeit umgerechnet",
         "punkte": 1
        }
       ]
@@ -46258,58 +46219,37 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Laufzeit einer Batterie in Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Meldebestand bei einem Sicherheitsbestand von 2 Sensoren. Runden Sie den Bedarf während der Lieferzeit auf ganze Sensoren auf."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Jahre",
-       "ergebnis": 3.66,
-       "toleranz": 0.005,
-       "ersatz_ergebnis": 3.42,
+       "einheit": "Sensoren",
+       "ergebnis": 5,
+       "toleranz": 0.5,
+       "ersatz_ergebnis": 6,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
        "bezug": "1ba",
-       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 30 000 h."
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 3,10 Sensoren."
       },
       "loesung": [
-       "32 042 h / 8 760 h = 3,66 Jahre"
+       "Bedarf in der Lieferzeit 2,43 aufgerundet = 3 Sensoren",
+       "Meldebestand = 3 + 2 = 5 Sensoren"
       ],
       "hinweise": [
        {
-        "text": "Stunden durch Jahresstunden",
+        "text": "Bedarf aufgerundet und Sicherheitsbestand addiert",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "bc",
-      "operator": "erlaeutern",
-      "text": [
-       "Erläutern Sie, warum schlechter Funkempfang die Laufzeit gegenüber dem Datenblattwert verkürzt."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Bei schlechtem Empfang sendet der Sensor mit höherer Leistung oder wiederholt Telegramme. Der Sender ist dann länger aktiv, der mittlere Strom steigt über den Datenblattwert, und die Batterie ist früher leer."
-      ],
-      "hinweise": [
-       {
-        "text": "bei schlechtem Empfang sendet der Sensor mit höherer Leistung oder wiederholt Telegramme, der Sender ist länger aktiv und der mittlere Strom steigt",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "ca",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie ein Intervall für den Batteriewechsel."
+       "Begründen Sie, warum zusätzlich zum rechnerischen Bedarf ein Sicherheitsbestand vorgehalten wird."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46318,17 +46258,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Batterien werden in einem festen Intervall mit Abstand vor dem rechnerischen Ende gewechselt, zum Beispiel alle drei Jahre und gebündelt in einem Durchgang. Das ist planbar, vermeidet Einzelausfälle und lässt Reserve für Alterung und Funkwiederholungen."
+       "Ausfälle treten zufällig auf und schwanken von Monat zu Monat, außerdem kann sich eine Lieferung verzögern. Ohne Ersatzsensor fehlen Messwerte, die Bewässerung arbeitet blind, und die Pflanzen können vertrocknen oder vernässen."
       ],
       "hinweise": [
        {
-        "text": "festes Intervall mit Abstand vor dem rechnerischen Ende, z. B. alle drei Jahre, gebündelt in einem Durchgang; planbar und ohne Einzelausfälle, Reserve für Alterung und Funkwiederholungen",
+        "text": "Ausfälle treten zufällig und schwankend auf, Lieferungen können sich verzögern; ohne Ersatz fehlen Messwerte, die Bewässerung arbeitet blind und Pflanzen können Schaden nehmen",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "cb",
+      "nr": "ca",
       "operator": "begruenden",
       "text": [
        "Begründen Sie, mit welchem Wert Sie den jährlichen Ersatzteilvorrat planen."
@@ -46350,6 +46290,28 @@
       ]
      },
      {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum aus einer MTTF von 75 000 h nicht folgt, dass jeder Sensor etwa achteinhalb Jahre hält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die MTTF ist ein statistischer Mittelwert über viele gleiche Teile. Die Ausfälle verteilen sich zufällig über die Zeit: Einzelne Sensoren fallen schon nach kurzer Zeit aus, andere halten viel länger. Für den einzelnen Sensor ist sie keine Lebensdauerzusage."
+      ],
+      "hinweise": [
+       {
+        "text": "MTTF ist ein statistischer Mittelwert über viele gleiche Teile; Ausfälle verteilen sich zufällig, einzelne Sensoren fallen schon nach kurzer Zeit aus, andere viel später",
+        "punkte": 3
+       }
+      ]
+     },
+     {
       "nr": "d",
       "operator": "nennen",
       "text": [
@@ -46362,8 +46324,7 @@
       },
       "loesung": [
        "tatsächliche Zahl der Sensorausfälle je Monat",
-       "gemeldete Batteriespannung der Sensoren",
-       "tatsächliche Sendehäufigkeit mit Wiederholungen",
+       "tatsächliche Lieferzeiten der Ersatzsensoren",
        "gemessene Temperatur je Gewächshaus",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -46413,9 +46374,9 @@
    ],
    "aufgabe": {
     "titel": "Zugesicherte Verfügbarkeit der Mobilfunkanbindung von Regenüberlaufbecken aus dem Störprotokoll prüfen",
-    "punkte": 26,
+    "punkte": 24,
     "einleitung": [
-     "Rechnen Sie mit MTBF = (Gesamtzeit − Ausfallzeit) / Zahl der Ausfälle und MTTR = Ausfallzeit / Zahl der Ausfälle."
+     "Je angefangene 30 Minuten über der zulässigen Ausfallzeit schreibt der Netzbetreiber dem Verband je Standort 50,00 € gut."
     ],
     "teile": [
      {
@@ -46538,62 +46499,32 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die MTTR von RÜB 11 in Minuten."
+       "Berechnen Sie die Gutschrift für RÜB 7 im November in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 18,
-       "toleranz": 0,
-       "ersatz_ergebnis": 24,
+       "einheit": "€",
+       "ergebnis": 100.00,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 150.00,
        "punkte_ergebnis": 1
       },
       "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 120 min Ausfallzeit für RÜB 11."
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 190 min zulässiger Ausfallzeit."
       },
       "anlagen": [
        "1"
       ],
       "loesung": [
-       "90 min / 5 = 18 min"
+       "260 min − 216 min = 44 min über der zulässigen Ausfallzeit",
+       "44 min = 2 angefangene 30-Minuten-Abschnitte",
+       "2 · 50,00 € = 100,00 €"
       ],
       "hinweise": [
        {
-        "text": "Ausfallzeit durch Zahl der Ausfälle",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "bc",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die MTBF von RÜB 11 in Minuten."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "min",
-       "ergebnis": 8622,
-       "toleranz": 0,
-       "ersatz_ergebnis": 8616,
-       "punkte_ergebnis": 1
-      },
-      "ersatzwert": {
-       "bezug": "1ab",
-       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 120 min Ausfallzeit für RÜB 11."
-      },
-      "anlagen": [
-       "1"
-      ],
-      "loesung": [
-       "(43 200 min − 90 min) / 5 = 8 622 min"
-      ],
-      "hinweise": [
-       {
-        "text": "Ausfallzeit von der Gesamtzeit abgezogen",
+        "text": "Überschreitung in angefangene 30-Minuten-Abschnitte umgerechnet",
         "punkte": 1
        }
       ]
@@ -46602,28 +46533,20 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie in zwei Punkten, welches Problem RÜB 7 und welches RÜB 11 hat."
+       "Erläutern Sie die Folgen, wenn die Anbindung eines RÜB während eines Starkregens ausfällt."
       ],
-      "punkte": 6,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 8
+       "zeilen": 5
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "RÜB 7 hatte nur einen, aber sehr langen Ausfall. Das spricht für eine lange Störung beim Netzbetreiber, etwa den Ausfall der Funkzelle oder ihrer Anbindung. Hier muss die MTTR sinken: kürzere Entstörzeit fordern oder die Zeit mit einem zweiten Netz überbrücken.",
-       "RÜB 11 hat viele kurze Störungen, die Funkzelle am Standort ist offenbar wenig stabil. Hier muss die MTBF der Anbindung steigen, vor allem durch einen zweiten Netzbetreiber als Ausweichweg."
+       "Füllstand und Überlauf des Beckens werden der Leitstelle nicht mehr gemeldet. Ein Überlauf ins Gewässer bleibt unbemerkt und fehlt in der vorgeschriebenen Dokumentation. Schieber und Pumpen lassen sich nicht mehr aus der Ferne steuern, jemand muss bei Unwetter vor Ort fahren."
       ],
       "hinweise": [
        {
-        "text": "RÜB 7: ein einziger, sehr langer Ausfall, etwa Ausfall der Funkzelle oder ihrer Anbindung; hier muss die MTTR sinken, z. B. kürzere Entstörzeit fordern oder zweites Netz",
-        "punkte": 3
-       },
-       {
-        "text": "RÜB 11: viele kurze Störungen, die Funkzelle ist wenig stabil; hier muss die MTBF steigen, vor allem durch einen zweiten Netzbetreiber als Ausweichweg",
+        "text": "Füllstand und Überlauf werden der Leitstelle nicht gemeldet, ein Überlauf ins Gewässer bleibt unbemerkt und fehlt in der Dokumentation; Schieber und Pumpen lassen sich nicht aus der Ferne steuern, jemand muss vor Ort fahren",
         "punkte": 3
        }
       ]
@@ -46697,6 +46620,28 @@
        "Beide Netzbetreiber nutzen denselben Funkmast oder dieselbe Leitung.",
        "Das zweite Netz ist am Standort schwach oder nur über dieselbe Antenne erreichbar.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie nach dem Einbau prüfen, dass die Umschaltung in das zweite Netz funktioniert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das erste Netz wird gezielt abgeschaltet, etwa durch Sperren der ersten SIM. Gemessen wird die Umschaltzeit und mit den 45 s verglichen. Geprüft wird, dass die Leitstelle weiter Werte erhält und der Router später zurückschaltet. Das Ergebnis wird protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung mit Beschreibung, z. B. erstes Netz gezielt abschalten oder die SIM sperren lassen, Umschaltzeit messen und mit 45 s vergleichen, prüfen, dass die Leitstelle weiter Werte erhält, Rückschaltung prüfen und protokollieren",
+        "punkte": 3
+       }
       ]
      }
     ]
@@ -46848,7 +46793,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum eine Versicherung allein den Schaden aus R3 nicht vollständig behandelt."
+       "Begründen Sie allgemein, warum eine Versicherung ein Risiko der Produktions-IT nie vollständig behandelt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -46860,11 +46805,11 @@
        "1"
       ],
       "loesung": [
-       "Eine Versicherung ersetzt nur den Geldschaden. Ausfallzeit, verlorene Chargendaten und Lieferverzug bleiben. Deshalb wird ergänzend vermindert, zum Beispiel durch Sicherungen außerhalb des Kellers."
+       "Eine Versicherung ersetzt nur den Geldschaden. Ausfallzeit, verlorene Daten, Lieferverzug und der Vertrauensverlust bei Kunden bleiben. Deshalb wird ergänzend vermindert, zum Beispiel durch Sicherungen an einem anderen Ort."
       ],
       "hinweise": [
        {
-        "text": "eine Versicherung ersetzt nur den Geldschaden; die Ausfallzeit und der Verlust von Daten bleiben, deshalb ergänzend vermindern, z. B. Sicherungen außerhalb des Kellers",
+        "text": "eine Versicherung ersetzt nur den Geldschaden; Ausfallzeit, Datenverlust und Folgen für Kunden bleiben, deshalb wird ergänzend vermindert",
         "punkte": 3
        }
       ]
