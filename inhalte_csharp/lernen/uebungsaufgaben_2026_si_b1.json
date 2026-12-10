@@ -42607,7 +42607,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Das Volumen soll so erweitert werden, dass es 24 Monate nach Oktober höchstens zu 80 % belegt ist. Berechnen Sie die dafür nötige Größe des Volumens in GB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
+       "Das Volumen soll so erweitert werden, dass es 24 Monate nach Oktober höchstens zu 80 % belegt ist. Berechnen Sie, wie groß das Volumen dafür sein muss, in GB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
       ],
       "punkte": 4,
       "antwort": {
@@ -42624,7 +42624,7 @@
       },
       "loesung": [
        "Belegung nach 24 Monaten: 2.600 GB + 24 · 60 GB = 4.040 GB",
-       "nötige Größe: 4.040 GB / 0,8 = 5.050 GB",
+       "Größe des Volumens: 4.040 GB / 0,8 = 5.050 GB",
        "mit dem Vorgabewert: 2.600 GB + 24 · 50 GB = 3.800 GB; 3.800 GB / 0,8 = 4.750 GB"
       ],
       "hinweise": [
@@ -44060,7 +44060,7 @@
     "titel": "Konten für Sommerkräfte per PowerShell aus einer CSV-Datei anlegen",
     "punkte": 22,
     "einleitung": [
-     "Für den Sommer sind 48 Sommerkräfte eingeplant. Jede braucht für die Dienstpläne eine Microsoft-365-Lizenz zu 7,50 € im Monat. Der Sommerbetrieb dauert 5 Monate. Bisher liefen die Lizenzen der Sommerkräfte das ganze Jahr weiter.",
+     "Für den Sommer sind 48 Sommerkräfte eingeplant. Von Hand dauert das Anlegen eines Kontos 6 Minuten. Mit dem Skript braucht der Administrator je Sommer 30 Minuten, um die Datei zu prüfen und den Lauf zu kontrollieren. Der Sommerbetrieb dauert 5 Monate.",
      "Regel für Anmeldenamen: erster Buchstabe des Vornamens und Nachname, alles klein, Umlaute als ae, oe, ue, ß als ss, höchstens 20 Zeichen. Die Konten gehören in die OU Sommer und sollen am letzten Tag des Sommerbetriebs um Mitternacht ablaufen."
     ],
     "teile": [
@@ -44140,28 +44140,28 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viel Euro der Campingpark in einem Jahr an Lizenzen spart, wenn die Lizenzen der Sommerkräfte nur noch während des Sommerbetriebs laufen. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie viele Stunden das Skript dem Administrator je Sommer einspart. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2520.00,
-       "toleranz": 0.005,
+       "einheit": "h",
+       "ergebnis": 4.3,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "bisher: 48 · 7,50 € · 12 = 4.320,00 €",
-       "künftig: 48 · 7,50 € · 5 = 1.800,00 €",
-       "Ersparnis: 4.320,00 € − 1.800,00 € = 2.520,00 €"
+       "von Hand: 48 · 6 min = 288 min",
+       "mit Skript: 30 min; Ersparnis 288 min − 30 min = 258 min",
+       "258 min / 60 = 4,3 h"
       ],
       "hinweise": [
        {
-        "text": "Kosten bisher und künftig",
+        "text": "Zeit von Hand für alle Konten",
         "punkte": 1
        },
        {
-        "text": "Differenz",
+        "text": "Zeit mit Skript abgezogen",
         "punkte": 1
        }
       ]
@@ -44246,7 +44246,7 @@
    "herkunft": 316,
    "firma": "Freilichtmuseum Hagedorn",
    "ausgangssituation": [
-    "Das Freilichtmuseum Hagedorn hat 6 Kassensysteme an Eingängen, Café und Museumsladen. Jede Kasse schreibt ihr Protokoll täglich in eine eigene Datei auf den Linux-Server LOG01 nach /var/log/kasse/. Die Dateien werden nie gelöscht; das Dateisystem /var ist inzwischen zu 94 % belegt."
+    "Das Freilichtmuseum Hagedorn hat 6 Kassensysteme an Eingängen, Café und Museumsladen. Jede Kasse schreibt ihr Protokoll für jeden Tag in eine neue Datei mit dem Datum im Namen (z. B. kasse3_2027-05-14.log) auf den Linux-Server LOG01 nach /var/log/kasse/; abgeschlossene Tage werden nicht mehr geändert. Die Dateien werden nie gelöscht; das Dateisystem /var ist inzwischen zu 94 % belegt."
    ],
    "aufgabe": {
     "titel": "Protokolle der Kassensysteme komprimieren und archivieren",
@@ -44350,7 +44350,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie eine Konfiguration für logrotate, die die neue Regel künftig täglich umsetzt."
+       "Die Befehle aus b) stehen im Skript /usr/local/sbin/kassenlog.sh. Erstellen Sie eine systemd-Service-Unit und eine Timer-Unit, die das Skript täglich um 01:30 Uhr ausführen, auch wenn der Server zu dieser Zeit ausgeschaltet war."
       ],
       "punkte": 4,
       "antwort": {
@@ -44358,33 +44358,25 @@
        "zeilen": 5
       },
       "loesung": [
-       "/var/log/kasse/*.log {",
-       "daily",
-       "rotate 90",
-       "dateext",
-       "compress",
-       "delaycompress",
-       "missingok",
-       "notifempty",
-       "olddir /var/log/kasse/alt",
-       "}",
-       "Ältere Dateien als 7 Tage komprimiert ein täglicher Zusatzlauf; was älter als 90 Tage ist, verschiebt das Skript aus b) ins Archiv, bevor logrotate es löscht."
+       "kassenlog.service: [Unit] Description=Kassenprotokolle komprimieren und archivieren; [Service] Type=oneshot, ExecStart=/usr/local/sbin/kassenlog.sh",
+       "kassenlog.timer: [Unit] Description=Täglich um 01:30 Uhr; [Timer] OnCalendar=*-*-* 01:30:00, Persistent=true; [Install] WantedBy=timers.target",
+       "Aktivieren mit systemctl daemon-reload und systemctl enable --now kassenlog.timer"
       ],
       "hinweise": [
        {
-        "text": "täglich mit Datum im Dateinamen",
+        "text": "Service mit Type=oneshot und ExecStart",
         "punkte": 1
        },
        {
-        "text": "90 Generationen aufbewahren",
+        "text": "Timer mit OnCalendar für 01:30 Uhr",
         "punkte": 1
        },
        {
-        "text": "komprimieren",
+        "text": "Persistent=true für verpasste Läufe",
         "punkte": 1
        },
        {
-        "text": "fehlende und leere Dateien ohne Fehler",
+        "text": "Timer aktivieren",
         "punkte": 1
        }
       ]
@@ -44393,7 +44385,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum in der Konfiguration delaycompress stehen sollte."
+       "Begründen Sie, warum logrotate für diese Protokolldateien nicht passt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -44402,11 +44394,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Kassensoftware hält die Datei des Vortags noch offen und schreibt nach der Rotation weiter hinein, bis sie neu startet. Würde diese Datei sofort komprimiert, gingen die letzten Einträge verloren; mit delaycompress wird sie erst beim nächsten Lauf komprimiert."
+       "logrotate benennt eine fortlaufend beschriebene Datei um und komprimiert sie höchstens einen Lauf später; hier entsteht jeden Tag eine neue Datei mit eigenem Namen, die nach 7 Tagen komprimiert und nach 90 Tagen verschoben werden muss. Das erledigen die zwei find-Befehle nach dem Alter der Dateien genauer."
       ],
       "hinweise": [
        {
-        "text": "Datei noch offen, sonst gehen Einträge verloren",
+        "text": "neue Datei je Tag statt einer Datei, Fristen 7 und 90 Tage nur nach Alter",
         "punkte": 3
        }
       ]
@@ -44415,7 +44407,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Prüfungen, mit denen Sie die neue Konfiguration testen."
+       "Nennen Sie drei Prüfungen, mit denen Sie die neue Einrichtung testen."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -44423,9 +44415,9 @@
        "form": "angaben"
       },
       "loesung": [
-       "logrotate -d /etc/logrotate.d/kasse (Probelauf ohne Änderung)",
-       "logrotate -f /etc/logrotate.d/kasse (erzwungene Rotation)",
-       "systemctl status logrotate.timer",
+       "systemctl list-timers kassenlog.timer (nächster und letzter Lauf)",
+       "systemctl start kassenlog.service für einen Probelauf",
+       "journalctl -u kassenlog.service auf Fehler prüfen",
        "ls -l /var/log/kasse nach dem Lauf",
        "df -h /var beobachten",
        "Archiv auf /mnt/archiv kontrollieren",
@@ -44449,7 +44441,7 @@
     "titel": "Warnungen bei knappem Plattenplatz auf den Windows-Servern verbessern",
     "punkte": 22,
     "einleitung": [
-     "Am Wochenende waren auf FS01 und SQL01 je ein Volume unter 15 %. Die erste Mail kam am Freitag um 18:00 Uhr, die letzte vor Dienstbeginn am Montag um 06:45 Uhr. Am Montag hatte niemand die Mails gelesen; die Datenbank auf SQL01 stand still.",
+     "Am Wochenende lag auf FS01 und SQL01 je ein Volume durchgehend unter 15 %. Die erste Mail kam am Freitag um 18:00 Uhr, die letzte vor Dienstbeginn am Montag um 06:45 Uhr. Am Montag hatte niemand die Mails gelesen; die Datenbank auf SQL01 stand still.",
      "Der Server SQL01 hat ein Systemvolume C: mit 80 GB und ein Datenvolume D: mit 8 TB."
     ],
     "teile": [
@@ -44780,7 +44772,7 @@
       ],
       "loesung": [
        "Ist die Zählerdatei leer, ist n leer; der Vergleich [ \"\" -lt 2 ] bricht mit einem Fehler ab und gilt als falsch, das Skript verschickt sofort Alarm-Mails statt neu zu starten.",
-       "Ob der Neustart gelungen ist, prüft und protokolliert das Skript nicht; die Alarm-Mail kommt danach bei jedem Lauf erneut und die Ursache (gesperrte Datenbank) erfährt niemand."
+       "Ob der Neustart gelungen ist, prüft und protokolliert das Skript nicht; erst der nächste Lauf 5 Minuten später merkt den Fehler, und die Ursache (gesperrte Datenbank) steht nirgends."
       ],
       "hinweise": [
        {
@@ -44788,7 +44780,7 @@
         "punkte": 2
        },
        {
-        "text": "Erfolg nicht geprüft, Mail bei jedem Lauf",
+        "text": "Erfolg des Neustarts nicht geprüft, Ursache nicht protokolliert",
         "punkte": 2
        }
       ]
@@ -44797,7 +44789,7 @@
       "nr": "e",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie den geänderten else-Zweig des Skripts so, dass die Alarm-Mail nur einmal je Ausfall verschickt wird."
+       "Erstellen Sie die Zeilen, die nach systemctl restart 10 Sekunden warten, den Dienst erneut prüfen und das Ergebnis mit den letzten Meldungen des Dienstes protokollieren."
       ],
       "punkte": 4,
       "antwort": {
@@ -44808,29 +44800,29 @@
        "1"
       ],
       "loesung": [
-       "elif [ \"$n\" -eq 2 ]; then",
-       "echo \"$DIENST startet nicht\" | mail -s \"ALARM $DIENST\" it@kesselgrund.example",
-       "echo 3 > \"$ZAEHLER\"",
-       "logger -t dienstwacht \"Alarm für $DIENST verschickt\"; exit 2",
+       "sleep 10",
+       "if systemctl is-active --quiet \"$DIENST\"; then",
+       "logger -t dienstwacht \"Neustart von $DIENST erfolgreich\"",
        "else",
-       "exit 2",
+       "logger -t dienstwacht \"Neustart von $DIENST gescheitert\"",
+       "journalctl -u \"$DIENST\" -n 20 --no-pager | logger -t dienstwacht",
        "fi"
       ],
       "hinweise": [
        {
-        "text": "Mail nur beim Zählerstand 2",
+        "text": "warten und erneut prüfen",
         "punkte": 1
        },
        {
-        "text": "Zähler danach erhöhen",
+        "text": "Erfolg protokollieren",
         "punkte": 1
        },
        {
-        "text": "späteren Läufen ohne Mail beenden",
+        "text": "Fehlschlag protokollieren",
         "punkte": 1
        },
        {
-        "text": "Alarm protokollieren",
+        "text": "letzte Meldungen des Dienstes mitschreiben",
         "punkte": 1
        }
       ]
@@ -44963,7 +44955,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Ab dem 11.05. ist das NAS voll; tar bricht jeden Abend ab und hinterlässt eine unvollständige Datei. Beschreiben Sie zwei Punkte: was nach sieben solchen Abenden mit den Sicherungen geschehen ist und was das Skript an cron meldet."
+       "Am 11.05. legt ein Kollege 1,8 TB Behandlungsvideos auf dem NAS ab; ab diesem Abend ist das NAS voll, tar bricht jeden Abend ab und hinterlässt eine unvollständige Datei. Beschreiben Sie zwei Punkte: was nach sieben solchen Abenden mit den Sicherungen geschehen ist und welche Sicherung dann noch für eine Wiederherstellung bleibt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -44975,16 +44967,16 @@
        "1"
       ],
       "loesung": [
-       "Jede unvollständige Datei ist die neueste und zählt bei der Rotation mit; dafür wird jeden Abend die älteste gute Sicherung gelöscht. Nach sieben Abenden sind alle sieben aufbewahrten Dateien unbrauchbar.",
-       "Das Skript gibt trotzdem „Sicherung fertig“ aus und endet mit 0; cron und eine Überwachung sehen einen Erfolg."
+       "Jede unvollständige Datei ist die neueste und zählt bei der Rotation mit; dafür wird jeden Abend die älteste gute Sicherung gelöscht. Am 17.05. liegen nur noch die sieben unvollständigen Dateien vom 11.05. bis 17.05. auf dem NAS.",
+       "Für eine Wiederherstellung bleibt keine brauchbare Sicherung; die letzte vollständige vom 10.05. wurde am Abend des 17.05. gelöscht."
       ],
       "hinweise": [
        {
-        "text": "gute Sicherungen nach und nach gelöscht, keine brauchbare mehr",
+        "text": "gute Sicherungen nach und nach gelöscht, nur unvollständige bleiben",
         "punkte": 2
        },
        {
-        "text": "Meldung fertig und Rückgabecode 0",
+        "text": "keine brauchbare Sicherung, letzte vollständige gelöscht",
         "punkte": 2
        }
       ]
@@ -44993,7 +44985,7 @@
       "nr": "d",
       "operator": "erstellen",
       "text": [
-       "Erstellen Sie die Zeilen, die das Skript zwischen dem Ermitteln von DATUM und der Rotation absichern."
+       "Erstellen Sie die Zeilen, die vor dem Aufruf von tar prüfen, ob auf dem NAS noch mindestens 50 GB frei sind, und sonst mit einer Meldung im Systemprotokoll abbrechen."
       ],
       "punkte": 5,
       "antwort": {
@@ -45004,33 +44996,25 @@
        "1"
       ],
       "loesung": [
-       "mountpoint -q /mnt/nas || { logger -t sicherung \"NAS fehlt\"; exit 1; }",
-       "DATEI=\"$ZIEL/praxis_$DATUM.tar.gz\"",
-       "tar -czf \"$DATEI\" /srv/praxis; rc=$?",
-       "if [ $rc -ge 2 ]; then rm -f \"$DATEI\"; logger -t sicherung \"tar Fehler $rc\"; exit 1; fi",
-       "gzip -t \"$DATEI\" || { rm -f \"$DATEI\"; logger -t sicherung \"Archiv defekt\"; exit 1; }",
-       "danach die Rotation, am Ende logger -t sicherung \"Sicherung OK\"; exit 0"
+       "frei=$(df --output=avail -BG \"$ZIEL\" | tail -n 1 | tr -dc '0-9')",
+       "if [ \"$frei\" -lt 50 ]; then",
+       "logger -t sicherung \"Abbruch: nur $frei GB frei auf dem NAS\"",
+       "exit 1",
+       "fi",
+       "Die Zeilen stehen nach ZIEL= und vor tar, damit weder eine unvollständige Datei entsteht noch die Rotation läuft."
       ],
       "hinweise": [
        {
-        "text": "NAS eingehängt prüfen",
+        "text": "freien Platz mit df in GB ermitteln",
+        "punkte": 2
+       },
+       {
+        "text": "Vergleich mit 50 GB",
         "punkte": 1
        },
        {
-        "text": "Rückgabecode von tar auswerten",
-        "punkte": 1
-       },
-       {
-        "text": "unvollständige Datei löschen",
-        "punkte": 1
-       },
-       {
-        "text": "Archiv prüfen",
-        "punkte": 1
-       },
-       {
-        "text": "Abbruch mit Rückgabecode ungleich 0 vor der Rotation",
-        "punkte": 1
+        "text": "Abbruch vor tar und Rotation mit Meldung im Systemprotokoll",
+        "punkte": 2
        }
       ]
      },
@@ -45093,9 +45077,9 @@
    "bereich": "b1",
    "thema": "Automatisierung & Skripte",
    "herkunft": 320,
-   "firma": "Amt Wiesengrund",
+   "firma": "Verwaltungsamt Ulmenbrink",
    "ausgangssituation": [
-    "Das Amt Wiesengrund will 2027 alte Arbeitsplatzrechner ersetzen und schwache Geräte mit Arbeitsspeicher aufrüsten. Die Inventarisierungssoftware exportiert den Bestand als Datei geraete.csv mit Semikolon als Trennzeichen; Anlage 1 zeigt einen Auszug."
+    "Das Verwaltungsamt Ulmenbrink will 2027 alte Arbeitsplatzrechner ersetzen und schwache Geräte mit Arbeitsspeicher aufrüsten. Die Inventarisierungssoftware exportiert den Bestand als Datei geraete.csv mit Semikolon als Trennzeichen; Anlage 1 zeigt einen Auszug."
    ],
    "anlagen": [
     {
@@ -45202,7 +45186,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Ein Kollege filtert mit Where-Object { $_.RAM_GB -lt 16 } und erhält falsche Treffer. Erläutern Sie die Ursache und die Abhilfe."
+       "Die Inventarisierungssoftware schreibt das Kaufdatum nach einem Update im Format 17.08.2021. Erläutern Sie, warum der Filter aus a) dann falsch arbeitet, und wie Sie ihn anpassen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45211,11 +45195,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Import-Csv liefert alle Werte als Zeichenketten; verglichen wird dann Zeichen für Zeichen, \"8\" ist nicht kleiner als \"16\", weil 8 nach 1 kommt. Abhilfe: den Wert umwandeln, [int]$_.RAM_GB -lt 16."
+       "Die Umwandlung mit [datetime] liest Zeichenketten unabhängig von der Spracheinstellung im US-Format Monat.Tag.Jahr: 17.08.2021 lässt sich nicht umwandeln und bricht mit einem Fehler ab, 05.03.2021 wird still als 3. Mai gelesen. Abhilfe: [datetime]::ParseExact($_.Kaufdatum, 'dd.MM.yyyy', $null) mit festem Format."
       ],
       "hinweise": [
        {
-        "text": "Vergleich als Zeichenkette, Umwandlung in Zahl",
+        "text": "[datetime] liest Monat vor Tag, Fehler oder vertauschte Daten, ParseExact mit Format",
         "punkte": 3
        }
       ]
@@ -45404,7 +45388,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Ein Kollege lässt bei grep die Option -x weg. Erläutern Sie, welche Adresse dann aus der Ausgabe verschwindet."
+       "Ein Kollege lässt bei grep die Option -x weg. Erläutern Sie, wie sich die Ausgabe beim ersten Lauf dann ändert."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -45416,11 +45400,11 @@
        "1"
       ],
       "loesung": [
-       "Ohne -x reicht es, wenn ein Muster irgendwo in der Zeile vorkommt. 192.168.40.13 steckt in 192.168.40.130; die unbekannte Adresse .130 wird ausgeblendet, nur .47 bleibt übrig."
+       "Ohne -x reicht es, wenn ein Muster irgendwo in der Zeile vorkommt: 192.168.40.4 steckt in 192.168.40.47, 192.168.40.1 und 192.168.40.13 stecken in 192.168.40.130. Beide unbekannten Adressen werden ausgeblendet, grep gibt nichts aus und das Netz scheint sauber."
       ],
       "hinweise": [
        {
-        "text": "Teilübereinstimmung, .13 verdeckt .130",
+        "text": "Teilübereinstimmung, .4 verdeckt .47 und .1/.13 verdecken .130, keine Ausgabe",
         "punkte": 3
        }
       ]
@@ -45936,7 +45920,7 @@
      "titel": "Zeilen mit Failed password aus /var/log/auth.log",
      "zeilen": [
       "Mar 3 01:20:03 shop sshd[2101]: Failed password for root from 198.51.100.44 port 40112 ssh2",
-      "Mar 3 01:20:07, 01:20:12, 01:20:16, 01:20:21 und 01:20:25: dieselbe Zeile für root von 198.51.100.44 (zusammen 6 Zeilen)",
+      "Mar 3 01:20:07, 01:20:12, 01:20:16, 01:20:21 und 01:20:25: dieselbe Zeile für root von 198.51.100.44",
       "Mar 3 01:40:00 shop sshd[2190]: Failed password for invalid user admin from 203.0.113.81 port 51234 ssh2",
       "von 203.0.113.81 außerdem um 01:44:30 (test), 01:49:00 (admin), 01:53:30 (oracle), 01:58:00 (admin) und 02:02:30 (ubuntu), jeweils invalid user",
       "Mar 3 03:10:41 shop sshd[2304]: Failed password for invalid user support from 203.0.113.150 port 60311 ssh2",
