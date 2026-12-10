@@ -24846,6 +24846,959 @@
    }
   },
   {
+   "kennung": "si_b1_u208",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 208,
+   "firma": "Bausparkasse Dachfirst AG",
+   "ausgangssituation": [
+    "Die Bausparkasse Dachfirst AG betreibt einen Cluster aus 8 Hosts mit je 512 GB RAM. Tagsüber sind alle Hosts nötig. Nachts von 20 bis 6 Uhr laufen nur noch VMs, die zusammen 900 GB RAM belegen; die CPU-Last ist gering."
+   ],
+   "aufgabe": {
+    "titel": "Virtualisierungshosts nachts in Standby schalten",
+    "punkte": 21,
+    "einleitung": [
+     "Geplant ist eine automatische Energieverwaltung: Nachts werden die VMs per Live-Migration zusammengelegt und nicht benötigte Hosts in Standby versetzt. Auch nachts muss der Ausfall eines Hosts verkraftet werden. Ein Host braucht 8 Minuten, bis er wieder bereit ist.",
+     "Ein Host nimmt im Leerlauf 180 W auf, im Standby 8 W. Das Rechenzentrum hat eine PUE von 1,6. Strompreis: 0,30 € je kWh. Rechnen Sie mit 365 Nächten im Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Hosts, die nachts mit Ausfallreserve laufen müssen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hosts",
+       "ergebnis": 3,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "900 GB / 512 GB = 1,76, also 2 Hosts für den Arbeitsspeicher",
+       "dazu ein Host als Ausfallreserve (N+1): 3 Hosts"
+      ],
+      "hinweise": [
+       {
+        "text": "RAM-Bedarf durch 512 GB geteilt und aufgerundet",
+        "punkte": 1
+       },
+       {
+        "text": "ein Host als Ausfallreserve addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Einsparung durch die Hosts im Standby (Angaben in W, kWh und Euro). Rechnen Sie vereinfacht nur mit dem Leerlaufverbrauch. Falls Sie a) nicht lösen konnten, rechnen Sie mit vier laufenden Hosts. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "eingesparte Leistung aller Hosts im Standby in W",
+         "art": "zahl",
+         "loesung": [
+          "860,00",
+          "688,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "eingesparte Energie je Jahr einschließlich PUE in kWh",
+         "art": "zahl",
+         "loesung": [
+          "5022,40",
+          "4017,92"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Einsparung je Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "1506,72",
+          "1205,38"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "8 − 3 = 5 Hosts im Standby; 5 · (180 W − 8 W) = 860 W",
+       "0,86 kW · 10 h · 365 = 3.139 kWh; 3.139 kWh · 1,6 = 5.022,4 kWh",
+       "5.022,4 kWh · 0,30 € = 1.506,72 €",
+       "mit vier laufenden Hosts: 688 W, 4.017,92 kWh, 1.205,38 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den freien Arbeitsspeicher in GB, der nachts nach dem Ausfall eines laufenden Hosts bleibt. Falls Sie a) nicht lösen konnten, rechnen Sie mit vier laufenden Hosts."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 124,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 636
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "Nach dem Ausfall bleiben 2 Hosts: 2 · 512 GB = 1.024 GB",
+       "1.024 GB − 900 GB = 124 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "verbleibende Hosts mal 512 GB, Bedarf abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Hosts morgens nach Zeitplan geweckt werden und nicht erst, wenn die Last steigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Host braucht 8 Minuten, bis er bereit ist. Steigt die Last morgens schnell, wären die laufenden Hosts so lange überlastet. Werden die Hosts z. B. um 5:30 Uhr geweckt, stehen sie rechtzeitig bereit, und ein Host, der nicht startet, fällt vor Arbeitsbeginn auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Startzeit von 8 Minuten, sonst Überlast bei schnell steigender Last; Fehler beim Wecken fallen rechtzeitig auf",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere Risiken des Verfahrens mit je einer Gegenmaßnahme."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Nächtliche Lastspitzen (Datensicherung, Batchläufe) treffen auf zu wenige Hosts: diese Jobs in die Planung einbeziehen und eine Mindestzahl aktiver Hosts fest einstellen.",
+       "Das Aufwecken über die Managementkarte (IPMI, iLO, iDRAC) schlägt fehl: das Wecken regelmäßig testen und im Monitoring überwachen.",
+       "Häufiges Ein- und Ausschalten belastet die Hardware: Hosts höchstens einmal je Nacht schalten."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Risiko mit passender Gegenmaßnahme, z. B. nächtliche Lastspitzen und Mindestzahl aktiver Hosts",
+        "punkte": 3
+       },
+       {
+        "text": "je richtiges Risiko mit passender Gegenmaßnahme, z. B. Wecken schlägt fehl und regelmäßiger Test",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei technische Voraussetzungen, damit Hosts automatisch in Standby gehen und wieder starten."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wecken über Netz bzw. Managementkarte (Wake-on-LAN, IPMI, iLO, iDRAC)",
+       "Live-Migration mit gemeinsamem Speicher aller Hosts",
+       "Energieverwaltung im Cluster (z. B. DPM) eingerichtet",
+       "Standby wird von BIOS bzw. Firmware unterstützt",
+       "Lastverteilung im Cluster automatisch",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u209",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 209,
+   "firma": "Lohnbüro Taktzahl GmbH",
+   "ausgangssituation": [
+    "Die Lohnbüro Taktzahl GmbH betreibt alle Server auf einem Host mit 2 CPUs zu je 10 Kernen. Die VMs haben zusammen 64 vCPU. Zum Monatsende ist die Abrechnungs-VM mit 8 vCPU sehr langsam, obwohl ihre CPU-Auslastung im Mittel nur 15 % beträgt."
+   ],
+   "aufgabe": {
+    "titel": "Hohe CPU-Ready-Werte bei der Abrechnungs-VM",
+    "punkte": 20,
+    "einleitung": [
+     "Das Monitoring zeigt für die Abrechnungs-VM einen CPU-Ready-Wert von 8.000 ms je Messintervall von 20 Sekunden (Summe aller vCPUs). Als problematisch gelten mehr als 5 % je vCPU. Drei Test-VMs mit je 8 vCPU laufen dauerhaft, werden aber nur selten gebraucht."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Messwert CPU Ready."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "CPU Ready ist die Zeit, in der eine vCPU arbeiten will, aber auf einen freien physischen Kern warten muss. Ein hoher Wert zeigt, dass sich zu viele vCPUs die Kerne teilen."
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeit einer arbeitsbereiten vCPU auf einen freien physischen Kern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Kennzahlen der Abrechnungs-VM und des Hosts (Angaben in ms, Prozent und vCPU). Die Überbuchung ist die Zahl der vCPU je physischem Kern. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "CPU Ready je vCPU in ms",
+         "art": "zahl",
+         "loesung": [
+          "1000,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "CPU Ready je vCPU in %",
+         "art": "zahl",
+         "loesung": [
+          "5,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "im Mittel genutzte Rechenleistung in vCPU",
+         "art": "zahl",
+         "loesung": [
+          "1,2"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kennzahl Überbuchung heute",
+         "art": "zahl",
+         "loesung": [
+          "3,2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "8.000 ms / 8 = 1.000 ms",
+       "1.000 ms / 20.000 ms = 5 %",
+       "8 · 0,15 = 1,2 vCPU",
+       "64 vCPU / 20 Kerne = 3,2"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum weniger vCPU die Abrechnungs-VM schneller machen können."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Hypervisor muss für die vCPUs einer VM freie physische Kerne finden. Je mehr vCPUs eine VM hat, desto öfter wartet sie, bis genug Kerne frei sind; weniger vCPUs senken die Wartezeit (CPU Ready)."
+      ],
+      "hinweise": [
+       {
+        "text": "mehr vCPUs müssen auf mehr freie Kerne warten, weniger vCPUs senken CPU Ready",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Das Team schlägt vor, der Abrechnungs-VM 4 vCPU zu geben. Begründen Sie, ob diese Größe ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ja: Im Mittel nutzt die VM nur gut eine vCPU; 4 vCPU lassen genug Reserve für die Spitzen am Monatsende. Nach der Änderung werden CPU Ready und Auslastung erneut gemessen."
+      ],
+      "hinweise": [
+       {
+        "text": "genutzte Leistung aus b mit Reserve für das Monatsende verglichen, Nachmessung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Überbuchung des Hosts (vCPU je physischem Kern) nach den Änderungen. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Kennzahl Überbuchung mit verkleinerter Abrechnungs-VM",
+         "art": "zahl",
+         "loesung": [
+          "3,0"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kennzahl Überbuchung, zusätzlich ohne laufende Testsysteme",
+         "art": "zahl",
+         "loesung": [
+          "1,8"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "64 − 4 = 60 vCPU; 60 / 20 = 3,0",
+       "60 − 3 · 8 = 36 vCPU; 36 / 20 = 1,8"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Maßnahmen gegen hohe CPU-Ready-Werte."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Test-VMs nur bei Bedarf starten",
+       "Test-VMs auf einen anderen Host verlagern",
+       "der Abrechnungs-VM höhere Anteile (Shares) oder eine CPU-Reservierung geben",
+       "weitere überdimensionierte VMs anhand von Messwerten verkleinern",
+       "zweiten Host beschaffen, der auch als Ausfallreserve dient",
+       "Abrechnungsläufe zeitlich verteilen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u210",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 210,
+   "firma": "Fahrschule Kupplungspunkt GmbH",
+   "ausgangssituation": [
+    "Die Fahrschule Kupplungspunkt GmbH kauft am 1. Juli 6 Tablets für den Theorieunterricht zu je 690 € netto, einen Server für 4.200 € netto und einen Fahrsimulator für 9.600 € netto (Nutzungsdauer 8 Jahre). Der Inhaber fragt, wie sich die Käufe auf den Gewinn auswirken."
+   ],
+   "aufgabe": {
+    "titel": "Anschaffungen richtig abschreiben",
+    "punkte": 20,
+    "einleitung": [
+     "Vereinfachte Annahmen: Geringwertige Wirtschaftsgüter (GWG) bis 800 € netto werden sofort voll abgeschrieben. Für Computerhardware darf eine Nutzungsdauer von einem Jahr angesetzt werden, sonst gelten 3 Jahre. Im Anschaffungsjahr wird linear und zeitanteilig nach Monaten abgeschrieben, außer bei Sofortabschreibung und bei einem Jahr Nutzungsdauer. Steuersatz 30 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum die Tablets im ersten Jahr voll abgeschrieben werden und warum der Fahrsimulator nicht."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Tablet kostet 690 € netto und ist damit ein GWG bis 800 €, das sofort voll abgeschrieben wird. Der Fahrsimulator liegt weit darüber und wird linear über 8 Jahre abgeschrieben, im ersten Jahr nur zeitanteilig ab Juli."
+      ],
+      "hinweise": [
+       {
+        "text": "Tablets als GWG unter 800 € netto, Sofortabschreibung",
+        "punkte": 2
+       },
+       {
+        "text": "Simulator linear über 8 Jahre, im ersten Jahr zeitanteilig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Abschreibung im ersten Jahr in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Tablets in €",
+         "art": "zahl",
+         "loesung": [
+          "4140,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Fahrsimulator in €",
+         "art": "zahl",
+         "loesung": [
+          "600,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "6 · 690 € = 4.140,00 €",
+       "9.600 € / 8 = 1.200 € je Jahr; 6 von 12 Monaten: 600,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Der Simulator wird am Ende des dritten Jahres für 5.000 € verkauft. Ergänzen Sie die Werte in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit einer Abschreibung von 900 € im ersten Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Restbuchwert beim Verkauf in €",
+         "art": "zahl",
+         "loesung": [
+          "6600,00",
+          "6300,00"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Buchverlust in €",
+         "art": "zahl",
+         "loesung": [
+          "1600,00",
+          "1300,00"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Abschreibung bis Ende Jahr 3: 600 € + 1.200 € + 1.200 € = 3.000 €; 9.600 € − 3.000 € = 6.600,00 €",
+       "6.600 € − 5.000 € = 1.600,00 €",
+       "mit 900 €: 6.300,00 € und 1.300,00 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Für den Server ist eine Nutzungsdauer von einem Jahr oder von drei Jahren möglich. Ergänzen Sie die Werte des ersten Jahres in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Abschreibung bei drei Jahren in €",
+         "art": "zahl",
+         "loesung": [
+          "700,00"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "geringere Steuer bei einem Jahr Nutzungsdauer in €",
+         "art": "zahl",
+         "loesung": [
+          "1050,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "4.200 € / 3 · 6 / 12 = 700,00 €",
+       "(4.200 € − 700 €) · 0,30 = 1.050,00 €"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie sich die kürzere Nutzungsdauer des Servers auf die Zahlungsmittel auswirkt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Abschreibung selbst ist kein Geldabfluss, das Geld ist beim Kauf abgeflossen. Nur die geringere Steuer im ersten Jahr verbessert die Liquidität; die Steuer wird verschoben, weil in den Folgejahren die Abschreibung fehlt."
+      ],
+      "hinweise": [
+       {
+        "text": "Abschreibung kein Geldabfluss, nur geringere Steuer verbessert die Liquidität, Steuer wird verschoben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die im Anlagenverzeichnis für den Fahrsimulator stehen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Bezeichnung bzw. Inventarnummer",
+       "Anschaffungsdatum",
+       "Anschaffungskosten",
+       "Nutzungsdauer",
+       "jährliche Abschreibung",
+       "Restbuchwert",
+       "Standort",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u211",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 211,
+   "firma": "Ingenieurgesellschaft Lotfaden mbH",
+   "ausgangssituation": [
+    "Die Ingenieurgesellschaft Lotfaden mbH betreibt einen eigenen Serverraum. Die IT-Leistung beträgt dauerhaft 4,5 kW, die PUE 2,0. Strompreis: 0,28 € je kWh. Die Klimawartung kostet 2.400 € je Jahr, der Batterietausch der USV 3.600 € alle 4 Jahre. Der Raum (20 m²) könnte sonst als Büro genutzt werden; die Miete beträgt 14 € je m² und Monat."
+   ],
+   "aufgabe": {
+    "titel": "Server in ein Colocation-Rechenzentrum auslagern",
+    "punkte": 21,
+    "einleitung": [
+     "Angebot Colocation: halbes Rack für 800 € je Monat, Strom nach Verbrauch der IT für 0,38 € je kWh einschließlich Kühlung, Anbindung an das Büro 300 € je Monat. Das Rechenzentrum ist zertifiziert, hat Notstrom und Zutrittskontrolle. Rechnen Sie mit 8.760 Stunden im Jahr."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Kosten des eigenen Serverraums in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 28735.2,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Strom: 4,5 kW · 2,0 · 8.760 h = 78.840 kWh; · 0,28 € = 22.075,20 €",
+       "USV: 3.600 € / 4 = 900 €; Raum: 20 · 14 € · 12 = 3.360 €",
+       "22.075,20 € + 2.400 € + 900 € + 3.360 € = 28.735,20 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Strom mit PUE",
+        "punkte": 1
+       },
+       {
+        "text": "USV anteilig je Jahr",
+        "punkte": 1
+       },
+       {
+        "text": "Raum als entgangene Miete",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Kosten der Colocation in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 28179.6,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Rack: 800 € · 12 = 9.600 €; Anbindung: 300 € · 12 = 3.600 €",
+       "Strom: 4,5 kW · 8.760 h = 39.420 kWh; · 0,38 € = 14.979,60 €",
+       "Summe: 28.179,60 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Strom nur der IT-Leistung",
+        "punkte": 1
+       },
+       {
+        "text": "Rack und Anbindung je Jahr",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Miete des Raums in den Kosten des eigenen Serverraums steht, obwohl die Firma sie nicht bezahlt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Raum könnte als Büro genutzt werden; die entgangene Nutzung sind Kosten der Entscheidung (Opportunitätskosten). Nach dem Umzug wird der Raum frei, das muss im Vergleich stehen."
+      ],
+      "hinweise": [
+       {
+        "text": "entgangene Nutzung als Büro (Opportunitätskosten), Raum wird nach dem Umzug frei",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Strompreis der Colocation in Cent je kWh, bei dem beide Lösungen gleich teuer sind. Falls Sie a) nicht lösen konnten, rechnen Sie mit 30.000,00 €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Cent",
+       "ergebnis": 39.41,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 42.62
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "28.735,20 € − 9.600 € − 3.600 € = 15.535,20 € für Strom",
+       "15.535,20 € / 39.420 kWh = 0,3941 € = 39,41 Cent"
+      ],
+      "hinweise": [
+       {
+        "text": "Festkosten der Colocation von den Kosten aus a abgezogen",
+        "punkte": 1
+       },
+       {
+        "text": "durch den Jahresverbrauch der IT geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Anforderungen an die Anbindung des Büros an das Rechenzentrum."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ausreichende Bandbreite für große CAD-Dateien, damit Öffnen und Speichern nicht länger dauern als heute.",
+       "Geringe Latenz für die Arbeit mit den Anwendungen.",
+       "Redundanz: eine zweite Leitung eines anderen Anbieters, weil ohne Anbindung niemand arbeiten kann."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. Bandbreite für große CAD-Dateien",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Anforderung mit Beschreibung, z. B. zweite Leitung als Redundanz",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier weitere Punkte, die in die Empfehlung an die Geschäftsführung gehören."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "einmalige Kosten für Umzug und Anbindung",
+       "Anfahrt bei Defekten oder Remote-Hands-Service",
+       "Vertragslaufzeit und Kündigungsfristen",
+       "Preisanpassungen beim Strom",
+       "Vertrag zur Auftragsverarbeitung, falls der Anbieter Zugriff erhält",
+       "höhere Sicherheit durch Notstrom, Brandschutz und Zutrittskontrolle",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u212",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Wirtschaft & Beratung",
+   "herkunft": 212,
+   "firma": "Druckerei Bogenkante GmbH",
+   "ausgangssituation": [
+    "Die Druckerei Bogenkante GmbH nutzt eine Layoutsoftware im Abonnement; lizenziert sind 40 Plätze zu je 62 € im Monat. Der Hersteller kündigt ein Lizenzaudit an. Ihre Inventur ergibt: Die Software ist auf 52 Rechnern installiert, in den letzten 90 Tagen wurde sie auf 47 Rechnern genutzt."
+   ],
+   "aufgabe": {
+    "titel": "Lizenzaudit eines Softwareherstellers vorbereiten",
+    "punkte": 21,
+    "einleitung": [
+     "Laut Vertrag zählt jede Installation. Für fehlende Lizenzen verlangt der Hersteller eine Nachzahlung für 24 Monate plus 15 % Bearbeitungszuschlag. Ihr Vorschlag: vor dem Audit alle nicht genutzten Installationen entfernen und für die fehlenden Plätze sofort Abonnements für ein Jahr abschließen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte, wenn der Hersteller nach dem heutigen Stand nachfordert (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fehlende Lizenzen laut Vertrag (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "12"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Nachforderung mit Zuschlag in €",
+         "art": "zahl",
+         "loesung": [
+          "20534,40"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "52 − 40 = 12 Lizenzen",
+       "12 · 62 € · 24 = 17.856 €; · 1,15 = 20.534,40 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Werte Ihres Vorschlags (Angaben in Euro und als Anzahl). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "fehlende Lizenzen nach dem Entfernen (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "7"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Kosten der Abonnements für ein Jahr in €",
+         "art": "zahl",
+         "loesung": [
+          "5208,00"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "47 − 40 = 7 Lizenzen",
+       "7 · 62 € je Monat für ein Jahr = 5.208,00 €"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie beide Aussagen: Das Entfernen ungenutzter Installationen ist zulässig, das Verschweigen der früheren Nutzung aber nicht."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Nicht benötigte Software zu deinstallieren ist erlaubt und gutes Lizenzmanagement; es betrifft nur die Zukunft.",
+       "Die frühere Nutzung muss im Audit richtig angegeben werden; falsche Angaben verletzen Vertrag und Urheberrecht und können zu Schadensersatz führen, für den auch die Geschäftsführung haftet."
+      ],
+      "hinweise": [
+       {
+        "text": "Entfernen zulässig, betrifft nur die Zukunft",
+        "punkte": 3
+       },
+       {
+        "text": "frühere Nutzung wahrheitsgemäß angeben, sonst Vertrags- und Urheberrechtsverletzung mit Haftung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Software Asset Management."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Software Asset Management ist die laufende Verwaltung aller Softwarelizenzen und Installationen: Installationen werden erfasst, mit den gekauften Lizenzen abgeglichen und über ihren ganzen Lebenszyklus (Beschaffung, Verteilung, Rückgabe) gesteuert."
+      ],
+      "hinweise": [
+       {
+        "text": "laufender Abgleich von Installationen und Lizenzen über den Lebenszyklus",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen, die eine Unterlizenzierung künftig verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Inventarisierung aller Installationen mit einem Werkzeug",
+       "Software nur über die IT bzw. eine Softwareverteilung installieren",
+       "keine lokalen Administratorrechte für Anwender",
+       "Prozess für Austritte und Rechnerwechsel, damit Lizenzen zurückkommen",
+       "zuständige Person und regelmäßige Prüfung",
+       "Verträge und Nachweise zentral ablegen",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die monatlichen Kosten aller Abonnements nach Ihrem Vorschlag in Euro. Falls Sie b) nicht lösen konnten, rechnen Sie mit 5 fehlenden Lizenzen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2914,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2790
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "40 + 7 = 47 Plätze; 47 · 62 € = 2.914,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "alle genutzten Plätze mit dem Monatspreis multipliziert",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
    "kennung": "si_b1_u228",
    "fachrichtung": "si",
    "bereich": "b1",
