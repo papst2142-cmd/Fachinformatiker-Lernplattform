@@ -21304,10 +21304,10 @@
      "titel": "Fachliche Regeln und Pseudocode",
      "zeilen": [
       "b negativ: ungültig, Fehler",
-      "ab 0,00 Euro: kein Rabatt",
-      "ab 50,00 Euro: 5 % Rabatt",
-      "ab 200,00 Euro bis einschließlich 5 000,00 Euro: 10 % Rabatt",
-      "über 5 000,00 Euro: ungültig, Fehler (Bestellung an den Vertrieb)",
+      "ab 0,00 €: kein Rabatt",
+      "ab 50,00 €: 5 % Rabatt",
+      "ab 200,00 € bis einschließlich 5.000,00 €: 10 % Rabatt",
+      "über 5.000,00 €: ungültig, Fehler (Bestellung an den Vertrieb)",
       "",
       "funktion rabattProzent(b)",
       "  wenn b < 0 oder b > 5000 dann wirf Fehler",
@@ -25007,7 +25007,7 @@
      "art": "text",
      "titel": "Eingaben und Klassen",
      "zeilen": [
-      "einkommen (€ netto im Monat): unter 0 ungültig; 0 bis 1 999 gültig mit Ergebnis „Bürge nötig“; ab 2 000 gültig mit Ergebnis „genehmigt“",
+      "einkommen (€ netto im Monat): unter 0,00 € ungültig; 0,00 € bis 1.999,99 € gültig mit Ergebnis „Bürge nötig“; ab 2.000,00 € gültig mit Ergebnis „genehmigt“",
       "laufzeit (Monate): unter 12 ungültig; 12 bis 84 gültig; über 84 ungültig",
       "alter (Jahre): unter 18 ungültig; 18 bis 75 gültig; über 75 ungültig"
      ]
@@ -25081,7 +25081,7 @@
        ]
       },
       "loesung": [
-       "einkommen: 2 gültige Klassen (0 bis 1 999 und ab 2 000), 1 ungültige (unter 0)",
+       "einkommen: 2 gültige Klassen (0,00 € bis 1.999,99 € und ab 2.000,00 €), 1 ungültige (unter 0)",
        "laufzeit: 1 gültige, 2 ungültige (unter 12 und über 84)",
        "alter: 1 gültige, 2 ungültige (unter 18 und über 75)"
       ],
@@ -25174,7 +25174,7 @@
       ],
       "hinweise": [
        {
-        "text": "gültige Testfälle mit einkommen einmal unter 2 000 und einmal ab 2 000, übrige Werte gültig",
+        "text": "gültige Testfälle mit einkommen einmal unter 2.000,00 € und einmal ab 2.000,00 €, übrige Werte gültig",
         "punkte": 2
        },
        {
