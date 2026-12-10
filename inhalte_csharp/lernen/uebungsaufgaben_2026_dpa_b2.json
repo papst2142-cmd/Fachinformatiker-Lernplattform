@@ -6885,72 +6885,22 @@
    "herkunft": 520,
    "firma": "Druckerei Zeilensprung",
    "ausgangssituation": [
-    "Die Druckerei Zeilensprung hat ihre Produktion in Kleinstadt und ihre Verwaltung mit dem Data Warehouse in der Kreisstadt. Jede Nacht schickt die Produktion eine Datei mit den Aufträgen des Vortags über eine VPN-Verbindung."
-   ],
-   "anlagen": [
-    {
-     "nr": "1",
-     "art": "tabelle",
-     "titel": "Ladeprotokoll",
-     "spalten": [
-      "Nacht",
-      "Datensätze laut Kontrollsatz",
-      "geladene Datensätze",
-      "Bogen laut Kontrollsatz",
-      "geladene Bogen"
-     ],
-     "zeilen": [
-      [
-       "Montag",
-       "1.240",
-       "1.240",
-       "386.500",
-       "386.500"
-      ],
-      [
-       "Dienstag",
-       "1.315",
-       "1.315",
-       "402.300",
-       "401.800"
-      ],
-      [
-       "Mittwoch",
-       "1.180",
-       "1.172",
-       "371.900",
-       "369.400"
-      ],
-      [
-       "Donnerstag",
-       "1.402",
-       "1.402",
-       "425.000",
-       "425.000"
-      ],
-      [
-       "Freitag",
-       "1.275",
-       "0",
-       "395.200",
-       "0"
-      ]
-     ]
-    }
+    "Die Druckerei Zeilensprung betreibt sechs Druckmaschinen. Jede Maschine erzeugt Meldungen, z. B. Auftrag begonnen, Bogenzähler, Störung begonnen und Störung behoben. Bisher sammelt ein Programm die Meldungen und übergibt sie einmal je Nacht als Datei an das Data Warehouse."
    ],
    "aufgabe": {
-    "titel": "Nächtliche Übertragung einer Druckerei ins Data Warehouse auf Vollständigkeit prüfen",
-    "punkte": 21,
+    "titel": "Maschinenmeldungen einer Druckerei als Datenstrom über einen Message Broker bereitstellen",
+    "punkte": 22,
     "einleitung": [
-     "Am Ende jeder Datei steht ein Kontrollsatz mit der Zahl der Datensätze und der Summe der gedruckten Bogen. Nach dem Laden zählt das Warehouse beides nach.",
-     "Anlage 1 zeigt das Ladeprotokoll einer Woche. Die Druckerei erlöst im Mittel 0,04 € je Bogen."
+     "Die Produktionsleitung möchte eine Störungsanzeige in der Halle, die eine Störung spätestens eine Minute nach ihrem Beginn zeigt.",
+     "Die IT schlägt vor, dass die Maschinen jede Meldung sofort an einen Message Broker senden (Veröffentlichen und Abonnieren). Die Störungsanzeige und das Data Warehouse abonnieren die Meldungen.",
+     "Jede Maschine sendet im Mittel alle 5 Sekunden eine Meldung. Fällt ein Abonnent aus, hält der Broker für ihn bis zu 50.000 Meldungen zurück; weitere Meldungen gehen für ihn verloren."
     ],
     "teile": [
      {
       "nr": "aa",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Kontrollsatz am Ende und nicht am Anfang der Datei steht."
+       "Erläutern Sie den Unterschied zwischen einer Stapelverarbeitung (Batch) und einem Datenstrom (Streaming)."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -6959,113 +6909,56 @@
        "zeilen": 3
       },
       "loesung": [
-       "Bricht die Übertragung ab, fehlt der Schlusssatz; der Empfänger erkennt so eine abgeschnittene Datei auch ohne weitere Rechnung. Außerdem kennt der Sender Anzahl und Summe erst, wenn er alle Datensätze geschrieben hat."
+       "Bei der Stapelverarbeitung werden Daten über einen Zeitraum gesammelt und zu festen Zeitpunkten gemeinsam übertragen und verarbeitet. Beim Datenstrom wird jede Meldung sofort nach ihrem Entstehen einzeln weitergegeben und verarbeitet."
       ],
       "hinweise": [
        {
-        "text": "abgebrochene Übertragung erkennbar, weil der Schlusssatz fehlt",
-        "punkte": 2
-       },
-       {
-        "text": "Anzahl und Summe erst nach allen Datensätzen bekannt",
-        "punkte": 1
+        "text": "Stapel: gesammelt, zu festen Zeitpunkten; Strom: jede Meldung sofort einzeln",
+        "punkte": 3
        }
       ]
      },
      {
       "nr": "ab",
-      "operator": "ergaenzen",
+      "operator": "begruenden",
       "text": [
-       "Ergänzen Sie die Tabelle mit dem Befund je Nacht (vollständig, Datensätze fehlen, Werte verändert oder nicht geladen)."
+       "Begründen Sie, warum die bisherige Bereitstellung für die Störungsanzeige nicht genügt."
       ],
-      "punkte": 5,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Nacht",
-        "Befund"
-       ],
-       "zeilen": [
-        [
-         "Montag",
-         {
-          "loesung": [
-           "vollständig"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Dienstag",
-         {
-          "loesung": [
-           "Werte verändert",
-           "verändert"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Mittwoch",
-         {
-          "loesung": [
-           "Datensätze fehlen",
-           "fehlen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Donnerstag",
-         {
-          "loesung": [
-           "vollständig"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Freitag",
-         {
-          "loesung": [
-           "nicht geladen",
-           "nichts geladen"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 3
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
-       "Montag und Donnerstag: Anzahl und Summe stimmen, also vollständig.",
-       "Dienstag: Anzahl stimmt, Summe weicht um 500 Bogen ab, also Werte verändert.",
-       "Mittwoch: 8 Datensätze fehlen. Freitag: kein Datensatz geladen."
+       "Die Datei kommt nur einmal je Nacht. Eine Störung am Vormittag wäre erst am nächsten Tag sichtbar, also viele Stunden statt höchstens eine Minute später."
+      ],
+      "hinweise": [
+       {
+        "text": "nächtliche Datei: Verzögerung bis zu einem Tag statt höchstens einer Minute",
+        "punkte": 3
+       }
       ]
      },
      {
       "nr": "ba",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Anteil der am Mittwoch fehlenden Datensätze in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Erläutern Sie, wie der Message Broker die Maschinen von den Abonnenten entkoppelt."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 0.68,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 3
       },
       "loesung": [
-       "1.180 - 1.172 = 8 Datensätze; 8 / 1.180 · 100 = 0,68 %"
+       "Die Maschinen senden ihre Meldungen nur an den Broker und kennen die Empfänger nicht. Neue Abonnenten wie das Data Warehouse kommen hinzu, ohne die Maschinen zu ändern, und ein ausgefallener Abonnent hält die Maschinen nicht auf, weil der Broker die Meldungen zwischenspeichert."
       ],
       "hinweise": [
        {
-        "text": "fehlende Datensätze durch die Zahl laut Kontrollsatz",
-        "punkte": 1
+        "text": "Sender kennen die Empfänger nicht, Abonnenten unabhängig, Broker puffert",
+        "punkte": 3
        }
       ]
      },
@@ -7073,31 +6966,61 @@
       "nr": "bb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Erlös der Bogen, die am Mittwoch im Warehouse fehlen, in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Zahl der Meldungen aller Maschinen je Minute."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 100.00,
-       "toleranz": 0.005,
+       "einheit": "Meldungen",
+       "ergebnis": 72,
+       "toleranz": 0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "371.900 - 369.400 = 2.500 Bogen; 2.500 · 0,04 € = 100,00 €"
+       "60 s / 5 s = 12 Meldungen je Maschine und Minute; 6 · 12 = 72 Meldungen je Minute"
       ],
       "hinweise": [
        {
-        "text": "Differenz der Bogen mal 0,04 €",
+        "text": "12 Meldungen je Maschine mal 6 Maschinen",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "bc",
-      "operator": "erlaeutern",
+      "operator": "berechnen",
       "text": [
-       "Erläutern Sie, warum zusätzlich eine Prüfsumme (Hashwert) über die ganze Datei sinnvoll ist."
+       "Berechnen Sie, wie lange die Störungsanzeige ausfallen darf, ohne dass für sie Meldungen verloren gehen, in Minuten. Falls Sie bb nicht gelöst haben, rechnen Sie mit 60 Meldungen je Minute. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 694.44,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 833.33
+      },
+      "loesung": [
+       "50.000 / 72 = 694,44 Minuten (etwa 11,6 Stunden)",
+       "Mit dem Vorgabewert (60 Meldungen je Minute): 50.000 / 60 = 833,33 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "Pufferplätze durch Meldungen je Minute",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Folgefehler: Wer bb nicht gelöst hat, rechnet mit 60 Meldungen je Minute und erhält die volle Punktzahl."
+      }
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Meldungen jeder Maschine in der Reihenfolge ihres Entstehens verarbeitet werden müssen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -7106,20 +7029,20 @@
        "zeilen": 3
       },
       "loesung": [
-       "Ein Hashwert ändert sich bei jeder Änderung eines einzelnen Zeichens. Er erkennt damit auch Fehler, bei denen Anzahl und Summe zufällig gleich bleiben, z. B. vertauschte Werte zwischen zwei Aufträgen oder veränderte Texte."
+       "Folgen z. B. Störung begonnen und Störung behoben kurz aufeinander und kommen in falscher Reihenfolge an, zeigt die Anzeige eine behobene Störung weiter als aktiv. Auch der Bogenzähler wäre falsch, wenn ein älterer Stand einen neueren überschreibt."
       ],
       "hinweise": [
        {
-        "text": "Hashwert erkennt jede Änderung, auch bei gleicher Anzahl und Summe",
+        "text": "falsche Reihenfolge verfälscht den Zustand, z. B. behobene Störung bleibt aktiv",
         "punkte": 3
        }
       ]
      },
      {
-      "nr": "c",
+      "nr": "cb",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, damit fehlerhafte Ladungen nicht unbemerkt in die Berichte gelangen."
+       "Beschreiben Sie zwei Vorteile des Datenstroms gegenüber einer Anzeige, die jede Maschine regelmäßig selbst abfragt."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7128,18 +7051,18 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die Ladung läuft als Transaktion: Stimmt der Abgleich mit dem Kontrollsatz nicht, wird sie vollständig zurückgenommen, und die Berichte zeigen weiter den letzten geprüften Stand.",
-       "Bei einer Abweichung benachrichtigt das Warehouse automatisch die Produktion und fordert die Datei neu an; der Vorfall wird im Ladeprotokoll vermerkt.",
-       "Weitere Möglichkeit: fehlerhafte Datensätze in eine Quarantänetabelle legen und Berichte mit einem Hinweis auf den unvollständigen Tag versehen.",
+       "Eine Störung erscheint sofort nach der Meldung und nicht erst beim nächsten Abfragezeitpunkt.",
+       "Es entsteht nur Verkehr, wenn sich etwas ändert; die Maschinen müssen keine Abfragen ohne neue Werte beantworten.",
+       "Weitere Möglichkeit: Mehrere Abonnenten nutzen dieselben Meldungen, ohne dass jede Anwendung die Maschinen eigens abfragt.",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ],
       "hinweise": [
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. erste Maßnahme mit Wirkung beschrieben",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. erster Vorteil mit Wirkung beschrieben",
         "punkte": 3
        },
        {
-        "text": "richtige Maßnahme mit Beschreibung, z. B. zweite Maßnahme mit Wirkung beschrieben",
+        "text": "richtiger Vorteil mit Beschreibung, z. B. zweiter Vorteil mit Wirkung beschrieben",
         "punkte": 3
        }
       ]
@@ -45016,7 +44939,7 @@
       "nr": "ca",
       "operator": "berechnen",
       "text": [
-       "Zu jedem Kunden gehören im Mittel 12 Rechnungen, die mit maskiert werden. Das Maskierungsprogramm schafft 4.000 Datensätze je Sekunde. Berechnen Sie die Laufzeit für alle Kunden und Rechnungen in Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Zu jedem Kunden gehören im Mittel 12 Rechnungen, die ebenfalls maskiert werden. Das Maskierungsprogramm schafft 4.000 Datensätze je Sekunde. Berechnen Sie die Laufzeit für alle Kunden und Rechnungen in Minuten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
