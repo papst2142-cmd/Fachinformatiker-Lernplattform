@@ -177,6 +177,22 @@ public sealed class GodotP3LeuteTests
         Assert.Empty(FestVerkehr.VerkehrFuer(szene, FestVerkehr.Satz.Halloween).Wartende);
     }
 
+    /// <summary>
+    /// Die App nimmt fuer Wartende ab <see cref="Grafikwerte.FernAb"/> die Fernform; die Spielkamera draussen kommt aber nie so weit
+    /// (hoechstens <see cref="Core.Spiel.SpielKamera.AbstandMax"/>), darum zeichnet der Godot-Teil nur das nahe Netz. Wird die Kamera
+    /// einmal weiter, wird dieser Test rot (dann Fernform wie die App einbauen).
+    /// </summary>
+    [Fact]
+    public void Wartende_Fernform_KommtImSpielNieVor()
+    {
+        foreach (var w in (Grafikwerte[])[Grafikstufen.Niedrig, Grafikstufen.Mittel, Grafikstufen.Hoch])
+        {
+            Assert.False(w.Fern(Core.Spiel.SpielKamera.AbstandMax));
+        }
+        // Gegenprobe: die Regel selbst kennt die Fernform
+        Assert.True(Grafikstufen.Niedrig.Fern(Grafikstufen.FernAbNiedrig + 0.1f));
+    }
+
     [Fact]
     public void JeBild_KeineNeuenObjekte()
     {
