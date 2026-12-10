@@ -46567,6 +46567,1083 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u1000",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 1000,
+   "firma": "Augenblick Optik eG",
+   "ausgangssituation": [
+    "Sie arbeiten im Datenteam der Augenblick Optik eG. Der Verbund hat 18 Filialen, jede mit einer eigenen Warenwirtschaft auf einem Server vor Ort. Die Geschäftsführung möchte täglich eine gemeinsame Auswertung von Verkäufen und Brillenaufträgen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Schritte der zentralen Lösung (ungeordnet)",
+     "zeilen": [
+      "A) Daten in die Faktentabelle des Data Warehouse schreiben",
+      "B) Exportdateien von den Filialservern abholen",
+      "C) Datumsformate und Filialschlüssel vereinheitlichen",
+      "D) Ladeprotokoll mit gelesenen, geladenen und abgelehnten Zeilen prüfen",
+      "E) Rohdaten unverändert im Eingangsbereich (Staging) ablegen",
+      "F) Dubletten und ungültige Zeilen in eine Fehlertabelle ausleiten",
+      "Dubletten lassen sich erst nach dem Vereinheitlichen der Filialschlüssel sicher erkennen."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nächtliche ETL-Strecke für die Filialdaten eines Optikerverbunds ordnen und das Ladefenster berechnen",
+    "punkte": 26,
+    "einleitung": [
+     "Zur Wahl stehen eine zentrale Lösung (jede Nacht werden die Daten aller Filialen in ein Data Warehouse geladen) und eine dezentrale Lösung (eine Auswertungssoftware fragt bei Bedarf alle 18 Filialdatenbanken direkt ab). Anlage 1 zeigt die ungeordneten Schritte der zentralen Lösung. Je Filiale fallen im Mittel 42 000 Zeilen je Nacht an, der Ladeprozess schafft 5 000 Zeilen je Minute. Das Ladefenster reicht von 01:00 Uhr bis 04:00 Uhr."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Schritt seinen Platz in der Reihenfolge (1 bis 6)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Platz"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Reihenfolge B, E, C, F, A, D: abholen (Extract), unverändert ablegen (Extract), vereinheitlichen (Transform), Dubletten ausleiten (Transform), schreiben (Load), Ladeprotokoll prüfen (Abschluss des Ladens)."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Gründe, warum die Rohdaten vor der Umwandlung unverändert gespeichert werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei einem Fehler in der Umwandlung wird der Lauf aus dem Staging wiederholt, ohne die Filialen erneut zu belasten.",
+       "Jede Zahl im Data Warehouse lässt sich bis zur gelieferten Zeile zurückverfolgen (Nachvollziehbarkeit).",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Grund mit Beschreibung, z. B. Wiederholung ohne erneuten Abruf bei den Filialen",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Grund mit Beschreibung, z. B. Nachvollziehbarkeit bis zur gelieferten Zeile",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die zentrale und die dezentrale Variante nach der Aktualität der Auswertung und nach den Folgen, wenn die Leitung einer Filiale ausfällt."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Aktualität: Zentral zeigt die Auswertung den Stand der letzten Nacht, dezentral den Stand zum Zeitpunkt der Abfrage. Leitungsausfall: Zentral fehlen nur die Daten dieser Filiale bis zum Nachladen; dezentral ist die Auswertung unvollständig oder bricht ab, solange die Filiale nicht erreichbar ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualität: letzte Nacht gegen Stand der Abfrage",
+        "punkte": 2
+       },
+       {
+        "text": "Ausfall: zentral nur bis zum Nachladen, dezentral unvollständig oder Abbruch",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche der beiden Varianten dem Verbund zu empfehlen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die zentrale Lösung: Die Geschäftsführung braucht eine tägliche Auswertung, dafür genügt der Stand der Nacht. Die Filialserver werden tagsüber nicht belastet, und die Regeln für einheitliche Kennzahlen werden nur einmal zentral umgesetzt."
+      ],
+      "hinweise": [
+       {
+        "text": "zentral, täglicher Stand genügt, Filialen tagsüber unbelastet, Regeln einmal zentral",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ladedauer für alle 18 Filialen in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 151.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 · 42 000 = 756 000 Zeilen; 756 000 / 5 000 = 151,2 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilen aller Filialen durch Zeilen je Minute",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Ladefensters in Prozent. Falls Sie da nicht gelöst haben, rechnen Sie mit einer Ladedauer von 150 Minuten. Runden Sie auf eine ganze Zahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 84,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 83
+      },
+      "loesung": [
+       "Ladefenster 3 Stunden = 180 Minuten; 151,2 / 180 = 0,84, also 84 %",
+       "Mit dem Vorgabewert (einer Ladedauer von 150 Minuten): 150 / 180 = 0,83, also 83 %."
+      ],
+      "hinweise": [
+       {
+        "text": "Ladedauer durch 180 Minuten",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Mit dem Vorgabewert (einer Ladedauer von 150 Minuten): 150 / 180 = 0,83, also 83 %."
+      }
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Im nächsten Jahr kommen zwei Filialen hinzu, und die Zeilen je Filiale steigen um 15 %. Berechnen Sie die neue Ladedauer in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 193.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "20 · 42 000 · 1,15 = 966 000 Zeilen; 966 000 / 5 000 = 193,2 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "20 Filialen und Zeilen mal 1,15",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Ladefenster dann noch reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die neue Ladedauer ist länger als die 180 Minuten des Fensters. Das Fenster muss verlängert, der Ladeprozess beschleunigt oder nur geänderte Zeilen geladen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, länger als 180 Minuten, Abhilfe wie schnelleres oder inkrementelles Laden",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1001",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 1001,
+   "firma": "Senfmanufaktur Eulenbrink",
+   "ausgangssituation": [
+    "Die Senfmanufaktur Eulenbrink verkauft über einen Onlineshop. Sie sollen die Zustelldaten des Paketdienstes ParcelNord automatisch abrufen, damit das Team Verspätungen auswerten kann. ParcelNord liefert nur eine englische Beschreibung der Schnittstelle (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Schnittstellenbeschreibung ParcelNord",
+     "zeilen": [
+      "The tracking export endpoint GET https://api.example.com/v2/shipments returns at most 250 shipments per page; use the parameter page to request further pages.",
+      "Each client may send 30 requests per minute. Further requests are answered with status code 429 and must be repeated after the number of seconds given in the Retry-After header.",
+      "All timestamps are delivered in UTC using ISO 8601, and shipments older than 90 days are removed from the endpoint."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Englische Schnittstellenbeschreibung eines Paketdienstes für den Abruf von Zustelldaten auswerten",
+    "punkte": 22,
+    "einleitung": [
+     "Der Shop verschickt im Mittel 5 830 Pakete je Tag. Weil sich der Zustellstatus noch ändern kann, werden einmal täglich alle Sendungen der letzten 14 Tage neu abgerufen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie auf Deutsch drei Vorgaben aus Anlage 1, die das Abrufprogramm beachten muss."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Je Aufruf kommen höchstens 250 Sendungen; weitere Seiten werden über den Parameter page nacheinander abgerufen.",
+       "Je Client sind höchstens 30 Aufrufe je Minute erlaubt.",
+       "Alle Zeitstempel kommen in UTC im Format ISO 8601 und werden für deutsche Auswertungen umgerechnet.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Vorgabe mit Beschreibung, z. B. höchstens 250 je Seite, weitere über page",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vorgabe mit Beschreibung, z. B. höchstens 30 Aufrufe je Minute",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Vorgabe mit Beschreibung, z. B. Zeitstempel in UTC nach ISO 8601",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Programm reagieren muss, wenn eine Antwort den Statuscode 429 hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "429 bedeutet zu viele Anfragen. Das Programm bricht nicht ab und wiederholt nicht sofort; es liest den Header Retry-After, wartet die genannten Sekunden und fordert dann genau diese Seite erneut an."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht abbrechen, Retry-After lesen, warten, dieselbe Seite wiederholen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der täglich abzurufenden Sendungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sendungen",
+       "ergebnis": 81620,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5 830 · 14 = 81 620 Sendungen"
+      ],
+      "hinweise": [
+       {
+        "text": "Pakete je Tag mal 14",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der nötigen Seitenaufrufe. Falls Sie ba nicht gelöst haben, rechnen Sie mit 80 000 Sendungen. Runden Sie auf ganze Aufrufe auf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Aufrufe",
+       "ergebnis": 327,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 320
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "81 620 / 250 = 326,48, aufgerundet 327 Aufrufe",
+       "Mit dem Vorgabewert (80 000 Sendungen): 80 000 / 250 = 320 Aufrufe."
+      ],
+      "hinweise": [
+       {
+        "text": "Sendungen durch 250, aufgerundet",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Mit dem Vorgabewert (80 000 Sendungen): 80 000 / 250 = 320 Aufrufe."
+      }
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viele Minuten der Abruf wegen der Begrenzung mindestens dauert. Falls Sie bb nicht gelöst haben, rechnen Sie mit 345 Seitenaufrufen. Runden Sie auf ganze Minuten auf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "327 / 30 = 10,9, aufgerundet 11 Minuten",
+       "Mit dem Vorgabewert (345 Seitenaufrufen): 345 / 30 = 11,5, aufgerundet 12 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "Aufrufe durch 30 je Minute, aufgerundet",
+        "punkte": 1
+       }
+      ],
+      "ersatzwert": {
+       "bezug": "1bb",
+       "text": "Mit dem Vorgabewert (345 Seitenaufrufen): 345 / 30 = 11,5, aufgerundet 12 Minuten."
+      }
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die Zeitstempel Datum und Uhrzeit in deutscher Zeit."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Zeitstempel",
+        "Datum",
+        "Uhrzeit"
+       ],
+       "zeilen": [
+        [
+         "2026-03-28T23:40:00Z",
+         {
+          "loesung": [
+           "29.03.2026"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "00:40",
+           "0:40",
+           "00:40 Uhr",
+           "0:40 Uhr"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2026-07-14T22:15:00Z",
+         {
+          "loesung": [
+           "15.07.2026"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "00:15",
+           "0:15",
+           "00:15 Uhr",
+           "0:15 Uhr"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Am 28.03.2026 gilt um 23:40 UTC noch MEZ (UTC+1, die Sommerzeit beginnt erst am 29.03. um 01:00 UTC): 29.03.2026, 00:40 Uhr.",
+       "Im Juli gilt MESZ (UTC+2): 15.07.2026, 00:15 Uhr. In beiden Fällen ist es in Deutschland schon der Folgetag."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, warum die abgerufenen Daten in einer eigenen Tabelle dauerhaft gespeichert werden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Sendungen, die älter als 90 Tage sind, entfernt ParcelNord. Auswertungen über längere Zeiträume, z. B. Vorjahresvergleiche, sind nur mit einer eigenen, dauerhaft gespeicherten Historie möglich."
+      ],
+      "hinweise": [
+       {
+        "text": "nach 90 Tagen entfernt, längere Auswertungen brauchen eigene Historie",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1002",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 1002,
+   "firma": "Waschpark Glanzweg GmbH",
+   "ausgangssituation": [
+    "Die Waschpark Glanzweg GmbH betreibt vier Waschanlagen. Sie bauen eine Auswertungsdatenbank auf; Anlage 1 zeigt die Tabellen mit einem Auszug."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Auswertungsdatenbank",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "anlage",
+       "spalten": [
+        {
+         "name": "anlage_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Nordring"
+        ],
+        [
+         2,
+         "Seepark"
+        ],
+        [
+         3,
+         "Bahnhofstraße"
+        ],
+        [
+         4,
+         "Gewerbehof"
+        ]
+       ]
+      },
+      {
+       "name": "programm",
+       "spalten": [
+        {
+         "name": "programm_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "bezeichnung",
+         "typ": "TEXT"
+        },
+        {
+         "name": "preis",
+         "typ": "REAL",
+         "geld": true
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Basis",
+         9.0
+        ],
+        [
+         2,
+         "Komfort",
+         14.5
+        ],
+        [
+         3,
+         "Premium",
+         19.9
+        ]
+       ]
+      },
+      {
+       "name": "waschvorgang",
+       "spalten": [
+        {
+         "name": "vorgang_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "anlage_id",
+         "typ": "INTEGER",
+         "fk": "anlage.anlage_id"
+        },
+        {
+         "name": "programm_id",
+         "typ": "INTEGER",
+         "fk": "programm.programm_id"
+        },
+        {
+         "name": "zeitpunkt",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         101,
+         1,
+         1,
+         "2026-11-26 17:05"
+        ],
+        [
+         102,
+         1,
+         2,
+         "2026-11-27 08:12"
+        ],
+        [
+         103,
+         1,
+         3,
+         "2026-11-27 09:40"
+        ],
+        [
+         104,
+         2,
+         2,
+         "2026-11-27 10:03"
+        ],
+        [
+         105,
+         1,
+         1,
+         "2026-11-27 12:55"
+        ],
+        [
+         106,
+         2,
+         2,
+         "2026-11-27 16:20"
+        ],
+        [
+         107,
+         2,
+         3,
+         "2026-11-28 07:45"
+        ],
+        [
+         108,
+         1,
+         2,
+         "2026-11-27 23:58"
+        ]
+       ]
+      },
+      {
+       "name": "tageswert",
+       "spalten": [
+        {
+         "name": "anlage_id",
+         "typ": "INTEGER",
+         "pk": true,
+         "fk": "anlage.anlage_id"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "anzahl",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "umsatz",
+         "typ": "REAL",
+         "geld": true
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-10-31",
+         70,
+         950.0
+        ],
+        [
+         1,
+         "2026-11-02",
+         74,
+         1020.0
+        ],
+        [
+         1,
+         "2026-11-03",
+         69,
+         980.5
+        ],
+        [
+         2,
+         "2026-11-02",
+         58,
+         810.0
+        ],
+        [
+         2,
+         "2026-11-03",
+         64,
+         905.0
+        ],
+        [
+         2,
+         "2026-11-04",
+         55,
+         760.4
+        ],
+        [
+         3,
+         "2026-10-30",
+         28,
+         400.0
+        ],
+        [
+         3,
+         "2026-11-02",
+         61,
+         890.0
+        ],
+        [
+         3,
+         "2026-11-03",
+         60,
+         870.0
+        ],
+        [
+         4,
+         "2026-11-02",
+         45,
+         640.0
+        ],
+        [
+         4,
+         "2026-11-04",
+         49,
+         700.0
+        ],
+        [
+         4,
+         "2026-12-01",
+         98,
+         1500.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Waschvorgänge einer Autowaschanlagen-Kette per SQL zu Tageswerten verdichten",
+    "punkte": 26,
+    "einleitung": [
+     "zeitpunkt ist Text im Format JJJJ-MM-TT HH:MM, datum im Format JJJJ-MM-TT. Die Funktion DATE(zeitpunkt) liefert den Datumsteil. Die Tabelle tageswert wird nachts per INSERT … SELECT aus waschvorgang und programm befüllt."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Abfrage für den SELECT-Teil der nächtlichen Anweisung: Sie gibt für den 27.11.2026 je Anlage anlage_id, datum, anzahl (Zahl der Waschvorgänge) und umsatz aus."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT w.anlage_id, DATE(w.zeitpunkt) AS datum, COUNT(*) AS anzahl, SUM(p.preis) AS umsatz FROM waschvorgang w JOIN programm p ON p.programm_id = w.programm_id WHERE DATE(w.zeitpunkt) = '2026-11-27' GROUP BY w.anlage_id, DATE(w.zeitpunkt)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT w.anlage_id, DATE(w.zeitpunkt) AS datum, COUNT(*) AS anzahl, SUM(p.preis) AS umsatz FROM waschvorgang w JOIN programm p ON p.programm_id = w.programm_id WHERE w.zeitpunkt = '2026-11-27' GROUP BY w.anlage_id, DATE(w.zeitpunkt)",
+        "SELECT w.anlage_id, DATE(w.zeitpunkt) AS datum, COUNT(*) AS anzahl, SUM(p.preis) AS umsatz FROM waschvorgang w JOIN programm p ON p.programm_id = w.programm_id WHERE w.zeitpunkt >= '2026-11-27' AND w.zeitpunkt < '2026-11-27 23:00' GROUP BY w.anlage_id, DATE(w.zeitpunkt)",
+        "SELECT w.anlage_id, DATE(w.zeitpunkt) AS datum, COUNT(*) AS anzahl, SUM(w.programm_id) AS umsatz FROM waschvorgang w WHERE DATE(w.zeitpunkt) = '2026-11-27' GROUP BY w.anlage_id, DATE(w.zeitpunkt)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT w.anlage_id, DATE(w.zeitpunkt) AS datum, COUNT(*) AS anzahl, SUM(p.preis) AS umsatz",
+       "FROM waschvorgang w JOIN programm p ON p.programm_id = w.programm_id",
+       "WHERE DATE(w.zeitpunkt) = '2026-11-27'",
+       "GROUP BY w.anlage_id, DATE(w.zeitpunkt);",
+       "Ergebnis: Anlage 1 mit 4 Vorgängen und 57,90 Euro (Vorgang 108 um 23:58 Uhr gehört noch zum 27.11.), Anlage 2 mit 2 Vorgängen und 29,00 Euro."
+      ],
+      "hinweise": [
+       {
+        "text": "Verbund mit programm für den Preis",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung über DATE(zeitpunkt)",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung je Anlage mit COUNT und SUM",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Bedingung WHERE zeitpunkt = '2026-11-27' keine Zeile findet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "zeitpunkt enthält auch die Uhrzeit, z. B. '2026-11-27 08:12'. Der Text ist nie genau gleich '2026-11-27'; verglichen werden muss der Datumsteil DATE(zeitpunkt) oder ein Bereich vom 27. bis vor den 28."
+      ],
+      "hinweise": [
+       {
+        "text": "Uhrzeit im Text, nie gleich dem reinen Datum, Datumsteil oder Bereich nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Abfrage, die für November 2026 den Ort jeder Anlage und ihren durchschnittlichen Tagesumsatz (Spalte mittel, zwei Nachkommastellen) aus tageswert ausgibt, nur für Anlagen mit einem Durchschnitt unter 900 Euro, aufsteigend nach dem Durchschnitt sortiert."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.ort, ROUND(AVG(t.umsatz), 2) AS mittel FROM tageswert t JOIN anlage a ON a.anlage_id = t.anlage_id WHERE t.datum BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY a.anlage_id, a.ort HAVING AVG(t.umsatz) < 900 ORDER BY mittel",
+       "reihenfolge": true,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT a.ort, ROUND(AVG(t.umsatz), 2) AS mittel FROM tageswert t JOIN anlage a ON a.anlage_id = t.anlage_id GROUP BY a.anlage_id, a.ort HAVING AVG(t.umsatz) < 900 ORDER BY mittel",
+        "SELECT a.ort, ROUND(AVG(t.umsatz), 2) AS mittel FROM tageswert t JOIN anlage a ON a.anlage_id = t.anlage_id WHERE t.datum BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY a.anlage_id, a.ort HAVING AVG(t.umsatz) < 900 ORDER BY mittel DESC",
+        "SELECT a.ort, AVG(t.umsatz) AS mittel FROM tageswert t JOIN anlage a ON a.anlage_id = t.anlage_id WHERE t.datum BETWEEN '2026-11-01' AND '2026-11-30' GROUP BY a.anlage_id, a.ort HAVING AVG(t.umsatz) < 900 ORDER BY mittel"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT a.ort, ROUND(AVG(t.umsatz), 2) AS mittel",
+       "FROM tageswert t JOIN anlage a ON a.anlage_id = t.anlage_id",
+       "WHERE t.datum BETWEEN '2026-11-01' AND '2026-11-30'",
+       "GROUP BY a.anlage_id, a.ort HAVING AVG(t.umsatz) < 900",
+       "ORDER BY mittel;",
+       "Ergebnis: Gewerbehof 670,00; Seepark 825,13; Bahnhofstraße 880,00."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitraum November in WHERE",
+        "punkte": 1
+       },
+       {
+        "text": "Bedingung auf den Durchschnitt in HAVING",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Tage dieser Durchschnitt nicht enthält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "tageswert hat nur Zeilen für Tage mit mindestens einem Waschvorgang. Tage, an denen eine Anlage geschlossen oder defekt war, fehlen ganz und ziehen den Durchschnitt nicht nach unten."
+      ],
+      "hinweise": [
+       {
+        "text": "Tage ohne Waschvorgang (geschlossen, defekt) fehlen, Durchschnitt zu hoch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "ergaenzen",
+      "text": [
+       "Zum 01.12.2026 steigen alle Preise um 6 %. Ergänzen Sie die neuen Preise, gerundet auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Programm",
+        "neuer Preis in Euro"
+       ],
+       "zeilen": [
+        [
+         "Basis",
+         {
+          "loesung": [
+           "9,54",
+           "9,54 Euro",
+           "9,54Euro",
+           "9,54 €",
+           "9,54€",
+           "9.54",
+           "9.54 Euro",
+           "9.54Euro",
+           "9.54 €",
+           "9.54€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Komfort",
+         {
+          "loesung": [
+           "15,37",
+           "15,37 Euro",
+           "15,37Euro",
+           "15,37 €",
+           "15,37€",
+           "15.37",
+           "15.37 Euro",
+           "15.37Euro",
+           "15.37 €",
+           "15.37€"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Premium",
+         {
+          "loesung": [
+           "21,09",
+           "21,09 Euro",
+           "21,09Euro",
+           "21,09 €",
+           "21,09€",
+           "21.09",
+           "21.09 Euro",
+           "21.09Euro",
+           "21.09 €",
+           "21.09€"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "9,00 · 1,06 = 9,54; 14,50 · 1,06 = 15,37; 19,90 · 1,06 = 21,094, gerundet 21,09 Euro."
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "tageswert wird bei Fehlern gelegentlich komplett neu aus waschvorgang und programm erzeugt. Erläutern Sie, welches Qualitätsproblem nach der Preisänderung dabei entsteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Bei der Neuberechnung werden auch alte Waschvorgänge mit den neuen Preisen bewertet. Die Umsätze vor dem 01.12. steigen dadurch nachträglich um 6 % und stimmen nicht mehr mit den tatsächlich kassierten Beträgen überein."
+      ],
+      "hinweise": [
+       {
+        "text": "alte Vorgänge mit neuen Preisen, Umsätze nachträglich falsch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Änderung am Datenmodell, die dieses Problem verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Der zum Zeitpunkt des Waschvorgangs gültige Preis wird in waschvorgang mitgespeichert. Alternativ erhält programm eine Preishistorie mit gültig_ab und gültig_bis, und die Abfrage wählt den Preis zum zeitpunkt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Änderung mit Beschreibung, z. B. Preis im Vorgang speichern oder Preishistorie mit Gültigkeit",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
