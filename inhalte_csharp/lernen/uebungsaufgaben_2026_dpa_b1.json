@@ -49478,6 +49478,1446 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b1_u490",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 490,
+   "firma": "Molkerei Kleeried",
+   "ausgangssituation": [
+    "Die Molkerei Kleeried füllt Joghurt in Becher mit 500 g Nennfüllmenge, 40.000 Becher je Tag an 250 Produktionstagen im Jahr. Für Fertigpackungen gilt: Der Mittelwert der Füllmenge darf nicht unter 500 g liegen, und höchstens 2 % der Becher dürfen weniger als 485 g enthalten.",
+    "Um sicherzugehen, ist die Abfüllanlage auf 506 g eingestellt. Ein Kilogramm Joghurt kostet in der Herstellung 2,40 €. Die Produktionsleitung überlegt, den Sollwert auf 502 g zu senken (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Stichprobe von 50 Bechern bei Sollwert 506 g",
+     "spalten": [
+      "Kennwert",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Mittelwert",
+       "506 g"
+      ],
+      [
+       "leichtester Becher",
+       "486 g"
+      ],
+      [
+       "schwerster Becher",
+       "521 g"
+      ],
+      [
+       "Becher unter 490 g",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kosten der Überfüllung von Joghurtbechern einer Molkerei berechnen und den Sollwert der Abfüllung prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Kosten der Überfüllung berechnen und den Vorschlag bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: warum die Molkerei überhaupt über 500 g abfüllt und warum das Geld kostet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Füllmengen streuen; damit der Mittelwert sicher nicht unter 500 g fällt und kaum Becher unter 485 g liegen, wird mit Sicherheitsabstand abgefüllt.",
+       "Jedes Gramm über der Nennfüllmenge wird verschenkt, weil der Becher zum Preis für 500 g verkauft wird.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Punkt, z. B. Sicherheitsabstand wegen Streuung und Vorschriften",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterter Punkt, z. B. Mehrmenge wird nicht bezahlt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Joghurtmenge in kg, die pro Jahr über die Nennfüllmenge hinaus abgefüllt wird."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 60000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 g · 40.000 Becher · 250 Tage = 60.000.000 g = 60.000 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "Mehrmenge je Becher 6 g",
+        "punkte": 1
+       },
+       {
+        "text": "Becher pro Jahr 40.000 · 250",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung von g in kg",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten dieser Überfüllung pro Jahr in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 55.000 kg. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 144000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 132000.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 55.000 kg."
+      },
+      "loesung": [
+       "60.000 kg · 2,40 € = 144.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Menge mal Kosten je kg",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, wie viel Geld in € pro Jahr frei würde, wenn der Sollwert von 506 g auf 502 g gesenkt wird. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 96000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4 g · 40.000 · 250 = 40.000.000 g = 40.000 kg; 40.000 kg · 2,40 € = 96.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Senkung um 4 g je Becher auf die Jahresmenge",
+        "punkte": 1
+       },
+       {
+        "text": "bewertet mit 2,40 € je kg",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Anlage 1, ob der Sollwert ohne weitere Maßnahme auf 502 g gesenkt werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: Die Becher streuen von 486 g bis 521 g. Wird alles um 4 g leichter, liegt der leichteste Becher bei 482 g, und die drei Becher unter 490 g rutschen in die Nähe oder unter 485 g. Zuerst muss die Streuung kleiner werden."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, Streuung zu groß, leichteste Becher fallen unter 485 g",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, mit denen die Streuung der Füllmenge kleiner wird."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jeder Becher wird nach dem Füllen gewogen; die Waage meldet die Abweichung an die Füllanlage zurück, die die Dosierung laufend nachregelt.",
+       "Die Füllköpfe werden regelmäßig gereinigt und kalibriert, weil Ablagerungen und Verschleiß einzelne Köpfe ungenau machen.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig beschriebene Maßnahme, z. B. Kontrollwaage mit Rückmeldung an die Dosierung",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig beschriebene Maßnahme, z. B. Wartung und Kalibrierung der Füllköpfe",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u491",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 491,
+   "firma": "Futterversand Hirsebühl",
+   "ausgangssituation": [
+    "Der Futterversand Hirsebühl verschickt Tierfutter im Abo. Zu Quartalsbeginn hatte er 2.000 Abo-Kunden; im Quartal kündigten 150 Kunden, 300 kamen neu hinzu. Je Kunde und Quartal erzielt er 36,00 € Deckungsbeitrag.",
+    "Das Marketing schlägt ein Treueprogramm vor. Es kostet 6,00 € je Kunde und Quartal und soll die Kündigungsquote auf 5 % je Quartal senken. Vereinfacht gilt: Kundenlebensdauer in Quartalen = 1 / Kündigungsquote (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Werte des letzten Quartals",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Kunden zu Quartalsbeginn",
+       "2.000"
+      ],
+      [
+       "Kündigungen",
+       "150"
+      ],
+      [
+       "neue Kunden",
+       "300"
+      ],
+      [
+       "Deckungsbeitrag je Kunde und Quartal",
+       "36,00 €"
+      ],
+      [
+       "Kosten des Treueprogramms je Kunde und Quartal",
+       "6,00 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kündigungsquote, Kundenlebensdauer und Kundenwert eines Futter-Abos berechnen und ein Treueprogramm bewerten",
+    "punkte": 24,
+    "einleitung": [
+     "Sie sollen den Wert eines Kunden heute und mit dem Treueprogramm berechnen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Kunden am Quartalsende (Anlage 1)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Kunden",
+       "ergebnis": 2150,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2.000 − 150 + 300 = 2.150 Kunden"
+      ],
+      "hinweise": [
+       {
+        "text": "Kündigungen abgezogen, Neukunden addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kündigungsquote bezogen auf den Anfangsbestand in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 7.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "150 / 2.000 = 7,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Kündigungen durch Anfangsbestand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Kundenlebensdauer in Quartalen. Runden Sie auf zwei Nachkommastellen. Falls Sie ab) nicht lösen konnten, rechnen Sie mit einer Kündigungsquote von 8 %."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Quartale",
+       "ergebnis": 13.33,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 12.50
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit einer Kündigungsquote von 8 %."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 / 0,075 = 13,33 Quartale"
+      ],
+      "hinweise": [
+       {
+        "text": "Quote als Dezimalzahl",
+        "punkte": 1
+       },
+       {
+        "text": "1 geteilt durch die Quote",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Kundenwert heute als Deckungsbeitrag über die Kundenlebensdauer in €; rechnen Sie mit der ungerundeten Lebensdauer. Falls Sie b) nicht lösen konnten, rechnen Sie mit 12,50 Quartalen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 480.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 450.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Falls Sie b) nicht lösen konnten, rechnen Sie mit 12,50 Quartalen."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "36,00 € · 13,333 = 36,00 € / 0,075 = 480,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Deckungsbeitrag je Quartal mal Lebensdauer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Kundenwert mit dem Treueprogramm in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 600.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Deckungsbeitrag 36,00 € − 6,00 € = 30,00 € je Quartal; Lebensdauer 1 / 0,05 = 20 Quartale; 30,00 € · 20 = 600,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Deckungsbeitrag nach Programmkosten",
+        "punkte": 1
+       },
+       {
+        "text": "Lebensdauer bei 5 %",
+        "punkte": 1
+       },
+       {
+        "text": "Produkt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob der Versand das Treueprogramm einführen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: Jeder Kunde bringt mit dem Programm 600,00 € statt 480,00 €, obwohl der Deckungsbeitrag je Quartal sinkt. Der Vorteil hängt aber daran, dass die Kündigungsquote wirklich auf 5 % fällt; das sollte zuerst in einer Testgruppe geprüft werden."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, höherer Kundenwert, Annahme 5 % zuerst prüfen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen der vereinfachten Formel für die Kundenlebensdauer."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sie unterstellt eine gleichbleibende Kündigungsquote; tatsächlich kündigen neue Kunden oft früh, treue Kunden kaum noch.",
+       "Ein Euro in fünf Jahren zählt in der Formel wie ein Euro heute, und Preisänderungen beim Futter oder beim Abo bleiben unberücksichtigt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterte Grenze, z. B. gleichbleibende Quote unterstellt",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläuterte Grenze, z. B. späteres Geld zählt wie heutiges, Preise fest",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u492",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 492,
+   "firma": "Stadtwerke Kamillenbach",
+   "ausgangssituation": [
+    "Die Stadtwerke Kamillenbach betreiben einen Windpark mit 12 Anlagen. Aus der Wartungshistorie ist bekannt: Je Anlage und Jahr tritt mit 8 % Wahrscheinlichkeit ein Getriebeschaden auf. Ein ungeplanter Schaden kostet 150.000,00 € Reparatur und führt zu 30 Tagen Stillstand mit 1.200,00 € entgangenem Erlös je Tag.",
+    "Ein Anbieter bietet eine Zustandsüberwachung mit Schwingungssensoren an (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Angebot Zustandsüberwachung",
+     "spalten": [
+      "Angabe",
+      "Wert"
+     ],
+     "zeilen": [
+      [
+       "Anteil früh erkannter Schäden",
+       "75 %"
+      ],
+      [
+       "Kosten eines früh erkannten Schadens (mit kurzem Stillstand)",
+       "40.000,00 €"
+      ],
+      [
+       "Sensoren für alle Anlagen",
+       "120.000,00 €, Nutzung 6 Jahre"
+      ],
+      [
+       "Betrieb je Anlage und Jahr",
+       "2.500,00 €"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erwartete Schadenkosten eines Windparks mit und ohne Zustandsüberwachung der Getriebe vergleichen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die erwarteten Kosten pro Jahr mit und ohne Überwachung vergleichen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Zahl der Getriebeschäden pro Jahr. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Schäden",
+       "ergebnis": 0.96,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 0,08 = 0,96 Schäden"
+      ],
+      "hinweise": [
+       {
+        "text": "Anlagen mal Wahrscheinlichkeit",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten eines ungeplanten Schadens einschließlich entgangenem Erlös in €. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 186000.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "150.000,00 € + 30 · 1.200,00 € = 150.000,00 € + 36.000,00 € = 186.000,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Stillstandserlös addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwarteten Schadenkosten pro Jahr ohne Überwachung in €. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 1,20 Schäden pro Jahr und 180.000,00 € je ungeplantem Schaden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 178560.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 216000.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 1,20 Schäden pro Jahr und 180.000,00 € je ungeplantem Schaden."
+      },
+      "loesung": [
+       "0,96 · 186.000,00 € = 178.560,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "erwartete Schäden mal Kosten je Schaden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwarteten Kosten pro Jahr mit Überwachung in €, einschließlich Betrieb und der auf sechs Jahre verteilten Sensorkosten (Anlage 1). Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 1,20 Schäden pro Jahr und 180.000,00 € je ungeplantem Schaden. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 123440.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 140000.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 1,20 Schäden pro Jahr und 180.000,00 € je ungeplantem Schaden."
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "früh erkannt 0,96 · 0,75 = 0,72 Schäden · 40.000,00 € = 28.800,00 €; unerkannt 0,24 · 186.000,00 € = 44.640,00 €; Betrieb 12 · 2.500,00 € = 30.000,00 €; Sensoren 120.000,00 € / 6 = 20.000,00 €; zusammen 123.440,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "früh erkannte Schäden",
+        "punkte": 1
+       },
+       {
+        "text": "deren Kosten",
+        "punkte": 1
+       },
+       {
+        "text": "unerkannte Schäden mit vollen Kosten",
+        "punkte": 1
+       },
+       {
+        "text": "Betrieb aller Anlagen",
+        "punkte": 1
+       },
+       {
+        "text": "Sensorkosten auf sechs Jahre verteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob die Stadtwerke die Zustandsüberwachung einführen sollten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ja: Die erwarteten Kosten sinken von 178.560,00 € auf 123.440,00 € pro Jahr, obwohl Betrieb und Sensoren bezahlt werden. Zusätzlich werden lange Stillstände planbar."
+      ],
+      "hinweise": [
+       {
+        "text": "ja, erwartete Kosten deutlich niedriger, Stillstände planbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen dieser Rechnung mit Erwartungswerten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei 12 Anlagen tritt in einem Jahr kein, ein oder mehrere Schäden auf; die 0,96 Schäden sind ein Durchschnitt über viele Jahre, das einzelne Jahr kann stark abweichen.",
+       "Die Erkennungsrate von 75 % ist eine Angabe des Anbieters; ist sie niedriger, schrumpft der Vorteil schnell.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterte Grenze, z. B. Erwartungswert ist ein Durchschnitt, einzelne Jahre weichen ab",
+        "punkte": 3
+       },
+       {
+        "text": "je richtig erläuterte Grenze, z. B. Erkennungsrate ist eine unsichere Herstellerangabe",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u493",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 493,
+   "firma": "Werkskantine Rainfarnfurt",
+   "ausgangssituation": [
+    "Die Werkskantine Rainfarnfurt lässt die Zahl der Hauptgerichte jeden Tag von einem Prognosemodell vorhersagen; gekocht wird genau die Prognose. Eine übrige Portion wird entsorgt und kostet 2,40 € Wareneinsatz. Fehlt eine Portion, wird ein Ersatzgericht ausgegeben, das 1,50 € mehr kostet.",
+    "Anlage 1 zeigt eine typische Woche. Die Küchenleitung schlägt vor, künftig jeden Tag 20 Portionen weniger zu kochen als vorhergesagt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Prognose und Ausgabe einer Woche",
+     "spalten": [
+      "Tag",
+      "Prognose",
+      "tatsächlich ausgegeben"
+     ],
+     "zeilen": [
+      [
+       "Montag",
+       "820",
+       "800"
+      ],
+      [
+       "Dienstag",
+       "760",
+       "800"
+      ],
+      [
+       "Mittwoch",
+       "900",
+       "880"
+      ],
+      [
+       "Donnerstag",
+       "640",
+       "600"
+      ],
+      [
+       "Freitag",
+       "700",
+       "720"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verzerrung einer Essensprognose erkennen und einen Abschlag mit verschiedenen Kosten für zu viele und zu wenige Portionen bewerten",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die Prognose auf eine Verzerrung prüfen und den Vorschlag bewerten."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die mittlere Abweichung der Prognose mit Vorzeichen (Prognose minus Ausgabe) in Portionen (Anlage 1)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Portionen",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(+20 − 40 + 20 + 40 − 20) / 5 = 20 / 5 = 4 Portionen"
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichungen mit Vorzeichen",
+        "punkte": 1
+       },
+       {
+        "text": "Summe durch 5 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was das Ergebnis über die Prognose aussagt und warum es allein die Genauigkeit nicht zeigt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein positiver Wert heißt, dass das Modell im Mittel leicht zu viel vorhersagt; mit 4 Portionen ist die Verzerrung klein.",
+       "Positive und negative Fehler heben sich auf; an einzelnen Tagen liegt die Prognose trotzdem bis zu 40 Portionen daneben.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterter Punkt, z. B. leichte Überschätzung im Mittel",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterter Punkt, z. B. Fehler heben sich auf, Einzeltage weichen stark ab",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Woche für übrige Portionen und für fehlende Portionen in € (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kostenart",
+        "Kosten in €"
+       ],
+       "zeilen": [
+        [
+         "übrige Portionen",
+         {
+          "loesung": [
+           "192,00",
+           "192,00 €",
+           "192,00€",
+           "192,00 Euro",
+           "192,00Euro",
+           "192,00 EUR",
+           "192,00EUR",
+           "192.00",
+           "192.00 €",
+           "192.00€",
+           "192.00 Euro",
+           "192.00Euro",
+           "192.00 EUR",
+           "192.00EUR",
+           "192",
+           "192 €",
+           "192€",
+           "192 Euro",
+           "192Euro",
+           "192 EUR",
+           "192EUR"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "fehlende Portionen",
+         {
+          "loesung": [
+           "90,00",
+           "90,00 €",
+           "90,00€",
+           "90,00 Euro",
+           "90,00Euro",
+           "90,00 EUR",
+           "90,00EUR",
+           "90.00",
+           "90.00 €",
+           "90.00€",
+           "90.00 Euro",
+           "90.00Euro",
+           "90.00 EUR",
+           "90.00EUR",
+           "90",
+           "90 €",
+           "90€",
+           "90 Euro",
+           "90Euro",
+           "90 EUR",
+           "90EUR"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "übrig: Montag 20, Mittwoch 20, Donnerstag 40 = 80 Portionen · 2,40 € = 192,00 €",
+       "fehlend: Dienstag 40, Freitag 20 = 60 Portionen · 1,50 € = 90,00 €"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Kosten der Woche in €, wenn jeden Tag 20 Portionen weniger gekocht werden als vorhergesagt. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 198.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "gekocht 800, 740, 880, 620, 680; übrig nur Donnerstag 20 · 2,40 € = 48,00 €; fehlend Dienstag 60 und Freitag 40 = 100 · 1,50 € = 150,00 €; zusammen 198,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "neue Mengen gegen Ausgabe",
+        "punkte": 1
+       },
+       {
+        "text": "übrige Portionen bewertet",
+        "punkte": 1
+       },
+       {
+        "text": "fehlende Portionen bewertet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, ob die Kantine den Abschlag einführen sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Rechnerisch ja: Die Wochenkosten sinken von 282,00 € auf 198,00 €, weil eine übrige Portion teurer ist als eine fehlende. Aber an 100 statt 60 Portionen fehlt das Wunschgericht; die Kantine sollte die Zufriedenheit der Gäste beobachten."
+      ],
+      "hinweise": [
+       {
+        "text": "rechnerisch günstiger, aber mehr Gäste ohne Wunschgericht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Einflussgrößen, die das Prognosemodell berücksichtigen sollte."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wochentag",
+       "Wetter",
+       "beliebtes oder unbeliebtes Gericht auf dem Speiseplan",
+       "Ferien und Brückentage",
+       "Zahl der anwesenden Mitarbeitenden",
+       "Veranstaltungen im Werk",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b1_u494",
+   "fachrichtung": "dpa",
+   "bereich": "b1",
+   "thema": "Qualitäts- und Wirtschaftlichkeitskontrolle",
+   "herkunft": 494,
+   "firma": "Möbelwerke Borretschtal GmbH",
+   "ausgangssituation": [
+    "Die Möbelwerke Borretschtal GmbH haben zwei Werke mit eigener IT-Abteilung. Die Geschäftsführung will wissen, welches Werk wirtschaftlicher arbeitet. Im Werk Süd arbeiten Konstruktion und Produktionsplanung an aufwendigen CAD-Arbeitsplätzen, im Werk Nord überwiegen Büroarbeitsplätze und einfache Terminals in der Fertigung (Anlage 1).",
+    "Damit verschiedene Arbeitsplätze vergleichbar werden, rechnet das Controlling mit Äquivalenzziffern (Anlage 2)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Jahreswerte der Werke",
+     "spalten": [
+      "Werk",
+      "IT-Kosten",
+      "Büroarbeitsplätze",
+      "Terminals",
+      "CAD-Arbeitsplätze",
+      "Tickets"
+     ],
+     "zeilen": [
+      [
+       "Nord",
+       "360.000,00 €",
+       "240",
+       "80",
+       "0",
+       "2.400"
+      ],
+      [
+       "Süd",
+       "270.000,00 €",
+       "60",
+       "0",
+       "120",
+       "2.700"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Äquivalenzziffern je Arbeitsplatzart",
+     "spalten": [
+      "Art",
+      "Äquivalenzziffer"
+     ],
+     "zeilen": [
+      [
+       "Büroarbeitsplatz",
+       "1,0"
+      ],
+      [
+       "Terminal",
+       "0,5"
+      ],
+      [
+       "CAD-Arbeitsplatz",
+       "2,0"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "IT-Kosten zweier Werke eines Möbelherstellers mit Äquivalenzziffern fair vergleichen",
+    "punkte": 22,
+    "einleitung": [
+     "Sie sollen die IT-Kosten beider Werke vergleichbar machen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Werke die IT-Kosten je Arbeitsplatz und je Ticket in € (Anlage 1)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Werk",
+        "Kosten je Arbeitsplatz in €",
+        "Kosten je Ticket in €"
+       ],
+       "zeilen": [
+        [
+         "Nord",
+         {
+          "loesung": [
+           "1.125,00",
+           "1.125,00 €",
+           "1.125,00€",
+           "1.125,00 Euro",
+           "1.125,00Euro",
+           "1.125,00 EUR",
+           "1.125,00EUR",
+           "1125,00",
+           "1125,00 €",
+           "1125,00€",
+           "1125,00 Euro",
+           "1125,00Euro",
+           "1125,00 EUR",
+           "1125,00EUR",
+           "1125.00",
+           "1125.00 €",
+           "1125.00€",
+           "1125.00 Euro",
+           "1125.00Euro",
+           "1125.00 EUR",
+           "1125.00EUR",
+           "1.125",
+           "1.125 €",
+           "1.125€",
+           "1.125 Euro",
+           "1.125Euro",
+           "1.125 EUR",
+           "1.125EUR",
+           "1125",
+           "1125 €",
+           "1125€",
+           "1125 Euro",
+           "1125Euro",
+           "1125 EUR",
+           "1125EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "150,00",
+           "150,00 €",
+           "150,00€",
+           "150,00 Euro",
+           "150,00Euro",
+           "150,00 EUR",
+           "150,00EUR",
+           "150.00",
+           "150.00 €",
+           "150.00€",
+           "150.00 Euro",
+           "150.00Euro",
+           "150.00 EUR",
+           "150.00EUR",
+           "150",
+           "150 €",
+           "150€",
+           "150 Euro",
+           "150Euro",
+           "150 EUR",
+           "150EUR"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Süd",
+         {
+          "loesung": [
+           "1.500,00",
+           "1.500,00 €",
+           "1.500,00€",
+           "1.500,00 Euro",
+           "1.500,00Euro",
+           "1.500,00 EUR",
+           "1.500,00EUR",
+           "1500,00",
+           "1500,00 €",
+           "1500,00€",
+           "1500,00 Euro",
+           "1500,00Euro",
+           "1500,00 EUR",
+           "1500,00EUR",
+           "1500.00",
+           "1500.00 €",
+           "1500.00€",
+           "1500.00 Euro",
+           "1500.00Euro",
+           "1500.00 EUR",
+           "1500.00EUR",
+           "1.500",
+           "1.500 €",
+           "1.500€",
+           "1.500 Euro",
+           "1.500Euro",
+           "1.500 EUR",
+           "1.500EUR",
+           "1500",
+           "1500 €",
+           "1500€",
+           "1500 Euro",
+           "1500Euro",
+           "1500 EUR",
+           "1500EUR"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "100,00",
+           "100,00 €",
+           "100,00€",
+           "100,00 Euro",
+           "100,00Euro",
+           "100,00 EUR",
+           "100,00EUR",
+           "100.00",
+           "100.00 €",
+           "100.00€",
+           "100.00 Euro",
+           "100.00Euro",
+           "100.00 EUR",
+           "100.00EUR",
+           "100",
+           "100 €",
+           "100€",
+           "100 Euro",
+           "100Euro",
+           "100 EUR",
+           "100EUR"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nord: 360.000,00 € / 320 = 1.125,00 €; 360.000,00 € / 2.400 = 150,00 €",
+       "Süd: 270.000,00 € / 180 = 1.500,00 €; 270.000,00 € / 2.700 = 100,00 €"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die beiden Kennzahlen zu widersprüchlichen Aussagen führen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Je Arbeitsplatz wirkt Nord günstiger, je Ticket Süd. Die Arbeitsplätze sind aber nicht gleich aufwendig, und die Zahl der Tickets hängt davon ab, wie viel an den Arbeitsplätzen schiefgeht; beide Bezugsgrößen verzerren den Vergleich."
+      ],
+      "hinweise": [
+       {
+        "text": "Bezugsgrößen ungleich aufwendig, Kennzahlen zeigen in verschiedene Richtungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Werke die Zahl der Arbeitsplatzeinheiten mit den Äquivalenzziffern (Anlagen 1 und 2)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Werk",
+        "Arbeitsplatzeinheiten"
+       ],
+       "zeilen": [
+        [
+         "Nord",
+         {
+          "loesung": [
+           "280"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Süd",
+         {
+          "loesung": [
+           "300"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1",
+       "2"
+      ],
+      "loesung": [
+       "Nord: 240 · 1,0 + 80 · 0,5 + 0 · 2,0 = 280",
+       "Süd: 60 · 1,0 + 0 · 0,5 + 120 · 2,0 = 300"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für beide Werke die IT-Kosten je Arbeitsplatzeinheit in €. Falls Sie c) nicht lösen konnten, rechnen Sie mit 290 Einheiten für Nord und 310 Einheiten für Süd."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Werk",
+        "Kosten je Einheit in €"
+       ],
+       "zeilen": [
+        [
+         "Nord",
+         {
+          "loesung": [
+           "1.285,71",
+           "1.285,71 €",
+           "1.285,71€",
+           "1.285,71 Euro",
+           "1.285,71Euro",
+           "1.285,71 EUR",
+           "1.285,71EUR",
+           "1285,71",
+           "1285,71 €",
+           "1285,71€",
+           "1285,71 Euro",
+           "1285,71Euro",
+           "1285,71 EUR",
+           "1285,71EUR",
+           "1285.71",
+           "1285.71 €",
+           "1285.71€",
+           "1285.71 Euro",
+           "1285.71Euro",
+           "1285.71 EUR",
+           "1285.71EUR",
+           "1.241,38"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "Süd",
+         {
+          "loesung": [
+           "900,00",
+           "900,00 €",
+           "900,00€",
+           "900,00 Euro",
+           "900,00Euro",
+           "900,00 EUR",
+           "900,00EUR",
+           "900.00",
+           "900.00 €",
+           "900.00€",
+           "900.00 Euro",
+           "900.00Euro",
+           "900.00 EUR",
+           "900.00EUR",
+           "900",
+           "900 €",
+           "900€",
+           "900 Euro",
+           "900Euro",
+           "900 EUR",
+           "900EUR",
+           "870,97",
+           "870.97",
+           "870,97 €",
+           "870,97€",
+           "870,97 Euro",
+           "870,97Euro",
+           "870,97 EUR",
+           "870,97EUR",
+           "870.97 €",
+           "870.97€",
+           "870.97 Euro",
+           "870.97Euro",
+           "870.97 EUR",
+           "870.97EUR"
+          ],
+          "punkte": 2
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nord: 360.000,00 € / 280 = 1.285,71 €",
+       "Süd: 270.000,00 € / 300 = 900,00 €"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihren Ergebnissen, welches Werk wirtschaftlicher arbeitet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Süd: Berücksichtigt man den höheren Aufwand der CAD-Arbeitsplätze, kostet eine Arbeitsplatzeinheit dort 900,00 € statt 1.285,71 € in Nord. Der einfache Wert je Arbeitsplatz hatte Nord nur wegen der vielen billigen Terminals besser aussehen lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Süd, niedrigere Kosten je Einheit, Verzerrung durch Terminals erkannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Grenzen des Vergleichs mit Äquivalenzziffern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Ziffern sind Schätzungen; wer sie festlegt, bestimmt das Ergebnis mit, z. B. wäre CAD mit 1,5 statt 2,0 der Vorsprung von Süd kleiner.",
+       "Unterschiede in Leistung und Qualität der IT, z. B. Antwortzeiten oder Ausfälle, bleiben unberücksichtigt.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtig erläuterte Grenze, z. B. Ziffern sind gesetzte Schätzungen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtig erläuterte Grenze, z. B. Leistung und Qualität fehlen im Vergleich",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
