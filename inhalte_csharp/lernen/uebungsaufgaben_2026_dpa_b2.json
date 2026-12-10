@@ -28717,6 +28717,1436 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u590",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 590,
+   "firma": "Stadt Sonnwalden",
+   "ausgangssituation": [
+    "Die Stadt Sonnwalden betreibt 14 Parkhäuser. Die Zahl freier Plätze wird alle 5 Minuten gemessen. Bisher veröffentlicht die Stadt einmal im Monat einen PDF-Bericht. Entwickler einer Park-App und ein Verkehrsplanungsbüro möchten die Daten laufend nutzen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Diskutierte Bereitstellungen",
+     "zeilen": [
+      "B1: PDF-Bericht wie bisher",
+      "B2: Excel-Datei zum Download",
+      "B3: CSV-Datei mit offener Spaltenbeschreibung",
+      "B4: JSON-LD-Schnittstelle (RDF), in der jedes Parkhaus eine eigene, dauerhafte Adresse (URI) hat"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Belegungsdaten städtischer Parkhäuser als Open Data mit Lizenz und Formatwahl veröffentlichen",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die diskutierten Bereitstellungen; alle stehen unter einer offenen Lizenz. Ein Messwert umfasst Parkhaus, Zeitpunkt, freie Plätze und Gesamtplätze und belegt etwa 120 Byte."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Einstufung im Fünf-Sterne-Modell für offene Daten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Bereitstellung",
+        "Sterne"
+       ],
+       "zeilen": [
+        [
+         "B1 PDF",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B2 Excel",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B3 CSV",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B4 JSON-LD mit URI",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B1: im Netz verfügbar, aber nicht maschinenlesbar. B2: strukturiert, aber herstellerabhängiges Format.",
+       "B3: strukturiert in offenem Format. B4: offener W3C-Standard (RDF) mit eigener URI je Objekt."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum B3 einen Stern mehr erhält als B2."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Beide sind strukturiert und maschinenlesbar. CSV ist aber ein offenes, nicht proprietäres Format, das jedes Programm ohne bestimmte Software lesen kann; Excel ist ein herstellerabhängiges Format."
+      ],
+      "hinweise": [
+       {
+        "text": "CSV offen und herstellerunabhängig, Excel proprietär",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was für den fünften Stern zusätzlich nötig wäre."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Daten müssten mit anderen Daten verknüpft sein (Linked Data), z. B. jedes Parkhaus mit den Haltestellen des Nahverkehrs über deren URI."
+      ],
+      "hinweise": [
+       {
+        "text": "Verknüpfung mit anderen Daten über URIs (Linked Data)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum eine Lizenz für die Wiederverwendbarkeit nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ohne Lizenz ist rechtlich unklar, ob und wie die Daten genutzt werden dürfen; eine Firma wie der App-Entwickler würde sie dann nicht einsetzen. Eine Lizenz legt Rechte und Pflichten eindeutig fest."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Lizenz rechtlich unklar, Lizenz legt Rechte und Pflichten fest",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei geeignete offene Lizenzen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datenlizenz Deutschland Namensnennung 2.0",
+       "Datenlizenz Deutschland Zero 2.0",
+       "Creative Commons CC BY 4.0",
+       "CC0"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie fünf Metadaten, die die Stadt im Open-Data-Portal angeben sollte."
+      ],
+      "punkte": 5,
+      "angaben": 5,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Titel",
+       "Beschreibung",
+       "Herausgeber mit Kontakt",
+       "Lizenz",
+       "Aktualisierungsrhythmus",
+       "Zeitraum der Daten",
+       "räumlicher Bezug",
+       "Format",
+       "Beschreibung der Felder mit Einheiten"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Messwerte je Tag für alle Parkhäuser."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Messwerte",
+       "ergebnis": 4032,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "24 · 60 / 5 = 288 Messungen je Parkhaus und Tag; 14 · 288 = 4 032 Messwerte"
+      ],
+      "hinweise": [
+       {
+        "text": "288 Messungen je Parkhaus und Tag",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Messwerte je Jahr bei 365 Tagen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Messwerte",
+       "ergebnis": 1471680,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4 032 · 365 = 1 471 680 Messwerte"
+      ],
+      "hinweise": [
+       {
+        "text": "Tageswert mal 365",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den jährlichen Speicherbedarf in MB (1 MB = 1 000 000 Byte). Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 176.6,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 471 680 · 120 Byte = 176 601 600 Byte, also rund 176,6 MB je Jahr.",
+       "Die Datenmenge ist klein, ein Archiv aller Jahre kann ohne Weiteres angeboten werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Messwerte je Jahr mal 120 Byte",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u591",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 591,
+   "firma": "Bäckerei Mohnblume",
+   "ausgangssituation": [
+    "Die Bäckerei Mohnblume hat sechs Filialen. Die Tagesumsätze stehen in einer gemeinsamen Tabelle. Filialleitungen sollen künftig selbst Auswertungen machen, aber nur für ihre eigenen Filialen. Eine Bezirksleiterin betreut zwei Filialen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Tabellen umsatz und benutzer_filiale",
+     "spalten": [
+      "Tabelle",
+      "Spalte 1",
+      "Spalte 2",
+      "Spalte 3"
+     ],
+     "zeilen": [
+      [
+       "umsatz",
+       "filiale_nr",
+       "datum",
+       "betrag"
+      ],
+      [
+       "umsatz",
+       "1",
+       "2026-09-07",
+       "1820.40"
+      ],
+      [
+       "umsatz",
+       "2",
+       "2026-09-07",
+       "2110.00"
+      ],
+      [
+       "umsatz",
+       "5",
+       "2026-09-07",
+       "1475.60"
+      ],
+      [
+       "umsatz",
+       "2",
+       "2026-09-08",
+       "1990.50"
+      ],
+      [
+       "umsatz",
+       "5",
+       "2026-09-08",
+       "1530.40"
+      ],
+      [
+       "umsatz",
+       "3",
+       "2026-09-08",
+       "2400.00"
+      ],
+      [
+       "benutzer_filiale",
+       "benutzer",
+       "filiale_nr",
+       ""
+      ],
+      [
+       "benutzer_filiale",
+       "krause",
+       "1",
+       ""
+      ],
+      [
+       "benutzer_filiale",
+       "lehmann",
+       "2",
+       ""
+      ],
+      [
+       "benutzer_filiale",
+       "lehmann",
+       "5",
+       ""
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Filialleitungen einer Bäckereikette über eine View nur eigene Umsätze sehen lassen",
+    "punkte": 20,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabelle umsatz und die Zuordnung der Benutzer zu Filialen in der Tabelle benutzer_filiale. Die Funktion CURRENT_USER liefert den Namen des angemeldeten Benutzers."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Arten der Zugriffsbeschränkung auf Spaltenebene und auf Zeilenebene."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Spaltenebene: Bestimmte Merkmale werden verborgen, z. B. Gehälter oder Kreditlimits.",
+       "Zeilenebene: Bestimmte Datensätze werden verborgen, z. B. Umsätze fremder Filialen."
+      ],
+      "hinweise": [
+       {
+        "text": "Spaltenebene: Merkmale verborgen",
+        "punkte": 2
+       },
+       {
+        "text": "Zeilenebene: Datensätze verborgen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Art die Bäckerei braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zeilenebene: Alle Spalten dürfen gesehen werden, aber nur die Datensätze der eigenen Filialen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilenebene, alle Spalten erlaubt, nur eigene Filialen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Anweisung für eine View v_mein_umsatz, die jedem angemeldeten Benutzer nur die Zeilen seiner Filialen zeigt."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE VIEW v_mein_umsatz AS",
+       "SELECT u.filiale_nr, u.datum, u.betrag",
+       "FROM umsatz u",
+       "JOIN benutzer_filiale bf ON bf.filiale_nr = u.filiale_nr",
+       "WHERE bf.benutzer = CURRENT_USER;",
+       "Neue Zuordnungen werden nur in benutzer_filiale gepflegt, die View bleibt unverändert."
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE VIEW v_mein_umsatz AS SELECT",
+        "punkte": 1
+       },
+       {
+        "text": "Verbindung über filiale_nr mit benutzer_filiale",
+        "punkte": 2
+       },
+       {
+        "text": "Bedingung benutzer = CURRENT_USER",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem Ergebnis der Abfrage SELECT filiale_nr, SUM(betrag) FROM v_mein_umsatz GROUP BY filiale_nr ORDER BY filiale_nr; für die Benutzerin lehmann."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "filiale_nr",
+        "SUM(betrag)"
+       ],
+       "zeilen": [
+        [
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4100,50",
+           "4100.50",
+           "4100,5",
+           "4100.5",
+           "4 100,50",
+           "4.100,50"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3006,00",
+           "3006.00",
+           "3006",
+           "3 006,00",
+           "3.006,00"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "lehmann sieht die Filialen 2 und 5.",
+       "Filiale 2: 2 110,00 + 1 990,50 = 4 100,50. Filiale 5: 1 475,60 + 1 530,40 = 3 006,00."
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: welches Recht die Rolle der Filialleitungen erhält und auf welche Tabellen sie kein Recht erhalten darf."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Rolle erhält nur SELECT auf v_mein_umsatz.",
+       "Sie erhält kein Recht auf umsatz und benutzer_filiale, sonst könnte sie die View umgehen oder sich selbst weitere Filialen zuordnen; benutzer_filiale pflegt nur die Verwaltung."
+      ],
+      "hinweise": [
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. nur SELECT auf die View",
+        "punkte": 2
+       },
+       {
+        "text": "richtiger Punkt mit Beschreibung, z. B. kein Recht auf die Tabellen, sonst Umgehung oder Selbstzuordnung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u592",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 592,
+   "firma": "Betriebskrankenkasse Lindenbrunn",
+   "ausgangssituation": [
+    "Die Betriebskrankenkasse Lindenbrunn wertet Leistungsfälle aus. Die Tabelle leistung(fall_id, monat, bereich, betrag) enthält 80 Millionen Zeilen. Die Fachabteilung nutzt eine View v_monat_bereich, die Summen je Monat und Leistungsbereich bildet. Eine Abfrage der View dauert 14 Minuten; die View wird an einem Arbeitstag etwa 40 Mal abgefragt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Testdaten leistung",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "leistung",
+       "spalten": [
+        {
+         "name": "fall_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "monat",
+         "typ": "TEXT"
+        },
+        {
+         "name": "bereich",
+         "typ": "TEXT"
+        },
+        {
+         "name": "betrag",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "2026-08",
+         "Krankenhaus",
+         4200.0
+        ],
+        [
+         2,
+         "2026-08",
+         "Arznei",
+         85.2
+        ],
+        [
+         3,
+         "2026-08",
+         "Krankenhaus",
+         1800.0
+        ],
+        [
+         4,
+         "2026-09",
+         "Arznei",
+         42.8
+        ],
+        [
+         5,
+         "2026-09",
+         "Arznei",
+         120.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Langsames Monatsreporting einer Krankenkasse mit einer vorberechneten Tabelle beschleunigen",
+    "punkte": 22,
+    "einleitung": [
+     "Vorgeschlagen wird eine vorberechnete Tabelle (materialisierte Sicht) mv_monat_bereich(monat, bereich, faelle, summe), die jede Nacht in 18 Minuten neu aufgebaut wird. Eine Abfrage auf diese Tabelle dauert 3 Sekunden. Anlage 1 zeigt Testdaten."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer View und einer materialisierten Sicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine View speichert nur die Abfrage, die Daten werden bei jedem Zugriff neu berechnet. Eine materialisierte Sicht speichert das Ergebnis der Abfrage als Tabelle."
+      ],
+      "hinweise": [
+       {
+        "text": "View speichert nur die Abfrage, materialisierte Sicht das Ergebnis",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte: einen Vorteil und einen Nachteil der materialisierten Sicht."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Vorteil: sehr schnelle Abfragen",
+       "Nachteil: nur so aktuell wie der letzte Aufbau oder zusätzlicher Speicher"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Rechenzeit für die Abfragen mit der View in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 560,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 · 14 Minuten = 560 Minuten, also über 9 Stunden je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Abfragen je Tag mal Dauer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Rechenzeit mit der vorberechneten Tabelle einschließlich des nächtlichen Aufbaus in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 20,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 Minuten + 40 · 3 Sekunden = 18 Minuten + 2 Minuten = 20 Minuten je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Aufbau plus 40 Abfragen zu 3 Sekunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Nachteil bei der Aktualität für das Monatsreporting stört."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Das Monatsreporting betrachtet abgeschlossene Monate, ein Stand vom Vortag reicht völlig aus. Der Zeitpunkt des letzten Aufbaus sollte im Bericht angezeigt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "stört nicht, abgeschlossene Monate, Stand vom Vortag reicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Abfrage, mit der mv_monat_bereich befüllt wird (Spalten monat, bereich, faelle, summe)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe FROM leistung GROUP BY monat, bereich",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe FROM leistung GROUP BY bereich",
+        "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe FROM leistung GROUP BY monat"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT monat, bereich, COUNT(*) AS faelle, SUM(betrag) AS summe",
+       "FROM leistung",
+       "GROUP BY monat, bereich;",
+       "Ergebnis: 2026-08 Arznei 1 85.20; 2026-08 Krankenhaus 2 6000.00; 2026-09 Arznei 2 162.80."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach monat und bereich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Anweisungen für den nächtlichen Neuaufbau der Tabelle."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "BEGIN TRANSACTION;",
+       "DELETE FROM mv_monat_bereich;",
+       "INSERT INTO mv_monat_bereich (monat, bereich, faelle, summe)",
+       "SELECT monat, bereich, COUNT(*), SUM(betrag) FROM leistung GROUP BY monat, bereich;",
+       "COMMIT;"
+      ],
+      "hinweise": [
+       {
+        "text": "alten Inhalt löschen (DELETE)",
+        "punkte": 1
+       },
+       {
+        "text": "INSERT INTO … SELECT mit Gruppierung",
+        "punkte": 1
+       },
+       {
+        "text": "beides in einer Transaktion",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Fachabteilung Leserechte nur auf mv_monat_bereich und nicht auf leistung erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für das Reporting reichen die Summen. Die Einzelfälle in leistung sind Gesundheitsdaten der Versicherten und bleiben nach dem Grundsatz der Datenminimierung verborgen."
+      ],
+      "hinweise": [
+       {
+        "text": "Summen reichen, Einzelfälle sind Gesundheitsdaten, Datenminimierung",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u593",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 593,
+   "firma": "Hochschule am Schilfgraben",
+   "ausgangssituation": [
+    "Die Hochschule am Schilfgraben baut ein Data Warehouse für Studierenden- und Prüfungsdaten auf. Bisher arbeiten alle mit dem Konto des Administrators."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Schemata und Nutzergruppen",
+     "zeilen": [
+      "staging: Rohdaten aus dem Campus-Management-System, nächtlich geladen",
+      "kern: bereinigte und verknüpfte Tabellen",
+      "mart: aufbereitete Sichten für Berichte, z. B. Studienverlauf je Fach",
+      "Nutzergruppen: Mitarbeitende der Fakultäten (Berichte lesen, Rolle dwh_leser), Analyse-Team im Qualitätsmanagement (eigene Auswertungen, Rolle dwh_analyst), nächtlicher ETL-Prozess (Rolle dwh_etl), zwei Datenbankadministratoren"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rollenhierarchie für Staging, Kern und Data Marts im Data Warehouse einer Hochschule",
+    "punkte": 27,
+    "einleitung": [
+     "Anlage 1 zeigt die Schemata und die Nutzergruppen. Die SQL-Syntax entspricht PostgreSQL. Das Analyse-Team darf zusätzlich im Schema sandbox eigene Tabellen anlegen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was eine Rollenhierarchie ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Rolle erbt alle Rechte einer anderen Rolle und erhält zusätzliche Rechte. Rechte werden so nur einmal vergeben, Änderungen wirken auf alle erbenden Rollen."
+      ],
+      "hinweise": [
+       {
+        "text": "Rolle erbt Rechte einer anderen und erhält zusätzliche",
+        "punkte": 2
+       },
+       {
+        "text": "Rechte nur einmal vergeben, Änderung wirkt auf alle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der ETL-Prozess ein eigenes technisches Konto braucht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Er erhält genau die Schreibrechte, die er für das Laden braucht. Im Protokoll ist erkennbar, ob eine Änderung vom Ladeprozess oder von einer Person stammt, und das Passwort des Administrators steht nicht in Skripten."
+      ],
+      "hinweise": [
+       {
+        "text": "nur nötige Rechte, nachvollziehbar im Protokoll, kein Administratorpasswort in Skripten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisungen für die Rolle dwh_leser."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE ROLE dwh_leser;",
+       "GRANT USAGE ON SCHEMA mart TO dwh_leser;",
+       "GRANT SELECT ON ALL TABLES IN SCHEMA mart TO dwh_leser;"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE ROLE dwh_leser",
+        "punkte": 1
+       },
+       {
+        "text": "USAGE auf Schema mart",
+        "punkte": 1
+       },
+       {
+        "text": "SELECT auf alle Tabellen in mart",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisungen für die Rolle dwh_analyst, die auf dwh_leser aufbaut."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE ROLE dwh_analyst;",
+       "GRANT dwh_leser TO dwh_analyst;",
+       "GRANT USAGE ON SCHEMA kern TO dwh_analyst;",
+       "GRANT SELECT ON ALL TABLES IN SCHEMA kern TO dwh_analyst;",
+       "GRANT USAGE, CREATE ON SCHEMA sandbox TO dwh_analyst;"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE ROLE und GRANT dwh_leser TO dwh_analyst",
+        "punkte": 1
+       },
+       {
+        "text": "USAGE auf kern",
+        "punkte": 1
+       },
+       {
+        "text": "SELECT auf alle Tabellen in kern",
+        "punkte": 1
+       },
+       {
+        "text": "USAGE und CREATE auf sandbox",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisungen für die Rolle dwh_etl."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE ROLE dwh_etl;",
+       "GRANT USAGE ON SCHEMA staging, kern, mart TO dwh_etl;",
+       "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA staging, kern, mart TO dwh_etl;"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE ROLE dwh_etl",
+        "punkte": 1
+       },
+       {
+        "text": "USAGE auf staging, kern und mart",
+        "punkte": 1
+       },
+       {
+        "text": "SELECT, INSERT, UPDATE, DELETE auf alle Tabellen der drei Schemata",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum GRANT … ON ALL TABLES für Tabellen, die der ETL-Prozess nachts neu anlegt, nicht ausreicht."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "GRANT … ON ALL TABLES wirkt nur auf Tabellen, die schon vorhanden sind. Für künftige Tabellen werden Standardrechte vergeben, z. B.:",
+       "ALTER DEFAULT PRIVILEGES IN SCHEMA mart GRANT SELECT ON TABLES TO dwh_leser;"
+      ],
+      "hinweise": [
+       {
+        "text": "wirkt nur auf vorhandene Tabellen, für neue Standardrechte (ALTER DEFAULT PRIVILEGES)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Eine Analystin findet einen Fehler in einer Tabelle im Schema kern und möchte ihn direkt korrigieren. Begründen Sie, ob sie das tun sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Sie hat in kern zu Recht nur Leserechte. Eine direkte Korrektur würde beim nächsten Laden überschrieben und wäre nicht nachvollziehbar; sie meldet den Fehler, die Ursache wird in der Quelle oder in der ETL-Regel behoben."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: würde beim Laden überschrieben, nicht nachvollziehbar; Ursache in Quelle oder ETL beheben",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Ein Administrator möchte nachts manuelle Korrekturen mit dem Konto des ETL-Prozesses durchführen. Begründen Sie, ob das zulässig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Unter dem technischen Konto ist nicht erkennbar, welche Person geändert hat. Korrekturen erfolgen mit dem persönlichen Administratorkonto und werden dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "nein: Person nicht erkennbar, persönliches Konto und Dokumentation",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "beschreiben",
+      "text": [
+       "Eine studentische Hilfskraft soll für 14 Tage Berichte prüfen. Beschreiben Sie den Zugang, den sie erhält."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein persönliches Konto mit der Rolle dwh_leser und einem Ablaufdatum nach 14 Tagen; ein gemeinsames Konto oder Administratorrechte sind nicht zulässig."
+      ],
+      "hinweise": [
+       {
+        "text": "persönliches Konto",
+        "punkte": 1
+       },
+       {
+        "text": "Rolle dwh_leser",
+        "punkte": 1
+       },
+       {
+        "text": "Ablaufdatum nach 14 Tagen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u594",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 594,
+   "firma": "Hafenbetriebsgesellschaft Möwenkai",
+   "ausgangssituation": [
+    "Die Hafenbetriebsgesellschaft Möwenkai hat einen Datenkatalog eingeführt. Trotzdem fragen Mitarbeitende weiter per E-Mail nach Daten. Der Katalog protokolliert jede Suche mit Suchbegriff, Zahl der Treffer und ob ein Treffer angeklickt wurde."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Tabelle suche",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "suche",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "begriff",
+         "typ": "TEXT"
+        },
+        {
+         "name": "treffer",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "geklickt",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "liegezeit",
+         0,
+         0
+        ],
+        [
+         2,
+         "containerumschlag",
+         12,
+         1
+        ],
+        [
+         3,
+         "liegezeit",
+         0,
+         0
+        ],
+        [
+         4,
+         "kranstoerung",
+         3,
+         1
+        ],
+        [
+         5,
+         "schiffsanlauf",
+         8,
+         0
+        ],
+        [
+         6,
+         "liegedauer",
+         5,
+         1
+        ],
+        [
+         7,
+         "liegezeit",
+         0,
+         0
+        ],
+        [
+         8,
+         "stauplan",
+         0,
+         0
+        ],
+        [
+         9,
+         "containerumschlag",
+         12,
+         1
+        ],
+        [
+         10,
+         "stauplan",
+         0,
+         0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Erfolglose Suchen im Datenkatalog einer Hafengesellschaft auswerten und die Auffindbarkeit verbessern",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt einen Auszug aus dem Suchprotokoll. Im Katalog heißt der Datensatz zu den Liegezeiten der Schiffe „Liegedauer je Anlauf“."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Suchprotokolle eines Datenkatalogs Hinweise auf Mängel bei der Auffindbarkeit liefern."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Suchprotokoll zeigt, wonach Nutzer tatsächlich suchen und in welchen Worten. Suchen ohne Treffer oder ohne Klick zeigen, dass Nutzer etwas nicht finden."
+      ],
+      "hinweise": [
+       {
+        "text": "zeigt echte Suchbegriffe; ohne Treffer oder Klick wird etwas nicht gefunden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Ursachen für erfolglose Suchen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Datensatz existiert, ist aber anders benannt oder unzureichend beschrieben, z. B. fehlen Synonyme.",
+       "Der Datensatz ist im Katalog nicht erfasst oder existiert gar nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Ursache mit Beschreibung, z. B. anders benannt oder schlecht beschrieben, fehlende Synonyme",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Ursache mit Beschreibung, z. B. nicht erfasst oder nicht vorhanden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für den Anteil der Suchen ohne Treffer in Prozent, gerundet auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne FROM suche",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT ROUND(100.0 * SUM(CASE WHEN geklickt = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne FROM suche",
+        "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(DISTINCT begriff), 1) AS anteil_ohne FROM suche"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT ROUND(100.0 * SUM(CASE WHEN treffer = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS anteil_ohne",
+       "FROM suche;",
+       "Ergebnis: 5 von 10 Suchen, also 50.0 %."
+      ],
+      "hinweise": [
+       {
+        "text": "Zählung der Suchen mit treffer = 0 geteilt durch alle Suchen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für die Suchbegriffe ohne Treffer mit ihrer Häufigkeit, absteigend nach Häufigkeit sortiert."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT begriff, COUNT(*) AS anzahl FROM suche WHERE treffer = 0 GROUP BY begriff ORDER BY anzahl DESC",
+       "reihenfolge": true,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT begriff, COUNT(*) AS anzahl FROM suche GROUP BY begriff ORDER BY anzahl DESC",
+        "SELECT begriff, COUNT(*) AS anzahl FROM suche WHERE treffer = 0 GROUP BY begriff ORDER BY anzahl ASC"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT begriff, COUNT(*) AS anzahl",
+       "FROM suche",
+       "WHERE treffer = 0",
+       "GROUP BY begriff",
+       "ORDER BY anzahl DESC;",
+       "Ergebnis: liegezeit 3, stauplan 2."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter treffer = 0 und Gruppierung nach begriff",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für die Klickrate der Suchen mit mindestens einem Treffer in Prozent, gerundet auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche WHERE treffer > 0",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche",
+        "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate FROM suche WHERE treffer = 0"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT ROUND(100.0 * SUM(geklickt) / COUNT(*), 1) AS klickrate",
+       "FROM suche",
+       "WHERE treffer > 0;",
+       "Ergebnis: 4 von 5 Suchen mit Treffern, also 80.0 %; nur bei schiffsanlauf wurde kein Treffer angeklickt."
+      ],
+      "hinweise": [
+       {
+        "text": "nur Suchen mit treffer > 0",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, die die Auffindbarkeit im Katalog verbessern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zum Datensatz „Liegedauer je Anlauf“ werden Schlagworte und Synonyme wie „Liegezeit“ ergänzt, denn drei erfolglose Suchen meinten offensichtlich diesen Datensatz.",
+       "Für „Stauplan“ prüft der Data Steward, ob die Daten in einem System vorhanden sind; wenn ja, werden sie im Katalog erfasst, sonst wird der Bedarf an die Fachabteilung gemeldet.",
+       "Die Treffer zu „schiffsanlauf“ werden auf aussagekräftige Titel und Beschreibungen geprüft, weil niemand einen Treffer geöffnet hat. Das Suchprotokoll wird monatlich ausgewertet."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Synonym Liegezeit beim Datensatz Liegedauer ergänzen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Stauplan-Daten prüfen und erfassen oder Bedarf melden",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. Titel und Beschreibungen zu schiffsanlauf verbessern",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
