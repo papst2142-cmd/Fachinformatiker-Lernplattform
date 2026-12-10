@@ -33001,11 +33001,11 @@
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. je richtiger Schritt mit Beschreibung, z. B. dieselbe Bedingung zuerst als SELECT ausführen und die Treffer prüfen",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. dieselbe Bedingung zuerst als SELECT ausführen und die Treffer prüfen",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit Beschreibung, z. B. je richtiger Schritt mit Beschreibung, z. B. UPDATE in einer Transaktion ausführen und erst nach Vergleich der geänderten Zeilen COMMIT",
+        "text": "je richtiger Schritt mit Beschreibung, z. B. UPDATE in einer Transaktion ausführen und erst nach Vergleich der geänderten Zeilen COMMIT",
         "punkte": 2
        }
       ]
@@ -36135,7 +36135,7 @@
    "herkunft": 300,
    "firma": "Eventagentur Festwerk",
    "ausgangssituation": [
-    "Die Eventagentur Festwerk speichert Anmeldungen als JSON-Dokumente in einer Dokumentdatenbank (ähnlich MongoDB, Sammlung anmeldungen). Für Auswertungen werden die Dokumente nachts in eine SQLite-Tabelle kopiert, die das Dokument als Text enthält (Anlage 1).",
+    "Die Eventagentur Festwerk speichert Anmeldungen als JSON-Dokumente in einer dokumentenorientierten Datenbank (Sammlung anmeldungen). Für Auswertungen werden die Dokumente nachts in eine SQLite-Tabelle kopiert, die das Dokument als Text enthält (Anlage 1).",
     "Das Anmeldeformular hatte bis September kein Feld für die Personenzahl; die Agentur geht bei fehlender Angabe von 1 Person aus. SQLite liest Werte mit json_extract(dokument, '$.feld') und löst Listen mit json_each(dokument, '$.feld') in Zeilen auf."
    ],
    "anlagen": [
@@ -39919,7 +39919,7 @@
        "FROM besuch WHERE datum >= '2026-01-01' AND datum < '2027-01-01'",
        "GROUP BY quartal, art;",
        "Ergebnis: Quartal 1 Füllung 1, Kontrolle 1; Quartal 2 Kontrolle 1, Prophylaxe 1; Quartal 3 Prophylaxe 1.",
-       "Fallen: Die beiden Besuche aus 2025 fallen heraus; Monat / 3 ordnet zum Beispiel März dem Quartal 1 und Juni dem Quartal 2 falsch zu."
+       "Fallen: Die beiden Besuche aus 2025 fallen heraus; Monat / 3 ordnet zum Beispiel Mai dem Quartal 1 und August dem Quartal 2 falsch zu (richtig ist (Monat + 2) / 3)."
       ],
       "hinweise": [
        {
