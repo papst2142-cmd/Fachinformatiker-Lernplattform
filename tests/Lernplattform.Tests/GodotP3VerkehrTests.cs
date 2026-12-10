@@ -195,6 +195,22 @@ public sealed class GodotP3VerkehrTests
         // Stadt 1 faehrt Rundwege: die App tauscht den Satz dort sofort (kein FestUebergang), Godot genauso
         Assert.True(Verkehr.Fuer(SchrankenTests.SzeneNeu.Value).Rundweg);
         Assert.True(FestVerkehrDer(szene).Rundweg);
+        // Wechsel des Satzes: die Schranken behalten ihre Stellung (ein Zug faehrt gerade durch)
+        var takt2 = new BewegtTakt(szene, null);
+        var bahn = szene.Zug!;
+        for (var s = 0; s < 60 * 120 && !takt2.Verkehr.Schranken!.Stellen.Any(st => st.Zu > 0.5f); s++)
+        {
+            takt2.Verkehr.Schranken!.Weiter(BewegtTakt.Schritt, bahn.Durchzug(s * BewegtTakt.Schritt));
+        }
+        var zu = takt2.Verkehr.Schranken!.Stellen.Select(st => st.Zu).ToList();
+        Assert.Contains(zu, z => z > 0);
+        var neuV = FestVerkehrDer(szene);
+        Assert.NotSame(takt2.Verkehr.Schranken, neuV.Schranken);
+        VerkehrAnsicht.SchrankenUebernehmen(takt2.Verkehr, neuV);
+        Assert.Same(takt2.Verkehr.Schranken, neuV.Schranken);
+        Assert.Equal(zu, neuV.Schranken!.Stellen.Select(st => st.Zu));
+        // Gegenprobe: ohne Uebernahme stuende die Schranke offen
+        Assert.All(FestVerkehrDer(szene).Schranken!.Stellen, st => Assert.Equal(0f, st.Zu));
         // Gegenprobe: tags fahren Autos (keine Gestalt-Gruppe)
         var tag = VerkehrAnsicht.Bauen(szene, VerkehrAnsicht.SatzFuer(szene, ab - 1), Grafik, false);
         Assert.All(tag.Eintraege, e => Assert.StartsWith("auto:", e.Name, StringComparison.Ordinal));

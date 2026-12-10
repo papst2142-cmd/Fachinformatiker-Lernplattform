@@ -191,6 +191,19 @@ public sealed class VerkehrAnsicht
         }
     }
 
+    /// <summary>
+    /// Beim Wechsel des Satzes (Festzeit) behalten die Schranken ihre Stellung: der neue Verkehr <paramref name="neu"/> nimmt die Schranken
+    /// des alten <paramref name="alt"/> (gleiche Stadt; sonst stuende ein Zug am Uebergang ploetzlich vor offener Schranke). Nur Godot (in der
+    /// App stehen die Schranken offen).
+    /// </summary>
+    public static void SchrankenUebernehmen(Verkehr alt, Verkehr neu)
+    {
+        if (alt.Schranken is { } schranken && neu.Schranken is not null)
+        {
+            neu.Schranken = schranken;
+        }
+    }
+
     /// <summary>Nummer der Ampel-Gruppe eines Netzes des Godot-Teils ("ampel:g", Art 4), sonst -1.</summary>
     public static int AmpelGruppe(string name, int art) =>
         art == 4 && name.StartsWith("ampel:", StringComparison.Ordinal) && int.TryParse(name.AsSpan(6), out var g) && g is >= 0 and < Ampeln.Gruppen ? g : -1;

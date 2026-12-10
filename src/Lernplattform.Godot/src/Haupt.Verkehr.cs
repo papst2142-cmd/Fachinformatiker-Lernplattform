@@ -130,6 +130,7 @@ public partial class Haupt
     {
         if (!ReferenceEquals(takt.Verkehr, ansicht.Verkehr))
         {
+            VerkehrAnsicht.SchrankenUebernehmen(takt.Verkehr, ansicht.Verkehr);
             takt.VerkehrSetzen(ansicht.Verkehr);
         }
         foreach (var alt in _verkehrVorrat.Values)
