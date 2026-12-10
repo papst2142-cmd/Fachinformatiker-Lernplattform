@@ -3821,7 +3821,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € die günstigere Lösung über drei Jahre billiger ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € die günstigere Lösung über drei Jahre billiger ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € für den eigenen Server und 13.500,00 € für den Cloud-Dienst. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -3829,10 +3829,16 @@
        "einheit": "€",
        "ergebnis": 1800.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1500.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "13.200,00 € − 11.400,00 € = 1.800,00 €; der eigene Server ist günstiger"
+       "13.200,00 € − 11.400,00 € = 1.800,00 €; der eigene Server ist günstiger",
+       "mit den Vorgabewerten: 13.500,00 € − 12.000,00 € = 1.500,00 €"
       ],
       "hinweise": [
        {
@@ -3845,7 +3851,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die höchste Zahl an Benutzern, bei der der Cloud-Dienst über drei Jahre noch günstiger ist als der eigene Server."
+       "Ermitteln Sie die höchste Zahl an Benutzern, bei der der Cloud-Dienst über drei Jahre noch günstiger ist als der eigene Server. Falls Sie a) nicht lösen konnten, rechnen Sie mit 12.000,00 € für den eigenen Server."
       ],
       "punkte": 3,
       "antwort": {
@@ -3853,15 +3859,21 @@
        "einheit": "Benutzer",
        "ergebnis": 21,
        "toleranz": 0.0,
-       "punkte_ergebnis": 2
+       "punkte_ergebnis": 2,
+       "ersatz_ergebnis": 22
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
        "Cloud: n · 14 € · 36 + 600 € = 504 € · n + 600 €",
        "504 · n + 600 < 11.400, also n < 21,43",
-       "bis 21 Benutzer ist die Cloud günstiger"
+       "bis 21 Benutzer ist die Cloud günstiger",
+       "mit dem Vorgabewert: 504 · n + 600 < 12.000, n < 22,62, also 22 Benutzer"
       ],
       "hinweise": [
        {
@@ -5432,7 +5444,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den jährlichen Nettonutzen des Maßnahmenpakets in €. Falls Sie aa) oder ab) nicht lösen konnten, rechnen Sie mit 45.000,00 € ohne und 12.000,00 € mit Maßnahmen. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -5440,11 +5452,17 @@
        "einheit": "€",
        "ergebnis": 12000.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 15000.00
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "Senkung des erwarteten Schadens: 40.000,00 € − 10.000,00 € = 30.000,00 €",
-       "30.000,00 € − 18.000,00 € = 12.000,00 €"
+       "30.000,00 € − 18.000,00 € = 12.000,00 €",
+       "mit den Vorgabewerten: 45.000,00 € − 12.000,00 € = 33.000,00 €; 33.000,00 € − 18.000,00 € = 15.000,00 €"
       ],
       "hinweise": [
        {
@@ -6539,7 +6557,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bruttobetrag des Angebots in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Bruttobetrag des Angebots in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 19.000,00 € netto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -6547,12 +6565,18 @@
        "einheit": "€",
        "ergebnis": 22443.40,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 22610.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "netto: 10.500,00 € + 6.600,00 € + 1.760,00 € = 18.860,00 €",
        "Umsatzsteuer: 18.860,00 € · 0,19 = 3.583,40 €",
-       "brutto: 18.860,00 € + 3.583,40 € = 22.443,40 €"
+       "brutto: 18.860,00 € + 3.583,40 € = 22.443,40 €",
+       "mit dem Vorgabewert: 19.000,00 € · 1,19 = 22.610,00 €"
       ],
       "hinweise": [
        {
@@ -6569,7 +6593,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag in €, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Betrag in €, den das Systemhaus durch den Aufschlag auf die Hardware einnimmt. Falls Sie a) nicht lösen konnten, rechnen Sie mit 11.000,00 € Verkaufspreis der Hardware. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -6577,13 +6601,19 @@
        "einheit": "€",
        "ergebnis": 2100.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2600.00
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
-       "10.500,00 € − 8.400,00 € = 2.100,00 €"
+       "10.500,00 € − 8.400,00 € = 2.100,00 €",
+       "mit dem Vorgabewert: 11.000,00 € − 8.400,00 € = 2.600,00 €"
       ],
       "hinweise": [
        {
@@ -7440,7 +7470,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Festplatten, die jeweils mindestens nötig ist."
+       "Ergänzen Sie die Zahl der Festplatten, die jeweils mindestens nötig ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit einer Plattenlast von 8.200 IOPS (RAID 10), 12.000 IOPS (RAID 5) und 16.000 IOPS (RAID 6)."
       ],
       "punkte": 4,
       "antwort": {
@@ -7450,7 +7480,8 @@
          "name": "RAID 10: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "40"
+          "40",
+          "42"
          ],
          "punkte": 2
         },
@@ -7458,7 +7489,8 @@
          "name": "RAID 5: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "57"
+          "57",
+          "60"
          ],
          "punkte": 1
         },
@@ -7466,7 +7498,8 @@
          "name": "RAID 6: Platten (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "75"
+          "75",
+          "80"
          ],
          "punkte": 1
         }
@@ -7475,7 +7508,8 @@
       "loesung": [
        "RAID 10: 7.800 / 200 = 39, wegen der Spiegelpaare 40 Platten",
        "RAID 5: 11.400 / 200 = 57 Platten",
-       "RAID 6: 15.000 / 200 = 75 Platten"
+       "RAID 6: 15.000 / 200 = 75 Platten",
+       "mit den Vorgabewerten: 8.200 / 200 = 41, wegen der Spiegelpaare 42; 12.000 / 200 = 60; 16.000 / 200 = 80 Platten"
       ]
      },
      {
@@ -7942,7 +7976,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden."
+       "Ergänzen Sie die Zahl der Ports, die je Technik mindestens nötig ist, damit auch beim Ausfall eines Pfades 1.200 MB/s erreicht werden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 1.250 MB/s (10 GbE) und 3.000 MB/s (25 GbE) je Port."
       ],
       "punkte": 4,
       "antwort": {
@@ -7952,7 +7986,8 @@
          "name": "iSCSI 10 GbE: Ports (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "3"
+          "3",
+          "2"
          ],
          "punkte": 2
         },
@@ -7977,7 +8012,8 @@
       "loesung": [
        "10 GbE: ein Port reicht nicht (1.125 < 1.200), zwei für die Leistung, ein dritter als Reserve: 3",
        "25 GbE: einer reicht, einer Reserve: 2",
-       "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2"
+       "16GFC: einer reicht (1.600 MB/s), einer Reserve: 2",
+       "mit den Vorgabewerten: 10 GbE: ein Port reicht (1.250 ≥ 1.200), einer Reserve: 2; 25 GbE: 2"
       ]
      },
      {
@@ -11721,7 +11757,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährliche Gesamteinsparung in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die jährliche Gesamteinsparung in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 26.000,00 € Energiekosten vorher und 10.000,00 € nachher. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -11729,12 +11765,18 @@
        "einheit": "€",
        "ergebnis": 22494.14,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 22600.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "Energie: 26.490,24 € − 10.596,10 € = 15.894,14 €",
        "Wartung: 9.600,00 € − 3.000,00 € = 6.600,00 €",
-       "gesamt 22.494,14 €"
+       "gesamt 22.494,14 €",
+       "mit den Vorgabewerten: 16.000,00 € + 6.600,00 € = 22.600,00 €"
       ],
       "hinweise": [
        {
@@ -11751,7 +11793,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Amortisationszeit in Jahren. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Amortisationszeit in Jahren. Falls Sie b) nicht lösen konnten, rechnen Sie mit 21.000,00 € Einsparung je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -11759,10 +11801,16 @@
        "einheit": "Jahre",
        "ergebnis": 1.87,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "42.000,00 € / 22.494,14 € = 1,87 Jahre (etwa 22 bis 23 Monate)"
+       "42.000,00 € / 22.494,14 € = 1,87 Jahre (etwa 22 bis 23 Monate)",
+       "mit dem Vorgabewert: 42.000,00 € / 21.000,00 € = 2,00 Jahre"
       ],
       "hinweise": [
        {
@@ -11924,7 +11972,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel € im Jahr die günstigere Variante billiger ist. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, um wie viel € im Jahr die günstigere Variante billiger ist. Falls Sie a) nicht lösen konnten, rechnen Sie mit 3.800,00 € Abschreibung, 12.000,00 € eigenem Aufwand und 16.500,00 € für den Managed Service. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -11932,11 +11980,17 @@
        "einheit": "€",
        "ergebnis": 1160.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 1700.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "Eigenbetrieb: 3.600,00 € + 2.400,00 € + 11.960,00 € = 17.960,00 €",
-       "17.960,00 € − 16.800,00 € = 1.160,00 €; der Managed Service ist günstiger"
+       "17.960,00 € − 16.800,00 € = 1.160,00 €; der Managed Service ist günstiger",
+       "mit den Vorgabewerten: 3.800,00 € + 2.400,00 € + 12.000,00 € = 18.200,00 €; 18.200,00 € − 16.500,00 € = 1.700,00 €"
       ],
       "hinweise": [
        {
@@ -11953,7 +12007,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie, bei wie vielen Stunden eigenem Aufwand je Woche beide Varianten gleich teuer wären. Runden Sie auf zwei Nachkommastellen."
+       "Ermitteln Sie, bei wie vielen Stunden eigenem Aufwand je Woche beide Varianten gleich teuer wären. Falls Sie a) nicht lösen konnten, rechnen Sie mit 3.800,00 € Abschreibung und 16.500,00 € für den Managed Service. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -11961,15 +12015,21 @@
        "einheit": "h",
        "ergebnis": 3.61,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3.44
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
        "für den Aufwand bleiben 16.800 − 3.600 − 2.400 = 10.800,00 €",
        "eine Stunde je Woche kostet 46 · 65 € = 2.990,00 € im Jahr",
-       "10.800 / 2.990 = 3,61 h"
+       "10.800 / 2.990 = 3,61 h",
+       "mit den Vorgabewerten: (16.500 − 3.800 − 2.400) / 2.990 = 10.300 / 2.990 = 3,44 h"
       ],
       "hinweise": [
        {
@@ -12113,7 +12173,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Die Werte werden in € und Wochen angegeben, Anzahlen ohne Einheit."
+       "Ergänzen Sie die Kennzahlen und die Prognose, wenn die Entwicklung so weitergeht (zwei Nachkommastellen, Prognosen mit ungerundeten Indizes). Die Werte werden in € und Wochen angegeben, Anzahlen ohne Einheit. Falls Sie a) nicht lösen konnten, rechnen Sie mit einem Fertigstellungswert von 25.500,00 €."
       ],
       "punkte": 5,
       "antwort": {
@@ -12123,7 +12183,8 @@
          "name": "Kostenindex",
          "art": "zahl",
          "loesung": [
-          "0,79"
+          "0,79",
+          "0,75"
          ],
          "punkte": 1
         },
@@ -12131,7 +12192,8 @@
          "name": "Terminindex",
          "art": "zahl",
          "loesung": [
-          "0,90"
+          "0,90",
+          "0,85"
          ],
          "punkte": 1
         },
@@ -12140,7 +12202,8 @@
          "art": "zahl",
          "loesung": [
           "75555,56",
-          "75949,37"
+          "75949,37",
+          "80000,00"
          ],
          "punkte": 2
         },
@@ -12148,7 +12211,8 @@
          "name": "voraussichtliche Dauer in Wochen",
          "art": "zahl",
          "loesung": [
-          "11,11"
+          "11,11",
+          "11,76"
          ],
          "punkte": 1
         }
@@ -12158,7 +12222,8 @@
        "Kostenindex: 27.000 / 34.000 = 0,79",
        "Terminindex: 27.000 / 30.000 = 0,90",
        "Gesamtkosten: 60.000,00 € / (27.000 / 34.000) = 75.555,56 €",
-       "Dauer: 10 / 0,9 = 11,11 Wochen"
+       "Dauer: 10 / 0,9 = 11,11 Wochen",
+       "mit dem Vorgabewert: 25.500 / 34.000 = 0,75; 25.500 / 30.000 = 0,85; 60.000,00 € / 0,75 = 80.000,00 €; 10 / 0,85 = 11,76 Wochen"
       ]
      },
      {
@@ -12624,7 +12689,7 @@
        "text": "Rechnen Sie mit dem gerundeten Zielverkaufspreis aus b), wird das damit berechnete Ergebnis ebenfalls anerkannt."
       },
       "loesung": [
-       "Rabatt im Hundert: 16.770,2857 € / 0,90 = 18.633,65 €",
+       "Rabatt im Hundert mit dem ungerundeten Zielverkaufspreis: 16.434,88 € / 0,98 / 0,90 = 18.633,65 €",
        "(mit dem gerundeten Zielverkaufspreis 16.770,29 €: 18.633,66 €)"
       ],
       "hinweise": [
@@ -12876,7 +12941,7 @@
       "nr": "c",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Jahr, in dem SaaS in der Summe erstmals teurer ist als der eigene Betrieb."
+       "Ermitteln Sie das Jahr, in dem SaaS in der Summe erstmals teurer ist als der eigene Betrieb. Falls Sie a) nicht lösen konnten, rechnen Sie mit 17.500,00 € SaaS-Gebühr je Jahr ab Jahr 2."
       ],
       "punkte": 2,
       "antwort": {
@@ -12884,14 +12949,20 @@
        "einheit": "Jahr",
        "ergebnis": 5,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4
       },
       "anlagen": [
        "1"
       ],
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
       "loesung": [
        "kumuliert eigen / SaaS: Jahr 4: 71.200,00 € / 66.149,08 €; Jahr 5: 79.000,00 € / 82.995,04 €",
-       "erst im fünften Jahr ist SaaS teurer"
+       "erst im fünften Jahr ist SaaS teurer",
+       "mit dem Vorgabewert: SaaS kumuliert Jahr 4: 14.400,00 € + 5.000,00 € + 3 · 17.500,00 € = 71.900,00 €, mehr als 71.200,00 €: Jahr 4"
       ],
       "hinweise": [
        {
@@ -13059,7 +13130,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Abstand der günstigsten zur zweitgünstigsten Variante in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 37.000,00 € (Kauf), 42.000,00 € (Leasing) und 41.500,00 € (Miete). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -13067,10 +13138,16 @@
        "einheit": "€",
        "ergebnis": 4140.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 4500.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Kauf 36.900,00 €, Miete 41.040,00 €: 4.140,00 €"
+       "Kauf 36.900,00 €, Miete 41.040,00 €: 4.140,00 €",
+       "mit den Vorgabewerten: 41.500,00 € − 37.000,00 € = 4.500,00 €"
       ],
       "hinweise": [
        {
@@ -13994,7 +14071,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten je Arbeitsplatz und Jahr in € und die Einsparung der Thin Clients in Prozent. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten je Arbeitsplatz und Jahr in € und die Einsparung der Thin Clients in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit Gesamtkosten von 90.000,00 € (Desktop-PCs) und 70.000,00 € (Thin Clients). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -14004,7 +14081,8 @@
          "name": "Desktop-PCs je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
-          "366,00"
+          "366,00",
+          "360,00"
          ],
          "punkte": 1
         },
@@ -14012,7 +14090,8 @@
          "name": "Thin Clients je Arbeitsplatz und Jahr in €",
          "art": "zahl",
          "loesung": [
-          "272,00"
+          "272,00",
+          "280,00"
          ],
          "punkte": 1
         },
@@ -14020,7 +14099,8 @@
          "name": "Einsparung in %",
          "art": "zahl",
          "loesung": [
-          "25,68"
+          "25,68",
+          "22,22"
          ],
          "punkte": 2
         }
@@ -14029,7 +14109,8 @@
       "loesung": [
        "PC: 91.500,00 € / (50 · 5) = 366 €",
        "Thin Client: 68.000,00 € / 250 = 272 €",
-       "Einsparung 23.500,00 € / 91.500,00 € = 25,68 %"
+       "Einsparung 23.500,00 € / 91.500,00 € = 25,68 %",
+       "mit den Vorgabewerten: 90.000,00 € / 250 = 360,00 €; 70.000,00 € / 250 = 280,00 €; 20.000,00 € / 90.000,00 € = 22,22 %"
       ]
      },
      {
@@ -15043,7 +15124,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie Gesamtpuffer und freien Puffer der Vorgänge B und E in Arbeitstagen."
+       "Ergänzen Sie Gesamtpuffer und freien Puffer der Vorgänge B und E in Arbeitstagen. Falls Sie a) nicht lösen konnten, rechnen Sie mit Tag 15 als frühestem Ende von B, Tag 13 als frühestem Ende von E und Tag 20 als frühestem Anfang von F."
       ],
       "punkte": 4,
       "antwort": {
@@ -15053,7 +15134,8 @@
          "name": "Gesamtpuffer von B in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "2"
+          "2",
+          "5"
          ],
          "punkte": 1
         },
@@ -15061,7 +15143,8 @@
          "name": "freier Puffer von B in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "2"
+          "2",
+          "5"
          ],
          "punkte": 1
         },
@@ -15069,7 +15152,8 @@
          "name": "Gesamtpuffer von E in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "8"
+          "8",
+          "7"
          ],
          "punkte": 1
         },
@@ -15077,7 +15161,8 @@
          "name": "freier Puffer von E in Arbeitstagen",
          "art": "zahl",
          "loesung": [
-          "8"
+          "8",
+          "7"
          ],
          "punkte": 1
         }
@@ -15088,7 +15173,8 @@
       ],
       "loesung": [
        "B: spätestes Ende 19 (Anfang von F), frühestes Ende 17: Gesamtpuffer 2; F beginnt frühestens bei 19: freier Puffer 2",
-       "E: 19 − 11 = 8 Tage Gesamtpuffer, freier Puffer ebenfalls 8"
+       "E: 19 − 11 = 8 Tage Gesamtpuffer, freier Puffer ebenfalls 8",
+       "mit den Vorgabewerten: B 20 − 15 = 5 Tage, E 20 − 13 = 7 Tage (jeweils Gesamtpuffer und freier Puffer)"
       ]
      },
      {
@@ -15285,7 +15371,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Abweichungen in € mit Vorzeichen und die beiden Indizes. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Abweichungen in € mit Vorzeichen und die beiden Indizes. Falls Sie a) nicht lösen konnten, rechnen Sie mit Planwert 25.000,00 €, Fertigstellungswert 20.000,00 € und Istkosten 25.000,00 €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -15295,7 +15381,8 @@
          "name": "Kostenabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-2500,00"
+          "-2500,00",
+          "-5000,00"
          ],
          "punkte": 1
         },
@@ -15303,7 +15390,8 @@
          "name": "Terminabweichung in €",
          "art": "zahl",
          "loesung": [
-          "-2000,00"
+          "-2000,00",
+          "-5000,00"
          ],
          "punkte": 1
         },
@@ -15311,7 +15399,8 @@
          "name": "Kostenindex",
          "art": "zahl",
          "loesung": [
-          "0,90"
+          "0,90",
+          "0,80"
          ],
          "punkte": 1
         },
@@ -15319,7 +15408,8 @@
          "name": "Terminindex",
          "art": "zahl",
          "loesung": [
-          "0,92"
+          "0,92",
+          "0,80"
          ],
          "punkte": 1
         }
@@ -15329,7 +15419,8 @@
        "Kostenabweichung: 22.000,00 € − 24.500,00 € = −2.500,00 €",
        "Terminabweichung: 22.000,00 € − 24.000,00 € = −2.000,00 €",
        "Kostenindex: 22.000 / 24.500 = 0,898 ≈ 0,90",
-       "Terminindex: 22.000 / 24.000 = 0,917 ≈ 0,92"
+       "Terminindex: 22.000 / 24.000 = 0,917 ≈ 0,92",
+       "mit den Vorgabewerten: 20.000 − 25.000 = −5.000,00 € (beide Abweichungen); 20.000 / 25.000 = 0,80 (beide Indizes)"
       ]
      },
      {
@@ -15561,7 +15652,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Nutzen jeder Maßnahme in € (Senkung des Risikowerts minus Maßnahmenkosten). Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie den Nutzen jeder Maßnahme in € (Senkung des Risikowerts minus Maßnahmenkosten). Falls Sie a) nicht lösen konnten, rechnen Sie mit Risikowerten von 10.000,00 € (R1), 6.000,00 € (R2), 4.500,00 € (R3) und 8.000,00 € (R4). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -15571,7 +15662,8 @@
          "name": "Nutzen Maßnahme R1 in €",
          "art": "zahl",
          "loesung": [
-          "2500,00"
+          "2500,00",
+          "500,00"
          ],
          "punkte": 1
         },
@@ -15579,7 +15671,8 @@
          "name": "Nutzen Maßnahme R2 in €",
          "art": "zahl",
          "loesung": [
-          "-450,00"
+          "-450,00",
+          "550,00"
          ],
          "punkte": 2
         },
@@ -15587,7 +15680,8 @@
          "name": "Nutzen Maßnahme R3 in €",
          "art": "zahl",
          "loesung": [
-          "2500,00"
+          "2500,00",
+          "3000,00"
          ],
          "punkte": 1
         },
@@ -15595,7 +15689,8 @@
          "name": "Nutzen Maßnahme R4 in €",
          "art": "zahl",
          "loesung": [
-          "1300,00"
+          "1300,00",
+          "1800,00"
          ],
          "punkte": 1
         }
@@ -15608,14 +15703,15 @@
        "R1: 12.000,00 € − 0,1 · 40.000,00 € = 8.000,00 €; minus 5.500,00 € = 2.500,00 €",
        "R2: 5.000,00 € − 0,05 · 25.000,00 € = 3.750,00 €; minus 4.200,00 € = −450 €",
        "R3: 4.000,00 € − 0,1 · 10.000,00 € = 3.000,00 €; minus 500 € = 2.500,00 €",
-       "R4: 7.500,00 € − 0,2 · 15.000,00 € = 4.500,00 €; minus 3.200,00 € = 1.300,00 €"
+       "R4: 7.500,00 € − 0,2 · 15.000,00 € = 4.500,00 €; minus 3.200,00 € = 1.300,00 €",
+       "mit den Vorgabewerten: R1 10.000 − 4.000 − 5.500 = 500,00 €; R2 6.000 − 1.250 − 4.200 = 550,00 €; R3 4.500 − 1.000 − 500 = 3.000,00 €; R4 8.000 − 3.000 − 3.200 = 1.800,00 €"
       ]
      },
      {
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Beträge in €, wenn nur die Maßnahmen mit positivem Nutzen umgesetzt werden. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Beträge in €, wenn nur die Maßnahmen mit positivem Nutzen umgesetzt werden. Falls Sie a) oder b) nicht lösen konnten, rechnen Sie mit 6.000,00 € (R2) und 4.500,00 € (R3) als Risikowerten ohne Maßnahme und damit, dass nur die Maßnahmen für R1 und R4 einen positiven Nutzen haben. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -15625,7 +15721,8 @@
          "name": "neue Risikoreserve in €",
          "art": "zahl",
          "loesung": [
-          "13000,00"
+          "13000,00",
+          "17500,00"
          ],
          "punkte": 1
         },
@@ -15633,7 +15730,8 @@
          "name": "Kosten der umgesetzten Maßnahmen in €",
          "art": "zahl",
          "loesung": [
-          "9200,00"
+          "9200,00",
+          "8700,00"
          ],
          "punkte": 2
         }
@@ -15644,7 +15742,8 @@
       ],
       "loesung": [
        "neue Reserve: R1 4.000,00 € + R2 5.000,00 € + R3 1.000,00 € + R4 3.000,00 € = 13.000,00 €",
-       "Maßnahmen: 5.500,00 € + 500 € + 3.200,00 € = 9.200,00 €"
+       "Maßnahmen: 5.500,00 € + 500 € + 3.200,00 € = 9.200,00 €",
+       "mit den Vorgabewerten: Reserve 4.000 + 6.000 + 4.500 + 3.000 = 17.500,00 €; Maßnahmen 5.500 + 3.200 = 8.700,00 €"
       ]
      },
      {
@@ -15992,7 +16091,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Projekt A erhält Vorrang und wird so früh wie möglich bearbeitet. Ergänzen Sie den Einsatzplan nach dem Kapazitätsabgleich in Stunden."
+       "Projekt A erhält Vorrang und wird so früh wie möglich bearbeitet. Ergänzen Sie den Einsatzplan nach dem Kapazitätsabgleich in Stunden. Falls Sie a) nicht lösen konnten, rechnen Sie mit 30 Stunden Projektkapazität je Woche."
       ],
       "punkte": 5,
       "antwort": {
@@ -16002,7 +16101,8 @@
          "name": "Projekt A in KW 10 in h",
          "art": "zahl",
          "loesung": [
-          "28"
+          "28",
+          "30"
          ],
          "punkte": 1
         },
@@ -16010,7 +16110,8 @@
          "name": "Projekt A in KW 11 in h",
          "art": "zahl",
          "loesung": [
-          "28"
+          "28",
+          "30"
          ],
          "punkte": 1
         },
@@ -16018,7 +16119,8 @@
          "name": "Projekt A in KW 12 in h",
          "art": "zahl",
          "loesung": [
-          "14"
+          "14",
+          "10"
          ],
          "punkte": 1
         },
@@ -16026,7 +16128,8 @@
          "name": "Projekt B in KW 12 in h",
          "art": "zahl",
          "loesung": [
-          "14"
+          "14",
+          "20"
          ],
          "punkte": 1
         },
@@ -16034,7 +16137,8 @@
          "name": "Projekt B in KW 13 in h",
          "art": "zahl",
          "loesung": [
-          "28"
+          "28",
+          "22"
          ],
          "punkte": 1
         }
@@ -16042,7 +16146,8 @@
       },
       "loesung": [
        "A: KW 10 28 h, KW 11 28 h, KW 12 14 h (zusammen 70 h, fertig Ende KW 12)",
-       "B: Restkapazität KW 12 14 h, KW 13 28 h (zusammen 42 h, fertig Ende KW 13)"
+       "B: Restkapazität KW 12 14 h, KW 13 28 h (zusammen 42 h, fertig Ende KW 13)",
+       "mit dem Vorgabewert: A 30 h, 30 h, 10 h; B in KW 12 20 h, in KW 13 22 h"
       ]
      },
      {
@@ -16598,7 +16703,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Abweichungen in Prozent der Planwerte mit Vorzeichen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Abweichungen in Prozent der Planwerte mit Vorzeichen. Falls Sie a) nicht lösen konnten, rechnen Sie mit Abweichungen von 2.520,00 € (Hardware), 2.700,00 € (externe Dienstleistung), 3.600,00 € (interne Arbeitszeit) und −640,00 € (Schulung). Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 5,
       "antwort": {
@@ -16608,7 +16713,8 @@
          "name": "Hardware in %",
          "art": "zahl",
          "loesung": [
-          "5,00"
+          "5,00",
+          "6,00"
          ],
          "punkte": 1
         },
@@ -16616,7 +16722,8 @@
          "name": "externe Dienstleistung in %",
          "art": "zahl",
          "loesung": [
-          "20,00"
+          "20,00",
+          "15,00"
          ],
          "punkte": 1
         },
@@ -16624,7 +16731,8 @@
          "name": "interne Arbeitszeit in %",
          "art": "zahl",
          "loesung": [
-          "20,83"
+          "20,83",
+          "25,00"
          ],
          "punkte": 1
         },
@@ -16632,7 +16740,8 @@
          "name": "Schulung in %",
          "art": "zahl",
          "loesung": [
-          "-25,00"
+          "-25,00",
+          "-20,00"
          ],
          "punkte": 1
         },
@@ -16640,7 +16749,8 @@
          "name": "gesamt in %",
          "art": "zahl",
          "loesung": [
-          "10,18"
+          "10,18",
+          "10,54"
          ],
          "punkte": 1
         }
@@ -16654,7 +16764,8 @@
        "extern: 3.600 / 18.000 = +20 %",
        "intern: 3.000 / 14.400 = +20,83 %",
        "Schulung: −800 / 3.200 = −25 %",
-       "gesamt: 7.900 / 77.600 = +10,18 %"
+       "gesamt: 7.900 / 77.600 = +10,18 %",
+       "mit den Vorgabewerten: 2.520 / 42.000 = 6,00 %; 2.700 / 18.000 = 15,00 %; 3.600 / 14.400 = 25,00 %; −640 / 3.200 = −20,00 %; 8.180 / 77.600 = 10,54 %"
       ]
      },
      {
@@ -17407,7 +17518,7 @@
       "nr": "db",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten des Angebots brutto in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Kosten des Angebots brutto in €. Falls Sie da) nicht lösen konnten, rechnen Sie mit 14.000,00 € netto. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 2,
       "antwort": {
@@ -17415,10 +17526,16 @@
        "einheit": "€",
        "ergebnis": 15827.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 16660.00
+      },
+      "ersatzwert": {
+       "bezug": "1da",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "13.300,00 € · 1,19 = 15.827,00 €"
+       "13.300,00 € · 1,19 = 15.827,00 €",
+       "mit dem Vorgabewert: 14.000,00 € · 1,19 = 16.660,00 €"
       ],
       "hinweise": [
        {
@@ -17556,7 +17673,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Versicherungsleistung in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie die Versicherungsleistung in €. Falls Sie b) nicht lösen konnten, rechnen Sie mit 60.000,00 € versichertem Schaden aus der Betriebsunterbrechung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -17564,11 +17681,17 @@
        "einheit": "€",
        "ergebnis": 114000.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 120000.00
+      },
+      "ersatzwert": {
+       "bezug": "1b",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "25.000,00 € + 40.000,00 € + 54.000,00 € = 119.000,00 €",
-       "119.000,00 € − 5.000,00 € = 114.000,00 €"
+       "119.000,00 € − 5.000,00 € = 114.000,00 €",
+       "mit dem Vorgabewert: 25.000,00 € + 40.000,00 € + 60.000,00 € − 5.000,00 € = 120.000,00 €"
       ],
       "hinweise": [
        {
@@ -20342,7 +20465,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6. Die Werte werden in TB angegeben, Anzahlen ohne Einheit."
+       "Ergänzen Sie die Ausstattung des Rekorders im RAID 6. Die Werte werden in TB angegeben, Anzahlen ohne Einheit. Falls Sie a) nicht lösen konnten, rechnen Sie mit 13,00 TB Bedarf mit Reserve."
       ],
       "punkte": 3,
       "antwort": {
@@ -20352,7 +20475,8 @@
          "name": "Datenplatten (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "3"
+          "3",
+          "4"
          ],
          "punkte": 1
         },
@@ -20360,7 +20484,8 @@
          "name": "Platten gesamt (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "5"
+          "5",
+          "6"
          ],
          "punkte": 1
         },
@@ -20368,7 +20493,8 @@
          "name": "Nutzkapazität in TB",
          "art": "zahl",
          "loesung": [
-          "12"
+          "12",
+          "16"
          ],
          "punkte": 1
         }
@@ -20377,7 +20503,8 @@
       "loesung": [
        "11,20 TB / 4 TB = 2,8, also 3 Datenplatten",
        "plus 2 Platten für die Parität = 5 Platten",
-       "nutzbar 3 · 4 TB = 12 TB"
+       "nutzbar 3 · 4 TB = 12 TB",
+       "mit dem Vorgabewert: 13,00 / 4 = 3,25, also 4 Datenplatten, 6 Platten, 16 TB"
       ]
      },
      {
@@ -22366,7 +22493,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Kapitalwert über 5 Jahre in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Kapitalwert über 5 Jahre in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 5.800,00 € Einsparung je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22374,11 +22501,17 @@
        "einheit": "€",
        "ergebnis": -242.27,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 431.71
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "Barwert: 5.640,00 € · 4,212364 = 23.757,73 €",
-       "Kapitalwert: 23.757,73 € − 24.000,00 € = −242,27 €"
+       "Kapitalwert: 23.757,73 € − 24.000,00 € = −242,27 €",
+       "mit dem Vorgabewert: 5.800,00 € · 4,212364 − 24.000,00 € = 431,71 €"
       ],
       "hinweise": [
        {
@@ -22417,7 +22550,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Kapitalwert bei einem Strompreis von 0,30 € je kWh in €. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie den Kapitalwert bei einem Strompreis von 0,30 € je kWh in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 20.000 kWh eingespartem Strom je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
@@ -22425,11 +22558,17 @@
        "einheit": "€",
        "ergebnis": 1274.18,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 3801.60
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
        "18.000 · 0,30 € + 600 € = 6.000,00 €",
-       "6.000,00 € · 4,212364 − 24.000,00 € = 1.274,18 €"
+       "6.000,00 € · 4,212364 − 24.000,00 € = 1.274,18 €",
+       "mit dem Vorgabewert: 20.000 · 0,30 € + 600 € = 6.600,00 €; 6.600,00 € · 4,212364 − 24.000,00 € = 3.801,60 €"
       ],
       "hinweise": [
        {
@@ -28702,7 +28841,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Buchungen verloren wären, wenn es nur die nächtlichen Sicherungen gäbe."
+       "Berechnen Sie, wie viele Buchungen bis zum Löschzeitpunkt verloren wären, wenn es nur die nächtlichen Sicherungen gäbe."
       ],
       "punkte": 3,
       "antwort": {
@@ -28890,7 +29029,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "maxReplicas auf mindestens 30 anheben, damit der HPA die nötigen Pods starten darf.",
+       "maxReplicas auf mindestens 24 anheben, damit der HPA die nötigen Pods starten darf.",
        "Vor dem bekannten Termin per Zeitplan vorab auf die nötigen Pods und Knoten skalieren, weil neue Knoten einige Minuten brauchen.",
        "Eine Warteschlange (Wartezimmer) vor den Kartenkauf legen und das Verhalten vorher mit einem Lasttest prüfen."
       ],
@@ -28998,51 +29137,38 @@
    ],
    "aufgabe": {
     "titel": "VM-Sicherung ins Nachtfenster bringen",
-    "punkte": 22,
+    "punkte": 21,
     "einleitung": [
      "Rechnen Sie vereinfacht mit 1 TB = 1.000 GB = 1.000.000 MB. Ohne Changed Block Tracking (CBT) muss die Software jede Nacht alle Blöcke lesen; der Speicher liefert dabei 800 MB/s."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "berechnen",
       "text": [
-       "Ergänzen Sie die Dauer der Sicherungen in Stunden und Minuten. Runden Sie auf zwei Nachkommastellen."
+       "Berechnen Sie, wie lange die Sicherungssoftware ohne Changed Block Tracking (CBT) jede Nacht braucht, um alle Blöcke zu lesen, in Stunden. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 6,
+      "punkte": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Vollsicherung aller VMs in Stunden",
-         "art": "zahl",
-         "loesung": [
-          "6,48"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "inkrementelle Sicherung mit CBT in Minuten",
-         "art": "zahl",
-         "loesung": [
-          "11,67"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "nächtliches Lesen aller Blöcke ohne CBT in Stunden",
-         "art": "zahl",
-         "loesung": [
-          "4,86"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 4.86,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Vollsicherung: 14.000.000 MB / 600 MB/s = 23.333 s = 6,48 h; das Fenster hat 7 h, es bleibt wenig Reserve",
-       "mit CBT: 3 % von 14 TB = 420 GB = 420.000 MB / 600 MB/s = 700 s = 11,67 min",
-       "ohne CBT: 14.000.000 MB / 800 MB/s = 17.500 s = 4,86 h"
+       "14 TB = 14.000.000 MB; 14.000.000 MB / 800 MB/s = 17.500 s",
+       "17.500 s / 3.600 = 4,86 h; das passt zwar ins Fenster von 7 Stunden, belastet aber jede Nacht den Produktivspeicher"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge in MB durch die Lesegeschwindigkeit geteilt",
+        "punkte": 1
+       },
+       {
+        "text": "Sekunden in Stunden umgerechnet",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -29071,27 +29197,27 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Aufbewahrt werden 30 Tage: eine Vollsicherung und 29 inkrementelle Sicherungen. Kompression und Deduplizierung sparen vereinfacht 50 %, dazu kommen 20 % Reserve. Berechnen Sie den Platzbedarf des Repositorys in TB. Runden Sie auf zwei Nachkommastellen."
+       "Die nächtliche inkrementelle Sicherung wird über eine Leitung mit 200 Mbit/s an einen zweiten Standort kopiert; die Sicherungssoftware komprimiert sie dabei vereinfacht um 50 %. Berechnen Sie die Dauer der Kopie in Minuten."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "TB",
-       "ergebnis": 15.71,
-       "toleranz": 0.005,
+       "einheit": "min",
+       "ergebnis": 140,
+       "toleranz": 0.0,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "14.000 GB + 29 · 420 GB = 26.180 GB",
-       "· 0,5 = 13.090 GB; · 1,2 = 15.708 GB = 15,71 TB"
+       "geänderte Daten: 3 % von 14 TB = 420 GB; komprimiert 210 GB = 210.000 MB",
+       "210.000 MB · 8 = 1.680.000 Mbit; 1.680.000 Mbit / 200 Mbit/s = 8.400 s = 140 min"
       ],
       "hinweise": [
        {
-        "text": "Rohdaten aus Voll- und inkrementellen Sicherungen",
+        "text": "geänderte Datenmenge nach der Kompression",
         "punkte": 1
        },
        {
-        "text": "Einsparung und Reserve angewendet",
+        "text": "in Mbit umgerechnet und durch die Bandbreite geteilt",
         "punkte": 1
        }
       ]
@@ -29108,7 +29234,6 @@
        "form": "angaben"
       },
       "loesung": [
-       "zweite Kopie an einem anderen Ort (3-2-1-Regel)",
        "mindestens eine Kopie unveränderbar oder offline gegen Ransomware",
        "eigenes Konto für die Sicherung ohne Domänen-Admin-Rechte",
        "Überwachung der Sicherungsjobs",
@@ -29151,11 +29276,11 @@
       "text": [
        "Beschreiben Sie zwei Maßnahmen: eine, mit der der Dateiserver das RTO einhält, und eine, die eine saubere Wiederherstellung der SQL-Server-VM sichert."
       ],
-      "punkte": 4,
+      "punkte": 6,
       "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 7
       },
       "loesung": [
        "Dateiserver: Instant Recovery – die VM startet direkt aus dem Repository und ist nach wenigen Minuten erreichbar; danach wird sie im laufenden Betrieb auf den Produktivspeicher verschoben. Einzelne Dateien lassen sich auch direkt aus der Sicherung holen.",
@@ -29164,11 +29289,11 @@
       "hinweise": [
        {
         "text": "je richtige Maßnahme, z. B. Dateiserver per Instant Recovery aus dem Repository starten",
-        "punkte": 2
+        "punkte": 3
        },
        {
         "text": "je richtige Maßnahme, z. B. SQL-Server-VM anwendungskonsistent mit VSS sichern",
-        "punkte": 2
+        "punkte": 3
        }
       ]
      }
@@ -29427,52 +29552,71 @@
      },
      {
       "nr": "b",
-      "operator": "begruenden",
+      "operator": "berechnen",
       "text": [
-       "Begründen Sie, ob das Speichersystem den Schichtwechsel trägt."
+       "Berechnen Sie die Reserve des Speichersystems beim Schichtwechsel in Prozent seiner Leistung. Falls Sie a) nicht lösen konnten, rechnen Sie mit einer Last von 5.400 IOPS. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
-      "angaben": 1,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 7.67,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 10.00
+      },
+      "ersatzwert": {
+       "bezug": "1a",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "Es reicht nur knapp: Es bleiben 460 IOPS (etwa 7,7 %) Reserve. Schon wenige Anmeldungen mehr oder ein Virenscan führen zu langen Anmeldezeiten."
+       "frei: 6.000 IOPS − 5.540 IOPS = 460 IOPS",
+       "460 / 6.000 · 100 = 7,67 %; schon wenige Anmeldungen mehr oder ein Virenscan verlängern die Anmeldung spürbar",
+       "mit dem Vorgabewert: 600 / 6.000 · 100 = 10,00 %"
       ],
       "hinweise": [
        {
-        "text": "reicht knapp, kaum Reserve für Spitzen",
-        "punkte": 3
+        "text": "freie Leistung aus Leistung und Last",
+        "punkte": 1
+       },
+       {
+        "text": "auf die Leistung des Speichersystems bezogen",
+        "punkte": 1
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "beschreiben",
+      "operator": "ergaenzen",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen Sie den Anmeldesturm entschärfen."
+       "Die Leitung lässt die Schichten gestaffelt beginnen; die 110 Anmeldungen verteilen sich dann gleichmäßig auf 5 Minuten. Ergänzen Sie die Zahl der Desktops in der Anmeldung und die Last in IOPS."
       ],
       "punkte": 4,
-      "angaben": 2,
       "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Desktops gleichzeitig in der Anmeldung bei gestaffeltem Beginn (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "33"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Last des Speichersystems bei gestaffeltem Beginn in IOPS",
+         "art": "zahl",
+         "loesung": [
+          "4044"
+         ],
+         "punkte": 2
+        }
+       ]
       },
       "loesung": [
-       "Desktops vor Schichtbeginn vorab starten, damit der Start nicht mit der Anmeldung zusammenfällt.",
-       "Anmeldeskripte und Profile schlank halten, damit die Anmeldung kürzer dauert und weniger I/O erzeugt.",
-       "Einen Lese-Cache im Host für das Masterimage nutzen."
-      ],
-      "hinweise": [
-       {
-        "text": "je richtige Maßnahme, z. B. Desktops vorab starten",
-        "punkte": 2
-       },
-       {
-        "text": "je richtige Maßnahme, z. B. Anmeldung und Profile verschlanken",
-        "punkte": 2
-       }
+       "110 Anmeldungen / 300 s · 90 s = 33 Desktops gleichzeitig",
+       "33 · 80 IOPS = 2.640 IOPS; übrige 150 − 33 = 117 Desktops · 12 IOPS = 1.404 IOPS",
+       "zusammen 4.044 IOPS, etwa 67 % der Leistung"
       ]
      },
      {
@@ -29572,11 +29716,11 @@
    "herkunft": 242,
    "firma": "Lokalsender Talwelle GmbH",
    "ausgangssituation": [
-    "Die Lokalsender Talwelle GmbH konsolidiert ihre Server. Die VMs brauchen zusammen 180 vCPU und 1.400 GB RAM. CPU wird im Verhältnis 3:1 überbucht, RAM nicht. Der Hypervisor belegt je Host 16 GB RAM. Der Cluster soll den Ausfall eines Hosts verkraften (N+1)."
+    "Die Lokalsender Talwelle GmbH konsolidiert ihre Server. Die VMs brauchen zusammen 64 physische Kerne (die Überbuchung der CPU ist schon eingerechnet) und 1.400 GB RAM; RAM wird nicht überbucht. Der Hypervisor belegt je Host 16 GB RAM. Der Cluster soll den Ausfall eines Hosts verkraften (N+1)."
    ],
    "aufgabe": {
     "titel": "Wenige große oder viele kleine Hosts",
-    "punkte": 23,
+    "punkte": 21,
     "einleitung": [
      "Angebot A: 3 Hosts mit je 2 CPUs zu 24 Kernen und 1.024 GB RAM, je 21.000,00 €, Leistungsaufnahme je 650 W.",
      "Angebot B: 5 Hosts mit je 2 CPUs zu 12 Kernen und 512 GB RAM, je 9.500,00 €, Leistungsaufnahme je 400 W.",
@@ -29587,49 +29731,40 @@
       "nr": "a",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie den Bedarf an Kernen und den RAM, der nach dem Ausfall eines Hosts für VMs bleibt, in GB."
+       "Ergänzen Sie den Anteil der Kapazität, der wegen N+1 im Normalbetrieb als Reserve für den Ausfall eines Hosts frei bleiben muss, in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 6,
+      "punkte": 4,
       "antwort": {
        "form": "luecke",
        "felder": [
         {
-         "name": "benötigte physische Kerne (Anzahl)",
+         "name": "Anteil der Reserve bei Angebot A in Prozent",
          "art": "zahl",
          "loesung": [
-          "60"
+          "33,33"
          ],
          "punkte": 2
         },
         {
-         "name": "RAM für VMs bei Angebot A nach Ausfall eines Hosts in GB",
+         "name": "Anteil der Reserve bei Angebot B in Prozent",
          "art": "zahl",
          "loesung": [
-          "2016"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "RAM für VMs bei Angebot B nach Ausfall eines Hosts in GB",
-         "art": "zahl",
-         "loesung": [
-          "1984"
+          "20,00"
          ],
          "punkte": 2
         }
        ]
       },
       "loesung": [
-       "180 vCPU / 3 = 60 Kerne",
-       "A: 2 · (1.024 − 16) GB = 2.016 GB, dazu 2 · 48 = 96 Kerne",
-       "B: 4 · (512 − 16) GB = 1.984 GB, dazu 4 · 24 = 96 Kerne; beide Angebote reichen"
+       "A: 1 von 3 Hosts = 1 / 3 · 100 = 33,33 %",
+       "B: 1 von 5 Hosts = 1 / 5 · 100 = 20,00 %; bei vielen kleinen Hosts ist weniger Kapazität als Reserve gebunden"
       ]
      },
      {
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Auslastung von Kernen und RAM im Normalbetrieb in Prozent. Falls Sie a) nicht lösen konnten, rechnen Sie mit 64 benötigten Kernen. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Auslastung von Kernen und RAM im Normalbetrieb in Prozent. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -29639,7 +29774,6 @@
          "name": "Auslastung der Kerne bei Angebot A in Prozent",
          "art": "zahl",
          "loesung": [
-          "41,67",
           "44,44"
          ],
          "punkte": 1
@@ -29648,7 +29782,6 @@
          "name": "Auslastung der Kerne bei Angebot B in Prozent",
          "art": "zahl",
          "loesung": [
-          "50,00",
           "53,33"
          ],
          "punkte": 1
@@ -29672,9 +29805,8 @@
        ]
       },
       "loesung": [
-       "A: 3 · 48 = 144 Kerne, 60 / 144 = 41,67 %; RAM 3 · 1.008 GB = 3.024 GB, 1.400 / 3.024 = 46,30 %",
-       "B: 5 · 24 = 120 Kerne, 60 / 120 = 50,00 %; RAM 5 · 496 GB = 2.480 GB, 1.400 / 2.480 = 56,45 %",
-       "mit 64 Kernen: 44,44 % und 53,33 %"
+       "A: 3 · 48 = 144 Kerne, 64 / 144 = 44,44 %; RAM 3 · (1.024 − 16) GB = 3.024 GB, 1.400 / 3.024 = 46,30 %",
+       "B: 5 · 24 = 120 Kerne, 64 / 120 = 53,33 %; RAM 5 · (512 − 16) GB = 2.480 GB, 1.400 / 2.480 = 56,45 %"
       ]
      },
      {
@@ -29770,7 +29902,7 @@
    "herkunft": 243,
    "firma": "Pollenwetterdienst Blütenstaub GmbH",
    "ausgangssituation": [
-    "Die Pollenwetterdienst Blütenstaub GmbH berechnet Pollenflug-Vorhersagen für Allergiker-Apps. Sie betreibt 14 Dienste als Container auf 12 Knoten. Die Images liegen in einer eigenen Registry; je Dienst werden die letzten 10 Versionen aufbewahrt.",
+    "Die Pollenwetterdienst Blütenstaub GmbH berechnet Pollenflug-Vorhersagen für Allergiker-Apps. Sie betreibt 14 Dienste als Container auf 12 Knoten; jeder Knoten lädt die Images aller 14 Dienste. Die Images liegen in einer eigenen Registry; je Dienst werden die letzten 10 Versionen aufbewahrt.",
     "Jedes Image besteht aus drei Schichten: Basisimage einer vollständigen Linux-Distribution (780 MB), Laufzeitumgebung (320 MB) und Anwendung (60 MB). Alle Dienste nutzen dieselben Basis- und Laufzeitschichten; je Version ändert sich nur die Anwendungsschicht."
    ],
    "aufgabe": {
@@ -30157,7 +30289,7 @@
    "herkunft": 245,
    "firma": "Patentkanzlei Erfindergeist & Partner",
    "ausgangssituation": [
-    "Die Patentkanzlei Erfindergeist & Partner betreibt ihre Kanzleisoftware mit Fristenverwaltung und das Aktenarchiv auf einem Cluster aus zwei Hosts mit einem Open-Source-Hypervisor. Jeder Host hat lokalen ZFS-Speicher. Die VMs werden alle 15 Minuten auf den anderen Host repliziert, Hochverfügbarkeit (HA) ist eingerichtet.",
+    "Die Patentkanzlei Erfindergeist & Partner betreibt ihre Kanzleisoftware mit Fristenverwaltung und das Aktenarchiv auf einem Cluster aus zwei Hosts mit einem Open-Source-Hypervisor. Jeder Host hat lokalen ZFS-Speicher. Die VMs werden alle 15 Minuten auf den anderen Host repliziert. Die Kanzleisoftware läuft auf Host 2 und ist als HA-Ressource für Hochverfügbarkeit eingetragen; das Aktenarchiv läuft auf Host 1 ohne HA.",
     "Die Hosts sind über ein Netz für die Clusterkommunikation und ein 1-GbE-Netz für die Replikation verbunden. Die Replikation erreicht vereinfacht 100 MB/s."
    ],
    "aufgabe": {
@@ -30181,7 +30313,7 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ein Cluster arbeitet nur weiter, wenn die Mehrheit der Stimmen erreichbar ist. Host 1 hat allein nur 1 von 2 Stimmen, also keine Mehrheit. Er schützt sich, indem er keine Änderungen und keine HA-Neustarts zulässt; laufende VMs laufen weiter."
+       "Ein Cluster arbeitet nur weiter, wenn die Mehrheit der Stimmen erreichbar ist. Host 1 hat allein nur 1 von 2 Stimmen, also keine Mehrheit. Er schützt sich, indem er keine Änderungen und keine HA-Neustarts zulässt; laufende VMs laufen weiter. Weil auf Host 1 keine HA-Ressource aktiv ist, setzt er sich nicht selbst zurück; mit einer aktiven HA-Ressource würde ihn der Watchdog ohne Quorum neu starten (Fencing)."
       ],
       "hinweise": [
        {
@@ -30323,7 +30455,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Punkte: was ein Split-Brain ist und warum das Quorum es verhindert."
+       "Erläutern Sie zwei Punkte: was ein Split-Brain ist und welchen Schaden es bei der Fristenverwaltung der Kanzlei anrichten würde."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -30333,7 +30465,7 @@
       },
       "loesung": [
        "Split-Brain: Beide Hosts halten den anderen für ausgefallen und starten dieselben VMs; beide schreiben unabhängig in ihre Kopie, die Daten laufen auseinander.",
-       "Ohne Mehrheit darf kein Host VMs übernehmen. Da höchstens eine Seite die Mehrheit hat, startet nie dieselbe VM zweimal."
+       "Schaden: Fristen und Aktenvermerke landen teils in der einen, teils in der anderen Kopie. Beim Zusammenführen fehlen Einträge oder sie müssen von Hand abgeglichen werden; eine übersehene Frist kann eine Patentanmeldung kosten und zur Haftung der Kanzlei führen."
       ],
       "hinweise": [
        {
@@ -30341,7 +30473,7 @@
         "punkte": 2
        },
        {
-        "text": "nur die Seite mit Mehrheit darf VMs übernehmen",
+        "text": "Fristeinträge fehlen in einer Kopie, Fristversäumnis und Haftung drohen",
         "punkte": 2
        }
       ]
@@ -30381,7 +30513,7 @@
    ],
    "aufgabe": {
     "titel": "Check-in-Terminals zum Zielpreis anbieten",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [
      "Ihr Systemhaus kalkuliert mit: Kundenrabatt 5 %, Kundenskonto 2 %, Gewinnzuschlag 10 %, Handlungskostenzuschlag 25 %, Bezugskosten 18,00 € je Terminal, Lieferantenskonto 2 %, Lieferantenrabatt 15 %. Rechnen Sie jeden Schritt auf Cent gerundet."
     ],
@@ -30425,22 +30557,28 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Listenverkaufspreis je Terminal in €, der im Angebot steht. Runden Sie auf zwei Nachkommastellen."
+       "Die Trampolinhallen bestellen 12 Terminals zum Zielverkaufspreis und zahlen innerhalb der Skontofrist. Berechnen Sie den Überweisungsbetrag brutto mit 19 % Umsatzsteuer in €. Runden Sie auf zwei Nachkommastellen."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2421.05,
+       "ergebnis": 32187.12,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "2.300,00 € / 0,95 = 2.421,05 €; davon 5 % Rabatt"
+       "12 · 2.300,00 € = 27.600,00 € netto",
+       "abzüglich 2 % Skonto: 27.600,00 € · 0,98 = 27.048,00 €",
+       "zuzüglich 19 % Umsatzsteuer: 27.048,00 € · 1,19 = 32.187,12 €"
       ],
       "hinweise": [
        {
-        "text": "Rabatt im Hundert herausgerechnet",
+        "text": "Zielverkaufspreis für 12 Terminals um das Skonto gemindert",
+        "punkte": 1
+       },
+       {
+        "text": "Umsatzsteuer aufgeschlagen",
         "punkte": 1
        }
       ]
@@ -30449,7 +30587,7 @@
       "nr": "c",
       "operator": "ergaenzen",
       "text": [
-       "Sie kaufen beim bevorzugten Hersteller und halten den Zielverkaufspreis. Ergänzen Sie mit der Differenzkalkulation den Bezugspreis, den Gewinn je Terminal in € und den Gewinn in Prozent der Selbstkosten. Runden Sie auf zwei Nachkommastellen."
+       "Sie kaufen beim bevorzugten Hersteller und halten den Zielverkaufspreis. Ergänzen Sie mit der Differenzkalkulation den Bezugspreis und den Gewinn je Terminal in €. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 6,
       "antwort": {
@@ -30461,7 +30599,7 @@
          "loesung": [
           "1725,65"
          ],
-         "punkte": 2
+         "punkte": 3
         },
         {
          "name": "Gewinn je Terminal in €",
@@ -30469,23 +30607,14 @@
          "loesung": [
           "96,94"
          ],
-         "punkte": 2
-        },
-        {
-         "name": "Gewinn in Prozent der Selbstkosten in €",
-         "art": "zahl",
-         "loesung": [
-          "4,49"
-         ],
-         "punkte": 2
+         "punkte": 3
         }
        ]
       },
       "loesung": [
        "2.050,00 € − 15 % = 1.742,50 €; − 2 % = 1.707,65 €; + 18,00 € = 1.725,65 € Bezugspreis",
        "+ 25 % = 2.157,06 € Selbstkosten",
-       "Gewinn: 2.254,00 € − 2.157,06 € = 96,94 €",
-       "96,94 € / 2.157,06 € · 100 = 4,49 %"
+       "Barverkaufspreis 2.300,00 € · 0,98 = 2.254,00 €; Gewinn: 2.254,00 € − 2.157,06 € = 96,94 € (statt der geplanten 10 %)"
       ]
      },
      {
@@ -30703,7 +30832,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie zwei Begriffe an je einem Beispiel aus der Lage: Einzelkosten und Gemeinkosten."
+       "Die Bereiche sind Kostenstellen. Erläutern Sie zwei Begriffe aus Sicht der Kostenstellen an je einem Beispiel aus der Lage: Kostenstelleneinzelkosten und Kostenstellengemeinkosten."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -30712,16 +30841,17 @@
        "zeilen": 5
       },
       "loesung": [
-       "Einzelkosten lassen sich einem Bereich direkt zuordnen, z. B. die CAD-Lizenzen der Konstruktion.",
-       "Gemeinkosten entstehen für mehrere Bereiche gemeinsam, z. B. Server und Speicher; sie werden über einen Schlüssel verteilt, hier die Speicherbelegung."
+       "Kostenstelleneinzelkosten lassen sich einer Kostenstelle direkt zuordnen, z. B. die CAD-Lizenzen und Workstations der Konstruktion.",
+       "Kostenstellengemeinkosten entstehen für mehrere Kostenstellen gemeinsam, z. B. Server und Speicher; sie werden über einen Schlüssel verteilt, hier die Speicherbelegung.",
+       "Hinweis: Für die einzelnen Kundenprojekte (Kostenträger) sind alle IT-Kosten Gemeinkosten; sie gelangen über den Stundensatz in die Projekte."
       ],
       "hinweise": [
        {
-        "text": "Einzelkosten direkt zuordenbar, Beispiel aus der Lage",
+        "text": "Kostenstelleneinzelkosten einer Kostenstelle direkt zuordenbar, Beispiel aus der Lage",
         "punkte": 2
        },
        {
-        "text": "Gemeinkosten über einen Schlüssel verteilt, Beispiel aus der Lage",
+        "text": "Kostenstellengemeinkosten über einen Schlüssel auf Kostenstellen verteilt, Beispiel aus der Lage",
         "punkte": 2
        }
       ]
@@ -30794,10 +30924,10 @@
          "punkte": 3
         },
         {
-         "name": "kritische Menge in Audiominuten je Jahr in €",
+         "name": "kritische Menge je Jahr in Audiominuten (Anzahl)",
          "art": "zahl",
          "loesung": [
-          "300000,00"
+          "300000"
          ],
          "punkte": 3
         }
@@ -30812,7 +30942,7 @@
       "nr": "b",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Kosten beider Varianten bei der heutigen Menge je Jahr in €. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Kosten beider Varianten bei der heutigen Menge je Jahr in €. Falls Sie a) nicht lösen konnten, rechnen Sie mit 7.000,00 € fixen Kosten je Jahr. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -30830,7 +30960,8 @@
          "name": "Kosten des eigenen Servers je Jahr in €",
          "art": "zahl",
          "loesung": [
-          "7440,00"
+          "7440,00",
+          "8440,00"
          ],
          "punkte": 2
         }
@@ -30839,7 +30970,8 @@
       "loesung": [
        "1.000 h · 60 · 12 = 720.000 Audiominuten je Jahr",
        "Cloud: 720.000 · 0,022 € = 15.840,00 €",
-       "eigener Server: 6.000,00 € + 720.000 · 0,002 € = 7.440,00 €"
+       "eigener Server: 6.000,00 € + 720.000 · 0,002 € = 7.440,00 €",
+       "mit dem Vorgabewert: 7.000,00 € + 1.440,00 € = 8.440,00 €"
       ]
      },
      {
@@ -30888,11 +31020,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ja, wenn Aufträge auch abends und nachts laufen: Zum Normalbetrieb von etwa 2 Stunden je Tag kommen 12 Stunden dazu; das passt in 24 Stunden. Eine Warteschlange muss die Arbeit verteilen; viel Reserve für einen Ausfall bleibt nicht."
+       "Ja, wenn Aufträge auch abends und nachts laufen: Der Normalbetrieb braucht 480 h / 365 Tage = 1,3 Stunden je Tag, dazu kommen 12 Stunden; zusammen 13,3 Stunden passen in 24 Stunden. Eine Warteschlange muss die Arbeit verteilen; viel Reserve für einen Ausfall bleibt nicht."
       ],
       "hinweise": [
        {
-        "text": "reicht bei Betrieb auch nachts, wenig Reserve",
+        "text": "Rechenzeit je Tag aus c) mit 24 Stunden verglichen: reicht bei Betrieb auch nachts, wenig Reserve (folgerichtig)",
         "punkte": 3
        }
       ]
@@ -30976,7 +31108,7 @@
       "nr": "a",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie in zwei Schritten, wie die Segelschule wegen der Mängel vorgeht."
+       "Die Segelschule fordert die Agentur schriftlich zur Nacherfüllung auf. Beschreiben Sie zwei Inhalte, die das Schreiben enthalten muss, damit es später als Beleg trägt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -30985,16 +31117,18 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zuerst Nacherfüllung verlangen (§ 634, § 635 BGB): die Mängel genau beschreiben und schriftlich eine angemessene Frist setzen; die Agentur wählt, ob sie nachbessert oder neu herstellt.",
-       "Erst nach erfolglosem Fristablauf eines der weiteren Rechte wählen."
+       "Jeden Mangel genau beschreiben (Gutscheincodes werden nicht verrechnet, Kalenderexport fehlt) und auf die Stelle im Pflichtenheft verweisen.",
+       "Eine angemessene Frist mit festem Datum setzen.",
+       "Ankündigen, dass die Segelschule die Mängel nach Fristablauf auf Kosten der Agentur beheben lässt, und die Restzahlung bis dahin zurückhalten.",
+       "Das Schreiben nachweisbar zustellen, z. B. per Einschreiben oder mit Empfangsbestätigung."
       ],
       "hinweise": [
        {
-        "text": "zuerst Nacherfüllung mit angemessener Frist verlangen",
+        "text": "je richtiger Inhalt, z. B. Mängel genau mit Bezug auf das Pflichtenheft beschrieben",
         "punkte": 2
        },
        {
-        "text": "erst nach Fristablauf weitere Rechte wählen",
+        "text": "je richtiger Inhalt, z. B. angemessene Frist mit festem Datum",
         "punkte": 2
        }
       ]
@@ -31052,27 +31186,34 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Die Segelschule überlegt stattdessen, die Vergütung zu mindern. Berechnen Sie die Restzahlung in € nach der Minderung. Runden Sie auf zwei Nachkommastellen."
+       "Statt der Selbstvornahme könnte die Segelschule die Vergütung mindern; die Mängel blieben dann bestehen. Berechnen Sie, um wie viel € die Gesamtkosten der Segelschule mit Minderung niedriger sind als mit der Selbstvornahme aus c). Falls Sie c) nicht lösen konnten, rechnen Sie mit 5.900,00 € Restzahlung. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 5400.00,
+       "ergebnis": 2700.00,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 2970.00
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
       },
       "loesung": [
-       "geminderte Vergütung = 16.200,00 € · 15.000,00 € / 18.000,00 € = 13.500,00 €",
-       "Restzahlung: 13.500,00 € − 8.100,00 € = 5.400,00 €"
+       "Selbstvornahme gesamt: Abschlag 8.100,00 € + Restzahlung 5.630,00 € + Entwickler 2.470,00 € = 16.200,00 €",
+       "Minderung gesamt: 16.200,00 € · 15.000,00 € / 18.000,00 € = 13.500,00 € geminderte Vergütung",
+       "Unterschied: 16.200,00 € − 13.500,00 € = 2.700,00 €",
+       "mit dem Vorgabewert: 8.100,00 € + 5.900,00 € + 2.470,00 € = 16.470,00 €; 16.470,00 € − 13.500,00 € = 2.970,00 €"
       ],
       "hinweise": [
        {
-        "text": "Vergütung im Verhältnis der Werte gemindert",
+        "text": "Gesamtkosten der Selbstvornahme aus Abschlag, Restzahlung und Kosten des Entwicklers",
         "punkte": 1
        },
        {
-        "text": "Abschlag abgezogen",
+        "text": "geminderte Vergütung im Verhältnis der Werte",
         "punkte": 1
        }
       ]
@@ -31090,12 +31231,12 @@
        "zeilen": 7
       },
       "loesung": [
-       "Selbstvornahme: Die Minderung spart nur wenig mehr Geld, aber die Mängel bleiben bestehen.",
+       "Selbstvornahme: Die Minderung kostet insgesamt 2.700,00 € weniger (13.500,00 € gegen 16.200,00 €), aber die Mängel bleiben bestehen; der Unterschied entspricht etwa dem Wertverlust der Software.",
        "Gutscheine und Kalenderexport sind für den Betrieb wichtig; nur mit der Selbstvornahme funktioniert die Software danach vollständig. (Auch eine begründete Minderung ist richtig.)"
       ],
       "hinweise": [
        {
-        "text": "je richtiges Argument, z. B. Minderung spart kaum, Mängel bleiben",
+        "text": "je richtiges Argument, z. B. Ersparnis aus d) gegen die bleibenden Mängel abgewogen (folgerichtig)",
         "punkte": 3
        },
        {
@@ -31108,7 +31249,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum die Segelschule nicht sofort einen anderen Entwickler beauftragen sollte."
+       "Erläutern Sie, warum die Bestellung des Buchungssystems ein Werkvertrag und kein Dienstvertrag ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -31117,11 +31258,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Beim Werkvertrag hat die Agentur zuerst das Recht zur Nacherfüllung. Lässt die Segelschule ohne Fristsetzung selbst beheben, kann sie die Kosten in der Regel nicht von der Agentur verlangen."
+       "Die Agentur schuldet einen Erfolg, nämlich ein funktionierendes Buchungssystem nach Pflichtenheft, nicht nur ihre Arbeitszeit. Deshalb gibt es eine Abnahme, die Vergütung wird mit der Abnahme fällig, und für Mängel haftet die Agentur nach Werkvertragsrecht. Beim Dienstvertrag wäre nur die Tätigkeit geschuldet."
       ],
       "hinweise": [
        {
-        "text": "Vorrang der Nacherfüllung, sonst keine Kostenerstattung",
+        "text": "Erfolg (funktionierendes System) statt bloßer Tätigkeit geschuldet, daher Abnahme und Mängelrechte",
         "punkte": 3
        }
       ]
@@ -32709,7 +32850,7 @@
       "nr": "d",
       "operator": "ergaenzen",
       "text": [
-       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Die Werte werden in € und Prozent angegeben. Runden Sie auf zwei Nachkommastellen."
+       "Ergänzen Sie die Gesamtkostenprognose, wenn die Monate 4 bis 6 wie geplant verlaufen, und den Anteil der Reserve, der damit verbraucht ist. Die Werte werden in € und Prozent angegeben. Falls Sie a) nicht lösen konnten, rechnen Sie mit 65.000,00 € geplanten Gesamtkosten. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 4,
       "antwort": {
@@ -32727,7 +32868,8 @@
          "name": "verbrauchter Anteil der Reserve in %",
          "art": "zahl",
          "loesung": [
-          "81,25"
+          "81,25",
+          "49,23"
          ],
          "punkte": 2
         }
@@ -32739,7 +32881,8 @@
       "loesung": [
        "Prognose: 41.600 + 15.000 + 6.000 + 4.000 = 66.600,00 €",
        "Reserve: 5 % von 64.000,00 € = 3.200,00 €",
-       "Mehrkosten 66.600 − 64.000 = 2.600,00 €; 2.600 / 3.200 · 100 = 81,25 %"
+       "Mehrkosten 66.600 − 64.000 = 2.600,00 €; 2.600 / 3.200 · 100 = 81,25 %",
+       "mit dem Vorgabewert: Reserve 5 % von 65.000,00 € = 3.250,00 €; (66.600,00 € − 65.000,00 €) / 3.250,00 € · 100 = 49,23 %"
       ]
      },
      {
