@@ -47644,6 +47644,1090 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u1003",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 1003,
+   "firma": "Laufgemeinschaft Erlenbrück",
+   "ausgangssituation": [
+    "Die Laufgemeinschaft Erlenbrück richtet den Herbstlauf am Kiessee aus. Sie helfen ehrenamtlich bei der Auswertung. Die Zeitmessfirma liefert eine CSV-Datei mit Semikolon als Trennzeichen (Auszug in Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auszug Ergebnisdatei",
+     "zeilen": [
+      "startnr;nachname;vorname;jahrgang;verein;strecke;zielzeit",
+      "101;Krause;Mia;1994;LG Erlenbrück;10km;00:48:12",
+      "102;Öztürk;Deniz;1988;TSV Lindenau;10km;00:52:40",
+      "103;Krause;Mia;1994;LG Erlenbrück;10km;00:48:12",
+      "104;Becker;Jonas;2091;SV Blau-Weiß;5km;00:24:05",
+      "105;Weber;Lena;1979;lg erlenbrück;10km;0:55:31",
+      "106;Schulz;Tim;2001;;10km;",
+      "107;Lehmann;Anna;1985;TSV Lindenau;10 km;00:09:58",
+      "108;Fischer;Ole;1996;SV Blau-Weiß;5km;00:21:47"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "text",
+     "titel": "Geplante Schritte (ungeordnet)",
+     "zeilen": [
+      "A) Dubletten erkennen und entfernen",
+      "B) Originaldatei unverändert sichern",
+      "C) Schreibweisen vereinheitlichen (Verein, Strecke, Zeitformat)",
+      "D) Plausibilitätsregeln anwenden und auffällige Zeilen zur Klärung markieren",
+      "E) Ergebnisliste je Strecke berechnen und veröffentlichen",
+      "F) Zeichenkodierung und Trennzeichen prüfen und die Datei einlesen"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ergebnisliste eines Volkslaufs im CSV-Export vor der Zeitwertung bereinigen",
+    "punkte": 25,
+    "einleitung": [
+     "Laut Anmeldeformular ist das Feld verein freiwillig. Anlage 2 zeigt die geplanten Schritte der Bereinigung in ungeordneter Form."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Mangel das verletzte Qualitätsmerkmal."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "startnr",
+        "Mangel",
+        "Qualitätsmerkmal"
+       ],
+       "zeilen": [
+        [
+         "104 (Beispiel)",
+         "Jahrgang 2091 liegt in der Zukunft",
+         "Plausibilität"
+        ],
+        [
+         "103",
+         "gleiche Person wie 101 mit anderer Startnummer",
+         {
+          "loesung": [
+           "Eindeutigkeit",
+           "Redundanzfreiheit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "105",
+         "Verein klein geschrieben",
+         {
+          "loesung": [
+           "Einheitlichkeit",
+           "Konsistenz"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "106",
+         "Zielzeit fehlt",
+         {
+          "loesung": [
+           "Vollständigkeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "107",
+         "10 km in 9:58 Minuten",
+         {
+          "loesung": [
+           "Plausibilität",
+           "Korrektheit"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "103: Eindeutigkeit; 105: Einheitlichkeit; 106: Vollständigkeit; 107: Plausibilität, die Zeit ist schneller als jeder Weltrekord."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei weiteren Mängel des Auszugs, die nicht in der Tabelle stehen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "105: Zielzeit ohne führende Null (0:55:31)",
+       "107: Strecke mit Leerzeichen (10 km statt 10km)",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum das leere Feld verein bei Startnummer 106 kein Mangel ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Das Feld ist laut Anmeldeformular freiwillig; vereinslose Läuferinnen und Läufer lassen es leer. Vollständigkeit wird nur an Pflichtfeldern gemessen."
+      ],
+      "hinweise": [
+       {
+        "text": "Feld freiwillig, Vollständigkeit nur bei Pflichtfeldern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Schritt seinen Platz in einer sinnvollen Reihenfolge (1 bis 6)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schritt",
+        "Platz"
+       ],
+       "zeilen": [
+        [
+         "A",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Reihenfolge B, F, C, A, D, E: erst sichern und einlesen, dann vereinheitlichen, danach Dubletten entfernen, Plausibilität prüfen und zuletzt werten."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie am Auszug, warum C vor A ausgeführt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Dubletten werden über gleiche Werte erkannt. Erst wenn z. B. 'lg erlenbrück' und 'LG Erlenbrück' oder 0:55:31 und 00:55:31 gleich geschrieben sind, findet der Vergleich alle doppelten Personen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dubletten über gleiche Werte, erst nach Vereinheitlichen vollständig erkannt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Der vollständige Export hat 1 240 Zeilen, davon 40 überzählige Dubletten. Berechnen Sie die Dublettenquote bezogen auf den Export in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 3.23,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "40 / 1 240 = 0,032258, also 3,23 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Dubletten durch alle Zeilen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Unter den übrigen Teilnehmenden haben 24 keine Zielzeit, 9 einen unplausiblen Jahrgang und 6 eine unplausible Zielzeit; jede betroffene Zeile ist nur einmal gezählt. Berechnen Sie den Anteil der sofort wertbaren Teilnehmenden an allen Teilnehmenden ohne Dubletten in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 96.75,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 240 - 40 = 1 200 Teilnehmende; 1 200 - 24 - 9 - 6 = 1 161 sofort wertbar; 1 161 / 1 200 = 0,9675, also 96,75 %"
+      ],
+      "hinweise": [
+       {
+        "text": "1 200 Teilnehmende ohne Dubletten",
+        "punkte": 1
+       },
+       {
+        "text": "1 161 sofort wertbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Der Verein verlangt, dass mindestens 98 % der Teilnehmenden ohne Dubletten gewertet werden. Berechnen Sie, wie viele dieser Fälle mindestens durch Rückfrage geklärt werden müssen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fälle",
+       "ergebnis": 15,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,98 · 1 200 = 1 176; 1 176 - 1 161 = 15 Fälle"
+      ],
+      "hinweise": [
+       {
+        "text": "98 % von 1 200 minus sofort wertbare",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1004",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 1004,
+   "firma": "Wasserverband Mühlbachtal",
+   "ausgangssituation": [
+    "Der Wasserverband Mühlbachtal liest die Wasserzähler einmal im Jahr ab. Vor der Jahresabrechnung sollen Sie die Ablesedaten prüfen (Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ablesedaten",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "anschluss",
+       "spalten": [
+        {
+         "name": "anschluss_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "strasse",
+         "typ": "TEXT"
+        },
+        {
+         "name": "hausnr",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "A1",
+         "Lindenweg",
+         "3"
+        ],
+        [
+         "A2",
+         "Mühlgasse",
+         "12"
+        ],
+        [
+         "A3",
+         "Am Anger",
+         "1"
+        ],
+        [
+         "A4",
+         "Feldstraße",
+         "8"
+        ],
+        [
+         "A5",
+         "Birkenweg",
+         "7"
+        ],
+        [
+         "A6",
+         "Wiesenstraße",
+         "2"
+        ]
+       ]
+      },
+      {
+       "name": "zaehler",
+       "spalten": [
+        {
+         "name": "zaehler_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "anschluss_id",
+         "typ": "TEXT",
+         "fk": "anschluss.anschluss_id"
+        },
+        {
+         "name": "eingebaut_am",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ausgebaut_am",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "Z-1001",
+         "A1",
+         "2019-04-02",
+         null
+        ],
+        [
+         "Z-1002",
+         "A2",
+         "2020-06-15",
+         null
+        ],
+        [
+         "Z-1003",
+         "A3",
+         "2018-01-10",
+         "2026-05-20"
+        ],
+        [
+         "Z-1004",
+         "A3",
+         "2026-05-20",
+         null
+        ],
+        [
+         "Z-1005",
+         "A4",
+         "2021-09-01",
+         null
+        ],
+        [
+         "Z-1006",
+         "A5",
+         "2022-03-03",
+         null
+        ],
+        [
+         "Z-1007",
+         "A6",
+         "2025-12-01",
+         null
+        ]
+       ]
+      },
+      {
+       "name": "ablesung",
+       "spalten": [
+        {
+         "name": "ablesung_id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "zaehler_nr",
+         "typ": "TEXT",
+         "fk": "zaehler.zaehler_nr"
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT"
+        },
+        {
+         "name": "stand_m3",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "pruefstatus",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Z-1001",
+         "2025-11-14",
+         412,
+         "ok"
+        ],
+        [
+         2,
+         "Z-1001",
+         "2026-11-13",
+         389,
+         null
+        ],
+        [
+         3,
+         "Z-1002",
+         "2025-11-14",
+         230,
+         "ok"
+        ],
+        [
+         4,
+         "Z-1002",
+         "2026-11-13",
+         301,
+         null
+        ],
+        [
+         5,
+         "Z-1004",
+         "2026-11-12",
+         27,
+         null
+        ],
+        [
+         6,
+         "Z-1005",
+         "2025-11-15",
+         518,
+         "ok"
+        ],
+        [
+         7,
+         "Z-1005",
+         "2026-11-16",
+         604,
+         null
+        ],
+        [
+         8,
+         "Z-1005",
+         "2026-11-16",
+         604,
+         null
+        ],
+        [
+         9,
+         "Z-1006",
+         "2025-11-17",
+         155,
+         "ok"
+        ],
+        [
+         10,
+         "Z-1007",
+         "2026-01-01",
+         3,
+         null
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zählerstände eines Wasserverbands per SQL auf fehlende und rückläufige Ablesungen prüfen",
+    "punkte": 21,
+    "einleitung": [
+     "Datumswerte sind Text im Format JJJJ-MM-TT. ausgebaut_am ist NULL, solange der Zähler eingebaut ist."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle eingebauten Zähler ohne Ablesung im Jahr 2026 mit zaehler_nr, strasse und hausnr ausgibt."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT z.zaehler_nr, a.strasse, a.hausnr FROM zaehler z JOIN anschluss a ON a.anschluss_id = z.anschluss_id WHERE z.ausgebaut_am IS NULL AND NOT EXISTS (SELECT 1 FROM ablesung b WHERE b.zaehler_nr = z.zaehler_nr AND b.datum >= '2026-01-01' AND b.datum < '2027-01-01')",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT z.zaehler_nr, a.strasse, a.hausnr FROM zaehler z JOIN anschluss a ON a.anschluss_id = z.anschluss_id WHERE NOT EXISTS (SELECT 1 FROM ablesung b WHERE b.zaehler_nr = z.zaehler_nr AND b.datum >= '2026-01-01' AND b.datum < '2027-01-01')",
+        "SELECT z.zaehler_nr, a.strasse, a.hausnr FROM zaehler z JOIN anschluss a ON a.anschluss_id = z.anschluss_id WHERE z.ausgebaut_am IS NULL AND NOT EXISTS (SELECT 1 FROM ablesung b WHERE b.zaehler_nr = z.zaehler_nr)",
+        "SELECT z.zaehler_nr, a.strasse, a.hausnr FROM zaehler z JOIN anschluss a ON a.anschluss_id = z.anschluss_id WHERE z.ausgebaut_am IS NULL AND NOT EXISTS (SELECT 1 FROM ablesung b WHERE b.zaehler_nr = z.zaehler_nr AND b.datum > '2026-01-01' AND b.datum < '2027-01-01')"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT z.zaehler_nr, a.strasse, a.hausnr",
+       "FROM zaehler z JOIN anschluss a ON a.anschluss_id = z.anschluss_id",
+       "WHERE z.ausgebaut_am IS NULL AND NOT EXISTS (",
+       "  SELECT 1 FROM ablesung b WHERE b.zaehler_nr = z.zaehler_nr",
+       "  AND b.datum >= '2026-01-01' AND b.datum < '2027-01-01');",
+       "Ergebnis: Z-1006, Birkenweg 7. Z-1003 fehlt zu Recht, weil er ausgebaut ist; Z-1004 und Z-1007 (Ablesung am 2026-01-01, deshalb >= statt >) haben eine Ablesung 2026. Gleichwertig ist ein LEFT JOIN mit der Datumsbedingung im ON-Teil und WHERE b.ablesung_id IS NULL."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf eingebaute Zähler",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung auf fehlende Ablesung im Jahr 2026",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Ein Kollege schrieb: SELECT z.zaehler_nr FROM zaehler z LEFT JOIN ablesung b ON b.zaehler_nr = z.zaehler_nr WHERE b.datum >= '2026-01-01' AND b.ablesung_id IS NULL. Erläutern Sie, warum diese Abfrage keine Zeile liefert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Datumsbedingung steht im WHERE-Teil. Bei Zählern ohne passende Ablesung ist b.datum NULL, der Vergleich ist nicht wahr und die Zeile fällt weg. Übrig bleiben nur Zeilen mit Ablesung, bei ihnen ist b.ablesung_id nie NULL; das Ergebnis ist immer leer."
+      ],
+      "hinweise": [
+       {
+        "text": "Datumsbedingung im WHERE verwirft NULL-Zeilen, übrige haben nie ablesung_id NULL",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Zähler und Datum die Anzahl der Ablesungen ausgibt (Spalten zaehler_nr, datum, anzahl), wenn es mehr als eine gibt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT zaehler_nr, datum, COUNT(*) AS anzahl FROM ablesung GROUP BY zaehler_nr, datum HAVING COUNT(*) > 1",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT zaehler_nr, datum, COUNT(*) AS anzahl FROM ablesung GROUP BY zaehler_nr, datum",
+        "SELECT zaehler_nr, datum, COUNT(*) AS anzahl FROM ablesung GROUP BY zaehler_nr HAVING COUNT(*) > 1"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT zaehler_nr, datum, COUNT(*) AS anzahl FROM ablesung",
+       "GROUP BY zaehler_nr, datum HAVING COUNT(*) > 1;",
+       "Ergebnis: Z-1005, 2026-11-16, 2."
+      ],
+      "hinweise": [
+       {
+        "text": "HAVING COUNT(*) > 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Von völlig gleichen Ablesungen (gleicher Zähler, gleiches Datum, gleicher Stand) soll nur die mit der kleinsten ablesung_id bleiben. Ermitteln Sie die ablesung_id der Zeile, die gelöscht wird."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ablesung_id",
+       "ergebnis": 8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Zeilen 7 und 8 sind völlig gleich; Zeile 7 bleibt, gelöscht wird die Zeile mit ablesung_id 8."
+      ],
+      "hinweise": [
+       {
+        "text": "die beiden gleichen Ablesungen von Z-1005 erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die ablesung_id jeder Ablesung ausgibt, deren Stand kleiner ist als der höchste frühere Stand desselben Zählers."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.ablesung_id FROM ablesung a WHERE a.stand_m3 < (SELECT MAX(b.stand_m3) FROM ablesung b WHERE b.zaehler_nr = a.zaehler_nr AND b.datum < a.datum)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 3,
+       "gegenproben": [
+        "SELECT a.ablesung_id FROM ablesung a WHERE a.stand_m3 < (SELECT MAX(b.stand_m3) FROM ablesung b WHERE b.zaehler_nr = a.zaehler_nr)",
+        "SELECT a.ablesung_id FROM ablesung a WHERE a.stand_m3 < (SELECT MAX(b.stand_m3) FROM ablesung b WHERE b.datum < a.datum)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT a.ablesung_id FROM ablesung a",
+       "WHERE a.stand_m3 < (SELECT MAX(b.stand_m3) FROM ablesung b",
+       "  WHERE b.zaehler_nr = a.zaehler_nr AND b.datum < a.datum);",
+       "Ergebnis: 2 (Z-1001: 389 m³ nach 412 m³)."
+      ],
+      "hinweise": [
+       {
+        "text": "korrelierte Unterabfrage mit MAX je Zähler",
+        "punkte": 1
+       },
+       {
+        "text": "nur frühere Ablesungen (b.datum < a.datum)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen für einen rückläufigen Stand."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Ablese- oder Tippfehler",
+       "Zählertausch ohne Erfassung im System",
+       "Ablesung dem falschen Zähler zugeordnet",
+       "defekter oder manipulierter Zähler",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u1005",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 1005,
+   "firma": "Parkhaus Silberbogen GmbH",
+   "ausgangssituation": [
+    "Die Parkhaus Silberbogen GmbH betreibt 6 Ladepunkte mit je 22 kW Höchstleistung. Das Parkhaus ist täglich von 06:00 bis 24:00 Uhr geöffnet. Sie sollen die Ladedaten für eine Ausbauentscheidung auswerten (Auszug in Anlage 1)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Auszug JSON-Export",
+     "zeilen": [
+      "[",
+      "{\"vorgang\": \"L-5501\", \"ladepunkt\": \"LP-1\", \"start\": \"2026-11-23T07:10\", \"ende\": \"2026-11-23T09:25\", \"kwh\": 31.4},",
+      "{\"vorgang\": \"L-5502\", \"ladepunkt\": \"LP-2\", \"start\": \"2026-11-23T08:00\", \"ende\": \"2026-11-23T08:45\", \"kwh\": 14.8},",
+      "{\"vorgang\": \"L-5503\", \"ladepunkt\": \"LP-1\", \"start\": \"2026-11-23T09:40\", \"ende\": \"2026-11-23T09:15\", \"kwh\": 6.2},",
+      "{\"vorgang\": \"L-5504\", \"ladepunkt\": \"LP-3\", \"start\": \"2026-11-23T10:05\", \"ende\": \"2026-11-23T11:50\", \"kwh\": 41.2},",
+      "{\"vorgang\": \"L-5505\", \"ladepunkt\": null, \"start\": \"2026-11-23T12:30\", \"ende\": \"2026-11-23T13:30\", \"kwh\": 11.0},",
+      "{\"vorgang\": \"L-5502\", \"ladepunkt\": \"LP-2\", \"start\": \"2026-11-23T08:00\", \"ende\": \"2026-11-23T08:45\", \"kwh\": 14.8},",
+      "{\"vorgang\": \"L-5506\", \"ladepunkt\": \"LP-4\", \"start\": \"2026-11-23T14:00\", \"ende\": \"2026-11-23T16:00\", \"kwh\": \"18,6\"}",
+      "]"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Ladevorgänge im JSON-Export eines Parkhausbetreibers plausibilisieren und die Auslastung der Ladepunkte berechnen",
+    "punkte": 24,
+    "einleitung": [
+     "Ein Ladepunkt kann in einer Stunde höchstens 22 kWh abgeben. Bei Mängeln gibt es drei Behandlungen: automatisch korrigieren, automatisch entfernen oder in Quarantäne stellen (Rückfrage)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Plausibilitätsregel für das Feld kwh."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "loesung": [
+       "kwh muss größer als 0 sein und darf höchstens 22 · Ladedauer in Stunden betragen; die Ladedauer ist ende minus start."
+      ],
+      "hinweise": [
+       {
+        "text": "kwh höchstens 22 mal Ladedauer in Stunden, größer 0",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Höchstwert für den Vorgang L-5501 in kWh. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh",
+       "ergebnis": 49.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "07:10 bis 09:25 = 2,25 h; 22 · 2,25 = 49,5 kWh; 31,4 kWh liegt darunter, plausibel."
+      ],
+      "hinweise": [
+       {
+        "text": "Ladedauer in Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Höchstwert für den Vorgang L-5504 in kWh. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kWh",
+       "ergebnis": 38.5,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "10:05 bis 11:50 = 1,75 h; 22 · 1,75 = 38,5 kWh."
+      ],
+      "hinweise": [
+       {
+        "text": "Ladedauer mal 22 kW",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorgang L-5504 plausibel ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Nein: Die gemeldeten 41,2 kWh liegen über dem Höchstwert, den der Ladepunkt in der Ladedauer abgeben kann. Der Messwert oder eine der Zeiten ist falsch."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, gemeldete Energie über dem möglichen Höchstwert, Messwert oder Zeit falsch",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Mangel die passende Behandlung."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorgang",
+        "Mangel",
+        "Behandlung"
+       ],
+       "zeilen": [
+        [
+         "L-5504 (Beispiel)",
+         "kwh über dem Höchstwert",
+         "in Quarantäne stellen"
+        ],
+        [
+         "L-5502",
+         "Vorgang doppelt",
+         {
+          "loesung": [
+           "automatisch entfernen",
+           "entfernen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L-5503",
+         "Ende vor Start",
+         {
+          "loesung": [
+           "in Quarantäne stellen",
+           "Quarantäne"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L-5506",
+         "kwh als Text mit Dezimalkomma",
+         {
+          "loesung": [
+           "automatisch korrigieren",
+           "korrigieren"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "L-5505",
+         "Ladepunkt fehlt",
+         {
+          "loesung": [
+           "in Quarantäne stellen",
+           "Quarantäne"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Doppelte Sätze sind ganz gleich und werden entfernt. Der Text '18,6' lässt sich eindeutig in die Zahl 18.6 umwandeln. Bei Ende vor Start und fehlendem Ladepunkt lässt sich der richtige Wert nicht herleiten; nur eine Rückfrage hilft."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum der Vorgang L-5503 nicht automatisch korrigiert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aus dem Satz lässt sich nicht erkennen, ob start oder ende falsch ist. Ein einfaches Vertauschen kann einen falschen Wert erzeugen; erst das Protokoll der Ladesäule zeigt die richtige Zeit."
+      ],
+      "hinweise": [
+       {
+        "text": "unklar, welcher Wert falsch ist, Vertauschen kann falsch sein, Protokoll nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Nach der Bereinigung waren die Ladepunkte im November (30 Tage) zusammen 1 593 Stunden belegt. Berechnen Sie die Auslastung bezogen auf die Öffnungszeit in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 49.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Verfügbar: 6 · 18 h · 30 = 3 240 Stunden; 1 593 / 3 240 = 0,4917, also 49,2 %"
+      ],
+      "hinweise": [
+       {
+        "text": "verfügbare Stunden 6 · 18 · 30",
+        "punkte": 1
+       },
+       {
+        "text": "Belegung durch verfügbare Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Für Dezember (31 Tage) wird mit 20 % mehr Belegungsstunden als im November gerechnet. Berechnen Sie die erwartete Auslastung. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 57.1,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 593 · 1,2 = 1 911,6 Stunden; verfügbar 6 · 18 · 31 = 3 348 Stunden; 1 911,6 / 3 348 = 0,5710, also 57,1 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Belegung mal 1,2 und 31 Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Ab einer Auslastung von 60 % sollen 2 weitere Ladepunkte gebaut werden. Begründen Sie, ob nach der Erwartung für Dezember gebaut wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Nein: Die erwartete Auslastung liegt unter der Schwelle von 60 %. Die Entwicklung wird aber beobachtet, weil die Belegung steigt und Spitzenzeiten trotzdem knapp sein können."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, unter 60 %, weiter beobachten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
