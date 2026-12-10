@@ -644,7 +644,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Stromkosten in fünf Jahren in €",
+         "name": "Server A: Stromkosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "5913,00",
@@ -655,7 +655,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Wartungskosten in fünf Jahren in €",
+         "name": "Server A: Wartungskosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "2400,00",
@@ -666,7 +666,7 @@
          "punkte": 1
         },
         {
-         "name": "Server A: Gesamtkosten in fünf Jahren in €",
+         "name": "Server A: Gesamtkosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "14313,00",
@@ -685,7 +685,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Stromkosten in fünf Jahren in €",
+         "name": "Server B: Stromkosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "3679,20",
@@ -694,7 +694,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Wartungskosten in fünf Jahren in €",
+         "name": "Server B: Wartungskosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "0,00",
@@ -703,7 +703,7 @@
          "punkte": 1
         },
         {
-         "name": "Server B: Gesamtkosten in fünf Jahren in €",
+         "name": "Server B: Gesamtkosten für fünf Jahre in €",
          "art": "zahl",
          "loesung": [
           "11479,20",
@@ -16375,7 +16375,7 @@
          "punkte": 1
         },
         {
-         "name": "Bedarf beider Projekte in KW 10 in h",
+         "name": "Bedarf beider Projekte, KW 10, in h",
          "art": "zahl",
          "loesung": [
           "49"
@@ -16383,7 +16383,7 @@
          "punkte": 2
         },
         {
-         "name": "freie Kapazität in KW 12 in h",
+         "name": "freie Kapazität, KW 12, in h",
          "art": "zahl",
          "loesung": [
           "14"
@@ -16410,7 +16410,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Projekt A in KW 10 in h",
+         "name": "Projekt A, KW 10, in h",
          "art": "zahl",
          "loesung": [
           "28",
@@ -16419,7 +16419,7 @@
          "punkte": 1
         },
         {
-         "name": "Projekt A in KW 11 in h",
+         "name": "Projekt A, KW 11, in h",
          "art": "zahl",
          "loesung": [
           "28",
@@ -16428,7 +16428,7 @@
          "punkte": 1
         },
         {
-         "name": "Projekt A in KW 12 in h",
+         "name": "Projekt A, KW 12, in h",
          "art": "zahl",
          "loesung": [
           "14",
@@ -16437,7 +16437,7 @@
          "punkte": 1
         },
         {
-         "name": "Projekt B in KW 12 in h",
+         "name": "Projekt B, KW 12, in h",
          "art": "zahl",
          "loesung": [
           "14",
@@ -16446,7 +16446,7 @@
          "punkte": 1
         },
         {
-         "name": "Projekt B in KW 13 in h",
+         "name": "Projekt B, KW 13, in h",
          "art": "zahl",
          "loesung": [
           "28",
@@ -18436,7 +18436,7 @@
          "punkte": 1
         },
         {
-         "name": "RAID 6: Schreibmenge je SSD in vier Jahren in TB",
+         "name": "RAID 6: Schreibmenge je SSD für vier Jahre in TB",
          "art": "zahl",
          "loesung": [
           "1642,50",
@@ -18447,7 +18447,7 @@
          "punkte": 2
         },
         {
-         "name": "zulässige Schreibmenge einer 1-DWPD-SSD in vier Jahren in TB",
+         "name": "zulässige Schreibmenge einer 1-DWPD-SSD für vier Jahre in TB",
          "art": "zahl",
          "loesung": [
           "5606,40",
@@ -19248,7 +19248,7 @@
          "punkte": 1
         },
         {
-         "name": "Kosten je Jahr bei 100 Tagen in €",
+         "name": "Kosten je Jahr bei 100-Tag-Zertifikaten in €",
          "art": "zahl",
          "loesung": [
           "6825,00",
@@ -19259,7 +19259,7 @@
          "punkte": 1
         },
         {
-         "name": "Kosten je Jahr bei 47 Tagen in €",
+         "name": "Kosten je Jahr bei 47-Tag-Zertifikaten in €",
          "art": "zahl",
          "loesung": [
           "13650,00",
@@ -28546,7 +28546,7 @@
       ],
       "hinweise": [
        {
-        "text": "Switch B nur MTU 1.500, große Rahmen werden verworfen",
+        "text": "Switch B nur MTU 1500, große Rahmen werden verworfen",
         "punkte": 2
        },
        {
@@ -28588,7 +28588,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Nutzdatenanteil bei MTU 1.500 in %",
+         "name": "Nutzdatenanteil bei MTU 1500 in %",
          "art": "zahl",
          "loesung": [
           "94,93"
@@ -28596,7 +28596,7 @@
          "punkte": 1
         },
         {
-         "name": "Nutzdatenanteil bei MTU 9.000 in %",
+         "name": "Nutzdatenanteil bei MTU 9000 in %",
          "art": "zahl",
          "loesung": [
           "99,14"
@@ -28604,7 +28604,7 @@
          "punkte": 1
         },
         {
-         "name": "Rahmen je Sekunde bei MTU 1.500 (Kennzahl)",
+         "name": "Rahmen je Sekunde bei MTU 1500 (Kennzahl)",
          "art": "zahl",
          "loesung": [
           "812744",
@@ -28613,7 +28613,7 @@
          "punkte": 1
         },
         {
-         "name": "Rahmen je Sekunde bei MTU 9.000 (Kennzahl)",
+         "name": "Rahmen je Sekunde bei MTU 9000 (Kennzahl)",
          "art": "zahl",
          "loesung": [
           "138305",
@@ -28665,7 +28665,7 @@
       },
       "loesung": [
        "Pfad B im MPIO vorübergehend deaktivieren",
-       "an Switch B für die iSCSI-Ports Jumbo Frames einstellen, z. B. MTU 9.216",
+       "an Switch B für die iSCSI-Ports Jumbo Frames einstellen, z. B. MTU 9216",
        "mit ping -f -l 8972 von beiden Seiten testen",
        "Pfad B wieder zuschalten und beobachten",
        "Switch-Konfiguration sichern, damit ein Ersatzgerät gleich eingerichtet ist",
@@ -40499,7 +40499,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Punkte, die Sie mit dem Anbieter für die Zeit nach dem Einspielen vereinbaren."
+       "Nennen Sie drei Gründe, warum der Verband die Punktwolken nach dem Versand nicht sofort vom NAS löscht."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -40507,11 +40507,11 @@
        "form": "angaben"
       },
       "loesung": [
-       "nachweisliches Löschen der Boxen nach einem anerkannten Verfahren",
-       "schriftliche Bestätigung der Löschung",
-       "Zugriff auf die Daten beim Dienstleister nur für benannte Personen, mit Protokollierung",
-       "Standort der Rechenzentren und Übermittlung in Drittländer klären",
-       "Löschung der Daten beim Dienstleister nach der Auswertung",
+       "eine Box kann auf dem Transport verloren gehen oder beschädigt werden, dann wird neu kopiert",
+       "erst die Prüfung beim Dienstleister bestätigt, dass alles vollständig angekommen ist",
+       "die Rohdaten werden für eine spätere Wiederholung oder Kontrolle der Auswertung gebraucht",
+       "Vergleich mit einer künftigen Befliegung, um Setzungen über Jahre zu erkennen",
+       "Aufbewahrungsfristen für Vermessungsunterlagen des Verbands",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -40922,7 +40922,6 @@
        "in pg_stat_archiver die Zahl der Fehler (failed_count) und den Zeitpunkt der letzten Archivierung überwachen, Warnung nach 5 Minuten ohne Archivierung",
        "freien Platz auf dem Sicherungsserver überwachen",
        "jede Basissicherung mit pg_verifybackup gegen ihr Manifest prüfen",
-       "regelmäßig eine Test-Wiederherstellung auf einem Testserver durchführen und die Dauer mit dem RTO vergleichen",
        "Serverprotokoll auf Fehler des archive_command prüfen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
@@ -42211,7 +42210,7 @@
          "punkte": 1
         },
         {
-         "name": "Dauer in Wellen in Minuten",
+         "name": "Dauer mit Wellen in Minuten",
          "art": "zahl",
          "loesung": [
           "168"
@@ -42565,14 +42564,13 @@
    "herkunft": 307,
    "firma": "Orgelbauwerkstatt Tiefenwind GmbH",
    "ausgangssituation": [
-    "Die Orgelbauwerkstatt Tiefenwind GmbH speichert Baupläne, Fotos und 3D-Scans von Orgelpfeifen auf dem Linux-Archivserver arch01. Das Datenvolumen /srv/archiv hat 4.000 GB. Vor einem Jahr lief es unbemerkt voll. Das Monitoring meldet heute erst ab 95 % Belegung eine Warnung und ab 98 % einen kritischen Zustand."
+    "Die Orgelbauwerkstatt Tiefenwind GmbH speichert Baupläne, Fotos und 3D-Scans von Orgelpfeifen auf dem Linux-Archivserver arch01. Das Datenvolumen /srv/archiv hat 4.000 GB und ist mit ext4 formatiert; bei der Einrichtung blieb die Standardreserve von 5 % der Blöcke für root. Die Archivsoftware läuft unter einem eigenen Konto. Vor einem Jahr lief das Volumen unbemerkt voll. Das Monitoring meldet heute erst ab 95 % Belegung eine Warnung und ab 98 % einen kritischen Zustand."
    ],
    "aufgabe": {
-    "titel": "Speicherplatz und Schwellwerte des Archivservers planen",
+    "titel": "Speicherplatz und Belegungsanzeige des Archivservers prüfen",
     "punkte": 20,
     "einleitung": [
-     "Belegung am Monatsersten: April 2.240 GB, Mai 2.300 GB, Juni 2.360 GB, Juli 2.420 GB, August 2.480 GB, September 2.540 GB, Oktober 2.600 GB.",
-     "Für zusätzliche Festplatten rechnen Sie mit 6 Wochen Lieferzeit und 2 Wochen für Einbau und Erweiterung, zusammen rund 2 Monate."
+     "Belegung am Monatsersten: April 2.240 GB, Mai 2.300 GB, Juni 2.360 GB, Juli 2.420 GB, August 2.480 GB, September 2.540 GB, Oktober 2.600 GB."
     ],
     "teile": [
      {
@@ -42607,33 +42605,27 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Das Volumen soll so erweitert werden, dass es 24 Monate nach Oktober höchstens zu 80 % belegt ist. Berechnen Sie, wie groß das Volumen dafür sein muss, in GB. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
+       "Berechnen Sie, wie viel Speicher in GB die Archivsoftware zusätzlich nutzen kann, wenn die Reserve mit tune2fs -m 1 auf 1 % sinkt."
       ],
       "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "GB",
-       "ergebnis": 5050,
+       "ergebnis": 160,
        "toleranz": 0.0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 4750
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "Belegung nach 24 Monaten: 2.600 GB + 24 · 60 GB = 4.040 GB",
-       "Größe des Volumens: 4.040 GB / 0,8 = 5.050 GB",
-       "mit dem Vorgabewert: 2.600 GB + 24 · 50 GB = 3.800 GB; 3.800 GB / 0,8 = 4.750 GB"
+       "Reserve heute: 5 % von 4.000 GB = 200 GB; künftig 1 % = 40 GB",
+       "zusätzlich nutzbar: 200 GB − 40 GB = 160 GB"
       ],
       "hinweise": [
        {
-        "text": "Belegung nach 24 Monaten aus Wachstum und heutigem Stand",
+        "text": "Reserve bei 5 % und bei 1 %",
         "punkte": 2
        },
        {
-        "text": "geteilt durch den Anteil von 80 %",
+        "text": "Differenz",
         "punkte": 1
        }
       ]
@@ -42642,7 +42634,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum das Volumen nicht bis zur vollen Größe belegt werden soll."
+       "Begründen Sie, warum die Reserve auf diesem Volumen verkleinert werden darf, aber nicht ganz entfallen sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -42651,12 +42643,16 @@
        "zeilen": 4
       },
       "loesung": [
-       "Bei sehr hoher Belegung wird das Dateisystem langsamer und legt neue Dateien zerstückelt ab; große Scans brauchen kurzfristig Platz, und eine weitere Erweiterung braucht rund 2 Monate für Lieferung und Einbau. Der freie Rest ist der Puffer für diese Zeit."
+       "Die Reserve lässt root und Systemdiensten Platz, wenn normale Konten alles gefüllt haben; das ist auf dem Systemvolumen wichtig, auf einem reinen Datenvolumen der Archivsoftware nicht. Ein kleiner Rest hält Platz frei, damit ext4 neue Dateien nicht stark zerstückelt und root im Notfall noch schreiben kann."
       ],
       "hinweise": [
        {
-        "text": "Leistung, Platz für Spitzen und Vorlauf der Beschaffung",
-        "punkte": 3
+        "text": "Reserve schützt das System, auf dem reinen Datenvolumen nicht nötig",
+        "punkte": 2
+       },
+       {
+        "text": "kleiner Rest gegen Zerstückelung",
+        "punkte": 1
        }
       ]
      },
@@ -42664,32 +42660,27 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Bis zur Erweiterung soll die Warnung 6 Monate vor dem Vollaufen des heutigen Volumens kommen. Berechnen Sie die Belegung in Prozent, ab der gewarnt wird. Falls Sie a) nicht lösen konnten, rechnen Sie mit 50 GB je Monat."
+       "Die Überwachung liest die Belegung mit df; df rechnet belegt / (belegt + für normale Konten frei), die Reserve für root zählt nicht als frei. Berechnen Sie die Belegung in Prozent, die df am 1. Oktober anzeigt. Runden Sie auf zwei Nachkommastellen."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "%",
-       "ergebnis": 91,
-       "toleranz": 0.0,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 92.5
-      },
-      "ersatzwert": {
-       "bezug": "1a",
-       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+       "ergebnis": 68.42,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
       },
       "loesung": [
-       "6 · 60 GB = 360 GB müssen frei sein; 4.000 − 360 = 3.640 GB; 3.640 / 4.000 = 91 %",
-       "mit dem Vorgabewert: 4.000 − 6 · 50 = 3.700 GB; 3.700 / 4.000 = 92,5 %"
+       "für normale Konten frei: 4.000 GB − 2.600 GB − 200 GB = 1.200 GB",
+       "2.600 GB / (2.600 GB + 1.200 GB) = 68,42 %; ohne Reserve wären es 65 %"
       ],
       "hinweise": [
        {
-        "text": "Platz für 6 Monate",
+        "text": "frei für normale Konten ohne die Reserve",
         "punkte": 1
        },
        {
-        "text": "Anteil am Volumen",
+        "text": "Anteil nach der Formel von df",
         "punkte": 1
        }
       ]
@@ -43933,7 +43924,7 @@
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Sie für die Basisordner harte und keine weichen Kontingente einrichten."
+       "Begründen Sie, warum Sie die Kontingente mit dem FSRM auf die Basisordner setzen und nicht als Datenträgerkontingent für das ganze Volume E:."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -43942,11 +43933,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Ein weiches Kontingent warnt nur und lässt weiteres Speichern zu; die 38 GB Videos hätten E: trotzdem gefüllt. Ein hartes Kontingent lehnt das Speichern über der Grenze ab und schützt so das Volume für alle anderen Konten."
+       "Ein Datenträgerkontingent zählt alle Dateien eines Besitzers auf dem ganzen Volume, auch in anderen Freigaben, und kennt keine Vorlagen für Ordner. Das FSRM-Kontingent gilt für einen Ordnerpfad unabhängig vom Besitzer; so lassen sich Haupt- und Ehrenamt getrennt begrenzen."
       ],
       "hinweise": [
        {
-        "text": "weich nur Warnung, hart verhindert das Überschreiten, Schutz des Volumes",
+        "text": "Datenträgerkontingent je Besitzer auf dem Volume, FSRM je Ordner mit Vorlagen",
         "punkte": 3
        }
       ]
@@ -44060,7 +44051,7 @@
     "titel": "Konten für Sommerkräfte per PowerShell aus einer CSV-Datei anlegen",
     "punkte": 22,
     "einleitung": [
-     "Für den Sommer sind 48 Sommerkräfte eingeplant. Von Hand dauert das Anlegen eines Kontos 6 Minuten. Mit dem Skript braucht der Administrator je Sommer 30 Minuten, um die Datei zu prüfen und den Lauf zu kontrollieren. Der Sommerbetrieb dauert 5 Monate.",
+     "Für den Sommer sind 48 Sommerkräfte eingeplant. Der Sommerbetrieb dauert 5 Monate.",
      "Regel für Anmeldenamen: erster Buchstabe des Vornamens und Nachname, alles klein, Umlaute als ae, oe, ue, ß als ss, höchstens 20 Zeichen. Die Konten gehören in die OU Sommer und sollen am letzten Tag des Sommerbetriebs um Mitternacht ablaufen."
     ],
     "teile": [
@@ -44138,30 +44129,28 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie, wie viele Stunden das Skript dem Administrator je Sommer einspart. Runden Sie auf eine Nachkommastelle."
+       "Ermitteln Sie den Zeitpunkt, ab dem sich Lena Schmidt mit dem Konto aus a) nicht mehr anmelden kann."
       ],
       "punkte": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "h",
-       "ergebnis": 4.3,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 4
       },
+      "anlagen": [
+       "1"
+      ],
       "loesung": [
-       "von Hand: 48 · 6 min = 288 min",
-       "mit Skript: 30 min; Ersparnis 288 min − 30 min = 258 min",
-       "258 min / 60 = 4,3 h"
+       "[datetime]'2027-09-30' ist der 30.09.2027 um 00:00 Uhr; AddDays(1) ergibt den 01.10.2027 um 00:00 Uhr. Ab diesem Zeitpunkt ist das Konto abgelaufen; der letzte Arbeitstag 30.09. bleibt ganz nutzbar. Ohne AddDays(1) wäre das Konto schon zu Beginn des letzten Arbeitstags abgelaufen."
       ],
       "hinweise": [
        {
-        "text": "Zeit von Hand für alle Konten",
-        "punkte": 1
+        "text": "01.10.2027 um 00:00 Uhr",
+        "punkte": 2
        },
        {
-        "text": "Zeit mit Skript abgezogen",
+        "text": "letzter Arbeitstag bleibt nutzbar",
         "punkte": 1
        }
       ]
@@ -44303,6 +44292,7 @@
       },
       "loesung": [
        "find /var/log/kasse -name '*.log' -mtime +7 -exec gzip {} \\;",
+       "Gleichwertig ist -mtime +6, je nachdem, ob der laufende Tag mitgezählt wird.",
        "find /var/log/kasse -name '*.log.gz' -mtime +90 -exec mv -t /mnt/archiv/ {} +"
       ],
       "hinweise": [
@@ -44955,7 +44945,7 @@
       "nr": "c",
       "operator": "beschreiben",
       "text": [
-       "Am 11.05. legt ein Kollege 1,8 TB Behandlungsvideos auf dem NAS ab; ab diesem Abend ist das NAS voll, tar bricht jeden Abend ab und hinterlässt eine unvollständige Datei. Beschreiben Sie zwei Punkte: was nach sieben solchen Abenden mit den Sicherungen geschehen ist und welche Sicherung dann noch für eine Wiederherstellung bleibt."
+       "Ab dem 11.05. legt ein Kollege täglich so viele Behandlungsvideos auf dem NAS ab, dass abends kein Platz für eine vollständige Sicherung bleibt; tar bricht jeden Abend ab und hinterlässt eine unvollständige Datei. Beschreiben Sie zwei Punkte: was nach sieben solchen Abenden mit den Sicherungen geschehen ist und welche Sicherung dann noch für eine Wiederherstellung bleibt."
       ],
       "punkte": 4,
       "angaben": 2,
