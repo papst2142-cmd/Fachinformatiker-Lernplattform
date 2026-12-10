@@ -1407,7 +1407,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Auf allen Geräten wird die Prüfung des RADIUS-Serverzertifikats fest eingestellt (Servername und ausstellende CA). Ohne diese Prüfung meldet sich das Gerät auch bei einem fremden Server an und gibt dort z. B. bei PEAP sein Kennwort preis.",
+       "Auf allen Geräten wird die Prüfung des RADIUS-Serverzertifikats fest eingestellt (Servername und ausstellende CA). Ohne diese Prüfung meldet sich das Gerät auch bei einem fremden Server an und gibt dort z. B. bei PEAP die MSCHAPv2-Antwort preis, aus der das Kennwort offline geknackt werden kann.",
        "EAP-TLS mit Gerätezertifikaten statt Benutzername und Kennwort: Ein gefälschter Access Point erbeutet keine wiederverwendbaren Zugangsdaten. Auch richtig: Erkennung fremder Access Points durch den WLAN-Controller (WIPS)."
       ],
       "hinweise": [
@@ -2098,7 +2098,7 @@
    "firma": "Molkerei Grünwiesen",
    "ausgangssituation": [
     "Die Molkerei Grünwiesen erhält vom Provider das IPv6-Präfix 2001:db8:4c00::/48 und führt Dual-Stack ein. Das /48 wird in 16 gleich große Bereiche für die Werke geteilt. Die erste Hexziffer des vierten Blocks ist die Werknummer, beginnend mit 0 für das Hauptwerk.",
-    "Für die Planung gilt: MTU 1.500 Byte, IPv4-Header 20 Byte, IPv6-Header 40 Byte, TCP-Header 20 Byte (jeweils ohne Optionen)."
+    "Für die Planung gilt: MTU 1500 Byte, IPv4-Header 20 Byte, IPv6-Header 40 Byte, TCP-Header 20 Byte (jeweils ohne Optionen)."
    ],
    "aufgabe": {
     "titel": "IPv4 und IPv6 im Dual-Stack",
@@ -2147,7 +2147,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.500 − 40 − 20 = 1.440 Byte (über IPv4: 1.460 Byte)"
+       "1500 − 40 − 20 = 1440 Byte (über IPv4: 1460 Byte)"
       ],
       "hinweise": [
        {
@@ -2571,7 +2571,7 @@
       "nr": "b",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Internetverkehr der Gäste über eine eigene öffentliche IP-Adresse bzw. einen eigenen Anschluss läuft."
+       "Begründen Sie, warum die Access Points selbst in einem eigenen Verwaltungs-VLAN und nicht im Gäste-VLAN adressiert werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -2580,11 +2580,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Rechtsverstöße oder Spam von Gästen würden sonst auf die öffentliche Adresse des Hotels zurückfallen. Landet sie auf einer Sperrliste, sind auch Mail und Buchungssystem des Hotels betroffen. Zudem belastet der Gästeverkehr nicht die Leitung des Betriebs."
+       "Im Gäste-VLAN wären die Verwaltungsoberflächen der Access Points für jeden Gast erreichbar; ein Gast könnte sie angreifen oder umkonfigurieren. Im eigenen Verwaltungs-VLAN erreichen nur die Administratoren die Geräte."
       ],
       "hinweise": [
        {
-        "text": "Rechtsverstöße oder Spam von Gästen fallen sonst auf die Adresse des Hotels zurück, Sperrlisten treffen dann auch Mail und Buchungssystem; der Gästeverkehr belastet nicht die Leitung des Betriebs",
+        "text": "im Gäste-VLAN wären die Verwaltungsoberflächen der Access Points für jeden Gast erreichbar, er könnte sie angreifen oder umkonfigurieren; im Verwaltungs-VLAN erreichen nur Administratoren die Geräte",
         "punkte": 3
        }
       ]
@@ -3648,7 +3648,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie, wie Sie einen bestimmten Weg bevorzugen, ohne die Referenzbandbreite zu ändern."
+       "Beschreiben Sie, wie OSPF den Verkehr behandelt, wenn zwei Wege dieselben niedrigsten Gesamtkosten haben."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -3657,11 +3657,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die OSPF-Kosten der Schnittstellen auf dem gewünschten Weg werden von Hand niedriger gesetzt, z. B. mit ip ospf cost. Das geschieht auf beiden Seiten der Leitung, weil jeder Router die Kosten seiner ausgehenden Schnittstelle zählt."
+       "OSPF trägt beide Wege in die Routingtabelle ein und nutzt sie gleichzeitig (Equal Cost Multipath). Verteilt wird je Verbindung bzw. Datenstrom, z. B. per Hash über Adressen und Ports, damit die Pakete einer Verbindung auf demselben Weg und in der richtigen Reihenfolge ankommen."
       ],
       "hinweise": [
        {
-        "text": "die OSPF-Kosten der Schnittstellen auf diesem Weg von Hand niedriger setzen (z. B. ip ospf cost), auf beiden Seiten der Leitung, weil jeder Router nur ausgehend zählt",
+        "text": "beide Wege werden gleichzeitig genutzt (Equal Cost Multipath); verteilt wird je Verbindung bzw. Datenstrom, z. B. per Hash über Adressen und Ports, damit die Pakete einer Verbindung in der Reihenfolge bleiben",
         "punkte": 3
        }
       ]
@@ -7648,7 +7648,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie in zwei Punkten, warum die erweiterte Access-Liste nah an der Quelle und in eingehender Richtung (in) gebunden wird."
+       "Die Sperre von 172.16.8.0/22 zum Managementnetz kommt in eine eigene Access-Liste. Begründen Sie in zwei Punkten, warum diese Liste an der Schnittstelle zum Netz 172.16.8.0/22 in eingehender Richtung (in) gebunden wird."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -7657,16 +7657,17 @@
        "zeilen": 8
       },
       "loesung": [
-       "Nah an der Quelle wird unerwünschter Verkehr früh verworfen und belastet keine weiteren Leitungen und Router. Weil eine erweiterte ACL Quelle, Ziel und Dienst prüft, trifft sie dort keinen anderen Verkehr.",
-       "In eingehender Richtung werden die Pakete schon vor der Routingentscheidung geprüft; verworfene Pakete kosten den Router keine weitere Arbeit."
+       "Nah an der Quelle wird der gesperrte Verkehr schon beim Eintritt in den Router verworfen und belastet keine weiteren Leitungen und Router. Weil der erweiterte Eintrag Quelle und Ziel genau nennt, trifft er dort keinen anderen Verkehr.",
+       "In eingehender Richtung werden die Pakete vor der Routingentscheidung geprüft; verworfene Pakete kosten den Router keine weitere Arbeit.",
+       "Die Einträge mit Quelle any (Freigabe und Sperre zum Server 10.50.1.10) bleiben in einer Liste nah am Ziel, weil nur dort Verkehr aller Quellen vorbeikommt."
       ],
       "hinweise": [
        {
-        "text": "nah an der Quelle: unerwünschter Verkehr wird früh verworfen und belastet keine weiteren Leitungen und Router; die erweiterte ACL prüft Quelle, Ziel und Dienst und trifft keinen anderen Verkehr",
+        "text": "nah an der Quelle: der gesperrte Verkehr wird schon beim Eintritt verworfen und belastet keine weiteren Leitungen und Router; weil der Eintrag Quelle und Ziel genau nennt, trifft er keinen anderen Verkehr",
         "punkte": 3
        },
        {
-        "text": "eingehend: Pakete werden vor der Routingentscheidung geprüft, verworfene Pakete kosten den Router keine weitere Arbeit",
+        "text": "eingehend: die Pakete werden vor der Routingentscheidung geprüft, verworfene Pakete kosten den Router keine weitere Arbeit",
         "punkte": 3
        }
       ]
@@ -8383,7 +8384,7 @@
    "firma": "Vermessungsbüro Lotrecht",
    "ausgangssituation": [
     "Eine Außenstelle des Vermessungsbüros Lotrecht ist über eine 100-Mbit/s-Leitung angebunden, die Round-Trip-Time (RTT) beträgt 40 ms.",
-    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65.535 Byte nutzt. Die Übertragung bleibt weit unter der Leitungsgeschwindigkeit, obwohl die Leitung frei ist."
+    "Große Dateien werden mit einem älteren Übertragungsprogramm kopiert, das ein festes TCP-Empfangsfenster von 65535 Byte nutzt. Die Übertragung bleibt weit unter der Leitungsgeschwindigkeit, obwohl die Leitung frei ist."
    ],
    "aufgabe": {
     "titel": "Langsame Dateiübertragung über eine WAN-Strecke",
@@ -8408,7 +8409,7 @@
       },
       "loesung": [
        "höchstens ein Fenster unbestätigter Daten je RTT",
-       "65.535 Byte · 8 = 524.280 Bit",
+       "65535 Byte · 8 = 524.280 Bit",
        "524.280 Bit / 0,04 s = 13.107.000 Bit/s ≈ 13,1 Mbit/s"
       ],
       "hinweise": [
@@ -8482,11 +8483,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Window Scaling wird beim Verbindungsaufbau ausgehandelt und vergrößert das Fenster über 65.535 Byte hinaus. Aktuelle Programme und Betriebssysteme nutzen das automatisch."
+       "Window Scaling wird beim Verbindungsaufbau ausgehandelt und vergrößert das Fenster über 65535 Byte hinaus. Aktuelle Programme und Betriebssysteme nutzen das automatisch."
       ],
       "hinweise": [
        {
-        "text": "Option beim Verbindungsaufbau vergrößert das Fenster über 65.535 Byte hinaus, aktuelle Programme/Betriebssysteme handeln große Fenster aus",
+        "text": "Option beim Verbindungsaufbau vergrößert das Fenster über 65535 Byte hinaus, aktuelle Programme/Betriebssysteme handeln große Fenster aus",
         "punkte": 3
        }
       ]
@@ -9956,7 +9957,7 @@
        "punkte_ergebnis": 2
       },
       "loesung": [
-       "65.535 − 1.024 + 1 = 64.512 Ports"
+       "65535 − 1024 + 1 = 64.512 Ports"
       ],
       "hinweise": [
        {
@@ -13795,7 +13796,7 @@
    "ausgangssituation": [
     "Der Reiseveranstalter Sonnenbogen hat ein Außenbüro über einen DSL-Anschluss mit PPPoE angebunden. Ein IPsec-Tunnel verbindet das Büro mit der Zentrale. Seit der Umstellung klappt ein Ping auf den Buchungsserver, die Weboberfläche lädt aber nur halb, große Dateien brechen ab.",
     "Die Firewall der Zentrale verwirft alle ICMP-Pakete außer Echo Request und Echo Reply.",
-    "Ethernet-MTU 1.500 Byte, PPPoE benötigt 8 Byte, der IPsec-Tunnel höchstens 73 Byte Overhead. IP- und TCP-Header haben je 20 Byte, der ICMP-Header 8 Byte."
+    "Ethernet-MTU 1500 Byte, PPPoE benötigt 8 Byte, der IPsec-Tunnel höchstens 73 Byte Overhead. IP- und TCP-Header haben je 20 Byte, der ICMP-Header 8 Byte."
    ],
    "aufgabe": {
     "titel": "Webseiten laden im Standort-VPN nicht",
@@ -13817,11 +13818,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Durch PPPoE und IPsec passen weniger Nutzdaten in ein Paket. Kleine Pakete wie ein Ping gehen durch, volle Pakete mit 1.500 Byte sind zu groß. Sie haben meist das Don't-Fragment-Bit gesetzt und werden verworfen."
+       "Durch PPPoE und IPsec passen weniger Nutzdaten in ein Paket. Kleine Pakete wie ein Ping gehen durch, volle Pakete mit 1500 Byte sind zu groß. Sie haben meist das Don't-Fragment-Bit gesetzt und werden verworfen."
       ],
       "hinweise": [
        {
-        "text": "PPPoE und IPsec verkleinern die nutzbare Paketgröße; kleine Pakete passen, volle 1.500-Byte-Pakete mit Don't-Fragment-Bit sind zu groß und werden verworfen",
+        "text": "PPPoE und IPsec verkleinern die nutzbare Paketgröße; kleine Pakete passen, volle 1500-Byte-Pakete mit Don't-Fragment-Bit sind zu groß und werden verworfen",
         "punkte": 3
        }
       ]
@@ -13863,7 +13864,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "1.500 - 8 = 1.492 Byte"
+       "1500 - 8 = 1492 Byte"
       ],
       "hinweise": [
        {
@@ -13889,10 +13890,10 @@
       },
       "ersatzwert": {
        "bezug": "1ca",
-       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer MTU von 1.490 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil ca kein Ergebnis haben, mit einer MTU von 1490 Byte."
       },
       "loesung": [
-       "1.492 - 73 = 1.419 Byte"
+       "1492 - 73 = 1419 Byte"
       ],
       "hinweise": [
        {
@@ -13918,10 +13919,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1.400 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1400 Byte."
       },
       "loesung": [
-       "1.419 - 20 (IP) - 20 (TCP) = 1.379 Byte"
+       "1419 - 20 (IP) - 20 (TCP) = 1379 Byte"
       ],
       "hinweise": [
        {
@@ -13943,7 +13944,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1.379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen, auch ohne ICMP-Meldungen."
+       "Die Tunnel-Endpunkte setzen die MSS im TCP-Verbindungsaufbau auf 1379 Byte oder etwas darunter. Beide Seiten senden dann nur noch Segmente, die durch den Tunnel passen, auch ohne ICMP-Meldungen."
       ],
       "hinweise": [
        {
@@ -14003,10 +14004,10 @@
       },
       "ersatzwert": {
        "bezug": "1cb",
-       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1.400 Byte."
+       "text": "Rechnen Sie, falls Sie in Teil cb kein Ergebnis haben, mit einer MTU von 1400 Byte."
       },
       "loesung": [
-       "1.419 - 20 (IP) - 8 (ICMP) = 1.391 Byte",
+       "1419 - 20 (IP) - 8 (ICMP) = 1391 Byte",
        "ping -f -l 1391 klappt, ping -f -l 1392 nicht mehr"
       ],
       "hinweise": [
@@ -15336,11 +15337,11 @@
        "2"
       ],
       "loesung": [
-       "R2 hat auf der Richtfunkstrecke eine IP-MTU von 9.000 Byte, R1 den Standardwert 1.500 Byte. OSPF vergleicht beim Austausch der Datenbankbeschreibungen (DBD) die MTU; bei ungleichen Werten bleibt die Nachbarschaft in EXSTART hängen. Lösung: auf beiden Seiten 1.500 Byte."
+       "R2 hat auf der Richtfunkstrecke eine IP-MTU von 9000 Byte, R1 den Standardwert 1500 Byte. OSPF vergleicht beim Austausch der Datenbankbeschreibungen (DBD) die MTU; bei ungleichen Werten bleibt die Nachbarschaft in EXSTART hängen. Lösung: auf beiden Seiten 1500 Byte."
       ],
       "hinweise": [
        {
-        "text": "R2 hat IP-MTU 9.000, R1 1.500; OSPF vergleicht die MTU beim Austausch der DBD-Pakete, bei ungleichen Werten bleibt die Nachbarschaft in EXSTART/EXCHANGE; gleiche MTU (1.500) einstellen",
+        "text": "R2 hat IP-MTU 9000, R1 1500; OSPF vergleicht die MTU beim Austausch der DBD-Pakete, bei ungleichen Werten bleibt die Nachbarschaft in EXSTART/EXCHANGE; gleiche MTU (1500) einstellen",
         "punkte": 3
        }
       ]
@@ -15899,7 +15900,7 @@
       "nr": "fa",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Tage das LTE-Volumen reicht, wenn der gesamte Verkehr über LTE läuft. Runden Sie auf eine Nachkommastelle. Geben Sie das Ergebnis in Tagen an."
+       "Berechnen Sie, wie viele Tage das LTE-Volumen reicht, wenn der gesamte Verkehr über LTE läuft. Runden Sie auf eine Nachkommastelle."
       ],
       "punkte": 2,
       "antwort": {
@@ -15924,7 +15925,7 @@
       "nr": "fb",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Tage es reicht, wenn nur Kasse, Kartenzahlung und Preisdaten über LTE laufen. Geben Sie das Ergebnis in Tagen an."
+       "Berechnen Sie, wie viele Tage es reicht, wenn nur Kasse, Kartenzahlung und Preisdaten über LTE laufen."
       ],
       "punkte": 2,
       "antwort": {
@@ -19317,9 +19318,8 @@
    "herkunft": 25,
    "firma": "Bergbahnen Gipfelblick",
    "ausgangssituation": [
-    "Die Bergbahnen Gipfelblick betreiben ein Mail-Relay (10.0.50.20) in der DMZ. Es nimmt Mails aus dem Internet für die Domain gipfelblick.example an, prüft sie und leitet sie an den internen Mailserver (10.0.10.25) weiter. Ausgehende Mails gibt der interne Mailserver an das Relay, das sie ins Internet zustellt.",
-    "Seit einem Update nimmt das Relay Mails von jedem Absender an jede Domain an. Kurz darauf steht seine IP-Adresse auf mehreren Sperrlisten, Kunden erhalten Mails der Bergbahnen nicht mehr.",
-    "Es gehen täglich 12.000 Mails aus dem Internet ein, davon werden 35 % als Spam in die Quarantäne gelegt. Eine Mail ist im Mittel 60 KB groß, die Quarantäne bewahrt Mails 30 Tage auf. Es gilt 1 GB = 1.000 MB und 1 MB = 1.000 KB."
+    "Die Bergbahnen Gipfelblick betreiben für ihre Domain gipfelblick.example einen internen Mailserver (10.0.10.25) im Netz 10.0.10.0/24 und ein Mail-Relay (10.0.50.20) in der DMZ. Seit einem Update des Relays erhalten viele Kunden die Mails der Bergbahnen nicht mehr.",
+    "Täglich gehen 12.000 Mails aus dem Internet ein, davon werden 35 % als Spam in die Quarantäne gelegt. Eine Mail ist im Mittel 60 KB groß, die Quarantäne bewahrt Mails 30 Tage auf. Es gilt 1 GB = 1.000 MB und 1 MB = 1.000 KB."
    ],
    "aufgabe": {
     "titel": "Mail-Relay in der DMZ gegen Missbrauch absichern",
@@ -19330,9 +19330,31 @@
     "teile": [
      {
       "nr": "a",
+      "operator": "begruenden",
+      "text": [
+       "Eine Prüfung zeigt, dass das Relay seit dem Update als Open Relay arbeitet. Begründen Sie, warum die Mails der Bergbahnen deshalb nicht mehr ankommen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Open Relay nimmt Mails von beliebigen Absendern an beliebige Domains an. Spammer finden solche Server schnell und versenden darüber massenhaft Mails. Die IP-Adresse des Relays landet auf Sperrlisten; fremde Mailserver fragen diese ab und weisen Mails von der Adresse ab, auch die echten Mails der Bergbahnen."
+      ],
+      "hinweise": [
+       {
+        "text": "über ein Open Relay versenden Spammer massenhaft Mails; seine IP-Adresse landet auf Sperrlisten, die fremde Mailserver abfragen und Mails von dieser Adresse abweisen, auch die echten Mails der Bergbahnen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie die drei Zustellungen, die das Relay annehmen bzw. ausführen soll."
+       "Ermitteln Sie die drei Zustellungen, die das Relay nach der Korrektur annehmen bzw. ausführen soll."
       ],
       "punkte": 6,
       "antwort": {
@@ -19354,28 +19376,6 @@
       "loesung": [
        "Annehmen bzw. ausführen: eingehende Mail für die eigene Domain, ausgehende Mail vom internen Mailserver und die Weiterleitung geprüfter Mails an den internen Mailserver.",
        "Abweisen: Weiterleitung für fremde Domains aus dem Internet oder ohne Anmeldung (Open Relay) und die direkte Zustellung an Arbeitsplätze."
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum die Mails der Bergbahnen seit dem Update nicht mehr ankommen."
-      ],
-      "punkte": 3,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 5
-      },
-      "loesung": [
-       "Das Relay nimmt Mails an jede Domain an und ist damit ein Open Relay. Spammer haben darüber massenhaft Mails versendet. Fremde Mailserver fragen Sperrlisten ab und weisen Mails von dieser IP-Adresse ab, auch die echten Mails der Bergbahnen."
-      ],
-      "hinweise": [
-       {
-        "text": "das Relay ist ein Open Relay geworden, Spammer versenden darüber massenhaft Mails; seine IP-Adresse steht deshalb auf Sperrlisten, die fremde Mailserver abfragen und Mails von ihr abweisen",
-        "punkte": 3
-       }
       ]
      },
      {
@@ -20605,7 +20605,7 @@
       },
       "loesung": [
        "Downgrade: Ein gefälschter Access Point mit derselben SSID bietet nur WPA2 an. Geräte melden sich dann per WPA2 an, der mitgeschnittene Handshake ist wieder offline angreifbar. Abhilfe: Alle WPA3-fähigen Geräte kommen in eine eigene SSID nur mit WPA3.",
-       "PMF (802.11w) ist im Übergangsmodus nur optional. Gefälschte Abmelderahmen (Deauthentication) trennen WPA2-Geräte vom Netz, z. B. um einen neuen Handshake zu erzwingen. Abhilfe: Altgeräte wie die Kühlraumsteuerung per Kabel oder über eine eigene SSID in einem getrennten VLAN anbinden."
+       "PMF (802.11w) ist im Übergangsmodus nur optional. Gefälschte Abmelderahmen (Deauthentication) trennen WPA2-Geräte vom Netz, z. B. um einen neuen Handshake zu erzwingen. Abhilfe: Altgeräte wie die Kühlraumsteuerung per Kabel anbinden oder durch WPA3-fähige Geräte ersetzen."
       ],
       "hinweise": [
        {
@@ -20613,7 +20613,7 @@
         "punkte": 3
        },
        {
-        "text": "je richtige Schwäche mit Abhilfe, z. B. Geschützte Verwaltungsrahmen (PMF, 802.11w) sind im Übergangsmodus nur optional, gefälschte Abmelderahmen trennen WPA2-Geräte vom Netz; Abhilfe: Altgeräte über Kabel oder eigene SSID in einem getrennten VLAN anbinden",
+        "text": "je richtige Schwäche mit Abhilfe, z. B. Geschützte Verwaltungsrahmen (PMF, 802.11w) sind im Übergangsmodus nur optional, gefälschte Abmelderahmen trennen WPA2-Geräte vom Netz; Abhilfe: Altgeräte per Kabel anbinden oder durch WPA3-fähige Geräte ersetzen",
         "punkte": 3
        }
       ]
@@ -20622,7 +20622,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Anforderungen an den neuen Schlüssel des Technik-WLANs."
+       "Kasse und Warenwirtschaft erhalten übergangsweise ein eigenes WLAN mit WPA2-Personal. Nennen Sie zwei Anforderungen an dessen neuen Schlüssel."
       ],
       "punkte": 2,
       "angaben": 2,
