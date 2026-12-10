@@ -38538,6 +38538,593 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "si_b1_u281",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 281,
+   "firma": "Stadtarchiv Ebersheide",
+   "ausgangssituation": [
+    "Das Stadtarchiv Ebersheide betreibt 16 VMs, darunter eine große VM mit den Digitalisaten (Scans von Urkunden und Plänen). Die Wartung des alten SAN endet in drei Wochen. Ein neues All-Flash-System mit 20 TB Nutzkapazität steht bereit. Rechnen Sie mit 1 TB = 1.000 GB = 1.000.000 MB.",
+    "Die virtuellen Festplatten sind voll vorbelegt (thick) mit zusammen 24 TB, tatsächlich belegt sind 15 TB. Davon entfallen 11 TB auf die Digitalisate (TIFF und JPEG, kaum weiter komprimierbar); der Rest lässt sich im neuen System im Verhältnis 2:1 reduzieren."
+   ],
+   "aufgabe": {
+    "titel": "Digitalisate im laufenden Betrieb auf neuen Speicher verschieben",
+    "punkte": 22,
+    "einleitung": [
+     "Die VMs sollen im laufenden Betrieb per Speichermigration umziehen und dabei dünn (thin) angelegt werden. Das alte SAN liefert ohne Störung des Betriebs 250 MB/s. Migriert wird nachts von 20 bis 6 Uhr; samstags schließt der Lesesaal um 14 Uhr.",
+     "Die Digitalisate wachsen um 250 GB je Monat. Das neue System soll höchstens zu 80 % gefüllt sein."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: wie eine Speichermigration im laufenden Betrieb abläuft und was die Umstellung auf thin bringt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der Hypervisor kopiert die virtuellen Festplatten im Hintergrund auf den neuen Datenspeicher, während die VM weiterläuft. Änderungen während der Kopie werden gespiegelt; am Ende schaltet er in einem kurzen Moment auf die neuen Dateien um.",
+       "Thin: Kopiert und belegt werden nur die tatsächlich genutzten 15 TB statt 24 TB; dafür muss der Füllstand des Datenspeichers überwacht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Kopie im Hintergrund bei laufender VM, Änderungen gespiegelt, kurzer Umschaltmoment am Ende",
+        "punkte": 3
+       },
+       {
+        "text": "thin belegt nur den genutzten Platz, Füllstand überwachen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Voraussetzungen für die Speichermigration im laufenden Betrieb."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Alle beteiligten Hosts sehen beide Datenspeicher.",
+       "Die Lizenz des Hypervisors umfasst die Funktion.",
+       "Genug freier Platz auf dem Ziel.",
+       "Keine alten Snapshots an den VMs.",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den Platz, den die VMs auf dem neuen System belegen, in TB und den Füllstand in Prozent."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "belegter Platz auf dem neuen System in TB",
+         "art": "zahl",
+         "loesung": [
+          "13"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Füllstand des neuen Systems in Prozent",
+         "art": "zahl",
+         "loesung": [
+          "65"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "Digitalisate 11 TB, Rest (15 TB − 11 TB) / 2 = 2 TB; zusammen 13 TB (statt 24 TB thick)",
+       "13 TB / 20 TB = 65 %"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach wie vielen Monaten die 80-%-Grenze erreicht ist. Falls Sie c) nicht lösen konnten, rechnen Sie mit 14 TB belegtem Platz."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Monate",
+       "ergebnis": 12,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 8
+      },
+      "ersatzwert": {
+       "bezug": "1c",
+       "text": "Folgerichtig mit dem Vorgabewert berechnete Ergebnisse werden ebenfalls anerkannt."
+      },
+      "loesung": [
+       "80 % von 20 TB = 16 TB; Luft 16 TB − 13 TB = 3 TB = 3.000 GB",
+       "3.000 GB / 250 GB je Monat = 12 Monate; die Erweiterung gehört in die nächste Haushaltsplanung",
+       "mit dem Vorgabewert: (16 TB − 14 TB) = 2.000 GB / 250 GB = 8 Monate"
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze von 80 % in TB",
+        "punkte": 1
+       },
+       {
+        "text": "verbleibende Luft durch das Wachstum je Monat",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer der Migration der Digitalisate-VM in Stunden. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 12.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11.000.000 MB / 250 MB/s = 44.000 s = 12,2 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Datenmenge der Digitalisate in MB durch die Datenrate",
+        "punkte": 1
+       },
+       {
+        "text": "in Stunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wann Sie die Migration der Digitalisate-VM starten. Falls Sie e) nicht lösen konnten, rechnen Sie mit 14 Stunden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Sie dauert länger als ein Nachtfenster von 10 Stunden und würde morgens den Betrieb bremsen. Start am Samstag nach Schließung des Lesesaals, z. B. um 15 Uhr; nach 12,2 Stunden ist sie am Sonntag gegen 3:15 Uhr fertig, lange vor Montag."
+      ],
+      "hinweise": [
+       {
+        "text": "Dauer mit dem Nachtfenster verglichen, Start am Samstagnachmittag (folgerichtig)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u282",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 282,
+   "firma": "Lottogesellschaft Nordtipp",
+   "ausgangssituation": [
+    "Die Lottogesellschaft Nordtipp betreibt die Online-Tippannahme in einem Kubernetes-Cluster. Die Anwendung läuft mit 30 Pods. Nach dem Ausfall eines Knotens bietet der Cluster noch Platz für 70 Pods dieser Größe.",
+    "Version 5.2 soll ausgerollt werden. Zur Wahl stehen Blue-Green und Canary. Auszug aus der Ingress-Konfiguration für Canary:",
+    "nginx.ingress.kubernetes.io/canary: \"true\"",
+    "nginx.ingress.kubernetes.io/canary-weight: \"5\""
+   ],
+   "aufgabe": {
+    "titel": "Neue Version der Tippannahme schrittweise ausrollen",
+    "punkte": 22,
+    "einleitung": [
+     "Samstags vor Annahmeschluss gehen 90.000 Tipps je Stunde ein. Die alte Version hat eine Fehlerquote von 0,2 %, die Canary-Version zeigt in der ersten Stunde 0,8 %. Vereinbartes Abbruchkriterium: Fehlerquote über 0,3 %."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Verfahren, Blue-Green und Canary."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Blue-Green: Neben der laufenden Umgebung wird eine zweite komplette Umgebung mit der neuen Version aufgebaut und getestet; dann wird der ganze Verkehr auf einmal umgeschaltet, ein Zurückschalten ist sofort möglich.",
+       "Canary: Ein kleiner Teil der Anfragen geht zuerst an die neue Version; erst wenn sie sich bewährt, wird der Anteil schrittweise erhöht."
+      ],
+      "hinweise": [
+       {
+        "text": "Blue-Green: zweite komplette Umgebung, Umschalten auf einmal",
+        "punkte": 3
+       },
+       {
+        "text": "Canary: kleiner Teil der Anfragen zuerst, Anteil schrittweise erhöht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob Blue-Green auch nach dem Ausfall eines Knotens möglich ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Blue-Green braucht 2 · 30 = 60 Pods; nach dem Ausfall eines Knotens ist Platz für 70 Pods, es passt mit 10 Plätzen Reserve."
+      ],
+      "hinweise": [
+       {
+        "text": "Bedarf beider Umgebungen mit dem Platz nach dem Ausfall verglichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für die erste Stunde die Zahl der Tipps über die Canary-Version und die Zahl der gescheiterten Tipps mit der Canary-Version und mit der alten Version bei gleicher Tippzahl."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Tipps über die Canary-Version (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "4500"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "gescheiterte Tipps mit der Canary-Version (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "36"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "gescheiterte Tipps mit der alten Version (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "90.000 · 5 % = 4.500 Tipps",
+       "4.500 · 0,8 % = 36 gescheiterte Tipps",
+       "4.500 · 0,2 % = 9; die neue Version scheitert viermal so oft"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Ohne Gewichtung im Ingress verteilt der Service die Anfragen gleichmäßig auf alle Pods. Berechnen Sie den Anteil der Anfragen in Prozent, der bei 2 Canary-Pods neben den 30 alten Pods an die neue Version geht. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 6.25,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 / (30 + 2) = 6,25 %; genau 5 % erreicht nur die Gewichtung im Ingress"
+      ],
+      "hinweise": [
+       {
+        "text": "Canary-Pods auf alle Pods bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Entscheidung nach der ersten Stunde."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Fehlerquote von 0,8 % liegt über dem Abbruchkriterium von 0,3 %: canary-weight auf 0 setzen, die Canary-Pods entfernen und die Fehler analysieren. Die Kunden auf der alten Version merken davon nichts."
+      ],
+      "hinweise": [
+       {
+        "text": "Abbruchkriterium überschritten, Canary zurücknehmen und Fehler analysieren",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Punkte, die Sie bei Datenbankänderungen und beim Zeitpunkt des Rollouts beachten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Datenbank: Schemaänderungen abwärtskompatibel ausrollen, erst Spalten ergänzen und alte später entfernen; sonst laufen alte und neue Version nicht gleichzeitig, und ein Zurückschalten scheitert.",
+       "Zeitpunkt: nie kurz vor Annahmeschluss ausrollen, sondern in lastarmen Zeiten, mit Änderungssperre vor der Ziehung."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Punkt, z. B. Schemaänderungen abwärtskompatibel",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Punkt, z. B. Rollout in lastarmen Zeiten, nie vor Annahmeschluss",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "si_b1_u283",
+   "fachrichtung": "si",
+   "bereich": "b1",
+   "thema": "Virtualisierung",
+   "herkunft": 283,
+   "firma": "Flugschule Kranichflug",
+   "ausgangssituation": [
+    "Die Flugschule Kranichflug baut für jeden Theorielehrgang eine eigene Übungsumgebung auf: je Flugschüler eine Windows-VM mit Navigations- und Wettersoftware, dazu eine VM für den Fluglehrer. Ein Lehrgang hat 12 Teilnehmer, im Jahr gibt es 18 Lehrgänge. Nach jedem Lehrgang wird die Umgebung gelöscht.",
+    "Heute richtet ein Administrator jede VM von Hand ein, das dauert 25 Minuten je VM. Künftig erzeugt ein Skript mit Terraform und Ansible die VMs aus einer Vorlage: 3 Minuten je VM, 4 VMs gleichzeitig, danach 15 Minuten Prüfung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus der Terraform-Konfiguration",
+     "zeilen": [
+      "variable \"teilnehmer\" { default = 12 }",
+      "resource \"proxmox_vm_qemu\" \"schueler\" {",
+      "count = var.teilnehmer",
+      "clone = \"win11-nav-vorlage\"",
+      "cores = 4",
+      "memory = 8192",
+      "}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schulungsumgebungen mit Terraform bereitstellen",
+    "punkte": 26,
+    "einleitung": [
+     "Die Terraform-Konfiguration steht in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Dauer der Bereitstellung eines Lehrgangs von Hand und mit dem Skript in Minuten."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Dauer von Hand in min",
+         "art": "zahl",
+         "loesung": [
+          "325"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Dauer mit dem Skript in min",
+         "art": "zahl",
+         "loesung": [
+          "27"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "13 VMs (12 Schüler und 1 Fluglehrer); von Hand 13 · 25 min = 325 min",
+       "Skript: 13 / 4 = 3,25, also 4 Runden · 3 min = 12 min, plus 15 min Prüfung = 27 min"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Ein Lehrgang wird auf 17 Teilnehmer erweitert. Berechnen Sie die Dauer der Bereitstellung mit dem Skript in Minuten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 30,
+       "toleranz": 0.0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "18 VMs (17 Schüler und 1 Fluglehrer); 18 / 4 = 4,5, also 5 Runden · 3 min = 15 min",
+       "plus 15 min Prüfung = 30 min; von Hand wären es 18 · 25 min = 450 min"
+      ],
+      "hinweise": [
+       {
+        "text": "angefangene Runde voll gezählt",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfzeit addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie beide Begriffe am Beispiel der Konfiguration in Anlage 1, deklarativ und idempotent."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Deklarativ: Die Konfiguration beschreibt den gewünschten Zielzustand, z. B. 12 VMs mit 4 Kernen und 8 GB RAM, nicht die einzelnen Schritte dorthin.",
+       "Idempotent: Mehrfaches Ausführen führt zum selben Ergebnis; ein zweiter Lauf legt keine doppelten VMs an."
+      ],
+      "hinweise": [
+       {
+        "text": "deklarativ: Zielzustand statt Schritte",
+        "punkte": 3
+       },
+       {
+        "text": "idempotent: wiederholter Lauf, gleiches Ergebnis ohne Doppel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Punkte: was der Terraform-State speichert und worauf Sie bei seiner Ablage achten."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Der State (terraform.tfstate) speichert, welche Ressourcen Terraform verwaltet und mit welchen Eigenschaften, damit Terraform Soll und Ist vergleichen kann.",
+       "Er kann Kennwörter enthalten: geschützt und zentral ablegen, mit Sperre gegen gleichzeitige Läufe, nie in ein öffentliches Repository; die Konfiguration selbst liegt versioniert in Git."
+      ],
+      "hinweise": [
+       {
+        "text": "State: verwaltete Ressourcen und ihre Eigenschaften für den Soll-Ist-Vergleich",
+        "punkte": 3
+       },
+       {
+        "text": "Ablage geschützt und zentral mit Sperre, nicht öffentlich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Für den nächsten Lehrgang wird in Anlage 1 default auf 10 gesetzt. Vorher hat ein Kollege der VM schueler[3] von Hand 16 GB RAM gegeben. Ergänzen Sie, wie viele Schüler-VMs terraform plan ändern und löschen will."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "zu ändernde Schüler-VMs (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "1"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "zu löschende Schüler-VMs (Anzahl)",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "ändern: schueler[3], RAM von 16 GB zurück auf 8 GB (Abweichung vom Code)",
+       "löschen: schueler[10] und schueler[11], weil count nur noch 10 ist"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Änderungen an den VMs nur im Code vorgenommen werden sollen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Handänderung erzeugt eine Abweichung (Drift) vom Code; terraform plan zeigt sie an, und der nächste Lauf setzt sie zurück. Nur Änderungen im Code bleiben erhalten, sind nachvollziehbar und gelten für jeden neuen Lehrgang."
+      ],
+      "hinweise": [
+       {
+        "text": "Handänderung wird als Drift beim nächsten Lauf zurückgesetzt, nur Code bleibt nachvollziehbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
