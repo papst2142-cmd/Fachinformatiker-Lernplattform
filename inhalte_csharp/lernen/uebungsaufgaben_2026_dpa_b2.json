@@ -6609,6 +6609,7299 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u520",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 520,
+   "firma": "Druckerei Zeilensprung",
+   "ausgangssituation": [
+    "Die Druckerei Zeilensprung hat ihre Produktion in Kleinstadt und ihre Verwaltung mit dem Data Warehouse in der Kreisstadt. Jede Nacht werden die Auftrags- und Maschinendaten über eine VPN-Verbindung übertragen."
+   ],
+   "aufgabe": {
+    "titel": "Nächtliche Datenübertragung einer Druckerei über die Standortverbindung berechnen",
+    "punkte": 21,
+    "einleitung": [
+     "Die Leitung hat 100 Mbit/s, nutzbar sind wegen Verschlüsselung und Protokoll 80 %. Das Zeitfenster für die Übertragung liegt zwischen 01:00 und 05:00 Uhr.",
+     "Normalerweise fallen 45 GB je Nacht an, am Monatsende wegen der Abschlussberichte das Sechsfache. Rechnen Sie dezimal (1 GB = 10^9 Byte, 1 Mbit = 10^6 Bit)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen den Einheiten Mbit/s und MB/s."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Mbit/s gibt Megabit pro Sekunde an, MB/s Megabyte pro Sekunde; ein Byte hat 8 Bit, Leitungen werden meist in Bit, Dateigrößen in Byte angegeben."
+      ],
+      "hinweise": [
+       {
+        "text": "Bit gegen Byte, 1 Byte = 8 Bit",
+        "punkte": 2
+       },
+       {
+        "text": "Leitungen in Bit, Dateigrößen in Byte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die nutzbare Übertragungsrate in MB/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB/s",
+       "ergebnis": 10,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "100 Mbit/s · 0,8 = 80 Mbit/s; 80 / 8 = 10 MB/s"
+      ],
+      "hinweise": [
+       {
+        "text": "80 % von 100 Mbit/s",
+        "punkte": 1
+       },
+       {
+        "text": "durch 8 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Übertragungsdauer in Minuten für eine normale Nacht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 75,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "45 GB = 45 000 MB; 45 000 MB / 10 MB/s = 4 500 s = 75 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "45 000 MB durch 10 MB/s",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Übertragungsdauer in Minuten am Monatsende."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 450,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "6 · 45 GB = 270 GB = 270 000 MB; 270 000 / 10 = 27 000 s = 450 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "270 GB am Monatsende",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Zeitfenster in beiden Fällen reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Zeitfenster hat 4 Stunden = 240 Minuten; die normale Nacht passt mit Reserve, das Monatsende passt nicht (450 Minuten sind 7,5 Stunden)."
+      ],
+      "hinweise": [
+       {
+        "text": "240 Minuten Fenster: normale Nacht passt, Monatsende nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Die Daten lassen sich verlustfrei auf ein Drittel komprimieren. Berechnen Sie die Dauer am Monatsende mit Kompression in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 150,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "270 GB / 3 = 90 GB; 90 000 MB / 10 MB/s = 9 000 s = 150 Minuten, das passt in 240 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "90 GB nach Kompression",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei weitere technische Maßnahmen, mit denen die Bereitstellung im Zeitfenster sicher bleibt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Nur geänderte Daten übertragen (inkrementelle Übertragung) statt der vollständigen Bestände.",
+       "Die Abschlussberichte erst im Warehouse aus den Rohdaten berechnen, statt fertige Berichtsdateien zu übertragen.",
+       "Weitere Möglichkeit: Übertragung über den Tag verteilen (z. B. stündlich kleine Pakete) oder die Bandbreite erhöhen; der Erfolg jedes Laufs wird überwacht und bei Überschreitung des Fensters gemeldet."
+      ],
+      "hinweise": [
+       {
+        "text": "erste Maßnahme mit Wirkung beschrieben",
+        "punkte": 3
+       },
+       {
+        "text": "zweite Maßnahme mit Wirkung beschrieben",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u521",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 521,
+   "firma": "Kfz-Werkstatt Ritter",
+   "ausgangssituation": [
+    "Die Kfz-Werkstatt Ritter möchte ihre Daten erstmals systematisch erfassen, bevor ein Analyseprojekt zu Reparaturzeiten startet."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Tabellen im Werkstattsystem",
+     "zeilen": [
+      "kunde (Name, Anschrift, Telefon)",
+      "fahrzeug (Fahrgestellnummer, Marke, Modell, Erstzulassung)",
+      "arbeitswert (Katalog der Arbeiten mit Vorgabezeit)",
+      "auftrag (Datum, Fahrzeug, Kilometerstand, Mechaniker)",
+      "auftragsposition (Auftrag, Arbeitswert oder Teil, Menge, tatsächliche Zeit)",
+      "lager (Teil, Bestand am Tagesende)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Datenarten im Werkstattsystem eines Kfz-Meisterbetriebs einordnen und beschreiben",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabellen des Werkstattsystems. Die Werkstatt bearbeitet im Mittel 25 Aufträge an 250 Tagen im Jahr, je Auftrag 4,2 Positionen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie jede Tabelle den Datenarten Stammdaten, Bewegungsdaten oder Bestandsdaten zu. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Tabelle",
+        "Datenart"
+       ],
+       "zeilen": [
+        [
+         "kunde",
+         {
+          "loesung": [
+           "Stammdaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "fahrzeug",
+         {
+          "loesung": [
+           "Stammdaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "arbeitswert",
+         {
+          "loesung": [
+           "Stammdaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "auftrag",
+         {
+          "loesung": [
+           "Bewegungsdaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "auftragsposition",
+         {
+          "loesung": [
+           "Bewegungsdaten"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "lager",
+         {
+          "loesung": [
+           "Bestandsdaten"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "kunde: Stammdaten, beschreibt Kunden dauerhaft und ändert sich selten. fahrzeug: Stammdaten, feste Merkmale des Fahrzeugs.",
+       "arbeitswert: Stammdaten, ein Katalog, der für viele Aufträge gleich bleibt.",
+       "auftrag: Bewegungsdaten, entsteht bei jedem Werkstattbesuch zu einem Zeitpunkt. auftragsposition: Bewegungsdaten, Einzelvorgänge eines Auftrags.",
+       "lager: Bestandsdaten, gibt einen Stand zu einem Zeitpunkt an, der sich durch Bewegungen ändert."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie am Beispiel der Tabelle lager den Unterschied zwischen Bestands- und Bewegungsdaten."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "lager gibt einen Stand zu einem Zeitpunkt an (Bestand am Tagesende), der sich durch Bewegungen wie Entnahmen für Auftragspositionen ändert; Bewegungsdaten halten die einzelnen Vorgänge fest."
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand = Stand zu einem Zeitpunkt, durch Bewegungen verändert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Aufträge pro Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Aufträge",
+       "ergebnis": 6250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "25 · 250 = 6 250"
+      ],
+      "hinweise": [
+       {
+        "text": "25 · 250 angesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Positionen pro Jahr."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Positionen",
+       "ergebnis": 26250,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "6 250 · 4,2 = 26 250"
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Tabellen für die Analyse der Reparaturzeiten (Vorgabe gegen tatsächliche Zeit) benötigt werden."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "kunde",
+        "fahrzeug",
+        "arbeitswert",
+        "auftrag",
+        "auftragsposition",
+        "lager"
+       ],
+       "richtig": [
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Benötigt werden auftragsposition (tatsächliche Zeit), arbeitswert (Vorgabezeit), auftrag (Datum, Mechaniker) und fahrzeug (Marke, Modell, Alter als Einflussgröße); kunde und lager werden nicht gebraucht und daher nicht übernommen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Metadaten."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Metadaten sind Daten über Daten: Sie beschreiben Bedeutung, Herkunft, Format und Pflege eines Datenbestands, damit andere ihn finden, verstehen und richtig verwenden können."
+      ],
+      "hinweise": [
+       {
+        "text": "Daten über Daten, die Bedeutung, Herkunft und Format beschreiben",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Eintrag in einem Datenkatalog für das Feld tatsächliche Zeit mit fünf Angaben."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Name: ist_zeit_min; Tabelle auftragsposition",
+       "Bedeutung: tatsächlich gebuchte Arbeitszeit des Mechanikers für die Position",
+       "Datentyp und Einheit: ganze Zahl in Minuten, nicht negativ",
+       "Herkunft: Stempeluhr am Arbeitsplatz, Übernahme täglich",
+       "Verantwortlich: Werkstattleitung; Qualität: leer, solange die Position offen ist"
+      ],
+      "hinweise": [
+       {
+        "text": "Name und Tabelle",
+        "punkte": 1
+       },
+       {
+        "text": "Bedeutung",
+        "punkte": 1
+       },
+       {
+        "text": "Datentyp und Einheit",
+        "punkte": 1
+       },
+       {
+        "text": "Herkunft",
+        "punkte": 1
+       },
+       {
+        "text": "Verantwortung oder Qualitätsregel",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u522",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 522,
+   "firma": "Musikschule Tonleiter",
+   "ausgangssituation": [
+    "Die Musikschule Tonleiter exportiert ihre Anmeldungen als CSV-Datei mit Komma als Trennzeichen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Inhalt der Datei anmeldungen.csv",
+     "zeilen": [
+      "schueler_nr,name,instrument,bemerkung",
+      "S-101,\"Kraus, Mila\",Klavier,",
+      "S-102,Tom Becker,Gitarre,\"möchte \"\"Rock\"\" spielen\"",
+      "S-103,\"Yilmaz, Deniz\",Geige,\"Unterricht dienstags,",
+      "ab November donnerstags\"",
+      "S-104,Lea Fink,Schlagzeug,Leihinstrument"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Anmeldeliste einer Musikschule mit Sonderfällen im CSV-Format richtig einlesen",
+    "punkte": 20,
+    "einleitung": [
+     "Ein Praktikant hat ein Skript geschrieben, das jede Zeile mit zeile.split(\",\") zerlegt. Danach stimmen viele Datensätze nicht. Anlage 1 zeigt den Inhalt der Datei (sechs physische Zeilen)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Sonderfälle der Datei (Trennzeichen im Feld, Anführungszeichen im Feld, Zeilenumbruch im Feld) und wie das CSV-Format sie nach RFC 4180 darstellt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Enthält ein Feld das Trennzeichen (Kraus, Mila), wird das ganze Feld in doppelte Anführungszeichen gesetzt.",
+       "Ein Anführungszeichen innerhalb eines solchen Felds wird verdoppelt (\"\"Rock\"\" steht für \"Rock\").",
+       "Ein Zeilenumbruch innerhalb eines Felds ist erlaubt, wenn das Feld in Anführungszeichen steht; ein Datensatz kann sich dann über mehrere physische Zeilen erstrecken."
+      ],
+      "hinweise": [
+       {
+        "text": "Trennzeichen im Feld: Feld in Anführungszeichen",
+        "punkte": 2
+       },
+       {
+        "text": "Anführungszeichen im Feld: verdoppelt",
+        "punkte": 2
+       },
+       {
+        "text": "Zeilenumbruch im Feld: erlaubt in Anführungszeichen, Satz über mehrere Zeilen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie, in wie viele Teile split(\",\") die Zeilen zerlegt, und wie viele Datensätze und Felder richtig herauskommen müssen. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Frage",
+        "Anzahl"
+       ],
+       "zeilen": [
+        [
+         "Teile der Zeile S-101",
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Teile der ersten physischen Zeile von S-103",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Teile der Fortsetzungszeile von S-103",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "richtige Datensätze ohne Kopfzeile",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "richtige Felder je Datensatz",
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "S-101: split ergibt fünf Teile (S-101, \"Kraus, Mila\" als zwei Teile, Klavier, leere Bemerkung) statt vier.",
+       "S-103: Die erste physische Zeile ergibt sechs Teile (Name und Bemerkung enthalten je ein Komma, am Ende entsteht ein leerer Teil), die Fortsetzungszeile wird als eigener, unvollständiger Datensatz mit einem Teil gelesen.",
+       "Richtig sind vier Datensätze (S-101 bis S-104) mit je vier Feldern, zusätzlich die Kopfzeile."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum split(\",\") für diese Datei grundsätzlich ungeeignet ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "split kennt weder Anführungszeichen noch Datensätze über mehrere Zeilen; es trennt an jedem Komma, auch innerhalb eines Felds, und liest Zeile für Zeile."
+      ],
+      "hinweise": [
+       {
+        "text": "trennt auch an Kommas in Anführungszeichen und kennt keine mehrzeiligen Felder",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Python-Ausschnitt, der die Datei richtig einliest und je Datensatz schueler_nr und bemerkung ausgibt."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "import csv",
+       "with open(\"anmeldungen.csv\", encoding=\"utf-8\", newline=\"\") as f:",
+       "    for satz in csv.DictReader(f):",
+       "        print(satz[\"schueler_nr\"], satz[\"bemerkung\"])",
+       "Der Parameter newline=\"\" ist nötig, damit Zeilenumbrüche in Feldern vom Modul csv behandelt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Modul csv mit reader oder DictReader",
+        "punkte": 2
+       },
+       {
+        "text": "newline=\"\" beim Öffnen",
+        "punkte": 2
+       },
+       {
+        "text": "Kodierung angegeben",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Absprachen, die mit der Musikschule für künftige Exporte schriftlich festgehalten werden sollten."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Trennzeichen, Anführungszeichen und Kodierung (z. B. UTF-8) werden festgelegt.",
+       "Eine Kopfzeile mit festen Spaltennamen und die Zahl der Datensätze als Abstimmwert werden mitgeliefert, damit der Import geprüft werden kann."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u523",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 523,
+   "firma": "Sonnenkurs",
+   "ausgangssituation": [
+    "Der Reiseveranstalter Sonnenkurs lädt Buchungen über eine Schnittstelle eines Buchungsportals. Seit einem Update liefert das Portal einen Teil der Buchungen in einer neuen Version. Die Ladestrecke bricht seitdem ab."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Vier Buchungen (JSON)",
+     "zeilen": [
+      "{\"buchung\": \"R-1\", \"version\": 1, \"preis\": 899, \"erwachsene\": 2, \"kinder\": 1}",
+      "{\"buchung\": \"R-2\", \"version\": 1, \"preis\": 640, \"erwachsene\": 2}",
+      "{\"buchung\": \"R-3\", \"version\": 2, \"preis\": {\"betrag\": 1250, \"waehrung\": \"EUR\"}, \"erwachsene\": 2, \"kinder\": 2}",
+      "{\"buchung\": \"R-4\", \"version\": 2, \"preis\": {\"betrag\": 410, \"waehrung\": \"EUR\"}, \"erwachsene\": 1, \"kinder\": null}"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Geänderte Felder in der Buchungsschnittstelle eines Reiseveranstalters abfangen",
+    "punkte": 28,
+    "einleitung": [
+     "Anlage 1 zeigt vier Buchungen aus einer Lieferung.",
+     "Laut Schnittstellenbeschreibung bedeutet ein fehlendes Feld kinder in Version 1 null Kinder; in Version 2 bedeutet null, dass die Angabe noch offen ist."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Änderungen zwischen Version 1 und Version 2."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Änderung 1: preis ist in Version 2 kein Zahlenwert mehr, sondern ein Objekt mit betrag und waehrung.",
+       "Änderung 2: Die Bedeutung von kinder ist verschieden; ein fehlendes Feld bedeutet in Version 1 null Kinder, null bedeutet in Version 2 unbekannt."
+      ],
+      "hinweise": [
+       {
+        "text": "preis als Objekt mit betrag und waehrung",
+        "punkte": 2
+       },
+       {
+        "text": "andere Bedeutung von fehlendem kinder und null",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum solche Änderungen bei semistrukturierten Daten häufig sind."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Semistrukturierte Daten haben kein von der Datenbank erzwungenes Schema; der Anbieter kann Felder ergänzen oder verschachteln, ohne dass die Empfänger technisch daran gehindert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "kein erzwungenes Schema, Anbieter kann Felder ändern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Python-Funktion umwandeln(b), die eine Buchung beider Versionen in das Zielformat (buchung, preis_eur, erwachsene, kinder) umwandelt."
+      ],
+      "punkte": 6,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 11
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "def umwandeln(b):",
+       "    if b[\"version\"] == 1:",
+       "        preis, kinder = b[\"preis\"], b.get(\"kinder\", 0)",
+       "    elif b[\"version\"] == 2:",
+       "        if b[\"preis\"][\"waehrung\"] != \"EUR\":",
+       "            raise ValueError(\"Währung nicht EUR\")",
+       "        preis, kinder = b[\"preis\"][\"betrag\"], b.get(\"kinder\")",
+       "    else:",
+       "        raise ValueError(\"unbekannte Version\")",
+       "    return (b[\"buchung\"], preis, b[\"erwachsene\"], kinder)"
+      ],
+      "hinweise": [
+       {
+        "text": "Version 1: Preis direkt, fehlendes kinder als 0",
+        "punkte": 2
+       },
+       {
+        "text": "Version 2: Betrag aus dem Objekt, Währung geprüft",
+        "punkte": 2
+       },
+       {
+        "text": "unbekannte Version als Fehler",
+        "punkte": 1
+       },
+       {
+        "text": "kinder null bleibt offen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die Zielwerte der vier Buchungen. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "buchung",
+        "preis_eur",
+        "erwachsene",
+        "kinder"
+       ],
+       "zeilen": [
+        [
+         "R-1",
+         "899",
+         "2",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R-2",
+         "640",
+         "2",
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R-3",
+         {
+          "loesung": [
+           "1250"
+          ],
+          "punkte": 1
+         },
+         "2",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R-4",
+         {
+          "loesung": [
+           "410"
+          ],
+          "punkte": 1
+         },
+         "1",
+         {
+          "loesung": [
+           "NULL",
+           "offen",
+           "None"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zielwerte: (R-1, 899, 2, 1), (R-2, 640, 2, 0), (R-3, 1250, 2, 2), (R-4, 410, 1, NULL)."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Summe der Preise aller vier Buchungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 3199,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "899 + 640 + 1 250 + 410 = 3 199 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Beträge aus Version 2 verwendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Reisenden aller Buchungen mit bekannter Kinderzahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personen",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Reisende mit bekannter Kinderzahl (R-1 bis R-3): 3 + 2 + 4 = 9 Personen; R-4 wird als offen gekennzeichnet und nicht mitgezählt."
+      ],
+      "hinweise": [
+       {
+        "text": "R-4 nicht mitgezählt, R-2 mit 0 Kindern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, damit die Ladestrecke bei künftigen Änderungen der Schnittstelle nicht unbemerkt falsche Daten bereitstellt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Maßnahme 1: Jede Lieferung wird vor der Umwandlung gegen ein JSON-Schema je Version geprüft; unbekannte Versionen oder Felder führen zu einer Meldung statt zu stillen Fehlern.",
+       "Maßnahme 2: Rohdaten werden unverändert gespeichert, damit nach einer Anpassung erneut geladen werden kann.",
+       "Maßnahme 3: Mit dem Portal wird vereinbart, dass Änderungen vorab angekündigt werden, und Abstimmwerte (Anzahl Buchungen, Summe der Preise) werden je Lauf mit dem Portal verglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfung gegen ein Schema je Version mit Meldung",
+        "punkte": 2
+       },
+       {
+        "text": "Rohdaten unverändert speichern",
+        "punkte": 2
+       },
+       {
+        "text": "Ankündigung von Änderungen oder Abstimmwerte je Lauf",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u524",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 524,
+   "firma": "Stadtreinigung Hafenstadt",
+   "ausgangssituation": [
+    "Die Stadtreinigung Hafenstadt erfasst jede Abfuhrtour mit Bezirk, Datum und gewogener Menge. Ein Dashboard für die Amtsleitung soll die Tonnen je Bezirk und Monat zeigen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt Tabelle abfuhr",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "abfuhr",
+       "spalten": [
+        {
+         "name": "tour",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "datum",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "bezirk",
+         "typ": "TEXT"
+        },
+        {
+         "name": "tonnen",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "T01",
+         "2026-09-02",
+         "Nord",
+         12.4
+        ],
+        [
+         "T02",
+         "2026-09-02",
+         "Süd",
+         9.8
+        ],
+        [
+         "T01",
+         "2026-09-16",
+         "Nord",
+         11.9
+        ],
+        [
+         "T03",
+         "2026-09-23",
+         "Mitte",
+         14.2
+        ],
+        [
+         "T01",
+         "2026-10-07",
+         "Nord",
+         13.1
+        ],
+        [
+         "T02",
+         "2026-10-07",
+         "Süd",
+         10.6
+        ],
+        [
+         "T03",
+         "2026-10-14",
+         "Mitte",
+         13.5
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abfuhrmengen der Stadtreinigung als Sicht oder als vorberechnete Tabelle bereitstellen",
+    "punkte": 27,
+    "einleitung": [
+     "Die Tabelle abfuhr hat inzwischen mehrere Millionen Zeilen; das Dashboard lädt bei jedem Aufruf etwa 40 Sekunden. Anlage 1 zeigt einen Ausschnitt."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen einer Sicht (View) und einer vorberechneten Aggregationstabelle hinsichtlich Speicher, Geschwindigkeit und Aktualität."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Eine Sicht speichert nur die Abfrage; bei jedem Zugriff werden die Rohdaten neu gelesen und verdichtet, sie ist immer aktuell, aber bei großen Tabellen langsam.",
+       "Eine Aggregationstabelle speichert das Ergebnis; sie belegt zusätzlichen Speicher und ist nur so aktuell wie ihr letzter Neuaufbau, dafür ist das Lesen sehr schnell."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicht: nur Abfrage gespeichert, immer aktuell, bei großen Tabellen langsam",
+        "punkte": 3
+       },
+       {
+        "text": "Aggregationstabelle: Ergebnis gespeichert, zusätzlicher Speicher, schnell, nur so aktuell wie der letzte Neuaufbau",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SELECT-Abfrage, aus der die Aggregationstabelle agg_abfuhr_monat(monat, bezirk, tonnen, touren) erzeugt wird (Tonnen auf eine Nachkommastelle gerundet)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT substr(datum, 1, 7) AS monat, bezirk, ROUND(SUM(tonnen), 1) AS tonnen, COUNT(*) AS touren FROM abfuhr GROUP BY monat, bezirk",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 4,
+       "gegenproben": [
+        "SELECT substr(datum, 1, 7) AS monat, bezirk, ROUND(SUM(tonnen), 1) AS tonnen, COUNT(*) AS touren FROM abfuhr GROUP BY bezirk",
+        "SELECT substr(datum, 1, 7) AS monat, bezirk, ROUND(SUM(tonnen), 1) AS tonnen, COUNT(DISTINCT tour) + 1 AS touren FROM abfuhr GROUP BY monat, bezirk"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT substr(datum, 1, 7) AS monat, bezirk,",
+       "  ROUND(SUM(tonnen), 1) AS tonnen, COUNT(*) AS touren",
+       "FROM abfuhr GROUP BY monat, bezirk;"
+      ],
+      "hinweise": [
+       {
+        "text": "Monat mit substr(datum, 1, 7) und Gruppierung nach Monat und Bezirk",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Anweisungen, mit denen die Aggregationstabelle aus dieser Abfrage neu erzeugt wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "DROP TABLE IF EXISTS agg_abfuhr_monat;",
+       "CREATE TABLE agg_abfuhr_monat AS",
+       "SELECT ... (Abfrage aus ba);"
+      ],
+      "hinweise": [
+       {
+        "text": "alte Tabelle mit DROP TABLE IF EXISTS entfernt",
+        "punkte": 1
+       },
+       {
+        "text": "CREATE TABLE ... AS SELECT",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie den Inhalt der Aggregationstabelle für den Ausschnitt. Ergänzen Sie die Tonnen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "monat",
+        "bezirk",
+        "tonnen",
+        "touren"
+       ],
+       "zeilen": [
+        [
+         "2026-09",
+         "Mitte",
+         {
+          "loesung": [
+           "14,2"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ],
+        [
+         "2026-09",
+         "Nord",
+         {
+          "loesung": [
+           "24,3"
+          ],
+          "punkte": 1
+         },
+         "2"
+        ],
+        [
+         "2026-09",
+         "Süd",
+         {
+          "loesung": [
+           "9,8"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ],
+        [
+         "2026-10",
+         "Mitte",
+         {
+          "loesung": [
+           "13,5"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ],
+        [
+         "2026-10",
+         "Nord",
+         {
+          "loesung": [
+           "13,1"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ],
+        [
+         "2026-10",
+         "Süd",
+         {
+          "loesung": [
+           "10,6"
+          ],
+          "punkte": 1
+         },
+         "1"
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2026-09 Mitte 14,2 t, 1 Tour; 2026-09 Nord 24,3 t, 2 Touren; 2026-09 Süd 9,8 t, 1 Tour.",
+       "2026-10 Mitte 13,5 t, 1 Tour; 2026-10 Nord 13,1 t, 1 Tour; 2026-10 Süd 10,6 t, 1 Tour."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wann und wie die Aggregationstabelle aktualisiert wird und wie das Dashboard den Stand der Daten anzeigt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Tabelle wird jede Nacht nach dem Laden der Touren des Vortags neu aufgebaut (oder nur der laufende Monat ersetzt) und in einer Transaktion ausgetauscht, damit das Dashboard nie halbe Daten sieht.",
+       "Eine Zeile mit dem Zeitpunkt der letzten Aktualisierung wird mitgeschrieben und im Dashboard angezeigt (z. B. Stand: heute 02:15 Uhr)."
+      ],
+      "hinweise": [
+       {
+        "text": "nächtlicher Neuaufbau nach dem Laden, Austausch in einer Transaktion",
+        "punkte": 2
+       },
+       {
+        "text": "Zeitpunkt der Aktualisierung mitschreiben und anzeigen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, für welche Nutzer eine Sicht trotzdem sinnvoll bleibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Für die Disposition, die tagesaktuelle Einzeltouren prüft, bleibt eine Sicht auf die Rohdaten sinnvoll, weil sie Aktualität braucht und nur kleine Zeiträume abfragt."
+      ],
+      "hinweise": [
+       {
+        "text": "Disposition: braucht Aktualität und fragt nur kleine Zeiträume ab",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u525",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 525,
+   "firma": "Pflegedienst Lebensweg",
+   "ausgangssituation": [
+    "Der ambulante Pflegedienst Lebensweg plant einen neuen Standort. Er möchte wissen, in welchen Gemeinden er bezogen auf die Einwohnerzahl die meisten Kunden hat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Einwohner und Kunden",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "open_einwohner",
+       "spalten": [
+        {
+         "name": "ags",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "gemeinde",
+         "typ": "TEXT"
+        },
+        {
+         "name": "einwohner",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "03451001",
+         "Ammerdorf",
+         12400
+        ],
+        [
+         "03451002",
+         "Birkenfeld",
+         8600
+        ],
+        [
+         "03451005",
+         "Moorhausen",
+         5000
+        ]
+       ]
+      },
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kunde_nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ags",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "P1",
+         "3451001"
+        ],
+        [
+         "P2",
+         "3451001"
+        ],
+        [
+         "P3",
+         "3451001"
+        ],
+        [
+         "P4",
+         "3451002"
+        ],
+        [
+         "P5",
+         "3451005"
+        ],
+        [
+         "P6",
+         "3451005"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Offene Einwohnerdaten über den Gemeindeschlüssel mit den Kunden eines Pflegedienstes verknüpfen",
+    "punkte": 25,
+    "einleitung": [
+     "Die Einwohnerzahlen stammen aus einem Open-Data-Portal des Landes (Lizenz Datenlizenz Deutschland Namensnennung 2.0) mit dem achtstelligen Amtlichen Gemeindeschlüssel (AGS). Die eigene Kundenliste wurde über eine Tabellenkalkulation exportiert (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein einfacher Join über ags kein Ergebnis liefert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der AGS ist ein achtstelliger Schlüssel, der mit 0 beginnen kann; die Tabellenkalkulation hat ihn als Zahl behandelt und die führende Null entfernt.",
+       "Beim Vergleich als Text ist '3451001' ungleich '03451001', deshalb findet der Join keine passenden Zeilen."
+      ],
+      "hinweise": [
+       {
+        "text": "führende Null durch die Tabellenkalkulation entfernt",
+        "punkte": 2
+       },
+       {
+        "text": "Textvergleich findet keine gleichen Schlüssel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die die Nutzungsbedingung der Open-Data-Quelle verlangt."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Bereitsteller der Daten",
+       "Lizenzvermerk dl-de/by-2-0 mit Verweis auf den Lizenztext",
+       "Verweis auf den Datensatz",
+       "Die Daten dürfen dann auch kommerziell genutzt werden."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Schlüssel vereinheitlicht und je Gemeinde gemeinde, einwohner, kunden und Kunden je 1 000 Einwohner (je_1000, zwei Nachkommastellen) liefert; Gemeinden ohne Kunden sollen mit 0 erscheinen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 5,
+       "gegenproben": [
+        "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON k.ags = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner",
+        "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden, COUNT(k.kunde_nr) * 1000 / e.einwohner AS je_1000 FROM open_einwohner e LEFT JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags GROUP BY e.ags, e.gemeinde, e.einwohner"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT e.gemeinde, e.einwohner, COUNT(k.kunde_nr) AS kunden,",
+       "  ROUND(COUNT(k.kunde_nr) * 1000.0 / e.einwohner, 2) AS je_1000",
+       "FROM open_einwohner e",
+       "LEFT JOIN kunde k ON printf('%08d', CAST(k.ags AS INTEGER)) = e.ags",
+       "GROUP BY e.ags, e.gemeinde, e.einwohner ORDER BY je_1000 DESC;",
+       "Der LEFT JOIN sorgt dafür, dass auch Gemeinden ohne Kunden mit 0 erscheinen."
+      ],
+      "hinweise": [
+       {
+        "text": "Schlüssel mit führenden Nullen auf acht Stellen gebracht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie das Ergebnis. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "gemeinde",
+        "einwohner",
+        "kunden",
+        "je_1000"
+       ],
+       "zeilen": [
+        [
+         "Moorhausen",
+         "5000",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,40",
+           "0,4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ammerdorf",
+         "12400",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,24"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Birkenfeld",
+         "8600",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,12"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Moorhausen 5 000 Einwohner, 2 Kunden, 0,40; Ammerdorf 12 400 Einwohner, 3 Kunden, 0,24; Birkenfeld 8 600 Einwohner, 1 Kunde, 0,12."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Fehler in der Ladestrecke dauerhaft vermieden wird."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der AGS wird in allen Tabellen als TEXT mit genau acht Zeichen gespeichert, beim Laden wird er mit führenden Nullen aufgefüllt und eine Prüfregel weist Werte mit anderer Länge zurück.",
+       "Der Export erfolgt direkt als CSV aus dem Kundenprogramm, ohne Umweg über die Tabellenkalkulation."
+      ],
+      "hinweise": [
+       {
+        "text": "AGS als TEXT mit acht Zeichen, auffüllen und Länge prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Export ohne Umweg über die Tabellenkalkulation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Kennzahl allein für die Standortwahl ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Kennzahl allein reicht nicht: Bei so kleinen Kundenzahlen schwankt sie stark, und für die Standortwahl zählen auch Altersstruktur, Wettbewerber, Fahrzeiten und Personalgewinnung."
+      ],
+      "hinweise": [
+       {
+        "text": "reicht nicht: kleine Zahlen schwanken, weitere Faktoren wie Altersstruktur und Wettbewerb",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u526",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 526,
+   "firma": "Molkerei Grünland eG",
+   "ausgangssituation": [
+    "Die Molkerei Grünland eG bezahlt ihre Landwirte nach Menge und Fettgehalt der angelieferten Milch. Das alte Abrechnungssystem exportiert die Anlieferungen als Textdatei mit fester Satzlänge ohne Trennzeichen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Satzbeschreibung",
+     "spalten": [
+      "Stelle",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "1 bis 6",
+       "Lieferantennummer (mit führenden Nullen)"
+      ],
+      [
+       "7 bis 26",
+       "Name, rechts mit Leerzeichen aufgefüllt"
+      ],
+      [
+       "27 bis 34",
+       "Datum als JJJJMMTT"
+      ],
+      [
+       "35 bis 41",
+       "Menge in kg mit einer gedachten Nachkommastelle"
+      ],
+      [
+       "42 bis 44",
+       "Fettgehalt in Hundertstel Prozent"
+      ]
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "datenbank",
+     "titel": "Tabelle roh",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "roh",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "zeile",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "000127Hof Lindner         202610050043260410"
+        ],
+        [
+         2,
+         "000245Hof Brune           202610050038600390"
+        ],
+        [
+         3,
+         "000301Hof Saathoff        202610050030385430"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Milchgeld-Datei mit fester Satzlänge aus dem Altsystem einer Molkerei übernehmen",
+    "punkte": 24,
+    "einleitung": [
+     "Die Daten sollen in eine SQLite-Datenbank für Auswertungen übernommen werden. Anlage 1 zeigt die Satzbeschreibung, Anlage 2 die drei Sätze in der Tabelle roh (eine Zeile je Satz).",
+     "Jeder Satz endet in der Datei mit Wagenrücklauf und Zeilenvorschub (zwei Byte)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Unterschied zwischen einer Datei mit fester Satzlänge und einer CSV-Datei."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Bei fester Satzlänge steht jedes Feld an einer festen Position mit fester Breite; es gibt keine Trennzeichen, kürzere Werte werden aufgefüllt.",
+       "Bei CSV werden Felder durch ein Trennzeichen getrennt und dürfen unterschiedlich lang sein, die Spaltennamen stehen oft in einer Kopfzeile."
+      ],
+      "hinweise": [
+       {
+        "text": "feste Position und Breite, aufgefüllt, ohne Trennzeichen",
+        "punkte": 2
+       },
+       {
+        "text": "CSV: Trennzeichen, Felder verschieden lang",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Satzbeschreibung als Metadaten zur Quelle gehört."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ohne Satzbeschreibung ist eine Datei mit fester Satzlänge nicht deutbar, weil weder Feldgrenzen noch gedachte Nachkommastellen oder Einheiten in der Datei selbst stehen; die Beschreibung muss deshalb mit der Quelle abgelegt und versioniert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Feldgrenzen, Nachkommastellen und Einheiten stehen nicht in der Datei",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Sätze aus roh in die Felder lieferant, name, datum (JJJJ-MM-TT), menge_kg und fett_prozent zerlegt."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "2",
+       "muster": "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) / 10.0 AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) / 100.0 AS fett_prozent FROM roh",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 5,
+       "gegenproben": [
+        "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 8) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) / 10.0 AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) / 100.0 AS fett_prozent FROM roh",
+        "SELECT substr(zeile, 1, 6) AS lieferant, rtrim(substr(zeile, 7, 20)) AS name, substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum, CAST(substr(zeile, 35, 7) AS INTEGER) AS menge_kg, CAST(substr(zeile, 42, 3) AS INTEGER) AS fett_prozent FROM roh"
+       ]
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "SELECT substr(zeile, 1, 6) AS lieferant,",
+       "  rtrim(substr(zeile, 7, 20)) AS name,",
+       "  substr(zeile, 27, 4) || '-' || substr(zeile, 31, 2) || '-' || substr(zeile, 33, 2) AS datum,",
+       "  CAST(substr(zeile, 35, 7) AS INTEGER) / 10.0 AS menge_kg,",
+       "  CAST(substr(zeile, 42, 3) AS INTEGER) / 100.0 AS fett_prozent",
+       "FROM roh;",
+       "Werte: 000127, Hof Lindner, 2026-10-05, 4 326,0 kg, 4,10 %; 000245, Hof Brune, 2026-10-05, 3 860,0 kg, 3,90 %; 000301, Hof Saathoff, 2026-10-05, 3 038,5 kg, 4,30 %.",
+       "Die Lieferantennummer bleibt TEXT, damit die führenden Nullen erhalten bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "gedachte Nachkommastellen durch 10 bzw. 100 geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtmenge der drei Sätze in kg."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 11224.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "4 326,0 + 3 860,0 + 3 038,5 = 11 224,5 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "Mengen mit einer Nachkommastelle gelesen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mengengewichteten Fettgehalt in Prozent (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 4.09,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "(4 326 · 4,1 + 3 860 · 3,9 + 3 038,5 · 4,3) / 11 224,5 = 45 856,15 / 11 224,5 = 4,09 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe Menge mal Fettgehalt 45 856,15",
+        "punkte": 1
+       },
+       {
+        "text": "durch die Gesamtmenge geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Die Lieferung eines Monats hat 1 850 Sätze. Berechnen Sie die erwartete Dateigröße in Byte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Byte",
+       "ergebnis": 85100,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Satzlänge: 44 Zeichen plus 2 Byte Zeilenende = 46 Byte; 1 850 · 46 = 85 100 Byte"
+      ],
+      "hinweise": [
+       {
+        "text": "46 Byte je Satz",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Prüfungen, mit denen die Übernahme abgesichert wird."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Prüfung 1: Die Dateigröße muss ein Vielfaches von 46 sein und jede Zeile genau 44 Zeichen haben, sonst ist die Datei abgeschnitten oder falsch kodiert.",
+       "Prüfung 2: Die numerischen Felder (Datum, Menge, Fett) enthalten nur Ziffern, das Datum ist gültig und der Fettgehalt liegt in einem plausiblen Bereich.",
+       "Prüfung 3: Anzahl der Sätze und Summe der Mengen werden mit einem Abstimmwert des Altsystems (z. B. Schlusssatz oder Begleitprotokoll) verglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Satzlänge und Dateigröße prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "Ziffern, gültiges Datum, plausibler Fettgehalt",
+        "punkte": 2
+       },
+       {
+        "text": "Abstimmwerte mit dem Altsystem vergleichen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u527",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 527,
+   "firma": "Parkhaus am Theater GmbH",
+   "ausgangssituation": [
+    "Die Parkhaus am Theater GmbH wertet Parkdauern aus. Die Schranken speichern Ein- und Ausfahrt in Ortszeit ohne Angabe der Zeitzone. Die Bezahlautomaten speichern Zahlungen in koordinierter Weltzeit (UTC). Der Tarif beträgt 2 Euro je angefangene Stunde."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Daten eines Fahrzeugs",
+     "spalten": [
+      "Ereignis",
+      "Quelle",
+      "Zeitstempel"
+     ],
+     "zeilen": [
+      [
+       "Einfahrt",
+       "Schranke, Ortszeit",
+       "2026-10-25 01:50"
+      ],
+      [
+       "Ausfahrt",
+       "Schranke, Ortszeit",
+       "2026-10-25 03:10"
+      ],
+      [
+       "Zahlung",
+       "Automat, UTC",
+       "2026-10-25 00:05"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zeitstempel eines Parkhauses bei der Umstellung auf Winterzeit richtig übernehmen",
+    "punkte": 21,
+    "einleitung": [
+     "In der Nacht zum 2026-10-25 wird um 03:00 Uhr Sommerzeit (MESZ, UTC+2) die Uhr auf 02:00 Uhr Winterzeit (MEZ, UTC+1) zurückgestellt. Anlage 1 zeigt die Daten eines Fahrzeugs."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Preis, wenn die Ortszeiten einfach voneinander abgezogen werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "03:10 minus 01:50 = 1 Stunde 20 Minuten, also 2 angefangene Stunden und 4 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "1 Stunde 20 Minuten, 2 angefangene Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tatsächliche Parkdauer in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 140,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "01:50 ist noch Sommerzeit, 03:10 schon Winterzeit; dazwischen liegt die Stunde von 02:00 bis 03:00 zweimal.",
+       "Tatsächliche Dauer: 2 Stunden 20 Minuten = 140 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Stunde von 02:00 bis 03:00 doppelt berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den richtigen Preis."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 6,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 Stunden 20 Minuten sind 3 angefangene Stunden, also 6 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "3 angefangene Stunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Rechnen Sie Ein- und Ausfahrt in UTC und die Zahlung in Ortszeit um und prüfen Sie, ob die Zahlung zeitlich zwischen Ein- und Ausfahrt liegt. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Angabe",
+        "Wert"
+       ],
+       "zeilen": [
+        [
+         "Einfahrt in UTC",
+         {
+          "loesung": [
+           "2026-10-24 23:50"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ausfahrt in UTC",
+         {
+          "loesung": [
+           "2026-10-25 02:10"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zahlung in Ortszeit",
+         {
+          "loesung": [
+           "2026-10-25 02:05",
+           "02:05 MESZ",
+           "02:05"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zahlung zwischen Ein- und Ausfahrt (ja/nein)",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Einfahrt 01:50 MESZ = 2026-10-24 23:50 UTC. Ausfahrt 03:10 MEZ = 2026-10-25 02:10 UTC.",
+       "Die Zahlung um 00:05 UTC (02:05 MESZ) liegt zwischen 23:50 und 02:10 UTC und ist damit plausibel.",
+       "Würde man 00:05 ohne Umrechnung mit den Ortszeiten vergleichen, läge die Zahlung scheinbar vor der Einfahrt um 01:50; der Fehler entsteht, weil die Quellen verschiedene Zeitzonen nutzen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welches Problem eine Schrankenzeit von 02:30 Uhr in dieser Nacht hat."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Schrankenzeit von 02:30 Uhr ist mehrdeutig, weil es diese Ortszeit in der Nacht zweimal gibt (00:30 UTC und 01:30 UTC); ohne Zeitzonenangabe lässt sie sich nicht eindeutig zuordnen."
+      ],
+      "hinweise": [
+       {
+        "text": "02:30 gibt es zweimal, Zeitpunkt mehrdeutig",
+        "punkte": 2
+       },
+       {
+        "text": "00:30 UTC oder 01:30 UTC",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Regel für die Speicherung von Zeitstempeln im Data Warehouse."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Alle Zeitstempel werden im Warehouse in UTC gespeichert; die Ortszeit wird nur für die Anzeige und für Auswertungen nach Tageszeit aus UTC berechnet.",
+       "Die Schranken sollen künftig mit Zeitzonenangabe oder direkt in UTC schreiben."
+      ],
+      "hinweise": [
+       {
+        "text": "Speicherung in UTC, Ortszeit nur für Anzeige berechnet",
+        "punkte": 2
+       },
+       {
+        "text": "Quellen künftig mit Zeitzone oder in UTC",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen kurzen Python-Ausschnitt, der die Ausfahrt aus Ortszeit in UTC umwandelt, und geben Sie an, wie mehrdeutige Zeiten behandelt werden."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "from datetime import datetime, timezone",
+       "from zoneinfo import ZoneInfo",
+       "ort = datetime(2026, 10, 25, 3, 10, tzinfo=ZoneInfo(\"Europe/Berlin\"))",
+       "utc = ort.astimezone(timezone.utc)",
+       "Mehrdeutige Zeiten werden mit dem Merkmal fold oder anhand der Reihenfolge der Ereignisse aufgelöst und im Ladeprotokoll vermerkt."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitzone Europe/Berlin zugeordnet",
+        "punkte": 2
+       },
+       {
+        "text": "Umrechnung mit astimezone(timezone.utc)",
+        "punkte": 1
+       },
+       {
+        "text": "mehrdeutige Zeiten über fold oder Ereignisreihenfolge",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u528",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 528,
+   "firma": "Heimstatt eG",
+   "ausgangssituation": [
+    "Die Wohnungsbaugenossenschaft Heimstatt eG mit 3 200 Wohnungen möchte eine Datenstrategie entwickeln. Als ersten Schritt sollen Sie ein Inventar der Datenquellen anlegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Genannte Quellen",
+     "zeilen": [
+      "1. Mieterverwaltung (relationale Datenbank, 2,4 GB, Wachstum etwa 10 % pro Jahr)",
+      "2. Heizkostenabrechnung, die ein externer Messdienst einmal im Jahr als CSV schickt",
+      "3. Handwerkeraufträge als E-Mails mit PDF-Anhängen im Postfach der Technik",
+      "4. Fernablesung der Wasserzähler, die stündlich JSON-Nachrichten über eine Schnittstelle liefert",
+      "5. Ergebnisse einer Mieterbefragung in einem Online-Formulardienst"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Quelleninventar für die Datenstrategie einer Wohnungsbaugenossenschaft erstellen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Quellen, die in Gesprächen genannt wurden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie sechs Angaben, die das Inventar für jede Quelle enthalten sollte."
+      ],
+      "punkte": 6,
+      "angaben": 6,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Name der Quelle",
+       "fachlich verantwortliche Person (Dateneigner)",
+       "Format und Strukturgrad",
+       "Aktualisierungsrhythmus",
+       "Zugriffsweg (Datenbankverbindung, Datei, Schnittstelle)",
+       "Datenvolumen und Wachstum",
+       "enthaltene personenbezogene Daten und Schutzbedarf",
+       "Nutzungsbedingungen"
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Nutzen eines solchen Inventars."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das Inventar zeigt, welche Daten vorhanden sind, wer für sie zuständig ist und wie man sie erhält; Doppelarbeit wird vermieden und Lücken werden sichtbar."
+      ],
+      "hinweise": [
+       {
+        "text": "zeigt vorhandene Daten, Zuständige und Zugriff",
+        "punkte": 2
+       },
+       {
+        "text": "vermeidet Doppelarbeit oder macht Lücken sichtbar",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das Inventar für die fünf Quellen mit Strukturgrad und intern/extern. Aktualisierung und Zugriffsweg sind vorgegeben."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Quelle",
+        "Strukturgrad",
+        "intern/extern",
+        "Aktualisierung",
+        "Zugriffsweg"
+       ],
+       "zeilen": [
+        [
+         "1 Mieterverwaltung",
+         {
+          "loesung": [
+           "strukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         },
+         "laufend",
+         "Datenbankverbindung"
+        ],
+        [
+         "2 Heizkostenabrechnung",
+         {
+          "loesung": [
+           "strukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "extern"
+          ],
+          "punkte": 1
+         },
+         "jährlich",
+         "Dateiübergabe"
+        ],
+        [
+         "3 Handwerkeraufträge",
+         {
+          "loesung": [
+           "unstrukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "intern"
+          ],
+          "punkte": 1
+         },
+         "laufend",
+         "Postfach bzw. Export"
+        ],
+        [
+         "4 Fernablesung Wasserzähler",
+         {
+          "loesung": [
+           "semistrukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "extern"
+          ],
+          "punkte": 1
+         },
+         "stündlich",
+         "REST-Schnittstelle"
+        ],
+        [
+         "5 Mieterbefragung",
+         {
+          "loesung": [
+           "strukturiert bis semistrukturiert",
+           "semistrukturiert",
+           "strukturiert"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "extern"
+          ],
+          "punkte": 1
+         },
+         "einmalig",
+         "Export"
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Mieterverwaltung: strukturiert, intern, laufend aktualisiert, Zugriff über Datenbankverbindung.",
+       "Heizkostenabrechnung: strukturiert (CSV), extern vom Messdienst, jährlich, Zugriff per Dateiübergabe.",
+       "Handwerkeraufträge: unstrukturiert (Text und PDF), intern, laufend, Zugriff über das Postfach bzw. einen Export.",
+       "Fernablesung Wasserzähler: semistrukturiert (JSON), extern über den Anbieter der Zähler, stündlich, Zugriff über REST-Schnittstelle.",
+       "Mieterbefragung: strukturiert bis semistrukturiert (Antwortfelder und Freitext), extern beim Formulardienst, einmalig, Zugriff per Export."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Größe der Mieterverwaltung nach drei Jahren in GB (zwei Nachkommastellen)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 3.19,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2,4 GB · 1,1^3 = 2,4 · 1,331 = 3,19 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Wachstumsfaktor 1,1 hoch 3",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, welche Quelle für eine erste Analyse zu Wasserschäden am besten geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für Wasserschäden ist die Fernablesung der Wasserzähler am besten geeignet: Stündliche Werte zeigen ungewöhnlichen Dauerverbrauch, z. B. nachts, und lassen sich automatisch auswerten.",
+       "Die Handwerkeraufträge ergänzen später, welche Auffälligkeiten tatsächlich Schäden waren, müssen dafür aber erst strukturiert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Fernablesung: stündliche Werte zeigen Dauerverbrauch und sind automatisch auswertbar",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u529",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 529,
+   "firma": "Tourismusverband Seenland",
+   "ausgangssituation": [
+    "Der Tourismusverband Seenland möchte Besucherströme analysieren und die Ergebnisse in einer Broschüre zeigen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Vorgeschlagene Daten",
+     "zeilen": [
+      "Q1: öffentliche Beiträge mit Ortsangabe aus einem sozialen Netzwerk über dessen offizielle Schnittstelle",
+      "Q2: Fotos von Gästen aus diesen Beiträgen für die Broschüre",
+      "Q3: Besucherzahlen je Gebiet, die ein Mobilfunkanbieter aus anonymisierten Standortdaten verkauft; Werte unter 30 Personen liefert er nicht aus",
+      "Q4: Ergebnisse einer eigenen Gästebefragung mit Einwilligung"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "tabelle",
+     "titel": "Lieferung des Mobilfunkanbieters (Personen je Gebiet)",
+     "spalten": [
+      "Gebiet",
+      "Personen"
+     ],
+     "zeilen": [
+      [
+       "Strandbad",
+       "412"
+      ],
+      [
+       "Hafen",
+       "95"
+      ],
+      [
+       "Aussichtsturm",
+       "30"
+      ],
+      [
+       "Moorpfad",
+       "unterdrückt"
+      ],
+      [
+       "Klosterruine",
+       "133"
+      ],
+      [
+       "Vogelinsel",
+       "unterdrückt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Nutzungsrechte an Fotos, Beiträgen und Mobilfunkdaten für einen Tourismusverband klären",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die vorgeschlagenen Daten, Anlage 2 die Lieferung des Mobilfunkanbieters für einen Sonntag."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für Q1 und Q2, ob und unter welchen Bedingungen der Verband sie nutzen darf."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Q1: Nutzung nur im Rahmen der Nutzungsbedingungen der Schnittstelle; da Beiträge personenbezogen sind, braucht der Verband eine Rechtsgrundlage (z. B. berechtigtes Interesse nach Art. 6 Abs. 1 Buchst. f DSGVO mit Abwägung) und sollte nur verdichtete Zählwerte je Ort speichern.",
+       "Q2: Fotos sind urheberrechtlich geschützt, und abgebildete Personen haben ein Recht am eigenen Bild; eine Verwendung in der Broschüre braucht die Zustimmung der Urheber und gegebenenfalls der Abgebildeten."
+      ],
+      "hinweise": [
+       {
+        "text": "Q1: Nutzungsbedingungen, Rechtsgrundlage nach Art. 6 DSGVO, nur verdichtete Zählwerte",
+        "punkte": 3
+       },
+       {
+        "text": "Q2: Urheberrecht und Recht am eigenen Bild, Zustimmung nötig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie für Q3 und Q4, ob und unter welchen Bedingungen der Verband sie nutzen darf."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Q3: Nutzung erlaubt im Rahmen des Kaufvertrags; die Daten sind verdichtet und enthalten keine Einzelpersonen, die Lizenz kann aber Weitergabe oder Veröffentlichung einschränken.",
+       "Q4: Nutzung erlaubt für den Zweck, der in der Einwilligung genannt wurde."
+      ],
+      "hinweise": [
+       {
+        "text": "Q3: erlaubt nach Kaufvertrag, Lizenz kann Veröffentlichung einschränken",
+        "punkte": 2
+       },
+       {
+        "text": "Q4: erlaubt für den Zweck der Einwilligung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Summe der ausgewiesenen Personen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personen",
+       "ergebnis": 670,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "412 + 95 + 30 + 133 = 670"
+      ],
+      "hinweise": [
+       {
+        "text": "nur ausgewiesene Werte addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Anbieter kleine Werte unterdrückt und was das für die Auswertung bedeutet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Kleine Werte könnten Rückschlüsse auf einzelne Personen erlauben, z. B. wenn bekannt ist, wer an einem Sonntag am Moorpfad war; die Unterdrückung schützt die Anonymität.",
+       "Für die Auswertung heißt das: Die Summe ist eine Untergrenze, unterdrückte Gebiete hatten weniger als 30 Personen und dürfen nicht als null gewertet werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Schutz vor Rückschluss auf Einzelpersonen",
+        "punkte": 2
+       },
+       {
+        "text": "Summe ist Untergrenze, unterdrückt heißt nicht null",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen der Verband Nutzungsrechte und Verknüpfung der Daten nachvollziehbar dokumentiert."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Maßnahme 1: Ein Quellenregister mit Lizenz, Vertrag, Zweck und Ablaufdatum der Nutzungsrechte je Datenquelle führen.",
+       "Maßnahme 2: Vor jeder Verknüpfung von Quellen (z. B. Befragung mit Mobilfunkdaten) prüfen und dokumentieren, ob dadurch Personen wieder bestimmbar werden; der Datenschutzbeauftragte wird beteiligt.",
+       "Maßnahme 3: Für Fotos schriftliche Nutzungsrechte einholen oder eigene bzw. lizenzierte Bilder verwenden und den Nachweis zur Broschüre ablegen."
+      ],
+      "hinweise": [
+       {
+        "text": "Quellenregister mit Lizenz, Zweck und Ablaufdatum",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung der Wiederbestimmbarkeit vor Verknüpfung",
+        "punkte": 2
+       },
+       {
+        "text": "schriftliche Nutzungsrechte für Fotos ablegen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u530",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 530,
+   "firma": "Eisengießerei Hammerschmidt",
+   "ausgangssituation": [
+    "Die Eisengießerei Hammerschmidt möchte die Ursachen hoher Überstunden untersuchen. Im Betrieb gibt es einen Betriebsrat."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Schichtgruppen",
+     "spalten": [
+      "Schichtgruppe",
+      "Personen"
+     ],
+     "zeilen": [
+      [
+       "Formerei Früh",
+       "12"
+      ],
+      [
+       "Formerei Spät",
+       "4"
+      ],
+      [
+       "Formerei Nacht",
+       "3"
+      ],
+      [
+       "Putzerei Früh",
+       "9"
+      ],
+      [
+       "Putzerei Spät",
+       "6"
+      ],
+      [
+       "Instandhaltung",
+       "2"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verknüpfung von Personal- und Zeiterfassungsdaten in einer Gießerei mit dem Betriebsrat abstimmen",
+    "punkte": 21,
+    "einleitung": [
+     "Dafür sollen Daten aus der Personalverwaltung (Abteilung, Schichtgruppe, Alter, Krankheitstage) mit den Buchungen der Zeiterfassung verknüpft werden. Die Werksleitung wünscht eine Liste je Mitarbeiter. Anlage 1 zeigt die Größen der Schichtgruppen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, auf welcher Rechtsgrundlage die Verknüpfung erfolgen kann und was für die Krankheitstage gilt."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Rechtsgrundlage ist eine Betriebsvereinbarung nach Art. 88 DSGVO oder Art. 6 Abs. 1 DSGVO, etwa berechtigtes Interesse nach Buchstabe f mit dokumentierter Abwägung; § 26 Abs. 1 BDSG ist nach dem Urteil des EuGH (C-34/21) nur eingeschränkt als Grundlage tragfähig.",
+       "Krankheitstage sind Gesundheitsdaten nach Art. 9 DSGVO und dürfen nur in engen Grenzen genutzt werden; für eine Überstundenanalyse sind sie nicht erforderlich.",
+       "Eine Liste je Mitarbeiter ist für die Ursachenanalyse nicht nötig und widerspricht der Datenminimierung."
+      ],
+      "hinweise": [
+       {
+        "text": "Betriebsvereinbarung nach Art. 88 DSGVO oder Art. 6 Abs. 1 Buchst. f mit Abwägung",
+        "punkte": 3
+       },
+       {
+        "text": "Krankheitstage: Gesundheitsdaten nach Art. 9, für die Analyse nicht erforderlich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Rolle des Betriebsrats."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Eine Auswertung, die Verhalten oder Leistung von Beschäftigten überwachen kann, unterliegt der Mitbestimmung des Betriebsrats nach § 87 Abs. 1 Nr. 6 BetrVG; ohne seine Zustimmung oder eine Betriebsvereinbarung darf sie nicht eingeführt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Mitbestimmung nach § 87 Abs. 1 Nr. 6 BetrVG",
+        "punkte": 2
+       },
+       {
+        "text": "ohne Zustimmung oder Betriebsvereinbarung keine Einführung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Es wird vereinbart, Ergebnisse nur für Gruppen mit mindestens fünf Personen auszuweisen. Ermitteln Sie, welche Gruppen einzeln gezeigt werden dürfen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Formerei Früh",
+        "Formerei Spät",
+        "Formerei Nacht",
+        "Putzerei Früh",
+        "Putzerei Spät",
+        "Instandhaltung"
+       ],
+       "richtig": [
+        0,
+        3,
+        4
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Einzeln gezeigt werden dürfen Formerei Früh (12), Putzerei Früh (9) und Putzerei Spät (6), also drei Gruppen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Personen in nicht einzeln gezeigten Gruppen arbeiten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Personen",
+       "ergebnis": 9,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Formerei Spät (4), Formerei Nacht (3) und Instandhaltung (2) mit zusammen 9 Personen."
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Zusammenfassung der kleinen Gruppen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Formerei Spät, Formerei Nacht und Instandhaltung werden zu einer Gruppe Spät, Nacht und Instandhaltung mit 9 Personen zusammengefasst.",
+       "Jede kleine Gruppe muss in einer gezeigten Gruppe aufgehen; würde die Instandhaltung nur im Gesamtwert stecken, ließe sich ihr Wert als Differenz aus Gesamtwert und gezeigten Gruppen zurückrechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "kleine Gruppen zu einer Gruppe mit 9 Personen zusammenfassen",
+        "punkte": 2
+       },
+       {
+        "text": "keine Rückrechnung als Differenz aus dem Gesamtwert möglich",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen für die Bereitstellung der verknüpften Daten."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verknüpfung über ein Pseudonym, Namen und Personalnummern werden nicht übernommen",
+       "Krankheitstage und Alter weglassen oder nur in groben Klassen verwenden",
+       "nur Gruppen ab fünf Personen ausweisen, Regel in der Betriebsvereinbarung festhalten",
+       "Zugriff nur für das Analyseteam, Rohdaten nach Abschluss der Untersuchung löschen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u531",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 531,
+   "firma": "Brunnen für alle e. V.",
+   "ausgangssituation": [
+    "Die Hilfsorganisation Brunnen für alle e. V. verwaltet Spender in ihrer Spenderdatenbank (CRM). Zusätzlich melden sich Spender über ein Webformular an, dessen Daten bisher getrennt liegen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Spenderdaten aus CRM und Webformular",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "crm",
+       "spalten": [
+        {
+         "name": "email",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geaendert",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "anna.vogt@mail.example",
+         "Anna Vogt",
+         "Kassel",
+         "2025-03-01"
+        ],
+        [
+         "b.kern@post.example",
+         "Bernd Kern",
+         "Fulda",
+         "2024-11-20"
+        ],
+        [
+         "c.ilic@web.example",
+         "Clara Ilić",
+         "Marburg",
+         "2026-01-10"
+        ]
+       ]
+      },
+      {
+       "name": "formular",
+       "spalten": [
+        {
+         "name": "email",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "ort",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geaendert",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         "Anna.Vogt@mail.example",
+         "Anna Vogt",
+         "Göttingen",
+         "2026-08-14"
+        ],
+        [
+         "d.sauer@mail.example",
+         "Dirk Sauer",
+         "Gießen",
+         "2026-07-02"
+        ],
+        [
+         "b.kern@post.example",
+         "B. Kern",
+         "Fulda",
+         "2026-02-11"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Spenderadressen aus Datenbank und Webformular einer Hilfsorganisation zu einem Gesamtbestand vereinen",
+    "punkte": 25,
+    "einleitung": [
+     "Für den Versand des Jahresberichts soll ein gemeinsamer Bestand mit einem Datensatz je Person entstehen. Die E-Mail-Adresse identifiziert eine Person, Groß- und Kleinschreibung spielt dabei keine Rolle (Anlage 1).",
+     "Regel der Fachabteilung: Der Name kommt aus dem CRM, wenn die Person dort vorhanden ist; der Ort kommt aus dem jüngsten Datensatz."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Begriff Golden Record."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein Golden Record ist der zusammengeführte, für alle Systeme maßgebliche Datensatz einer Person aus mehreren Quellen."
+      ],
+      "hinweise": [
+       {
+        "text": "zusammengeführter, maßgeblicher Datensatz einer Person aus mehreren Quellen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine feste Regel für die Auswahl je Feld nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Weil Quellen sich widersprechen (z. B. Kassel und Göttingen), muss vorher festgelegt sein, welche Quelle für welches Feld Vorrang hat; sonst hängt das Ergebnis vom Zufall der Ladereihenfolge ab."
+      ],
+      "hinweise": [
+       {
+        "text": "Quellen widersprechen sich, ohne Regel entscheidet der Zufall der Ladereihenfolge",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage mit ROW_NUMBER, die je Person einen Datensatz nach der Regel liefert (Spalten mail in Kleinschrift, name, ort)."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH alle AS (SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT lower(email), name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, COALESCE(c.name, n.name) AS name, n.ort FROM nr n LEFT JOIN crm c ON lower(c.email) = n.mail WHERE n.rn = 1",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 6,
+       "gegenproben": [
+        "WITH alle AS (SELECT email AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT email, name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, COALESCE(c.name, n.name) AS name, n.ort FROM nr n LEFT JOIN crm c ON lower(c.email) = n.mail WHERE n.rn = 1",
+        "WITH alle AS (SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm UNION ALL SELECT lower(email), name, ort, geaendert, 2 FROM formular), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn FROM alle) SELECT n.mail, n.name, n.ort FROM nr n WHERE n.rn = 1"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WITH alle AS (",
+       "  SELECT lower(email) AS mail, name, ort, geaendert, 1 AS prio FROM crm",
+       "  UNION ALL",
+       "  SELECT lower(email), name, ort, geaendert, 2 FROM formular",
+       "), nr AS (",
+       "  SELECT *, ROW_NUMBER() OVER (PARTITION BY mail ORDER BY geaendert DESC, prio) AS rn",
+       "  FROM alle",
+       ")",
+       "SELECT n.mail, COALESCE(c.name, n.name) AS name, n.ort",
+       "FROM nr n LEFT JOIN crm c ON lower(c.email) = n.mail",
+       "WHERE n.rn = 1 ORDER BY n.mail;"
+      ],
+      "hinweise": [
+       {
+        "text": "jüngster Datensatz je Person mit ROW_NUMBER und PARTITION BY",
+        "punkte": 1
+       },
+       {
+        "text": "Name aus dem CRM mit Vorrang",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie das Ergebnis. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "mail",
+        "name",
+        "ort"
+       ],
+       "zeilen": [
+        [
+         "anna.vogt@mail.example",
+         "Anna Vogt",
+         {
+          "loesung": [
+           "Göttingen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "b.kern@post.example",
+         {
+          "loesung": [
+           "Bernd Kern"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "Fulda"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "c.ilic@web.example",
+         "Clara Ilić",
+         {
+          "loesung": [
+           "Marburg"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "d.sauer@mail.example",
+         "Dirk Sauer",
+         {
+          "loesung": [
+           "Gießen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "anna.vogt@mail.example, Anna Vogt, Göttingen; b.kern@post.example, Bernd Kern, Fulda; c.ilic@web.example, Clara Ilić, Marburg; d.sauer@mail.example, Dirk Sauer, Gießen.",
+       "Aus sechs Zeilen entstehen vier Personen."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Risiken des Abgleichs über die E-Mail-Adresse."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Risiko 1: Eine Person nutzt verschiedene Adressen und erscheint doppelt.",
+       "Risiko 2: Mehrere Personen teilen sich eine Adresse (z. B. ein Ehepaar) und würden fälschlich zusammengelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "eine Person mit mehreren Adressen erscheint doppelt",
+        "punkte": 2
+       },
+       {
+        "text": "mehrere Personen mit einer Adresse werden zusammengelegt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie das Ergebnis vor dem Versand abgesichert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Vor dem Versand werden die Zahlen geprüft (sechs Eingangszeilen, vier Ergebniszeilen, jede Zusammenlegung nachvollziehbar), Fälle mit unterschiedlichem Namen bei gleicher Adresse werden von einer Person geprüft, und Sperrvermerke (kein Versand gewünscht) aus beiden Quellen werden immer übernommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Zahlen abstimmen, Zusammenlegungen nachvollziehbar",
+        "punkte": 1
+       },
+       {
+        "text": "abweichende Namen bei gleicher Adresse manuell prüfen",
+        "punkte": 1
+       },
+       {
+        "text": "Sperrvermerke aus beiden Quellen übernehmen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u532",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 532,
+   "firma": "Baumarkt Holzmann",
+   "ausgangssituation": [
+    "Der Baumarkt Holzmann bezieht viele Artikel von zwei Lieferanten. Lieferant A schickt seinen Katalog als CSV, Lieferant B als XML; beide wurden in Tabellen geladen.",
+    "Der Einkauf möchte je Artikel den günstigeren Lieferanten sehen. Gemeinsamer Schlüssel ist die 13-stellige GTIN (früher EAN)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Kataloge der Lieferanten",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "lief_a",
+       "spalten": [
+        {
+         "name": "gtin",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "preis_netto",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "4011234000106",
+         4.2
+        ],
+        [
+         "4011234000274",
+         12.9
+        ],
+        [
+         "4011234000342",
+         7.5
+        ]
+       ]
+      },
+      {
+       "name": "lief_b",
+       "spalten": [
+        {
+         "name": "ean",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "ek",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "4011234000106",
+         3.95
+        ],
+        [
+         "4011234000342",
+         7.8
+        ],
+        [
+         "4011234000418",
+         5.1
+        ]
+       ]
+      },
+      {
+       "name": "gtin_gueltig",
+       "spalten": [
+        {
+         "name": "gtin",
+         "typ": "TEXT",
+         "pk": true
+        }
+       ],
+       "zeilen": [
+        [
+         "4011234000106"
+        ],
+        [
+         "4011234000274"
+        ],
+        [
+         "4011234000342"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lieferantenkataloge eines Baumarkts über geprüfte GTIN zusammenführen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die geladenen Kataloge und die Tabelle gtin_gueltig mit allen geprüften GTIN.",
+     "Prüfziffer der GTIN-13: Die ersten zwölf Ziffern werden von links abwechselnd mit 1 und 3 gewichtet und summiert; die Prüfziffer ergänzt die Summe auf das nächste Vielfache von 10."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum sich die GTIN als Schlüssel für die Zusammenführung eignet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die GTIN wird über GS1 weltweit eindeutig für einen Artikel vergeben (anders als die Präfixe 200 bis 299, die nur für interne Nummern gedacht sind), beide Lieferanten verwenden sie, und die Prüfziffer erlaubt eine Prüfung auf Tippfehler vor dem Abgleich."
+      ],
+      "hinweise": [
+       {
+        "text": "weltweit eindeutig über GS1, beide Lieferanten verwenden sie",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfziffer erkennt Tippfehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Unterschiede der beiden Quellen, die ausgeglichen werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Spaltennamen sind verschieden (gtin und preis_netto, ean und ek).",
+       "Das Format ist verschieden (CSV und XML).",
+       "Es muss geklärt werden, ob ek ebenfalls ein Nettopreis je Stück ist.",
+       "Die GTIN muss als Text mit 13 Zeichen vorliegen."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Prüfziffer für die ersten zwölf Ziffern 401123400041."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 0,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Gewichtete Summe: 4·1 + 0·3 + 1·1 + 1·3 + 2·1 + 3·3 + 4·1 + 0·3 + 0·1 + 0·3 + 4·1 + 1·3 = 4 + 0 + 1 + 3 + 2 + 9 + 4 + 0 + 0 + 0 + 4 + 3 = 30.",
+       "Die Summe 30 ist bereits ein Vielfaches von 10, die Prüfziffer ist also 30 minus 30 = 0."
+      ],
+      "hinweise": [
+       {
+        "text": "gewichtete Summe 30",
+        "punkte": 1
+       },
+       {
+        "text": "Ergänzung auf das nächste Vielfache von 10",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, ob die GTIN 4011234000418 von Lieferant B gültig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "gültig",
+        "ungültig"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die richtige GTIN lautet 4011234000410; die gelieferte 4011234000418 ist ungültig, vermutlich ein Tippfehler im Katalog von Lieferant B."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die beide Kataloge vereint, ungültige GTIN über die Tabelle gtin_gueltig ausschließt und je GTIN den günstigsten Lieferanten liefert (Spalten gtin, lieferant A oder B, preis)."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "WITH alle AS (SELECT gtin, preis_netto AS preis, 'A' AS lieferant FROM lief_a UNION ALL SELECT ean, ek, 'B' FROM lief_b), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY gtin ORDER BY preis) AS rn FROM alle WHERE gtin IN (SELECT gtin FROM gtin_gueltig)) SELECT gtin, lieferant, preis FROM nr WHERE rn = 1",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 5,
+       "gegenproben": [
+        "WITH alle AS (SELECT gtin, preis_netto AS preis, 'A' AS lieferant FROM lief_a UNION ALL SELECT ean, ek, 'B' FROM lief_b), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY gtin ORDER BY preis) AS rn FROM alle) SELECT gtin, lieferant, preis FROM nr WHERE rn = 1",
+        "WITH alle AS (SELECT gtin, preis_netto AS preis, 'A' AS lieferant FROM lief_a UNION ALL SELECT ean, ek, 'B' FROM lief_b), nr AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY gtin ORDER BY preis DESC) AS rn FROM alle WHERE gtin IN (SELECT gtin FROM gtin_gueltig)) SELECT gtin, lieferant, preis FROM nr WHERE rn = 1"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WITH alle AS (",
+       "  SELECT gtin, preis_netto AS preis, 'A' AS lieferant FROM lief_a",
+       "  UNION ALL",
+       "  SELECT ean, ek, 'B' FROM lief_b",
+       "), nr AS (",
+       "  SELECT *, ROW_NUMBER() OVER (PARTITION BY gtin ORDER BY preis) AS rn",
+       "  FROM alle WHERE gtin IN (SELECT gtin FROM gtin_gueltig)",
+       ")",
+       "SELECT gtin, lieferant, preis FROM nr WHERE rn = 1 ORDER BY gtin;"
+      ],
+      "hinweise": [
+       {
+        "text": "günstigster Preis je GTIN (ROW_NUMBER oder MIN)",
+        "punkte": 1
+       },
+       {
+        "text": "Ausschluss über gtin_gueltig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie das Ergebnis. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "gtin",
+        "lieferant",
+        "preis"
+       ],
+       "zeilen": [
+        [
+         "4011234000106",
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "3,95"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4011234000274",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "12,90",
+           "12,9"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4011234000342",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7,50",
+           "7,5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "4011234000106 Lieferant B 3,95; 4011234000274 Lieferant A 12,90; 4011234000342 Lieferant A 7,50.",
+       "Die ungültige GTIN 4011234000418 wird ausgeschlossen und an Lieferant B zur Korrektur gemeldet."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u533",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 533,
+   "firma": "Verkehrsbetriebe Hügelstadt",
+   "ausgangssituation": [
+    "Die Verkehrsbetriebe Hügelstadt wollen Fahrzeiten und Bedienhäufigkeit ihrer Buslinien auswerten. Die Fahrpläne liegen als XML vor."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Fahrplan Linie 7 (XML, Auszug)",
+     "zeilen": [
+      "<linie nr=\"7\">",
+      "  <fahrt id=\"F1\"><halt ort=\"Bahnhof\" zeit=\"06:10\"/><halt ort=\"Markt\" zeit=\"06:16\"/><halt ort=\"Klinikum\" zeit=\"06:25\"/></fahrt>",
+      "  <fahrt id=\"F2\"><halt ort=\"Bahnhof\" zeit=\"06:40\"/><halt ort=\"Klinikum\" zeit=\"06:52\"/></fahrt>",
+      "  <fahrt id=\"F3\"><halt ort=\"Klinikum\" zeit=\"07:00\"/><halt ort=\"Markt\" zeit=\"07:09\"/><halt ort=\"Bahnhof\" zeit=\"07:15\"/></fahrt>",
+      "</linie>"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Fahrplandaten eines Verkehrsbetriebs aus XML in Tabellen für Auswertungen überführen",
+    "punkte": 30,
+    "einleitung": [
+     "Anlage 1 zeigt einen Auszug für Linie 7. F2 ist ein Eilbus, der am Markt nicht hält. Die Daten sollen in die Tabellen haltestelle, fahrt und halt überführt werden."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie ein relationales Zielmodell mit den Tabellen haltestelle, fahrt und halt. Geben Sie Primär- und Fremdschlüssel an."
+      ],
+      "punkte": 6,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "haltestelle(haltestelle_id PRIMARY KEY, name)",
+       "fahrt(fahrt_id PRIMARY KEY, linie)",
+       "halt(fahrt_id, reihenfolge, haltestelle_id, zeit) mit Primärschlüssel (fahrt_id, reihenfolge),",
+       "Fremdschlüssel fahrt_id auf fahrt und haltestelle_id auf haltestelle"
+      ],
+      "hinweise": [
+       {
+        "text": "haltestelle mit Primärschlüssel",
+        "punkte": 1
+       },
+       {
+        "text": "fahrt mit Primärschlüssel und Linie",
+        "punkte": 1
+       },
+       {
+        "text": "halt mit Primärschlüssel (fahrt_id, reihenfolge) und Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "Fremdschlüssel auf fahrt und haltestelle",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Reihenfolge der Halte gespeichert werden muss."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "In XML drückt die Position der Elemente die Abfolge der Halte aus; in einer Tabelle haben Zeilen keine feste Reihenfolge, deshalb muss die Abfolge als eigene Spalte gespeichert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "in XML ergibt die Position der Elemente die Abfolge",
+        "punkte": 1
+       },
+       {
+        "text": "Tabellenzeilen haben keine feste Reihenfolge, eigene Spalte nötig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die Anzahl der Zeilen je Tabelle für den Auszug. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Tabelle",
+        "Zeilen"
+       ],
+       "zeilen": [
+        [
+         "haltestelle",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "fahrt",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "halt",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "haltestelle: 3 Zeilen (Bahnhof, Markt, Klinikum); fahrt: 3 Zeilen; halt: 3 + 2 + 3 = 8 Zeilen."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Zeilen der Tabelle halt für Fahrt F3."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "fahrt_id",
+        "reihenfolge",
+        "haltestelle",
+        "zeit"
+       ],
+       "zeilen": [
+        [
+         "F3",
+         "1",
+         {
+          "loesung": [
+           "Klinikum"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "07:00"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         "2",
+         {
+          "loesung": [
+           "Markt"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "07:09"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         "3",
+         {
+          "loesung": [
+           "Bahnhof"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "07:15"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(F3, 1, Klinikum, 07:00), (F3, 2, Markt, 07:09), (F3, 3, Bahnhof, 07:15)."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für die Fahrten, die am Markt halten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "SELECT DISTINCT h.fahrt_id FROM halt h",
+       "JOIN haltestelle s ON s.haltestelle_id = h.haltestelle_id",
+       "WHERE s.name = 'Markt';"
+      ],
+      "hinweise": [
+       {
+        "text": "Verbindung von halt und haltestelle",
+        "punkte": 2
+       },
+       {
+        "text": "Filter auf den Namen Markt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für die Fahrzeit jeder Fahrt vom ersten bis zum letzten Halt in Minuten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "SELECT fahrt_id,",
+       "  (strftime('%s', '2000-01-01 ' || MAX(zeit)) - strftime('%s', '2000-01-01 ' || MIN(zeit))) / 60 AS minuten",
+       "FROM halt GROUP BY fahrt_id;",
+       "Die Abfrage setzt voraus, dass keine Fahrt über Mitternacht läuft; sonst muss die Zeit mit Betriebstag gespeichert werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung je Fahrt",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz aus letzter und erster Zeit in Minuten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie die Ergebnisse beider Abfragen. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Fahrt",
+        "hält am Markt (ja/nein)",
+        "Fahrzeit in Minuten"
+       ],
+       "zeilen": [
+        [
+         "F1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F2",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "12"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F3",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "15"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Am Markt halten F1 und F3.",
+       "Fahrzeit: F1 15 Minuten, F2 12 Minuten, F3 15 Minuten."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u534",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 534,
+   "firma": "Fahrradverleih Kettenblatt",
+   "ausgangssituation": [
+    "Der Fahrradverleih Kettenblatt betreibt 350 Stationen in einer Großstadt. Die Verleih-App sendet zu jeder Fahrt ein JSON-Dokument (Start, Ziel, Zeiten, Rad, Tarif) an einen Cloud-Speicher."
+   ],
+   "aufgabe": {
+    "titel": "Schichten für die Ausleihdaten eines Fahrradverleihs nach dem ELT-Ansatz planen",
+    "punkte": 23,
+    "einleitung": [
+     "Im Monat gibt es etwa 1,2 Millionen Fahrten, ein Dokument hat im Mittel 1,5 KB. Ein Berater schlägt vor, die Daten nach dem ELT-Ansatz in drei Schichten (Rohschicht, bereinigte Schicht, Auswertungsschicht) bereitzustellen.",
+     "Rechnen Sie mit 1 KB = 1 000 Byte, 1 GB = 10^9 Byte und 30 Tagen im Monat."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen ETL und ELT."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "ETL: Die Daten werden vor dem Laden in einem eigenen Werkzeug umgewandelt und erst bereinigt in das Zielsystem geschrieben.",
+       "ELT: Die Rohdaten werden zuerst unverändert in die Zielplattform geladen und dort mit deren Rechenleistung (meist SQL) umgewandelt."
+      ],
+      "hinweise": [
+       {
+        "text": "ETL: Umwandlung vor dem Laden in eigenem Werkzeug",
+        "punkte": 2
+       },
+       {
+        "text": "ELT: Rohdaten zuerst laden, Umwandlung in der Zielplattform",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Gründe, warum ELT für diesen Verleih passt."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Die Cloud-Plattform kann große Datenmengen selbst verarbeiten.",
+       "Die Rohdaten bleiben erhalten, neue Fragestellungen lassen sich später ohne neuen Abruf aus der App beantworten.",
+       "Umwandlungen lassen sich jederzeit aus den Rohdaten wiederholen."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Inhalt und Zweck der drei Schichten am Beispiel der Fahrten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Rohschicht: die JSON-Dokumente unverändert mit Eingangszeitpunkt; Zweck: vollständige Historie, Wiederholbarkeit jeder Umwandlung.",
+       "Bereinigte Schicht: eine Tabelle fahrt mit festen Spalten und Datentypen, Zeiten in UTC, Stationen über Schlüssel, Dubletten und Testfahrten entfernt; Zweck: verlässliche Grundlage für alle Auswertungen.",
+       "Auswertungsschicht: verdichtete, fachlich benannte Tabellen wie Ausleihen je Station und Stunde oder Umsatz je Tarif; Zweck: schnelle Dashboards und Berichte für Betrieb und Geschäftsführung."
+      ],
+      "hinweise": [
+       {
+        "text": "Rohschicht: unveränderte Dokumente, Historie und Wiederholbarkeit",
+        "punkte": 2
+       },
+       {
+        "text": "bereinigte Schicht: feste Spalten und Typen, bereinigt, verlässliche Grundlage",
+        "punkte": 2
+       },
+       {
+        "text": "Auswertungsschicht: verdichtete Tabellen für schnelle Berichte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der Rohschicht pro Monat in GB."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1.8,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 200 000 · 1 500 Byte = 1 800 000 000 Byte = 1,8 GB pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Fahrten mal Dokumentgröße in Byte",
+        "punkte": 1
+       },
+       {
+        "text": "Umrechnung in GB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der bereinigten Schicht pro Monat in GB, wenn das Spaltenformat die Daten auf ein Sechstel verkleinert."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 0.3,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,8 GB / 6 = 0,3 GB pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Rohschicht durch 6",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die höchste Zeilenzahl einer Auswertungstabelle mit Ausleihen je Station und Stunde für einen Monat."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 252000,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "350 Stationen · 24 Stunden · 30 Tage = 252 000 Zeilen pro Monat"
+      ],
+      "hinweise": [
+       {
+        "text": "Stationen mal Stunden mal Tage",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum dieser Wert eine Obergrenze ist und welchen Vorteil die Auswertungstabelle für Abfragen hat."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Es ist eine Obergrenze, weil nur dann für jede Station und Stunde eine Zeile entsteht, wenn in jeder Stunde an jeder Station ausgeliehen wird oder Nullzeilen angelegt werden.",
+       "Die Tabelle ist kleiner als ein Viertel der 1,2 Millionen Fahrten und schon verdichtet; Dashboards lesen deshalb deutlich weniger Daten und antworten schnell."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeile nur bei Ausleihe oder bei angelegten Nullzeilen",
+        "punkte": 2
+       },
+       {
+        "text": "weniger als ein Viertel der Fahrten, verdichtet, schnelle Abfragen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u535",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Daten identifizieren und bereitstellen",
+   "herkunft": 535,
+   "firma": "Pharmagroßhandlung Apothekenring",
+   "ausgangssituation": [
+    "Die Pharmagroßhandlung Apothekenring liefert aus drei Lagern. Jeden Abend wird der Bestand jedes Artikels je Lager als Momentaufnahme in die Faktentabelle fakt_bestand geladen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Auszug aus fakt_bestand",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "fakt_bestand",
+       "spalten": [
+        {
+         "name": "datum",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "lager",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "stueck",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "2026-10-05",
+         "Nord",
+         1200
+        ],
+        [
+         "2026-10-05",
+         "Süd",
+         800
+        ],
+        [
+         "2026-10-05",
+         "West",
+         500
+        ],
+        [
+         "2026-10-06",
+         "Nord",
+         1100
+        ],
+        [
+         "2026-10-06",
+         "Süd",
+         850
+        ],
+        [
+         "2026-10-06",
+         "West",
+         450
+        ],
+        [
+         "2026-10-07",
+         "Nord",
+         1000
+        ],
+        [
+         "2026-10-07",
+         "Süd",
+         900
+        ],
+        [
+         "2026-10-07",
+         "West",
+         520
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lagerbestände eines Pharmagroßhändlers als nicht summierbare Kennzahl richtig bereitstellen",
+    "punkte": 24,
+    "einleitung": [
+     "Ein neuer Bericht zeigt für ein Schmerzmittel in der ersten Oktoberwoche einen Bestand von 7 320 Packungen. Die Lagerleitung hält das für unmöglich, weil die Lager zusammen nur etwa 2 500 Packungen fassen. Anlage 1 zeigt einen Auszug für dieses Schmerzmittel."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Begriffe additive, semiadditive und nicht additive Kennzahl."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Additive Kennzahlen dürfen über alle Dimensionen summiert werden.",
+       "Semiadditive Kennzahlen dürfen über manche Dimensionen summiert werden, über die Zeit aber nicht.",
+       "Nicht additive Kennzahlen dürfen gar nicht summiert werden; sie werden gemittelt oder aus Summen neu berechnet."
+      ],
+      "hinweise": [
+       {
+        "text": "additiv: Summe über alle Dimensionen erlaubt",
+        "punkte": 2
+       },
+       {
+        "text": "semiadditiv: Summe über manche Dimensionen, nicht über die Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "nicht additiv: keine Summe, Mittelwert oder Neuberechnung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Kennzahlen zu. Ergänzen Sie die Tabelle mit additiv, semiadditiv oder nicht additiv."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Kennzahl",
+        "Art"
+       ],
+       "zeilen": [
+        [
+         "Bestand",
+         {
+          "loesung": [
+           "semiadditiv"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Abgangsmenge (Packungen, die das Lager verlassen)",
+         {
+          "loesung": [
+           "additiv"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Stückpreis",
+         {
+          "loesung": [
+           "nicht additiv"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Bestand: semiadditiv (über Lager summierbar, nicht über Tage).",
+       "Abgangsmenge: additiv.",
+       "Stückpreis: nicht additiv."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie der falsche Wert von 7 320 entsteht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Bericht summiert alle neun Momentaufnahmen: 2 500 + 2 400 + 2 420 = 7 320; damit wird jede Packung bis zu dreimal gezählt."
+      ],
+      "hinweise": [
+       {
+        "text": "Summe aller neun Momentaufnahmen über die drei Tage",
+        "punkte": 2
+       },
+       {
+        "text": "Packungen werden mehrfach gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für den Gesamtbestand am letzten Tag."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT SUM(stueck) AS bestand FROM fakt_bestand WHERE datum = (SELECT MAX(datum) FROM fakt_bestand)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 1,
+       "gegenproben": [
+        "SELECT SUM(stueck) AS bestand FROM fakt_bestand",
+        "SELECT SUM(stueck) AS bestand FROM fakt_bestand WHERE datum = (SELECT MIN(datum) FROM fakt_bestand)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT SUM(stueck) FROM fakt_bestand",
+       "WHERE datum = (SELECT MAX(datum) FROM fakt_bestand);",
+       "Ergebnis: 1 000 + 900 + 520 = 2 420 Packungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter auf den letzten Tag",
+        "punkte": 1
+       },
+       {
+        "text": "Summe über die Lager",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage für den durchschnittlichen Gesamtbestand der drei Tage."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT AVG(tagessumme) AS mittel FROM (SELECT datum, SUM(stueck) AS tagessumme FROM fakt_bestand GROUP BY datum)",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 1,
+       "gegenproben": [
+        "SELECT AVG(stueck) AS mittel FROM fakt_bestand",
+        "SELECT SUM(stueck) AS mittel FROM fakt_bestand"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT AVG(tagessumme) FROM (",
+       "  SELECT datum, SUM(stueck) AS tagessumme FROM fakt_bestand GROUP BY datum",
+       ");",
+       "Ergebnis: (2 500 + 2 400 + 2 420) / 3 = 2 440 Packungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Tagessummen mit GROUP BY datum",
+        "punkte": 1
+       },
+       {
+        "text": "Durchschnitt der Tagessummen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Kennzahl im Data Warehouse und im BI-Werkzeug beschrieben und eingestellt wird, damit dieser Fehler nicht mehr auftritt."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Im Datenkatalog wird der Bestand als semiadditive Kennzahl mit der Regel letzter Wert im Zeitraum beschrieben.",
+       "Im BI-Werkzeug wird für die Zeitachse die Aggregation letzter Wert oder Durchschnitt fest eingestellt und eine freie Summe über die Zeit nicht angeboten.",
+       "Für Fragen nach Zu- und Abgängen wird zusätzlich eine Faktentabelle der Lagerbewegungen bereitgestellt, deren Mengen additiv sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Datenkatalog: semiadditiv, Regel letzter Wert",
+        "punkte": 2
+       },
+       {
+        "text": "BI-Werkzeug: letzter Wert oder Durchschnitt fest, keine Summe über die Zeit",
+        "punkte": 2
+       },
+       {
+        "text": "eigene Faktentabelle der Lagerbewegungen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u536",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 536,
+   "firma": "Hausarztpraxis Dr. Seidel",
+   "ausgangssituation": [
+    "Die Hausarztpraxis Dr. Seidel in Görlitz stellt auf eine neue Praxissoftware um. Vor der Übernahme soll der Patientenstamm geprüft werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt aus dem Patientenstamm",
+     "spalten": [
+      "PatNr",
+      "Name",
+      "Geburtsdatum",
+      "Telefon",
+      "Versichertennr"
+     ],
+     "zeilen": [
+      [
+       "P01",
+       "Kaya, Elif",
+       "12.03.1985",
+       "0351 448812",
+       "K123456789"
+      ],
+      [
+       "P02",
+       "Brandt, Ole",
+       "01.07.1952",
+       "(leer)",
+       "M987654321"
+      ],
+      [
+       "P03",
+       "Hoffmann, Jana",
+       "(leer)",
+       "0351 220145",
+       "B456789123"
+      ],
+      [
+       "P04",
+       "Weiß, Timo",
+       "23.11.2031",
+       "0172 5566778",
+       "(leer)"
+      ],
+      [
+       "P05",
+       "Novak, Petra",
+       "05.05.1990",
+       "(leer)",
+       "T112233445"
+      ],
+      [
+       "P06",
+       "Schulz, Maria",
+       "17.09.1978",
+       "0351 909090",
+       "S55667788"
+      ],
+      [
+       "P07",
+       "Lange, Kurt",
+       "30.01.1944",
+       "0351 303030",
+       "L998877665"
+      ],
+      [
+       "P08",
+       "Arslan, Deniz",
+       "14.02.2001",
+       "(leer)",
+       "(leer)"
+      ],
+      [
+       "P09",
+       "Fischer, Lea",
+       "08.08.2015",
+       "0152 1234567",
+       "F135792468"
+      ],
+      [
+       "P10",
+       "Roth, Emil",
+       "21.06.1969",
+       "0351 777001",
+       "R246813579"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Patientenstamm einer Hausarztpraxis auf Vollständigkeit und Gültigkeit prüfen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt von zehn Datensätzen. Stichtag der Prüfung ist der 30.10.2026. Eine Versichertennummer besteht aus einem Großbuchstaben und neun Ziffern."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie die Vollständigkeitsquote (gefüllte Werte durch alle Werte) für jede Spalte und über alle 40 Zellen dieser Spalten. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Spalte",
+        "Vollständigkeit"
+       ],
+       "zeilen": [
+        [
+         "Name",
+         {
+          "loesung": [
+           "100 %",
+           "100"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Geburtsdatum",
+         {
+          "loesung": [
+           "90 %",
+           "90"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Telefon",
+         {
+          "loesung": [
+           "70 %",
+           "70"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Versichertennr",
+         {
+          "loesung": [
+           "80 %",
+           "80"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "alle Zellen",
+         {
+          "loesung": [
+           "85 %",
+           "85"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Name: 10 / 10 = 100 %.",
+       "Geburtsdatum: 9 / 10 = 90 % (P03 fehlt).",
+       "Telefon: 7 / 10 = 70 % (P02, P05, P08 fehlen).",
+       "Versichertennr: 8 / 10 = 80 % (P04, P08 fehlen).",
+       "Über alle Zellen: 34 gefüllte von 40 Zellen = 85 %."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die gefüllten, aber ungültigen Werte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "Geburtsdatum von P04",
+        "Versichertennr von P06",
+        "Geburtsdatum von P07",
+        "Geburtsdatum von P09",
+        "Telefon von P04",
+        "Versichertennr von P10"
+       ],
+       "richtig": [
+        0,
+        1
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "P04 hat das Geburtsdatum 23.11.2031, das nach dem Stichtag liegt. P06 hat die Versichertennummer S55667788 mit nur acht Ziffern."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für Geburtsdatum und Versichertennr je eine Validierungsregel."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Geburtsdatum: Pflichtfeld, gültiges Datum im Format TT.MM.JJJJ, nicht nach dem Erfassungstag und nicht mehr als 120 Jahre davor.",
+       "Versichertennr: genau zehn Zeichen, erstes Zeichen ein Großbuchstabe A bis Z, danach neun Ziffern (Muster ^[A-Z][0-9]{9}$)."
+      ],
+      "hinweise": [
+       {
+        "text": "Geburtsdatum: Pflicht, gültiges Datum, nicht in der Zukunft, nicht über 120 Jahre",
+        "punkte": 2
+       },
+       {
+        "text": "Versichertennr: Großbuchstabe und neun Ziffern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Datensätze, die vollständig und gültig sind."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 40,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Vollständig und gültig sind nur P01, P07, P09 und P10, also 4 von 10 Datensätzen = 40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "P01, P07, P09 und P10 erkannt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen die Praxis solche Mängel künftig schon bei der Erfassung verhindert."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Maßnahme 1: Die Erfassungsmaske prüft Pflichtfelder und lässt das Speichern ohne Geburtsdatum und Versichertennummer nicht zu.",
+       "Maßnahme 2: Die Maske prüft Formate und Wertebereiche sofort bei der Eingabe, zum Beispiel kein Geburtsdatum in der Zukunft.",
+       "Maßnahme 3: Die Versichertennummer wird vom Kartenlesegerät der Gesundheitskarte übernommen statt abgetippt."
+      ],
+      "hinweise": [
+       {
+        "text": "Pflichtfelder in der Maske",
+        "punkte": 2
+       },
+       {
+        "text": "Format- und Wertebereichsprüfung bei der Eingabe",
+        "punkte": 2
+       },
+       {
+        "text": "Übernahme der Versichertennummer von der Gesundheitskarte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Telefonnummer ein Pflichtfeld werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Telefonnummer sollte kein Pflichtfeld werden: Nicht jeder Patient will oder kann eine Nummer angeben, nach dem Grundsatz der Datenminimierung darf sie nur erhoben werden, wenn sie für den Zweck nötig ist, und ein Pflichtfeld würde Fantasiewerte wie 0000 erzeugen, die schlechter sind als ein leeres Feld."
+      ],
+      "hinweise": [
+       {
+        "text": "kein Pflichtfeld: Datenminimierung oder Fantasiewerte statt leerer Felder",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u537",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 537,
+   "firma": "Teeblatt Kontor",
+   "ausgangssituation": [
+    "Der Onlineshop Teeblatt Kontor verschickt einen Newsletter. Kunden beschweren sich, dass sie ihn doppelt erhalten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt aus der Tabelle kunden",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunden",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "name",
+         "typ": "TEXT"
+        },
+        {
+         "name": "email",
+         "typ": "TEXT"
+        },
+        {
+         "name": "plz",
+         "typ": "TEXT"
+        },
+        {
+         "name": "geaendert",
+         "typ": "TEXT"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "Anna Berg",
+         "anna.berg@mailx.de",
+         "10115",
+         "2025-02-01"
+        ],
+        [
+         2,
+         "Tom Krüger",
+         "t.krueger@webpost.de",
+         "20095",
+         "2024-05-12"
+        ],
+        [
+         3,
+         "Anna Berg",
+         "Anna.Berg@mailx.de",
+         "10115",
+         "2025-09-30"
+        ],
+        [
+         4,
+         "Lisa Yilmaz",
+         "lisa.y@mailx.de",
+         "50667",
+         "2026-01-08"
+        ],
+        [
+         5,
+         "Tom Krüger",
+         "t.krueger@webpost.de",
+         "20097",
+         "2026-03-03"
+        ],
+        [
+         6,
+         "Jan Ott",
+         "jan.ott@netzpost.de",
+         "80331",
+         "2025-07-19"
+        ],
+        [
+         7,
+         "Lisa Yilmaz",
+         " lisa.y@mailx.de",
+         "50667",
+         "2024-11-22"
+        ],
+        [
+         8,
+         "Anna Berg",
+         "anna.berg@mailx.de",
+         "10117",
+         "2026-06-14"
+        ],
+        [
+         9,
+         "Paul Hahn",
+         "p.hahn@webpost.de",
+         "01067",
+         "2025-04-04"
+        ],
+        [
+         10,
+         "Jan Ott",
+         "jan.ott@netzpost.de",
+         "80331",
+         "2025-07-19"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kundendubletten eines Onlineshops für Teesorten mit normalisierter E-Mail finden",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt der Tabelle kunden. Bei Datensatz 7 steht vor der Adresse ein Leerzeichen.",
+     "Ein Kollege prüft mit dieser Abfrage auf Dubletten: SELECT email, COUNT(*) AS anzahl FROM kunden GROUP BY email HAVING COUNT(*) > 1;"
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche Adressen die Abfrage des Kollegen liefert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "anna.berg@mailx.de",
+        "Anna.Berg@mailx.de",
+        "jan.ott@netzpost.de",
+        "lisa.y@mailx.de",
+        "p.hahn@webpost.de",
+        "t.krueger@webpost.de"
+       ],
+       "richtig": [
+        0,
+        2,
+        5
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ergebnis: anna.berg@mailx.de mit 2, jan.ott@netzpost.de mit 2 und t.krueger@webpost.de mit 2."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Abfrage nicht alle Dubletten findet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Der Vergleich ist exakt: Anna.Berg@mailx.de mit Großbuchstaben und die Adresse mit führendem Leerzeichen gelten als andere Werte. So bleiben ein Datensatz von Anna Berg und beide Datensätze von Lisa Yilmaz unentdeckt."
+      ],
+      "hinweise": [
+       {
+        "text": "exakter Vergleich, Großschreibung und Leerzeichen ergeben andere Werte",
+        "punkte": 2
+       },
+       {
+        "text": "ein Datensatz von Anna Berg und Lisa Yilmaz bleiben unentdeckt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine verbesserte Abfrage mit normalisierter Adresse (Spalten mail, anzahl)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT LOWER(TRIM(email)) AS mail, COUNT(*) AS anzahl FROM kunden GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT email AS mail, COUNT(*) AS anzahl FROM kunden GROUP BY email HAVING COUNT(*) > 1",
+        "SELECT LOWER(email) AS mail, COUNT(*) AS anzahl FROM kunden GROUP BY LOWER(email) HAVING COUNT(*) > 1",
+        "SELECT TRIM(email) AS mail, COUNT(*) AS anzahl FROM kunden GROUP BY TRIM(email) HAVING COUNT(*) > 1"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT LOWER(TRIM(email)) AS mail, COUNT(*) AS anzahl",
+       "FROM kunden",
+       "GROUP BY LOWER(TRIM(email))",
+       "HAVING COUNT(*) > 1;",
+       "Ergebnis: anna.berg@mailx.de 3, jan.ott@netzpost.de 2, lisa.y@mailx.de 2, t.krueger@webpost.de 2."
+      ],
+      "hinweise": [
+       {
+        "text": "Normalisierung mit LOWER und TRIM",
+        "punkte": 1
+       },
+       {
+        "text": "Gruppierung mit HAVING COUNT(*) > 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der überzähligen Datensätze."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Datensätze",
+       "ergebnis": 5,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es gibt 5 verschiedene normalisierte Adressen bei 10 Datensätzen; überzählig sind 10 - 5 = 5 Datensätze"
+      ],
+      "hinweise": [
+       {
+        "text": "5 verschiedene normalisierte Adressen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dublettenquote (überzählige Datensätze durch alle Datensätze)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Dublettenquote = 5 / 10 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "überzählige durch alle Datensätze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Regeln, nach denen die Dubletten zu einem Datensatz zusammengeführt werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Regel 1: Je Gruppe wird ein führender Datensatz bestimmt, zum Beispiel der mit dem jüngsten Änderungsdatum: bei Anna Berg id 8, bei Tom Krüger id 5, bei Lisa Yilmaz id 4; bei Jan Ott sind beide gleich, hier bleibt die kleinere id 6.",
+       "Regel 2: Widersprüchliche Werte wie die PLZ 10115 und 10117 werden aus dem jüngsten Datensatz übernommen oder vor dem Löschen beim Kunden geprüft.",
+       "Regel 3: Bestellungen und Einwilligungen der übrigen Datensätze werden auf den führenden Datensatz umgehängt, erst dann werden die Dubletten gelöscht."
+      ],
+      "hinweise": [
+       {
+        "text": "führender Datensatz nach jüngstem Änderungsdatum",
+        "punkte": 2
+       },
+       {
+        "text": "widersprüchliche Werte aus jüngstem Datensatz oder Rückfrage",
+        "punkte": 2
+       },
+       {
+        "text": "Bestellungen und Einwilligungen umhängen, dann löschen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine technische Maßnahme gegen neue Dubletten."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Shop speichert die Adresse getrimmt und klein geschrieben und legt einen eindeutigen Index an, zum Beispiel CREATE UNIQUE INDEX ux_kunden_mail ON kunden(LOWER(TRIM(email)));",
+       "Die Registrierung prüft vorher, ob die Adresse schon existiert, und bietet dann die Anmeldung an."
+      ],
+      "hinweise": [
+       {
+        "text": "normalisiert speichern und eindeutiger Index",
+        "punkte": 2
+       },
+       {
+        "text": "Prüfung bei der Registrierung",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u538",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 538,
+   "firma": "Albrecht Logistik",
+   "ausgangssituation": [
+    "Die Spedition Albrecht Logistik hat Sendungsdaten aus einem alten System übernommen. Seitdem brechen Auswertungen nach Kunden ab."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Sendungsdaten nach dem Import",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "kunde",
+       "spalten": [
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER",
+         "pk": true
+        }
+       ],
+       "zeilen": [
+        [
+         101
+        ],
+        [
+         102
+        ],
+        [
+         103
+        ],
+        [
+         105
+        ]
+       ]
+      },
+      {
+       "name": "depot",
+       "spalten": [
+        {
+         "name": "depot_id",
+         "typ": "TEXT",
+         "pk": true
+        }
+       ],
+       "zeilen": [
+        [
+         "D1"
+        ],
+        [
+         "D2"
+        ],
+        [
+         "D3"
+        ]
+       ]
+      },
+      {
+       "name": "sendung",
+       "spalten": [
+        {
+         "name": "sendung_id",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "kunde_id",
+         "typ": "INTEGER"
+        },
+        {
+         "name": "depot_id",
+         "typ": "TEXT"
+        },
+        {
+         "name": "gewicht_kg",
+         "typ": "REAL"
+        }
+       ],
+       "zeilen": [
+        [
+         "S01",
+         101,
+         "D1",
+         12.5
+        ],
+        [
+         "S02",
+         104,
+         "D2",
+         3.0
+        ],
+        [
+         "S03",
+         102,
+         "D4",
+         7.2
+        ],
+        [
+         "S04",
+         null,
+         "D1",
+         1.1
+        ],
+        [
+         "S05",
+         105,
+         "D3",
+         22.0
+        ],
+        [
+         "S06",
+         106,
+         "D2",
+         4.4
+        ],
+        [
+         "S07",
+         103,
+         "D1",
+         9.9
+        ],
+        [
+         "S08",
+         104,
+         "D3",
+         2.5
+        ],
+        [
+         "S09",
+         101,
+         "D2",
+         15.0
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verwaiste Kunden- und Depotverweise im Sendungsbestand einer Spedition aufdecken",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die SQLite-Datenbank. Beim Import war die Prüfung der Fremdschlüssel ausgeschaltet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die alle Sendungen mit einer Kundennummer findet, die es in der Tabelle kunde nicht gibt (Spalten sendung_id, kunde_id). Sendungen ohne Kundennummer gehören nicht dazu."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.sendung_id, s.kunde_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE s.kunde_id IS NOT NULL AND k.kunde_id IS NULL",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT s.sendung_id, s.kunde_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE k.kunde_id IS NULL",
+        "SELECT s.sendung_id, s.kunde_id FROM sendung s JOIN kunde k ON k.kunde_id = s.kunde_id"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT s.sendung_id, s.kunde_id",
+       "FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id",
+       "WHERE s.kunde_id IS NOT NULL AND k.kunde_id IS NULL;",
+       "Ergebnis: S02 (104), S06 (106) und S08 (104), also 3 Sendungen."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN oder NOT EXISTS auf kunde",
+        "punkte": 1
+       },
+       {
+        "text": "Sendungen ohne Kundennummer ausgeschlossen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Bedingung kunde_id IS NOT NULL nötig ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ohne die Bedingung würde auch S04 erscheinen, weil der LEFT JOIN bei NULL keinen Partner findet; eine fehlende Kundennummer ist aber ein anderer Fehler als ein Verweis auf einen nicht vorhandenen Kunden und wird getrennt gezählt."
+      ],
+      "hinweise": [
+       {
+        "text": "S04 würde sonst erscheinen, NULL findet keinen Partner",
+        "punkte": 2
+       },
+       {
+        "text": "fehlende Nummer ist ein eigener Fehler",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Sendungen ohne Kundennummer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Sendungen",
+       "ergebnis": 1,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT COUNT(*) FROM sendung WHERE kunde_id IS NULL; ergibt 1 (S04)"
+      ],
+      "hinweise": [
+       {
+        "text": "Zählung mit IS NULL",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die die Sendungen mit verwaistem Depotverweis ausgibt (Spalte sendung_id)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT s.sendung_id FROM sendung s LEFT JOIN depot d ON d.depot_id = s.depot_id WHERE d.depot_id IS NULL",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT s.sendung_id FROM sendung s JOIN depot d ON d.depot_id = s.depot_id",
+        "SELECT s.sendung_id FROM sendung s LEFT JOIN kunde k ON k.kunde_id = s.kunde_id WHERE k.kunde_id IS NULL"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT s.sendung_id FROM sendung s",
+       "LEFT JOIN depot d ON d.depot_id = s.depot_id",
+       "WHERE d.depot_id IS NULL;",
+       "Ergebnis: S03 (Depot D4 gibt es nicht)."
+      ],
+      "hinweise": [
+       {
+        "text": "LEFT JOIN oder NOT EXISTS auf depot",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Sendungen, deren Verweise vollständig und gültig sind (eine Nachkommastelle)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 44.4,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlerhaft sind S02, S03, S04, S06 und S08, also 5 von 9 Sendungen.",
+       "Vollständig und gültig sind S01, S05, S07 und S09: 4 / 9 = 44,4 %"
+      ],
+      "hinweise": [
+       {
+        "text": "fehlerhafte Sendungen S02, S03, S04, S06, S08 erkannt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei mögliche Ursachen der verwaisten Verweise."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ursache 1: Im Altsystem wurden Kunden oder Depots gelöscht, obwohl noch Sendungen auf sie verwiesen.",
+       "Ursache 2: Die Stammdaten wurden nicht vollständig übernommen, zum Beispiel fehlten Kunde 104 und 106 im Export."
+      ],
+      "hinweise": [
+       {
+        "text": "Löschen von Stammdaten trotz Verweisen im Altsystem",
+        "punkte": 2
+       },
+       {
+        "text": "unvollständige Übernahme der Stammdaten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Datenbank solche Fehler künftig selbst verhindert und wie der nächste Import abläuft."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Tabelle sendung erhält Fremdschlüssel: kunde_id INTEGER NOT NULL REFERENCES kunde(kunde_id) ON DELETE RESTRICT und depot_id TEXT NOT NULL REFERENCES depot(depot_id); in SQLite muss die Prüfung je Verbindung mit PRAGMA foreign_keys = ON eingeschaltet werden.",
+       "Beim nächsten Import werden zuerst die Stammdaten und dann die Bewegungsdaten geladen; abgewiesene Zeilen landen in einer Fehlertabelle zur Klärung."
+      ],
+      "hinweise": [
+       {
+        "text": "Fremdschlüssel mit NOT NULL",
+        "punkte": 2
+       },
+       {
+        "text": "PRAGMA foreign_keys = ON",
+        "punkte": 1
+       },
+       {
+        "text": "erst Stammdaten laden, Fehlertabelle",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u539",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 539,
+   "firma": "Umweltlabor Kessler",
+   "ausgangssituation": [
+    "Das Umweltlabor Kessler untersucht Grundwasserproben. Die elektrische Leitfähigkeit wird in Mikrosiemens je Zentimeter (µS/cm) erfasst."
+   ],
+   "aufgabe": {
+    "titel": "Leitfähigkeitswerte eines Umweltlabors mit Quartilsabstand auf Ausreißer prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Für eine Messstelle liegen elf Werte aus einem Monat vor: 412, 398, 405, 420, 1240, 401, 415, 39, 409, 418, 403.",
+     "Das Labor bestimmt die Quartile so: Q1 ist der Median der unteren Hälfte, Q3 der Median der oberen Hälfte der sortierten Werte, der Median selbst gehört zu keiner Hälfte. Als Ausreißer gilt ein Wert außerhalb von Q1 - 1,5 · IQR bis Q3 + 1,5 · IQR."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ermitteln Sie Median, Q1, Q3 und den Quartilsabstand IQR und berechnen Sie die Grenzen für Ausreißer. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Größe",
+        "Wert in µS/cm"
+       ],
+       "zeilen": [
+        [
+         "Median",
+         {
+          "loesung": [
+           "409"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Q1",
+         {
+          "loesung": [
+           "401"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Q3",
+         {
+          "loesung": [
+           "418"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "IQR",
+         {
+          "loesung": [
+           "17"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "untere Grenze",
+         {
+          "loesung": [
+           "375,5",
+           "375.5"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "obere Grenze",
+         {
+          "loesung": [
+           "443,5",
+           "443.5"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Sortiert: 39, 398, 401, 403, 405, 409, 412, 415, 418, 420, 1240. Median (6. Wert) = 409.",
+       "Untere Hälfte 39, 398, 401, 403, 405: Q1 = 401. Obere Hälfte 412, 415, 418, 420, 1240: Q3 = 418. IQR = 418 - 401 = 17.",
+       "Untere Grenze: 401 - 1,5 · 17 = 375,5. Obere Grenze: 418 + 1,5 · 17 = 443,5."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Ausreißer."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "39",
+        "398",
+        "401",
+        "420",
+        "443",
+        "1240"
+       ],
+       "richtig": [
+        0,
+        5
+       ]
+      },
+      "loesung": [
+       "Ausreißer sind 39 und 1240 µS/cm, sie liegen außerhalb von 375,5 bis 443,5. Der Wert 443 kommt in der Messreihe nicht vor."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den arithmetischen Mittelwert mit den Ausreißern (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µS/cm",
+       "ergebnis": 450.9,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Summe 4 960 / 11 = 450,9 µS/cm"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe 4 960",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den arithmetischen Mittelwert ohne die Ausreißer (eine Nachkommastelle)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µS/cm",
+       "ergebnis": 409.0,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(4 960 - 39 - 1 240) / 9 = 3 681 / 9 = 409,0 µS/cm"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe ohne Ausreißer durch 9",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für diese Messstelle der Median das robustere Lagemaß ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Ausreißer verschieben den Mittelwert zusammen um fast 42 µS/cm nach oben; er liegt dann über zehn der elf Werte. Allein der Wert 1240 hebt ihn um fast 79 µS/cm (von 372,0 ohne 1240 auf 450,9).",
+       "Der Median bleibt bei 409, weil er nur von der Reihenfolge abhängt; bei möglichen Erfassungsfehlern beschreibt er die typische Leitfähigkeit besser."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausreißer verschieben den Mittelwert stark",
+        "punkte": 1
+       },
+       {
+        "text": "Median hängt nur von der Reihenfolge ab und bleibt bei 409",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für jeden Ausreißer eine mögliche Ursache."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "39: Tippfehler, bei dem eine Ziffer fehlt (zum Beispiel 399), oder die Sonde war nicht vollständig eingetaucht.",
+       "1240: Verwechslung der Probe, Eintrag in der falschen Einheit oder ein echter Eintrag von Salz, etwa durch Streusalz."
+      ],
+      "hinweise": [
+       {
+        "text": "39: fehlende Ziffer oder Sonde nicht eingetaucht",
+        "punkte": 2
+       },
+       {
+        "text": "1240: Probenverwechslung, falsche Einheit oder echter Salzeintrag",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein Vorgehen, wie das Labor mit auffälligen Werten umgeht, ohne echte Befunde zu verlieren."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Auffällige Werte werden automatisch markiert, aber nicht gelöscht. Eine Fachkraft prüft Protokoll, Kalibrierung und Rückstellprobe und ordnet den Wert als Erfassungsfehler oder echten Befund ein.",
+       "Erfassungsfehler werden mit Begründung korrigiert oder ausgeschlossen, echte Befunde bleiben erhalten und lösen eine Nachmessung aus. Jede Entscheidung wird mit Datum und Namen dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "markieren statt löschen",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung durch Fachkraft, echte Befunde bleiben und werden nachgemessen",
+        "punkte": 1
+       },
+       {
+        "text": "Entscheidung dokumentieren",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u540",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 540,
+   "firma": "Kühlhaus Nordfrost",
+   "ausgangssituation": [
+    "Das Kühlhaus Nordfrost lagert Lebensmittel für Supermärkte. Fünf Datenlogger senden alle 15 Minuten eine Temperatur an einen Server, also 96 Werte je Logger und Tag."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Empfangene Werte am 14.10.2026",
+     "spalten": [
+      "Logger",
+      "Werte erhalten",
+      "davon doppelte Zeitstempel"
+     ],
+     "zeilen": [
+      [
+       "K1",
+       "96",
+       "0"
+      ],
+      [
+       "K2",
+       "88",
+       "0"
+      ],
+      [
+       "K3",
+       "101",
+       "5"
+      ],
+      [
+       "K4",
+       "72",
+       "2"
+      ],
+      [
+       "K5",
+       "96",
+       "3"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lückenhafte Temperaturreihen der Datenlogger eines Kühlhauses bewerten",
+    "punkte": 23,
+    "einleitung": [
+     "Für den Nachweis der Kühlkette verlangt der Qualitätsbeauftragte je Logger und Tag mindestens 95 % der erwarteten Zeitpunkte. Anlage 1 zeigt die Auswertung für den 14.10.2026. Die Werte liegen in der Tabelle messung(logger, zeitpunkt, temperatur)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Berechnen Sie für jeden Logger die Vollständigkeit bezogen auf die erwarteten Zeitpunkte sowie über alle Logger (eine Nachkommastelle). Doppelte Werte zählen nur einmal. Ergänzen Sie die Tabelle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Logger",
+        "Vollständigkeit"
+       ],
+       "zeilen": [
+        [
+         "K1",
+         {
+          "loesung": [
+           "100 %",
+           "100",
+           "100,0 %"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "K2",
+         {
+          "loesung": [
+           "91,7 %",
+           "91,7"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "K3",
+         {
+          "loesung": [
+           "100 %",
+           "100",
+           "100,0 %"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "K4",
+         {
+          "loesung": [
+           "72,9 %",
+           "72,9"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "K5",
+         {
+          "loesung": [
+           "96,9 %",
+           "96,9"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "alle Logger",
+         {
+          "loesung": [
+           "92,3 %",
+           "92,3"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "K1: 96 / 96 = 100 %. K2: 88 / 96 = 91,7 %. K3: (101 - 5) / 96 = 100 %. K4: (72 - 2) / 96 = 70 / 96 = 72,9 %. K5: (96 - 3) / 96 = 93 / 96 = 96,9 %.",
+       "Gesamt: 443 von 480 erwarteten Zeitpunkten = 92,3 %."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Logger, die die Vorgabe verfehlen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "K1",
+        "K2",
+        "K3",
+        "K4",
+        "K5"
+       ],
+       "richtig": [
+        1,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "K2 (91,7 %) und K4 (72,9 %) verfehlen die Vorgabe von 95 %."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum doppelte Zeitstempel nur einmal zählen, am Beispiel von K5."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Vorgabe bezieht sich auf erwartete Zeitpunkte; ein doppelter Wert belegt keinen weiteren Zeitpunkt. K5 erreicht deshalb trotz 96 empfangener Werte nur 96,9 %, weil drei Werte doppelt sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorgabe zählt Zeitpunkte, doppelte Werte belegen keinen neuen",
+        "punkte": 2
+       },
+       {
+        "text": "K5: 96 Werte, aber nur 93 Zeitpunkte",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die je Logger für den 14.10.2026 die Zahl der Werte, die Zahl verschiedener Zeitpunkte und die Zahl doppelter Werte ausgibt."
+      ],
+      "punkte": 5,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "SELECT logger, COUNT(*) AS werte,",
+       "  COUNT(DISTINCT zeitpunkt) AS zeitpunkte,",
+       "  COUNT(*) - COUNT(DISTINCT zeitpunkt) AS doppelt",
+       "FROM messung",
+       "WHERE zeitpunkt >= '2026-10-14 00:00' AND zeitpunkt < '2026-10-15 00:00'",
+       "GROUP BY logger",
+       "ORDER BY logger;"
+      ],
+      "hinweise": [
+       {
+        "text": "COUNT(*) für die Werte",
+        "punkte": 1
+       },
+       {
+        "text": "COUNT(DISTINCT zeitpunkt)",
+        "punkte": 1
+       },
+       {
+        "text": "Differenz für doppelte Werte",
+        "punkte": 1
+       },
+       {
+        "text": "Filter auf den Tag",
+        "punkte": 1
+       },
+       {
+        "text": "GROUP BY logger",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "begruenden",
+      "text": [
+       "Ein Mitarbeiter schlägt vor, fehlende Werte durch lineare Interpolation aufzufüllen, damit der Bericht vollständig aussieht. Begründen Sie, ob der Vorschlag angenommen werden sollte."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Vorschlag ist abzulehnen: Interpolierte Werte sind keine Messungen. Genau in einer Lücke könnte die Temperatur gestiegen sein, etwa bei offener Tür; ein so aufgefüllter Bericht täuscht einen Nachweis vor, den es nicht gibt."
+      ],
+      "hinweise": [
+       {
+        "text": "ablehnen: interpolierte Werte sind keine Messungen und täuschen einen Nachweis vor",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei bessere Maßnahmen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Maßnahme 1: Der Bericht zeigt Lücken offen mit Beginn und Dauer und kennzeichnet doppelte Werte.",
+       "Maßnahme 2: Die Ursache wird an der Quelle behoben: Die Logger puffern Werte bei Funkausfall und senden sie nach, der Server meldet einen Logger nach 30 Minuten ohne Wert per Alarm; doppelte Werte werden über einen eindeutigen Schlüssel aus Logger und Zeitpunkt abgewiesen."
+      ],
+      "hinweise": [
+       {
+        "text": "Lücken offen im Bericht zeigen",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache beheben: Puffern, Alarm, eindeutiger Schlüssel",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u541",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 541,
+   "firma": "Seehotel Brandt",
+   "ausgangssituation": [
+    "Das Seehotel Brandt am Bodensee hat Buchungen aus zwei Buchungsportalen in seine Datenbank übernommen. Die Rezeption meldet Doppelbelegungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Zimmer und Buchungen",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "zimmer",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "betten",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         11,
+         2
+        ],
+        [
+         12,
+         2
+        ],
+        [
+         21,
+         4
+        ]
+       ]
+      },
+      {
+       "name": "buchung",
+       "spalten": [
+        {
+         "name": "nr",
+         "typ": "TEXT",
+         "pk": true
+        },
+        {
+         "name": "zimmer",
+         "typ": "INTEGER",
+         "fk": "zimmer.nr"
+        },
+        {
+         "name": "anreise",
+         "typ": "TEXT"
+        },
+        {
+         "name": "abreise",
+         "typ": "TEXT"
+        },
+        {
+         "name": "personen",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         "B1",
+         11,
+         "2026-07-01",
+         "2026-07-04",
+         2
+        ],
+        [
+         "B2",
+         12,
+         "2026-07-02",
+         "2026-07-02",
+         1
+        ],
+        [
+         "B3",
+         21,
+         "2026-07-03",
+         "2026-07-07",
+         5
+        ],
+        [
+         "B4",
+         11,
+         "2026-07-03",
+         "2026-07-05",
+         2
+        ],
+        [
+         "B5",
+         12,
+         "2026-07-05",
+         "2026-07-03",
+         2
+        ],
+        [
+         "B6",
+         21,
+         "2026-07-08",
+         "2026-07-10",
+         3
+        ],
+        [
+         "B7",
+         11,
+         "2026-07-05",
+         "2026-07-08",
+         1
+        ],
+        [
+         "B8",
+         12,
+         "2026-07-06",
+         "2026-07-09",
+         2
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zimmerbuchungen eines Seehotels auf widersprüchliche Angaben untersuchen",
+    "punkte": 26,
+    "einleitung": [
+     "Anlage 1 zeigt die Tabellen zimmer und buchung. Abreise und Anreise am selben Tag gelten nicht als Überlappung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Konsistenzregeln für Buchungen."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Regel 1: Die Abreise liegt nach der Anreise (mindestens eine Nacht).",
+       "Regel 2: Die Personenzahl ist nicht größer als die Bettenzahl des Zimmers.",
+       "Regel 3: Ein Zimmer hat an jedem Tag höchstens eine Buchung."
+      ],
+      "hinweise": [
+       {
+        "text": "Abreise nach Anreise",
+        "punkte": 2
+       },
+       {
+        "text": "Personen höchstens Bettenzahl",
+        "punkte": 2
+       },
+       {
+        "text": "keine Überlappung im selben Zimmer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie alle Buchungen, die gegen eine Ihrer Regeln verstoßen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "B5",
+        "B6",
+        "B7",
+        "B8"
+       ],
+       "richtig": [
+        0,
+        1,
+        2,
+        3,
+        4
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B2 hat Anreise gleich Abreise und B5 die Abreise vor der Anreise (Regel 1); B3 hat 5 Personen bei 4 Betten (Regel 2); B1 und B4 belegen Zimmer 11 gleichzeitig (Regel 3)."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine SQL-Abfrage, die zeitlich überlappende Buchungen desselben Zimmers paarweise ausgibt (Spalten erste, zweite, zimmer), jedes Paar nur einmal."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT a.nr AS erste, b.nr AS zweite, a.zimmer FROM buchung a JOIN buchung b ON a.zimmer = b.zimmer AND a.nr < b.nr WHERE a.anreise < b.abreise AND b.anreise < a.abreise",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT a.nr AS erste, b.nr AS zweite, a.zimmer FROM buchung a JOIN buchung b ON a.zimmer = b.zimmer AND a.nr < b.nr WHERE a.anreise <= b.abreise AND b.anreise <= a.abreise",
+        "SELECT a.nr AS erste, b.nr AS zweite, a.zimmer FROM buchung a JOIN buchung b ON a.zimmer = b.zimmer AND a.nr <> b.nr WHERE a.anreise < b.abreise AND b.anreise < a.abreise"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT a.nr, b.nr, a.zimmer",
+       "FROM buchung a JOIN buchung b",
+       "  ON a.zimmer = b.zimmer AND a.nr < b.nr",
+       "WHERE a.anreise < b.abreise AND b.anreise < a.abreise;",
+       "Ergebnis: B1 und B4 in Zimmer 11."
+      ],
+      "hinweise": [
+       {
+        "text": "Selbstverknüpfung über das Zimmer mit a.nr < b.nr",
+        "punkte": 1
+       },
+       {
+        "text": "Überlappungsbedingung mit echten Kleiner-Vergleichen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum B4 und B7 nicht im Ergebnis stehen und wozu die Bedingung a.nr < b.nr dient."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "B4 reist am 05.07. ab und B7 reist am 05.07. an; das gilt nicht als Überlappung.",
+       "Die Bedingung a.nr < b.nr verhindert, dass jedes Paar doppelt oder eine Buchung mit sich selbst erscheint."
+      ],
+      "hinweise": [
+       {
+        "text": "Abreise und Anreise am selben Tag, keine Überlappung",
+        "punkte": 2
+       },
+       {
+        "text": "kein Paar doppelt, keine Buchung mit sich selbst",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil konsistenter Buchungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 37.5,
+       "toleranz": 0.1,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Betroffen sind B1, B2, B3, B4 und B5; konsistent sind B6, B7 und B8: 3 / 8 = 37,5 %"
+      ],
+      "hinweise": [
+       {
+        "text": "3 konsistente von 8 Buchungen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Stellen, an denen die Regeln künftig geprüft werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Schnittstelle zu den Portalen weist Buchungen mit Abreise nicht nach Anreise und mit zu vielen Personen ab.",
+       "Vor dem Speichern prüft die Hotelsoftware auf Überlappung und bestätigt erst danach die Buchung an das Portal.",
+       "In der Datenbank sichert eine CHECK-Bedingung abreise > anreise; zusätzlich läuft die Abfrage aus ba jede Nacht, Treffer gehen als Liste an die Rezeption."
+      ],
+      "hinweise": [
+       {
+        "text": "Schnittstelle zu den Portalen",
+        "punkte": 2
+       },
+       {
+        "text": "Hotelsoftware vor dem Speichern",
+        "punkte": 2
+       },
+       {
+        "text": "CHECK-Bedingung oder nächtliche Prüfabfrage",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u542",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 542,
+   "firma": "Mainfels VVaG",
+   "ausgangssituation": [
+    "Die Hausratversicherung Mainfels VVaG zieht die Beiträge per Lastschrift ein. Im letzten Quartal scheiterten viele Lastschriften, außerdem kamen Briefe und E-Mails zurück. Die Fachabteilung möchte Validierungsregeln."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ausschnitt aus dem Bestand",
+     "spalten": [
+      "VNr",
+      "PLZ",
+      "E-Mail",
+      "IBAN"
+     ],
+     "zeilen": [
+      [
+       "V-01",
+       "97070",
+       "h.mai@postfach.de",
+       "DE12500105170648489890"
+      ],
+      [
+       "V-02",
+       "9708",
+       "k.roth@postfach.de",
+       "DE84760100850012345678"
+      ],
+      [
+       "V-03",
+       "97072",
+       "s.wolf@mailbox",
+       "DE1250010517064848989"
+      ],
+      [
+       "V-04",
+       "63739",
+       "b.ernst@postfach.de",
+       "DE12500105170648489891"
+      ],
+      [
+       "V-05",
+       "63741",
+       "n.kurz@@mailbox.de",
+       "DE21500105170923415567"
+      ],
+      [
+       "V-06",
+       "97080",
+       "l.beck@mailbox.de",
+       "DE46100500001234567890"
+      ],
+      [
+       "V-07",
+       "97082",
+       "f.sauer@postfach.de",
+       "DE99370400440532013000"
+      ],
+      [
+       "V-08",
+       "6374A",
+       "e.lenz@mailbox.de",
+       "DE46100500001234567890"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Validierungsregeln für Bankverbindung und Kontaktdaten einer Hausratversicherung festlegen",
+    "punkte": 21,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt aus dem Bestand. Ihnen liegen drei Regeln vor:",
+     "R1: PLZ genau fünf Ziffern. R2: E-Mail genau ein @ und nach dem @ mindestens ein Punkt. R3: IBAN beginnt mit DE und hat genau 22 Zeichen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Wenden Sie R1 bis R3 auf den Ausschnitt an. Ergänzen Sie die Tabelle mit den Vertragsnummern der Verstöße."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Regel",
+        "Verstöße"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "V-02, V-08",
+           "V-02 und V-08",
+           "V-02; V-08"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "V-03, V-05",
+           "V-03 und V-05",
+           "V-03; V-05"
+          ],
+          "punkte": 2
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "V-03"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "R1 verletzen V-02 (nur vier Ziffern) und V-08 (Buchstabe A).",
+       "R2 verletzen V-03 (kein Punkt nach dem @) und V-05 (zwei @).",
+       "R3 verletzt V-03 (nur 21 Zeichen)."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Datensätze, die alle drei Regeln erfüllen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Alle Regeln erfüllen V-01, V-04, V-06 und V-07: 4 von 8 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "V-01, V-04, V-06 und V-07 erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Das Prüfprogramm meldet für V-07 eine falsche Prüfziffer, obwohl die IBAN 22 Zeichen hat. Beschreiben Sie das Prüfverfahren der IBAN."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die zwei Ziffern nach DE sind eine Prüfzahl. Zur Prüfung werden die ersten vier Zeichen ans Ende gestellt, Buchstaben werden in Zahlen umgewandelt (A = 10 bis Z = 35, also D = 13 und E = 14). Die entstehende große Zahl wird durch 97 geteilt, bei einer gültigen IBAN ist der Rest genau 1."
+      ],
+      "hinweise": [
+       {
+        "text": "ersten vier Zeichen ans Ende",
+        "punkte": 1
+       },
+       {
+        "text": "Buchstaben in Zahlen (D = 13, E = 14)",
+        "punkte": 1
+       },
+       {
+        "text": "Rest bei Division durch 97 gleich 1",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die entsprechend ergänzte Regel R3."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "R3 neu: IBAN beginnt mit DE, hat genau 22 Zeichen, danach nur Ziffern, und die Prüfung nach Modulo 97 ergibt den Rest 1. Damit fallen Tippfehler und vertauschte Ziffern fast immer auf."
+      ],
+      "hinweise": [
+       {
+        "text": "DE, 22 Zeichen, danach nur Ziffern",
+        "punkte": 1
+       },
+       {
+        "text": "Prüfung Modulo 97 mit Rest 1",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, welche der bisher gültigen IBAN von V-01, V-04, V-06 und V-07 die ergänzte Regel R3 nicht erfüllen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "V-01",
+        "V-04",
+        "V-06",
+        "V-07"
+       ],
+       "richtig": [
+        1,
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "V-07 meldet das Prüfprogramm. V-04 gleicht V-01 bis auf die letzte Ziffer; die Prüfzahl 12 passt deshalb nicht mehr. V-01 und V-06 erfüllen die Regel."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Bei V-06 und V-08 steht dieselbe IBAN. Erläutern Sie, warum ein Datensatz alle Regeln erfüllen und trotzdem falsch sein kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Regeln prüfen nur die Form, also die Validität. Eine formal gültige IBAN kann trotzdem einer anderen Person gehören, zum Beispiel nach einem Kopierfehler bei der Erfassung; dann ist der Wert valide, aber nicht korrekt."
+      ],
+      "hinweise": [
+       {
+        "text": "Regeln prüfen nur die Form (Validität)",
+        "punkte": 1
+       },
+       {
+        "text": "gültige IBAN kann einer anderen Person gehören, valide aber nicht korrekt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine weitere Prüfung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Dublettenprüfung auf die IBAN über alle Verträge: Gehört dieselbe IBAN zu Versicherten mit verschiedenem Namen und verschiedener Anschrift, erzeugt das System eine Klärungsaufgabe. Zusätzlich wird der Kontoinhaber im SEPA-Mandat erfasst und mit dem Versicherungsnehmer abgeglichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Dublettenprüfung der IBAN mit Klärungsaufgabe",
+        "punkte": 2
+       },
+       {
+        "text": "Kontoinhaber im SEPA-Mandat abgleichen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u543",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 543,
+   "firma": "Gesamtschule am Lindenpark",
+   "ausgangssituation": [
+    "Die Gesamtschule am Lindenpark wertet die Noten aller Klassen aus. Die Lehrkräfte tippen das Fach bisher frei in ein Textfeld. Eine Auswertung nach Fächern zeigt mehr Fächer, als es gibt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "datenbank",
+     "titel": "Ausschnitt aus der Tabelle noten",
+     "heute": "2026-10-15",
+     "zeigen": "modell_und_daten",
+     "tabellen": [
+      {
+       "name": "noten",
+       "spalten": [
+        {
+         "name": "id",
+         "typ": "INTEGER",
+         "pk": true
+        },
+        {
+         "name": "schueler",
+         "typ": "TEXT"
+        },
+        {
+         "name": "fach",
+         "typ": "TEXT"
+        },
+        {
+         "name": "note",
+         "typ": "INTEGER"
+        }
+       ],
+       "zeilen": [
+        [
+         1,
+         "S01",
+         "Mathematik",
+         2
+        ],
+        [
+         2,
+         "S01",
+         "Deutsch",
+         3
+        ],
+        [
+         3,
+         "S02",
+         "Mathe",
+         3
+        ],
+        [
+         4,
+         "S02",
+         "deutsch",
+         2
+        ],
+        [
+         5,
+         "S03",
+         "Mathematik",
+         1
+        ],
+        [
+         6,
+         "S03",
+         "Englisch",
+         2
+        ],
+        [
+         7,
+         "S04",
+         "Mathematik ",
+         4
+        ],
+        [
+         8,
+         "S04",
+         "Engl.",
+         3
+        ],
+        [
+         9,
+         "S05",
+         "Deutsch",
+         5
+        ],
+        [
+         10,
+         "S05",
+         "Englisch",
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Uneinheitliche Fachbezeichnungen in der Notenverwaltung einer Gesamtschule vereinheitlichen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt einen Ausschnitt der Tabelle noten. Bei id 7 steht nach dem Fach ein Leerzeichen. Gültig sind nur Deutsch, Englisch und Mathematik."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie eine Abfrage, die für die Spalte fach jede vorkommende Schreibweise mit Anzahl ausgibt (Spalten fach, anzahl)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "sql",
+       "datenbank": "1",
+       "muster": "SELECT fach, COUNT(*) AS anzahl FROM noten GROUP BY fach",
+       "reihenfolge": false,
+       "pruefe": [],
+       "punkte_ergebnis": 2,
+       "gegenproben": [
+        "SELECT DISTINCT fach, 1 AS anzahl FROM noten",
+        "SELECT TRIM(fach) AS fach, COUNT(*) AS anzahl FROM noten GROUP BY TRIM(fach)"
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "SELECT fach, COUNT(*) AS anzahl FROM noten GROUP BY fach ORDER BY fach;",
+       "Ergebnis (sieben Schreibweisen): Deutsch 2, Engl. 1, Englisch 2, Mathe 1, Mathematik 2, 'Mathematik ' 1, deutsch 1."
+      ],
+      "hinweise": [
+       {
+        "text": "Gruppierung nach fach mit COUNT",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl der Einträge mit ungültiger Schreibweise."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Einträge",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ungültig sind Engl., Mathe, 'Mathematik ' und deutsch, also 4 von 10 Einträgen"
+      ],
+      "hinweise": [
+       {
+        "text": "vier ungültige Schreibweisen erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Folge für eine Auswertung nach Fächern."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Eine Fächerauswertung würde für Mathematik nur 2 statt 4 Noten zählen und zusätzliche Scheinfächer wie Mathe oder Engl. zeigen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mathematik nur 2 statt 4 Noten, Scheinfächer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Daten mit einer Zuordnungstabelle fach_mapping(alt, neu) bereinigt werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Zuerst wird die Zuordnungstabelle gefüllt: ('Mathe', 'Mathematik'), ('Mathematik ', 'Mathematik'), ('deutsch', 'Deutsch'), ('Engl.', 'Englisch').",
+       "Eine Fachkraft bestätigt die Zuordnung, damit keine falsche Annahme in die Daten gelangt; vor der Änderung wird eine Sicherung angelegt."
+      ],
+      "hinweise": [
+       {
+        "text": "Zuordnungstabelle mit den vier Paaren füllen",
+        "punkte": 2
+       },
+       {
+        "text": "Bestätigung durch Fachkraft und Sicherung vorher",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung, die die Bereinigung mit fach_mapping ausführt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "UPDATE noten",
+       "SET fach = (SELECT neu FROM fach_mapping WHERE alt = noten.fach)",
+       "WHERE fach IN (SELECT alt FROM fach_mapping);"
+      ],
+      "hinweise": [
+       {
+        "text": "UPDATE mit Unterabfrage auf fach_mapping",
+        "punkte": 2
+       },
+       {
+        "text": "nur Zeilen mit Eintrag in fach_mapping ändern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, wie viele Zeilen geändert werden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 4,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Es werden 4 Zeilen geändert (id 3, 4, 7 und 8).",
+       "Danach liefert die Abfrage aus aa nur noch Deutsch 3, Englisch 3, Mathematik 4."
+      ],
+      "hinweise": [
+       {
+        "text": "id 3, 4, 7 und 8",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Änderung am Datenmodell, die neue Abweichungen verhindert."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Es wird eine Referenztabelle fach(fach_id, bezeichnung) angelegt, und noten speichert nur noch fach_id als Fremdschlüssel. Die Lehrkräfte wählen das Fach in einer Auswahlliste statt es zu tippen."
+      ],
+      "hinweise": [
+       {
+        "text": "Referenztabelle fach mit Fremdschlüssel in noten",
+        "punkte": 2
+       },
+       {
+        "text": "Auswahlliste statt Freitext",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das besser ist als eine regelmäßige Bereinigung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Fehler wird an der Quelle verhindert. Eine regelmäßige Bereinigung läuft immer hinterher: Bis zur nächsten Bereinigung sind die Auswertungen falsch, und jede neue Schreibweise muss erst entdeckt und in die Zuordnung aufgenommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler an der Quelle verhindert",
+        "punkte": 1
+       },
+       {
+        "text": "Bereinigung läuft hinterher, Auswertungen bis dahin falsch",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u544",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenqualität prüfen",
+   "herkunft": 544,
+   "firma": "Wanderverein Rhön-Höhen",
+   "ausgangssituation": [
+    "Der Wanderverein Rhön-Höhen hat 480 Mitglieder und verschickt viermal im Jahr ein Heft per Post (0,95 Euro Porto je Sendung). Die Kassiererin vermutet viele veraltete Anschriften."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Stichprobe",
+     "spalten": [
+      "MNr",
+      "zuletzt bestätigt",
+      "Heft kam zurück"
+     ],
+     "zeilen": [
+      [
+       "M01",
+       "2025-03-10",
+       "nein"
+      ],
+      [
+       "M02",
+       "2023-11-02",
+       "ja"
+      ],
+      [
+       "M03",
+       "2024-10-31",
+       "nein"
+      ],
+      [
+       "M04",
+       "2026-01-15",
+       "nein"
+      ],
+      [
+       "M05",
+       "2022-06-30",
+       "ja"
+      ],
+      [
+       "M06",
+       "2024-11-01",
+       "nein"
+      ],
+      [
+       "M07",
+       "2021-09-12",
+       "nein"
+      ],
+      [
+       "M08",
+       "2025-08-20",
+       "nein"
+      ],
+      [
+       "M09",
+       "2023-02-14",
+       "ja"
+      ],
+      [
+       "M10",
+       "2026-05-05",
+       "nein"
+      ],
+      [
+       "M11",
+       "2024-02-29",
+       "nein"
+      ],
+      [
+       "M12",
+       "2025-12-01",
+       "nein"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Aktualität der Mitgliederadressen eines Wandervereins mit Stichprobe hochrechnen",
+    "punkte": 27,
+    "einleitung": [
+     "Eine Anschrift gilt als aktuell, wenn das Mitglied sie in den letzten 24 Monaten bestätigt hat. Stichtag ist der 01.11.2026. Anlage 1 zeigt eine zufällige Stichprobe von 12 Mitgliedern."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Anschriften von M03 und M06 aktuell sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aktuell ist eine Bestätigung am oder nach dem 01.11.2024.",
+       "M06 (01.11.2024) liegt genau auf der Grenze und ist noch aktuell; M03 (31.10.2024) liegt einen Tag davor und ist veraltet."
+      ],
+      "hinweise": [
+       {
+        "text": "M03: 31.10.2024 liegt vor der Grenze 01.11.2024, veraltet",
+        "punkte": 3
+       },
+       {
+        "text": "M06: 01.11.2024 genau auf der Grenze, aktuell",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Aktualitätsquote der Stichprobe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 50,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Aktuell sind M01, M04, M06, M08, M10 und M12: 6 von 12 = 50 %"
+      ],
+      "hinweise": [
+       {
+        "text": "sechs aktuelle Anschriften",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rücklaufquote der Hefte."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 25,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zurückgekommen sind die Hefte von M02, M05 und M09: 3 von 12 = 25 %; alle drei gehören zu den veralteten Anschriften"
+      ],
+      "hinweise": [
+       {
+        "text": "drei Rückläufer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Rechnen Sie die Zahl der veralteten Anschriften auf alle 480 Mitglieder hoch."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anschriften",
+       "ergebnis": 240,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "480 · 50 % = 240 veraltete Anschriften"
+      ],
+      "hinweise": [
+       {
+        "text": "480 mal Anteil veraltet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Rechnen Sie die Zahl der Rückläufer je Versand auf alle 480 Mitglieder hoch."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hefte",
+       "ergebnis": 120,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "480 · 25 % = 120 Rückläufer je Versand"
+      ],
+      "hinweise": [
+       {
+        "text": "480 mal Rücklaufquote",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Portokosten für Hefte, die zurückkommen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 456,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 · 4 · 0,95 Euro = 456 Euro im Jahr"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Versände mit 0,95 Euro",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, wie aussagekräftig die Hochrechnung ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Stichprobe hat nur 12 Mitglieder; ein einzelnes Mitglied verschiebt die Quote schon um gut 8 Prozentpunkte. Die Hochrechnung zeigt die Größenordnung, ist aber unsicher; für eine belastbare Aussage sollte die Stichprobe größer sein oder der ganze Bestand ausgewertet werden, was hier mit einer einfachen Abfrage möglich ist."
+      ],
+      "hinweise": [
+       {
+        "text": "kleine Stichprobe, ein Mitglied gut 8 Prozentpunkte, nur Größenordnung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen der Verein die Aktualität verbessert."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Maßnahme 1: Einmal im Jahr liegt dem Heft eine kurze Rückmeldekarte oder ein Link bei, mit dem Mitglieder ihre Anschrift bestätigen.",
+       "Maßnahme 2: Ein Rückläufer wird sofort im Bestand markiert; das Heft geht erst nach Klärung wieder an diese Anschrift.",
+       "Maßnahme 3: Eine Person wird als Verantwortliche für die Mitgliederdaten benannt, die Änderungen zeitnah einpflegt."
+      ],
+      "hinweise": [
+       {
+        "text": "jährliche Bestätigung per Karte oder Link",
+        "punkte": 2
+       },
+       {
+        "text": "Rückläufer markieren, Versand erst nach Klärung",
+        "punkte": 2
+       },
+       {
+        "text": "verantwortliche Person für Mitgliederdaten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die Vorschrift der DSGVO, die zu aktuellen Daten verpflichtet, und den zugehörigen Grundsatz."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Art. 5 Abs. 1 Buchst. d DSGVO",
+       "Grundsatz der Richtigkeit: Daten müssen sachlich richtig und erforderlichenfalls auf dem neuesten Stand sein"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
