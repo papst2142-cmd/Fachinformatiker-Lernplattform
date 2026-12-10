@@ -27647,6 +27647,1277 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dpa_b2_u585",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 585,
+   "firma": "Hotel Dünenblick",
+   "ausgangssituation": [
+    "Das Hotel Dünenblick nutzt eine Buchungsdatenbank mit 120 GB. Täglich ändern sich etwa 3 % der Daten. Die Größe einer inkrementellen Sicherung entspricht der täglichen Änderung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Sicherungskonzept",
+     "zeilen": [
+      "Vollsicherung jeden Sonntag um 2:00 Uhr",
+      "inkrementelle Sicherung Montag bis Samstag jeweils um 2:00 Uhr",
+      "Aufbewahrung: 4 Wochen",
+      "Wiederherstellung vom Sicherungsspeicher mit 0,5 GB je Minute"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherungskonzept mit RPO und RTO für das Buchungssystem eines Hotels prüfen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt das aktuelle Sicherungskonzept. Die Hotelleitung fordert: höchstens 1 Stunde Datenverlust (RPO) und höchstens 4 Stunden bis zum Wiederanlauf (RTO)."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Begriffe RPO und RTO."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "RPO (Recovery Point Objective) ist der größte tolerierbare Datenverlust, gemessen als Zeit seit der letzten Sicherung.",
+       "RTO (Recovery Time Objective) ist die längste tolerierbare Zeit vom Ausfall bis zum Wiederanlauf."
+      ],
+      "hinweise": [
+       {
+        "text": "RPO: tolerierbarer Datenverlust als Zeit seit der letzten Sicherung",
+        "punkte": 2
+       },
+       {
+        "text": "RTO: tolerierbare Zeit bis zum Wiederanlauf",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie für die drei Sicherungsarten Vollsicherung, differenzielle und inkrementelle Sicherung, welche Daten jeweils gesichert werden."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vollsicherung: alle Daten.",
+       "Differenzielle Sicherung: alle Änderungen seit der letzten Vollsicherung.",
+       "Inkrementelle Sicherung: nur die Änderungen seit der letzten Sicherung beliebiger Art; zur Wiederherstellung braucht man die Vollsicherung und alle folgenden Inkremente."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung: alle Daten",
+        "punkte": 2
+       },
+       {
+        "text": "differenziell: Änderungen seit der letzten Vollsicherung",
+        "punkte": 2
+       },
+       {
+        "text": "inkrementell: Änderungen seit der letzten Sicherung",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf für vier Wochen Aufbewahrung in GB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 566.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Inkrement: 3 % von 120 GB = 3,6 GB.",
+       "Je Woche: 120 GB + 6 · 3,6 GB = 141,6 GB; vier Wochen: 4 · 141,6 GB = 566,4 GB."
+      ],
+      "hinweise": [
+       {
+        "text": "Inkrement 3,6 GB, eine Vollsicherung und sechs Inkremente je Woche",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Wiederherstellungsdauer in Minuten im ungünstigsten Fall, einem Ausfall am Samstag kurz vor der nächsten Sicherung. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 283.2,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Einzuspielen: Vollsicherung vom Sonntag plus sechs Inkremente = 141,6 GB.",
+       "141,6 GB / 0,5 GB je Minute = 283,2 Minuten, rund 4 Stunden 43 Minuten."
+      ],
+      "hinweise": [
+       {
+        "text": "Vollsicherung plus sechs Inkremente einspielen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Konzept das RPO erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gesichert wird nur einmal täglich; im ungünstigsten Fall gehen fast 24 Stunden an Buchungen verloren. Gefordert ist 1 Stunde, das RPO ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erfüllt: tägliche Sicherung, bis fast 24 Stunden Verlust statt 1 Stunde",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit Ihrem Ergebnis zur Wiederherstellungsdauer, ob das Konzept das RTO erfüllt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Die Wiederherstellung allein dauert rund 4 Stunden 43 Minuten und liegt damit schon ohne Fehlersuche und Prüfung über 4 Stunden. Das RTO ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erfüllt: Einspielen allein dauert länger als 4 Stunden",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Änderungen, je eine für das RPO und eine für das RTO."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "RPO: zusätzlich stündliche Sicherung des Transaktionsprotokolls der Datenbank auf ein anderes System.",
+       "RTO: eine laufend replizierte Standby-Datenbank, auf die in Minuten umgeschaltet wird; alternativ schnelleres Sicherungsmedium oder zusätzliche Vollsicherung am Mittwoch, damit weniger Inkremente einzuspielen sind."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderung für das RPO, z. B. stündliche Sicherung des Transaktionsprotokolls",
+        "punkte": 2
+       },
+       {
+        "text": "Änderung für das RTO, z. B. Standby-Datenbank oder zusätzliche Vollsicherung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u586",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 586,
+   "firma": "Bibliotheksverbund Westtal",
+   "ausgangssituation": [
+    "Der Bibliotheksverbund Westtal stellt seinen 40 Mitgliedsbibliotheken eine Auswertungsdatenbank bereit. Die Tabelle ausleihe(id, bibliothek_id, datum, medium_id) enthält 12 000 000 Zeilen aus 48 Monaten, gleichmäßig auf Bibliotheken und Monate verteilt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Abfrage der Monatszahl",
+     "zeilen": [
+      "SELECT COUNT(*) FROM ausleihe",
+      "WHERE bibliothek_id = 7 AND datum BETWEEN '2026-09-01' AND '2026-09-30';",
+      "Abfrageplan bisher: SCAN ausleihe"
+     ]
+    },
+    {
+     "nr": "2",
+     "art": "code",
+     "titel": "Abfragepläne mit Index",
+     "zeilen": [
+      "Abfrage aus Anlage 1:",
+      "  SEARCH ausleihe USING COVERING INDEX (bibliothek_id=? AND datum>? AND datum<?)",
+      "Abfrage nur mit Bedingung auf datum:",
+      "  SCAN ausleihe USING COVERING INDEX"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Langsame Ausleihauswertungen eines Bibliotheksverbunds mit einem passenden Index beschleunigen",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt die Abfrage, mit der jede Bibliothek ihre Monatszahl abruft. Sie dauert etwa 6 Sekunden, weil die Datenbank alle Zeilen liest; täglich laufen etwa 300 solcher Abfragen. Anlage 2 zeigt die Abfragepläne nach dem Anlegen eines Index."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Index den Zugriff beschleunigt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Index ist eine sortierte Zusatzstruktur, meist ein B-Baum, mit den Werten bestimmter Spalten und einem Verweis auf die Zeile. Die Datenbank findet passende Zeilen über den Baum in wenigen Schritten, statt die ganze Tabelle zu lesen."
+      ],
+      "hinweise": [
+       {
+        "text": "sortierte Zusatzstruktur (B-Baum) mit Verweis auf die Zeile",
+        "punkte": 2
+       },
+       {
+        "text": "wenige Suchschritte statt ganze Tabelle lesen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Nachteile eines Index."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "zusätzlicher Speicherbedarf",
+       "Einfügen, Ändern und Löschen werden langsamer, weil der Index mitgepflegt wird"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Zeilen, die die Abfrage aus Anlage 1 tatsächlich betrifft."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Zeilen",
+       "ergebnis": 6250,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12 000 000 / 40 / 48 = 6 250 Zeilen, nur rund 0,05 % der Tabelle"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeilen geteilt durch Bibliotheken und Monate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die tägliche Lesezeit ohne Index in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "300 · 6 Sekunden = 1 800 Sekunden = 30 Minuten je Tag"
+      ],
+      "hinweise": [
+       {
+        "text": "Abfragen je Tag mal Dauer, in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die SQL-Anweisung für einen passenden Index für die Abfrage aus Anlage 1."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "CREATE INDEX ix_ausleihe_bib_datum ON ausleihe (bibliothek_id, datum);"
+      ],
+      "hinweise": [
+       {
+        "text": "CREATE INDEX auf ausleihe",
+        "punkte": 1
+       },
+       {
+        "text": "Spalten bibliothek_id und datum in dieser Reihenfolge",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Reihenfolge der Spalten im Index."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Zuerst steht die Spalte mit Gleichheitsbedingung (bibliothek_id), danach die Spalte mit Bereichsbedingung (datum). So liegen alle Ausleihen einer Bibliothek zusammen und sind dort nach Datum sortiert; die Datenbank springt direkt an den Anfang des Monats und liest nur die passenden Einträge."
+      ],
+      "hinweise": [
+       {
+        "text": "erst Gleichheit, dann Bereich: Einträge einer Bibliothek liegen zusammen, nach Datum sortiert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die zwei Angaben SEARCH und COVERING INDEX im ersten Abfrageplan."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "SEARCH: Die Datenbank sucht gezielt über den Index und liest nur den passenden Bereich.",
+       "COVERING INDEX: Alle benötigten Spalten stehen im Index, die Tabelle selbst wird nicht gelesen."
+      ],
+      "hinweise": [
+       {
+        "text": "SEARCH: gezielte Suche, nur passender Bereich",
+        "punkte": 2
+       },
+       {
+        "text": "COVERING: Index enthält alle Spalten, Tabelle wird nicht gelesen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum der Index bei der Abfrage nur auf datum kaum hilft."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "2"
+      ],
+      "loesung": [
+       "Die Einträge sind zuerst nach Bibliothek sortiert, Einträge eines Datums liegen verstreut. Die Datenbank muss den ganzen Index durchlaufen (SCAN). Dafür bräuchte man einen weiteren Index, der mit datum beginnt."
+      ],
+      "hinweise": [
+       {
+        "text": "Index zuerst nach Bibliothek sortiert, ganzer Index wird durchlaufen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den zusätzlichen Speicher des Index in MB bei 30 Byte je Eintrag (1 MB = 1 000 000 Byte)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "MB",
+       "ergebnis": 360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 000 000 · 30 Byte = 360 000 000 Byte = 360 MB"
+      ],
+      "hinweise": [
+       {
+        "text": "ein Eintrag je Zeile mal 30 Byte",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u587",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 587,
+   "firma": "Steuerkanzlei Hoffmann",
+   "ausgangssituation": [
+    "Die Steuerkanzlei Hoffmann betreut 420 Mandanten. Alle Belege liegen bisher im Produktivsystem und werden auch nach Abschluss eines Jahres nicht ausgelagert. Das System wird langsam, und die Sicherungen dauern immer länger. Die Kanzlei plant ein elektronisches Archiv."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Mengen und Preise",
+     "zeilen": [
+      "je Mandant und Jahr durchschnittlich 1 800 Belege",
+      "je Beleg durchschnittlich 0,3 MB (PDF)",
+      "Online-Speicher im Produktivsystem: 0,10 Euro je GB und Monat",
+      "Archivspeicher: 0,01 Euro je GB und Monat"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Revisionssicheres Belegarchiv einer Steuerkanzlei mit Speicher- und Kostenrechnung planen",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt die Mengen und Preise. Vereinfacht gilt für Buchungsbelege eine Aufbewahrungsfrist von 8 Jahren. Rechnen Sie mit 1 GB = 1 000 MB."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Datensicherung und Archivierung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Eine Datensicherung ist eine Kopie aktueller Daten, um sie nach Verlust wiederherzustellen; sie wird regelmäßig überschrieben. Eine Archivierung verschiebt abgeschlossene Daten dauerhaft und unveränderbar in einen eigenen Speicher, um Aufbewahrungspflichten zu erfüllen und das Produktivsystem zu entlasten."
+      ],
+      "hinweise": [
+       {
+        "text": "Sicherung: überschriebene Kopie zur Wiederherstellung; Archiv: dauerhaft, unveränderbar, ausgelagert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Anforderungen an ein revisionssicheres Archiv."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Unveränderbarkeit",
+       "Vollständigkeit",
+       "Auffindbarkeit über einen Index",
+       "Protokollierung der Zugriffe",
+       "Einhaltung der Aufbewahrungsfristen",
+       "Lesbarkeit über die gesamte Frist"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf der Belege je Jahr in GB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 226.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "420 · 1 800 = 756 000 Belege; 756 000 · 0,3 MB = 226 800 MB = 226,8 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Belege je Jahr mal 0,3 MB",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Speicherbedarf im eingeschwungenen Zustand nach 8 Jahren in GB. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "GB",
+       "ergebnis": 1814.4,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 · 226,8 GB = 1 814,4 GB"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresbedarf mal Aufbewahrungsfrist",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Produktivsystem in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 2177.28,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 814,4 GB · 0,10 Euro · 12 = 2 177,28 Euro"
+      ],
+      "hinweise": [
+       {
+        "text": "Bestand mal Preis je Monat mal 12",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die jährlichen Speicherkosten für diesen Bestand im Archiv in Euro. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Euro",
+       "ergebnis": 217.73,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 814,4 GB · 0,01 Euro · 12 = 217,728 Euro, rund 217,73 Euro",
+       "Die Auslagerung spart rund 1 959,55 Euro je Jahr; zusätzlich werden Sicherungen kleiner und schneller."
+      ],
+      "hinweise": [
+       {
+        "text": "Archivpreis 0,01 Euro je GB und Monat verwendet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Mitarbeiter im Archiv einen bestimmten Beleg schnell finden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Jeder Beleg erhält beim Archivieren Indexdaten wie Mandantennummer, Wirtschaftsjahr, Belegart, Belegdatum und Betrag. Die Suche läuft über diese Metadaten und eine Volltextsuche im PDF."
+      ],
+      "hinweise": [
+       {
+        "text": "Indexdaten (Metadaten) beim Archivieren, Suche darüber oder per Volltext",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Zugriffsregeln für das Archiv."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Mitarbeiter sehen nur die Belege der Mandanten, die sie betreuen.",
+       "Lesen ist erlaubt, Ändern und Löschen einzelner Belege ist für alle Nutzer gesperrt; jeder Zugriff wird protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Zugriffsregel mit Beschreibung, z. B. Zugriff nur auf betreute Mandanten",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Zugriffsregel mit Beschreibung, z. B. nur Lesen, kein Ändern oder Löschen, Zugriffe protokolliert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was am Ende der Aufbewahrungsfrist geschieht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Das System listet die Belege, deren Frist abgelaufen ist. Nach Freigabe durch eine berechtigte Person werden sie gelöscht und die Löschung wird dokumentiert, sofern keine längere Aufbewahrung nötig ist, etwa wegen eines laufenden Verfahrens."
+      ],
+      "hinweise": [
+       {
+        "text": "Liste abgelaufener Belege, Löschung nach Freigabe und Dokumentation, außer bei längerer Pflicht",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u588",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 588,
+   "firma": "Landkreis Erlengrund",
+   "ausgangssituation": [
+    "Der Landkreis Erlengrund plant als Schulträger Schulbusse und Räume anhand von Schülerzahlen. Drei Schulen liefern jedes Halbjahr eine Datei, jede in eigenem Aufbau."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Lieferungen der Schulen",
+     "spalten": [
+      "Schule",
+      "Klasse",
+      "Geschlecht",
+      "Geburtsdatum",
+      "Datensätze",
+      "davon im Zielformat"
+     ],
+     "zeilen": [
+      [
+       "Schule A",
+       "05a",
+       "w/m/d",
+       "2014-03-17",
+       "420",
+       "420"
+      ],
+      [
+       "Schule B",
+       "5A",
+       "1/2/3",
+       "17.03.2014",
+       "380",
+       "0"
+      ],
+      [
+       "Schule C",
+       "5 a",
+       "w/m/d",
+       "gemischt",
+       "300",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schülerdaten dreier Schulen für den Schulträger interoperabel zusammenführen",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Lieferungen. Zielformat des Schulträgers: Klasse zweistellig mit Kleinbuchstabe (05a), Geschlecht w/m/d, Datum nach ISO 8601 (JJJJ-MM-TT). Bei Schule B bedeutet 1 = weiblich, 2 = männlich, 3 = divers."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die drei Arten syntaktische, semantische und organisatorische Interoperabilität jeweils an einem Beispiel aus dieser Situation."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Syntaktisch betrifft das Format: 17.03.2014 und 2014-03-17 sind unterschiedlich geschrieben und müssen umgewandelt werden.",
+       "Semantisch betrifft die Bedeutung: Bei Schule B bedeutet „1“ weiblich; ohne Codeliste ist der Wert nicht verständlich.",
+       "Organisatorisch betrifft Absprachen und Zuständigkeiten: Es gibt keine verbindliche Vorgabe, wer wann welches Format liefert."
+      ],
+      "hinweise": [
+       {
+        "text": "syntaktisch: Format, z. B. Datumsschreibweise",
+        "punkte": 2
+       },
+       {
+        "text": "semantisch: Bedeutung, z. B. Code 1 für weiblich",
+        "punkte": 2
+       },
+       {
+        "text": "organisatorisch: Absprachen, z. B. keine verbindliche Liefervorgabe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den Werten im Zielformat."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Schule",
+        "Feld",
+        "geliefert",
+        "Zielformat"
+       ],
+       "zeilen": [
+        [
+         "B",
+         "Klasse",
+         "6B",
+         {
+          "loesung": [
+           "06b"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         "Geschlecht",
+         "2",
+         {
+          "loesung": [
+           "m"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         "Geburtsdatum",
+         "03.11.2013",
+         {
+          "loesung": [
+           "2013-11-03"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         "Klasse",
+         "5 a",
+         {
+          "loesung": [
+           "05a"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "B",
+         "Geschlecht",
+         "3",
+         {
+          "loesung": [
+           "d"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Klasse: zwei Ziffern, Kleinbuchstabe, ohne Leerzeichen.",
+       "Geschlecht Schule B: 1 -> w, 2 -> m, 3 -> d.",
+       "Datum: TT.MM.JJJJ -> JJJJ-MM-TT."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum bei Schule C das Geburtsdatum für jeden Wert einzeln geprüft werden muss."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schule C liefert das Datum gemischt; eine feste Regel für die ganze Datei würde einen Teil der Werte falsch umwandeln. Das Format muss je Wert erkannt und dann umgewandelt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "gemischtes Format, Erkennung je Wert nötig",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Datensätze, die bereits im Zielformat ankommen, in Prozent. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 51.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "(420 + 0 + 150) / (420 + 380 + 300) = 570 / 1 100 = rund 51,8 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe im Zielformat geteilt durch alle Datensätze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Maßnahme, mit der der Schulträger die Lieferungen dauerhaft interoperabel macht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Verbindliche Liefervorlage: CSV in UTF-8, feste Spaltennamen, Codelisten für Geschlecht und Klassen, Datum nach ISO 8601, veröffentlicht mit Beschreibung im Datenkatalog. Besser noch eine direkte Schnittstelle zur Schulverwaltungssoftware."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Maßnahme mit Beschreibung, z. B. verbindliche Liefervorlage mit Codelisten und Formaten oder Schnittstelle zur Schulverwaltung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Prüfregeln für eingehende Dateien."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Klasse muss dem Muster zwei Ziffern plus ein Kleinbuchstabe entsprechen.",
+       "Das Geburtsdatum muss ein gültiges ISO-Datum sein und ein Alter zwischen 5 und 21 Jahren ergeben; fehlerhafte Dateien gehen mit Prüfbericht an die Schule zurück."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Prüfregel mit Beschreibung, z. B. Muster der Klasse prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Prüfregel mit Beschreibung, z. B. gültiges Datum mit plausiblem Alter prüfen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dpa_b2_u589",
+   "fachrichtung": "dpa",
+   "bereich": "b2",
+   "thema": "Datenzugriff und Verfügbarkeit",
+   "herkunft": 589,
+   "firma": "Forschungsstelle Küstenökologie",
+   "ausgangssituation": [
+    "Die Forschungsstelle Küstenökologie veröffentlicht Messreihen zu Wassertemperatur und Salzgehalt, die andere Institute in Studien zitieren. Bisher liegen die Dateien unter Server-Adressen wie „server3.kueste.example/daten/neu/messung.zip“. Nach einem Serverumzug funktionierten viele Verweise nicht mehr. Außerdem wurde eine Datei nach einer Korrektur stillschweigend ersetzt; seitdem passen die Ergebnisse einer Studie nicht mehr zu den heruntergeladenen Daten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Geplante Änderungen in dieser Reihenfolge",
+     "zeilen": [
+      "a) Korrektur von zwölf falsch übertragenen Messwerten",
+      "b) Ergänzung der Messreihen des Jahres 2026",
+      "c) Umbenennung und Aufteilung der Spalte „position“ in „breite“ und „laenge“"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Versionierte Datensätze einer Forschungsstelle mit dauerhaften Kennungen zitierbar machen",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die geplanten Änderungen am Datensatz, der heute die Version 1.0.0 hat. Der vollständige Datensatz ist 12 GB groß (1 GB = 10^9 Byte). Viele Partner haben eine Leitung mit 50 Mbit/s."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was ein dauerhafter Identifikator wie eine DOI ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Ein dauerhafter Identifikator ist eine weltweit eindeutige Kennung, die bei einer zentralen Stelle registriert ist und auf den aktuellen Speicherort sowie eine Beschreibungsseite mit Metadaten weiterleitet."
+      ],
+      "hinweise": [
+       {
+        "text": "eindeutige, zentral registrierte Kennung",
+        "punkte": 2
+       },
+       {
+        "text": "leitet auf aktuellen Speicherort und Metadaten weiter",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum eine DOI besser zitierbar ist als eine Server-Adresse."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zieht der Datensatz um, wird nur die Weiterleitung geändert, die Kennung bleibt gleich. Eine Server-Adresse ändert sich bei jedem Umzug, Verweise in Studien gehen dann ins Leere."
+      ],
+      "hinweise": [
+       {
+        "text": "Kennung bleibt beim Umzug gleich, Server-Adresse nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle für das Versionsschema Haupt.Neben.Korrektur mit dem erhöhten Versionsteil und der neuen Versionsnummer."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Änderung",
+        "erhöhter Versionsteil",
+        "neue Version"
+       ],
+       "zeilen": [
+        [
+         "a) Korrektur von zwölf Messwerten",
+         {
+          "loesung": [
+           "Korrektur",
+           "Korrekturversion",
+           "Patch"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1.0.1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "b) Ergänzung der Messreihen 2026",
+         {
+          "loesung": [
+           "Neben",
+           "Nebenversion",
+           "Minor"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1.1.0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "c) Aufteilung der Spalte position",
+         {
+          "loesung": [
+           "Haupt",
+           "Hauptversion",
+           "Major"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2.0.0"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Korrektur einzelner Werte: Korrekturversion 1.0.1.",
+       "Ergänzung bei gleichem Aufbau: Nebenversion 1.1.0.",
+       "Änderung am Aufbau: Hauptversion 2.0.0."
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Änderung c) die Hauptversion erhöht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Programme und Auswertungen, die die Spalte position lesen, funktionieren nach der Aufteilung nicht mehr. Eine nicht abwärtskompatible Änderung am Aufbau erhöht die Hauptversion."
+      ],
+      "hinweise": [
+       {
+        "text": "bestehende Auswertungen brechen, nicht abwärtskompatibel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Nutzer feststellen, dass ihre heruntergeladene Datei unverändert ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Zu jeder Datei wird eine Prüfsumme, z. B. SHA-256, veröffentlicht. Nutzer berechnen die Prüfsumme ihrer Datei und vergleichen sie mit dem veröffentlichten Wert; jede Änderung ergibt eine andere Prüfsumme."
+      ],
+      "hinweise": [
+       {
+        "text": "veröffentlichte Prüfsumme (Hashwert) mit selbst berechneter vergleichen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines vollständigen Downloads bei 50 Mbit/s in Minuten."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Minuten",
+       "ergebnis": 32,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 · 10^9 Byte · 8 = 96 · 10^9 Bit; 96 · 10^9 Bit / 50 · 10^6 Bit/s = 1 920 Sekunden = 32 Minuten"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in Bit umgerechnet (mal 8)",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Wege, den Zugang für Partner zu verbessern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Den Datensatz in Teildateien je Jahr und Messgröße anbieten, damit Partner nur das Benötigte laden.",
+       "Eine Abfrageschnittstelle (API) bereitstellen, über die Partner gezielt Zeiträume und Messstationen abrufen."
+      ],
+      "hinweise": [
+       {
+        "text": "richtige Weg mit Beschreibung, z. B. Teildateien je Jahr oder Messgröße",
+        "punkte": 2
+       },
+       {
+        "text": "richtige Weg mit Beschreibung, z. B. Abfrageschnittstelle für gezielte Abrufe",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
