@@ -13911,9 +13911,9 @@
    "bereich": "b2",
    "thema": "Kommunikation der Systeme",
    "herkunft": 883,
-   "firma": "Entsorgungsbetrieb Kranichmoor",
+   "firma": "Entsorgungsbetrieb Schwanenried",
    "ausgangssituation": [
-    "Der Entsorgungsbetrieb der Stadt Kranichmoor rüstet 450 öffentliche Abfallbehälter mit Ultraschall-Füllstandssensoren aus. Die Sensoren senden über LoRaWAN an Gateways auf zwei Dächern; ein Network Server und ein Application Server werten die Pakete aus.",
+    "Der Entsorgungsbetrieb der Stadt Schwanenried rüstet 450 öffentliche Abfallbehälter mit Ultraschall-Füllstandssensoren aus. Die Sensoren senden über LoRaWAN an Gateways auf zwei Dächern; ein Network Server und ein Application Server werten die Pakete aus.",
     "Die Tourenplanung soll nur noch volle Behälter anfahren und die Füllstände auf einer Karte anzeigen."
    ],
    "anlagen": [
