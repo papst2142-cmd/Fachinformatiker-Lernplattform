@@ -170,7 +170,7 @@
        "form": "rechnen",
        "einheit": "Werte",
        "ergebnis": 256,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -194,7 +194,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 26,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -538,11 +538,11 @@
       ],
       "hinweise": [
        {
-        "text": "Module ausbauen, Kontakte prüfen und fest neu einsetzen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Module ausbauen, Kontakte prüfen und fest neu einsetzen",
         "punkte": 2
        },
        {
-        "text": "Module einzeln und in anderen Steckplätzen testen oder mit einem bekannt guten Modul tauschen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Module einzeln und in anderen Steckplätzen testen oder mit einem bekannt guten Modul tauschen",
         "punkte": 2
        }
       ]
@@ -589,7 +589,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Ein Modul DDR4-3200 führt 3 200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte)."
+       "Ein Modul DDR4-3200 führt 3 200 Millionen Übertragungen je Sekunde über einen 64 Bit breiten Bus aus. Berechnen Sie die höchste Datenrate eines Moduls in GB/s (1 GB = 10⁹ Byte) (eine Nachkommastelle)."
       ],
       "punkte": 4,
       "antwort": {
@@ -921,11 +921,11 @@
       ],
       "hinweise": [
        {
-        "text": "Switch arbeitet mit MAC-Adressen auf Schicht 2, Router mit IP-Adressen auf Schicht 3",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Switch arbeitet mit MAC-Adressen auf Schicht 2, Router mit IP-Adressen auf Schicht 3",
         "punkte": 2
        },
        {
-        "text": "Switch verbindet Geräte im selben Netz, Router verbindet verschiedene Netze",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Switch verbindet Geräte im selben Netz, Router verbindet verschiedene Netze",
         "punkte": 2
        }
       ]
@@ -1098,7 +1098,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 254,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1184,7 +1184,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 62,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -1356,7 +1356,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 245,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1389,7 +1389,7 @@
        "form": "rechnen",
        "einheit": "GB",
        "ergebnis": 307,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -1695,7 +1695,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 21,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2010,7 +2010,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 4,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2037,7 +2037,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 4,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2090,7 +2090,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 5,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2115,7 +2115,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 1,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2367,7 +2367,7 @@
        "form": "rechnen",
        "einheit": "Wochen",
        "ergebnis": 7,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2394,7 +2394,7 @@
        "form": "rechnen",
        "einheit": "Wochen",
        "ergebnis": 3,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2422,7 +2422,7 @@
        "form": "rechnen",
        "einheit": "KW",
        "ergebnis": 8,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -2826,6 +2826,7 @@
           "loesung": [
            "440",
            "440,00",
+           "440.00",
            "440 €"
           ],
           "punkte": 1
@@ -2834,6 +2835,7 @@
           "loesung": [
            "590",
            "590,00",
+           "590.00",
            "590 €"
           ],
           "punkte": 1
@@ -2845,6 +2847,7 @@
           "loesung": [
            "680",
            "680,00",
+           "680.00",
            "680 €"
           ],
           "punkte": 1
@@ -2853,6 +2856,7 @@
           "loesung": [
            "680",
            "680,00",
+           "680.00",
            "680 €"
           ],
           "punkte": 1
@@ -2866,6 +2870,7 @@
            "1.160",
            "1 160",
            "1160,00",
+           "1160.00",
            "1.160,00"
           ],
           "punkte": 1
@@ -2874,6 +2879,7 @@
           "loesung": [
            "860",
            "860,00",
+           "860.00",
            "860 €"
           ],
           "punkte": 1
@@ -2898,7 +2904,7 @@
        "form": "rechnen",
        "einheit": "Monate",
        "ergebnis": 12,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -2947,7 +2953,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Ersparnis von Vertrag B gegenüber Vertrag A für die geplante Nutzungsdauer."
+       "Berechnen Sie die Ersparnis von Vertrag B gegenüber Vertrag A für die geplante Nutzungsdauer (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -2977,7 +2983,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die durchschnittlichen Kosten je Monat für Vertrag B bei 36 Monaten, auf ganze Cent gerundet."
+       "Berechnen Sie die durchschnittlichen Kosten je Monat für Vertrag B bei 36 Monaten, auf ganze Cent gerundet (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3074,7 +3080,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 60,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3103,7 +3109,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 75,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3128,7 +3134,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 5,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3180,7 +3186,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Größe der Festplatte in GiB, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die Größe der Festplatte in GiB (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -3211,7 +3217,7 @@
        "form": "rechnen",
        "einheit": "Byte",
        "ergebnis": 4294967296,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -3491,11 +3497,11 @@
       ],
       "hinweise": [
        {
-        "text": "Hub sendet an alle Anschlüsse: Kollisionen und unnötige Last; Switch nur an den Anschluss des Empfängers",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. Hub sendet an alle Anschlüsse: Kollisionen und unnötige Last; Switch nur an den Anschluss des Empfängers",
         "punkte": 2
        },
        {
-        "text": "beim Hub kann jedes Gerät alles mitlesen, der Switch trennt den Verkehr",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. beim Hub kann jedes Gerät alles mitlesen, der Switch trennt den Verkehr",
         "punkte": 2
        }
       ]
@@ -3537,7 +3543,7 @@
        "form": "rechnen",
        "einheit": "Anschlüsse",
        "ergebnis": 11,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4178,11 +4184,11 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Risiko mit passender Gegenmaßnahme, z. B. Lieferverzögerung: früh bestellen, Puffer einplanen",
+        "text": "je ein richtiges Risiko mit Erläuterung, z. B. Lieferverzögerung: früh bestellen, Puffer einplanen",
         "punkte": 2
        },
        {
-        "text": "zweites Risiko mit passender Gegenmaßnahme, z. B. Datenverlust: vorher sichern und Übernahme testen",
+        "text": "je ein richtiges Risiko mit Erläuterung, z. B. Datenverlust: vorher sichern und Übernahme testen",
         "punkte": 2
        }
       ]
@@ -4191,7 +4197,7 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die voraussichtlichen Projektkosten aus Hardware und Einrichtung."
+       "Berechnen Sie die voraussichtlichen Projektkosten aus Hardware und Einrichtung (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -4306,7 +4312,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter A."
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter A (zwei Nachkommastellen)."
       ],
       "punkte": 4,
       "antwort": {
@@ -4344,7 +4350,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter B."
+       "Berechnen Sie den Bezugspreis für das Angebot von Anbieter B (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -4377,7 +4383,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Unterschied der beiden Bezugspreise."
+       "Berechnen Sie den Unterschied der beiden Bezugspreise (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4401,7 +4407,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Bezugspreis je Monitor beim Anbieter A."
+       "Berechnen Sie den Bezugspreis je Monitor beim Anbieter A (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -4587,11 +4593,11 @@
       ],
       "hinweise": [
        {
-        "text": "TCP verbindungsorientiert mit Drei-Wege-Handshake, UDP verbindungslos",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. TCP verbindungsorientiert mit Drei-Wege-Handshake, UDP verbindungslos",
         "punkte": 2
        },
        {
-        "text": "TCP bestätigt, sendet Verlorenes neu und hält die Reihenfolge; UDP nicht, dafür weniger Overhead und Verzögerung",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. TCP bestätigt, sendet Verlorenes neu und hält die Reihenfolge; UDP nicht, dafür weniger Overhead und Verzögerung",
         "punkte": 2
        }
       ]
@@ -4811,7 +4817,7 @@
        "form": "rechnen",
        "einheit": "Pakete",
        "ergebnis": 60,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5199,7 +5205,7 @@
        "form": "rechnen",
        "einheit": "Anschlüsse",
        "ergebnis": 13,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5298,7 +5304,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 100,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5766,11 +5772,11 @@
       ],
       "hinweise": [
        {
-        "text": "nicht auf den Link klicken und keine Daten eingeben",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. nicht auf den Link klicken und keine Daten eingeben",
         "punkte": 2
        },
        {
-        "text": "über „Phishing melden“ an die IT melden und danach löschen, nicht weiterleiten",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. über „Phishing melden“ an die IT melden und danach löschen, nicht weiterleiten",
         "punkte": 2
        }
       ]
@@ -5918,7 +5924,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der möglichen Passwörter aus 8 Zeichen in Billionen (10¹²), auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die Anzahl der möglichen Passwörter aus 8 Zeichen in Billionen (10¹²) (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -5942,7 +5948,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Anzahl der möglichen Passwörter aus 12 Zeichen in Trilliarden (10²¹), auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die Anzahl der möglichen Passwörter aus 12 Zeichen in Trilliarden (10²¹) (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -5973,7 +5979,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 14776336,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -5990,7 +5996,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zeit in Minuten, die der Angreifer höchstens braucht, um alle Passwörter aus 8 Zeichen auszuprobieren, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die Zeit in Minuten, die der Angreifer höchstens braucht, um alle Passwörter aus 8 Zeichen auszuprobieren (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -6089,11 +6095,11 @@
       ],
       "hinweise": [
        {
-        "text": "für jeden Dienst ein eigenes, langes Zufallspasswort, ohne es sich merken zu müssen",
+        "text": "je ein richtiger Vorteil mit Erläuterung, z. B. für jeden Dienst ein eigenes, langes Zufallspasswort, ohne es sich merken zu müssen",
         "punkte": 2
        },
        {
-        "text": "füllt nur auf der richtigen Domain aus und schützt damit vor Phishing-Seiten",
+        "text": "je ein richtiger Vorteil mit Erläuterung, z. B. füllt nur auf der richtigen Domain aus und schützt damit vor Phishing-Seiten",
         "punkte": 2
        }
       ]
@@ -6311,7 +6317,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die jährlichen Stromkosten von PC 1."
+       "Berechnen Sie die jährlichen Stromkosten von PC 1 (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -6380,7 +6386,7 @@
        "form": "rechnen",
        "einheit": "s",
        "ergebnis": 38,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -6482,7 +6488,7 @@
        "form": "rechnen",
        "einheit": "Byte",
        "ergebnis": 6220800,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6505,7 +6511,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf eines Bildes in MiB, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie den Speicherbedarf eines Bildes in MiB (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -6536,7 +6542,7 @@
        "form": "rechnen",
        "einheit": "Bilder",
        "ergebnis": 28800,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6553,7 +6559,7 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Speicherbedarf je Tag in GiB, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie den Speicherbedarf je Tag in GiB (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -6582,7 +6588,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Mit JPEG-Kompression ist jedes Bild nur noch 10 % so groß. Berechnen Sie den Speicherbedarf je Tag in GiB, auf zwei Nachkommastellen gerundet."
+       "Mit JPEG-Kompression ist jedes Bild nur noch 10 % so groß. Berechnen Sie den Speicherbedarf je Tag in GiB mit dem ungerundeten Wert aus d (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -6613,7 +6619,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 111,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6643,7 +6649,7 @@
        "form": "rechnen",
        "einheit": "Farben",
        "ergebnis": 16777216,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -6869,7 +6875,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der Kombinationen, bei denen die Tür öffnet, in Prozent."
+       "Berechnen Sie den Anteil der Kombinationen, bei denen die Tür öffnet, in Prozent (eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -6949,7 +6955,7 @@
        "form": "rechnen",
        "einheit": "Zeilen",
        "ergebnis": 16,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7256,7 +7262,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 5,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7278,7 +7284,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Projektkosten aus PCs und Arbeitszeit."
+       "Berechnen Sie die Projektkosten aus PCs und Arbeitszeit (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -7354,7 +7360,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 60,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7378,7 +7384,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 40,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7402,7 +7408,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 3,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7432,7 +7438,7 @@
        "form": "rechnen",
        "einheit": "Tage",
        "ergebnis": 4,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7455,7 +7461,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die internen Personalkosten für den Aufwand mit Puffer."
+       "Berechnen Sie die internen Personalkosten für den Aufwand mit Puffer (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -7470,7 +7476,7 @@
       ],
       "hinweise": [
        {
-        "text": "Aufwand mit Puffer angesetzt",
+        "text": "Stunden mit dem Stundensatz von 55 € multipliziert",
         "punkte": 1
        }
       ]
@@ -7486,7 +7492,7 @@
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 65,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7522,11 +7528,11 @@
       ],
       "hinweise": [
        {
-        "text": "erstes Risiko mit passender Gegenmaßnahme, z. B. Lieferverzögerung: früh bestellen, Liefertermin festlegen",
+        "text": "je ein richtiges Risiko mit Erläuterung, z. B. Lieferverzögerung: früh bestellen, Liefertermin festlegen",
         "punkte": 2
        },
        {
-        "text": "zweites Risiko mit passender Gegenmaßnahme, z. B. Anwender nicht da: Termine vorab abstimmen",
+        "text": "je ein richtiges Risiko mit Erläuterung, z. B. Anwender nicht da: Termine vorab abstimmen",
         "punkte": 2
        }
       ]
@@ -7943,7 +7949,7 @@
        "form": "rechnen",
        "einheit": "h",
        "ergebnis": 40,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8125,7 +8131,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abzug für die Sozialversicherung."
+       "Berechnen Sie den Abzug für die Sozialversicherung (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8149,7 +8155,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Abzug für die Lohnsteuer einschließlich Zuschläge."
+       "Berechnen Sie den Abzug für die Lohnsteuer einschließlich Zuschläge (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8173,7 +8179,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Nettolohn."
+       "Berechnen Sie den Nettolohn (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8267,7 +8273,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Personalkosten des Arbeitgebers für die Kollegin."
+       "Berechnen Sie die monatlichen Personalkosten des Arbeitgebers für die Kollegin (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8322,7 +8328,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Die Kollegin erhält 4 % mehr Brutto. Berechnen Sie ihren neuen Nettolohn bei denselben Prozentsätzen."
+       "Die Kollegin erhält 4 % mehr Brutto. Berechnen Sie ihren neuen Nettolohn bei denselben Prozentsätzen (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -8467,7 +8473,7 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Betrag, der bei der Anmeldung mindestens eingezahlt sein muss."
+       "Berechnen Sie den Betrag, der bei der Anmeldung mindestens eingezahlt sein muss (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8626,7 +8632,7 @@
       "nr": "h",
       "operator": "berechnen",
       "text": [
-       "Im ersten Jahr werden 60 000 € Gewinn ausgeschüttet. Berechnen Sie den Anteil des Gründers mit 18 000 € Geschäftsanteil."
+       "Im ersten Jahr werden 60 000 € Gewinn ausgeschüttet. Berechnen Sie den Anteil des Gründers mit 18 000 € Geschäftsanteil (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -8702,8 +8708,8 @@
        "8 Tage"
       ],
       [
-       "vergebene Adressen",
-       "51"
+       "freie Adressen",
+       "0"
       ],
       [
        "Status des Dienstes",
@@ -8843,7 +8849,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 51,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -8970,7 +8976,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 49,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -9771,11 +9777,11 @@
       ],
       "hinweise": [
        {
-        "text": "Installationskabel mit starren Adern, Patchkabel mit flexiblen Litzen",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Installationskabel mit starren Adern, Patchkabel mit flexiblen Litzen",
         "punkte": 2
        },
        {
-        "text": "Installationskabel fest verlegt und aufgelegt, Patchkabel steckbar zwischen Patchfeld und Switch bzw. Dose und PC",
+        "text": "je ein richtiger Unterschied mit Erläuterung, z. B. Installationskabel fest verlegt und aufgelegt, Patchkabel steckbar zwischen Patchfeld und Switch bzw. Dose und PC",
         "punkte": 2
        }
       ]
@@ -9791,7 +9797,7 @@
        "form": "rechnen",
        "einheit": "Ports",
        "ergebnis": 30,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -10083,7 +10089,7 @@
        "form": "rechnen",
        "einheit": "Mbit/s",
        "ergebnis": 30,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -10234,7 +10240,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was ping prüft und was tracert zusätzlich zeigt."
+       "Erläutern Sie für die beiden Befehle, was ping prüft und was tracert zusätzlich zeigt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -10392,7 +10398,7 @@
        "form": "rechnen",
        "einheit": "ms",
        "ergebnis": 9,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -10545,11 +10551,11 @@
       ],
       "hinweise": [
        {
-        "text": "DHCP-Reservierung: feste Zuordnung der IP-Adresse zur MAC-Adresse des Druckers",
+        "text": "je ein richtiger Weg mit Erläuterung, z. B. DHCP-Reservierung: feste Zuordnung der IP-Adresse zur MAC-Adresse des Druckers",
         "punkte": 2
        },
        {
-        "text": "statische Adresse am Drucker außerhalb des DHCP-Bereichs bzw. mit Ausschluss im DHCP-Server",
+        "text": "je ein richtiger Weg mit Erläuterung, z. B. statische Adresse am Drucker außerhalb des DHCP-Bereichs bzw. mit Ausschluss im DHCP-Server",
         "punkte": 2
        }
       ]
@@ -10683,11 +10689,11 @@
       ],
       "hinweise": [
        {
-        "text": "Standard-Passwort der Weboberfläche ändern bzw. Zugriff beschränken",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Standard-Passwort der Weboberfläche ändern bzw. Zugriff beschränken",
         "punkte": 2
        },
        {
-        "text": "Firmware aktualisieren und nicht benötigte Dienste abschalten",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Firmware aktualisieren und nicht benötigte Dienste abschalten",
         "punkte": 2
        }
       ]
@@ -10714,7 +10720,7 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Kosten je Seite für Toner und Papier in Cent, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die Kosten je Seite für Toner und Papier in Cent (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -10744,7 +10750,7 @@
       "nr": "h",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die monatlichen Kosten für Toner und Papier mit dem ungerundeten Wert aus g."
+       "Berechnen Sie die monatlichen Kosten für Toner und Papier mit dem ungerundeten Wert aus g (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -10827,11 +10833,11 @@
       ],
       "hinweise": [
        {
-        "text": "führende Nullen je Block weglassen",
+        "text": "je eine richtige Regel mit Erläuterung, z. B. führende Nullen je Block weglassen",
         "punkte": 2
        },
        {
-        "text": "die längste Folge von Null-Blöcken einmal durch :: ersetzen; bei gleich langen Folgen die erste",
+        "text": "je eine richtige Regel mit Erläuterung, z. B. die längste Folge von Null-Blöcken einmal durch :: ersetzen; bei gleich langen Folgen die erste",
         "punkte": 2
        }
       ]
@@ -10966,7 +10972,7 @@
        "form": "rechnen",
        "einheit": "Subnetze",
        "ergebnis": 256,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -11447,7 +11453,7 @@
        "form": "rechnen",
        "einheit": "Adressen",
        "ergebnis": 62,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -11527,7 +11533,7 @@
        "form": "rechnen",
        "einheit": "",
        "ergebnis": 25,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -11556,7 +11562,7 @@
        "form": "rechnen",
        "einheit": "Subnetze",
        "ergebnis": 8,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -12018,7 +12024,7 @@
        "form": "rechnen",
        "einheit": "Datensätze",
        "ergebnis": 4080,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -12451,7 +12457,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die Vorfälle V1 und V2 je eine passende Gegenmaßnahme."
+       "Erläutern Sie für die beiden Vorfälle V1 und V2 je eine passende Gegenmaßnahme."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -12481,7 +12487,7 @@
       "nr": "c",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie für die Vorfälle V3 und V4 je eine passende Gegenmaßnahme."
+       "Erläutern Sie für die beiden Vorfälle V3 und V4 je eine passende Gegenmaßnahme."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -12537,7 +12543,7 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die tatsächliche Verfügbarkeit des Webshops im Monat in Prozent, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie die tatsächliche Verfügbarkeit des Webshops im Monat in Prozent (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12565,14 +12571,14 @@
       "nr": "f",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die höchste Ausfallzeit in Minuten, die bei 99,9 % Verfügbarkeit im Monat erlaubt ist."
+       "Berechnen Sie die höchste Ausfallzeit in Minuten, die bei 99,9 % Verfügbarkeit im Monat erlaubt ist (eine Nachkommastelle)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "min",
        "ergebnis": 43.2,
-       "toleranz": 0.005,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -12707,11 +12713,11 @@
       ],
       "hinweise": [
        {
-        "text": "Inhalte nicht aktivieren und das Dokument schließen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Inhalte nicht aktivieren und das Dokument schließen",
         "punkte": 2
        },
        {
-        "text": "Mail nicht weiterleiten und sofort über den Meldeweg der IT melden",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Mail nicht weiterleiten und sofort über den Meldeweg der IT melden",
         "punkte": 2
        }
       ]
@@ -12856,7 +12862,7 @@
       "nr": "i",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die internen Kosten der geplanten Awareness-Schulung."
+       "Berechnen Sie die internen Kosten der geplanten Awareness-Schulung (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -12901,7 +12907,7 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen symmetrischer und asymmetrischer Verschlüsselung."
+       "Erläutern Sie die beiden Arten der Verschlüsselung, symmetrisch und asymmetrisch, und ihren Unterschied."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -13098,7 +13104,7 @@
        "form": "rechnen",
        "einheit": "Schlüssel",
        "ergebnis": 45,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13122,7 +13128,7 @@
        "form": "rechnen",
        "einheit": "Schlüssel",
        "ergebnis": 20,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13508,7 +13514,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Anteil der PCs ohne aktuelle Updates in Prozent, auf zwei Nachkommastellen gerundet."
+       "Berechnen Sie den Anteil der PCs ohne aktuelle Updates in Prozent (zwei Nachkommastellen)."
       ],
       "punkte": 2,
       "antwort": {
@@ -13546,11 +13552,11 @@
       ],
       "hinweise": [
        {
-        "text": "zentrales Werkzeug, z. B. WSUS, Intune oder Patch-Management, mit Übersicht über den Patchstand",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. zentrales Werkzeug wie WSUS, Intune oder Patch-Management, mit Übersicht über den Patchstand",
         "punkte": 2
        },
        {
-        "text": "Updates zuerst auf Testgeräten, dann gestaffelt in festen Wartungsfenstern verteilen",
+        "text": "je ein richtiger Schritt mit Beschreibung, z. B. Updates zuerst auf Testgeräten, dann gestaffelt in festen Wartungsfenstern verteilen",
         "punkte": 2
        }
       ]
@@ -13680,7 +13686,7 @@
       "nr": "i",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Aufwand für die erste Prüfung und Aktualisierung aller PCs in Stunden."
+       "Berechnen Sie den Aufwand für die erste Prüfung und Aktualisierung aller PCs in Stunden (eine Nachkommastelle)."
       ],
       "punkte": 2,
       "antwort": {
@@ -14025,7 +14031,7 @@
       "nr": "b",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie je ein sicheres Verfahren für HDDs und für SSDs."
+       "Erläutern Sie für die beiden Laufwerksarten HDD und SSD je ein sicheres Verfahren."
       ],
       "punkte": 4,
       "angaben": 2,
