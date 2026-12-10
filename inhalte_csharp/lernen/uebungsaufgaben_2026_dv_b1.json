@@ -6886,6 +6886,6702 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dv_b1_u685",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 685,
+   "firma": "Fernwärme Kreisstadt Ohlenburg",
+   "ausgangssituation": [
+    "Die Fernwärme Kreisstadt Ohlenburg stellt Daten der Heizzentrale über einen OPC-UA-Server (Port 4840) bereit.",
+    "Sicherheitsvorgaben: nur Sicherheitsmodus SignAndEncrypt, nur vertraute Client-Zertifikate, keine anonyme Anmeldung, nur die Rolle „leitwarte“ darf Sollwerte schreiben."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testprotokoll vom 02.11.2026",
+     "spalten": [
+      "Test",
+      "Fall",
+      "Erwartet",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "OS-1",
+       "Verbindung mit Modus None",
+       "abgelehnt",
+       "aufgebaut"
+      ],
+      [
+       "OS-2",
+       "Modus Sign",
+       "abgelehnt",
+       "abgelehnt"
+      ],
+      [
+       "OS-3",
+       "SignAndEncrypt, Zertifikat nicht vertraut",
+       "abgelehnt",
+       "abgelehnt"
+      ],
+      [
+       "OS-4",
+       "SignAndEncrypt, vertraut, anonym",
+       "abgelehnt",
+       "abgelehnt"
+      ],
+      [
+       "OS-5",
+       "Benutzer leitwarte schreibt Sollwert",
+       "erlaubt",
+       "erlaubt"
+      ],
+      [
+       "OS-6",
+       "Benutzer anzeige schreibt Sollwert",
+       "abgelehnt",
+       "erlaubt"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherheit des OPC-UA-Servers der Heizzentrale",
+    "punkte": 25,
+    "einleitung": [
+     "Anlage 1 zeigt das Testprotokoll vom 02.11.2026. Das Serverzertifikat ist gültig bis 31.03.2027. Das Monitoring soll 90 Tage vor Ablauf warnen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Bewertung jedes Tests (bestanden oder nicht bestanden)."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Test",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "OS-1",
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OS-2",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OS-3",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OS-4",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OS-5",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "OS-6",
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "OS-2 bis OS-5 sind bestanden. OS-1 und OS-6 sind nicht bestanden."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gefahr der beiden Abweichungen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "OS-1: Der Server bietet noch einen Endpunkt ohne Sicherheit an. Dann können Daten mitgelesen und Befehle ohne Signatur gefälscht werden.",
+       "OS-6: Ein Benutzer mit reiner Anzeigerolle kann Sollwerte ändern. Das verletzt das Prinzip der geringsten Rechte und kann die Wärmeversorgung stören. Beide Abweichungen sind schwerwiegend, der Server darf so nicht abgenommen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "OS-1: Endpunkt ohne Sicherheit, Daten können mitgelesen und Befehle ohne Signatur gefälscht werden",
+        "punkte": 3
+       },
+       {
+        "text": "OS-6: Anzeigerolle kann Sollwerte ändern, verletzt geringste Rechte, kann die Wärmeversorgung stören; Abnahme so nicht möglich",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die beiden Abweichungen behoben werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "In der Serverkonfiguration den Endpunkt mit Modus None entfernen, sodass nur SignAndEncrypt mit einem aktuellen Verfahren angeboten wird.",
+       "In der Rechtevergabe der Rolle „anzeige“ das Schreibrecht auf die Sollwertknoten entziehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Endpunkt mit Modus None entfernen, nur SignAndEncrypt mit aktuellem Verfahren anbieten",
+        "punkte": 2
+       },
+       {
+        "text": "Rolle „anzeige“ das Schreibrecht auf die Sollwertknoten entziehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welche Tests nach der Behebung zu wiederholen sind."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Danach werden OS-1 und OS-6 wiederholt und als Regressionstest auch OS-2 bis OS-5, weil die Änderungen die Endpunkte und Rechte betreffen. Der neue Konfigurationsstand wird gesichert und dokumentiert."
+      ],
+      "hinweise": [
+       {
+        "text": "OS-1 und OS-6, dazu OS-2 bis OS-5 als Regressionstest, weil Endpunkte und Rechte geändert wurden; neuen Stand sichern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ea",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Restlaufzeit des Zertifikats am Testtag in Tagen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Tage",
+       "ergebnis": 149,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "vom 02.11.2026 bis zum 31.03.2027: 28 + 31 + 31 + 28 + 31 = 149 Tage"
+      ],
+      "hinweise": [
+       {
+        "text": "Tage je Monat richtig, Februar 2027 mit 28 Tagen",
+        "punkte": 1
+       },
+       {
+        "text": "Restmonat November richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "eb",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie das Datum der Warnung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "30.12.2026",
+        "31.12.2026",
+        "01.01.2027",
+        "02.01.2027"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "90 Tage vor dem 31.03.2027 ist der 31.12.2026."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ein abgelaufenes Zertifikat im Betrieb ein Problem ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Läuft das Zertifikat ab, lehnen die Clients die Verbindung ab. Leitwarte und Datenauswertung verlieren dann die Daten der Heizzentrale. Deshalb wird die Erneuerung früh geplant und getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "Clients lehnen die Verbindung ab, Leitwarte und Auswertung verlieren die Daten; Erneuerung früh planen und testen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u686",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 686,
+   "firma": "Solarpark Heideblick",
+   "ausgangssituation": [
+    "Im Solarpark Heideblick fragt ein Datenlogger fünf Wechselrichter über eine RS-485-Linie per Modbus RTU ab. Eingestellt sind 19 200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit, also 11 Bit je Zeichen. Der Logger steht am Anfang der Linie, WR5 am Ende.",
+    "Ein Empfänger erkennt die Pegel laut Norm sicher ab einer Differenzspannung von 0,2 V."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messungen bei der Inbetriebnahme",
+     "spalten": [
+      "Gerät",
+      "Bitbreite",
+      "Differenzspannung",
+      "Abschluss 120 Ω",
+      "Antwort"
+     ],
+     "zeilen": [
+      [
+       "WR1",
+       "52 µs",
+       "2,1 V",
+       "aus",
+       "ja"
+      ],
+      [
+       "WR2",
+       "52 µs",
+       "1,6 V",
+       "ein",
+       "ja"
+      ],
+      [
+       "WR3",
+       "104 µs",
+       "1,4 V",
+       "aus",
+       "nein"
+      ],
+      [
+       "WR4",
+       "52 µs",
+       "0,9 V",
+       "ein",
+       "ja"
+      ],
+      [
+       "WR5",
+       "52 µs",
+       "0,15 V",
+       "ein",
+       "manchmal"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "RS-485-Linie der Wechselrichter",
+    "punkte": 27,
+    "einleitung": [
+     "Anlage 1 zeigt die Messungen bei der Inbetriebnahme. Die Bitbreite bei WR3 wurde an einer Statusmeldung gemessen, die das Gerät nach dem Einschalten sendet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Bitdauer in µs. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µs",
+       "ergebnis": 52.08,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 / 19 200 Bit/s = 52,08 µs"
+      ],
+      "hinweise": [
+       {
+        "text": "Kehrwert der Übertragungsrate",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer eines Zeichens in µs."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µs",
+       "ergebnis": 572.92,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "11 / 19 200 Bit/s = 572,92 µs"
+      ],
+      "hinweise": [
+       {
+        "text": "11 Bit je Zeichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer einer Anfrage mit 8 Byte in ms."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 4.58,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 · 572,92 µs = 4,58 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "8 Zeichen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ruhezeit von 3,5 Zeichen zwischen zwei Telegrammen in ms."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 2.01,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3,5 · 572,92 µs = 2,01 ms; der Logger muss nach jeder Antwort mindestens 2,01 ms warten"
+      ],
+      "hinweise": [
+       {
+        "text": "3,5 Zeichendauern",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jedes Gerät, ob Bitbreite und Pegel in Ordnung sind (ja oder nein)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Gerät",
+        "in Ordnung"
+       ],
+       "zeilen": [
+        [
+         "WR1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "WR2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "WR3",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "WR4",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "WR5",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WR1, WR2 und WR4 arbeiten mit der richtigen Bitbreite und ausreichendem Pegel. WR3 hat die falsche Bitbreite, WR5 zu wenig Pegel."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache des Fehlers bei WR3."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "WR3 sendet mit 104 µs, das entspricht 1 / 104 µs = etwa 9 600 Bit/s. Er ist auf eine falsche Übertragungsrate eingestellt und versteht die Anfragen nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "104 µs entspricht etwa 9 600 Bit/s",
+        "punkte": 2
+       },
+       {
+        "text": "falsche Übertragungsrate eingestellt, versteht die Anfragen nicht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache des Fehlers bei WR5."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei WR5 liegt die Differenzspannung mit 0,15 V unter der Schwelle von 0,2 V, die Pegel werden nicht sicher erkannt.",
+       "Ursache: Abschlusswiderstände sind auch bei WR2 und WR4 in der Mitte der Linie eingeschaltet. Sie belasten den Sender zusätzlich und senken den Pegel am Ende."
+      ],
+      "hinweise": [
+       {
+        "text": "0,15 V liegt unter 0,2 V, Pegel werden nicht sicher erkannt",
+        "punkte": 1
+       },
+       {
+        "text": "Abschlusswiderstände auch bei WR2 und WR4 in der Mitte eingeschaltet, belasten den Sender und senken den Pegel am Ende",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Behebung beider Fehler."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "WR3 auf 19 200 Bit/s, 8 Datenbits, gerade Parität und 1 Stoppbit einstellen.",
+       "Abschluss nur an den beiden Enden der Linie setzen, also am Logger und an WR5, bei WR2 und WR4 ausschalten."
+      ],
+      "hinweise": [
+       {
+        "text": "WR3 auf 19 200 Bit/s, 8 Datenbits, gerade Parität, 1 Stoppbit einstellen",
+        "punkte": 2
+       },
+       {
+        "text": "Abschluss nur an den Enden (Logger und WR5), bei WR2 und WR4 ausschalten",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Nachtest und Dokumentation."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Nachtest: Bitbreite und Differenzspannung an allen Geräten erneut messen, Sollwert über 0,2 V mit Reserve. Den Logger 24 Stunden laufen lassen und Zeitüberschreitungen je Gerät zählen.",
+       "Dokumentation: Schnittstelleneinstellungen je Gerät, Lage der Abschlüsse im Linienplan, Messwerte vor und nach der Behebung, Datum und Prüfer."
+      ],
+      "hinweise": [
+       {
+        "text": "Bitbreite und Differenzspannung an allen Geräten erneut messen (über 0,2 V mit Reserve), Logger 24 Stunden laufen lassen, Zeitüberschreitungen je Gerät zählen",
+        "punkte": 2
+       },
+       {
+        "text": "Schnittstelleneinstellungen je Gerät, Lage der Abschlüsse im Linienplan, Messwerte vorher und nachher, Datum, Prüfer dokumentieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u687",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 687,
+   "firma": "Hotel Seeblick",
+   "ausgangssituation": [
+    "Im Hotel Seeblick wurde die Regelung der Vorlauftemperatur für die Heizung erneuert. Es wird ein PI-Regler eingesetzt. Für die Abnahme wurde der Sollwert sprunghaft von 50 °C auf 60 °C erhöht.",
+    "Abnahmekriterien: Überschwingen höchstens 10 % der Sprunghöhe, Ausregelzeit in das Band ±1 K höchstens 15 Minuten."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufzeichnung der Vorlauftemperatur",
+     "spalten": [
+      "Zeit",
+      "Vorlauf"
+     ],
+     "zeilen": [
+      [
+       "0 min",
+       "50,0 °C"
+      ],
+      [
+       "2 min",
+       "55,8 °C"
+      ],
+      [
+       "4 min",
+       "61,9 °C"
+      ],
+      [
+       "6 min",
+       "63,2 °C"
+      ],
+      [
+       "8 min",
+       "61,8 °C"
+      ],
+      [
+       "12 min",
+       "59,3 °C"
+      ],
+      [
+       "16 min",
+       "61,4 °C"
+      ],
+      [
+       "22 min",
+       "60,6 °C"
+      ],
+      [
+       "26 min",
+       "60,3 °C"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sprungtest am Vorlaufregler",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Aufzeichnung der Vorlauftemperatur."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Überschwingen in Kelvin."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "K",
+       "ergebnis": 3.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "63,2 − 60,0 = 3,2 K"
+      ],
+      "hinweise": [
+       {
+        "text": "Höchstwert minus Sollwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie das Überschwingen in Prozent der Sprunghöhe."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 32,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 25,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 2,5 K."
+      },
+      "loesung": [
+       "Sprunghöhe 60 − 50 = 10 K",
+       "3,2 / 10 · 100 % = 32 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Sprunghöhe 10 K",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie aus der Aufzeichnung, in welchem Zeitraum die Ausregelzeit liegt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "unter 12 Minuten",
+        "zwischen 12 und 16 Minuten",
+        "zwischen 16 und 22 Minuten",
+        "über 22 Minuten"
+       ],
+       "richtig": [
+        2
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei 16 min liegt der Wert mit 61,4 °C noch außerhalb des Bandes von 59 bis 61 °C. Ab 22 min bleiben die Werte im Band. Die Ausregelzeit liegt zwischen 16 und 22 Minuten."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie für beide Kriterien, ob sie erfüllt sind."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Erlaubt sind 10 %, also 1 K; mit 3,2 K (32 %) ist das Kriterium nicht erfüllt.",
+       "Die Ausregelzeit liegt zwischen 16 und 22 Minuten und damit über 15 Minuten, auch dieses Kriterium ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "Überschwingen nicht erfüllt: 32 % statt höchstens 10 % (1 K)",
+        "punkte": 3
+       },
+       {
+        "text": "Ausregelzeit nicht erfüllt: über 15 Minuten",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Verstärkung des PI-Reglers verändert werden sollte, und warum."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Starkes Überschwingen und langes Pendeln zeigen, dass der Regler zu kräftig eingreift. Die Verstärkung wird verkleinert, damit der Regler auf die Abweichung weniger heftig reagiert."
+      ],
+      "hinweise": [
+       {
+        "text": "starkes Überschwingen und Pendeln: Regler greift zu kräftig ein",
+        "punkte": 1
+       },
+       {
+        "text": "Verstärkung verkleinern, damit er weniger heftig auf die Abweichung reagiert",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie die Nachstellzeit verändert werden sollte, und warum."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Nachstellzeit wird vergrößert, damit der I-Anteil langsamer aufsummiert und nicht über das Ziel hinausschiebt. Die Änderungen erfolgen in kleinen Schritten mit jeweils einem neuen Sprungtest."
+      ],
+      "hinweise": [
+       {
+        "text": "Nachstellzeit vergrößern, I-Anteil summiert langsamer und schiebt nicht über das Ziel",
+        "punkte": 2
+       },
+       {
+        "text": "Änderungen in kleinen Schritten mit je einem neuen Sprungtest",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Randbedingungen, die beim Sprungtest dokumentiert werden müssen."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Außentemperatur",
+       "Wärmebedarf des Hauses",
+       "Stellung des Mischers vor dem Sprung",
+       "Reglerparameter",
+       "Programmstand",
+       "Messintervall und Messort des Fühlers"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Wiederholung des Tests abläuft."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Wiederholung findet unter möglichst gleichen Bedingungen statt, sonst sind die Ergebnisse nicht vergleichbar. Jeder Versuch wird mit Parametern, Kurve und Bewertung festgehalten, die endgültigen Parameter werden in der Anlagendokumentation eingetragen."
+      ],
+      "hinweise": [
+       {
+        "text": "unter möglichst gleichen Bedingungen, sonst nicht vergleichbar; jeder Versuch mit Parametern, Kurve und Bewertung festgehalten, endgültige Parameter in die Anlagendokumentation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u688",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 688,
+   "firma": "Gesamtschule Am Mühlbach",
+   "ausgangssituation": [
+    "Die Gesamtschule Am Mühlbach erhält eine neue Gebäudeautomation für Heizung, Lüftung, Licht und die Meldungen der Brandschutzklappen.",
+    "Vereinbarte Mängelklassen: A = Sicherheit betroffen oder Nutzung nicht möglich, B = Funktion eingeschränkt, C = geringfügig. Abnahmekriterium: mindestens 95 % der Testfälle bestanden und kein Mangel der Klasse A offen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mängel der ersten Abnahmeprüfung",
+     "spalten": [
+      "Mangel",
+      "Beschreibung"
+     ],
+     "zeilen": [
+      [
+       "M1",
+       "Stellung der Brandschutzklappen wird in der Leitzentrale nicht angezeigt"
+      ],
+      [
+       "M2 bis M7",
+       "Zeitprogramme der Lüftung in sechs Klassenräumen falsch"
+      ],
+      [
+       "M8",
+       "Rechtschreibfehler in einem Bedienbild"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Abnahme der Gebäudeautomation nach Mängelklassen",
+    "punkte": 25,
+    "einleitung": [
+     "Erste Abnahmeprüfung: 120 Testfälle, davon 112 bestanden. Jeder Mangel entspricht genau einem nicht bestandenen Testfall (Anlage 1).",
+     "Nach der Nachbesserung sind M1 und M2 bis M6 behoben und bestanden. M7 und M8 sind noch offen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ordnen Sie die Mängel den Klassen A, B oder C zu."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Mangel",
+        "Klasse"
+       ],
+       "zeilen": [
+        [
+         "M1",
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M2 bis M7",
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "M8",
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "M1 Klasse A, M2 bis M7 Klasse B (Lüftung läuft, aber zu falschen Zeiten), M8 Klasse C (Funktion nicht betroffen)."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Zuordnung von M1."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlt die Rückmeldung der Brandschutzklappen, erkennt die Leitzentrale nicht, ob eine Klappe im Brandfall geschlossen ist. Das betrifft die Sicherheit der Menschen im Gebäude."
+      ],
+      "hinweise": [
+       {
+        "text": "ohne Rückmeldung erkennt die Leitzentrale nicht, ob eine Klappe im Brandfall geschlossen ist: Sicherheit der Menschen betroffen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Quote bestandener Testfälle vor der Nachbesserung. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 93.33,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "112 / 120 · 100 % = 93,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "bestandene durch alle Testfälle",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Entscheidung über die Abnahme vor der Nachbesserung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das liegt unter 95 % und M1 der Klasse A ist offen, die Abnahme wird verweigert."
+      ],
+      "hinweise": [
+       {
+        "text": "Abnahme verweigert: 93,33 % unter 95 % und M1 der Klasse A offen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Quote nach der Nachbesserung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 98.33,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "112 + 6 = 118 bestanden",
+       "118 / 120 · 100 % = 98,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "sechs behobene Mängel addiert",
+        "punkte": 1
+       },
+       {
+        "text": "Quote richtig",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Entscheidung über die Abnahme nach der Nachbesserung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Quote ist erfüllt und kein A-Mangel ist mehr offen. Die Abnahme kann erklärt werden, M7 und M8 werden als Restmängel aufgenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "Abnahme kann erklärt werden: Quote erfüllt, kein A-Mangel offen; M7 und M8 als Restmängel",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Inhalte eines Abnahmeprotokolls."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Projekt und Anlage, Datum",
+       "Teilnehmer beider Seiten",
+       "geprüfte Unterlagen und Programmstände",
+       "Liste der Testfälle mit Ergebnis",
+       "festgestellte Mängel mit Klasse",
+       "Erklärung der Abnahme oder Verweigerung",
+       "Unterschriften"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die offenen Mängel im Abnahmeprotokoll behandelt werden."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Offene Mängel werden als Restmängelliste mit Beschreibung, Verantwortlichem und Frist zur Behebung geführt.",
+       "Ihre Behebung wird später durch einen Nachtest bestätigt und im Protokoll nachgetragen."
+      ],
+      "hinweise": [
+       {
+        "text": "Restmängelliste mit Beschreibung, Verantwortlichem und Frist",
+        "punkte": 2
+       },
+       {
+        "text": "Behebung später durch Nachtest bestätigen und im Protokoll nachtragen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u689",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 689,
+   "firma": "Paketzentrum Kreuzhof",
+   "ausgangssituation": [
+    "Im Paketzentrum Kreuzhof sollen in einer Nacht die Firmware der Barcodeleser und das Programm der Weichensteuerung aktualisiert werden. Das Wartungsfenster dauert 120 Minuten, die Aktualisierung selbst braucht 45 Minuten. Danach muss die Anlage für die Frühschicht freigegeben werden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vorhandene Regressionstests",
+     "spalten": [
+      "Test",
+      "Inhalt",
+      "Risiko",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "R1",
+       "Lesequote der Barcodeleser, Stichprobe",
+       "hoch",
+       "20 min"
+      ],
+      [
+       "R2",
+       "Ansteuerung der Weichen zur Zielrutsche",
+       "hoch",
+       "25 min"
+      ],
+      [
+       "R3",
+       "Störmeldung an den Leitstand",
+       "mittel",
+       "10 min"
+      ],
+      [
+       "R4",
+       "Not-Halt der Bänder, Funktionsprüfung",
+       "hoch",
+       "15 min"
+      ],
+      [
+       "R5",
+       "Export der Tagesstatistik",
+       "niedrig",
+       "15 min"
+      ],
+      [
+       "R6",
+       "Zeitsynchronisation der Leser",
+       "mittel",
+       "5 min"
+      ],
+      [
+       "R7",
+       "Sprachumschaltung der Bedienoberfläche",
+       "niedrig",
+       "10 min"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Regressionstests im Wartungsfenster",
+    "punkte": 28,
+    "einleitung": [
+     "Anlage 1 zeigt die vorhandenen Regressionstests."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die verfügbare Testzeit."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 min − 45 min = 75 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Aktualisierung abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Dauer aller Tests."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 100,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 25 + 10 + 15 + 15 + 5 + 10 = 100 min"
+      ],
+      "hinweise": [
+       {
+        "text": "alle sieben Tests addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob alle Tests in das Fenster passen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "100 min sind 25 Minuten mehr als verfügbar, nicht alle Tests passen in das Fenster."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, 100 min sind 25 Minuten mehr als die verfügbaren 75 min",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Wählen Sie die Tests nach Risiko aus, sodass die verfügbare Zeit nicht überschritten wird. Ergänzen Sie für jeden Test ja (wird ausgeführt) oder nein."
+      ],
+      "punkte": 7,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Test",
+        "ausführen"
+       ],
+       "zeilen": [
+        [
+         "R1",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R2",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R3",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R4",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R5",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R6",
+         {
+          "loesung": [
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "R7",
+         {
+          "loesung": [
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Ausgeführt: R1, R2, R4 (hohes Risiko) und R3, R6 (mittleres Risiko). Nicht ausgeführt: R5 und R7 (geringes Risiko)."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie Ihre Auswahl."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zuerst die Tests mit hohem Risiko: R1, R2 und R4. Sie prüfen das Sortieren selbst und die Sicherheit der Beschäftigten.",
+       "Danach die Tests mit mittlerem Risiko R3 und R6, denn ohne Störmeldungen und richtige Zeitstempel ist der Betrieb kaum zu überwachen. R5 und R7 haben geringes Risiko und betreffen den Paketfluss nicht."
+      ],
+      "hinweise": [
+       {
+        "text": "R1, R2, R4 zuerst: hohes Risiko, prüfen das Sortieren selbst und die Sicherheit der Beschäftigten",
+        "punkte": 3
+       },
+       {
+        "text": "R3 und R6: ohne Störmeldungen und richtige Zeitstempel ist der Betrieb kaum zu überwachen; R5, R7 gering, betreffen den Paketfluss nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtdauer der ausgewählten Tests."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 75,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "20 + 25 + 15 = 60 min, dazu 10 + 5 = 15 min, zusammen 75 min; das Fenster ist genau ausgeschöpft"
+      ],
+      "hinweise": [
+       {
+        "text": "Dauern der ausgewählten Tests addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie mit den nicht ausgeführten Tests umgegangen wird und welche Rückfallmöglichkeit vor dem Update vorbereitet sein muss."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "R5 und R7 werden im Testprotokoll als „verschoben“ geführt und in der folgenden Nacht oder tagsüber ohne Eingriff in den Betrieb nachgeholt. Die Freigabe für die Frühschicht nennt diese Einschränkung.",
+       "Vor dem Update werden alte Firmware, Programm und Konfiguration gesichert. Ein Rückfallplan legt fest, ab welchem Fehler zurückgespielt wird und wie lange das dauert.",
+       "Weil das Fenster mit den Tests ganz ausgeschöpft ist, bleibt keine Reserve. Schlägt R1, R2 oder R4 fehl, wird sofort abgebrochen und der alte Stand zurückgespielt, statt weiter zu testen."
+      ],
+      "hinweise": [
+       {
+        "text": "R5 und R7 im Testprotokoll als „verschoben“, später ohne Eingriff in den Betrieb nachholen, Freigabe nennt die Einschränkung",
+        "punkte": 2
+       },
+       {
+        "text": "vorher alte Firmware, Programm und Konfiguration sichern; Rückfallplan legt fest, ab welchem Fehler zurückgespielt wird und wie lange das dauert",
+        "punkte": 2
+       },
+       {
+        "text": "keine Reserve im Fenster: schlägt R1, R2 oder R4 fehl, sofort abbrechen und alten Stand zurückspielen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u690",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 690,
+   "firma": "Biogas Moorwiesen",
+   "ausgangssituation": [
+    "Die Biogas Moorwiesen überwacht ihr Technikgebäude mit zwei Methan-Messköpfen. Anzeige in Prozent der unteren Explosionsgrenze (UEG), vereinfacht angenommen liegt die UEG von Methan bei 4,4 Vol.-%. Voralarm bei 20 % UEG, Hauptalarm bei 40 % UEG.",
+    "Die Alarme gehen an die Steuerung, die Lüfter einschaltet, und per Netz an die Leitwarte."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis der Prüfung mit Prüfgas",
+     "spalten": [
+      "Messkopf",
+      "Endanzeige",
+      "Zeit bis 90 % des Sollwerts",
+      "Meldung Leitwarte"
+     ],
+     "zeilen": [
+      [
+       "G1",
+       "47 % UEG",
+       "18 s",
+       "Voralarm und Hauptalarm"
+      ],
+      [
+       "G2",
+       "41 % UEG",
+       "nicht erreicht",
+       "nur Voralarm"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Gaswarnanlage mit Prüfgas prüfen",
+    "punkte": 22,
+    "einleitung": [
+     "Bei der jährlichen Prüfung wird Prüfgas mit 2,2 Vol.-% Methan aufgegeben. Zulässig: Anzeige ±5 % UEG vom Sollwert, Einstellzeit t90 höchstens 30 s. Anlage 1 zeigt das Ergebnis."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert der Anzeige für das Prüfgas in % UEG."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "% UEG",
+       "ergebnis": 50,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2,2 Vol.-% / 4,4 Vol.-% · 100 % = 50 % UEG; zulässig 45 bis 55 % UEG"
+      ],
+      "hinweise": [
+       {
+        "text": "Prüfgas auf die UEG bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Wert, der für t90 erreicht werden muss."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "% UEG",
+       "ergebnis": 45,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 54,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 60 % UEG."
+      },
+      "loesung": [
+       "0,9 · 50 % UEG = 45 % UEG"
+      ],
+      "hinweise": [
+       {
+        "text": "90 % des Sollwerts",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Bewertung von G1 und G2."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "G1 zeigt 47 % UEG und erreicht 45 % UEG nach 18 s, G1 ist bestanden.",
+       "G2 zeigt nur 41 % UEG und erreicht 45 % UEG gar nicht, G2 ist nicht bestanden. Der Messkopf ist vermutlich gealtert oder vergiftet und muss justiert oder getauscht werden."
+      ],
+      "hinweise": [
+       {
+        "text": "G1 bestanden: 47 % UEG im zulässigen Bereich, 45 % UEG nach 18 s",
+        "punkte": 3
+       },
+       {
+        "text": "G2 nicht bestanden: 41 % UEG außerhalb, t90-Wert nie erreicht; vermutlich gealtert oder vergiftet, justieren oder tauschen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Fehlen des Hauptalarms von G2 in der Leitwarte auf einen weiteren Fehler hinweist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei 41 % UEG müsste die Auswerteeinheit den Hauptalarm auslösen. Dass er in der Leitwarte fehlt, deutet auf einen Fehler in der Meldekette hin."
+      ],
+      "hinweise": [
+       {
+        "text": "bei 41 % UEG müsste die Auswerteeinheit den Hauptalarm (ab 40 %) auslösen; Fehlen deutet auf einen Fehler in der Meldekette",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vermutungen zur Ursache des fehlenden Hauptalarms."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "falsche Alarmschwelle für G2 in der Auswerteeinheit",
+       "Weitergabe des Hauptalarms von G2 an Steuerung oder Leitwarte falsch zugeordnet"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Prüfungen eine sachkundige Person an der Gaswarnanlage vornimmt und welche Prüfungen der Meldekette Ihre Aufgabe sind."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Gaswarnanlage ist eine Sicherheitseinrichtung. Kalibrierung, Justierung, Schwellen und Freigabe übernimmt eine sachkundige Person nach Herstellervorgabe, der Mangel an G2 wird sofort gemeldet und dokumentiert.",
+       "Ihre Aufgabe ist die Prüfung der Weitergabe an Steuerung und Leitwarte."
+      ],
+      "hinweise": [
+       {
+        "text": "sachkundige Person: Kalibrierung, Justierung, Schwellen und Freigabe nach Herstellervorgabe; Mangel an G2 sofort melden",
+        "punkte": 2
+       },
+       {
+        "text": "eigene Aufgabe: Weitergabe der Alarme an Steuerung und Leitwarte prüfen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie zwei Testfälle für die Meldekette mit erwartetem Ergebnis."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Testfall 1: Hauptalarm von G2 auslösen. Erwartet: Meldung „Hauptalarm G2“ mit Zeitstempel in der Leitwarte und Lüfter ein.",
+       "Testfall 2: Netzverbindung zur Leitwarte trennen. Erwartet: Die örtliche Alarmierung und die Lüfter arbeiten weiter, die Leitwarte meldet Kommunikationsstörung."
+      ],
+      "hinweise": [
+       {
+        "text": "Hauptalarm von G2 auslösen: Meldung „Hauptalarm G2“ mit Zeitstempel in der Leitwarte und Lüfter ein",
+        "punkte": 2
+       },
+       {
+        "text": "Netzverbindung zur Leitwarte trennen: örtliche Alarmierung und Lüfter arbeiten weiter, Leitwarte meldet Kommunikationsstörung",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u691",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 691,
+   "firma": "Golfclub Birkenmoor",
+   "ausgangssituation": [
+    "Der Golfclub Birkenmoor bekommt eine neue Bewässerungssteuerung für 8 Zonen. Vor dem Einbau wird die echte Steuerung an einen Prüfstand angeschlossen. Ein Rechner simuliert Ventile, Durchflussmesser, Bodenfeuchte, Regenmelder und den Füllstand des Speicherteichs und gibt die Signale über echte Ein- und Ausgänge an die Steuerung.",
+    "Vorgaben: Jede Zone wird nachts 45 Minuten mit 12 m³/h bewässert, immer nur eine Zone gleichzeitig. Rohrbruch: Durchfluss über 12 m³/h + 10 % länger als 30 s, dann Ventil zu und Meldung. Bei Regenmelder ein entfällt die Bewässerung. Nutzbarer Vorrat im Speicherteich in der Testnacht: 60 m³."
+   ],
+   "aufgabe": {
+    "titel": "Bewässerungssteuerung am HiL-Prüfstand",
+    "punkte": 26,
+    "einleitung": [
+     "Sie planen die Tests am Prüfstand."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Unterschied zwischen Software-in-the-Loop, Hardware-in-the-Loop und einem Test an der fertigen Anlage."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Bei Software-in-the-Loop läuft das Steuerungsprogramm in einer Simulation auf dem Rechner, ohne echte Steuerung.",
+       "Bei Hardware-in-the-Loop arbeitet die echte Steuerung mit echten Ein- und Ausgängen, nur die Anlage wird simuliert.",
+       "Beim Test an der fertigen Anlage sind Steuerung und Anlage echt."
+      ],
+      "hinweise": [
+       {
+        "text": "SiL: Steuerungsprogramm läuft in einer Simulation auf dem Rechner, ohne echte Steuerung",
+        "punkte": 2
+       },
+       {
+        "text": "HiL: echte Steuerung mit echten Ein- und Ausgängen, nur die Anlage simuliert",
+        "punkte": 2
+       },
+       {
+        "text": "fertige Anlage: Steuerung und Anlage echt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Vorteile des Prüfstands."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehlerfälle wie Rohrbruch gefahrlos und ohne Wasserverlust auslösen",
+       "Tests wiederholbar und schon vor der Bauzeit möglich"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Durchflussgrenze für die Rohrbrucherkennung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m³/h",
+       "ergebnis": 13.2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "12 m³/h · 1,1 = 13,2 m³/h"
+      ],
+      "hinweise": [
+       {
+        "text": "10 % aufgeschlagen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie das erwartete Ergebnis der Grenzwerttests (Meldung Rohrbruch oder keine Meldung)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Durchfluss",
+        "Dauer",
+        "erwartet"
+       ],
+       "zeilen": [
+        [
+         "13,1 m³/h",
+         "31 s",
+         {
+          "loesung": [
+           "keine Meldung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "13,2 m³/h",
+         "31 s",
+         {
+          "loesung": [
+           "keine Meldung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "13,3 m³/h",
+         "31 s",
+         {
+          "loesung": [
+           "Meldung",
+           "Meldung Rohrbruch",
+           "Ventil zu und Meldung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "14,0 m³/h",
+         "29 s",
+         {
+          "loesung": [
+           "keine Meldung"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "14,0 m³/h",
+         "31 s",
+         {
+          "loesung": [
+           "Meldung",
+           "Meldung Rohrbruch",
+           "Ventil zu und Meldung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "13,1 und 13,2 m³/h: keine Meldung, weil die Vorgabe „über 13,2“ verlangt. 13,3 m³/h: Ventil zu und Meldung Rohrbruch.",
+       "Zeittests mit 14,0 m³/h: 29 s keine Meldung, 31 s Meldung."
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Wasserbedarf einer Nacht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m³",
+       "ergebnis": 72,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 Zonen · 12 m³/h · 0,75 h = 72 m³"
+      ],
+      "hinweise": [
+       {
+        "text": "45 Minuten als 0,75 h",
+        "punkte": 1
+       },
+       {
+        "text": "alle 8 Zonen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Vorrat im Speicherteich reicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Vorrat von 60 m³ reicht nicht, es fehlen 12 m³."
+      ],
+      "hinweise": [
+       {
+        "text": "nein, 60 m³ reichen für 72 m³ nicht, es fehlen 12 m³",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie einen Testfall zum knappen Vorrat mit erwartetem Ergebnis."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Speicherteich in der Simulation mit 60 m³ starten. Erwartet: Die Steuerung erkennt den Mangel, bewässert nach festgelegter Priorität, zum Beispiel Grüns zuerst, und meldet die nicht bewässerten Zonen, statt die Pumpe trocken laufen zu lassen."
+      ],
+      "hinweise": [
+       {
+        "text": "Speicherteich in der Simulation mit 60 m³ starten",
+        "punkte": 1
+       },
+       {
+        "text": "erwartet: Mangel erkannt, Bewässerung nach Priorität (z. B. Grüns zuerst), Meldung der nicht bewässerten Zonen, kein Trockenlauf der Pumpe",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Grenzen des Prüfstands."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Druckstöße, echte Streuung der Sensoren, Verschmutzung und Funkstörungen bildet der Prüfstand nur vereinfacht ab, deshalb folgt ein Test an der Anlage."
+      ],
+      "hinweise": [
+       {
+        "text": "Druckstöße, Streuung der Sensoren, Verschmutzung, Funkstörungen nur vereinfacht; deshalb folgt ein Test an der Anlage",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u692",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 692,
+   "firma": "Messe Rheinaue",
+   "ausgangssituation": [
+    "Die Messe Rheinaue sammelt Daten von 1 800 Sensoren (Besucherzählung, Raumklima, Licht) über einen MQTT-Broker. Jeder Sensor sendet im Normalbetrieb alle 5 s eine Nachricht mit QoS 1. Bei großen Messen verdreifacht sich die Rate. Vereinfacht angenommen ist jede Nachricht 260 Byte groß einschließlich aller Kopfdaten.",
+    "Anforderung: Der Broker muss das 1,5-Fache der Spitzenlast mit einer Laufzeit p95 von höchstens 200 ms und ohne verworfene Nachrichten schaffen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Ergebnis des Lasttests",
+     "spalten": [
+      "Nachrichten je s",
+      "CPU",
+      "Laufzeit p95",
+      "verworfen"
+     ],
+     "zeilen": [
+      [
+       "500",
+       "18 %",
+       "12 ms",
+       "0"
+      ],
+      [
+       "1 000",
+       "35 %",
+       "25 ms",
+       "0"
+      ],
+      [
+       "1 500",
+       "61 %",
+       "150 ms",
+       "0"
+      ],
+      [
+       "2 000",
+       "97 %",
+       "900 ms",
+       "0,8 %"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Lasttest des MQTT-Brokers auf dem Messegelände",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt das Ergebnis eines Lasttests mit einem Lastgenerator."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nachrichtenrate im Normalbetrieb."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten/s",
+       "ergebnis": 360,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 800 / 5 s = 360 Nachrichten je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Sensoren durch Sendeabstand",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Nachrichtenrate in der Spitze."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten/s",
+       "ergebnis": 1080,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 360 = 1 080 Nachrichten je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "verdreifacht",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die geforderte Testlast."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten/s",
+       "ergebnis": 1620,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,5 · 1 080 = 1 620 Nachrichten je Sekunde"
+      ],
+      "hinweise": [
+       {
+        "text": "1,5-Fache der Spitze",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate bei Spitzenlast in Mbit/s. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 2.25,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1 080 · 260 Byte · 8 bit = 2 246 400 bit/s = 2,25 Mbit/s; für das Netz gering, die Last liegt in der Verarbeitung"
+      ],
+      "hinweise": [
+       {
+        "text": "Byte in bit",
+        "punkte": 1
+       },
+       {
+        "text": "Spitzenrate eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Lasttest die Anforderung nachweist."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Gemessen wurde bei 1 500 und 2 000 Nachrichten je Sekunde, nicht bei 1 620. Bei 1 500 ist die Anforderung erfüllt, bei 2 000 nicht.",
+       "Wie sich der Broker bei 1 620 verhält, ist offen, denn zwischen 61 % und 97 % CPU steigt die Laufzeit stark an. Der Nachweis ist daher nicht erbracht. Es muss gezielt bei 1 620 Nachrichten je Sekunde über längere Zeit gemessen werden."
+      ],
+      "hinweise": [
+       {
+        "text": "gemessen bei 1 500 und 2 000, nicht bei 1 620; bei 1 500 erfüllt, bei 2 000 nicht",
+        "punkte": 3
+       },
+       {
+        "text": "zwischen 61 % und 97 % CPU steigt die Laufzeit stark, Verhalten bei 1 620 offen: Nachweis nicht erbracht, gezielt bei 1 620 länger messen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie der Lasttest verbessert werden muss, damit er realistische Ergebnisse liefert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Der Lastgenerator soll 1 800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße nachbilden, nicht wenige Verbindungen mit hoher Rate.",
+       "Die Last läuft mindestens eine Stunde, damit sich Speicher und Warteschlangen zeigen. Gemessen wird beim Empfänger mit synchronisierten Uhren."
+      ],
+      "hinweise": [
+       {
+        "text": "1 800 einzelne Verbindungen mit echten Topics, QoS 1 und realer Nachrichtengröße statt weniger Verbindungen mit hoher Rate",
+        "punkte": 2
+       },
+       {
+        "text": "mindestens eine Stunde Last, Messung beim Empfänger mit synchronisierten Uhren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Maßnahmen, falls der Broker die Last nicht schafft."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "stärkere Hardware",
+       "Broker im Cluster betreiben",
+       "Daten am Rand bündeln, z. B. Besucherzähler nur bei Änderung senden",
+       "Spitzenrate begrenzen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u693",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 693,
+   "firma": "Elektronikfertigung Lötstelle",
+   "ausgangssituation": [
+    "Die Elektronikfertigung Lötstelle prüft Leiterplatten mit drei Kameras. Jede Kamera liefert Bilder mit 5 Megapixel in Graustufen mit 8 Bit je Pixel, unkomprimiert, 6 Bilder je Sekunde. Alle drei Kameras senden über einen Switch und einen gemeinsamen Uplink mit 1 Gbit/s zum Bildverarbeitungsrechner.",
+    "Am selben Switch hängen auch Profinet-Geräte der Bestückungslinie. Vorgabe der Netzplanung: Ein Uplink darf im Mittel höchstens 70 % ausgelastet sein."
+   ],
+   "aufgabe": {
+    "titel": "Kamerainspektion belastet das Netz",
+    "punkte": 23,
+    "einleitung": [
+     "Messung am Uplink über 30 Minuten: mittlere Auslastung 74 %, verworfene Pakete 0,3 %, im gleichen Zeitraum 5 Profinet-Alarme „Verbindung unterbrochen“."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate einer Kamera in Mbit/s."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 240,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "ein Bild: 5 000 000 Pixel · 1 Byte = 5 000 000 Byte",
+       "5 000 000 Byte · 6 / s · 8 bit = 240 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Bildgröße in Byte",
+        "punkte": 1
+       },
+       {
+        "text": "mit Bildrate und 8 bit multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Datenrate aller drei Kameras."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Mbit/s",
+       "ergebnis": 720,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 600,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 200 Mbit/s je Kamera."
+      },
+      "loesung": [
+       "3 · 240 Mbit/s = 720 Mbit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "drei Kameras",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die rechnerische Auslastung des Uplinks in Prozent."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 72,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 60,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 600 Mbit/s."
+      },
+      "loesung": [
+       "720 Mbit/s / 1 000 Mbit/s · 100 % = 72 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 1 Gbit/s bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "vergleichen",
+      "text": [
+       "Vergleichen Sie die berechnete mit der gemessenen Auslastung und mit der Vorgabe."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Berechnet sind 72 %, gemessen 74 %. Die Differenz erklären Kopfdaten der Protokolle und der übrige Verkehr.",
+       "Die Vorgabe von 70 % ist überschritten."
+      ],
+      "hinweise": [
+       {
+        "text": "berechnet 72 %, gemessen 74 %: Differenz durch Kopfdaten der Protokolle und übrigen Verkehr",
+        "punkte": 2
+       },
+       {
+        "text": "beide über der Vorgabe von 70 %",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die Profinet-Geräte gestört werden."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Die Kameras senden ihre Bilder stoßweise. In diesen Momenten ist der Uplink voll, die Puffer des Switches laufen über und es werden Pakete verworfen.",
+       "Profinet-Rahmen müssen in festen Zeitabständen ankommen. Gehen mehrere hintereinander verloren oder kommen zu spät, läuft die Überwachungszeit ab und die Geräte melden eine Unterbrechung."
+      ],
+      "hinweise": [
+       {
+        "text": "Kameras senden stoßweise, Uplink ist dann voll, Puffer des Switches laufen über, Pakete werden verworfen",
+        "punkte": 3
+       },
+       {
+        "text": "Profinet-Rahmen müssen in festen Abständen ankommen; gehen mehrere verloren oder kommen zu spät, läuft die Überwachungszeit ab",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Lösungen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Kameras und Bildrechner in ein eigenes Netz mit eigenem Switch",
+       "Uplink auf 10 Gbit/s erweitern und Profinet priorisieren"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung des Uplinks, wenn jede Kamera nur 5 Bilder je Sekunde liefert."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 60,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "3 · 5 000 000 Byte · 5 / s · 8 bit = 600 Mbit/s, also 60 %; hält die Vorgabe ein, wenn die Prüfgeschwindigkeit der Linie reicht"
+      ],
+      "hinweise": [
+       {
+        "text": "Bildrate 5 eingesetzt",
+        "punkte": 1
+       },
+       {
+        "text": "auf 1 Gbit/s bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Nachtest nach der Lösung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Auslastung, verworfene Pakete und Profinet-Alarme mindestens eine Schicht lang messen. Bestanden ist der Test bei höchstens 70 % Auslastung und ohne Alarme."
+      ],
+      "hinweise": [
+       {
+        "text": "Auslastung, verworfene Pakete und Profinet-Alarme mindestens eine Schicht lang messen; bestanden bei höchstens 70 % und ohne Alarme",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u694",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 694,
+   "firma": "Futtermittelwerk Kornkammer",
+   "ausgangssituation": [
+    "Das Futtermittelwerk Kornkammer dosiert Rohstoffe mit einer Behälterwaage auf drei Wägezellen. Messbereich 0 bis 2 000 kg.",
+    "Abnahmekriterien: Abweichung an jedem Prüfpunkt höchstens 0,1 % vom Messbereichsendwert, Standardabweichung bei fünf Wiederholungen höchstens 0,5 kg."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Prüfung mit geeichten Prüfgewichten",
+     "spalten": [
+      "Prüfgewicht",
+      "Anzeige"
+     ],
+     "zeilen": [
+      [
+       "0 kg",
+       "0,0 kg"
+      ],
+      [
+       "500 kg",
+       "501,2 kg"
+      ],
+      [
+       "1 000 kg",
+       "1 002,0 kg"
+      ],
+      [
+       "1 500 kg",
+       "1 503,6 kg"
+      ],
+      [
+       "2 000 kg",
+       "2 001,0 kg"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Prüfung der Behälterwaage",
+    "punkte": 30,
+    "einleitung": [
+     "Anlage 1 zeigt die Prüfung mit geeichten Prüfgewichten. Wiederholung mit 1 000 kg: 1 002,0; 1 001,6; 1 002,4; 1 001,8; 1 002,2 kg."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die zulässige Abweichung in kg."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 2,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,1 % von 2 000 kg = 2,0 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "auf den Messbereichsendwert bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Prüfpunkt die Abweichung in kg, in Prozent vom Endwert und die Bewertung."
+      ],
+      "punkte": 12,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Prüfgewicht",
+        "Abweichung in kg",
+        "in % vom Endwert",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "500 kg",
+         {
+          "loesung": [
+           "1,2",
+           "1,2 kg"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,06",
+           "0,06 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 000 kg",
+         {
+          "loesung": [
+           "2,0",
+           "2",
+           "2,0 kg"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,10",
+           "0,10 %",
+           "0,1",
+           "0,1 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 500 kg",
+         {
+          "loesung": [
+           "3,6",
+           "3,6 kg"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,18",
+           "0,18 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2 000 kg",
+         {
+          "loesung": [
+           "1,0",
+           "1",
+           "1,0 kg"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0,05",
+           "0,05 %"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "500 kg: 1,2 kg, 0,06 %, bestanden. 1 000 kg: 2,0 kg, 0,10 %, bestanden, die Grenze ist genau erreicht.",
+       "1 500 kg: 3,6 kg, 0,18 %, nicht bestanden. 2 000 kg: 1,0 kg, 0,05 %, bestanden. Der Nullpunkt stimmt."
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Wiederholung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 1002,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(1 002,0 + 1 001,6 + 1 002,4 + 1 001,8 + 1 002,2) / 5 = 1 002,0 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe durch Anzahl",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Standardabweichung der Wiederholung (Stichprobe). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "kg",
+       "ergebnis": 0.32,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Abweichungen vom Mittel: 0; −0,4; 0,4; −0,2; 0,2 kg",
+       "Summe der Quadrate: 0 + 0,16 + 0,16 + 0,04 + 0,04 = 0,40",
+       "Wurzel aus 0,40 / 4 = 0,32 kg"
+      ],
+      "hinweise": [
+       {
+        "text": "Abweichungen vom Mittelwert",
+        "punkte": 1
+       },
+       {
+        "text": "Quadrate summiert",
+        "punkte": 1
+       },
+       {
+        "text": "durch n − 1 = 4 geteilt und Wurzel gezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Bewertung der Wiederholbarkeit und was die Ergebnisse insgesamt über die Waage aussagen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "0,32 kg liegt unter 0,5 kg, die Wiederholbarkeit ist ausreichend. Die Waage misst also gleichmäßig, aber im mittleren Bereich nicht linear."
+      ],
+      "hinweise": [
+       {
+        "text": "ausreichend, 0,32 kg unter 0,5 kg; Waage misst gleichmäßig, aber im mittleren Bereich nicht linear",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei mögliche Ursachen für das Ergebnis bei 1 500 kg."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Verspannung durch starre Rohr- oder Kabelanschlüsse am Behälter",
+       "eine Wägezelle trägt ungleich",
+       "Linearisierung im Wägeterminal fehlt oder ist falsch eingestellt"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das weitere Vorgehen bis zur Abnahme."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Anschlüsse am Behälter auf Kraftnebenschluss prüfen, Ecklast prüfen und eine Linearisierung mit mehreren Prüfpunkten durchführen.",
+       "Danach die gesamte Prüfung wiederholen, Messwerte, Prüfgewichte und Ergebnis protokollieren und die Abnahme erst bei bestandenen Punkten erklären."
+      ],
+      "hinweise": [
+       {
+        "text": "Anschlüsse auf Kraftnebenschluss prüfen, Ecklast prüfen, Linearisierung mit mehreren Prüfpunkten",
+        "punkte": 2
+       },
+       {
+        "text": "gesamte Prüfung wiederholen, Messwerte, Prüfgewichte, Ergebnis protokollieren; Abnahme erst bei bestandenen Punkten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u695",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 695,
+   "firma": "Kunststofftechnik Rautal",
+   "ausgangssituation": [
+    "Die Kunststofftechnik Rautal meldet, dass eine Spritzgießmaschine mehrmals pro Schicht mit „Peripherie ausgefallen“ stehen bleibt. Profinet arbeitet mit 2 ms Zykluszeit.",
+    "Nach einem achtstündigen Testlauf liest der Techniker die Portzähler des Switches aus (Anlage 1). Die Ausfälle an P7 treten fast nur beim Einspritzen auf, wenn der Antrieb mit voller Leistung läuft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Portzähler des Switches nach 8 Stunden",
+     "spalten": [
+      "Port",
+      "Gerät",
+      "CRC-Fehler",
+      "Ausfälle",
+      "Leitungsweg"
+     ],
+     "zeilen": [
+      [
+       "P3",
+       "Roboter",
+       "0",
+       "0",
+       "Kabelkanal Steuerung"
+      ],
+      [
+       "P5",
+       "Temperiergerät",
+       "4",
+       "0",
+       "Kabelkanal Steuerung"
+      ],
+      [
+       "P7",
+       "E/A der Spritzeinheit",
+       "1 840",
+       "23",
+       "neben Motorleitung des Frequenzumrichters, Schirm nicht aufgelegt"
+      ],
+      [
+       "P8",
+       "Werkzeugwechsler",
+       "2",
+       "0",
+       "Kabelkanal Werkzeug"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sporadische Profinet-Ausfälle an einer Spritzgießmaschine",
+    "punkte": 22,
+    "einleitung": [
+     "Je Zyklus kommt ein Rahmen vom Gerät an P7."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie für P7 die CRC-Fehler je Stunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Fehler je Stunde",
+       "ergebnis": 230,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1 840 / 8 h = 230 Fehler je Stunde"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler durch Laufzeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Rahmen von P7 in 8 Stunden."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Rahmen",
+       "ergebnis": 14400000,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "8 · 3 600 s / 0,002 s = 14 400 000 Rahmen"
+      ],
+      "hinweise": [
+       {
+        "text": "Laufzeit durch Zykluszeit geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil fehlerhafter Rahmen in Prozent. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 0.0128,
+       "toleranz": 0.0001,
+       "ersatz_ergebnis": 0.0115,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 16 000 000 Rahmen."
+      },
+      "loesung": [
+       "1 840 / 14 400 000 · 100 % = 0,0128 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler auf Rahmen bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum trotz des kleinen Anteils das Gerät ausfällt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Der Anteil wirkt klein. Fallen aber mehrere Rahmen hintereinander aus, läuft die Überwachungszeit ab und das Gerät fällt aus."
+      ],
+      "hinweise": [
+       {
+        "text": "fallen mehrere Rahmen hintereinander aus, läuft die Überwachungszeit ab und das Gerät gilt als ausgefallen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Stellen Sie eine Hypothese zur Ursache auf und begründen Sie sie mit den Daten aus Anlage 1."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Elektromagnetische Störungen der Motorleitung koppeln in die Profinet-Leitung ein, weil diese ohne aufgelegten Schirm direkt daneben liegt.",
+       "Dafür sprechen die vielen CRC-Fehler nur an P7 und die Häufung bei voller Antriebsleistung."
+      ],
+      "hinweise": [
+       {
+        "text": "Störungen der Motorleitung koppeln in die Profinet-Leitung ein, weil sie ungeschirmt direkt daneben liegt; viele CRC-Fehler nur an P7, Häufung bei voller Antriebsleistung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Test, der die Hypothese bestätigt oder widerlegt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Maschine im Handbetrieb ohne Einspritzen laufen lassen und die Zähler beobachten, danach mit voller Leistung. Alternativ eine provisorische, geschirmte Leitung auf anderem Weg verlegen.",
+       "Sinken die Fehler dann auf nahezu null, ist die Hypothese bestätigt."
+      ],
+      "hinweise": [
+       {
+        "text": "Maschine ohne Einspritzen und danach mit voller Leistung laufen lassen und Zähler vergleichen, oder provisorische geschirmte Leitung auf anderem Weg; Fehler nahezu null bestätigt die Hypothese",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Behebung und den Nachweis der Wirksamkeit."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Behebung: Geschirmte Industrieleitung verwenden, Schirm am Stecker und an der Erdungsschiene großflächig auflegen, Leitung getrennt von der Motorleitung mit Abstand oder Trennsteg führen.",
+       "Nachweis: Zähler zurücksetzen, erneut acht Stunden unter voller Leistung laufen lassen. Erwartet sind keine Ausfälle und keine oder nur vereinzelte CRC-Fehler."
+      ],
+      "hinweise": [
+       {
+        "text": "geschirmte Industrieleitung, Schirm großflächig auflegen, getrennt von der Motorleitung führen",
+        "punkte": 2
+       },
+       {
+        "text": "Zähler zurücksetzen, erneut acht Stunden unter voller Leistung; erwartet keine Ausfälle und kaum CRC-Fehler",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben, die in die Dokumentation des Fehlers gehören."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fehlerbild und Messwerte vor und nach der Behebung",
+       "Ursache",
+       "Maßnahme und geänderter Leitungsweg im Plan",
+       "Datum und Prüfer"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u696",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 696,
+   "firma": "Fachklinik Bergblick",
+   "ausgangssituation": [
+    "Die Zentralsterilisation der Fachklinik Bergblick verbindet ihre Sterilisatoren mit einem Dokumentationssystem. Für jede Charge werden Temperatur, Druck und Haltezeit aufgezeichnet, das Personal gibt die Charge danach frei.",
+    "Für das Projekt gibt es 18 Anforderungen. Anlage 1 zeigt einen Auszug aus der Matrix von Anforderungen und Testfällen. Insgesamt haben 15 Anforderungen einen Testfall, 14 davon sind bestanden."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auszug aus der Matrix von Anforderungen und Testfällen",
+     "spalten": [
+      "Anforderung",
+      "Testfall",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "A01 Chargendaten vollständig übertragen",
+       "T01",
+       "bestanden"
+      ],
+      [
+       "A02 Freigabe nur mit persönlicher Anmeldung",
+       "T02",
+       "bestanden"
+      ],
+      [
+       "A07 Zeitstempel in Ortszeit",
+       "T07",
+       "nicht bestanden"
+      ],
+      [
+       "A15 Daten 10 Jahre abrufbar",
+       "kein Testfall",
+       "offen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rückverfolgbarkeit von Anforderungen und Tests",
+    "punkte": 21,
+    "einleitung": [
+     "Befund zu T07: Das System speichert die Zeit in UTC und zeigt sie ohne Umrechnung an. Der Lieferant ändert die Anzeige in Version 3.4.1."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Anforderungen mit Testfall. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 83.33,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "15 / 18 · 100 % = 83,33 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 18 Anforderungen bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der nachgewiesen erfüllten Anforderungen. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 77.78,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "14 / 18 · 100 % = 77,78 %"
+      ],
+      "hinweise": [
+       {
+        "text": "bestandene Tests auf alle Anforderungen bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Vorteile der Matrix."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Die Matrix zeigt für jede Anforderung, womit sie geprüft wurde und mit welchem Ergebnis. So fallen Anforderungen ohne Test sofort auf.",
+       "Bei einer Änderung sieht man, welche Tests betroffen sind."
+      ],
+      "hinweise": [
+       {
+        "text": "zeigt je Anforderung Prüfung und Ergebnis; Anforderungen ohne Test fallen sofort auf",
+        "punkte": 2
+       },
+       {
+        "text": "bei einer Änderung sieht man, welche Tests betroffen sind",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Änderung zu T07 dokumentiert wird."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Änderungseintrag erhält Kennung, Anlass (Befund T07), betroffene Anforderung A07, alte und neue Version 3.4.1, Beschreibung der Änderung, Datum, Verantwortlichen und Freigabe."
+      ],
+      "hinweise": [
+       {
+        "text": "Änderungseintrag mit Kennung, Anlass Befund T07, Anforderung A07, alter und neuer Version 3.4.1, Beschreibung, Datum, Verantwortlichem und Freigabe",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, welche Tests nach der neuen Version laufen müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach dem Update wird T07 wiederholt. Als Regressionstest laufen T01 und alle Tests, die Zeitstempel nutzen, zum Beispiel Sortierung und Suche nach Datum.",
+       "Die Ergebnisse werden in der Matrix mit der neuen Version eingetragen."
+      ],
+      "hinweise": [
+       {
+        "text": "T07 wiederholen; als Regressionstest T01 und alle Tests mit Zeitstempeln, etwa Sortierung und Suche nach Datum; Ergebnisse mit neuer Version in die Matrix",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie einen Testfall für A15."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Eine Testcharge anlegen und das Systemdatum in der Testumgebung oder die Archivprüfung des Systems so einstellen, dass eine Abfrage nach langer Zeit simuliert wird.",
+       "Zusätzlich wird geprüft, dass das Archivformat dokumentiert ist und eine Rücksicherung aus der Datensicherung gelingt."
+      ],
+      "hinweise": [
+       {
+        "text": "Testcharge anlegen und in der Testumgebung Abfrage nach langer Zeit simulieren (Systemdatum oder Archivprüfung)",
+        "punkte": 2
+       },
+       {
+        "text": "prüfen, dass das Archivformat dokumentiert ist und eine Rücksicherung gelingt",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum offene Anforderungen vor der Inbetriebnahme geklärt werden müssen."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Sonst ist nicht nachgewiesen, dass die Chargendokumentation im Streitfall oder bei einer Prüfung durch Behörden vorliegt."
+      ],
+      "hinweise": [
+       {
+        "text": "sonst ist nicht nachgewiesen, dass die Chargendokumentation im Streitfall oder bei einer behördlichen Prüfung vorliegt",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u697",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 697,
+   "firma": "Stadtmuseum Altenhafen",
+   "ausgangssituation": [
+    "Das Stadtmuseum Altenhafen hat in seinem Gemäldesaal funkvernetzte Klimasensoren und eine neue Lüftungsregelung installiert. Im Lastenheft steht nur: „Das Raumklima soll für die Bilder stabil sein.“",
+    "Mit der Restauratorin wurden danach Zielwerte vereinbart: relative Feuchte 50 % rF ±5 % rF, Temperatur 20 °C ±2 K. Die Sensoren messen alle 15 Minuten, ihre Genauigkeit beträgt ±2 % rF."
+   ],
+   "aufgabe": {
+    "titel": "Klimawerte gegen messbare Abnahmekriterien",
+    "punkte": 21,
+    "einleitung": [
+     "Auswertung der ersten Testwoche (7 Tage): 41 Feuchtewerte außerhalb des Bandes, alle Temperaturwerte im Band. 33 der 41 Abweichungen liegen zwischen 10 und 12 Uhr an Tagen mit Schulklassenbesuch, die Werte steigen dann auf 58 bis 60 % rF."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Formulieren Sie aus dem Satz im Lastenheft ein messbares Abnahmekriterium für die Feuchte."
+      ],
+      "punkte": 4,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die relative Feuchte liegt zwischen 45 und 55 % rF, gemessen alle 15 Minuten an allen Sensoren des Saals, über 7 aufeinanderfolgende Tage im Normalbetrieb, und mindestens 95 % der Messwerte liegen im Band."
+      ],
+      "hinweise": [
+       {
+        "text": "Zielwert und Toleranz: 45 bis 55 % rF",
+        "punkte": 1
+       },
+       {
+        "text": "Messintervall 15 Minuten an allen Sensoren des Saals",
+        "punkte": 1
+       },
+       {
+        "text": "Zeitraum 7 aufeinanderfolgende Tage im Normalbetrieb",
+        "punkte": 1
+       },
+       {
+        "text": "Mindestanteil: mindestens 95 % der Werte im Band",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die ursprüngliche Formulierung nicht prüfbar ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "„Stabil“ ist nicht prüfbar, weil es weder Zielwert noch Grenze noch Zeitraum nennt. Jeder Beteiligte könnte etwas anderes darunter verstehen."
+      ],
+      "hinweise": [
+       {
+        "text": "„stabil“ nennt weder Zielwert noch Grenze noch Zeitraum; jeder Beteiligte kann etwas anderes darunter verstehen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Feuchtewerte eines Sensors in der Testwoche."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Werte",
+       "ergebnis": 672,
+       "toleranz": 0.5,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "7 Tage · 24 h · 4 je Stunde = 672 Werte"
+      ],
+      "hinweise": [
+       {
+        "text": "vier Werte je Stunde",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Werte im Band. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 93.9,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 94.14,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 700 Werten."
+      },
+      "loesung": [
+       "672 − 41 = 631 Werte im Band",
+       "631 / 672 · 100 % = 93,90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Werte im Band ermittelt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Kriterium mit einem Mindestanteil von 95 % erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "93,90 % liegt unter 95 %, das Kriterium ist nicht erfüllt."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht erfüllt, 93,90 % liegt unter 95 %",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Sensorgenauigkeit das Ergebnis in Frage stellt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei ±2 % rF Genauigkeit können Werte nahe 55 % rF in Wirklichkeit innerhalb oder außerhalb liegen.",
+       "Die Werte von 58 bis 60 % rF liegen aber auch nach Abzug von 2 % rF bei mindestens 56 % rF und damit sicher über der Grenze. Das Ergebnis ist belastbar."
+      ],
+      "hinweise": [
+       {
+        "text": "Werte nahe 55 % rF sind unsicher, 58 bis 60 % rF liegen auch nach Abzug von 2 % rF bei mindestens 56 % rF sicher über der Grenze; Ergebnis belastbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache, die sich aus der Verteilung der Abweichungen ergibt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Häufung bei Schulklassen zeigt die Ursache: Viele Menschen bringen Feuchtigkeit in den Raum, die Lüftung reagiert zu langsam."
+      ],
+      "hinweise": [
+       {
+        "text": "Häufung bei Schulklassen: viele Menschen bringen Feuchtigkeit in den Raum, die Lüftung reagiert zu langsam",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Maßnahmen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Lüftung erhöht bei steigender Feuchte oder hoher CO2-Konzentration vorausschauend die Leistung",
+       "Gruppen auf mehrere Säle verteilen"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u698",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 698,
+   "firma": "Weingut Rebenhang",
+   "ausgangssituation": [
+    "Das Weingut Rebenhang testet Funksensoren für die Bodenfeuchte. Anforderung: Batterielaufzeit mindestens 3 Jahre. Mit einem Strommessgerät mit hoher Abtastrate wurde ein Messzyklus aufgezeichnet (Anlage 1).",
+    "Sendeintervall: 15 Minuten. Batterie: 2 600 mAh, wegen Kälte und Alterung sind vereinfacht angenommen 80 % nutzbar. 1 Jahr = 8 760 h."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messzyklus eines Sensors",
+     "spalten": [
+      "Phase",
+      "Strom",
+      "Dauer"
+     ],
+     "zeilen": [
+      [
+       "Messen",
+       "5 mA",
+       "0,2 s"
+      ],
+      [
+       "Senden",
+       "40 mA",
+       "1,2 s"
+      ],
+      [
+       "Schlafen",
+       "8 µA",
+       "Rest des Intervalls"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Batterielaufzeit der Bodenfeuchtesensoren",
+    "punkte": 24,
+    "einleitung": [
+     "Der Winzer möchte das Intervall in der Reifezeit auf 5 Minuten verkürzen."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Ladung je Zyklus bei 15 Minuten Intervall in mAs."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mAs",
+       "ergebnis": 56.1888,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Schlafzeit: 900 s − 0,2 s − 1,2 s = 898,6 s",
+       "5 mA · 0,2 s + 40 mA · 1,2 s + 0,008 mA · 898,6 s = 1,0 + 48,0 + 7,1888 = 56,1888 mAs"
+      ],
+      "hinweise": [
+       {
+        "text": "Schlafzeit ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Ladungen der Phasen addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Strom in µA. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µA",
+       "ergebnis": 62.43,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 66.67,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 60 mAs."
+      },
+      "loesung": [
+       "56,1888 mAs / 900 s = 0,062432 mA = 62,43 µA"
+      ],
+      "hinweise": [
+       {
+        "text": "durch Intervall geteilt und in µA umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit in Jahren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 3.8,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 3.39,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 70 µA."
+      },
+      "loesung": [
+       "nutzbar: 2 600 mAh · 0,8 = 2 080 mAh",
+       "2 080 mAh / 0,062432 mA = 33 316 h, / 8 760 h = 3,80 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "nutzbare Kapazität",
+        "punkte": 1
+       },
+       {
+        "text": "Stunden in Jahre umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den mittleren Strom bei 5 Minuten Intervall in µA. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "µA",
+       "ergebnis": 171.3,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Schlafzeit: 300 s − 1,4 s = 298,6 s",
+       "1,0 + 48,0 + 0,008 · 298,6 = 51,3888 mAs; / 300 s = 0,171296 mA = 171,30 µA"
+      ],
+      "hinweise": [
+       {
+        "text": "Schlafzeit ermittelt",
+        "punkte": 1
+       },
+       {
+        "text": "Ladung und Mittelwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Laufzeit bei 5 Minuten Intervall in Jahren. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Jahre",
+       "ergebnis": 1.39,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 1.48,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ba",
+       "text": "Falls Sie ba) nicht lösen konnten, rechnen Sie mit 160 µA."
+      },
+      "loesung": [
+       "2 080 mAh / 0,171296 mA = 12 143 h, / 8 760 h = 1,39 Jahre"
+      ],
+      "hinweise": [
+       {
+        "text": "Kapazität durch Strom",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Anforderung in beiden Fällen erfüllt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei 15 Minuten hält die Batterie 3,80 Jahre, die Anforderung von 3 Jahren ist erfüllt.",
+       "Bei dauerhaft 5 Minuten sind es nur 1,39 Jahre, das wäre zu kurz."
+      ],
+      "hinweise": [
+       {
+        "text": "15 Minuten: 3,80 Jahre, erfüllt; 5 Minuten dauerhaft: 1,39 Jahre, nicht erfüllt",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Lösungen für den Wunsch des Winzers."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "5 Minuten nur in den etwa 8 Wochen der Reifezeit, sonst 15 Minuten.",
+       "Oder der Sensor misst alle 5 Minuten, sendet aber nur bei deutlicher Änderung, denn das Senden verbraucht den größten Teil der Energie."
+      ],
+      "hinweise": [
+       {
+        "text": "5 Minuten nur in den etwa 8 Wochen der Reifezeit, sonst 15 Minuten",
+        "punkte": 2
+       },
+       {
+        "text": "alle 5 Minuten messen, aber nur bei deutlicher Änderung senden, weil das Senden den größten Teil der Energie verbraucht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum für diese Messung ein normales Multimeter nicht genügt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ein Multimeter mittelt zu langsam und kann kurze Spitzen von 40 mA und sehr kleine Schlafströme nicht gleichzeitig richtig erfassen. Nötig sind ein Messgerät mit hoher Abtastrate und großem Messbereich oder ein Messwiderstand mit Oszilloskop."
+      ],
+      "hinweise": [
+       {
+        "text": "Multimeter mittelt zu langsam, kann kurze Spitzen von 40 mA und sehr kleine Schlafströme nicht gleichzeitig richtig erfassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Einflüsse, die im Feldtest zusätzlich geprüft werden müssen."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Wiederholungen beim Senden bei schlechtem Empfang",
+       "niedrige Temperaturen verringern die nutzbare Kapazität"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u699",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 699,
+   "firma": "Wärmeversorgung Talblick",
+   "ausgangssituation": [
+    "Das Heizwerk der Wärmeversorgung Talblick nutzt zwei Steuerungen im Hot-Standby. Eine arbeitet als Primärsystem, die zweite läuft synchron mit und übernimmt bei einem Fehler. Beide sind über eine Synchronisationsleitung verbunden und greifen auf gemeinsame Ein- und Ausgangsbaugruppen zu.",
+    "Angenommene Verfügbarkeit je Steuerung: 99,5 %, der gemeinsamen E/A-Ebene: 99,9 %. Anforderung: Umschaltung in höchstens 300 ms, ohne Sprung der Ausgänge. 1 Jahr = 8 760 h."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Testergebnisse der Umschaltung",
+     "spalten": [
+      "Test",
+      "Fall",
+      "Ergebnis"
+     ],
+     "zeilen": [
+      [
+       "U1",
+       "Primärsystem stromlos",
+       "Umschaltung nach 280 ms, Ausgänge stabil"
+      ],
+      [
+       "U2",
+       "Netzleitung am Primärsystem gezogen",
+       "Umschaltung nach 290 ms, Ausgänge stabil"
+      ],
+      [
+       "U3",
+       "Synchronisationsleitung getrennt",
+       "beide Steuerungen melden „Primär“"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Umschaltung der redundanten Steuerung",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Testergebnisse der Umschaltung."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit mit einer Steuerung in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.4,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "0,995 · 0,999 = 0,994005, also 99,40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Reihe multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Verfügbarkeit mit zwei redundanten Steuerungen in Reihe mit der E/A-Ebene in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 99.9,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "redundant: 1 − (1 − 0,995) · (1 − 0,995) = 0,999975",
+       "in Reihe: 0,999975 · 0,999 = 0,998975, also 99,90 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Parallelschaltung berechnet",
+        "punkte": 1
+       },
+       {
+        "text": "mit E/A-Ebene multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit je Jahr mit einer Steuerung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 52.52,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 61.32,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 99,30 %."
+      },
+      "loesung": [
+       "8 760 h · (1 − 0,994005) = 52,52 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Nichtverfügbarkeit mal Jahresstunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die erwartete Ausfallzeit je Jahr mit zwei redundanten Steuerungen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "h",
+       "ergebnis": 8.98,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 17.52,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) nicht lösen konnten, rechnen Sie mit 99,80 %."
+      },
+      "loesung": [
+       "8 760 h · (1 − 0,998975) = 8,98 h"
+      ],
+      "hinweise": [
+       {
+        "text": "Nichtverfügbarkeit mal Jahresstunden",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, welcher Teil die Verfügbarkeit nach der Redundanz begrenzt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die gemeinsame E/A-Ebene ist nicht redundant. Mit 99,9 % begrenzt sie jetzt die Verfügbarkeit des Gesamtsystems."
+      ],
+      "hinweise": [
+       {
+        "text": "die gemeinsame E/A-Ebene ist nicht redundant und begrenzt mit 99,9 % das Gesamtsystem",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Test die Bewertung."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Test",
+        "Bewertung"
+       ],
+       "zeilen": [
+        [
+         "U1",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "U2",
+         {
+          "loesung": [
+           "bestanden"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "U3",
+         {
+          "loesung": [
+           "nicht bestanden"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "U1 und U2 sind bestanden, die Umschaltung liegt unter 300 ms und die Ausgänge bleiben stabil. U3 ist nicht bestanden."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Gefahr des Ergebnisses von U3."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Wenn beide Steuerungen sich für das Primärsystem halten, steuern sie gleichzeitig dieselben Ausgänge an.",
+       "Das kann zu widersprüchlichen Befehlen an Pumpen und Brenner führen und die Anlage in einen unsicheren Zustand bringen."
+      ],
+      "hinweise": [
+       {
+        "text": "beide Steuerungen halten sich für das Primärsystem und steuern dieselben Ausgänge an; widersprüchliche Befehle an Pumpen und Brenner, unsicherer Zustand",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie zwei weitere Testfälle mit erwartetem Ergebnis."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Primärsystem wieder einschalten. Erwartet: Es geht als Reserve in Betrieb, synchronisiert sich und übernimmt nicht von selbst.",
+       "Programm auf das Primärsystem laden. Erwartet: Beide Systeme haben danach denselben Stand und die Umschaltung funktioniert weiter."
+      ],
+      "hinweise": [
+       {
+        "text": "Primärsystem wieder einschalten: geht als Reserve in Betrieb, synchronisiert sich, übernimmt nicht von selbst",
+        "punkte": 2
+       },
+       {
+        "text": "Programm auf das Primärsystem laden: beide Systeme haben denselben Stand, Umschaltung funktioniert weiter",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was nach Behebung des Fehlers aus U3 zu tun ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Nach Behebung von U3, zum Beispiel durch eine zweite unabhängige Synchronisationsleitung oder eine Prüfung über die E/A-Ebene, werden U1 bis U3 wiederholt.",
+       "Ergebnisse, Firmwarestand und Konfiguration werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Behebung etwa durch zweite unabhängige Synchronisationsleitung oder Prüfung über die E/A-Ebene; U1 bis U3 wiederholen, Ergebnisse, Firmwarestand und Konfiguration protokollieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u700",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Betriebssicherung und Testauswertung",
+   "herkunft": 700,
+   "firma": "Containerterminal Nordmole",
+   "ausgangssituation": [
+    "Am Containerterminal Nordmole misst ein Inkrementaldrehgeber an der Seiltrommel die Höhe des Hubwerks. Der Geber hat 2 048 Striche je Umdrehung, die Zählerbaugruppe wertet mit Vierfachauswertung aus. Der Umfang der Seiltrommel beträgt 1,6 m.",
+    "Die Höchstgeschwindigkeit beträgt 2 m/s. Am Zählereingang ist ein Eingangsfilter von 2 kHz eingestellt. Vorgabe für die Position: ±5 mm."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Vergleich mit dem Laser-Entfernungsmesser",
+     "spalten": [
+      "Fahrt",
+      "Geschwindigkeit",
+      "Laser",
+      "Zählerstand"
+     ],
+     "zeilen": [
+      [
+       "F1",
+       "0,2 m/s",
+       "10,000 m",
+       "51 200"
+      ],
+      [
+       "F2",
+       "2,0 m/s",
+       "10,000 m",
+       "51 000"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Positionsfehler des Hubwerks an einem Containerkran",
+    "punkte": 23,
+    "einleitung": [
+     "Bei der Abnahme wurde mit einem Laser-Entfernungsmesser verglichen (Anlage 1). F2 beschleunigt und bremst, die Höchstgeschwindigkeit fährt das Hubwerk nur auf einem Teil der Strecke."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Inkremente je Umdrehung."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Inkremente",
+       "ergebnis": 8192,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 048 · 4 = 8 192 Inkremente je Umdrehung"
+      ],
+      "hinweise": [
+       {
+        "text": "Vierfachauswertung berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auflösung in Millimetern. Runden Sie auf vier Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 0.1953,
+       "toleranz": 0.0001,
+       "ersatz_ergebnis": 0.3906,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 4 096 Inkrementen."
+      },
+      "loesung": [
+       "1 600 mm / 8 192 = 0,1953 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Umfang durch Inkremente",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den gemessenen Weg von F2 in Metern. Runden Sie auf drei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 9.961,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "51 000 · 1,6 m / 8 192 = 9,961 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Zählerstand mal Weg je Inkrement",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von F2 gegenüber dem Laser in mm (mit Vorzeichen). Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": -39.06,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "9,9609 m − 10,000 m = −39,06 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz zum Laserwert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ae",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Abweichung von F2 in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": -0.39,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": -0.5,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ad",
+       "text": "Falls Sie ad) nicht lösen konnten, rechnen Sie mit −50 mm."
+      },
+      "loesung": [
+       "−39,06 mm / 10 000 mm · 100 % = −0,39 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 10 m bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Signalfrequenz einer Geberspur bei Höchstgeschwindigkeit."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Hz",
+       "ergebnis": 2560,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "2 m/s / 1,6 m = 1,25 Umdrehungen je Sekunde",
+       "2 048 · 1,25 = 2 560 Hz"
+      ],
+      "hinweise": [
+       {
+        "text": "Umdrehungen je Sekunde",
+        "punkte": 1
+       },
+       {
+        "text": "mit Strichzahl multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ursache der Abweichung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Eingangsfilter lässt nur Signale bis 2 kHz sicher durch. Bei schneller Fahrt werden deshalb Impulse unterdrückt, der Zähler zählt zu wenig.",
+       "Weil F2 nur auf einem Teil der Strecke so schnell fährt, fehlen nur wenige Impulse. Die Abweichung liegt trotzdem weit außerhalb von ±5 mm. Bei langsamer Fahrt mit 256 Hz tritt das nicht auf."
+      ],
+      "hinweise": [
+       {
+        "text": "Filter lässt nur bis 2 kHz sicher durch, bei 2 560 Hz werden Impulse unterdrückt, Zähler zählt zu wenig; bei langsamer Fahrt (256 Hz) nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum Schlupf oder Seildehnung als Ursache unwahrscheinlich sind."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Schlupf oder Seildehnung hängen von Last und Weg ab, aber kaum von der Geschwindigkeit. Sie würden auch bei F1 eine Abweichung zeigen.",
+       "Da der Fehler nur bei hoher Geschwindigkeit auftritt, liegt die Ursache in der Signalerfassung."
+      ],
+      "hinweise": [
+       {
+        "text": "hängen von Last und Weg ab, kaum von der Geschwindigkeit, würden auch bei F1 eine Abweichung zeigen; Fehler nur bei hoher Geschwindigkeit, also Signalerfassung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie Behebung und Nachtest."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Behebung: Eingangsfilter auf einen Wert deutlich über 2 560 Hz einstellen, zum Beispiel 10 kHz, und geschirmte Leitung prüfen.",
+       "Nachtest: F1 und F2 wiederholen, zusätzlich eine Fahrt bei mittlerer Geschwindigkeit und mehrere Fahrten auf und ab. Erwartet ist eine Abweichung innerhalb von ±5 mm, Ergebnisse und Filtereinstellung werden protokolliert."
+      ],
+      "hinweise": [
+       {
+        "text": "Eingangsfilter deutlich über 2 560 Hz einstellen, zum Beispiel 10 kHz, geschirmte Leitung prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "F1 und F2 wiederholen, dazu mittlere Geschwindigkeit und mehrere Fahrten auf und ab; erwartet innerhalb ±5 mm, Ergebnisse und Filtereinstellung protokollieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u701",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 701,
+   "firma": "Abwasserverband Talaue",
+   "ausgangssituation": [
+    "Die Kläranlage des Abwasserverbands Talaue misst den Füllstand von vier Becken mit hydrostatischen Füllstandssensoren. Jeder Sensor liefert ein Normsignal 4 bis 20 mA für den Messbereich 0 bis 6 m.",
+    "Die Signale laufen über Zweileiter-Technik auf ein analoges Eingangsmodul der Steuerung (Eingangswiderstand 250 Ohm, Speisung 24 V DC). Im Projekt gilt: Ströme unter 3,6 mA oder über 21 mA sind als Fehler zu werten, nicht als Messwert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Rohwerte am Eingangsmodul",
+     "spalten": [
+      "Messstelle",
+      "Becken",
+      "Strom am Eingang"
+     ],
+     "zeilen": [
+      [
+       "LT101",
+       "Vorklärung",
+       "12,00 mA"
+      ],
+      [
+       "LT102",
+       "Belebung 1",
+       "0,00 mA"
+      ],
+      [
+       "LT103",
+       "Belebung 2",
+       "3,40 mA"
+      ],
+      [
+       "LT104",
+       "Nachklärung",
+       "16,80 mA"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Unplausible Füllstandswerte nach einem Gewitter",
+    "punkte": 26,
+    "einleitung": [
+     "Nach einem Gewitter zeigt das Leitsystem bei zwei Becken unsinnige Werte. Sie lesen die Rohwerte direkt am Eingangsmodul aus (Anlage 1)."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Füllstand für LT101."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 3,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "h = (I − 4 mA) / 16 mA · 6 m",
+       "(12,00 − 4) / 16 · 6 m = 3,00 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Formel mit Live Zero",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Füllstand für LT104."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": 4.8,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(16,80 − 4) / 16 · 6 m = 4,80 m"
+      ],
+      "hinweise": [
+       {
+        "text": "Wert eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Spannung am 250-Ohm-Eingang bei LT101."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "V",
+       "ergebnis": 3,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "U = R · I = 250 Ohm · 0,012 A = 3,00 V"
+      ],
+      "hinweise": [
+       {
+        "text": "Strom in Ampere eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Wert von LT102."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "LT102 liefert 0,00 mA. Bei einem Live-Zero-Signal fließt im Normalbetrieb immer mindestens 4 mA, also ist der Stromkreis unterbrochen (Drahtbruch, gelöste Klemme, ausgelöste Sicherung oder fehlende Speisung)."
+      ],
+      "hinweise": [
+       {
+        "text": "bei Live Zero fließen im Betrieb immer mindestens 4 mA; 0 mA heißt Stromkreis unterbrochen (Drahtbruch, Klemme, Sicherung, Speisung)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Wert von LT103."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "LT103 liefert 3,40 mA und liegt damit unter der Fehlergrenze von 3,6 mA. Der Wert ist als Sensorfehler zu werten, etwa ein durch Überspannung beschädigter Messumformer, der seinen Fehlerstrom ausgibt."
+      ],
+      "hinweise": [
+       {
+        "text": "3,40 mA liegt unter 3,6 mA und ist als Sensorfehler zu werten, etwa durch Überspannung beschädigter Messumformer",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, welchen Füllstand eine Steuerung ohne Fehlerprüfung für LT103 anzeigen würde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "m",
+       "ergebnis": -0.225,
+       "toleranz": 0.001,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "(3,40 − 4) / 16 · 6 m = −0,225 m, ein physikalisch unmöglicher negativer Füllstand"
+      ],
+      "hinweise": [
+       {
+        "text": "negativer Wert erkannt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bd",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Gründe, warum das Normsignal mit 4 mA beginnt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Ein leeres Becken (0 m = 4 mA) ist eindeutig von einem Drahtbruch (0 mA) unterscheidbar.",
+       "Der Sensor kann im Zweileiterbetrieb aus der Schleife versorgt werden."
+      ],
+      "hinweise": [
+       {
+        "text": "leeres Becken (4 mA) ist von einem Drahtbruch (0 mA) unterscheidbar",
+        "punkte": 2
+       },
+       {
+        "text": "der Sensor kann im Zweileiterbetrieb aus der Schleife versorgt werden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein systematisches Vorgehen, um die Ursache bei LT102 einzugrenzen und zu beheben."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Am Leitsystem prüfen, ob nur dieser Kanal betroffen ist und ob das Modul eine Kanaldiagnose meldet. Speisespannung am Klemmenpunkt messen, 24 V DC müssen anliegen.",
+       "Strom in der Schleife zuerst am Modul, dann im Feld am Sensor messen. Leitung spannungsfrei auf Durchgang prüfen und den Klemmenkasten am Becken auf Feuchtigkeit und Brandspuren durch den Blitz untersuchen.",
+       "Defektes Teil (Leitung, Überspannungsschutz oder Sensor) tauschen, danach den Strom bei bekanntem Füllstand kontrollieren und den Wert im Leitsystem vergleichen."
+      ],
+      "hinweise": [
+       {
+        "text": "Kanaldiagnose im Leitsystem prüfen, Speisespannung 24 V DC am Klemmenpunkt messen",
+        "punkte": 2
+       },
+       {
+        "text": "Schleifenstrom erst am Modul, dann am Sensor messen; Leitung spannungsfrei auf Durchgang, Klemmenkasten auf Feuchtigkeit und Brandspuren prüfen",
+        "punkte": 2
+       },
+       {
+        "text": "defektes Teil tauschen, Strom bei bekanntem Füllstand kontrollieren und mit dem Leitsystem vergleichen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben für die Störungsdokumentation."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Datum, Uhrzeit und Messstelle",
+       "Fehlerbild mit Messwerten und gefundene Ursache",
+       "getauschte Teile mit Seriennummer",
+       "Ergebnis der Nachmessung und Name der ausführenden Person"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u702",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 702,
+   "firma": "Regionalbahn Nordsee Mobil",
+   "ausgangssituation": [
+    "In der Werkstatt der Regionalbahn Nordsee Mobil wird ein Triebwagen nach dem Tausch eines Türsteuergeräts geprüft. Die Türsteuergeräte kommunizieren über einen CAN-Bus mit 250 kbit/s mit dem Fahrzeugrechner. Nach kurzer Zeit meldet der Fahrzeugrechner, dass das neue Türsteuergerät T4 nicht mehr antwortet.",
+    "Vereinfachte Regeln: Jeder Sendefehler erhöht den Sendefehlerzähler (TEC) um 8, jede erfolgreich gesendete Nachricht senkt ihn um 1 (nicht unter 0). Ab TEC 128 ist das Gerät fehlerpassiv, ab TEC 256 geht es in den Zustand Bus-off und sendet nicht mehr."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Aufzeichnung des Busanalysators für T4",
+     "spalten": [
+      "Abschnitt",
+      "Ereignis"
+     ],
+     "zeilen": [
+      [
+       "A",
+       "Startwert TEC 96"
+      ],
+      [
+       "B",
+       "5 Sendefehler nacheinander"
+      ],
+      [
+       "C",
+       "10 erfolgreiche Nachrichten"
+      ],
+      [
+       "D",
+       "danach nur noch Sendefehler"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Türsteuerung eines Triebwagens im Zustand Bus-off",
+    "punkte": 24,
+    "einleitung": [
+     "Anlage 1 zeigt die Aufzeichnung des Busanalysators. Bei abgeschaltetem Fahrzeug messen Sie zwischen CAN_H und CAN_L am Stecker von T4 einen Widerstand von 120 Ohm."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den TEC nach Abschnitt B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 136,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "96 + 5 · 8 = 136"
+      ],
+      "hinweise": [
+       {
+        "text": "je Fehler 8 addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Fehlerzustand nach Abschnitt B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "fehleraktiv",
+        "fehlerpassiv",
+        "Bus-off"
+       ],
+       "richtig": [
+        1
+       ]
+      },
+      "loesung": [
+       "136 ist mindestens 128, das Gerät ist fehlerpassiv."
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den TEC nach Abschnitt C."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 126,
+       "toleranz": 0,
+       "ersatz_ergebnis": 130,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 140."
+      },
+      "loesung": [
+       "136 − 10 · 1 = 126"
+      ],
+      "hinweise": [
+       {
+        "text": "je Erfolg 1 abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie den Fehlerzustand nach Abschnitt C."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "fehleraktiv",
+        "fehlerpassiv",
+        "Bus-off"
+       ],
+       "richtig": [
+        0
+       ]
+      },
+      "loesung": [
+       "126 liegt unter 128, das Gerät ist wieder fehleraktiv."
+      ]
+     },
+     {
+      "nr": "ae",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie, nach dem wievielten Sendefehler in Abschnitt D das Gerät in den Zustand Bus-off geht."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 17,
+       "toleranz": 0,
+       "ersatz_ergebnis": 16,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ac",
+       "text": "Falls Sie ac) nicht lösen konnten, rechnen Sie mit 130."
+      },
+      "loesung": [
+       "126 + 8 · k ≥ 256 ergibt k ≥ 16,25, also k = 17",
+       "nach dem 17. Fehler TEC 262, nach dem 16. erst 254"
+      ],
+      "hinweise": [
+       {
+        "text": "Bedingung aufgestellt",
+        "punkte": 1
+       },
+       {
+        "text": "auf ganze Zahl aufgerundet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was der gemessene Widerstand aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein CAN-Bus braucht an beiden Enden je einen Abschlusswiderstand von 120 Ohm. Parallel ergeben sie 120 · 120 / (120 + 120) = 60 Ohm.",
+       "Gemessen werden 120 Ohm, also fehlt ein Abschluss, vermutlich der am neuen Gerät T4 am Busende. Ohne Abschluss entstehen Reflexionen und damit Bitfehler."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Abschlüsse von 120 Ohm parallel ergeben 60 Ohm; 120 Ohm heißt, ein Abschluss fehlt, vermutlich an T4 am Busende; Reflexionen führen zu Bitfehlern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei weitere mögliche Ursachen für Sendefehler eines neu eingebauten CAN-Geräts."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "falsch eingestellte Bitrate, zum Beispiel 500 kbit/s statt 250 kbit/s",
+       "vertauschte Adern CAN_H und CAN_L oder Wackelkontakt im neuen Stecker"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie die Störung beheben und den Erfolg nachweisen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Abschlusswiderstand an T4 aktivieren (Schalter oder Brücke laut Unterlagen) oder den Endstecker mit Widerstand setzen. Danach bei abgeschaltetem Fahrzeug erneut messen, Sollwert 60 Ohm.",
+       "Fahrzeug einschalten, Bitrate von T4 prüfen und mit dem Busanalysator kontrollieren, dass der TEC bei 0 bleibt und keine Fehlerrahmen auftreten. Danach einen Funktionstest aller Türen durchführen."
+      ],
+      "hinweise": [
+       {
+        "text": "Abschlusswiderstand an T4 aktivieren oder Endstecker setzen, erneut messen, Sollwert 60 Ohm",
+        "punkte": 2
+       },
+       {
+        "text": "Bitrate prüfen, mit dem Busanalysator kontrollieren, dass der TEC bei 0 bleibt und keine Fehlerrahmen auftreten; Funktionstest aller Türen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Angaben für das Werkstattprotokoll."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Fahrzeugnummer und Fehlerbild mit Zählerständen",
+       "Messwert vorher (120 Ohm) und nachher (60 Ohm)",
+       "Ursache und durchgeführte Änderung",
+       "Ergebnis des Funktionstests, Datum und Name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u703",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 703,
+   "firma": "Brauerei Hopfenhain",
+   "ausgangssituation": [
+    "In der Brauerei Hopfenhain steuert eine SPS das Sudhaus über Profinet. Am Läuterbottich ist eine Ventilinsel ausgefallen und wurde am Abend durch ein neues Gerät desselben Typs ersetzt. Seitdem stehen die Ventile still, der Sudprozess wartet.",
+    "Anlage 1 zeigt die Einträge im Diagnosepuffer der SPS."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Diagnosepuffer der SPS",
+     "spalten": [
+      "Zeit",
+      "Eintrag"
+     ],
+     "zeilen": [
+      [
+       "21:14:02",
+       "Gerät ventilinsel-laeuter: Ausfall Station"
+      ],
+      [
+       "21:31:45",
+       "Neues Gerät an Port 3 von Switch SW-SUD erkannt, Name leer, IP 0.0.0.0"
+      ],
+      [
+       "21:31:47",
+       "Gerät ventilinsel-laeuter nicht gefunden"
+      ],
+      [
+       "21:40:10",
+       "Doppelter Gerätename ventilinsel-maische erkannt"
+      ],
+      [
+       "21:40:12",
+       "Gerät ventilinsel-maische: Ausfall Station"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Getauschte Ventilinsel geht im Profinet nicht in Betrieb",
+    "punkte": 21,
+    "einleitung": [
+     "Der Kollege der Spätschicht berichtet, er habe zuerst nichts geändert und um 21:40 Uhr dem neuen Gerät mit dem Inbetriebnahme-Werkzeug einen Namen gegeben. Dabei habe er den Namen aus der Vorlage für die Maischpfanne kopiert."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie ein Profinet-Controller ein Device anhand seines Gerätenamens findet und adressiert."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Im Projekt der SPS ist für jedes Device ein eindeutiger Gerätename hinterlegt. Beim Hochlauf sucht der Controller mit dem Protokoll DCP (Identify) nach diesem Namen.",
+       "Das Gerät mit dem passenden Namen meldet sich, der Controller weist ihm die projektierte IP-Adresse zu und baut die zyklische Verbindung auf."
+      ],
+      "hinweise": [
+       {
+        "text": "im Projekt ist je Device ein eindeutiger Name hinterlegt; beim Hochlauf sucht der Controller per DCP (Identify) nach diesem Namen",
+        "punkte": 2
+       },
+       {
+        "text": "das Gerät mit passendem Namen meldet sich, erhält die projektierte IP-Adresse, dann wird die zyklische Verbindung aufgebaut",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Einträge von 21:31 Uhr."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Um 21:31 Uhr wurde ein Gerät ohne Namen und ohne IP-Adresse erkannt. Ein fabrikneues Device hat noch keinen Gerätenamen. Der Controller sucht weiter nach ventilinsel-laeuter, findet ihn nicht und meldet das Gerät als nicht gefunden."
+      ],
+      "hinweise": [
+       {
+        "text": "fabrikneues Gerät ohne Namen und ohne IP-Adresse; Controller sucht weiter nach ventilinsel-laeuter und findet ihn nicht",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum ab 21:40 Uhr zusätzlich die Ventilinsel der Maischpfanne ausgefallen ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das neue Gerät hat den Namen ventilinsel-maische erhalten, den bereits die Ventilinsel der Maischpfanne trägt. Zwei Devices mit gleichem Namen sind ein Namenskonflikt.",
+       "Der Controller kann sie nicht eindeutig zuordnen und meldet den doppelten Namen. Die bestehende Verbindung zur Maischpfanne bricht ab, damit ist auch diese Station ausgefallen."
+      ],
+      "hinweise": [
+       {
+        "text": "neues Gerät trägt denselben Namen ventilinsel-maische; Namenskonflikt, Controller kann nicht eindeutig zuordnen, bestehende Verbindung zur Maischpfanne bricht ab",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Schritte zur Behebung in der richtigen Reihenfolge."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Anlage in einen sicheren Zustand bringen und die Schichtleitung informieren. Mit dem Inbetriebnahme-Werkzeug die Geräte im Netz auflisten und das neue Gerät an Port 3 von SW-SUD eindeutig erkennen, etwa über MAC-Adresse oder Blinktest.",
+       "Dem neuen Gerät den richtigen Namen ventilinsel-laeuter geben. Prüfen, dass die Ventilinsel der Maischpfanne wieder allein unter ihrem Namen erreichbar ist, und beide Stationen im Diagnosepuffer kontrollieren.",
+       "Ventile im Handbetrieb einzeln testen und danach den Sudprozess freigeben. Störung mit Zeiten, Ursache und Behebung dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Anlage in sicheren Zustand, Schichtleitung informieren; neues Gerät an Port 3 von SW-SUD über MAC-Adresse oder Blinktest eindeutig erkennen",
+        "punkte": 2
+       },
+       {
+        "text": "dem neuen Gerät den Namen ventilinsel-laeuter geben, prüfen, dass die Maischpfanne wieder allein unter ihrem Namen erreichbar ist",
+        "punkte": 2
+       },
+       {
+        "text": "Ventile im Handbetrieb einzeln testen, Sudprozess freigeben, Störung dokumentieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Merkmale, an denen das neue Gerät im Netz eindeutig erkannt wird."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "MAC-Adresse",
+       "Blinktest oder Anschluss an Port 3 von SW-SUD"
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Maßnahmen, die solche Fehler bei künftigen Gerätetauschen verhindern."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Automatische Namensvergabe über die Topologie: Der Controller kennt aus dem Projekt, an welchem Switch-Port welches Gerät hängt, und vergibt einem neuen Gerät ohne Namen dort selbst den richtigen Namen.",
+       "Eine Arbeitsanweisung zum Gerätetausch mit Namensliste kommt in die Anlagendokumentation."
+      ],
+      "hinweise": [
+       {
+        "text": "automatische Namensvergabe über die Topologie: Controller kennt den Switch-Port und vergibt einem neuen Gerät ohne Namen dort selbst den richtigen Namen",
+        "punkte": 2
+       },
+       {
+        "text": "Arbeitsanweisung zum Gerätetausch mit Namensliste in der Anlagendokumentation",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u704",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 704,
+   "firma": "Wasserwerk Lindenberg",
+   "ausgangssituation": [
+    "Das Wasserwerk Lindenberg liest die Betriebsdaten von zwei Pumpenstationen über Modbus TCP (Port 502) in die Leitwarte ein. Laut Datenblatt der Pumpensteuerung P1 liegen Drehzahl, Strom, Druck und Temperatur in den Holding-Registern 40101 bis 40104.",
+    "Die Steuerung zählt im Telegramm ab 0, also entspricht Register 40101 der Protokolladresse 100. In der Leitwarte wurde als Startadresse 101 eingetragen. Anlage 1 zeigt einen Mitschnitt."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Mitschnitt der Modbus-Telegramme",
+     "spalten": [
+      "Nr.",
+      "Richtung",
+      "Inhalt"
+     ],
+     "zeilen": [
+      [
+       "14",
+       "Leitwarte -> P1",
+       "Funktion 0x03, Startadresse 0x0065, Anzahl 4"
+      ],
+      [
+       "15",
+       "P1 -> Leitwarte",
+       "Funktion 0x83, Ausnahmecode 0x02"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Modbus-Ausnahmen und Zeitüberschreitungen in der Leitwarte",
+    "punkte": 23,
+    "einleitung": [
+     "Bei der zweiten Station P2 meldet die Leitwarte gelegentlich eine Zeitüberschreitung. Der Timeout ist auf 200 ms eingestellt. Die letzten zehn Antwortzeiten von P2 waren: 120, 150, 210, 185, 240, 195, 230, 170, 205, 160 ms."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Startadresse aus Telegramm 14 als Dezimalzahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "",
+       "ergebnis": 101,
+       "toleranz": 0,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "0x0065 = 6 · 16 + 5 = 101"
+      ],
+      "hinweise": [
+       {
+        "text": "Hexadezimal umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Protokolladressen, die die Leitwarte anfragt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Angefragt werden 4 Register ab Adresse 101, also die Protokolladressen 101, 102, 103 und 104."
+      ],
+      "hinweise": [
+       {
+        "text": "4 Register ab 101: Adressen 101, 102, 103 und 104",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Bedeutung von Funktion 0x83 und Ausnahmecode 0x02."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Telegramm 15 ist eine Ausnahmeantwort: Bei einem Fehler setzt das Gerät das höchste Bit im Funktionscode, 0x03 + 0x80 = 0x83.",
+       "Ausnahmecode 0x02 bedeutet ungültige Datenadresse (Illegal Data Address)."
+      ],
+      "hinweise": [
+       {
+        "text": "Ausnahmeantwort: höchstes Bit im Funktionscode gesetzt, 0x03 + 0x80 = 0x83",
+        "punkte": 2
+       },
+       {
+        "text": "Ausnahmecode 0x02 bedeutet ungültige Datenadresse (Illegal Data Address)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum P1 die ganze Anfrage ablehnt."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Pumpe hat nur die Adressen 100 bis 103. Adresse 104 existiert nicht, daher lehnt sie die ganze Anfrage ab. Ursache ist der Versatz um 1 zwischen der Registernummer im Datenblatt und der Protokolladresse."
+      ],
+      "hinweise": [
+       {
+        "text": "P1 hat nur die Adressen 100 bis 103, 104 existiert nicht; Ursache ist der Versatz um 1 zwischen Registernummer und Protokolladresse",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mittelwert der Antwortzeiten von P2."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 186.5,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Summe 1 865 ms / 10 = 186,5 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "Summe gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Anteil der Anfragen, die in eine Zeitüberschreitung laufen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 40,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "über 200 ms: 210, 240, 230, 205 ms, also 4 von 10 = 40 %"
+      ],
+      "hinweise": [
+       {
+        "text": "Werte über 200 ms gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob der Timeout von 200 ms richtig gewählt ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Timeout von 200 ms liegt nur knapp über dem Mittelwert. Die Station antwortet langsam, aber zuverlässig. Der Timeout ist für diese Station zu knapp gewählt."
+      ],
+      "hinweise": [
+       {
+        "text": "zu knapp: nur wenig über dem Mittelwert von 186,5 ms, die Station antwortet langsam, aber zuverlässig",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Korrekturen für P1 und P2."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "P1: Startadresse in der Leitwarte auf 100 (0x0064) ändern, Anzahl 4 bleibt. Die Werte werden mit der Anzeige vor Ort verglichen, zum Beispiel die Drehzahl am Bedienfeld.",
+       "P2: Timeout auf zum Beispiel 500 ms erhöhen, damit genug Reserve über der größten Antwortzeit von 240 ms bleibt. Parallel wird die Ursache der langsamen Antworten geprüft, etwa Auslastung der Steuerung, Funkstrecke und Zahl der Anfragen."
+      ],
+      "hinweise": [
+       {
+        "text": "P1: Startadresse auf 100 (0x0064) ändern, Anzahl 4 bleibt, Werte mit der Anzeige vor Ort vergleichen",
+        "punkte": 2
+       },
+       {
+        "text": "P2: Timeout auf etwa 500 ms erhöhen (Reserve über 240 ms) und Ursache der langsamen Antworten prüfen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie Sie den Erfolg prüfen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Über mindestens einen Tag die Zahl der Ausnahmen und Zeitüberschreitungen im Protokoll der Leitwarte zählen, Ziel ist null. Die geänderten Parameter werden in der Anlagendokumentation festgehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "mindestens einen Tag Ausnahmen und Zeitüberschreitungen im Protokoll der Leitwarte zählen, Ziel null; Parameter dokumentieren",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u705",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 705,
+   "firma": "Gärtnerei Sonnenfeld",
+   "ausgangssituation": [
+    "Die Gärtnerei Sonnenfeld betreibt fünf Gewächshäuser. Klimasensoren mit Mikrocontroller senden Temperatur und Feuchte über WLAN an einen MQTT-Broker (Port 1883 im internen Netz). Ein Dashboard zeigt seit einer Woche Lücken. Anlage 1 zeigt das Protokoll des Brokers.",
+    "Der Sensor klima-gh1 wurde auf Stromsparen umgestellt: Er sendet alle 120 s einen Messwert und schläft dazwischen, ohne Ping-Pakete."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Protokoll des MQTT-Brokers",
+     "zeilen": [
+      "06:00:01 New client connected: klima-gh1, keepalive 60",
+      "06:01:31 Client klima-gh1 has exceeded timeout, disconnecting",
+      "06:02:01 New client connected: klima-gh1, keepalive 60",
+      "06:10:12 New client connected: sensor-gh3",
+      "06:10:40 Client sensor-gh3 already connected, closing old connection",
+      "06:11:05 Client sensor-gh3 already connected, closing old connection"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Klimasensoren verlieren die Verbindung zum MQTT-Broker",
+    "punkte": 23,
+    "einleitung": [
+     "In Gewächshaus 3 wurde letzte Woche ein zweiter Sensor ergänzt, dessen Speicherkarte vom ersten Sensor kopiert wurde."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie den Keepalive-Mechanismus von MQTT."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Beim Verbindungsaufbau nennt der Client einen Keepalive in Sekunden. Er muss in dieser Zeit mindestens ein Paket senden, sonst ein PINGREQ. Kommt beim Broker innerhalb des 1,5-fachen Keepalive kein Paket an, trennt er die Verbindung."
+      ],
+      "hinweise": [
+       {
+        "text": "Client nennt beim Verbinden einen Keepalive, sendet in dieser Zeit ein Paket oder PINGREQ; ohne Paket innerhalb des 1,5-fachen Keepalive trennt der Broker",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie, nach welcher Zeit ohne Paket der Broker die Verbindung von klima-gh1 trennt."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 90,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1,5 · 60 s = 90 s; passt zum Protokoll: 06:00:01 bis 06:01:31"
+      ],
+      "hinweise": [
+       {
+        "text": "1,5-facher Keepalive",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Abbrüche von klima-gh1."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Sensor sendet nur alle 120 s und schläft dazwischen ohne PINGREQ. 120 s ist größer als 90 s, deshalb trennt der Broker jedes Mal, bevor der nächste Messwert kommt."
+      ],
+      "hinweise": [
+       {
+        "text": "sendet nur alle 120 s ohne PINGREQ, 120 s ist größer als 90 s, der Broker trennt jedes Mal vor dem nächsten Messwert",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Einträge zu sensor-gh3 und ihre Ursache."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Bei sensor-gh3 melden sich zwei Geräte mit derselben Client-ID an. Die Client-ID muss am Broker eindeutig sein. Meldet sich ein zweiter Client mit gleicher ID an, schließt der Broker die ältere Verbindung. Die Sensoren werfen sich so gegenseitig hinaus.",
+       "Ursache ist die kopierte Speicherkarte mit derselben Konfiguration."
+      ],
+      "hinweise": [
+       {
+        "text": "zwei Geräte mit derselben Client-ID; der Broker schließt bei gleicher ID die ältere Verbindung, die Sensoren werfen sich gegenseitig hinaus",
+        "punkte": 2
+       },
+       {
+        "text": "Ursache ist die kopierte Speicherkarte mit derselben Konfiguration",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Keepalive, bei dem die Trenngrenze des Brokers genau dem Sendeintervall von 120 s entspricht."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 80,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,5 · Keepalive = 120 s, also Keepalive = 80 s; gewählt wird ein größerer Wert mit Reserve"
+      ],
+      "hinweise": [
+       {
+        "text": "Gleichung nach Keepalive umgestellt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Trenngrenze bei einem Keepalive von 120 s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 180,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "1,5 · 120 s = 180 s, das reicht mit Reserve für Funkverzögerung"
+      ],
+      "hinweise": [
+       {
+        "text": "1,5-facher Keepalive",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "dc",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Korrektur für sensor-gh3."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dem zweiten Sensor eine eigene Client-ID geben, zum Beispiel sensor-gh3b, oder die ID aus der MAC-Adresse bilden. Zusätzlich das Topic anpassen, damit die Messwerte unterscheidbar bleiben."
+      ],
+      "hinweise": [
+       {
+        "text": "zweitem Sensor eine eigene Client-ID geben, etwa sensor-gh3b oder aus der MAC-Adresse gebildet, und das Topic anpassen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie das Dashboard mit Last Will den Ausfall eines Sensors selbst erkennt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Jeder Sensor hinterlegt beim Verbinden eine Nachricht wie status/sensor-gh3b = offline mit Retained.",
+       "Bricht die Verbindung unerwartet ab, veröffentlicht der Broker diese Nachricht und das Dashboard zeigt den Ausfall an."
+      ],
+      "hinweise": [
+       {
+        "text": "Sensor hinterlegt beim Verbinden eine Nachricht wie status/sensor-gh3b = offline mit Retained; bei unerwartetem Abbruch veröffentlicht der Broker sie, das Dashboard zeigt den Ausfall",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Angaben, die für jeden Sensor in der Geräteliste dokumentiert werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Client-ID",
+       "Topic",
+       "Keepalive"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u706",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 706,
+   "firma": "Windpark Hohe Geest",
+   "ausgangssituation": [
+    "Der Windpark Hohe Geest besteht aus acht Anlagen. Jede Anlage hat einen Steuerrechner in der Gondel, der Ereignisse mit Zeitstempel an die Parkleitwarte meldet. Nach einer Netzstörung soll die Reihenfolge der Abschaltungen geklärt werden.",
+    "Anlage 6 meldet ihre Abschaltung fast zwei Minuten früher als alle anderen, obwohl alle gleichzeitig abgeschaltet haben. Die Uhr des Steuerrechners hat laut Datenblatt eine Gangabweichung von bis zu 40 ppm (Millionstel)."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zeitsynchronisation auf Anlage 6",
+     "spalten": [
+      "Server",
+      "Stratum",
+      "Erreichbar",
+      "Letzte Antwort"
+     ],
+     "zeilen": [
+      [
+       "ntp1.ot.park",
+       "16",
+       "nein",
+       "vor 31 Tagen"
+      ],
+      [
+       "ntp2.ot.park",
+       "16",
+       "nein",
+       "vor 31 Tagen"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Zeitversatz der Ereignisprotokolle einer Windenergieanlage",
+    "punkte": 22,
+    "einleitung": [
+     "Anlage 1 zeigt die Abfrage der Zeitsynchronisation auf Anlage 6. Vor 31 Tagen wurde die Firewall zwischen Gondelnetz und Parknetz neu eingerichtet."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die größte mögliche Zeitabweichung der Uhr pro Tag. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 3.46,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "86 400 s · 40 / 1 000 000 = 3,456 s, gerundet 3,46 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Sekunden je Tag mit ppm multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die größte mögliche Abweichung nach 31 Tagen ohne Synchronisation. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 107.14,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 93,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit 3,00 s je Tag."
+      },
+      "loesung": [
+       "3,456 s · 31 = 107,136 s, gerundet 107,14 s"
+      ],
+      "hinweise": [
+       {
+        "text": "mit 31 Tagen multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Drift den beobachteten Versatz erklärt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "107,14 s sind knapp 1 Minute 47 Sekunden. Der beobachtete Versatz von fast zwei Minuten passt zu dieser größten möglichen Drift.",
+       "Die Uhr von Anlage 6 läuft seit dem Ausfall der Synchronisation frei und weicht entsprechend ab."
+      ],
+      "hinweise": [
+       {
+        "text": "107,14 s sind knapp 1 Minute 47 Sekunden und passen zu fast zwei Minuten; die Uhr läuft seit dem Ausfall der Synchronisation frei",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie die Ausgabe der Zeitsynchronisation."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Stratum 16 bedeutet, dass der Client nicht synchronisiert ist bzw. der Server als unbrauchbar gilt. Beide Server sind nicht erreichbar, die letzte Antwort kam vor 31 Tagen."
+      ],
+      "hinweise": [
+       {
+        "text": "Stratum 16: nicht synchronisiert bzw. Server unbrauchbar; beide Server nicht erreichbar, letzte Antwort vor 31 Tagen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die vermutliche Ursache."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Zeitpunkt passt zur neuen Firewall. Vermutlich fehlt die Regel für NTP (UDP Port 123) vom Gondelnetz zu den NTP-Servern."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitpunkt passt zur neuen Firewall; vermutlich fehlt die Regel für NTP (UDP Port 123) vom Gondelnetz zu den NTP-Servern",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Behebung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "In der Firewall eine Regel für UDP 123 von den Steuerrechnern zu ntp1 und ntp2 freigeben, nur in diese Richtung und nur zu diesen Servern.",
+       "Danach auf Anlage 6 prüfen, dass die Server erreichbar sind, ein gültiges Stratum (zum Beispiel 2 oder 3) zeigen und der Versatz unter dem Grenzwert liegt. Der Steuerrechner führt die Zeit sanft nach, damit keine Zeitsprünge in den Protokollen entstehen."
+      ],
+      "hinweise": [
+       {
+        "text": "Firewall-Regel für UDP 123 von den Steuerrechnern zu ntp1 und ntp2, nur in diese Richtung und nur zu diesen Servern",
+        "punkte": 2
+       },
+       {
+        "text": "prüfen: Server erreichbar, gültiges Stratum (etwa 2 oder 3), Versatz unter Grenzwert; Zeit sanft nachführen, keine Sprünge in den Protokollen",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, wie die Zeitstempel für die Auswertung der Netzstörung behandelt werden."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Für die Auswertung der Netzstörung werden die Zeitstempel von Anlage 6 mit dem ermittelten Versatz rechnerisch korrigiert und dies im Bericht vermerkt."
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitstempel von Anlage 6 mit dem ermittelten Versatz rechnerisch korrigieren und das im Bericht vermerken",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie eine Überwachung, die eine solche Störung künftig früh meldet."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Monitoring fragt für jede Anlage den Zeitversatz und den Synchronisationszustand ab und alarmiert zum Beispiel ab 1 s Versatz oder wenn ein Gerät länger als eine Stunde nicht synchronisiert ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Monitoring fragt je Anlage Zeitversatz und Synchronisationszustand ab, Alarm etwa ab 1 s Versatz oder nach einer Stunde ohne Synchronisation",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wann statt NTP das Verfahren PTP sinnvoll ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "PTP (IEEE 1588) ist sinnvoll, wenn Genauigkeiten im Mikrosekundenbereich nötig sind, etwa für Netzschutz, Phasenmessung oder zeitgenaue Ereignisfolgen in Schaltanlagen. NTP erreicht im lokalen Netz meist nur Millisekunden."
+      ],
+      "hinweise": [
+       {
+        "text": "PTP (IEEE 1588) bei Genauigkeit im Mikrosekundenbereich, etwa Netzschutz, Phasenmessung, Ereignisfolgen in Schaltanlagen; NTP erreicht im lokalen Netz meist nur Millisekunden",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u707",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 707,
+   "firma": "Lagerwerk Mitte",
+   "ausgangssituation": [
+    "Im Hochregallager der Firma Lagerwerk Mitte sind acht Frequenzumrichter für Fahr- und Hubantriebe über Modbus RTU (RS-485, Zweidraht, Linienstruktur) mit der Steuerung verbunden. Die Steuerung ist Teilnehmer 0 am einen Ende, Umrichter 8 sitzt am anderen Ende der Linie.",
+    "Seit dem Tausch von Umrichter 8 stoppen die Bediengeräte immer wieder mit Kommunikationsfehlern, vor allem bei den hinteren Umrichtern. Anlage 1 zeigt die Auswertung der Steuerung über eine Stunde."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Auswertung der Steuerung über eine Stunde",
+     "spalten": [
+      "Teilnehmer",
+      "Telegramme",
+      "CRC-Fehler"
+     ],
+     "zeilen": [
+      [
+       "Umrichter 1",
+       "1 200",
+       "0"
+      ],
+      [
+       "Umrichter 4",
+       "1 200",
+       "6"
+      ],
+      [
+       "Umrichter 8",
+       "1 200",
+       "54"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Prüfsummenfehler an RS-485 im Hochregallager",
+    "punkte": 21,
+    "einleitung": [
+     "Bei abgeschalteter Anlage messen Sie zwischen den Leitungen A und B am Klemmenblock der Steuerung 120 Ohm. Laut Plan soll an beiden Enden ein Abschlusswiderstand von 120 Ohm aktiv sein."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Fehlerrate in Prozent für die drei Teilnehmer (auf zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Teilnehmer",
+        "Fehlerrate"
+       ],
+       "zeilen": [
+        [
+         "Umrichter 1",
+         {
+          "loesung": [
+           "0,00",
+           "0,00 %",
+           "0",
+           "0 %"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Umrichter 4",
+         {
+          "loesung": [
+           "0,50",
+           "0,50 %",
+           "0,5",
+           "0,5 %"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Umrichter 8",
+         {
+          "loesung": [
+           "4,50",
+           "4,50 %",
+           "4,5",
+           "4,5 %"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Fehlerrate = CRC-Fehler / Telegramme · 100 %. Umrichter 1: 0,00 %, Umrichter 4: 6 / 1 200 = 0,50 %, Umrichter 8: 54 / 1 200 = 4,50 %."
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie, was die Verteilung über die Linie aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Fehler nehmen zum Ende der Linie hin zu. Das spricht für ein Problem mit der Signalqualität am Busende, typisch für Reflexionen durch einen fehlenden Abschluss, und nicht für einen Fehler in der Steuerung."
+      ],
+      "hinweise": [
+       {
+        "text": "Fehler nehmen zum Ende der Linie zu; Problem der Signalqualität am Busende, typisch Reflexionen durch fehlenden Abschluss, kein Fehler der Steuerung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Sollwert des Widerstands zwischen A und B."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ohm",
+       "ergebnis": 60,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 · 120 / (120 + 120) Ohm = 60 Ohm"
+      ],
+      "hinweise": [
+       {
+        "text": "Parallelschaltung",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Widerstand bei drei aktiven Abschlusswiderständen."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Ohm",
+       "ergebnis": 40,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "120 Ohm / 3 = 40 Ohm"
+      ],
+      "hinweise": [
+       {
+        "text": "drei gleiche Widerstände parallel",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "bc",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, was Ihre Messung von 120 Ohm aussagt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Gemessen sind 120 Ohm, also ist nur ein Abschluss aktiv.",
+       "Da der Fehler seit dem Tausch von Umrichter 8 auftritt, ist dort vermutlich der Abschlussschalter des neuen Geräts nicht eingeschaltet."
+      ],
+      "hinweise": [
+       {
+        "text": "nur ein Abschluss aktiv; Fehler seit dem Tausch von Umrichter 8, also dort vermutlich Abschlussschalter des neuen Geräts nicht eingeschaltet",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Behebung."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Anlage sichern, am Umrichter 8 den Abschlusswiderstand laut Handbuch aktivieren (DIP-Schalter oder Brücke) und prüfen, dass kein anderer Teilnehmer in der Mitte der Linie einen Abschluss aktiv hat.",
+       "Nachmessung bei abgeschalteter Anlage: 60 Ohm zwischen A und B. Zusätzlich Schirmauflage und Kontakt der Klemmen am neuen Gerät kontrollieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Anlage sichern, an Umrichter 8 Abschluss laut Handbuch aktivieren, prüfen, dass kein Teilnehmer in der Mitte einen Abschluss aktiv hat",
+        "punkte": 2
+       },
+       {
+        "text": "Nachmessung bei abgeschalteter Anlage 60 Ohm, Schirmauflage und Klemmen am neuen Gerät kontrollieren",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Nachweis, dass die Störung beseitigt ist."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach dem Einschalten erneut eine Stunde lang die CRC-Fehler je Teilnehmer zählen. Ziel ist 0 Fehler an allen Umrichtern und keine Stopps der Bediengeräte."
+      ],
+      "hinweise": [
+       {
+        "text": "nach dem Einschalten erneut eine Stunde CRC-Fehler je Teilnehmer zählen, Ziel 0 Fehler und keine Stopps der Bediengeräte",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Punkte, die nach der Behebung dokumentiert werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Messwerte vorher und nachher",
+       "Hinweis auf die Abschlusseinstellung am Linienende in der Austauschanleitung"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u708",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 708,
+   "firma": "Milchviehbetrieb Kampmann",
+   "ausgangssituation": [
+    "Der Milchviehbetrieb Kampmann hat seinen Melkstand erweitert. Die Melkplätze, die Tiererkennung und die Kraftfutterstationen hängen an einem gemeinsamen CAN-Bus mit 250 kbit/s. Durch die Erweiterung wurde die Busleitung von 180 m auf 320 m verlängert.",
+    "Seitdem fallen einzelne Stationen aus und der Busanalysator zeigt viele Fehlerrahmen. Anlage 1 zeigt die Richtwerte des Herstellers der Busleitung."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Richtwerte des Herstellers der Busleitung",
+     "spalten": [
+      "Bitrate",
+      "größte Leitungslänge"
+     ],
+     "zeilen": [
+      [
+       "1 000 kbit/s",
+       "25 m"
+      ],
+      [
+       "500 kbit/s",
+       "100 m"
+      ],
+      [
+       "250 kbit/s",
+       "250 m"
+      ],
+      [
+       "125 kbit/s",
+       "500 m"
+      ],
+      [
+       "50 kbit/s",
+       "1 000 m"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Verlängerter CAN-Bus im Melkstand",
+    "punkte": 24,
+    "einleitung": [
+     "Auf dem Bus laufen 30 zyklische Nachrichten, jede alle 50 ms. Rechnen Sie vereinfacht mit 125 Bit je Nachricht einschließlich Stuffing und Pausen. Laut Betreiberrichtlinie soll die Buslast höchstens 50 % betragen."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum die erreichbare Leitungslänge bei CAN von der Bitrate abhängt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Bei CAN müssen alle Teilnehmer innerhalb eines Bits den Pegel auf dem Bus sehen, damit Arbitrierung und Bestätigung (ACK) funktionieren. Das Signal braucht Laufzeit auf der Leitung hin und zurück.",
+       "Je höher die Bitrate, desto kürzer ist ein Bit und desto kürzer darf die Leitung sein."
+      ],
+      "hinweise": [
+       {
+        "text": "alle Teilnehmer müssen innerhalb eines Bits den Pegel sehen (Arbitrierung, ACK); Laufzeit hin und zurück; höhere Bitrate, kürzeres Bit, kürzere Leitung",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die höchste Bitrate aus Anlage 1, die für 320 m zulässig ist."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "auswahl",
+       "optionen": [
+        "1 000 kbit/s",
+        "500 kbit/s",
+        "250 kbit/s",
+        "125 kbit/s",
+        "50 kbit/s"
+       ],
+       "richtig": [
+        3
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "250 kbit/s reicht nur bis 250 m. Die höchste zulässige Bitrate ist 125 kbit/s (bis 500 m)."
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Zahl der Nachrichten je Sekunde."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Nachrichten/s",
+       "ergebnis": 600,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "30 · (1 000 ms / 50 ms) = 30 · 20 = 600 Nachrichten/s"
+      ],
+      "hinweise": [
+       {
+        "text": "Nachrichten je Sekunde je Teilnehmer",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die benötigte Datenrate."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "bit/s",
+       "ergebnis": 75000,
+       "toleranz": 0.5,
+       "ersatz_ergebnis": 62500,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit 500 Nachrichten/s."
+      },
+      "loesung": [
+       "600 · 125 Bit = 75 000 bit/s"
+      ],
+      "hinweise": [
+       {
+        "text": "mit Bit je Nachricht multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cc",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast bei 250 kbit/s."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 30,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 25,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 62 500 bit/s."
+      },
+      "loesung": [
+       "75 000 / 250 000 · 100 % = 30 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf Bitrate bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cd",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Buslast bei der Bitrate aus b)."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 60,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 50,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1cb",
+       "text": "Falls Sie cb) nicht lösen konnten, rechnen Sie mit 62 500 bit/s."
+      },
+      "loesung": [
+       "75 000 / 125 000 · 100 % = 60 %"
+      ],
+      "hinweise": [
+       {
+        "text": "auf 125 kbit/s bezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ce",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob die Umstellung der Bitrate ausreicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Mit 125 kbit/s wäre die Leitungslänge zulässig, aber die Buslast von 60 % überschreitet die Grenze von 50 %. Die reine Umstellung reicht nicht aus."
+      ],
+      "hinweise": [
+       {
+        "text": "Leitungslänge wäre mit 125 kbit/s zulässig, aber 60 % Buslast überschreitet 50 %; reine Umstellung reicht nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Lösungen, die Leitungslänge und Buslast einhalten."
+      ],
+      "punkte": 5,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Den Bus in zwei Segmente teilen, die über eine CAN-Bridge oder ein Gateway verbunden werden. Die Bridge empfängt jede Nachricht vollständig und sendet sie im anderen Segment neu, deshalb gilt die Längengrenze je Segment. Ein einfacher Repeater verlängert die zulässige Länge nicht. Jedes Segment bleibt unter 250 m und kann mit 250 kbit/s bei 30 % Last weiterlaufen.",
+       "Zykluszeiten unkritischer Nachrichten verlängern, etwa der Kraftfutterstationen von 50 ms auf 200 ms. Eine Bridge kann zusätzlich nur benötigte Nachrichten weiterleiten und so die Last je Segment senken."
+      ],
+      "hinweise": [
+       {
+        "text": "Bus in zwei Segmente teilen, über CAN-Bridge oder Gateway verbunden; Längengrenze gilt je Segment (ein Repeater hilft nicht), jedes Segment unter 250 m mit 250 kbit/s bei 30 %",
+        "punkte": 3
+       },
+       {
+        "text": "Zykluszeiten unkritischer Nachrichten verlängern, etwa Kraftfutterstationen von 50 ms auf 200 ms, oder Bridge leitet nur benötigte Nachrichten weiter",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie die Prüfung nach dem Umbau."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Abschlusswiderstände je Segment an beiden Enden prüfen (je 60 Ohm zwischen CAN_H und CAN_L im abgeschalteten Zustand), Buslast und Fehlerrahmen mit dem Busanalysator während einer vollen Melkzeit messen.",
+       "Alle Stationen auf Funktion prüfen und den neuen Busplan mit Längen, Segmenten und Bitrate dokumentieren."
+      ],
+      "hinweise": [
+       {
+        "text": "Abschlüsse je Segment prüfen (je 60 Ohm abgeschaltet), Buslast und Fehlerrahmen während einer vollen Melkzeit messen, alle Stationen prüfen, Busplan mit Längen, Segmenten und Bitrate dokumentieren",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b1_u709",
+   "fachrichtung": "dv",
+   "bereich": "b1",
+   "thema": "Störungen eingrenzen und beheben",
+   "herkunft": 709,
+   "firma": "Holzverarbeitung Fichtelwerk",
+   "ausgangssituation": [
+    "In der Holzverarbeitung Fichtelwerk wird der Anschlag einer Plattensäge über einen Seilzug-Wegsensor überwacht. Der Sensor liefert 0 bis 10 V für 0 bis 2 000 mm.",
+    "Die Signalleitung ist 25 m lang, ungeschirmt und liegt im selben Kabelkanal wie die Motorleitung des Sägeantriebs, der über einen Frequenzumrichter läuft. Seit einem Umbau des Kabelkanals springen die angezeigten Positionen, sobald die Säge läuft."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Messungen bei stehendem Anschlag",
+     "spalten": [
+      "Zustand",
+      "angezeigte Spannung"
+     ],
+     "zeilen": [
+      [
+       "Säge aus",
+       "5,02 V stabil"
+      ],
+      [
+       "Säge an, Leerlauf",
+       "4,60 V bis 5,50 V"
+      ],
+      [
+       "Säge an, Schnitt",
+       "4,40 V bis 5,70 V"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Schwankende Positionswerte einer Säge",
+    "punkte": 23,
+    "einleitung": [
+     "Anlage 1 zeigt Messungen bei stehendem Anschlag."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Position für 5,02 V."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 1004,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Position = U / 10 V · 2 000 mm = U · 200 mm/V",
+       "5,02 · 200 mm = 1 004 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Skalierung 200 mm/V",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Position für die kleinste Spannung bei Säge an im Leerlauf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 920,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "4,60 · 200 mm = 920 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Wert eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ac",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Position für die größte Spannung bei Säge an im Leerlauf."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 1100,
+       "toleranz": 0.01,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "5,50 · 200 mm = 1 100 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Wert eingesetzt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ad",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Schwankungsbreite im Leerlauf in mm."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 180,
+       "toleranz": 0.01,
+       "ersatz_ergebnis": 220,
+       "punkte_ergebnis": 1
+      },
+      "ersatzwert": {
+       "bezug": "1ab",
+       "text": "Falls Sie ab) oder ac) nicht lösen konnten, rechnen Sie mit 900 mm und 1 120 mm."
+      },
+      "loesung": [
+       "1 100 mm − 920 mm = 180 mm; für den Anschlag einer Säge völlig unbrauchbar"
+      ],
+      "hinweise": [
+       {
+        "text": "Differenz gebildet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Hypothesen für die Ursache und für jede eine Messung oder einen Versuch, mit dem Sie sie bestätigen oder ausschließen."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Hypothese A: Der Frequenzumrichter koppelt über die parallel geführte Motorleitung Störungen in die ungeschirmte Signalleitung ein. Versuch: Signalleitung provisorisch getrennt vom Kanal oder geschirmt verlegen und erneut messen. Mit dem Oszilloskop am Eingang erkennt man Störanteile im Takt der Schaltfrequenz.",
+       "Hypothese B: Es gibt Ausgleichsströme über die Masse, weil Sensor und Eingangsmodul unterschiedliches Erdpotenzial haben. Messung: Spannung zwischen Sensormasse und Modulmasse bei laufender Säge messen. Liegt dort eine Wechselspannung an, ist der Potenzialausgleich unzureichend."
+      ],
+      "hinweise": [
+       {
+        "text": "Umrichter koppelt über die parallele Motorleitung Störungen in die ungeschirmte Signalleitung ein; Versuch: Leitung getrennt oder geschirmt verlegen, Oszilloskop zeigt Störanteile im Takt der Schaltfrequenz",
+        "punkte": 3
+       },
+       {
+        "text": "Ausgleichsströme über die Masse durch unterschiedliches Erdpotenzial; Messung: Spannung zwischen Sensor- und Modulmasse bei laufender Säge",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie vier Maßnahmen zur Behebung."
+      ],
+      "punkte": 4,
+      "angaben": 4,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Signalleitung getrennt von Leistungsleitungen verlegen, mit Abstand oder Trennsteg",
+       "geschirmte, paarig verdrillte Signalleitung mit großflächig aufgelegtem Schirm",
+       "Motorleitung geschirmt ausführen, Schirm beidseitig auflegen, Netzfilter prüfen",
+       "Potenzialausgleich zwischen Maschine und Schaltschrank herstellen"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum ein Wechsel auf ein Stromsignal 4 bis 20 mA hilft."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Ein Stromsignal 4 bis 20 mA ist weniger störempfindlich: Eingekoppelte Spannungen ändern den eingeprägten Strom kaum, und Spannungsabfälle auf der Leitung verfälschen den Wert nicht. Zusätzlich erkennt man einen Drahtbruch."
+      ],
+      "hinweise": [
+       {
+        "text": "eingekoppelte Spannungen ändern den eingeprägten Strom kaum, Spannungsabfälle auf der Leitung verfälschen den Wert nicht, zusätzlich Drahtbruch erkennbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Nachweis nach der Behebung."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Nach der Behebung wird die Messung mit allen drei Zuständen wiederholt und im Prüfprotokoll festgehalten."
+      ],
+      "hinweise": [
+       {
+        "text": "Messung in allen drei Zuständen wiederholen und im Prüfprotokoll festhalten",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
