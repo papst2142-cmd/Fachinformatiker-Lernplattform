@@ -17552,6 +17552,1812 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "ae_b2_u233",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 233,
+   "firma": "Rätselverlag Wortspiegel",
+   "ausgangssituation": [
+    "Der Rätselverlag Wortspiegel bietet eine Rätsel-App an. Eine neue Rätselart verlangt Palindrome, also Wörter oder Sätze, die vorwärts und rückwärts gleich gelesen werden. Groß- und Kleinschreibung, Leerzeichen und Satzzeichen sollen dabei nicht zählen.",
+    "Die bisherige Prüfung und die Testeingaben stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisherige Prüfung (Pseudocode) und Testeingaben",
+     "zeilen": [
+      "FUNKTION istPalindrom(text): Boolean",
+      "  RÜCKGABE text = umgekehrt(text)",
+      "",
+      "E1: \"Ein Esel lese nie\"",
+      "E2: \"Lagerregal\"",
+      "E3: \"Dreieck\""
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Palindrome in einer Rätsel-App erkennen",
+    "punkte": 24,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten, warum die bisherige Prüfung für E1 und für E2 falsch entscheidet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Prüfung vergleicht Zeichen für Zeichen einschließlich Groß- und Kleinschreibung.",
+       "E2: vorne steht ein großes L, hinten ein kleines l, deshalb wird das Palindrom nicht erkannt.",
+       "E1: die Umkehrung lautet \"ein esel lesE niE\", die Großbuchstaben stehen an anderen Stellen.",
+       "Bei einem Satz mit Satzzeichen oder ungleich verteilten Leerzeichen stünden auch diese an anderen Stellen."
+      ],
+      "hinweise": [
+       {
+        "text": "E2: vorne großes L, hinten kleines l, der Vergleich unterscheidet Groß- und Kleinschreibung",
+        "punkte": 2
+       },
+       {
+        "text": "E1: die Großbuchstaben E stehen in der Umkehrung an anderen Stellen (ein esel lesE niE)",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie die zwei nötigen Schritte der Vorverarbeitung."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "alle Zeichen außer Buchstaben entfernen (Leerzeichen, Satzzeichen)",
+       "alle Buchstaben in Kleinbuchstaben umwandeln"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion istPalindrom(text): Boolean in Pseudocode mit zwei Zeigern, die von außen nach innen laufen, ohne eine umgedrehte Kopie anzulegen. Die Vorverarbeitung dürfen Sie mit den Hilfsfunktionen klein(text) und nurBuchstaben(text) aufrufen."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "FUNKTION istPalindrom(text): Boolean",
+       "  t = nurBuchstaben(klein(text))",
+       "  links = 0",
+       "  rechts = laenge(t) - 1",
+       "  SOLANGE links < rechts",
+       "    WENN t[links] <> t[rechts] DANN RÜCKGABE FALSCH",
+       "    links = links + 1",
+       "    rechts = rechts - 1",
+       "  RÜCKGABE WAHR",
+       "Bei ungerader Länge bleibt das mittlere Zeichen ungeprüft, es stimmt mit sich selbst überein."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorverarbeitung mit klein und nurBuchstaben",
+        "punkte": 1
+       },
+       {
+        "text": "links = 0, rechts = laenge - 1",
+        "punkte": 1
+       },
+       {
+        "text": "SOLANGE links < rechts, bei ungleichen Zeichen Rückgabe FALSCH",
+        "punkte": 2
+       },
+       {
+        "text": "beide Zeiger nach innen bewegen",
+        "punkte": 1
+       },
+       {
+        "text": "nach der Schleife Rückgabe WAHR",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit dem vorverarbeiteten Text, der Zahl der Zeichenvergleiche Ihrer Funktion und dem Ergebnis."
+      ],
+      "punkte": 9,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Eingabe",
+        "vorverarbeiteter Text",
+        "Zeichenvergleiche",
+        "Ergebnis"
+       ],
+       "zeilen": [
+        [
+         "E1",
+         {
+          "loesung": [
+           "einesellesenie"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "7"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "WAHR",
+           "wahr",
+           "true",
+           "Palindrom",
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E2",
+         {
+          "loesung": [
+           "lagerregal"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "5"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "WAHR",
+           "wahr",
+           "true",
+           "Palindrom",
+           "ja"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E3",
+         {
+          "loesung": [
+           "dreieck"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "FALSCH",
+           "falsch",
+           "false",
+           "kein Palindrom",
+           "nein"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "E1: einesellesenie, 14 Zeichen, 7 Vergleiche, Palindrom",
+       "E2: lagerregal, 10 Zeichen, 5 Vergleiche, Palindrom",
+       "E3: dreieck, 7 Zeichen, 1 Vergleich (d und k verschieden), kein Palindrom"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie die Laufzeitklasse Ihrer Funktion einschließlich Vorverarbeitung."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Schleife braucht höchstens n DIV 2 Vergleiche.",
+       "Die Vorverarbeitung durchläuft den Text ebenfalls einmal.",
+       "Konstante Faktoren fallen weg, die Laufzeit ist O(n)."
+      ],
+      "hinweise": [
+       {
+        "text": "höchstens n DIV 2 Vergleiche, die Vorverarbeitung durchläuft den Text einmal, zusammen O(n)",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u234",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 234,
+   "firma": "Landgasthof Moorlinde",
+   "ausgangssituation": [
+    "Der Landgasthof Moorlinde sammelt kurze Bewertungen seiner Gäste. Die Leitung möchte wissen, welche Begriffe am häufigsten genannt werden.",
+    "Das Programm zerlegt jede Bewertung an den Leerzeichen in Wörter, wandelt sie in Kleinbuchstaben um, entfernt Satzzeichen und lässt Wörter aus einer Stoppliste weg. Die Stoppliste enthält nur das Wort sehr. Die Bewertungen stehen in Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Bewertungen",
+     "zeilen": [
+      "B1: Zimmer sauber, Frühstück gut.",
+      "B2: Frühstück sehr gut, Zimmer klein.",
+      "B3: Personal freundlich, Frühstück gut, Parkplatz knapp."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Häufige Begriffe in Gästebewertungen zählen",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion zaehleWoerter(bewertungen: Liste von Text): Wörterbuch in Pseudocode. Das Wörterbuch ordnet jedem Wort seine Anzahl zu."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "FUNKTION zaehleWoerter(bewertungen: Liste von Text): Wörterbuch",
+       "  zaehler = leeres Wörterbuch",
+       "  FÜR JEDE b IN bewertungen",
+       "    FÜR JEDES w IN zerlege(entferneSatzzeichen(klein(b)), ' ')",
+       "      WENN w IN stoppliste DANN WEITER",
+       "      WENN w IN zaehler DANN zaehler[w] = zaehler[w] + 1",
+       "      SONST zaehler[w] = 1",
+       "  RÜCKGABE zaehler"
+      ],
+      "hinweise": [
+       {
+        "text": "leeres Wörterbuch angelegt",
+        "punkte": 1
+       },
+       {
+        "text": "Schleifen über Bewertungen und über die Wörter nach Vorverarbeitung",
+        "punkte": 2
+       },
+       {
+        "text": "Wort aus der Stoppliste übersprungen",
+        "punkte": 1
+       },
+       {
+        "text": "vorhandenes Wort um 1 erhöhen, neues Wort mit 1 anlegen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Zahl aller Wörter vor dem Filtern und die Zahl der verschiedenen Wörter nach dem Filtern."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Wörter vor dem Filtern",
+         "art": "zahl",
+         "loesung": [
+          "15"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "verschiedene Wörter nach dem Filtern",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Vor dem Filtern sind es 4 + 5 + 6 = 15 Wörter.",
+       "Nach dem Entfernen von sehr bleiben 14 Wörter, davon 9 verschiedene."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Anzahl im Wörterbuch (0, wenn das Wort keinen Eintrag hat)."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Wort",
+        "Anzahl"
+       ],
+       "zeilen": [
+        [
+         "frühstück",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "gut",
+         {
+          "loesung": [
+           "3"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "zimmer",
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "sehr",
+         {
+          "loesung": [
+           "0",
+           "kein Eintrag",
+           "fehlt"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "knapp",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "frühstück: 3",
+       "gut: 3",
+       "zimmer: 2",
+       "sehr steht in der Stoppliste und bekommt keinen Eintrag",
+       "sauber, klein, personal, freundlich, parkplatz und knapp: je 1"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "vergleichen",
+      "text": [
+       "Ein Kollege speichert die Zählung in einer unsortierten Liste von Paaren (Wort, Anzahl) und sucht jedes Wort linear. Vergleichen Sie die Laufzeit beider Lösungen für n Wörter in O-Notation."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Das Wörterbuch findet und erhöht einen Eintrag im Mittel in O(1), die gesamte Zählung läuft in O(n).",
+       "Die Liste muss für jedes Wort bis zu alle bisherigen Einträge durchsuchen, im schlechtesten Fall O(n²)."
+      ],
+      "hinweise": [
+       {
+        "text": "Wörterbuch: Suchen und Erhöhen im Mittel O(1), Zählung insgesamt O(n)",
+        "punkte": 2
+       },
+       {
+        "text": "Liste: jedes Wort linear gegen alle bisherigen Einträge suchen, im schlechtesten Fall O(n²)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Frühstück und frühstück ohne Umwandlung in Kleinbuchstaben getrennt gezählt würden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Ohne Kleinschreibung sind Frühstück und frühstück verschiedene Zeichenketten.",
+       "Sie haben verschiedene Hashwerte und gelten als verschiedene Schlüssel, die Zählung landet in zwei Einträgen."
+      ],
+      "hinweise": [
+       {
+        "text": "verschiedene Zeichenketten mit verschiedenen Hashwerten",
+        "punkte": 2
+       },
+       {
+        "text": "landen als zwei Schlüssel im Wörterbuch",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u235",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 235,
+   "firma": "Rätselkeller Ostwall",
+   "ausgangssituation": [
+    "Der Escape-Room-Anbieter Rätselkeller Ostwall baut ein Spiel für Schulklassen. Hinweise werden auf einem Tablet mit der Caesar-Verschiebung verschlüsselt angezeigt.",
+    "Jeder Großbuchstabe A bis Z wird um k Stellen im Alphabet verschoben, nach Z geht es mit A weiter. Alle anderen Zeichen bleiben unverändert. Hilfsfunktionen: CODE('A') = 65, ZEICHEN(65) = 'A'."
+   ],
+   "aufgabe": {
+    "titel": "Caesar-Verschlüsselung für die Hinweise eines Escape-Rooms",
+    "punkte": 22,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion verschluessle(text: Text, k: Ganzzahl): Text in Pseudocode."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION verschluessle(text: Text, k: Ganzzahl): Text",
+       "  ergebnis = ''",
+       "  FÜR JEDES z IN text",
+       "    WENN z >= 'A' UND z <= 'Z' DANN",
+       "      pos = CODE(z) - 65",
+       "      ergebnis = ergebnis + ZEICHEN((pos + k) MOD 26 + 65)",
+       "    SONST ergebnis = ergebnis + z",
+       "  RÜCKGABE ergebnis"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife über alle Zeichen, Ergebnis aufgebaut",
+        "punkte": 1
+       },
+       {
+        "text": "nur A bis Z verschieben, andere Zeichen übernehmen",
+        "punkte": 1
+       },
+       {
+        "text": "pos = CODE(z) - 65",
+        "punkte": 1
+       },
+       {
+        "text": "ZEICHEN((pos + k) MOD 26 + 65)",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion entschluessle(text: Text, k: Ganzzahl): Text in Pseudocode, indem Sie sie aus verschluessle ableiten."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "FUNKTION entschluessle(text: Text, k: Ganzzahl): Text",
+       "  RÜCKGABE verschluessle(text, 26 - k)",
+       "Gleichwertig: in der Schleife ZEICHEN((pos - k + 26) MOD 26 + 65) bilden, andere Zeichen unverändert übernehmen."
+      ],
+      "hinweise": [
+       {
+        "text": "Rückschieben mit ZEICHEN((pos - k + 26) MOD 26 + 65) oder Aufruf verschluessle(text, 26 - k)",
+        "punkte": 2
+       },
+       {
+        "text": "andere Zeichen bleiben unverändert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Verschlüsselung von SCHATZ IM KELLER mit k = 3 und die Entschlüsselung von ABLY VMMLU mit k = 7."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "verschlüsselt",
+         "art": "text",
+         "loesung": [
+          "VFKDWC LP NHOOHU"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "entschlüsselt",
+         "art": "text",
+         "loesung": [
+          "TUER OFFEN"
+         ],
+         "punkte": 2
+        }
+       ]
+      },
+      "loesung": [
+       "SCHATZ IM KELLER wird mit k = 3 zu VFKDWC LP NHOOHU, zum Beispiel wird Z (Position 25) zu (25 + 3) MOD 26 = 2, also C.",
+       "ABLY VMMLU ergibt mit k = 7 den Text TUER OFFEN, zum Beispiel wird A (Position 0) zu (0 - 7 + 26) MOD 26 = 19, also T."
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum beim Rückschieben + 26 vor MOD 26 sinnvoll ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "In vielen Programmiersprachen liefert MOD bei negativen Zahlen ein negatives Ergebnis, zum Beispiel -7 MOD 26 = -7 in Java und C#.",
+       "Die Addition von 26 hält den Wert positiv, sodass immer ein gültiger Buchstabe entsteht."
+      ],
+      "hinweise": [
+       {
+        "text": "MOD liefert in Java und C# bei negativen Zahlen negative Werte, z. B. -7 MOD 26 = -7",
+        "punkte": 2
+       },
+       {
+        "text": "+ 26 hält den Wert im Bereich 0 bis 25, es entsteht immer ein gültiger Buchstabe",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie zwei Angriffe, mit denen eine Schülergruppe den Text ohne Schlüssel lesen kann."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Vollständige Suche (Brute Force): Es gibt nur 25 sinnvolle Schlüssel, k = 0 und k = 26 lassen den Text unverändert. Man probiert alle aus und liest, welcher Text sinnvoll ist.",
+       "Häufigkeitsanalyse: Der häufigste Buchstabe steht im Deutschen meist für E, daraus ergibt sich k."
+      ],
+      "hinweise": [
+       {
+        "text": "vollständige Suche: alle 25 sinnvollen Verschiebungen ausprobieren und den lesbaren Text wählen",
+        "punkte": 2
+       },
+       {
+        "text": "Häufigkeitsanalyse: häufigster Buchstabe steht im Deutschen meist für E, daraus folgt k",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, ob das Verfahren für echte personenbezogene Daten geeignet ist."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Das Verfahren eignet sich nur für Spiele, weil die 25 Schlüssel in Sekunden durchprobiert sind.",
+       "Für echte Daten ist ein geprüftes Verfahren wie AES nötig."
+      ],
+      "hinweise": [
+       {
+        "text": "nicht geeignet: nur 25 Schlüssel, in Sekunden durchprobiert; nötig ist ein geprüftes Verfahren wie AES",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u236",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 236,
+   "firma": "Parkhausbetrieb Hafenkante",
+   "ausgangssituation": [
+    "Der Parkhausbetrieb Hafenkante lässt die Software seiner Parkscheinautomaten erneuern. Der Automat gibt Rückgeld mit möglichst wenigen Münzen aus. Vorhandene Münzwerte: 2 Euro, 1 Euro, 50 Cent, 20 Cent, 10 Cent. Alle Preise sind Vielfache von 10 Cent.",
+    "Im Test hing der Automat bei einem Rückgeld von 3,70 Euro fest. Den bisherigen Code zeigt Anlage 1."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "code",
+     "titel": "Bisheriger Code (Auszug, Pseudocode)",
+     "zeilen": [
+      "rest = 3.70",
+      "SOLANGE rest > 0",
+      "  m = größte Münze mit m <= rest",
+      "  rest = rest - m"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Rückgeld mit dem Greedy-Verfahren im Parkscheinautomaten",
+    "punkte": 23,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie das Greedy-Verfahren für die Rückgeldausgabe."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Greedy wählt in jedem Schritt die größte Münze, die noch in den Restbetrag passt.",
+       "Spätere Schritte werden dabei nicht berücksichtigt, eine einmal getroffene Wahl wird nicht zurückgenommen."
+      ],
+      "hinweise": [
+       {
+        "text": "in jedem Schritt die größte Münze, die noch in den Restbetrag passt",
+        "punkte": 1
+       },
+       {
+        "text": "ohne Rücksicht auf spätere Schritte, eine Wahl wird nicht zurückgenommen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Anzahl je Münze, die das Greedy-Verfahren für 3,70 Euro und für 1,90 Euro ausgibt."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Münze",
+        "Anzahl bei 3,70 Euro",
+        "Anzahl bei 1,90 Euro"
+       ],
+       "zeilen": [
+        [
+         "2 Euro",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "0"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "1 Euro",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "50 Cent",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "20 Cent",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "3,70 Euro: 2 Euro, 1 Euro, 50 Cent, 20 Cent, also 4 Münzen",
+       "1,90 Euro: 1 Euro, 50 Cent, 20 Cent, 20 Cent, also 4 Münzen",
+       "10-Cent-Münzen werden in beiden Fällen nicht gebraucht."
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie in zwei Punkten die Ursache dafür, dass der Automat bei 3,70 Euro hängt."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Code rechnet mit Gleitkommazahlen, 3,70 und 0,2 sind im Binärsystem nicht exakt darstellbar.",
+       "Nach den Abzügen von 2, 1, 0.5 und 0.2 bleibt ein winziger Rest von etwa 1,7 · 10^-16 statt 0.",
+       "Der Rest ist größer als 0, aber keine Münze passt mehr hinein, die Schleife endet deshalb nie."
+      ],
+      "hinweise": [
+       {
+        "text": "3,70 und die Münzwerte 0,5 und 0,2 rechnen in Gleitkomma nicht exakt, nach den Abzügen bleibt etwa 1,7 · 10^-16 statt 0",
+        "punkte": 2
+       },
+       {
+        "text": "rest > 0 bleibt wahr, aber keine Münze passt mehr, die Schleife endet nie",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion rueckgeld(cent: Ganzzahl): Liste in Pseudocode, die das Problem vermeidet."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION rueckgeld(cent: Ganzzahl): Liste",
+       "  muenzen = [200, 100, 50, 20, 10]",
+       "  ergebnis = leere Liste",
+       "  FÜR JEDE m IN muenzen",
+       "    SOLANGE cent >= m",
+       "      ergebnis.hinzufuegen(m)",
+       "      cent = cent - m",
+       "  RÜCKGABE ergebnis",
+       "Für 370 Cent liefert die Funktion [200, 100, 50, 20]."
+      ],
+      "hinweise": [
+       {
+        "text": "Rechnung nur mit ganzen Cent",
+        "punkte": 1
+       },
+       {
+        "text": "Münzwerte absteigend 200, 100, 50, 20, 10",
+        "punkte": 1
+       },
+       {
+        "text": "SOLANGE cent >= m: Münze anhängen und cent um m verringern",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "ermitteln",
+      "text": [
+       "Ein Münzsystem im Ausland hat nur die Werte 1, 3 und 4. Ermitteln Sie für den Betrag 6 die Münzzahl des Greedy-Verfahrens und die kleinste mögliche Münzzahl."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Münzzahl Greedy",
+         "art": "zahl",
+         "loesung": [
+          "3"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "kleinste Münzzahl",
+         "art": "zahl",
+         "loesung": [
+          "2"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Greedy wählt für 6 zuerst 4, dann 1 und 1, also 3 Münzen.",
+       "Optimal sind 3 und 3, also 2 Münzen."
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die dynamische Programmierung auch in diesem Münzsystem immer die kleinste Münzzahl findet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die dynamische Programmierung berechnet für jeden Betrag von 0 bis zum Zielbetrag die kleinste Münzzahl.",
+       "Dabei prüft sie für jeden Betrag jede Münze und nutzt die schon berechneten kleineren Beträge, eine falsche frühe Wahl wie bei Greedy kann es nicht geben."
+      ],
+      "hinweise": [
+       {
+        "text": "berechnet für jeden Betrag von 0 bis zum Ziel die kleinste Münzzahl aus kleineren Beträgen und prüft dabei jede Münze statt nur der größten",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u237",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 237,
+   "firma": "Rosengarten-Apotheke",
+   "ausgangssituation": [
+    "Die Rosengarten-Apotheke beliefert Pflegeheime im Umland mit einem Botendienst. Eine Tourensoftware soll die schnellsten Wege berechnen.",
+    "Das Straßennetz ist ein ungerichteter Graph mit Fahrzeiten in Minuten (Anlage 1). A ist die Apotheke."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Straßennetz (Fahrzeiten in Minuten)",
+     "zeilen": [
+      "A – B: 4",
+      "A – C: 2",
+      "C – B: 1",
+      "B – D: 5",
+      "C – D: 8",
+      "C – E: 10",
+      "D – E: 2",
+      "D – F: 6",
+      "E – F: 3"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Kürzeste Lieferwege mit dem Dijkstra-Verfahren",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie das Dijkstra-Verfahren in Pseudocode mit den Datenstrukturen distanz, vorgaenger und der Menge der fertigen Knoten."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 10
+      },
+      "loesung": [
+       "FÜR JEDEN knoten: distanz[knoten] = unendlich, vorgaenger[knoten] = leer",
+       "distanz[start] = 0",
+       "SOLANGE nicht alle Knoten fertig",
+       "  u = nicht fertiger Knoten mit kleinster distanz",
+       "  markiere u als fertig",
+       "  FÜR JEDEN nachbar v von u, der nicht fertig ist",
+       "    WENN distanz[u] + gewicht(u, v) < distanz[v] DANN",
+       "      distanz[v] = distanz[u] + gewicht(u, v)",
+       "      vorgaenger[v] = u"
+      ],
+      "hinweise": [
+       {
+        "text": "Start: alle Distanzen unendlich, Vorgänger leer, distanz[start] = 0",
+        "punkte": 1
+       },
+       {
+        "text": "nicht fertigen Knoten mit kleinster Distanz wählen und als fertig markieren",
+        "punkte": 2
+       },
+       {
+        "text": "Nachbarn prüfen: kürzerer Weg über u setzt distanz und vorgaenger neu",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der kürzesten Fahrzeit ab A und dem Vorgänger jedes Knotens nach dem Ende des Verfahrens."
+      ],
+      "punkte": 10,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Knoten",
+        "kürzeste Fahrzeit in Minuten",
+        "Vorgänger"
+       ],
+       "zeilen": [
+        [
+         "B",
+         {
+          "loesung": [
+           "3",
+           "3 min",
+           "3min",
+           "3 Minuten",
+           "3Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "C"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "C",
+         {
+          "loesung": [
+           "2",
+           "2 min",
+           "2min",
+           "2 Minuten",
+           "2Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "A"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "D",
+         {
+          "loesung": [
+           "8",
+           "8 min",
+           "8min",
+           "8 Minuten",
+           "8Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "B"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "E",
+         {
+          "loesung": [
+           "10",
+           "10 min",
+           "10min",
+           "10 Minuten",
+           "10Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "D"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "F",
+         {
+          "loesung": [
+           "13",
+           "13 min",
+           "13min",
+           "13 Minuten",
+           "13Minuten"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "E"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "A fertig mit 0: B wird 4, C wird 2",
+       "C fertig mit 2: B wird 3 über C, D wird 10, E wird 12",
+       "B fertig mit 3: D wird 8 über B",
+       "D fertig mit 8: E wird 10 über D, F wird 14",
+       "E fertig mit 10: F wird 13 über E",
+       "F fertig mit 13"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Reihenfolge, in der die Knoten fertig werden, und den schnellsten Weg von A nach F über die Vorgänger."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Reihenfolge fertig",
+         "art": "text",
+         "loesung": [
+          "A, C, B, D, E, F",
+          "A C B D E F",
+          "ACBDEF",
+          "A,C,B,D,E,F",
+          "A-C-B-D-E-F"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Weg von A nach F",
+         "art": "text",
+         "loesung": [
+          "A, C, B, D, E, F",
+          "A C B D E F",
+          "ACBDEF",
+          "A,C,B,D,E,F",
+          "A-C-B-D-E-F"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Knoten werden in der Reihenfolge A, C, B, D, E, F fertig.",
+       "Vorgänger rückwärts: F über E, E über D, D über B, B über C, C über A.",
+       "Der schnellste Weg ist A, C, B, D, E, F mit 2 + 1 + 5 + 2 + 3 = 13 Minuten."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum das Verfahren bei negativen Fahrzeiten (Kantengewichten) versagen kann."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Dijkstra nimmt an, dass ein fertiger Knoten nie mehr billiger erreicht wird.",
+       "Bei negativen Kanten kann ein späterer Umweg die Distanz eines fertigen Knotens doch noch senken, das Ergebnis ist dann falsch; hier hilft das Bellman-Ford-Verfahren."
+      ],
+      "hinweise": [
+       {
+        "text": "Dijkstra nimmt an, dass ein fertiger Knoten nie mehr billiger erreicht wird",
+        "punkte": 2
+       },
+       {
+        "text": "eine negative Kante kann die Distanz eines fertigen Knotens später senken, das Ergebnis ist dann falsch",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u238",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 238,
+   "firma": "Kleingartenverein Wiesenkamp",
+   "ausgangssituation": [
+    "Der Kleingartenverein Wiesenkamp vergibt freie Parzellen per Los. Damit die Ziehung nachvollziehbar ist, nutzt die Vereinssoftware einen linearen Kongruenzgenerator mit festem Startwert, der im Protokoll steht (Anlage 1).",
+    "Aus jeder Zufallszahl wird eine Bewerbernummer gebildet. Es gibt 5 Bewerber, die eine Rangfolge erhalten sollen. Eine schon gezogene Nummer wird übersprungen."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Generator und Bewerbernummer",
+     "zeilen": [
+      "x(neu) = (5 · x + 3) MOD 16",
+      "Startwert x = 7",
+      "nummer = x MOD 5 + 1"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Parzellenvergabe mit einem Zufallsgenerator",
+    "punkte": 26,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit den ersten vier Zufallszahlen und den zugehörigen Bewerbernummern."
+      ],
+      "punkte": 8,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Ziehung",
+        "x",
+        "nummer"
+       ],
+       "zeilen": [
+        [
+         "1",
+         {
+          "loesung": [
+           "6"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "2",
+         {
+          "loesung": [
+           "1"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "3",
+         {
+          "loesung": [
+           "8"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "4"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "4",
+         {
+          "loesung": [
+           "11"
+          ],
+          "punkte": 1
+         },
+         {
+          "loesung": [
+           "2"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "(5 · 7 + 3) MOD 16 = 38 MOD 16 = 6, Bewerber 6 MOD 5 + 1 = 2",
+       "(5 · 6 + 3) MOD 16 = 1, Bewerber 2",
+       "(5 · 1 + 3) MOD 16 = 8, Bewerber 4",
+       "(5 · 8 + 3) MOD 16 = 11, Bewerber 2",
+       "Weiter: 10 (1), 5 (1), 12 (3), 15 (1), 14 (5), 9 (5)"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion rangfolge(start: Ganzzahl): Liste in Pseudocode."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "FUNKTION rangfolge(start: Ganzzahl): Liste",
+       "  x = start",
+       "  liste = leere Liste",
+       "  SOLANGE laenge(liste) < 5",
+       "    x = (5 * x + 3) MOD 16",
+       "    nummer = x MOD 5 + 1",
+       "    WENN nummer NICHT IN liste DANN liste.hinzufuegen(nummer)",
+       "  RÜCKGABE liste"
+      ],
+      "hinweise": [
+       {
+        "text": "Schleife, bis die Liste 5 Nummern enthält",
+        "punkte": 1
+       },
+       {
+        "text": "neue Zufallszahl nach der Formel",
+        "punkte": 1
+       },
+       {
+        "text": "nummer = x MOD 5 + 1",
+        "punkte": 1
+       },
+       {
+        "text": "nur eine noch nicht gezogene Nummer anhängen",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Rangfolge der 5 Bewerber für den Startwert 7 und die Zahl der dafür benötigten Zufallszahlen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Rangfolge",
+         "art": "text",
+         "loesung": [
+          "2, 4, 1, 3, 5",
+          "2 4 1 3 5",
+          "2,4,1,3,5",
+          "24135",
+          "2-4-1-3-5"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "benötigte Zufallszahlen",
+         "art": "zahl",
+         "loesung": [
+          "9"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Rangfolge lautet 2, 4, 1, 3, 5.",
+       "Dafür werden 9 Zufallszahlen benötigt, 4 davon liefern bereits gezogene Nummern."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "ermitteln",
+      "text": [
+       "Ermitteln Sie die Periodenlänge des Generators und die Zahl der möglichen Werte von x, die Bewerber 1 ergeben."
+      ],
+      "punkte": 2,
+      "antwort": {
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Periodenlänge",
+         "art": "zahl",
+         "loesung": [
+          "16"
+         ],
+         "punkte": 1
+        },
+        {
+         "name": "Werte für Bewerber 1",
+         "art": "zahl",
+         "loesung": [
+          "4"
+         ],
+         "punkte": 1
+        }
+       ]
+      },
+      "loesung": [
+       "Die Periodenlänge beträgt 16, nach 16 Zahlen wiederholt sich die Folge ab 6.",
+       "Bewerber 1 erhalten die Werte 0, 5, 10 und 15, also 4 der 16 Werte; die anderen Bewerber je 3."
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie zwei Schwächen des Verfahrens für eine faire Losziehung."
+      ],
+      "punkte": 6,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Bei 16 möglichen Werten und 5 Bewerbern sind die Nummern nicht gleich verteilt, Bewerber 1 erhält 4 der 16 Werte.",
+       "Der Generator ist mit bekanntem Startwert vollständig vorhersagbar, das Ergebnis lässt sich vorab ausrechnen."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine richtige Schwäche mit Begründung, z. B. Nummern nicht gleich verteilt: 16 ist nicht durch 5 teilbar, Bewerber 1 erhält 4 von 16 Werten",
+        "punkte": 3
+       },
+       {
+        "text": "je eine richtige Schwäche mit Begründung, z. B. mit bekanntem Startwert und bekannter Formel ist die Folge vollständig vorhersagbar",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie ein besseres Verfahren, um eine faire Reihenfolge ohne Überspringen zu erzeugen."
+      ],
+      "punkte": 2,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 3
+      },
+      "loesung": [
+       "Besser ist das Mischen der Liste 1 bis 5 nach Fisher-Yates mit einem kryptografisch sicheren Zufallsgenerator.",
+       "Jede Reihenfolge ist gleich wahrscheinlich und es wird nichts übersprungen."
+      ],
+      "hinweise": [
+       {
+        "text": "Mischen nach Fisher-Yates mit einem kryptografisch sicheren Zufallsgenerator",
+        "punkte": 1
+       },
+       {
+        "text": "jede Reihenfolge gleich wahrscheinlich, nichts wird übersprungen",
+        "punkte": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "ae_b2_u239",
+   "fachrichtung": "ae",
+   "bereich": "b2",
+   "thema": "Algorithmen und Programmlogik",
+   "herkunft": 239,
+   "firma": "Klinikum Talauen",
+   "ausgangssituation": [
+    "Das Klinikum Talauen erneuert die Software seines Besucherparkplatzes. Die Gebühr hängt von der Parkdauer in Minuten ab, die Regeln stehen in Anlage 1. Die Parkdauer liegt immer innerhalb eines Tages."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Gebührenregeln",
+     "zeilen": [
+      "bis einschließlich 30 Minuten kostenlos",
+      "danach je angefangene Stunde 1,50 Euro, gerechnet ab der ersten Minute",
+      "höchstens 12,00 Euro je Tag",
+      "Angehörige mit Besucherausweis zahlen die Hälfte des berechneten Betrags (nach der Obergrenze)"
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Parkgebühren eines Besucherparkplatzes als Struktogramm",
+    "punkte": 20,
+    "einleitung": [],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie den Algorithmus der Funktion gebuehr(minuten: Ganzzahl, ausweis: Boolean): Dezimal als Struktogramm (Nassi-Shneiderman) in Textform in drei Punkten."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 7
+      },
+      "loesung": [
+       "Verzweigung mit Bedingung minuten <= 30",
+       "Ja-Zweig: Anweisung betrag = 0",
+       "Nein-Zweig: stunden = aufrunden(minuten / 60), betrag = stunden · 1,50, danach Verzweigung betrag > 12,00 mit Ja-Zweig betrag = 12,00, Nein-Zweig leer",
+       "nach der äußeren Verzweigung eine weitere Verzweigung mit Bedingung ausweis, Ja-Zweig betrag = betrag / 2, Nein-Zweig leer",
+       "abschließender Anweisungsblock: Rückgabe betrag"
+      ],
+      "hinweise": [
+       {
+        "text": "äußere Verzweigung minuten <= 30: Ja-Zweig betrag = 0, Nein-Zweig Stunden aufrunden und betrag = stunden · 1,50",
+        "punkte": 2
+       },
+       {
+        "text": "im Nein-Zweig innere Verzweigung betrag > 12,00 mit Ja-Zweig betrag = 12,00, Nein-Zweig leer",
+        "punkte": 2
+       },
+       {
+        "text": "danach eigene Verzweigung ausweis mit Ja-Zweig betrag halbieren, Nein-Zweig leer, am Ende Rückgabe",
+        "punkte": 2
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erstellen",
+      "text": [
+       "Erstellen Sie die Funktion gebuehr in Pseudocode."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 9
+      },
+      "loesung": [
+       "FUNKTION gebuehr(minuten: Ganzzahl, ausweis: Boolean): Dezimal",
+       "  WENN minuten <= 30 DANN",
+       "    betrag = 0",
+       "  SONST",
+       "    stunden = aufrunden(minuten / 60)",
+       "    betrag = stunden * 1,50",
+       "    WENN betrag > 12,00 DANN betrag = 12,00",
+       "  WENN ausweis DANN betrag = betrag / 2",
+       "  RÜCKGABE betrag"
+      ],
+      "hinweise": [
+       {
+        "text": "Grenze minuten <= 30 kostenlos",
+        "punkte": 1
+       },
+       {
+        "text": "aufrunden(minuten / 60) · 1,50",
+        "punkte": 2
+       },
+       {
+        "text": "Obergrenze 12,00 vor der Halbierung",
+        "punkte": 1
+       },
+       {
+        "text": "Ausweis halbiert den Betrag",
+        "punkte": 1
+       }
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie die Tabelle mit der Gebühr für die Testfälle."
+      ],
+      "punkte": 6,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Testfall",
+        "Gebühr in Euro"
+       ],
+       "zeilen": [
+        [
+         "30 Minuten",
+         {
+          "loesung": [
+           "0,00",
+           "0.00",
+           "0",
+           "0,00 €",
+           "0,00€",
+           "0.00 €",
+           "0.00€",
+           "0,00 Euro",
+           "0,00Euro",
+           "0.00 Euro",
+           "0.00Euro",
+           "0 €",
+           "0€",
+           "0 Euro",
+           "0Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "31 Minuten",
+         {
+          "loesung": [
+           "1,50",
+           "1.50",
+           "1,50 €",
+           "1,50€",
+           "1.50 €",
+           "1.50€",
+           "1,50 Euro",
+           "1,50Euro",
+           "1.50 Euro",
+           "1.50Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "61 Minuten",
+         {
+          "loesung": [
+           "3,00",
+           "3.00",
+           "3",
+           "3,00 €",
+           "3,00€",
+           "3.00 €",
+           "3.00€",
+           "3,00 Euro",
+           "3,00Euro",
+           "3.00 Euro",
+           "3.00Euro",
+           "3 €",
+           "3€",
+           "3 Euro",
+           "3Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "95 Minuten mit Ausweis",
+         {
+          "loesung": [
+           "1,50",
+           "1.50",
+           "1,50 €",
+           "1,50€",
+           "1.50 €",
+           "1.50€",
+           "1,50 Euro",
+           "1,50Euro",
+           "1.50 Euro",
+           "1.50Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "470 Minuten",
+         {
+          "loesung": [
+           "12,00",
+           "12.00",
+           "12",
+           "12,00 €",
+           "12,00€",
+           "12.00 €",
+           "12.00€",
+           "12,00 Euro",
+           "12,00Euro",
+           "12.00 Euro",
+           "12.00Euro",
+           "12 €",
+           "12€",
+           "12 Euro",
+           "12Euro"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "600 Minuten mit Ausweis",
+         {
+          "loesung": [
+           "6,00",
+           "6.00",
+           "6",
+           "6,00 €",
+           "6,00€",
+           "6.00 €",
+           "6.00€",
+           "6,00 Euro",
+           "6,00Euro",
+           "6.00 Euro",
+           "6.00Euro",
+           "6 €",
+           "6€",
+           "6 Euro",
+           "6Euro"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "30 Minuten: kostenlos, 0,00 Euro",
+       "31 Minuten: 1 angefangene Stunde, 1,50 Euro",
+       "61 Minuten: 2 angefangene Stunden, 3,00 Euro",
+       "95 Minuten mit Ausweis: 2 Stunden, 3,00 Euro, halbiert 1,50 Euro",
+       "470 Minuten: 8 Stunden, 12,00 Euro, die Obergrenze wird genau erreicht",
+       "600 Minuten mit Ausweis: 10 Stunden, 15,00 Euro, gekappt auf 12,00 Euro, halbiert 6,00 Euro"
+      ],
+      "anlagen": [
+       "1"
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Testfälle 30, 31 und 61 Minuten gewählt wurden."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "30 und 31 Minuten liegen direkt an der Grenze zur Gebührenpflicht, 61 Minuten direkt hinter dem Wechsel zur zweiten Stunde.",
+       "An solchen Grenzen entstehen typische Fehler wie < statt <=, deshalb werden sie gezielt getestet."
+      ],
+      "hinweise": [
+       {
+        "text": "sie liegen direkt an den Grenzen (kostenlos zu gebührenpflichtig, erste zu zweiter Stunde), dort entstehen typische Fehler wie < statt <=",
+        "punkte": 3
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }
