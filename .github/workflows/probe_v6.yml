@@ -1,5 +1,5 @@
-# NUR PROBE-ZWEIG claude/p3-probe-v6 (nie mergen): Speicher-Test V6 unter Windows einzeln untersuchen (P3 A 1.58.3, CI 1575)
-# Lauf 2: genau der Befehl und die Umgebung des Schritts "Tests" aus ci.yml (CTRF-Bericht, LERNPLATTFORM_TON aus)
+# NUR PROBE-ZWEIG claude/p3-probe-v6 (nie mergen): Speicher-Test V6 unter Windows (P3 A 1.58.3, CI 1575)
+# Lauf 3: A = Kopf des PR (31e08cd) genau wie ci.yml (erwartet rot wie CI 1575), B = Probe-Zweig mit robuster Messung
 name: probe_v6
 on:
   push:
@@ -15,16 +15,19 @@ env:
   MESS_OS: Windows
 jobs:
   win:
+    strategy:
+      fail-fast: false
+      matrix:
+        stand: [pr-kopf, robust]
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.stand == 'pr-kopf' && '31e08cd72740cffd409ca9b661fa047c246af662' || github.sha }}
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
       - name: Wie ci.yml (CTRF)
         continue-on-error: true
         run: dotnet test --project tests/Lernplattform.Tests -c Release --results-directory "${{ github.workspace }}/testdauer" --report-xunit-ctrf --report-xunit-ctrf-filename lernplattform.json
-      - name: Ohne CTRF, mit TON aus
-        continue-on-error: true
-        run: dotnet test --project tests/Lernplattform.Tests -c Release --no-build
