@@ -74,17 +74,30 @@ public static class Vorbauen
     /// </summary>
     public const double RuheSekunden = 2;
 
-    private static long _letzteUnruhe = Stopwatch.GetTimestamp();
+    /// <summary>A 1.58.4: Ruhe samt Zeigern, die unten sind (<see cref="Core.Diagnose.EingabeRuhe"/>).</summary>
+    private static readonly Core.Diagnose.EingabeRuhe _ruhe = new(Stopwatch.GetTimestamp());
 
     /// <summary>Waehrend ein Stueck Vorbauen laeuft (Oberflaechen-Faden): Scroll-Ereignisse dabei sind kein Scrollen.</summary>
     internal static bool ImStueck { get; set; }
 
     /// <summary>Eine Eingabe, ein Scrollen oder ein Seitenwechsel: die Ruhe beginnt neu.</summary>
-    internal static void Unruhe() => _letzteUnruhe = Stopwatch.GetTimestamp();
+    internal static void Unruhe() => _ruhe.Unruhe(Stopwatch.GetTimestamp());
 
-    /// <summary>Seit <see cref="RuheSekunden"/> keine Unruhe und kein laufender Seitenwechsel.</summary>
+    /// <summary>A 1.58.4 (Weisung P12-863 Punkt 3): Finger oder Maustaste unten; bis zum Loslassen ist keine Ruhe.</summary>
+    internal static void Gedrueckt(long zeiger) => _ruhe.Gedrueckt(zeiger, Stopwatch.GetTimestamp());
+
+    /// <summary>A 1.58.4: Finger oder Maustaste wieder oben (losgelassen oder vom System entzogen).</summary>
+    internal static void Losgelassen(long zeiger) => _ruhe.Losgelassen(zeiger, Stopwatch.GetTimestamp());
+
+    /// <summary>A 1.58.4: ist gerade ein Finger oder eine Maustaste unten (Scroll-Messung misst dann weiter)?</summary>
+    internal static bool ZeigerUnten => _ruhe.ZeigerUnten;
+
+    /// <summary>
+    /// Seit <see cref="RuheSekunden"/> keine Unruhe, kein Finger und keine Maustaste unten (A 1.58.4: ein still liegender Finger
+    /// ist keine Ruhe) und kein laufender Seitenwechsel.
+    /// </summary>
     internal static bool Ruhig() =>
-        !SeitenwechselMessung.Laeuft && Stopwatch.GetElapsedTime(_letzteUnruhe).TotalSeconds >= RuheSekunden;
+        !SeitenwechselMessung.Laeuft && _ruhe.Ruhig(Stopwatch.GetTimestamp(), RuheSekunden);
 
     /// <summary>Wartet, bis es <see cref="Ruhig"/> ist (prueft alle 250 ms).</summary>
     internal static async Task RuheAbwartenAsync()

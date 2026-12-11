@@ -238,6 +238,16 @@ public sealed class DashboardSeite : UserControl
                 {
                     return;
                 }
+                // A 1.58.4 (Weisung P12-863 Punkt 3, Lenovo: 3 s nach dem Zeigen alle Karten neu, mitten im Scrollen 87 ms Aufbau
+                // + 67 ms Layout): zeigt das Neurechnen dasselbe wie die Karten auf dem Schirm, bleiben sie stehen
+                var kopf = KopfAbdruck();
+                if (_gezeigt && DashboardGleich.Gleich(werte, _letzte) && kopf == _kopf && ReferenceEquals(FarbenAnwenden.Aktuell, _palette))
+                {
+                    NichtNeuGebaut++;
+                    return;
+                }
+                _kopf = kopf;
+                _palette = FarbenAnwenden.Aktuell;
                 // Weisung L-55: der Aufbau der Karten steht als benannte Arbeit im Problembericht (Lenovo A 1.55.4: Bilder bis
                 // 1007,8 ms direkt nach dem Start ohne Namen); die Werte rechnet schon der Hintergrund (DashboardWerte.Lesen)
                 using var messung = Programm.OberflaechenArbeit.Messen("Dashboard aufbauen");
@@ -282,6 +292,33 @@ public sealed class DashboardSeite : UserControl
     public LerntageKalender? Kalender { get; private set; }
 
     private DashboardWerte? _letzte;
+
+    /// <summary>Was ausser den Werten die Karten bestimmt (Hinweis-Karten oben, Schriftgroesse); siehe <see cref="KopfAbdruck"/>.</summary>
+    private string? _kopf;
+
+    /// <summary>Farbwelt beim letzten Aufbau (eine andere Farbwelt baut neu wie bisher).</summary>
+    private object? _palette;
+
+    /// <summary>A 1.58.4: so oft hat ein Neurechnen nichts Neues ergeben und die Karten stehen lassen (Start-Test).</summary>
+    public int NichtNeuGebaut { get; private set; }
+
+    /// <summary>
+    /// A 1.58.4: alles ausser <see cref="DashboardWerte"/>, wovon die gebauten Karten abhaengen (Defekt-Hinweis, Fachrichtungs-
+    /// Karten, Schriftgroesse). Aendert sich davon etwas, baut die Seite neu wie bisher, auch bei gleichen Werten.
+    /// </summary>
+    private static string KopfAbdruck()
+    {
+        var neu = Programm.FachrichtungsPaketDienst.Hinweis();
+        return string.Join("\u001f",
+            Zustand.DefektHinweis is { } d ? d.Titel + "\u001e" + d.Text : "-",
+            Zustand.Sicht,
+            Zustand.Aktuell.Fehlt(Zustand.Sicht),
+            Zustand.FachrichtungOffen,
+            Zustand.FehltKarteErlaubt(AusbildungTeil.Laeuft),
+            neu is { } n ? n.Fachrichtung + "\u001e" + n.Angebot.Stand : "-",
+            Schrift.Faktor.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Schrift.Gross);
+    }
     private bool _breit;
 
     /// <summary>Phase 8 W10 (Nico 4a): breite Anordnung, sobald der Inhalt breit genug ist (<see cref="DashboardAnordnung"/>).</summary>
