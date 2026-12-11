@@ -8477,30 +8477,28 @@
       "nr": "g",
       "operator": "berechnen",
       "text": [
-       "Die Kollegin erhält 4 % mehr Brutto. Der Satz für Lohnsteuer einschließlich Zuschläge steigt dadurch auf 14 %, der Sozialversicherungsanteil bleibt bei 20 %. Berechnen Sie ihren neuen Nettolohn in € (zwei Nachkommastellen)."
+       "Die Kollegin erhält 4 % mehr Brutto, die Prozentsätze bleiben gleich. Berechnen Sie die Erhöhung ihrer Abzüge in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 2196.48,
+       "ergebnis": 40.96,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Faktor: 100 % + 4 % = 1,04",
-       "neues Brutto 3.200,00 € · 1,04 = 3.328,00 €",
-       "neuer Abzugssatz 20 % + 14 % = 34 %",
-       "Auszahlungsanteil: 100 % − 34 % = 66 %",
-       "Netto 3.328,00 € · 66 % = 2.196,48 €"
+       "Erhöhung: 3.200,00 € · 4 % = 128,00 €",
+       "Abzugssatz = 20 % + 12 % = 32 %",
+       "Mehrabzug: 128,00 € · 32 % = 40,96 €"
       ],
       "hinweise": [
        {
-        "text": "neues Brutto 3.328,00 €",
+        "text": "Erhöhung des Bruttos",
         "punkte": 1
        },
        {
-        "text": "neuer Abzugssatz 34 % angewendet",
+        "text": "Abzugssatz auf die Erhöhung angewendet",
         "punkte": 1
        }
       ]
@@ -42779,20 +42777,20 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Budgetüberschreitung aus d (15,79 %) liegt über der Grenze von 10 % für Gelb. Die Kosten stehen deshalb auf Rot. Ohne Gegenmaßnahme ist das Budget nicht zu halten.",
+       "Die Budgetüberschreitung aus d (15,79 %) liegt über der Grenze von 10 % für Gelb. Die Kosten stehen deshalb auf Rot. Ohne Gegenmaßnahme ist das Budget nicht zu halten; die Restarbeiten werden günstiger geplant oder das Budget wird mit dem Auftraggeber nachverhandelt.",
        "Mit dem Vorgabewert (einer Budgetüberschreitung von 9 %): 9 % liegen über 5 %, aber nicht über 10 %; die Kosten stünden auf Gelb."
       ],
       "hinweise": [
        {
-        "text": "Kostenabweichung aus d der passenden Stufe der Ampelregel zugeordnet",
-        "punkte": 1
-       },
-       {
-        "text": "Farbe passend zum Ergebnis aus d genannt (mit dem Ergebnis aus d: Rot)",
+        "text": "Ergebnis aus d mit der Grenze für Gelb verglichen und die Farbe daraus abgeleitet (mit dem Ergebnis aus d: über 10 %, also Rot)",
         "punkte": 1
        },
        {
         "text": "Folge genannt: ohne Gegenmaßnahme ist das Budget nicht zu halten",
+        "punkte": 1
+       },
+       {
+        "text": "Gegenmaßnahme genannt, z. B. Restarbeiten günstiger planen oder Budget mit dem Auftraggeber nachverhandeln",
         "punkte": 1
        }
       ]
@@ -58551,7 +58549,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die Musikschule schreibt allen Empfängern eine neue E-Mail, diesmal mit BCC: Sie entschuldigt sich und bittet, die Einladung zu löschen und nicht mehr allen zu antworten. Außerdem informiert die Schulleiterin noch am Abend den Datenschutzbeauftragten, damit die Meldung an die Aufsichtsbehörde rechtzeitig vorbereitet wird."
+       "Die Musikschule schreibt allen Empfängern erneut, ohne die Adressen offenzulegen: Sie entschuldigt sich und bittet, die Einladung zu löschen und nicht mehr allen zu antworten. Außerdem informiert die Schulleiterin noch am Abend den Datenschutzbeauftragten, damit die Meldung an die Aufsichtsbehörde rechtzeitig vorbereitet wird."
       ],
       "hinweise": [
        {
@@ -59092,29 +59090,26 @@
      },
      {
       "nr": "e",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Betrag, den das Systemhaus für den 3D-Scanner als Nachtrag hätte berechnen können, in € (zwei Nachkommastellen)."
+       "Erläutern Sie, warum das Systemhaus den 3D-Scanner jetzt kaum noch zusätzlich berechnen kann."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 835.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "8 h · 95,00 € = 760,00 €; 1 · 75,00 € = 75,00 €",
-       "760,00 € + 75,00 € = 835,00 €"
+       "Der Wunsch wurde nur am Telefon geäußert und nirgends schriftlich festgehalten. Das Systemhaus kann deshalb kaum beweisen, dass der 3D-Scanner zusätzlich zum Festpreis bestellt wurde und zu welchem Preis. Das Labor kann die Zusatzleistung bestreiten oder sie als Teil des Auftrags ansehen. Änderungswünsche gehören vor Beginn der Arbeit schriftlich mit Preis bestätigt."
       ],
       "hinweise": [
        {
-        "text": "Stunden mit dem Satz für Zusatzleistungen",
-        "punkte": 1
+        "text": "der Wunsch wurde nur am Telefon geäußert und nicht schriftlich festgehalten, das Systemhaus kann nicht beweisen, dass er außerhalb des Festpreises bestellt wurde",
+        "punkte": 2
        },
        {
-        "text": "Anfahrt mit 75,00 € addiert",
+        "text": "ohne vorher vereinbarten Preis kann das Labor die Zusatzleistung bestreiten oder als Teil des Auftrags ansehen",
         "punkte": 1
        }
       ]
@@ -59158,7 +59153,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Steht zu jeder Stunde der Grund, lassen sich Abweichungen von der Vorkalkulation einer Ursache zuordnen, wie hier den Treiberproblemen. Zusatzleistungen auf Wunsch des Kunden sind belegt und können berechnet werden. Außerdem liefern die Stundenzettel Erfahrungswerte für die Kalkulation ähnlicher Projekte."
+       "Steht zu jeder Stunde der Grund, lassen sich Abweichungen von der Vorkalkulation einer Ursache zuordnen, wie hier den Treiberproblemen. Werden die Zettel laufend geprüft, fallen Mehrstunden früh auf, solange noch gegengesteuert werden kann. Außerdem liefern die Stundenzettel Erfahrungswerte für die Kalkulation ähnlicher Projekte."
       ],
       "hinweise": [
        {
@@ -59166,7 +59161,7 @@
         "punkte": 1
        },
        {
-        "text": "Zusatzleistungen auf Wunsch des Kunden sind belegt und können berechnet werden",
+        "text": "bei laufender Prüfung fallen Mehrstunden früh auf, solange noch gegengesteuert werden kann",
         "punkte": 1
        },
        {
@@ -59191,7 +59186,7 @@
        "Preise für Hardware im Angebot nur befristet zusagen oder Preisgleitklausel vereinbaren",
        "Treiber und Anbindung fremder Maschinen vorab testen",
        "Risikozuschlag für unbekannte Geräte einplanen",
-       "Stundenzettel laufend gegen die Vorkalkulation prüfen",
+       "Änderungswünsche des Kunden nur schriftlich mit Preis annehmen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -59219,70 +59214,28 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Ergänzen Sie Gesamtpuffer und freien Puffer in Arbeitstagen."
+       "Erläutern Sie, welche Angaben der QR-Code für den Check-in enthalten sollte."
       ],
-      "punkte": 6,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Vorgang",
-        "Gesamtpuffer",
-        "freier Puffer"
-       ],
-       "zeilen": [
-        [
-         "C",
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "0"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "D",
-         {
-          "loesung": [
-           "2"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "E",
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         },
-         {
-          "loesung": [
-           "1"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "FAZ/FEZ: A 0/1, B 1/5, C 1/4, D 1/3, E 4/6, F 5/7, G 7/8, H 8/9",
-       "SAZ/SEZ: H 8/9, G 7/8, F 5/7, E 5/7, B 1/5, C 2/5, D 3/5",
-       "C: GP 2 − 1 = 1, FP 4 − 4 = 0; D: GP 3 − 1 = 2, FP 4 − 3 = 1; E: GP 5 − 4 = 1, FP 7 − 6 = 1"
+       "Der QR-Code enthält nur eine zufällige, nicht erratbare Buchungsnummer; beim Scannen schlägt das System Kurs und Person nach. Namen oder Kontaktdaten stehen nicht im Klartext darin. Wird ein Code fotografiert oder weitergegeben, verrät er so nichts über die Person (Datensparsamkeit)."
+      ],
+      "hinweise": [
+       {
+        "text": "nur eine zufällige, nicht erratbare Buchungsnummer, die das System beim Scannen nachschlägt",
+        "punkte": 2
+       },
+       {
+        "text": "keine Namen oder Kontaktdaten im Klartext, ein fotografierter oder weitergegebener Code verrät dann nichts (Datensparsamkeit)",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -59382,7 +59335,8 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Der Lieferant bietet eine Expresslieferung an, mit der C nur 1 AT dauert. Begründen Sie, warum sie das Projekt nicht früher beendet."
+       "Der Lieferant bietet eine Expresslieferung an, mit der C nur 1 AT dauert. Begründen Sie mit dem Ergebnis aus b, warum sie das Projekt nicht früher beendet.",
+       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem kritischen Pfad A-D-E-G-H."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -59391,7 +59345,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "C liegt nicht auf dem kritischen Pfad. Das Projektende bestimmt der Pfad A-B-F-G-H mit 9 AT; an ihm ändert die Expresslieferung nichts. Kommen die Tablets früher, wachsen nur die Puffer von C und E; G kann trotzdem erst nach F beginnen."
+       "C liegt nicht auf dem kritischen Pfad. Das Projektende bestimmt der Pfad A-B-F-G-H mit 9 AT; an ihm ändert die Expresslieferung nichts. Kommen die Tablets früher, wachsen nur die Puffer von C und E; G kann trotzdem erst nach F beginnen.",
+       "Mit dem Vorgabewert (einem kritischen Pfad A-D-E-G-H): Auch dann gehört C nicht zu diesem Pfad; das Ende bleibt gleich."
       ],
       "hinweise": [
        {
@@ -59478,6 +59433,27 @@
         "text": "Vorgehen, wenn ein Tablet ausfällt oder ein Code nicht gelesen wird, z. B. Check-in von Hand über die Teilnehmerliste",
         "punkte": 2
        }
+      ]
+     },
+     {
+      "nr": "i",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an die Onlinebuchung, die in Vorgang A aufgenommen werden."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "freie Plätze je Kurs anzeigen",
+       "Warteliste bei vollen Kursen",
+       "Bezahlung online",
+       "Bestätigung mit QR-Code per Mail",
+       "Stornierung bis zu einer Frist",
+       "Anmeldung als Paar",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
     ]
@@ -59765,73 +59741,41 @@
    "firma": "Gemeinde Lindenbruch",
    "ausgangssituation": [
     "Die Gemeinde Lindenbruch beschafft für die 6 Einsatzfahrzeuge ihrer Freiwilligen Feuerwehr robuste Tablets mit Einsatz-App, Kartendienst und Gefahrstoffdatenbank. Budget: 9.000,00 € netto für die Geräte. Muss-Kriterien: Schutzart mindestens IP65, eingebautes LTE, Bedienung mit Handschuhen.",
-    "Angebote je Gerät (netto): A 1.180,00 €, IP65, LTE, Handschuhmodus; B 1.420,00 €, IP67, LTE, Handschuhmodus; C 990,00 €, IP54, LTE, Handschuhmodus; D 1.560,00 €, IP68, LTE, Handschuhmodus.",
-    "Eine Arbeitsgruppe der Feuerwehr hat die Angebote, die nicht ausscheiden, nach Akkulaufzeit, Ablesbarkeit in der Sonne, Handschuhbedienung und Austauschservice bewertet: A erhält 820 Leistungspunkte (LP), B 905 LP. Den Zuschlag erhält das Angebot mit den meisten Leistungspunkten je 1.000,00 € Preis.",
+    "Zwei Angebote erfüllen alle Muss-Kriterien und passen ins Budget (je Gerät netto): A 1.180,00 €, IP65; B 1.420,00 €, IP67.",
+    "Eine Arbeitsgruppe der Feuerwehr hat beide Angebote nach Akkulaufzeit, Ablesbarkeit in der Sonne, Handschuhbedienung und Austauschservice bewertet: A erhält 820 Leistungspunkte (LP), B 905 LP. Den Zuschlag erhält das Angebot mit den meisten Leistungspunkten je 1.000,00 € Preis.",
     "Je Tablet kommen 9,00 € Mobilfunk und 4,00 € Geräteverwaltung (MDM) im Monat dazu."
    ],
    "aufgabe": {
     "titel": "Robuste Tablets für die Einsatzfahrzeuge der Feuerwehr",
-    "punkte": 25,
+    "punkte": 24,
     "einleitung": [
      "Sie bereiten die Vergabe vor."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Ergänzen Sie, ob das Angebot vor der Bewertung ausscheidet (ja oder nein)."
+       "Erläutern Sie, warum die Bedienung mit Handschuhen ein Muss-Kriterium ist."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Angebot",
-        "scheidet aus"
-       ],
-       "zeilen": [
-        [
-         "A",
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "B",
-         {
-          "loesung": [
-           "nein"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "C",
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "D",
-         {
-          "loesung": [
-           "ja"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "A und B erfüllen alle Muss-Kriterien und passen ins Budget.",
-       "C hat nur IP54 und verfehlt das Muss-Kriterium IP65.",
-       "D: 6 · 1.560,00 € = 9.360,00 € liegt über dem Budget von 9.000,00 €."
+       "Einsatzkräfte tragen im Einsatz Schutzhandschuhe. Ohne Handschuhbedienung müssten sie die Handschuhe ausziehen; das kostet Zeit und gefährdet sie. Ein normaler Touchscreen reagiert auf dicke Handschuhe nicht, nötig ist ein Handschuhmodus oder ein Eingabestift."
+      ],
+      "hinweise": [
+       {
+        "text": "Einsatzkräfte tragen im Einsatz Schutzhandschuhe, ohne Handschuhbedienung müssten sie die Handschuhe ausziehen, das kostet Zeit und gefährdet sie",
+        "punkte": 2
+       },
+       {
+        "text": "ein normaler Touchscreen reagiert auf dicke Handschuhe nicht, nötig ist ein Handschuhmodus oder ein Eingabestift",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -60763,7 +60707,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Auf Dauer müssen die Preise alle Kosten decken, auch Miete und Personal. Bei 230,00 € bringt ein Gerät nur 230,00 € − 160,00 € = 70,00 € Deckungsbeitrag. Bei den üblichen 170 Geräten wären das 170 · 70,00 € = 11.900,00 €, weniger als die Fixkosten von 15.000,00 €; die Werkstatt machte Verlust. Der Sonderpreis lohnt nur für zusätzliche Geräte, deren Fixkosten die übrigen Verkäufe schon decken."
+       "Auf Dauer müssen die Preise alle Kosten decken, auch Miete und Personal. Zu 230,00 € für alle würden die Fixkosten bei den üblichen Stückzahlen nicht gedeckt, die Werkstatt machte Verlust. Außerdem würden Stammkunden den Sonderpreis künftig auch verlangen; der normale Preis ließe sich nicht mehr durchsetzen. Der Sonderpreis lohnt nur für zusätzliche Geräte, deren Fixkosten die übrigen Verkäufe schon decken."
       ],
       "hinweise": [
        {
@@ -60771,7 +60715,7 @@
         "punkte": 1
        },
        {
-        "text": "bei 230,00 € bringt ein Gerät nur 70,00 € Deckungsbeitrag, bei den üblichen 170 Geräten wären die Fixkosten nicht gedeckt",
+        "text": "Stammkunden würden den Sonderpreis künftig auch verlangen, der normale Preis ließe sich nicht mehr durchsetzen",
         "punkte": 1
        },
        {
@@ -61478,30 +61422,28 @@
      },
      {
       "nr": "c",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Ermitteln Sie die Tage, an denen Mehmet gegen das Arbeitszeitgesetz verstoßen hat."
+       "Erläutern Sie, warum die Betriebsvereinbarung eine Obergrenze für das Arbeitszeitkonto festlegt."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "Montag",
-        "Dienstag",
-        "Mittwoch",
-        "Donnerstag",
-        "Freitag"
-       ],
-       "richtig": [
-        0,
-        3,
-        4
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Montag: 06:30 bis 18:00 Uhr abzüglich 30 Minuten sind 11 Stunden Arbeit, mehr als die höchstens erlaubten 10 Stunden; außerdem sind bei mehr als 9 Stunden 45 Minuten Pause vorgeschrieben.",
-       "Donnerstag: 12:00 bis 23:30 Uhr abzüglich 45 Minuten sind mehr als 10 Stunden Arbeit.",
-       "Freitag: Beginn um 07:00 Uhr nach Arbeitsende um 23:30 Uhr, nur 7,5 statt 11 Stunden Ruhezeit."
+       "Guthaben sollen zeitnah durch Freizeit ausgeglichen werden; dauernde Mehrarbeit überlastet die Beschäftigten. Ein Konto, das immer weiter wächst, zeigt, dass Personal fehlt oder schlecht geplant ist. Die Grenze zwingt den Betrieb zu handeln, statt Stunden anzusammeln, die er später ausgleichen oder bezahlen muss."
+      ],
+      "hinweise": [
+       {
+        "text": "Guthaben sollen zeitnah durch Freizeit ausgeglichen werden, dauernde Mehrarbeit überlastet die Beschäftigten",
+        "punkte": 2
+       },
+       {
+        "text": "ein wachsendes Konto zeigt fehlende Personalplanung, der Betrieb muss handeln, statt Stunden anzusammeln",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -61567,7 +61509,7 @@
       "nr": "f",
       "operator": "beschreiben",
       "text": [
-       "Die nächste Umstellung soll wieder abends nach Tourenende laufen. Beschreiben Sie zwei Punkte, mit denen Sie den Einsatz rechtssicher planen."
+       "Die nächste Umstellung soll wieder abends nach Tourenende laufen. Beschreiben Sie zwei Punkte, mit denen Sie den Einsatz mit der Gleitzeitregelung vereinbar planen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -61576,15 +61518,15 @@
        "zeilen": 6
       },
       "loesung": [
-       "Mehmet beginnt am Umstellungstag entsprechend später, sodass er höchstens 10 Stunden arbeitet, und am nächsten Tag beginnt er erst nach 11 Stunden Ruhezeit. Außerdem wird der Einsatz außerhalb der Rahmenzeit vorher mit dem Betriebsrat abgestimmt, denn er bestimmt bei der Lage der Arbeitszeit mit."
+       "Der Einsatz außerhalb der Rahmenzeit wird vorher mit dem Betriebsrat abgestimmt, denn er bestimmt bei der Lage der Arbeitszeit mit. Die Stunden werden im Arbeitszeitkonto erfasst und in den folgenden Tagen durch Freizeit ausgeglichen, damit die Grenze von +20 Stunden eingehalten wird."
       ],
       "hinweise": [
        {
-        "text": "je ein richtiger Punkt mit Beschreibung, z. B. Mehmet beginnt an diesem Tag entsprechend später, damit er höchstens 10 Stunden arbeitet, und hat danach 11 Stunden Ruhezeit",
+        "text": "je ein richtiger Punkt mit Beschreibung, z. B. der Einsatz außerhalb der Rahmenzeit wird vorher mit dem Betriebsrat abgestimmt, weil er die Lage der Arbeitszeit mitbestimmt",
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Punkt mit Beschreibung, z. B. der Einsatz außerhalb der Rahmenzeit wird vorher mit dem Betriebsrat abgestimmt, weil er die Lage der Arbeitszeit mitbestimmt",
+        "text": "je ein richtiger Punkt mit Beschreibung, z. B. die Stunden werden im Konto erfasst und in den folgenden Tagen durch Freizeit ausgeglichen, damit die Kontogrenze eingehalten wird",
         "punkte": 2
        }
       ]
@@ -61984,20 +61926,18 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Quellport",
+         "name": "Quell-Port",
          "art": "zahl",
          "loesung": [
-          "51234",
-          "51.234"
+          "51234"
          ],
          "punkte": 2
         },
         {
-         "name": "Zielport",
+         "name": "Ziel-Port",
          "art": "zahl",
          "loesung": [
-          "9100",
-          "9.100"
+          "9100"
          ],
          "punkte": 2
         }
@@ -62392,60 +62332,35 @@
      },
      {
       "nr": "b",
-      "operator": "ergaenzen",
+      "operator": "ermitteln",
       "text": [
-       "Alle drei Workstations kopieren gleichzeitig je eine Session. Ergänzen Sie den Durchsatz jeder Workstation in Mbit/s (1 MB/s = 8 Mbit/s)."
+       "Alle drei Workstations kopieren gleichzeitig je eine Session. Ermitteln Sie den Durchsatz von Schnitt-PC und Mastering-PC in Mbit/s (1 MB/s = 8 Mbit/s)."
       ],
       "punkte": 4,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Workstation",
-        "Durchsatz in Mbit/s"
-       ],
-       "zeilen": [
-        [
-         "Aufnahme",
-         {
-          "loesung": [
-           "440"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Schnitt",
-         {
-          "loesung": [
-           "440"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Mastering",
-         {
-          "loesung": [
-           "880"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Mastering, wenn zusätzlich ein vierter PC über Leitung 2 kopiert",
-         {
-          "loesung": [
-           "440"
-          ],
-          "punkte": 1
-         }
-        ]
+       "form": "luecke",
+       "felder": [
+        {
+         "name": "Schnitt-PC",
+         "art": "zahl",
+         "loesung": [
+          "440"
+         ],
+         "punkte": 2
+        },
+        {
+         "name": "Mastering-PC",
+         "art": "zahl",
+         "loesung": [
+          "880"
+         ],
+         "punkte": 2
+        }
        ]
       },
       "loesung": [
        "Leitung 1 teilen sich Aufnahme und Schnitt: 110 MB/s / 2 = 55 MB/s je Workstation; 55 MB/s · 8 = 440 Mbit/s",
-       "Leitung 2 hat Mastering allein: 110 MB/s · 8 = 880 Mbit/s",
-       "kopiert ein vierter PC über Leitung 2, teilen sich zwei Kopien die Leitung: 880 Mbit/s / 2 = 440 Mbit/s"
+       "Leitung 2 hat Mastering allein: 110 MB/s · 8 = 880 Mbit/s"
       ]
      },
      {
@@ -62638,7 +62553,7 @@
        ],
        "zeilen": [
         [
-         "Umlaufzeit geostationär in ms",
+         "Signallaufzeit hin und zurück geostationär in ms",
          {
           "loesung": [
            "477,15",
@@ -62648,7 +62563,7 @@
          }
         ],
         [
-         "Umlaufzeit MEO in ms",
+         "Signallaufzeit hin und zurück MEO in ms",
          {
           "loesung": [
            "106,67",
@@ -62658,7 +62573,7 @@
          }
         ],
         [
-         "Umlaufzeit LEO in ms",
+         "Signallaufzeit hin und zurück LEO in ms",
          {
           "loesung": [
            "7,33",
@@ -62668,7 +62583,7 @@
          }
         ],
         [
-         "Umlaufzeit LEO in ms, wenn der Satellit schräg steht und Hütte–Satellit und Satellit–Bodenstation je 1.000 km lang sind",
+         "Signallaufzeit hin und zurück LEO in ms, wenn der Satellit schräg steht und Hütte–Satellit und Satellit–Bodenstation je 1.000 km lang sind",
          {
           "loesung": [
            "13,33",
@@ -63222,7 +63137,7 @@
        ]
       },
       "loesung": [
-       "zaehler wird je Datei um 1 erhöht und nie zurückgesetzt: 998, 999, 1.000, 1.001, 1.002",
+       "zaehler wird je Datei um 1 erhöht und nie zurückgesetzt, im Dateinamen stehen _998, _999, _1000, _1001, _1002",
        "NULLEN(…; 3) füllt 998 und 999 nicht auf, längere Zahlen bleiben unverändert",
        "Namen z. B. Archiv/2027-06-12/2027-06-12_Keller_998.CR3 und Archiv/2027-06-13/2027-06-13_Keller_1001.CR3"
       ]
@@ -64413,61 +64328,28 @@
      },
      {
       "nr": "d",
-      "operator": "ergaenzen",
+      "operator": "erlaeutern",
       "text": [
-       "Ergänzen Sie die Risikostrategie (vermeiden, vermindern, übertragen oder akzeptieren) je Maßnahme."
+       "Erläutern Sie den Unterschied zwischen der Einordnung in Stufen und dem erwarteten Schaden in €."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Maßnahme",
-        "Strategie"
-       ],
-       "zeilen": [
-        [
-         "Zwei-Faktor-Anmeldung gegen R4",
-         {
-          "loesung": [
-           "vermindern"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Onlineshop aufgeben und nur noch auf dem Hof und auf Märkten verkaufen (R1 und R4)",
-         {
-          "loesung": [
-           "vermeiden"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Shopausfälle ohne Gegenmaßnahme hinnehmen (R1)",
-         {
-          "loesung": [
-           "akzeptieren"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "tägliche Sicherung des Büro-PCs auf ein getrenntes Laufwerk (R2)",
-         {
-          "loesung": [
-           "vermindern"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Zwei-Faktor-Anmeldung senkt die Häufigkeit: vermindern",
-       "ohne Onlineshop können R1 und R4 nicht mehr eintreten: vermeiden",
-       "ohne Gegenmaßnahme hinnehmen: akzeptieren",
-       "die Sicherung senkt den Schaden, weil die Daten wiederhergestellt werden können: vermindern"
+       "Stufen sind grob: An einer Grenze landen fast gleiche Werte, etwa 0,19- und 0,2-mal im Jahr, in verschiedenen Stufen, und innerhalb einer Stufe stehen sehr verschiedene Schäden gleich da. Die Matrix zeigt schnell, wo man hinschauen muss. Der erwartete Schaden in € lässt sich dagegen direkt mit den Kosten einer Maßnahme vergleichen, wie bei der Zwei-Faktor-Anmeldung."
+      ],
+      "hinweise": [
+       {
+        "text": "Stufen sind grob, an den Grenzen werden fast gleiche Werte verschieden eingeordnet und innerhalb einer Stufe sehr verschiedene gleich",
+        "punkte": 2
+       },
+       {
+        "text": "der erwartete Schaden in € lässt sich direkt mit den Kosten einer Maßnahme vergleichen",
+        "punkte": 1
+       }
       ]
      },
      {
@@ -64520,10 +64402,10 @@
       "nr": "g",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Punkte, die der Vertrag mit dem Shop-Anbieter gegen R1 regeln sollte."
+       "Nennen Sie drei Punkte, die der Vertrag mit dem Shop-Anbieter gegen R1 regeln sollte."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
@@ -64532,6 +64414,7 @@
        "Gutschrift bei Ausfall",
        "Reaktionszeit bei Störungen",
        "angekündigte Wartungsfenster außerhalb der Hauptverkaufszeit",
+       "Sicherung der Shopdaten durch den Anbieter",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -65068,23 +64951,23 @@
       "nr": "a",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie das Verfahren, mit dem BitLocker die Daten auf der SSD verschlüsselt."
+       "Ermitteln Sie, was ein Dieb sieht, wenn er die SSD nach der vollständigen Verschlüsselung ausbaut und an einen anderen Rechner anschließt."
       ],
       "punkte": 2,
       "antwort": {
        "form": "auswahl",
        "optionen": [
-        "symmetrische Verschlüsselung mit AES",
-        "asymmetrische Verschlüsselung mit RSA",
-        "Hashverfahren mit SHA-256",
-        "digitale Signatur mit einem Zertifikat"
+        "nur unlesbare Daten, solange er den Schlüssel nicht hat",
+        "alle Dateien im Klartext",
+        "die Dateien, sobald er die vierstellige Windows-PIN errät",
+        "nur die Bilder, nicht die Dokumente"
        ],
        "richtig": [
         0
        ]
       },
       "loesung": [
-       "BitLocker verschlüsselt die Daten symmetrisch mit AES: Derselbe Schlüssel ver- und entschlüsselt, das ist schnell genug für eine ganze SSD. RSA ist für große Datenmengen zu langsam, ein Hash lässt sich nicht zurückrechnen, eine Signatur verschlüsselt nicht."
+       "Nach der vollständigen Verschlüsselung liegen auf der SSD nur verschlüsselte Daten. Ohne den Schlüssel, den der TPM-Chip erst nach der PIN vor dem Start freigibt, sind sie unlesbar. Die Windows-PIN spielt beim Ausbau keine Rolle."
       ]
      },
      {
@@ -65277,7 +65160,7 @@
       "nr": "i",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Hebamme nach dem Diebstahl eines sicher verschlüsselten Notebooks die betroffenen Frauen in der Regel nicht benachrichtigen muss."
+       "Begründen Sie, warum die Hebamme das Notebook auch nach der Verschlüsselung beim Hausbesuch nicht im Auto liegen lässt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -65286,19 +65169,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ist die SSD nach dem Stand der Technik verschlüsselt und der Schlüssel nicht mitgestohlen, sind die Daten für den Dieb unlesbar. Für die Frauen besteht dann kein hohes Risiko. Die DSGVO lässt die Benachrichtigung der Betroffenen in diesem Fall entfallen (Art. 34 Abs. 3 lit. a); der Vorfall wird trotzdem dokumentiert und geprüft."
+       "Die Verschlüsselung schützt nur das ausgeschaltete Gerät. Im Ruhezustand oder eingeschaltet ist die SSD entsperrt; ein Dieb könnte die Daten dann lesen. Auch ein verschlüsseltes Notebook ist nach einem Diebstahl weg, und die Dokumentation unterwegs ist bis zum Ersatz nicht möglich. Hitze und Kälte im Auto schaden zudem Akku und Gerät."
       ],
       "hinweise": [
        {
-        "text": "ohne Schlüssel sind die Daten für den Dieb unlesbar",
+        "text": "im Ruhezustand oder eingeschaltet ist die SSD entsperrt, ein Dieb könnte die Daten dann lesen",
         "punkte": 1
        },
        {
-        "text": "damit besteht kein hohes Risiko für die Frauen",
+        "text": "auch ein verschlüsseltes Notebook fehlt nach einem Diebstahl, die Dokumentation unterwegs ist bis zum Ersatz nicht möglich",
         "punkte": 1
        },
        {
-        "text": "die DSGVO lässt die Benachrichtigung dann entfallen (Art. 34 Abs. 3), der Vorfall wird trotzdem dokumentiert",
+        "text": "Hitze und Kälte im Auto schaden Akku und Gerät",
         "punkte": 1
        }
       ]
@@ -65312,9 +65195,9 @@
    "bereich": "ap1",
    "thema": "Datenschutz & Sicherheit",
    "herkunft": 236,
-   "firma": "Kletterhalle Griffwerk",
+   "firma": "Kletterhalle Kalkriff",
    "ausgangssituation": [
-    "Die Kletterhalle Griffwerk betreibt ein Onlineportal, in dem 3.200 Mitglieder Zeitfenster buchen, Rechnungen sehen und ihre Adresse ändern.",
+    "Die Kletterhalle Kalkriff betreibt ein Onlineportal, in dem 3.200 Mitglieder Zeitfenster buchen, Rechnungen sehen und ihre Adresse ändern.",
     "Am Montag fällt im Anmeldeprotokoll auf: Zwischen 02:10 und 02:20 Uhr gab es 1.800 Anmeldeversuche von nur 3 IP-Adressen. Betroffen waren 600 verschiedene Benutzernamen, jeder genau dreimal. 7 Anmeldungen waren erfolgreich.",
     "Das Portal sperrt ein Konto nach 5 Fehlversuchen für 30 Minuten. Ab sofort sollen je IP-Adresse höchstens 5 Anmeldeversuche pro Minute möglich sein."
    ],
@@ -65329,12 +65212,12 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Anmeldeversuche pro Sekunde."
+       "Berechnen Sie die Zahl der Anmeldeversuche pro Sekunde in Versuche/s."
       ],
       "punkte": 2,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Versuche",
+       "einheit": "Versuche/s",
        "ergebnis": 3,
        "toleranz": 0,
        "punkte_ergebnis": 1
@@ -65431,7 +65314,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum ein klassischer Brute-Force-Angriff an der Kontosperre gescheitert wäre."
+       "Erläutern Sie, warum das Portal bei einem Fehlversuch nicht anzeigt, ob der Benutzername oder das Passwort falsch war."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -65440,15 +65323,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Beim Brute Force werden für ein einzelnes Konto sehr viele Passwörter nacheinander durchprobiert. Nach fünf Fehlversuchen wäre das Konto für 30 Minuten gesperrt; der Angriff käme kaum voran."
+       "Zeigt das Portal „Benutzername unbekannt“, erfährt ein Angreifer, welche Benutzernamen es gibt. Er kann dann gezielt nur diese Konten angreifen und spart sich Versuche. Eine einheitliche Meldung wie „Anmeldung fehlgeschlagen“ verrät nichts darüber, welcher Teil falsch war."
       ],
       "hinweise": [
        {
-        "text": "beim Brute Force werden für ein Konto sehr viele Passwörter durchprobiert",
+        "text": "sonst erfährt ein Angreifer, welche Benutzernamen es gibt, und kann gezielt nur diese Konten angreifen",
         "punkte": 2
        },
        {
-        "text": "nach fünf Fehlversuchen wäre das Konto gesperrt und der Angriff gebremst",
+        "text": "eine einheitliche Meldung wie „Anmeldung fehlgeschlagen“ verrät nichts",
         "punkte": 1
        }
       ]
@@ -65516,7 +65399,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die betroffenen Konten werden sofort gesperrt, die Passwörter zurückgesetzt und geprüft, was dort geändert oder abgerufen wurde. Die Verletzung des Schutzes personenbezogener Daten wird innerhalb von 72 Stunden der Aufsichtsbehörde gemeldet (Art. 33 DSGVO); die betroffenen Mitglieder werden informiert und gebeten, das Passwort auch bei anderen Diensten zu ändern."
+       "Die betroffenen Konten werden sofort gesperrt und die Passwörter zurückgesetzt. Im Protokoll und in den Konten wird geprüft, ob Adressen geändert wurden, etwa um Rechnungen oder Post umzuleiten; solche Änderungen werden rückgängig gemacht. Der Vorfall wird mit Zeiten, IP-Adressen und Maßnahmen dokumentiert."
       ],
       "hinweise": [
        {
@@ -65524,7 +65407,7 @@
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Schritt mit kurzer Beschreibung, z. B. die Datenpanne innerhalb von 72 Stunden der Aufsichtsbehörde melden und die Betroffenen informieren",
+        "text": "je ein richtiger Schritt mit kurzer Beschreibung, z. B. in den Konten prüfen, ob Adressen geändert wurden, und Änderungen rückgängig machen",
         "punkte": 2
        }
       ]
@@ -66101,9 +65984,9 @@
    "bereich": "ap1",
    "thema": "Projektplanung",
    "herkunft": 239,
-   "firma": "Tattoostudio Nadelkunst",
+   "firma": "Tattoostudio Tintenfuchs",
    "ausgangssituation": [
-    "Die Kette Tattoostudio Nadelkunst mit vier Studios lässt ein Systemhaus eine Online-Terminbuchung mit Anzahlung einrichten. In jedem Studio sollen Tablets für die digitale Einverständniserklärung und ein getrenntes Kunden-WLAN folgen.",
+    "Die Kette Tattoostudio Tintenfuchs mit vier Studios lässt ein Systemhaus eine Online-Terminbuchung mit Anzahlung einrichten. In jedem Studio sollen Tablets für die digitale Einverständniserklärung und ein getrenntes Kunden-WLAN folgen.",
     "Das Systemhaus arbeitet nach Scrum mit Sprints von zwei Wochen (Montag bis Freitag der Folgewoche). Die Velocity der bisherigen Sprints betrug 18, 23 und 19 Story Points. Im Product Backlog stehen noch 110 Story Points, davon 64 Story Points „Muss“ für die Eröffnung eines fünften Studios am Donnerstag, 01.07.2027.",
     "Beispiele: Tablets per MDM einrichten (8 SP), Kunden-WLAN in allen Studios (13 SP), Anzahlung per Onlinezahlung (13 SP). Sprint 4 beginnt am Montag, 03.05.2027. Feiertage verschieben die Sprints nicht."
    ],
@@ -66242,7 +66125,8 @@
       "nr": "d",
       "operator": "ermitteln",
       "text": [
-       "Ermitteln Sie den Freitag, an dem der letzte Sprint für die Muss-Punkte endet."
+       "Ermitteln Sie den Freitag, an dem der letzte Sprint für die Muss-Punkte endet.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit 3 Sprints."
       ],
       "punkte": 2,
       "antwort": {
@@ -66255,7 +66139,11 @@
           "25.06.2027",
           "25.06.27",
           "25.6.2027",
-          "Freitag, 25.06.2027"
+          "Freitag, 25.06.2027",
+          "11.06.2027",
+          "11.06.27",
+          "11.6.2027",
+          "Freitag, 11.06.2027"
          ],
          "punkte": 2
         }
@@ -66263,7 +66151,8 @@
       },
       "loesung": [
        "4 Sprints zu 14 Tagen = 56 Tage",
-       "03.05.2027 + 56 Tage − 3 Tage = Freitag, 25.06.2027"
+       "03.05.2027 + 56 Tage − 3 Tage = Freitag, 25.06.2027",
+       "Mit dem Vorgabewert (3 Sprints): 3 Sprints zu 14 Tagen = 42 Tage; 03.05.2027 + 42 Tage − 3 Tage = Freitag, 11.06.2027"
       ]
      },
      {
@@ -66401,12 +66290,12 @@
    "firma": "Tafel Lindenkorb",
    "ausgangssituation": [
     "Die Tafel Lindenkorb (eingetragener Verein) gibt mit 45 ehrenamtlich Helfenden an zwei Tagen pro Woche Lebensmittel aus. Die Berechtigung der Kundinnen und Kunden wird bisher mit Papierkarten geprüft. Künftig sollen an drei Ausgabestellen Tablets einen QR-Code auf dem Kundenausweis scannen und die Ausgabe zählen.",
-    "Eine Stiftung fördert das Projekt einmalig mit höchstens 1.500,00 €. Sie sind als Azubi eines Systemhauses für die Einrichtung eingeplant. Das Projektteam besteht aus 5 Personen, insgesamt sind 12 Personen regelmäßig eingebunden.",
+    "Eine Stiftung fördert das Projekt einmalig mit höchstens 1.500,00 €. Sie sind als Azubi eines Systemhauses für die Einrichtung eingeplant.",
     "Einschätzung der Projektleitung: Vorstand der Tafel (Einfluss hoch, Interesse hoch), Datenschutzbeauftragter des Dachverbands (Einfluss hoch, Interesse gering), ehrenamtlich Helfende (Einfluss gering, Interesse hoch), spendende Supermärkte (Einfluss gering, Interesse gering).",
     "Kosten (vereinfacht angenommen): Tablet 329,00 €, robuste Hülle 35,00 €, Geräteverwaltung (MDM) 4,00 € je Gerät und Monat."
    ],
    "aufgabe": {
-    "titel": "Stakeholder und Kommunikationswege beim Tablet-Projekt einer Tafel",
+    "titel": "Stakeholder und Kommunikation beim Tablet-Projekt einer Tafel",
     "punkte": 25,
     "einleitung": [
      "Sie unterstützen die Projektleitung."
@@ -66520,51 +66409,29 @@
      },
      {
       "nr": "d",
-      "operator": "ermitteln",
+      "operator": "nennen",
       "text": [
-       "Ermitteln Sie die Zahl der möglichen Kommunikationswege mit der Formel n · (n − 1) / 2."
+       "Nennen Sie drei Wege, über die die 45 Helfenden über das Projekt informiert werden."
       ],
       "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Projektteam",
-         "art": "zahl",
-         "loesung": [
-          "10"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "alle regelmäßig Eingebundenen",
-         "art": "zahl",
-         "loesung": [
-          "66"
-         ],
-         "punkte": 1
-        },
-        {
-         "name": "alle Helfenden",
-         "art": "zahl",
-         "loesung": [
-          "990"
-         ],
-         "punkte": 1
-        }
-       ]
+       "form": "angaben"
       },
       "loesung": [
-       "Projektteam: 5 · 4 / 2 = 10",
-       "alle Eingebundenen: 12 · 11 / 2 = 66",
-       "alle Helfenden: 45 · 44 / 2 = 990"
+       "Aushang in jeder Ausgabestelle",
+       "kurze Ansprache vor Beginn der Ausgabe",
+       "Rundmail oder Nachricht in der Messenger-Gruppe der Helfenden",
+       "Handzettel mit den wichtigsten Schritten",
+       "Infotreffen vor dem Start",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was aus der Zahl der Kommunikationswege für das Projekt folgt."
+       "Erläutern Sie, warum es je Ausgabestelle eine feste Ansprechperson für das Projekt geben soll."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -66573,11 +66440,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "Die Zahl der Wege wächst viel schneller als die Zahl der Personen: Bei 45 Helfenden wären Absprachen jeder mit jedem nicht zu überblicken. Deshalb braucht das Projekt feste Kommunikationswege, etwa einen Kommunikationsplan mit klaren Ansprechpersonen."
+       "Sprechen 45 Helfende einzeln mit dem Projektteam, entstehen sehr viele Absprachen; das wird unübersichtlich, und Informationen widersprechen sich. Eine feste Ansprechperson je Ausgabestelle sammelt Fragen, gibt Antworten einheitlich weiter und entlastet das Team."
       ],
       "hinweise": [
        {
-        "text": "die Zahl der Wege wächst viel schneller als die Zahl der Personen, deshalb braucht es feste Kommunikationswege statt Absprachen jeder mit jedem",
+        "text": "ohne feste Ansprechperson sprechen viele Helfende einzeln mit dem Projektteam, das wird unübersichtlich und Informationen widersprechen sich",
         "punkte": 2
        }
       ]
@@ -66825,7 +66692,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Mit Urlaub bleibt ein Puffer von knapp zwei Arbeitstagen eines Technikers. Begründen Sie, warum dieser Puffer knapp ist."
+       "Mit Urlaub bleibt ein Puffer von gut zwei Arbeitstagen eines Technikers. Begründen Sie, warum dieser Puffer knapp ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -66864,7 +66731,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Waagenterminals können frühestens am 26.08.2027 beginnen. Der Termin des Herstellers liegt damit auf dem kritischen Pfad: Fällt er aus, verschiebt sich alles Weitere. Für die Tests bleiben danach nur der 30. und 31.08.2027 vor der Weinlese."
+       "Die Waagenterminals können frühestens am 26.08.2027 beginnen. Der Termin des Herstellers liegt damit auf dem kritischen Pfad: Fällt er aus, verschiebt sich alles Weitere. Danach bleiben im Zeitfenster bis zum Ende von KW 34 nur noch wenige Arbeitstage für die Terminals und die Tests."
       ],
       "hinweise": [
        {
@@ -66872,7 +66739,7 @@
         "punkte": 2
        },
        {
-        "text": "für die Tests bleiben danach nur wenige Arbeitstage vor der Weinlese",
+        "text": "danach bleiben im Zeitfenster nur noch wenige Arbeitstage für Terminals und Tests",
         "punkte": 1
        }
       ]
@@ -67076,33 +66943,33 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, um wie viel Prozent der Auftragswert netto steigt (zwei Nachkommastellen).",
+       "Berechnen Sie den neuen Auftragswert netto einschließlich der Erweiterung in € (zwei Nachkommastellen).",
        "Falls Sie c nicht gelöst haben, rechnen Sie mit Mehrkosten von 4.000,00 € netto."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 40.59,
+       "einheit": "€",
+       "ergebnis": 13778.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 40.82
+       "ersatz_ergebnis": 13800.00
       },
       "ersatzwert": {
        "bezug": "1c",
        "text": "Wer mit dem Vorgabewert (Mehrkosten von 4.000,00 € netto) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "3.978,00 € / 9.800,00 € · 100 % = 40,59 %",
-       "Mit dem Vorgabewert (Mehrkosten von 4.000,00 € netto): 4.000,00 € / 9.800,00 € · 100 % = 40,82 %"
+       "9.800,00 € + 3.978,00 € = 13.778,00 €",
+       "Mit dem Vorgabewert (Mehrkosten von 4.000,00 € netto): 9.800,00 € + 4.000,00 € = 13.800,00 €"
       ],
       "hinweise": [
        {
-        "text": "Mehrkosten durch den bisherigen Festpreis",
+        "text": "bisherigen Festpreis übernommen",
         "punkte": 1
        },
        {
-        "text": "in Prozent",
+        "text": "Mehrkosten aus c addiert",
         "punkte": 1
        }
       ]
@@ -67199,7 +67066,7 @@
    "ausgangssituation": [
     "Das Bestattungshaus Ruhewald mit drei Standorten führt eine Branchensoftware ein und bekommt 10 neue Arbeitsplätze. Budget 19.200,00 €, Dauer 10 Wochen. Die Kosten sollen gleichmäßig über die Zeit anfallen. Nach 5 Wochen sollen Sie einen Statusbericht schreiben. Bisher sind 9.900,00 € ausgegeben.",
     "Stand der Arbeitspakete (geplanter Aufwand, Fertigstellung): AP1 Anforderungen aufnehmen 20 h, 100 % | AP2 Hardware beschaffen 16 h, 100 % | AP3 Arbeitsplätze einrichten 60 h, 50 % | AP4 Datenübernahme aus der Altsoftware 40 h, 0 % | AP5 Schulung 24 h, 0 % | AP6 Abnahme und Dokumentation 16 h, 0 %",
-    "Ampelregeln im Unternehmen: grün ab 0,95, gelb von 0,80 bis unter 0,95, rot unter 0,80. Bewertet werden Termin (Leistungswert / Planwert) und Kosten (Leistungswert / Istkosten). Der Leistungswert ist Fertigstellungsgrad · Budget."
+    "Für den Statusbericht werden zwei Kennzahlen berechnet: Termin (Leistungswert / Planwert) und Kosten (Leistungswert / Istkosten). Der Leistungswert ist Fertigstellungsgrad · Budget."
    ],
    "aufgabe": {
     "titel": "Statusbericht für die neue Software eines Bestattungsinstituts",
@@ -67348,10 +67215,9 @@
      },
      {
       "nr": "e",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus d, welche Ampelfarbe die Kosten bekommen.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Kennzahl für die Kosten von 0,85."
+       "Erläutern Sie, warum die Istkosten mit dem Leistungswert und nicht mit dem Planwert verglichen werden."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -67360,77 +67226,66 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Kennzahl für die Kosten liegt mit 0,73 unter 0,80. Nach der Ampelregel des Unternehmens ist das rot: Für 7.200,00 € Leistung wurden 9.900,00 € ausgegeben.",
-       "Mit dem Vorgabewert (einer Kennzahl für die Kosten von 0,85): 0,85 liegt zwischen 0,80 und unter 0,95; die Kosten bekommen dann Gelb."
+       "Die Istkosten sind für die Arbeit angefallen, die tatsächlich erledigt ist. Der Leistungswert sagt, was genau diese Arbeit laut Budget kosten durfte; nur dieser Vergleich zeigt, ob zu teuer gearbeitet wird. Mit dem Planwert würden Verzögerung und Mehrkosten vermischt: Ein Projekt, das kaum vorankommt, sähe dann sogar günstig aus."
       ],
       "hinweise": [
        {
-        "text": "die Kennzahl für die Kosten liegt unter 0,80",
-        "punkte": 1
+        "text": "die Istkosten gehören zur tatsächlich erbrachten Leistung, der Leistungswert ist deren geplanter Wert",
+        "punkte": 2
        },
        {
-        "text": "nach der Ampelregel ist das rot",
-        "punkte": 1
-       },
-       {
-        "text": "für die erbrachte Leistung wurde deutlich mehr Geld ausgegeben als geplant",
+        "text": "mit dem Planwert würden Verzögerung und Mehrkosten vermischt, ein langsames Projekt sähe günstig aus",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "berechnen",
+      "operator": "ermitteln",
       "text": [
-       "Berechnen Sie die voraussichtlichen Gesamtkosten, wenn es so weitergeht (Budget · Istkosten / Leistungswert), in € (zwei Nachkommastellen).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einem Leistungswert von 7.680,00 €."
+       "Ermitteln Sie, was eine Kennzahl für den Termin unter 1 bedeutet."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 26400.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 24750.00
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (einem Leistungswert von 7.680,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "auswahl",
+       "optionen": [
+        "Bis jetzt wurde weniger geleistet als bis zu diesem Zeitpunkt geplant.",
+        "Bis jetzt wurde mehr Geld ausgegeben als geplant.",
+        "Das Projekt ist schneller als geplant.",
+        "Das Budget wird sicher eingehalten."
+       ],
+       "richtig": [
+        0
+       ]
       },
       "loesung": [
-       "19.200,00 € · 9.900,00 € / 7.200,00 € = 26.400,00 €",
-       "Mit dem Vorgabewert (einem Leistungswert von 7.680,00 €): 19.200,00 € · 9.900,00 € / 7.680,00 € = 24.750,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Istkosten durch Leistungswert geteilt",
-        "punkte": 1
-       },
-       {
-        "text": "Budget damit hochgerechnet",
-        "punkte": 1
-       }
+       "Die Kennzahl für den Termin teilt den Leistungswert durch den Planwert. Liegt sie unter 1, ist weniger Arbeit erledigt als bis jetzt geplant; das Projekt ist im Verzug. Über die Kosten sagt sie nichts."
       ]
      },
      {
       "nr": "g",
-      "operator": "nennen",
+      "operator": "erlaeutern",
       "text": [
-       "Nennen Sie drei mögliche Ursachen dafür, dass das Projekt hinter dem Plan liegt und teurer ist."
+       "Erläutern Sie zwei Gründe, warum der Fertigstellungsgrad nach dem geplanten Aufwand gewichtet wird und nicht nach der Zahl fertiger Arbeitspakete."
       ],
-      "punkte": 3,
-      "angaben": 3,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "angaben"
+       "form": "zeilen",
+       "zeilen": 6
       },
       "loesung": [
-       "die Einrichtung der Arbeitsplätze dauert länger als geschätzt, z. B. fehlende Treiber für Spezialdrucker",
-       "Anforderungen wurden erst später bekannt",
-       "Aufwand zu niedrig geschätzt",
-       "Lieferverzug bei der Hardware",
-       "Ausfall von Personal",
-       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+       "Die Arbeitspakete sind unterschiedlich groß: AP2 hat 16 h, AP3 60 h. Beim bloßen Zählen würde ein kleines Paket so viel zählen wie ein großes, der Fortschritt wäre verzerrt. Außerdem gehen halb fertige Pakete wie AP3 beim Zählen fertiger Pakete gar nicht ein; die Gewichtung nach Aufwand berücksichtigt auch den Teilfortschritt."
+      ],
+      "hinweise": [
+       {
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. die Arbeitspakete sind unterschiedlich groß, ein kleines Paket wie AP2 würde sonst so viel zählen wie das große AP3",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. halb fertige Pakete wie AP3 würden beim bloßen Zählen gar nicht berücksichtigt",
+        "punkte": 2
+       }
       ]
      },
      {
@@ -67558,7 +67413,7 @@
          "punkte": 2
         },
         {
-         "name": "Ebenen im Verkauf",
+         "name": "Ebenen im Verkauf, vom Inhaber bis zu den Verkaufskräften",
          "art": "zahl",
          "loesung": [
           "4"
@@ -67601,7 +67456,7 @@
          "punkte": 1
         },
         {
-         "name": "Ebenen in der Produktion",
+         "name": "Ebenen in der Produktion, vom Inhaber bis zu den Beschäftigten",
          "art": "zahl",
          "loesung": [
           "4"
@@ -67676,7 +67531,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Die Filialleitungen haben danach zwei Vorgesetzte. Erläutern Sie zwei Probleme, die dadurch entstehen."
+       "Angenommen, die IT-Koordination darf den Filialleitungen direkt Anweisungen geben. Erläutern Sie zwei Probleme, die dabei entstehen können."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -67732,7 +67587,7 @@
     "Am Montag, 02.08.2027, passiert Folgendes: (1) Er kauft im Laden eine Grafikkarte für 649,00 € und zahlt sofort bar von seinem Ersparten aus der Vergütung. (2) Er bestellt online einen Gaming-PC für 1.800,00 € auf Raten: 12 Monatsraten zu je 162,00 €. Die Eltern wissen davon nichts. (3) Sein Ausbildungsbetrieb schenkt ihm ein ausgemustertes Notebook."
    ],
    "aufgabe": {
-    "titel": "Siebzehnjähriger Azubi kauft einen Gaming-PC auf Raten",
+    "titel": "Azubi kauft einen Gaming-PC auf Raten",
     "punkte": 24,
     "einleitung": [
      "Sie helfen Leon, seine Lage zu verstehen."
@@ -68014,7 +67869,7 @@
    "ausgangssituation": [
     "Der Verleih Veranstaltungstechnik Lichtwerk (Licht, Ton, Medientechnik) hat 24 Beschäftigte und 2 Auszubildende, darunter die angehende Fachinformatikerin Mara. Nach dem Ausfall eines Großkunden fehlen für mehrere Monate Aufträge.",
     "Die Geschäftsführung plant Kurzarbeit mit 50 % Arbeitsausfall für 14 Beschäftigte. Für Kurzarbeitergeld muss mindestens ein Drittel der Beschäftigten einen Entgeltausfall von mehr als 10 % haben. Es gibt einen Betriebsrat.",
-    "Beispielwerte (vereinfacht angenommen): Techniker Paul, keine Kinder: Soll-Netto 2.420,00 €, Ist-Netto bei 50 % Arbeit 1.340,00 €. Medientechnikerin Sina, ein Kind: Soll-Netto 2.300,00 €, Ist-Netto 1.280,00 €.",
+    "Beispielwerte (vereinfacht angenommen): Techniker Paul, keine Kinder: Soll-Netto 2.420,00 €, Ist-Netto bei 50 % Arbeit 1.340,00 €.",
     "Kurzarbeitergeld: 60 % der Nettoentgeltdifferenz, mit mindestens einem Kind 67 %."
    ],
    "aufgabe": {
@@ -68192,29 +68047,26 @@
      },
      {
       "nr": "g",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie das Kurzarbeitergeld für Sina in € (zwei Nachkommastellen)."
+       "Erläutern Sie, warum Kurzarbeit für den Verleih besser sein kann als Kündigungen."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 683.40,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Differenz: 2.300,00 € − 1.280,00 € = 1.020,00 €",
-       "mit Kind: 1.020,00 € · 67 % = 683,40 €"
+       "Mit Kurzarbeit bleiben die eingearbeiteten Fachkräfte im Betrieb. Kommen wieder Aufträge, ist der Verleih sofort voll arbeitsfähig. Nach Kündigungen müsste er später neue Beschäftigte suchen und einarbeiten; das kostet Zeit und Geld, und Fachkräfte für Veranstaltungstechnik sind schwer zu finden."
       ],
       "hinweise": [
        {
-        "text": "Nettoentgeltdifferenz",
-        "punkte": 1
+        "text": "eingearbeitete Fachkräfte bleiben im Betrieb, nach der Auftragsflaute ist der Verleih sofort wieder voll arbeitsfähig",
+        "punkte": 2
        },
        {
-        "text": "erhöhter Satz wegen des Kindes",
+        "text": "Suche und Einarbeitung neuer Beschäftigter entfallen, das spart Zeit und Geld",
         "punkte": 1
        }
       ]
@@ -68274,24 +68126,24 @@
    "bereich": "ap1",
    "thema": "Wirtschafts- und Sozialkunde",
    "herkunft": 247,
-   "firma": "Praxis-IT Lautwerk",
+   "firma": "Praxis-IT Silbenreich",
    "ausgangssituation": [
-    "Der selbstständige Fachinformatiker hinter Praxis-IT Lautwerk betreut Therapiepraxen. Er bietet Logopädiepraxen eine monatliche Wartungspauschale an: Fernwartung, Überwachung, Virenschutz und Cloud-Sicherung für 89,00 € netto pro Praxis und Monat.",
-    "Vereinfacht angenommen: Fixe Kosten pro Monat: Überwachungs- und Fernwartungsplattform 240,00 €, Anteil Betriebshaftpflicht 60,00 €, Anteil Fahrzeug 300,00 €. Variable Kosten pro Praxis und Monat: Virenschutzlizenz 12,00 €, Speicher für die Cloud-Sicherung 9,00 €.",
-    "Derzeit hat er 14 Verträge. Ein Mitbewerber bietet dieselbe Leistung für 79,00 € netto an."
+    "Der selbstständige Fachinformatiker hinter Praxis-IT Silbenreich betreut Logopädiepraxen mit einer monatlichen Wartungspauschale von 89,00 € netto je Praxis: Fernwartung, Überwachung, Virenschutz und Cloud-Sicherung. Er hat 14 Verträge. Die Praxen zahlen jeweils am Monatsende für den laufenden Monat.",
+    "Vereinfacht angenommen, ohne Umsatzsteuer: Am 1. jedes Monats werden abgebucht: Plattform 240,00 €, Lizenzen und Speicher 294,00 €, Anteil Fahrzeug 300,00 €, Anteil Versicherung 60,00 €. Kontostand am 1. Januar vor diesen Abbuchungen: 2.000,00 €.",
+    "Er will am 15. Januar einen Vorrat an Ersatzgeräten für 1.200,00 € kaufen. Der Händler lässt ihm die Wahl: sofort zahlen oder mit einem Zahlungsziel von 30 Tagen. Ein Mitbewerber bietet Praxen an, die Pauschale für ein ganzes Jahr im Voraus zu zahlen, und gibt dafür 5 % Nachlass."
    ],
    "aufgabe": {
-    "titel": "Gewinnschwelle für Wartungsverträge mit Logopädiepraxen",
-    "punkte": 24,
+    "titel": "Zahlungsfähigkeit eines selbstständigen IT-Dienstleisters planen",
+    "punkte": 25,
     "einleitung": [
-     "Sie beraten ihn bei der Preisgestaltung."
+     "Sie helfen ihm, seine Zahlungsfähigkeit zu planen."
     ],
     "teile": [
      {
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie den Unterschied zwischen fixen und variablen Kosten an je einem Beispiel aus dem Fall."
+       "Erläutern Sie, warum ein Betrieb mit Gewinn trotzdem zahlungsunfähig werden kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -68300,15 +68152,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Fixe Kosten fallen unabhängig von der Zahl der Verträge an, zum Beispiel die Plattform oder der Fahrzeuganteil. Variable Kosten steigen mit jedem weiteren Vertrag, zum Beispiel die Virenschutzlizenz oder der Speicher je Praxis."
+       "Gewinn ist der Unterschied zwischen Erträgen und Aufwendungen über einen Zeitraum. Zahlungsfähig ist ein Betrieb aber nur, wenn zu jedem Zahlungstermin genug Geld verfügbar ist. Kommen die Einnahmen später als die Ausgaben, etwa weil Kunden erst am Monatsende zahlen oder ein großer Kauf ansteht, fehlt das Geld trotz Gewinn."
       ],
       "hinweise": [
        {
-        "text": "fixe Kosten fallen unabhängig von der Zahl der Verträge an, z. B. die Plattform",
+        "text": "Gewinn ist der Unterschied von Erträgen und Aufwendungen über einen Zeitraum, zahlungsfähig ist man nur, wenn zum Zahlungstermin genug Geld auf dem Konto ist",
         "punkte": 2
        },
        {
-        "text": "variable Kosten steigen mit jedem Vertrag, z. B. die Virenschutzlizenz",
+        "text": "kommen Einnahmen später als die Ausgaben, etwa durch Zahlungsziele der Kunden oder große Käufe, fehlt das Geld trotz Gewinn",
         "punkte": 1
        }
       ]
@@ -68317,7 +68169,7 @@
       "nr": "b",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie seinen monatlichen Gewinn bei 14 Verträgen in € (zwei Nachkommastellen)."
+       "Berechnen Sie den monatlichen Überschuss der Einzahlungen über die Auszahlungen in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
@@ -68328,17 +68180,17 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Fixkosten: 240,00 € + 60,00 € + 300,00 € = 600,00 €",
-       "Deckungsbeitrag: 89,00 € − 12,00 € − 9,00 € = 68,00 €",
-       "14 · 68,00 € − 600,00 € = 352,00 €"
+       "Einzahlungen: 14 · 89,00 € = 1.246,00 €",
+       "Auszahlungen: 240,00 € + 294,00 € + 300,00 € + 60,00 € = 894,00 €",
+       "Überschuss: 1.246,00 € − 894,00 € = 352,00 €"
       ],
       "hinweise": [
        {
-        "text": "Fixkosten addiert",
+        "text": "Einzahlungen aus 14 Verträgen",
         "punkte": 1
        },
        {
-        "text": "Deckungsbeitrag je Vertrag",
+        "text": "Auszahlungen addiert",
         "punkte": 1
        }
       ]
@@ -68347,116 +68199,38 @@
       "nr": "c",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele Verträge er für die Gewinnschwelle braucht, wenn er den Preis des Mitbewerbers übernimmt (auf ganze Verträge aufrunden)."
+       "Er zahlt die Ersatzgeräte sofort. Berechnen Sie den Betrag, um den sein Konto am 15. Januar überzogen ist, in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "Verträge",
-       "ergebnis": 11,
-       "toleranz": 0,
+       "einheit": "€",
+       "ergebnis": 94.00,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Fixkosten: 240,00 € + 60,00 € + 300,00 € = 600,00 €",
-       "Deckungsbeitrag: 79,00 € − 12,00 € − 9,00 € = 58,00 €",
-       "600,00 € / 58,00 € = 10,34",
-       "aufgerundet = 11 Verträge"
+       "Kontostand nach den Abbuchungen am 1. Januar: 2.000,00 € − 240,00 € − 294,00 € − 300,00 € − 60,00 € = 1.106,00 €",
+       "nach dem Kauf: 1.106,00 € − 1.200,00 € = −94,00 €",
+       "das Konto ist um 94,00 € überzogen"
       ],
       "hinweise": [
        {
-        "text": "Deckungsbeitrag zum Preis des Mitbewerbers",
+        "text": "Abbuchungen vom 1. Januar abgezogen",
         "punkte": 1
        },
        {
-        "text": "Fixkosten durch Deckungsbeitrag geteilt und aufgerundet",
+        "text": "Kaufpreis abgezogen, Überziehung erkannt",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie, um wie viel sein monatlicher Gewinn bei 14 Verträgen sinkt, wenn er den Preis des Mitbewerbers übernimmt, in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 140.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Preissenkung je Vertrag: 89,00 € − 79,00 € = 10,00 €",
-       "14 · 10,00 € = 140,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Preissenkung mit der Zahl der Verträge multipliziert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "e",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die langfristige Preisuntergrenze je Vertrag bei 14 Verträgen in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 63.86,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "variable Kosten: 12,00 € + 9,00 € = 21,00 €",
-       "Fixkosten je Vertrag: (240,00 € + 60,00 € + 300,00 €) / 14 = 42,86 €",
-       "21,00 € + 42,86 € = 63,86 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Fixkosten auf die Verträge verteilt",
-        "punkte": 1
-       },
-       {
-        "text": "variable Kosten addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "ermitteln",
-      "text": [
-       "Ermitteln Sie, wodurch die kurzfristige Preisuntergrenze bestimmt wird."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "die variablen Kosten je Vertrag",
-        "die Fixkosten je Vertrag",
-        "der Preis des Mitbewerbers",
-        "der Gewinn je Vertrag"
-       ],
-       "richtig": [
-        0
-       ]
-      },
-      "loesung": [
-       "Kurzfristig muss der Preis nur die variablen Kosten decken; darunter verliert er mit jedem zusätzlichen Vertrag Geld. Die Fixkosten fallen ohnehin an."
-      ]
-     },
-     {
-      "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, ob er seinen Preis auf den des Mitbewerbers senken sollte."
+       "Begründen Sie mit dem Ergebnis aus c, ob er das Zahlungsziel nutzen sollte.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem überzogenen Betrag von 150,00 €."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -68465,45 +68239,104 @@
        "zeilen": 5
       },
       "loesung": [
-       "79,00 € liegen noch über der langfristigen Preisuntergrenze; die Kosten wären gedeckt. Der Gewinn sinkt aber deutlich, und aus ihm muss er seine eigene Arbeitszeit bezahlen. Besser ist es, mit Leistung, Reaktionszeit und Nähe zu den Praxen zu überzeugen und den Preis nicht ohne Not zu senken."
+       "Zahlt er sofort, ist das Konto um 94,00 € überzogen; Abbuchungen können platzen, und die Überziehung kostet Zinsen. Mit dem Zahlungsziel zahlt er erst am 14. Februar. Bis dahin sind die Zahlungen der Praxen Ende Januar eingegangen und die Abbuchungen vom 1. Februar erfolgt: Kontostand = 1.106,00 € + 14 · 89,00 € − (240,00 € + 294,00 € + 300,00 € + 60,00 €) − 1.200,00 € = 258,00 €. Das Konto bleibt im Plus, und das Zahlungsziel kostet nichts extra; er sollte es nutzen.",
+       "Mit dem Vorgabewert (einem überzogenen Betrag von 150,00 €): Auch dann ist das Konto bei sofortiger Zahlung im Minus; mit dem Zahlungsziel bleibt es im Plus, er nutzt das Zahlungsziel."
       ],
       "hinweise": [
        {
-        "text": "der Preis läge noch über der langfristigen Preisuntergrenze, die Kosten wären gedeckt",
+        "text": "bei sofortiger Zahlung ist das Konto überzogen, Abbuchungen können platzen und die Überziehung kostet Zinsen",
         "punkte": 1
        },
        {
-        "text": "der Gewinn sinkt deutlich, und seine eigene Arbeitszeit ist darin noch nicht bezahlt",
+        "text": "mit dem Zahlungsziel zahlt er erst am 14. Februar, nach den Zahlungen der Praxen Ende Januar",
         "punkte": 1
        },
        {
-        "text": "besser ist es, mit Leistung und Reaktionszeit zu überzeugen statt nur über den Preis",
+        "text": "das Konto bleibt dann im Plus und das Zahlungsziel kostet nichts extra, also nutzt er es",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "h",
+      "nr": "e",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Angaben: einen Vorteil und einen Nachteil für ihn, wenn er wie der Mitbewerber Vorauszahlung für ein Jahr mit Nachlass anbietet."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Vorteil: Das Geld für ein ganzes Jahr ist sofort auf dem Konto; größere Käufe wie die Ersatzgeräte lassen sich ohne Überziehen bezahlen. Nachteil: Der Nachlass senkt die Einnahmen. Kündigt eine Praxis vorzeitig, muss er den Rest zurückzahlen, obwohl das Geld vielleicht schon ausgegeben ist."
+      ],
+      "hinweise": [
+       {
+        "text": "Vorteil: das Geld für ein ganzes Jahr ist sofort auf dem Konto, Käufe wie die Ersatzgeräte lassen sich ohne Überziehen bezahlen",
+        "punkte": 2
+       },
+       {
+        "text": "Nachteil: der Nachlass senkt die Einnahmen, und kündigt eine Praxis, muss er Geld zurückzahlen, das schon ausgegeben sein kann",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Betrag, den eine Praxis bei Vorauszahlung für ein Jahr mit 5 % Nachlass zahlen würde, in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 1014.60,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Jahresbetrag: 12 · 89,00 € = 1.068,00 €",
+       "Nachlass: 1.068,00 € · 5 % = 53,40 €",
+       "Vorauszahlung: 1.068,00 € − 53,40 € = 1.014,60 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Jahresbetrag ohne Nachlass",
+        "punkte": 1
+       },
+       {
+        "text": "Nachlass abgezogen",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "g",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Leistungen, die er nicht in die Pauschale aufnehmen, sondern nach Aufwand abrechnen sollte."
+       "Nennen Sie drei Maßnahmen, mit denen er Engpässe bei der Zahlungsfähigkeit vermeiden kann."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "Vor-Ort-Einsätze",
-       "Austausch defekter Hardware",
-       "Einrichtung neuer Geräte",
-       "Schulungen des Praxisteams",
-       "Umzug der Praxis-IT",
+       "eine Rücklage aufbauen",
+       "Rechnungen sofort stellen oder per Lastschrift einziehen",
+       "Zahlungsziele von Lieferanten nutzen",
+       "große Käufe auf Monate mit Überschuss legen",
+       "Mahnungen bei Zahlungsverzug sofort schreiben",
+       "einen Kontokorrentkredit vereinbaren",
+       "einen Liquiditätsplan für die nächsten Monate führen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
-      "nr": "i",
+      "nr": "h",
       "operator": "erlaeutern",
       "text": [
        "Erläutern Sie, welcher zusätzliche Vertrag nach DSGVO nötig ist, weil er auf Patientendaten zugreifen kann."
@@ -68540,12 +68373,12 @@
    "firma": "Escape-Room Rätselwerk",
    "ausgangssituation": [
     "Der Escape-Room-Anbieter Escape-Room Rätselwerk hat 2027 in neue Technik investiert. Zum Jahresende (31.12.2027) sollen Sie die Inventur der IT-Geräte unterstützen.",
-    "Anschaffungen (netto): Steuerungs-PC für die Rätseltechnik, 1.450,00 €, gekauft am 01.04.2027, Nutzungsdauer 3 Jahre | NAS für Videoaufzeichnungen, 2.160,00 €, gekauft am 01.10.2027, Nutzungsdauer 3 Jahre | 4 Monitore für die Spielleitung, je 219,00 €, gekauft im Mai 2027 | 12 Raumkameras mit Speicherkarte, je 95,00 €, gekauft im Juni 2027",
-    "Vereinfacht angenommen: Geringwertige Wirtschaftsgüter bis 800,00 € netto werden im Jahr der Anschaffung voll abgeschrieben, alle anderen Geräte linear und monatsgenau. Bei der Inventur finden Sie nur 11 Raumkameras."
+    "Neu angeschafft wurden 2027 unter anderem ein Steuerungs-PC für die Rätseltechnik, ein NAS für Videoaufzeichnungen und 12 Raumkameras mit Speicherkarte zu je 95,00 € netto. Bei der Inventur finden Sie nur 11 Raumkameras.",
+    "Vorläufiges Inventar zum 31.12.2027 (vereinfacht): Technik 18.400,00 €, Requisiten und Raumausstattung 9.600,00 €, Bankguthaben 6.300,00 €, Kasse 450,00 €, verkaufte und noch nicht eingelöste Gutscheine 3.250,00 €, Darlehen für den Umbau 14.000,00 €, offene Lieferantenrechnungen 1.180,00 €."
    ],
    "aufgabe": {
-    "titel": "Inventur und Abschreibung der Technik eines Escape-Room-Anbieters",
-    "punkte": 24,
+    "titel": "Inventur und Inventar eines Escape-Room-Anbieters",
+    "punkte": 25,
     "einleitung": [
      "Sie unterstützen die Inventur."
     ],
@@ -68625,27 +68458,32 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abschreibung 2027 für den Steuerungs-PC in € (zwei Nachkommastellen)."
+       "Berechnen Sie das Reinvermögen laut vorläufigem Inventar in € (zwei Nachkommastellen)."
       ],
-      "punkte": 3,
+      "punkte": 4,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 362.50,
+       "ergebnis": 16320.00,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "3 Jahre = 36 Monate; April bis Dezember = 9 Monate",
-       "1.450,00 € / 36 · 9 = 362,50 €"
+       "Vermögen: 18.400,00 € + 9.600,00 € + 6.300,00 € + 450,00 € = 34.750,00 €",
+       "Schulden: 3.250,00 € + 14.000,00 € + 1.180,00 € = 18.430,00 €",
+       "Reinvermögen: 34.750,00 € − 18.430,00 € = 16.320,00 €"
       ],
       "hinweise": [
        {
-        "text": "Nutzungsdauer in Monaten",
+        "text": "Vermögen addiert",
         "punkte": 1
        },
        {
-        "text": "Monate 2027 berücksichtigt",
+        "text": "Schulden addiert, Gutscheine als Schulden",
+        "punkte": 1
+       },
+       {
+        "text": "Schulden vom Vermögen abgezogen",
         "punkte": 1
        }
       ]
@@ -68654,72 +68492,93 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie den Restbuchwert des NAS am 31.12.2027 in € (zwei Nachkommastellen)."
+       "Berechnen Sie mit dem Ergebnis aus d den Anteil des Reinvermögens am gesamten Vermögen in % (zwei Nachkommastellen).",
+       "Falls Sie d nicht gelöst haben, rechnen Sie mit einem Reinvermögen von 15.000,00 €."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 1980.00,
+       "einheit": "%",
+       "ergebnis": 46.96,
        "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "punkte_ergebnis": 1,
+       "ersatz_ergebnis": 43.17
+      },
+      "ersatzwert": {
+       "bezug": "1d",
+       "text": "Wer mit dem Vorgabewert (einem Reinvermögen von 15.000,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "Abschreibung je Jahr: 2.160,00 € / 3 = 720,00 €",
-       "Oktober bis Dezember: 720,00 € · 3 / 12 = 180,00 €",
-       "2.160,00 € − 180,00 € = 1.980,00 €"
+       "Vermögen: 18.400,00 € + 9.600,00 € + 6.300,00 € + 450,00 € = 34.750,00 €",
+       "Anteil = 16.320,00 € / 34.750,00 € · 100 % = 46,96 %",
+       "Mit dem Vorgabewert (einem Reinvermögen von 15.000,00 €): 15.000,00 € / 34.750,00 € · 100 % = 43,17 %"
       ],
       "hinweise": [
        {
-        "text": "Abschreibung für drei Monate",
+        "text": "Reinvermögen aus d durch das gesamte Vermögen geteilt",
         "punkte": 1
        },
        {
-        "text": "von den Anschaffungskosten abgezogen",
+        "text": "mit 100 % multipliziert und gerundet",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "berechnen",
+      "operator": "ergaenzen",
       "text": [
-       "Berechnen Sie die gesamte Abschreibung 2027 für alle Geräte in € (zwei Nachkommastellen).",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit einer Abschreibung des PCs von 400,00 €."
+       "Ergänzen Sie in der Tabelle, ob die Posten zum Anlagevermögen oder zum Umlaufvermögen gehören."
       ],
       "punkte": 4,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2558.50,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 2596.00
-      },
-      "ersatzwert": {
-       "bezug": "1d",
-       "text": "Wer mit dem Vorgabewert (einer Abschreibung des PCs von 400,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "tabelle",
+       "spalten": [
+        "Posten",
+        "Anlagevermögen oder Umlaufvermögen"
+       ],
+       "zeilen": [
+        [
+         "Technik",
+         {
+          "loesung": [
+           "Anlagevermögen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Requisiten und Raumausstattung",
+         {
+          "loesung": [
+           "Anlagevermögen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Bankguthaben",
+         {
+          "loesung": [
+           "Umlaufvermögen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Kasse",
+         {
+          "loesung": [
+           "Umlaufvermögen"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
       },
       "loesung": [
-       "NAS: 2.160,00 € / 3 · 3 / 12 = 180,00 €",
-       "Monitore: 4 · 219,00 € = 876,00 € (geringwertig, voll)",
-       "Kameras: 12 · 95,00 € = 1.140,00 € (geringwertig, voll)",
-       "362,50 € + 180,00 € + 876,00 € + 1.140,00 € = 2.558,50 €",
-       "Mit dem Vorgabewert (einer Abschreibung des PCs von 400,00 €): 400,00 € + 180,00 € + 876,00 € + 1.140,00 € = 2.596,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Monitore und Kameras voll abgeschrieben",
-        "punkte": 1
-       },
-       {
-        "text": "NAS anteilig",
-        "punkte": 1
-       },
-       {
-        "text": "alle Beträge addiert",
-        "punkte": 1
-       }
+       "Technik sowie Requisiten und Raumausstattung dienen dem Betrieb dauerhaft: Anlagevermögen.",
+       "Bankguthaben und Kasse ändern sich laufend: Umlaufvermögen."
       ]
      },
      {
@@ -68880,7 +68739,8 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum ein sechster Arbeitsplatz zwar erlaubt, aber nicht zu empfehlen ist."
+       "Begründen Sie mit dem Ergebnis aus a, warum ein sechster Arbeitsplatz zwar erlaubt, aber nicht zu empfehlen ist.",
+       "Falls Sie a nicht gelöst haben, rechnen Sie mit einer Mindestgrundfläche von 40 m²."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -68889,7 +68749,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Mindestgrundfläche ist auch mit sechs Plätzen eingehalten. Je Platz blieben aber nur 44 m² / 6 = 7,33 m², weniger als der Richtwert von 8 bis 10 m² je Büroarbeitsplatz. Dachschrägen, Türen und Fluchtwege kosten im Dachgeschoss zusätzlich Fläche."
+       "Die Mindestgrundfläche ist auch mit sechs Plätzen eingehalten. Je Platz blieben aber nur 44 m² / 6 = 7,33 m², weniger als der Richtwert von 8 bis 10 m² je Büroarbeitsplatz. Dachschrägen, Türen und Fluchtwege kosten im Dachgeschoss zusätzlich Fläche.",
+       "Mit dem Vorgabewert (einer Mindestgrundfläche von 40 m²): Auch 40 m² liegen unter den 44 m² des Raums; der sechste Platz ist erlaubt, je Platz blieben aber nur 7,33 m²."
       ],
       "hinweise": [
        {
@@ -68935,7 +68796,7 @@
       "nr": "f",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Bildschirme so aufgestellt werden, dass der Blick parallel zum Fenster verläuft."
+       "Begründen Sie, warum Sitz-Steh-Tische für die Bildschirmarbeit vorgesehen sind."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -68944,19 +68805,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit Blick zum Fenster blendet das helle Tageslicht, die Augen müssen ständig zwischen hell und dunkel wechseln. Mit dem Fenster im Rücken spiegelt es sich im Bildschirm. Parallel zum Fenster gibt es weder Blendung noch Spiegelung; Dachfenster brauchen zusätzlich einen Sonnenschutz, weil das Licht von oben einfällt."
+       "Wer zwischen Sitzen und Stehen wechselt, entlastet Rücken und Nacken und regt den Kreislauf an. Die Tischhöhe lässt sich für jede Körpergröße richtig einstellen, auch wenn später jemand anderes am Platz arbeitet. Weniger Beschwerden bedeuten weniger Ausfalltage; das rechtfertigt den höheren Preis."
       ],
       "hinweise": [
        {
-        "text": "mit Blick zum Fenster blendet das helle Tageslicht",
+        "text": "der Wechsel zwischen Sitzen und Stehen entlastet Rücken und Nacken und regt den Kreislauf an",
         "punkte": 1
        },
        {
-        "text": "mit dem Fenster im Rücken spiegelt es sich im Bildschirm",
+        "text": "die Tischhöhe lässt sich für jede Körpergröße richtig einstellen",
         "punkte": 1
        },
        {
-        "text": "parallel zum Fenster gibt es weder Blendung noch Spiegelung, an Dachfenstern hilft zusätzlich ein Sonnenschutz",
+        "text": "weniger Beschwerden bedeuten weniger Ausfalltage, das rechtfertigt den höheren Preis",
         "punkte": 1
        }
       ]
@@ -69049,8 +68910,7 @@
    "ausgangssituation": [
     "Der Lohnsteuerhilfeverein Steuerhafen richtet für Frau Kessler einen neuen Beratungsplatz ein. Der Leiter der Beratungsstelle sagt am Telefon nur: „Sie braucht einen guten PC, so wie die Kollegen.“",
     "Im Gespräch mit Frau Kessler notieren Sie: Mitglieder bringen Belege auf Papier mit, je Beratung werden etwa 40 Seiten eingescannt. Das Steuerprogramm läuft nur unter Windows. Dienstags und donnerstags arbeitet sie im Homeoffice und berät dort per Video. Das Mitglied sitzt ihr gegenüber und soll die Berechnung mitverfolgen können. Für Hardware stehen höchstens 1.800,00 € netto zur Verfügung. Schön wären höhenverstellbare Monitorarme und ein Scan direkt in die Mitgliedsakte.",
-    "Zwei Varianten stehen zur Wahl: A Desktop-PC, zwei Monitore und Dokumentenscanner für 1.350,00 € netto. B Notebook mit Dockingstation, zwei Monitoren und Dokumentenscanner für 1.740,00 € netto.",
-    "Nutzwertanalyse (Punkte 1 bis 10), Kriterium (Gewicht): A / B. Eignung für das Homeoffice (35 %): 2 / 9 | Bildschirmfläche und Ergonomie (20 %): 9 / 8 | Preis (25 %): 9 / 6 | Datenschutz und Sicherheit (20 %): 7 / 8"
+    "Zwei Varianten stehen zur Wahl: A Desktop-PC, zwei Monitore und Dokumentenscanner für 1.350,00 € netto. B Notebook mit Dockingstation, zwei Monitoren und Dokumentenscanner für 1.740,00 € netto."
    ],
    "aufgabe": {
     "titel": "Beratungsplatz für eine Beraterin eines Lohnsteuerhilfevereins",
@@ -69162,45 +69022,35 @@
      },
      {
       "nr": "c",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Ermitteln Sie die Nutzwerte der Varianten A und B (zwei Nachkommastellen)."
+       "Erläutern Sie zwei Maßnahmen, damit die Beratung per Video im Homeoffice den Datenschutz einhält."
       ],
       "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "luecke",
-       "felder": [
-        {
-         "name": "Nutzwert A",
-         "art": "zahl",
-         "loesung": [
-          "6,15",
-          "6.15"
-         ],
-         "punkte": 2
-        },
-        {
-         "name": "Nutzwert B",
-         "art": "zahl",
-         "loesung": [
-          "7,85",
-          "7.85"
-         ],
-         "punkte": 2
-        }
-       ]
+       "form": "zeilen",
+       "zeilen": 6
       },
       "loesung": [
-       "A: 2 · 0,35 + 9 · 0,20 + 9 · 0,25 + 7 · 0,20 = 0,70 + 1,80 + 2,25 + 1,40 = 6,15",
-       "B: 9 · 0,35 + 8 · 0,20 + 6 · 0,25 + 8 · 0,20 = 3,15 + 1,60 + 1,50 + 1,60 = 7,85"
+       "Frau Kessler berät in einem abgeschlossenen Raum mit Headset; so sehen und hören Mitbewohner keine Steuerdaten der Mitglieder. Der Verein stellt einen Videodienst mit Verschlüsselung bereit, mit dem ein Vertrag zur Auftragsverarbeitung besteht; private Dienste sind tabu."
+      ],
+      "hinweise": [
+       {
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. in einem abgeschlossenen Raum mit Headset beraten, damit Mitbewohner nichts sehen oder hören",
+        "punkte": 2
+       },
+       {
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. einen Videodienst mit Verschlüsselung und Vertrag zur Auftragsverarbeitung nutzen, damit Steuerdaten nicht bei Dritten landen",
+        "punkte": 2
+       }
       ]
      },
      {
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit den Nutzwerten aus c, welche Variante Sie empfehlen.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit den Nutzwerten 6,00 für A und 8,00 für B."
+       "Begründen Sie, welche Variante Sie empfehlen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -69209,49 +69059,45 @@
        "zeilen": 5
       },
       "loesung": [
-       "B hat mit 7,85 den höheren Nutzwert als A mit 6,15. Beide Varianten liegen unter 1.800,00 €, keine scheidet aus. B kostet mehr, erfüllt aber die Muss-Anforderung Homeoffice; bei A bräuchte Frau Kessler zu Hause ein zweites Gerät oder einen Fernzugriff, was weitere Kosten verursacht.",
-       "Mit dem Vorgabewert (A 6,00, B 8,00): B hat auch dann den höheren Nutzwert; die Empfehlung bleibt B wegen der Muss-Anforderung Homeoffice."
+       "Ich empfehle B. Nur das Notebook erfüllt die Muss-Anforderung, an zwei Tagen im Homeoffice per Video zu beraten. Beide Varianten bleiben unter 1.800,00 €; der höhere Preis von B ist also zulässig. Bei A bräuchte Frau Kessler zu Hause ein zweites Gerät oder einen Fernzugriff; das kostet zusätzlich und macht A nicht günstiger."
       ],
       "hinweise": [
        {
-        "text": "B hat den höheren Nutzwert",
+        "text": "nur B erfüllt die Muss-Anforderung, an zwei Tagen im Homeoffice per Video zu beraten",
         "punkte": 1
        },
        {
-        "text": "beide Varianten liegen im Budget",
+        "text": "beide Varianten bleiben unter der Obergrenze von 1.800,00 €, keine scheidet wegen des Preises aus",
         "punkte": 1
        },
        {
-        "text": "nur B erfüllt die Muss-Anforderung Homeoffice ohne zweites Gerät oder Fernzugriff",
+        "text": "bei A bräuchte Frau Kessler zu Hause ein zweites Gerät oder einen Fernzugriff, das kostet zusätzlich",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "e",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie, um wie viel Prozent Variante B teurer ist als Variante A (zwei Nachkommastellen)."
+       "Erläutern Sie, warum ein Dokumentenscanner mit Einzug statt eines Flachbettscanners eingeplant ist."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 28.89,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "1.740,00 € − 1.350,00 € = 390,00 €",
-       "390,00 € / 1.350,00 € · 100 % = 28,89 %"
+       "Je Beratung werden etwa 40 Seiten Belege gescannt. Beim Flachbettscanner muss jede Seite einzeln aufgelegt werden; der Einzug zieht den ganzen Stapel selbst ein und scannt oft beide Seiten in einem Durchgang. Das spart in jeder Beratung viel Zeit, und das Mitglied wartet kürzer."
       ],
       "hinweise": [
        {
-        "text": "Preisunterschied",
-        "punkte": 1
+        "text": "je Beratung werden etwa 40 Seiten gescannt, der Einzug scannt den ganzen Stapel ohne Auflegen jeder Seite, oft beidseitig",
+        "punkte": 2
        },
        {
-        "text": "auf den Preis von A bezogen",
+        "text": "das spart in jeder Beratung Zeit, das Mitglied wartet kürzer",
         "punkte": 1
        }
       ]
@@ -69320,47 +69166,39 @@
    "firma": "Zimmerei Firstholz",
    "ausgangssituation": [
     "Die Zimmerei Firstholz plant Dachstühle mit einer 3D-Abbundsoftware. Der Arbeitsvorbereiter bekommt eine neue Workstation mit zwei Monitoren. Zwei Händler haben Angebote für dasselbe Paket abgegeben (alle Preise netto).",
-    "Händler Nord: Listenpreis 2.890,00 €, 8 % Rabatt, 2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage netto, Fracht 49,00 €. Lieferzeit 3 Wochen. 3 Jahre Vor-Ort-Service am nächsten Arbeitstag. Grafikkarte vom Softwarehersteller zertifiziert.",
-    "Händler Süd: Listenpreis 2.750,00 €, 5 % Rabatt, Zahlung 30 Tage netto ohne Skonto, Versand und Verpackung 35,00 €. Lieferzeit 5 Arbeitstage. 1 Jahr Garantie mit Einsenden des Geräts. Vor-Ort-Service für 3 Jahre kostet 120,00 € Aufpreis. Grafikkarte nicht zertifiziert.",
-    "Fracht und Versand werden weder rabattiert noch skontiert. Die Zimmerei bestellt später bei Nord; die Rechnung ist vom Montag, 16.11.2026."
+    "Händler Nord: Bezugspreis 2.654,62 € (Rabatt, Skonto und Fracht schon eingerechnet), Zahlung mit 2 % Skonto innerhalb von 10 Tagen, sonst 30 Tage netto. Lieferzeit 3 Wochen. 3 Jahre Vor-Ort-Service am nächsten Arbeitstag. Grafikkarte vom Softwarehersteller zertifiziert.",
+    "Händler Süd: Bezugspreis 2.647,50 € (mit Versand), Zahlung 30 Tage netto ohne Skonto. Lieferzeit 5 Arbeitstage. 1 Jahr Garantie mit Einsenden des Geräts. Vor-Ort-Service für 3 Jahre kostet 120,00 € Aufpreis. Grafikkarte nicht zertifiziert.",
+    "Die Abbundsoftware ist mit einer Einzelplatzlizenz auf der alten Workstation aktiviert. Für die Zahlungsfristen nehmen Sie an, eine Rechnung von Nord wäre vom Montag, 16.11.2026."
    ],
    "aufgabe": {
     "titel": "CAD-Arbeitsplatz für die Arbeitsvorbereitung einer Zimmerei beschaffen",
-    "punkte": 24,
+    "punkte": 25,
     "einleitung": [
      "Sie vergleichen die Angebote."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie den Bezugspreis bei Händler Nord in € (zwei Nachkommastellen)."
+       "Erläutern Sie, warum die Zimmerei vor der Bestellung klären muss, ob die Lizenz der Abbundsoftware auf die neue Workstation übertragen werden kann."
       ],
-      "punkte": 4,
+      "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2654.62,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Rabatt: 2.890,00 € · 8 % = 231,20 €; Zieleinkaufspreis: 2.890,00 € − 231,20 € = 2.658,80 €",
-       "Skonto: 2.658,80 € · 2 % = 53,18 €; Bareinkaufspreis: 2.658,80 € − 53,18 € = 2.605,62 €",
-       "Bezugspreis: 2.605,62 € + 49,00 € = 2.654,62 €"
+       "Die Abbundsoftware ist mit einer Einzelplatzlizenz auf der alten Workstation aktiviert und darf nur auf einem Gerät laufen. Lässt sich die Lizenz nicht übertragen, kann der Arbeitsvorbereiter mit der neuen Workstation nicht arbeiten. Dann muss eine weitere Lizenz gekauft oder die alte vorher beim Hersteller abgemeldet werden; das kostet Geld oder Zeit und gehört in die Planung."
       ],
       "hinweise": [
        {
-        "text": "Rabatt abgezogen",
-        "punkte": 1
+        "text": "die Einzelplatzlizenz ist auf der alten Workstation aktiviert und gilt nur für ein Gerät, ohne Übertragung läuft die Software auf dem neuen Gerät nicht",
+        "punkte": 2
        },
        {
-        "text": "Skonto vom Zieleinkaufspreis abgezogen",
-        "punkte": 1
-       },
-       {
-        "text": "Fracht addiert",
+        "text": "sonst muss eine zweite Lizenz gekauft oder die alte vorher abgemeldet werden, das kostet Geld oder Zeit",
         "punkte": 1
        }
       ]
@@ -69371,7 +69209,7 @@
       "text": [
        "Berechnen Sie den Preis bei Händler Süd einschließlich 3 Jahren Vor-Ort-Service in € (zwei Nachkommastellen)."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
@@ -69380,17 +69218,11 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Rabatt: 2.750,00 € · 5 % = 137,50 €; 2.750,00 € − 137,50 € = 2.612,50 €",
-       "kein Skonto",
-       "2.612,50 € + 35,00 € + 120,00 € = 2.767,50 €"
+       "2.647,50 € + 120,00 € = 2.767,50 €"
       ],
       "hinweise": [
        {
-        "text": "Rabatt abgezogen",
-        "punkte": 1
-       },
-       {
-        "text": "kein Skonto, Versand addiert",
+        "text": "Bezugspreis übernommen",
         "punkte": 1
        },
        {
@@ -69413,7 +69245,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Nord enthält drei Jahre Vor-Ort-Service, Süd nur mit Aufpreis; erst damit sind die Angebote vergleichbar. Süd kostet dann 2.767,50 € und liegt über dem Bezugspreis von Nord. Bei gleichem Service ist Nord günstiger.",
+       "Nord enthält drei Jahre Vor-Ort-Service, Süd nur mit Aufpreis; erst damit sind die Angebote vergleichbar. Süd kostet dann 2.767,50 € und liegt über den 2.654,62 € von Nord. Bei gleichem Service ist Nord günstiger.",
        "Mit dem Vorgabewert (einem Preis bei Süd mit Service von 2.700,00 €): Auch 2.700,00 € liegen über dem Bezugspreis von Nord; Nord bleibt bei gleichem Service günstiger."
       ],
       "hinweise": [
@@ -69541,6 +69373,32 @@
         "punkte": 1
        }
       ]
+     },
+     {
+      "nr": "h",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, was „Vor-Ort-Service am nächsten Arbeitstag“ für die Zimmerei bedeutet."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Fällt die Workstation aus, kommt ein Techniker des Händlers schon am folgenden Arbeitstag in die Zimmerei und repariert das Gerät vor Ort. Die Workstation muss nicht eingesendet werden; der Arbeitsvorbereiter fällt meist nur einen Tag aus statt einer ganzen Woche."
+      ],
+      "hinweise": [
+       {
+        "text": "ein Techniker kommt im Störungsfall bereits am folgenden Arbeitstag in die Zimmerei und repariert dort",
+        "punkte": 2
+       },
+       {
+        "text": "die Workstation muss nicht eingesendet werden, der Ausfall bleibt meist auf einen Tag begrenzt",
+        "punkte": 1
+       }
+      ]
      }
     ]
    }
@@ -69551,10 +69409,10 @@
    "bereich": "ap1",
    "thema": "Arbeitsplatz einrichten: Bedarf, Beschaffung, Übergabe",
    "herkunft": 252,
-   "firma": "Amtsnotariat Eichenhain",
+   "firma": "Notarbüro Siegellack",
    "ausgangssituation": [
-    "Im Amtsnotariat Eichenhain beginnt am Montag eine neue Notarfachangestellte. Sie richten ihr ein Notebook mit Windows 11 Pro, TPM 2.0 und einer SSD mit 512 GB ein. Das Notebook wird auch zu Beurkundungen außer Haus mitgenommen. Ihr Ausbilder sagt: „Beim Notar gilt die Verschwiegenheitspflicht. Das Gerät muss so abgesichert sein, dass ein Verlust kein Problem wird.“",
-    "Im Angebot an das Notariat sind für die Einrichtung 3 Stunden zu 78,00 € netto kalkuliert. Abgerechnet wird je angefangene Viertelstunde. Sie haben gebraucht: Grundkonfiguration 95 Minuten, Verschlüsselung und Tests 40 Minuten, Dokumentation 25 Minuten."
+    "Im Notarbüro Siegellack beginnt am Montag eine neue Notarfachangestellte. Sie richten ihr ein Notebook mit Windows 11 Pro, TPM 2.0 und einer SSD mit 512 GB ein. Das Notebook wird auch zu Beurkundungen außer Haus mitgenommen. Ihr Ausbilder sagt: „Beim Notar gilt die Verschwiegenheitspflicht. Das Gerät muss so abgesichert sein, dass ein Verlust kein Problem wird.“",
+    "Im Angebot an das Notarbüro sind für die Einrichtung 3 Stunden zu 78,00 € netto kalkuliert. Abgerechnet wird je angefangene Viertelstunde. Sie haben gebraucht: Grundkonfiguration 95 Minuten, Verschlüsselung und Tests 40 Minuten, Dokumentation 25 Minuten."
    ],
    "aufgabe": {
     "titel": "Notebook für eine neue Notarfachangestellte sicher einrichten",
@@ -69593,7 +69451,7 @@
       "nr": "b",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Punkte der Grundkonfiguration außer der Verschlüsselung."
+       "Nennen Sie drei Punkte der Grundkonfiguration außer Verschlüsselung, Benutzerkonto und Geräteverwaltung."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -69603,10 +69461,7 @@
       "loesung": [
        "Firmware und Windows aktualisieren, Secure Boot prüfen",
        "Gerätenamen nach Namensschema vergeben und inventarisieren",
-       "Gerät in Domäne oder Geräteverwaltung aufnehmen",
-       "Standardbenutzerkonto mit Passwortwechsel bei der Erstanmeldung",
        "Virenschutz, Firewall und automatische Updates aktiv",
-       "Bildschirmsperre nach 5 Minuten",
        "USB-Speicher einschränken",
        "Fachsoftware, Office und Drucker einrichten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
@@ -69625,7 +69480,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Programm als Standardbenutzer installieren: erwartet wird eine Abfrage nach Administratordaten, ohne sie keine Installation. Neustart: erwartet wird die PIN-Abfrage vor dem Windows-Start. Notebook 5 Minuten unbenutzt: erwartet wird die Bildschirmsperre. Je Test werden Datum, Prüfer, Ergebnis und bestanden ja/nein eingetragen."
+       "Programm als Standardbenutzer installieren: erwartet wird eine Abfrage nach Administratordaten, ohne sie keine Installation. Neustart: erwartet wird die PIN-Abfrage vor dem Windows-Start. Fachsoftware starten und eine Urkunde öffnen: erwartet wird, dass sie ohne Fehlermeldung angezeigt wird. Je Test werden Datum, Prüfer, Ergebnis und bestanden ja/nein eingetragen."
       ],
       "hinweise": [
        {
@@ -69710,8 +69565,7 @@
        "text": "Wer mit dem Vorgabewert (3 Stunden) rechnet, erhält bei richtigem Weg volle Punkte."
       },
       "loesung": [
-       "eine Viertelstunde = 15 min",
-       "11 · 15 min = 165 min; 165 min / 60 = 2,75 h",
+       "abzurechnende Zeit aus e = 2,75 h",
        "2,75 h · 78,00 € = 214,50 €",
        "Mit dem Vorgabewert (3 Stunden): 3 h · 78,00 € = 234,00 €"
       ],
@@ -69726,7 +69580,7 @@
       "nr": "g",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum die Notarin den Stundennachweis gegenzeichnet."
+       "Begründen Sie, warum die neue Angestellte vor der Übergabe des Notebooks eine Nutzungsrichtlinie unterschreibt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -69735,19 +69589,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit ihrer Unterschrift bestätigt die Notarin die erbrachte Arbeitszeit. Der Nachweis ist Grundlage der Rechnung. Bei späteren Rückfragen gibt es dann keinen Streit über die abgerechneten Stunden."
+       "Die Richtlinie hält verbindlich fest, wie das Notebook genutzt wird: keine private Nutzung, Daten nur auf den Laufwerken des Büros, Verlust sofort melden. Mit ihrer Unterschrift bestätigt die Angestellte, die Regeln zu kennen; bei Verstößen ist das nachweisbar. Die Verschwiegenheitspflicht des Notars gilt auch für seine Angestellten; die Richtlinie macht sie für den Umgang mit dem Notebook konkret."
       ],
       "hinweise": [
        {
-        "text": "sie bestätigt damit die erbrachte Arbeitszeit",
+        "text": "Regeln wie keine private Nutzung, Daten nur auf den Laufwerken des Büros und Verlust sofort melden werden verbindlich festgehalten",
         "punkte": 1
        },
        {
-        "text": "der Nachweis ist Grundlage der Rechnung",
+        "text": "mit der Unterschrift bestätigt sie, die Regeln zu kennen, bei Verstößen ist das nachweisbar",
         "punkte": 1
        },
        {
-        "text": "bei späteren Rückfragen gibt es keinen Streit über die abgerechneten Stunden",
+        "text": "die Verschwiegenheitspflicht des Notars gilt auch für seine Angestellten, die Richtlinie macht sie für das Notebook konkret",
         "punkte": 1
        }
       ]
@@ -69756,7 +69610,7 @@
       "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei weitere Einstellungen, die das Notebook bei Beurkundungen außer Haus schützen."
+       "Nennen Sie zwei Einstellungen oder Hilfsmittel außer der Verschlüsselung, die die Daten bei Beurkundungen außer Haus schützen."
       ],
       "punkte": 2,
       "angaben": 2,
@@ -69765,10 +69619,10 @@
       },
       "loesung": [
        "Blickschutzfilter",
-       "automatische Bildschirmsperre",
        "Firewall-Profil für öffentliche Netze",
        "Verbindung ins Büro nur über VPN",
-       "Ortung und Fernlöschung über die Geräteverwaltung",
+       "keine automatische Verbindung mit offenen WLANs",
+       "Bluetooth und Freigaben abschalten",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -69776,7 +69630,7 @@
       "nr": "i",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Notebook in die Geräteverwaltung des Notariats aufgenommen wird."
+       "Erläutern Sie, warum das Notebook in die Geräteverwaltung des Notarbüros aufgenommen wird."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -69785,11 +69639,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "In der Geräteverwaltung oder Domäne greifen zentrale Richtlinien: Updates, Verschlüsselung, Bildschirmsperre und Einschränkungen werden einheitlich gesetzt und überwacht. Der Wiederherstellungsschlüssel wird zentral gespeichert, und bei Verlust kann das Gerät gesperrt werden."
+       "In der Geräteverwaltung greifen zentrale Richtlinien: Updates und Einstellungen werden für alle Geräte einheitlich gesetzt und überwacht, Abweichungen fallen auf. Geht das Notebook verloren, lässt es sich aus der Ferne sperren oder löschen."
       ],
       "hinweise": [
        {
-        "text": "dann greifen zentrale Richtlinien, z. B. Updates, Verschlüsselung und Sperre, und der Wiederherstellungsschlüssel wird zentral gespeichert",
+        "text": "zentrale Richtlinien für Updates und Einstellungen werden einheitlich gesetzt und überwacht, bei Verlust lässt sich das Gerät aus der Ferne sperren oder löschen",
         "punkte": 2
        }
       ]
@@ -69806,8 +69660,8 @@
    "firma": "Käserei Bergkeller",
    "ausgangssituation": [
     "Die Käserei Bergkeller will im Reifekeller die Pflege der Käselaibe (Wenden, Schmieren, Salzen) direkt am Regal erfassen statt auf Papier. Dazu soll ein PC-Arbeitsplatz mit Barcodescanner an der Kellertür entstehen. Der Betriebsleiter sagt: „Da unten ist es kalt und nass, und wir putzen alles mit Wasser.“",
-    "Zwei Lösungen sind im Gespräch (Preise netto): A Panel-PC aus Edelstahl, Schutzart IP65, Touchscreen für Handschuhe, 2.490,00 €, Leistungsaufnahme 28 W. B Büro-Mini-PC für 690,00 € (45 W) in einem Schutzschrank mit Schutzart IP54 und Heizung gegen Kondenswasser für 780,00 € (Heizung 40 W).",
-    "Betrieb vereinfacht angenommen 16 Stunden am Tag an 300 Tagen im Jahr, Strompreis 0,30 € je kWh, Nutzungsdauer 5 Jahre. Erfahrungsgemäß fällt in Variante B in 5 Jahren ein PC durch Feuchtigkeit aus. Austausch: neues Gerät 690,00 € und 2 Stunden Technikerzeit zu 75,00 €."
+    "Zwei Lösungen sind im Gespräch (Preise netto): A Panel-PC aus Edelstahl, Schutzart IP65, Touchscreen für Handschuhe, 2.490,00 €. B Büro-Mini-PC für 690,00 € in einem Schutzschrank mit Schutzart IP54 und Heizung für 780,00 €.",
+    "Für 5 Jahre Nutzung hat die Käserei die Stromkosten schon ermittelt: A 201,60 €, B 612,00 € (PC und Heizung zusammen). Variante A kostet damit in 5 Jahren insgesamt 2.691,60 €. Erfahrungsgemäß fällt in Variante B in 5 Jahren ein PC durch Feuchtigkeit aus. Austausch: neues Gerät 690,00 € und 2 Stunden Technikerzeit zu 75,00 €."
    ],
    "aufgabe": {
     "titel": "Erfassungsplatz im Reifekeller einer Käserei",
@@ -69840,125 +69694,9 @@
      },
      {
       "nr": "b",
-      "operator": "ermitteln",
+      "operator": "erlaeutern",
       "text": [
-       "Das Gerät soll direkt mit dem Wasserschlauch abgespritzt werden. Ermitteln Sie die Schutzart, die dafür mindestens nötig ist."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "auswahl",
-       "optionen": [
-        "IP66",
-        "IP54",
-        "IP44",
-        "IP20"
-       ],
-       "richtig": [
-        0
-       ]
-      },
-      "loesung": [
-       "Die zweite Ziffer gibt den Schutz gegen Wasser an. Gegen starkes Strahlwasser aus dem Schlauch braucht es mindestens 6; IP66 ist zudem staubdicht. IP54 schützt nur gegen Spritzwasser, IP44 ebenso, IP20 gar nicht gegen Wasser. Bei Hochdruck oder Dampf wäre IP69K nötig."
-      ]
-     },
-     {
-      "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Stromkosten von Variante A für 5 Jahre in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 201.60,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "28 W · 16 h · 300 = 134.400 Wh = 134,4 kWh im Jahr",
-       "134,4 kWh · 5 = 672 kWh",
-       "672 kWh · 0,30 € = 201,60 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Verbrauch im Jahr in kWh",
-        "punkte": 1
-       },
-       {
-        "text": "fünf Jahre mit dem Strompreis",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Gesamtkosten von Variante B für 5 Jahre ohne Ausfall in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 2082.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Leistung: 45 W + 40 W = 85 W",
-       "85 W · 16 h · 300 = 408.000 Wh = 408 kWh im Jahr; 408 kWh · 5 = 2.040 kWh; 2.040 kWh · 0,30 € = 612,00 €",
-       "690,00 € + 780,00 € + 612,00 € = 2.082,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Leistung von PC und Heizung addiert",
-        "punkte": 1
-       },
-       {
-        "text": "Stromkosten für fünf Jahre",
-        "punkte": 1
-       },
-       {
-        "text": "Anschaffung addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "e",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Kosten eines Ausfalls bei Variante B in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 840.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "2 h · 75,00 € = 150,00 €",
-       "690,00 € + 150,00 € = 840,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Technikerzeit berechnet",
-        "punkte": 1
-       },
-       {
-        "text": "neues Gerät addiert",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "f",
-      "operator": "begruenden",
-      "text": [
-       "Begründen Sie, warum Sie trotz des höheren Anschaffungspreises Variante A empfehlen."
+       "Erläutern Sie, warum der Schutzschrank bei Variante B eine Heizung braucht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -69967,7 +69705,90 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Panel-PC ist für Nässe und Reinigung mit Wasser gebaut und braucht weniger Strom. Bei B muss der Schrank zum Bedienen geöffnet werden; dann hilft IP54 nicht mehr. Mit dem erwarteten Ausfall wird B insgesamt teurer als A, und jeder Ausfall stört die Erfassung. Die Entscheidung hängt an der Ausfallannahme und wird so dokumentiert."
+       "Im Reifekeller ist es kalt und die Luft sehr feucht. Kühlt der Schrank ab, schlägt sich die Feuchte als Kondenswasser auf der Elektronik nieder. Die Heizung hält die Temperatur im Schrank über dem Taupunkt; so entstehen kein Kurzschluss und keine Korrosion."
+      ],
+      "hinweise": [
+       {
+        "text": "im kalten, feuchten Keller kühlt der Schrank ab, die Luftfeuchte schlägt sich als Kondenswasser auf der Elektronik nieder",
+        "punkte": 2
+       },
+       {
+        "text": "die Heizung hält die Temperatur im Schrank über dem Taupunkt und verhindert Kurzschluss und Korrosion",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtkosten von Variante B für 5 Jahre mit einem Ausfall in € (zwei Nachkommastellen)."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "€",
+       "ergebnis": 2922.00,
+       "toleranz": 0.005,
+       "punkte_ergebnis": 1
+      },
+      "loesung": [
+       "Anschaffung: 690,00 € + 780,00 € = 1.470,00 €",
+       "Ausfall: 2 h · 75,00 € = 150,00 €; 690,00 € + 150,00 € = 840,00 €",
+       "1.470,00 € + 612,00 € + 840,00 € = 2.922,00 €"
+      ],
+      "hinweise": [
+       {
+        "text": "Anschaffung von PC und Schutzschrank",
+        "punkte": 1
+       },
+       {
+        "text": "Kosten des Ausfalls mit Technikerzeit",
+        "punkte": 1
+       },
+       {
+        "text": "Stromkosten addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Anforderungen an den Barcodescanner im Reifekeller."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "unempfindlich gegen Kälte und Feuchtigkeit",
+       "mit Wasser abwaschbar",
+       "auch mit Handschuhen bedienbar (großer Auslöser)",
+       "liest auch verschmierte oder feuchte Etiketten",
+       "sturzfest",
+       "kabellos oder mit robustem Kabel",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie mit dem Ergebnis aus c, warum Sie trotz des höheren Anschaffungspreises Variante A empfehlen.",
+       "Falls Sie c nicht gelöst haben, rechnen Sie mit Gesamtkosten von Variante B von 2.800,00 €."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Der Panel-PC ist für Nässe und Reinigung mit Wasser gebaut und braucht weniger Strom. Bei B muss der Schrank zum Bedienen geöffnet werden; dann hilft IP54 nicht mehr. Mit dem erwarteten Ausfall kostet B 2.922,00 € und damit mehr als die 2.691,60 € von A; jeder Ausfall stört zudem die Erfassung. Die Entscheidung hängt an der Ausfallannahme und wird so dokumentiert.",
+       "Mit dem Vorgabewert (Gesamtkosten von Variante B von 2.800,00 €): Auch 2.800,00 € liegen über den 2.691,60 € von A; die Empfehlung für A bleibt."
       ],
       "hinweise": [
        {
@@ -69979,13 +69800,13 @@
         "punkte": 1
        },
        {
-        "text": "mit dem erwarteten Ausfall ist B insgesamt teurer, und ein Ausfall stört die Erfassung",
+        "text": "mit dem erwarteten Ausfall ist B teurer als die 2.691,60 € von A, und ein Ausfall stört die Erfassung",
         "punkte": 1
        }
       ]
      },
      {
-      "nr": "g",
+      "nr": "f",
       "operator": "beschreiben",
       "text": [
        "Beschreiben Sie zwei Testfälle für die Inbetriebnahme, die die besonderen Bedingungen im Keller prüfen."
@@ -70011,23 +69832,27 @@
       ]
      },
      {
-      "nr": "h",
+      "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum der Erfassungsplatz per Kabel ans Netzwerk angebunden werden sollte."
+       "Erläutern Sie zu einem Ausfall des Erfassungsplatzes zwei Angaben: die Folge für die Pflege der Käselaibe und eine Vorsorge der Käserei."
       ],
-      "punkte": 2,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 6
       },
       "loesung": [
-       "Dicke Kellerwände und Decken dämpfen das WLAN-Signal stark; im Keller ist der Empfang oft schwach oder bricht ab. Eine Kabelverbindung ist dort verlässlicher, damit jede Erfassung sicher im Programm ankommt."
+       "Fällt der Erfassungsplatz aus, wird die Pflege nicht erfasst. Laibe werden dann doppelt oder gar nicht gewendet und geschmiert, und der Nachweis für die Qualität fehlt. Die Käserei hält deshalb eine Notfallliste auf Papier am Regal bereit; die Einträge werden nach der Reparatur ins Programm nachgetragen."
       ],
       "hinweise": [
        {
-        "text": "dicke Kellerwände und Decken dämpfen das WLAN stark, eine Kabelverbindung ist dort verlässlicher",
+        "text": "Folge: die Pflege wird nicht erfasst, Laibe werden doppelt oder gar nicht gewendet und geschmiert, der Nachweis fehlt",
+        "punkte": 2
+       },
+       {
+        "text": "Vorsorge: Notfallliste auf Papier am Regal, die Einträge werden nach der Reparatur nachgetragen",
         "punkte": 2
        }
       ]
@@ -70041,9 +69866,9 @@
    "bereich": "ap1",
    "thema": "Arbeitsplatz einrichten: Bedarf, Beschaffung, Übergabe",
    "herkunft": 254,
-   "firma": "Reisestudio Fernweh",
+   "firma": "Reisestudio Wanderdüne",
    "ausgangssituation": [
-    "Das Reisestudio Fernweh mit vier Expedientinnen bekommt neue Arbeitsplätze: je zwei 27-Zoll-Monitore im Format 16:9, ein Headset und eine neue Buchungsplattform im Browser. Die Tische sind fest 72 cm hoch und 160 cm breit. Ein Monitor ist mit Rahmen 61,5 cm breit, die Bildfläche ist 33,62 cm hoch. Der Monitorfuß lässt sich so verstellen, dass die Unterkante des Bildes 5 bis 15 cm über der Tischplatte liegt.",
+    "Das Reisestudio Wanderdüne mit vier Expedientinnen bekommt neue Arbeitsplätze: je zwei 27-Zoll-Monitore im Format 16:9, ein Headset und eine neue Buchungsplattform im Browser. Die Tische sind fest 72 cm hoch und 160 cm breit. Ein Monitor ist mit Rahmen 61,5 cm breit, die Bildfläche ist 33,62 cm hoch. Der Monitorfuß lässt sich so verstellen, dass die Unterkante des Bildes 5 bis 15 cm über der Tischplatte liegt.",
     "Frau Demir hat im Sitzen eine Augenhöhe von 118 cm über dem Boden. Sie arbeitet etwa 80 % der Zeit in der Buchungsplattform, auf dem zweiten Monitor laufen E-Mail und Kalender.",
     "Für die Einweisung gilt: Öffnungszeiten Montag bis Freitag 9:30 bis 18:00 Uhr, im Laden müssen immer mindestens zwei Expedientinnen sein. Eine Einweisung für zwei Personen dauert 75 Minuten. Techniker 70,00 € je Stunde, dazu 2 Stunden Vorbereitung einschließlich Kurzanleitung. Die Arbeitszeit der Expedientinnen wird vereinfacht mit 22,00 € je Stunde angesetzt."
    ],
@@ -70290,7 +70115,7 @@
    "herkunft": 255,
    "firma": "Nachhilfeinstitut Einserkurs",
    "ausgangssituation": [
-    "Das Nachhilfeinstitut Einserkurs hat 10 PCs im Lernraum und 2 Büro-PCs. Der Inhaber hat vor Jahren eine privat gekaufte Office-Version für Heim und Studium gekauft und auf allen 12 PCs installiert. Jetzt sollen die Arbeitsplätze neu eingerichtet werden.",
+    "Das Nachhilfeinstitut Einserkurs hat 10 PCs im Lernraum und 2 Büro-PCs. Der Inhaber hat vor Jahren eine Office-Version für Heim und Studium privat gekauft und auf allen 12 PCs installiert. Jetzt sollen die Arbeitsplätze neu eingerichtet werden.",
     "Zur Wahl stehen (vereinfacht angenommen, netto): A Kauflizenz je Gerät mit Erlaubnis zur gewerblichen Nutzung, 280,00 € einmalig, keine neuen Funktionen. B Abonnement je Gerät, 8,50 € im Monat, immer die aktuelle Version. C LibreOffice (Open Source, Mozilla Public License), keine Lizenzkosten; für die Umstellung müssen 6 Honorarlehrkräfte je 2 Stunden eingewiesen werden (Vergütung 25,00 € je Stunde), der Trainer braucht 3 Stunden zu 80,00 €, das Anpassen der Arbeitsblattvorlagen dauert 4 Stunden zu 80,00 €.",
     "Im Büro werden Rechnungen und Verträge mit Firmenkunden ausgetauscht, die Word-Formate mit Makros nutzen. Betrachtet werden 3 Jahre."
    ],
@@ -70371,11 +70196,11 @@
       ],
       "hinweise": [
        {
-        "text": "im Büro werden Rechnungen und Verträge in Word-Formaten mit Makros mit Firmenkunden ausgetauscht",
+        "text": "LibreOffice verarbeitet Word-Dateien mit Makros nicht immer korrekt, Makros laufen nicht oder das Layout verschiebt sich",
         "punkte": 2
        },
        {
-        "text": "LibreOffice verarbeitet solche Dateien nicht immer korrekt, Fehler fielen direkt bei Kunden auf",
+        "text": "Fehler in Rechnungen und Verträgen fielen direkt bei den Firmenkunden auf und führen zu Rückfragen",
         "punkte": 1
        }
       ]
@@ -70552,9 +70377,9 @@
    "bereich": "ap1",
    "thema": "Arbeitsplatz einrichten: Bedarf, Beschaffung, Übergabe",
    "herkunft": 256,
-   "firma": "Bürgeramt Wiesental",
+   "firma": "Bürgeramt am Rathausplatz",
    "ausgangssituation": [
-    "Im Bürgeramt Wiesental wechselt Herr Yilmaz aus der Telefonzentrale in die Sachbearbeitung des Meldewesens. Er ist von Geburt an blind und arbeitet seit Jahren mit einem Screenreader und einer Braillezeile. Das Fachverfahren läuft im Browser, seine Tabellen haben Zeilen mit bis zu 110 Zeichen. Ein Braillemodul zeigt ein Zeichen.",
+    "Im Bürgeramt am Rathausplatz wechselt Herr Yilmaz aus der Telefonzentrale in die Sachbearbeitung des Meldewesens. Er ist von Geburt an blind und arbeitet seit Jahren mit einem Screenreader und einer Braillezeile. Das Fachverfahren läuft im Browser, seine Tabellen haben Zeilen mit bis zu 110 Zeichen. Ein Braillemodul zeigt ein Zeichen.",
     "Eine Kollegin will schon bestellen: „Wir nehmen einfach eine Bildschirmlupe und einen großen Monitor, das hatten wir bei einer sehbehinderten Kollegin auch.“",
     "Angebote (netto): Braillezeile mit 40 Modulen 5.900,00 €, mit 80 Modulen 11.800,00 €. Kommerzieller Screenreader 1.450,00 €, alternativ der kostenlose Screenreader NVDA (Open Source). Schulung durch den Hilfsmittelanbieter 2 Tage zu je 980,00 €. Headset 120,00 €."
    ],
@@ -70678,25 +70503,23 @@
      },
      {
       "nr": "e",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie die Kosten für 80 Module mit NVDA, Schulung und Headset in € (zwei Nachkommastellen)."
+       "Erläutern Sie, warum Herr Yilmaz die Sprachausgabe über ein Headset und nicht über Lautsprecher hört."
       ],
       "punkte": 2,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 13880.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 4
       },
       "loesung": [
-       "11.800,00 € + 0,00 € + 2 · 980,00 € + 120,00 € = 13.880,00 €"
+       "Der Screenreader liest alles vor, was auf dem Bildschirm steht, auch Namen und Adressen aus dem Melderegister. Über Lautsprecher würden Kollegen und Bürger mithören; das verletzt den Datenschutz und stört die Arbeit der anderen. Mit Headset hört nur Herr Yilmaz die Ausgabe."
       ],
       "hinweise": [
        {
-        "text": "Posten ohne Lizenzkosten für NVDA addiert",
-        "punkte": 1
+        "text": "über Lautsprecher würden Kollegen und Bürger die vorgelesenen Meldedaten mithören, das verletzt den Datenschutz und stört die anderen",
+        "punkte": 2
        }
       ]
      },
@@ -70806,9 +70629,9 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "begruenden",
+      "operator": "erlaeutern",
       "text": [
-       "Begründen Sie, warum der Glasermeister die Abnahme am Dienstag verweigern darf."
+       "Erläutern Sie, was ein Kostenanschlag ist und was die Glaserei dafür bezahlen muss."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -70817,19 +70640,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mangel (1) ist wesentlich: Die Hauptaufgabe des Werkstatt-PCs, die Schnittpläne an die Maschine zu senden, ist nicht erfüllt. Die Mängel (2) und (3) sind unwesentlich und behindern die Nutzung kaum. Wegen eines wesentlichen Mangels darf der Kunde die Abnahme verweigern, wegen unwesentlicher Mängel allein nicht (§ 640 Abs. 1 BGB)."
+       "Ein Kostenanschlag ist eine fachmännische Schätzung der voraussichtlichen Kosten; das Systemhaus übernimmt keine Gewähr für seine Richtigkeit, abgerechnet wird der tatsächliche Aufwand. Für den Kostenanschlag selbst muss die Glaserei im Zweifel nichts bezahlen, außer es wurde vorher etwas anderes vereinbart (§ 632 Abs. 3 BGB)."
       ],
       "hinweise": [
        {
-        "text": "Mangel (1) ist wesentlich, die Hauptaufgabe des Werkstatt-PCs ist nicht erfüllt",
-        "punkte": 1
+        "text": "ein Kostenanschlag ist eine fachmännische Schätzung der voraussichtlichen Kosten ohne Gewähr, abgerechnet wird der tatsächliche Aufwand",
+        "punkte": 2
        },
        {
-        "text": "die Mängel (2) und (3) sind unwesentlich und behindern die Nutzung kaum",
-        "punkte": 1
-       },
-       {
-        "text": "wegen eines wesentlichen Mangels darf die Abnahme verweigert werden, wegen unwesentlicher allein nicht",
+        "text": "der Kostenanschlag selbst ist im Zweifel kostenlos, außer es wurde etwas anderes vereinbart (§ 632 Abs. 3 BGB)",
         "punkte": 1
        }
       ]
@@ -70871,7 +70690,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Montag",
+         "name": "Montag in h",
          "art": "zahl",
          "loesung": [
           "7,00",
@@ -70880,7 +70699,7 @@
          "punkte": 1
         },
         {
-         "name": "Dienstag",
+         "name": "Dienstag in h",
          "art": "zahl",
          "loesung": [
           "3,50",
@@ -70889,7 +70708,7 @@
          "punkte": 1
         },
         {
-         "name": "Donnerstag",
+         "name": "Donnerstag in h",
          "art": "zahl",
          "loesung": [
           "1,25",
@@ -70971,36 +70790,32 @@
      },
      {
       "nr": "f",
-      "operator": "berechnen",
+      "operator": "begruenden",
       "text": [
-       "Berechnen Sie, um wie viel Prozent die Rechnung über dem Kostenanschlag liegt (zwei Nachkommastellen).",
+       "Begründen Sie mit dem Ergebnis aus e, ob das Systemhaus der Glaserei eine Überschreitung des Kostenanschlags vorher hätte anzeigen müssen.",
        "Falls Sie e nicht gelöst haben, rechnen Sie mit einem Rechnungsbetrag von 862,00 €."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 4.56,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 9.11
-      },
-      "ersatzwert": {
-       "bezug": "1e",
-       "text": "Wer mit dem Vorgabewert (einem Rechnungsbetrag von 862,00 €) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "Kostenanschlag: 10 · 72,00 € + 2 · 35,00 € = 790,00 €",
-       "826,00 € − 790,00 € = 36,00 €; 36,00 € / 790,00 € · 100 % = 4,56 %",
-       "Mit dem Vorgabewert (einem Rechnungsbetrag von 862,00 €): 862,00 € − 790,00 € = 72,00 €; 72,00 € / 790,00 € · 100 % = 9,11 %"
+       "Kostenanschlag: 10 · 72,00 € + 2 · 35,00 € = 790,00 €. Die Rechnung über 826,00 € liegt nur 36,00 € darüber; das ist keine wesentliche Überschreitung. Anzeigen muss der Unternehmer eine Überschreitung nur, wenn eine wesentliche Überschreitung zu erwarten ist (§ 649 Abs. 2 BGB). Das Systemhaus musste die Glaserei hier nicht vorher informieren.",
+       "Mit dem Vorgabewert (einem Rechnungsbetrag von 862,00 €): Auch 862,00 € liegen nur 72,00 € über 790,00 €; keine wesentliche Überschreitung, eine Anzeige war nicht nötig."
       ],
       "hinweise": [
        {
-        "text": "Kostenanschlag",
+        "text": "Kostenanschlag 10 · 72,00 € + 2 · 35,00 € = 790,00 € mit dem Rechnungsbetrag verglichen",
         "punkte": 1
        },
        {
-        "text": "Abweichung in Prozent",
+        "text": "die Rechnung liegt nur geringfügig darüber, das ist keine wesentliche Überschreitung",
+        "punkte": 1
+       },
+       {
+        "text": "eine Anzeige ist erst nötig, wenn eine wesentliche Überschreitung zu erwarten ist (§ 649 BGB), hier also nicht",
         "punkte": 1
        }
       ]
@@ -71065,95 +70880,38 @@
    "bereich": "ap1",
    "thema": "Arbeitsplatz einrichten: Bedarf, Beschaffung, Übergabe",
    "herkunft": 258,
-   "firma": "Wohnungsbaugenossenschaft Heimstatt",
+   "firma": "Wohnungsbaugenossenschaft Ziegelhof",
    "ausgangssituation": [
-    "Bei der Wohnungsbaugenossenschaft Heimstatt beginnt Frau Petersen in der Vermietung. Sie vergibt Wohnungen, erstellt Mietverträge, prüft, ob Bewerber Mitglied der Genossenschaft sind, und nimmt telefonische Schadensmeldungen von Mietern auf, aus denen sie Reparaturaufträge anlegt.",
+    "Bei der Wohnungsbaugenossenschaft Ziegelhof beginnt Frau Petersen in der Vermietung. Sie vergibt Wohnungen, erstellt Mietverträge, prüft, ob Bewerber Mitglied der Genossenschaft sind, und nimmt telefonische Schadensmeldungen von Mietern auf, aus denen sie Reparaturaufträge anlegt.",
     "Auf dem Dateiserver gibt es die Ordner Vermietung (Mietverträge, Selbstauskünfte von Bewerbern), Mitglieder (Mitgliederliste, Genossenschaftsanteile), Technik\\Aufträge (Reparaturaufträge), Buchhaltung, Personal und Vorlagen.",
-    "Für die Einrichtung ihres Arbeitsplatzes hatten Sie geplant (Soll) und gebraucht (Ist), in Minuten: Hardware aufbauen 30 / 25, Image und Updates 60 / 95, Konto und Gruppen 20 / 20, Software und Drucker 40 / 55, Funktionstest 20 / 20, Einweisung 30 / 30. Image und Updates dauerten länger, weil das Image ein halbes Jahr alt war. Bei der Software fehlte eine Lizenz für das Vermietungsprogramm. Die interne Stunde wird mit 60,00 € verrechnet."
+    "Für die Einrichtung ihres Arbeitsplatzes hatten Sie geplant (Soll) und gebraucht (Ist), in Minuten: Hardware aufbauen 30 / 25, Image und Updates 60 / 95, Konto und Gruppen 20 / 20, Software und Drucker 40 / 55, Funktionstest 20 / 20, Einweisung 30 / 30. Image und Updates dauerten länger, weil das Image ein halbes Jahr alt war. Bei der Software fehlte eine Lizenz für das Vermietungsprogramm."
    ],
    "aufgabe": {
     "titel": "Zugang und Arbeitsplatz für eine neue Kollegin einer Wohnungsbaugenossenschaft",
-    "punkte": 25,
+    "punkte": 24,
     "einleitung": [
      "Sie richten Zugang und Arbeitsplatz ein."
     ],
     "teile": [
      {
       "nr": "a",
-      "operator": "ergaenzen",
+      "operator": "nennen",
       "text": [
-       "Ergänzen Sie die Rechte von Frau Petersen (kein Zugriff, Lesen oder Ändern)."
+       "Nennen Sie drei Programme oder Zugänge außer den Ordnern auf dem Dateiserver, die Frau Petersen für ihre Aufgaben braucht."
       ],
-      "punkte": 6,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "tabelle",
-       "spalten": [
-        "Ordner",
-        "Recht"
-       ],
-       "zeilen": [
-        [
-         "Vermietung",
-         {
-          "loesung": [
-           "Ändern"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Mitglieder",
-         {
-          "loesung": [
-           "Lesen"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Technik\\Aufträge",
-         {
-          "loesung": [
-           "Ändern"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Buchhaltung",
-         {
-          "loesung": [
-           "kein Zugriff"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Personal",
-         {
-          "loesung": [
-           "kein Zugriff"
-          ],
-          "punkte": 1
-         }
-        ],
-        [
-         "Vorlagen",
-         {
-          "loesung": [
-           "Lesen"
-          ],
-          "punkte": 1
-         }
-        ]
-       ]
+       "form": "angaben"
       },
       "loesung": [
-       "Vermietung: Ändern, ihre Kernaufgabe",
-       "Mitglieder: Lesen, sie prüft die Mitgliedschaft, ändert aber keine Anteile",
-       "Technik\\Aufträge: Ändern, sie legt Reparaturaufträge an",
-       "Buchhaltung und Personal: kein Zugriff, sie braucht diese Daten nicht",
-       "Vorlagen: Lesen, damit Vorlagen nicht versehentlich verändert werden"
+       "Vermietungsprogramm",
+       "E-Mail-Postfach",
+       "Telefon oder Softphone für die Schadensmeldungen",
+       "Drucker und Scanner",
+       "Zugang zum Programm für Reparaturaufträge",
+       "Kalender für Besichtigungstermine",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -71229,55 +70987,54 @@
       "nr": "e",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Abweichung des Ist vom Soll insgesamt in Prozent (eine Nachkommastelle)."
+       "Berechnen Sie, wie viele Stunden die Einrichtung tatsächlich gedauert hat (Ist, zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 22.5,
-       "toleranz": 0.05,
+       "einheit": "h",
+       "ergebnis": 4.08,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Soll: 30 + 60 + 20 + 40 + 20 + 30 = 200 min",
-       "Ist: 25 + 95 + 20 + 55 + 20 + 30 = 245 min",
-       "245 min − 200 min = 45 min; 45 min / 200 min · 100 % = 22,5 %"
+       "Ist: 25 min + 95 min + 20 min + 55 min + 20 min + 30 min = 245 min",
+       "245 min / 60 min je h = 4,08 h"
       ],
       "hinweise": [
        {
-        "text": "Soll und Ist summiert",
+        "text": "Ist-Zeiten summiert",
         "punkte": 1
        },
        {
-        "text": "Abweichung in Prozent",
+        "text": "in Stunden umgerechnet und gerundet",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "f",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie die Mehrkosten des Ist gegenüber dem Soll in € (zwei Nachkommastellen)."
+       "Erläutern Sie zwei Gründe, warum Sie nach der Einrichtung Soll und Ist vergleichen."
       ],
-      "punkte": 2,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 45.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 6
       },
       "loesung": [
-       "Soll: 30 + 60 + 20 + 40 + 20 + 30 = 200 min; 200 min / 60 · 60,00 € = 200,00 €",
-       "Ist: 25 + 95 + 20 + 55 + 20 + 30 = 245 min; 245 min / 60 · 60,00 € = 245,00 €",
-       "245,00 € − 200,00 € = 45,00 €"
+       "Der Vergleich zeigt, an welchen Schritten mehr oder weniger Zeit gebraucht wurde und warum, hier vor allem beim veralteten Image und der fehlenden Lizenz. Außerdem liefern die Ist-Zeiten Erfahrungswerte, mit denen die nächsten Planungen und Angebote genauer werden."
       ],
       "hinweise": [
        {
-        "text": "Kosten Soll und Ist",
-        "punkte": 1
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. der Vergleich zeigt, an welchen Schritten und aus welchem Grund mehr Zeit gebraucht wurde, etwa beim veralteten Image",
+        "punkte": 2
+       },
+       {
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. mit den Erfahrungswerten werden künftige Planungen und Angebote genauer",
+        "punkte": 2
        }
       ]
      },
@@ -71425,7 +71182,7 @@
       "text": [
        "Ermitteln Sie den Preis je Nutzwertpunkt für N1, N2 und N4 (zwei Nachkommastellen)."
       ],
-      "punkte": 4,
+      "punkte": 3,
       "antwort": {
        "form": "luecke",
        "felder": [
@@ -71455,7 +71212,7 @@
           "292",
           "292.00"
          ],
-         "punkte": 2
+         "punkte": 1
         }
        ]
       },
@@ -71480,7 +71237,7 @@
       },
       "loesung": [
        "N4 hat mit 7,50 den höchsten Nutzwert und mit 292,00 € auch den niedrigsten Preis je Nutzwertpunkt. N4 liegt damit bei Nutzen und Preis-Leistung vorn.",
-       "Mit dem Vorgabewert (N1.500,00 €, N2.360,00 €, N4.300,00 €): N4 hat auch dann den niedrigsten Preis je Nutzwertpunkt und den höchsten Nutzwert; N4 liegt vorn."
+       "Mit dem Vorgabewert (500,00 € für N1, 360,00 € für N2 und 300,00 € für N4): N4 hat auch dann den niedrigsten Preis je Nutzwertpunkt und den höchsten Nutzwert; N4 liegt vorn."
       ],
       "hinweise": [
        {
@@ -71501,7 +71258,7 @@
       "nr": "f",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welche Angabe des Datenblatts bei N4 trotz des Ergebnisses noch nicht berücksichtigt ist."
+       "Erläutern Sie, warum das kleinere 12-Zoll-Display von N4 bei der Arbeit mit Karten stören kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -71510,15 +71267,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Akkulaufzeit von N4 liegt mit bis zu 9 Stunden unter dem 10-Stunden-Tag, und Herstellerangaben sind Bestwerte. Der tauschbare Akku löst das, ein zweiter Akku kostet aber extra. Das 12-Zoll-Display ist kleiner, was bei Karten im GIS stören kann."
+       "Auf einem 12-Zoll-Display ist weniger von der Karte gleichzeitig sichtbar; der Förster muss öfter zoomen und verschieben. Details wie Bestandsgrenzen oder Polternummern sind auf der kleineren Fläche schwerer zu lesen. Die Größe war kein Kriterium der Nutzwertanalyse und gehört deshalb in die Teststellung."
       ],
       "hinweise": [
        {
-        "text": "die Akkulaufzeit von bis zu 9 Stunden liegt unter dem 10-Stunden-Tag, Herstellerangaben sind Bestwerte, nötig ist ein zweiter Akku",
+        "text": "auf 12 Zoll ist weniger von der Karte sichtbar, der Förster muss öfter zoomen und verschieben",
         "punkte": 2
        },
        {
-        "text": "das kleinere 12-Zoll-Display kann bei Karten im GIS stören",
+        "text": "Details wie Grenzen oder Polternummern sind auf der kleineren Fläche schwerer zu lesen",
         "punkte": 1
        }
       ]
@@ -71548,19 +71305,23 @@
       "text": [
        "Erläutern Sie die Angabe „sunlight-readable 1,200 nits“."
       ],
-      "punkte": 2,
+      "punkte": 3,
       "angaben": 1,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 4
+       "zeilen": 5
       },
       "loesung": [
-       "Das Display ist im Sonnenlicht ablesbar. Die Helligkeit beträgt 1.200 Nits; 1 Nit entspricht 1 cd/m². Das Muss-Kriterium von mindestens 1.000 cd/m² ist damit erfüllt."
+       "Das Display ist im Sonnenlicht ablesbar. Die Helligkeit beträgt 1.200 Nits; 1 Nit entspricht 1 cd/m². Das Muss-Kriterium von mindestens 1.000 cd/m² ist damit erfüllt. Der Wert ist eine Herstellerangabe; im Stromsparmodus oder bei schwachem Akku kann die Helligkeit geringer sein."
       ],
       "hinweise": [
        {
         "text": "das Display ist im Sonnenlicht ablesbar, die Helligkeit beträgt 1.200 Nits, 1 Nit entspricht 1 cd/m², das Muss-Kriterium ist erfüllt",
         "punkte": 2
+       },
+       {
+        "text": "der Wert ist eine Herstellerangabe, im Stromsparmodus oder bei schwachem Akku kann die Helligkeit geringer sein",
+        "punkte": 1
        }
       ]
      },
@@ -71595,8 +71356,8 @@
    "herkunft": 260,
    "firma": "Kosmetiksalon Seidenhaut",
    "ausgangssituation": [
-    "Frau Aydin führt den Kosmetiksalon Seidenhaut und eröffnet ein zweites Studio. Bisher arbeitet sie mit einem Terminbuch aus Papier, einer offenen Ladenkasse und Karteikarten, auf denen Hauttyp und Allergien der Kundinnen stehen. Im ersten Gespräch sagt sie: „Ich will etwas Einfaches für Termine und Kasse, das nicht viel kostet und einfach läuft.“",
-    "Für ein Kassensystem liegen zwei Angebote vor: Der Fachhändler ist nach Rabatt und Skonto günstiger als der Onlineshop mit der Einrichtung durch Ihr Systemhaus; die Einrichtung vor Ort ist beim Fachhändler enthalten.",
+    "Frau Aydin führt den Kosmetiksalon Seidenhaut und eröffnet ein zweites Studio. Bisher arbeitet sie mit einem Terminbuch aus Papier, einer alten Registrierkasse und Karteikarten, auf denen Hauttyp und Allergien der Kundinnen stehen. Im ersten Gespräch sagt sie: „Ich will etwas Einfaches für Termine und Kasse, das nicht viel kostet und einfach läuft.“",
+    "Für ein Kassensystem liegen zwei Angebote vor: Der Fachhändler ist günstiger als der Onlineshop mit Einrichtung durch Ihr Systemhaus, und die Einrichtung vor Ort ist bei ihm enthalten.",
     "Im ersten Studio fallen im Monat etwa 12 Termine aus, weil Kundinnen sie vergessen; ein Termin bringt im Schnitt 55,00 €. Ein digitales Terminbuch für beide Studios kostet 29,00 € im Monat, jede Erinnerung per SMS 0,09 €; im Monat werden 240 Erinnerungen versendet. Erwartet wird, dass die Hälfte der bisher vergessenen Termine wahrgenommen wird."
    ],
    "aufgabe": {
@@ -71862,11 +71623,10 @@
    "herkunft": 261,
    "firma": "Malerbetrieb Pinselstrich",
    "ausgangssituation": [
-    "Der Inhaber des Malerbetriebs Pinselstrich nutzt im Büro einen 8 Jahre alten PC mit Windows 10. Darauf laufen eine Kalkulationssoftware mit lokaler Datenbank und ein E-Mail-Programm, das die Mails per POP3 abholt und in einer lokalen Postfachdatei speichert. Der Multifunktionsdrucker legt Scans in einem Ordner auf dem PC ab. Der neue Mini-PC kostet 640,00 € netto.",
-    "Leistungsaufnahme im Betrieb: alter PC 85 W, neuer Mini-PC 18 W. Betrieb 9 Stunden an 220 Tagen im Jahr, Strompreis vereinfacht 0,32 € je kWh."
+    "Der Inhaber des Malerbetriebs Pinselstrich nutzt im Büro einen 8 Jahre alten PC mit Windows 10. Darauf laufen eine Kalkulationssoftware mit lokaler Datenbank und ein E-Mail-Programm, das die Mails per POP3 abholt und in einer lokalen Postfachdatei speichert. Der Multifunktionsdrucker legt Scans in einem Ordner auf dem PC ab. Der Inhaber hat einen neuen Mini-PC mit Windows 11 gekauft; Sie übernehmen Programme und Daten."
    ],
    "aufgabe": {
-    "titel": "Alten Büro-PC eines Malerbetriebs ersetzen und Daten übernehmen",
+    "titel": "Programme und Daten auf den neuen Büro-PC eines Malerbetriebs übernehmen",
     "punkte": 24,
     "einleitung": [
      "Sie planen den Austausch."
@@ -71874,9 +71634,30 @@
     "teile": [
      {
       "nr": "a",
-      "operator": "begruenden",
+      "operator": "nennen",
       "text": [
-       "Begründen Sie, warum der alte PC ersetzt werden muss."
+       "Nennen Sie drei weitere Daten oder Einstellungen außer Kalkulation, Mails und Scans, die Sie vom alten PC übernehmen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Dokumente und Vorlagen im Benutzerordner und auf dem Desktop",
+       "Lesezeichen und gespeicherte Zugänge im Browser",
+       "Druckereinstellungen und Treiber",
+       "Signaturen und Kontakte im E-Mail-Programm",
+       "gespeicherte WLAN-Zugänge",
+       "Briefvorlagen und Textbausteine der Textverarbeitung",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, warum Sie vor dem Umzug prüfen, ob die Kalkulationssoftware für Windows 11 freigegeben ist."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -71885,95 +71666,45 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der kostenlose Support für Windows 10 endete am 14.10.2025; es gibt keine Sicherheitsupdates mehr. Kunden- und Rechnungsdaten sind dann nicht mehr ausreichend geschützt, das widerspricht Art. 32 DSGVO. Bezahlte erweiterte Updates sind nur eine Übergangslösung."
+       "Die Kalkulationssoftware ist so alt wie der PC. Ältere Programmversionen laufen unter einem neuen Betriebssystem oft nicht oder fehlerhaft, und der Hersteller hilft dann nicht. Ist sie nicht freigegeben, braucht der Betrieb vorher ein Update oder eine neue Version; das kostet Zeit und Geld und muss vor dem Umzugstermin geklärt sein."
       ],
       "hinweise": [
        {
-        "text": "der kostenlose Support für Windows 10 endete am 14.10.2025, es gibt keine Sicherheitsupdates mehr",
-        "punkte": 1
+        "text": "ältere Programmversionen laufen unter einem neuen Betriebssystem oft nicht oder fehlerhaft, der Hersteller unterstützt sie dann nicht",
+        "punkte": 2
        },
        {
-        "text": "Kunden- und Rechnungsdaten sind dann nicht mehr ausreichend geschützt, das widerspricht Art. 32 DSGVO",
-        "punkte": 1
-       },
-       {
-        "text": "bezahlte erweiterte Updates sind nur eine Übergangslösung",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "b",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die jährliche Ersparnis an Stromkosten durch den neuen PC in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 4,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 42.45,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "alt: 85 W · 9 h · 220 = 168.300 Wh = 168,3 kWh",
-       "neu: 18 W · 9 h · 220 = 35.640 Wh = 35,64 kWh",
-       "168,3 kWh − 35,64 kWh = 132,66 kWh",
-       "132,66 kWh · 0,32 € = 42,45 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Verbrauch beider PCs im Jahr in kWh",
-        "punkte": 1
-       },
-       {
-        "text": "Differenz gebildet",
-        "punkte": 1
-       },
-       {
-        "text": "mit dem Strompreis multipliziert",
+        "text": "eventuell ist vorher ein Update oder eine neue Version nötig, das kostet Zeit und Geld und gehört in die Planung",
         "punkte": 1
        }
       ]
      },
      {
       "nr": "c",
-      "operator": "berechnen",
+      "operator": "nennen",
       "text": [
-       "Berechnen Sie, nach wie vielen Jahren sich der neue PC allein durch die Stromersparnis bezahlt macht (eine Nachkommastelle).",
-       "Falls Sie b nicht gelöst haben, rechnen Sie mit einer Ersparnis von 40,00 € im Jahr."
+       "Nennen Sie drei Punkte, die Sie mit dem Inhaber vor dem Umzugstermin klären."
       ],
-      "punkte": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "Jahren",
-       "ergebnis": 15.1,
-       "toleranz": 0.05,
-       "punkte_ergebnis": 1,
-       "ersatz_ergebnis": 16.0
-      },
-      "ersatzwert": {
-       "bezug": "1b",
-       "text": "Wer mit dem Vorgabewert (einer Ersparnis von 40,00 € im Jahr) rechnet, erhält bei richtigem Weg volle Punkte."
+       "form": "angaben"
       },
       "loesung": [
-       "640,00 € / 42,45 € = 15,1",
-       "Mit dem Vorgabewert (einer Ersparnis von 40,00 € im Jahr): 640,00 € / 40,00 € = 16,0"
-      ],
-      "hinweise": [
-       {
-        "text": "Preis durch jährliche Ersparnis geteilt",
-        "punkte": 1
-       }
+       "Zugangsdaten für E-Mail-Konto und Kalkulationssoftware",
+       "Lizenzschlüssel und Kundennummer beim Softwarehersteller",
+       "Termin und Dauer des Umzugs",
+       "welche alten Daten wirklich gebraucht werden",
+       "wer nach dem Umzug testet und abnimmt",
+       "wohin der alte PC danach geht",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
       "nr": "d",
-      "operator": "erlaeutern",
+      "operator": "begruenden",
       "text": [
-       "Erläutern Sie, was aus dem Ergebnis aus c für die Entscheidung folgt.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit einer Amortisation nach 16,0 Jahren."
+       "Begründen Sie, warum Sie den Umzug auf den neuen PC außerhalb der Bürozeiten planen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -71982,16 +71713,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Amortisation dauert länger, als der PC genutzt wird. Der Austausch lohnt sich also nicht wegen des Stroms, sondern wegen der Sicherheit; die Stromersparnis ist ein zusätzlicher Vorteil und schont die Umwelt.",
-       "Mit dem Vorgabewert (einer Amortisation nach 16,0 Jahren): 16,0 Jahre liegen weit über der Nutzungsdauer; der Austausch lohnt sich auch dann wegen der Sicherheit, nicht wegen des Stroms."
+       "Während des Umzugs sind Kalkulation und Mails nicht nutzbar; im laufenden Büro würde das stören. Beim Export darf niemand in der Datenbank arbeiten, sonst fehlen später Einträge. Außerhalb der Bürozeiten bleibt Zeit, alles zu testen, bevor der Inhaber am nächsten Morgen wieder arbeitet."
       ],
       "hinweise": [
        {
-        "text": "der Austausch lohnt sich nicht wegen des Stroms, sondern wegen der Sicherheit",
-        "punkte": 2
+        "text": "während des Umzugs sind Kalkulation und Mails nicht nutzbar, der Betrieb im Büro würde gestört",
+        "punkte": 1
        },
        {
-        "text": "die Stromersparnis ist ein zusätzlicher Vorteil und schont die Umwelt",
+        "text": "die Datenbank darf beim Export nicht verändert werden, sonst fehlen Einträge",
+        "punkte": 1
+       },
+       {
+        "text": "in Ruhe bleibt Zeit, alles zu testen, bevor der Inhaber wieder arbeitet",
         "punkte": 1
        }
       ]
@@ -72122,8 +71856,8 @@
    "firma": "Heimatverein Brunnengasse",
    "ausgangssituation": [
     "Der Heimatverein Brunnengasse lässt im Vereinshaus einen Arbeitsplatz einrichten, an dem drei ehrenamtliche Helfer 8.000 Seiten alter Ortschroniken (bis Format A3, 297 mm × 420 mm) scannen. Bestellt wurden ein PC mit 1-TB-SSD, zwei 27-Zoll-Monitore und ein A3-Flachbettscanner. Bei der Lieferung bringt der Fahrer zwei 24-Zoll-Monitore, und der Karton des Scanners ist an einer Ecke eingedrückt. Der Fahrer wartet auf Ihre Unterschrift.",
-    "Vorgabe des Vereins: Archivkopie als unkomprimiertes TIFF mit 400 dpi und 24 Bit Farbtiefe, das sind bei einer A3-Seite 92,80 MB, dazu eine JPEG-Nutzungskopie mit 3 MB je Seite. Je Seite dauert der Scan 12 Sekunden, Auflegen, Ausrichten und Kontrolle weitere 30 Sekunden. Jeder Helfer kommt an zwei Vormittagen pro Woche für je 3 Stunden.",
-    "Vereinfacht angenommen: 1 GB = 1.000 MB. Der Verein ist kein Kaufmann."
+    "Vorgabe des Vereins: Archivkopie als unkomprimiertes TIFF mit 400 dpi und 24 Bit Farbtiefe, das sind bei einer A3-Seite 92,80 MB, dazu eine JPEG-Nutzungskopie mit 3 MB je Seite. Je Seite dauert der Scan 12 Sekunden, Auflegen, Ausrichten und Kontrolle weitere 30 Sekunden. Jeder Helfer kommt an zwei Vormittagen pro Woche für je 3 Stunden; die drei Helfer kommen an verschiedenen Vormittagen, der Scanplatz ist also nie doppelt belegt.",
+    "Vereinfacht angenommen: 1 GB = 1.000 MB."
    ],
    "aufgabe": {
     "titel": "Digitalisierungsplatz für die Ortschroniken eines Heimatvereins",
@@ -72178,14 +71912,14 @@
        ]
       },
       "loesung": [
-       "Eine andere als die bestellte Ware ist ein Sachmangel (§ 434 Abs. 5 BGB). Der Verein kann Nacherfüllung verlangen, hier die Lieferung der bestellten Monitore."
+       "Eine andere als die bestellte Ware ist ein Sachmangel (§ 434 Abs. 5 BGB). Rechtsmangel, Verzug oder Teillieferung liegen nicht vor: Die Monitore sind da, gehören dem Verein, haben aber die falsche Größe."
       ]
      },
      {
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Verein den Mangel trotzdem sofort schriftlich anzeigt, obwohl für ihn keine Rügepflicht nach § 377 HGB gilt."
+       "Begründen Sie, warum der Verein die 24-Zoll-Monitore für die Arbeit an den Chroniken nicht behalten sollte."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -72194,19 +71928,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Rügepflicht nach § 377 HGB gilt nur, wenn der Kauf für beide Seiten ein Handelsgeschäft ist; der Verein ist kein Kaufmann. Die schnelle schriftliche Anzeige dient trotzdem als Beweis, dass der Mangel von Anfang an bestand. Außerdem kann der Händler schnell die richtigen Monitore liefern, und das Projekt verzögert sich nicht."
+       "Eine ganze A3-Seite muss für die Anzeige verkleinert werden; auf einem 27-Zoll-Monitor erscheint sie deutlich größer als auf 24 Zoll, Details lassen sich besser prüfen. Auf den kleinen Monitoren müssten die Helfer zur Kontrolle von Schärfe und Vollständigkeit ständig zoomen; bei 8.000 Seiten kostet das viel Zeit. Außerdem zahlt der Verein für die bestellten 27-Zoll-Monitore und hat Anspruch darauf."
       ],
       "hinweise": [
        {
-        "text": "die Rügepflicht gilt nur bei einem Handelsgeschäft auf beiden Seiten, der Verein ist kein Kaufmann",
+        "text": "auf 27 Zoll erscheint eine ganze A3-Seite deutlich größer als auf 24 Zoll, Details lassen sich besser prüfen",
         "punkte": 1
        },
        {
-        "text": "die schriftliche Anzeige dient als Beweis, dass der Mangel von Anfang an bestand",
+        "text": "bei kleiner Darstellung müssen die Helfer für die Kontrolle ständig zoomen, das kostet bei 8.000 Seiten viel Zeit",
         "punkte": 1
        },
        {
-        "text": "der Händler kann schnell die richtigen Monitore liefern, das Projekt verzögert sich nicht",
+        "text": "bezahlt wird für die bestellten 27-Zoll-Monitore, der Verein hat Anspruch darauf",
         "punkte": 1
        }
       ]
@@ -72241,7 +71975,7 @@
       "nr": "e",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei weitere Inhalte der Kurzanleitung „Seite scannen und ablegen“."
+       "Für die Helfer schreiben Sie eine Kurzanleitung „Seite scannen und ablegen“. Nennen Sie drei Inhalte dieser Anleitung."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -72349,7 +72083,7 @@
       "nr": "i",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie, wie viele volle Wochen das Projekt dauert.",
+       "Berechnen Sie, wie viele Wochen das Projekt dauert; eine angefangene Woche zählt als ganze Woche.",
        "Falls Sie h nicht gelöst haben, rechnen Sie mit einer Arbeitszeit von 120 Stunden."
       ],
       "punkte": 2,
@@ -72389,8 +72123,8 @@
    "firma": "Turnverein Barrenschwung",
    "ausgangssituation": [
     "Der Turnverein Barrenschwung richtet in seiner Geschäftsstelle einen Arbeitsplatz für die Mitgliederverwaltung ein: PC, Monitor und Laserdrucker. Der Verein ist im ideellen Bereich tätig und kann vereinfacht angenommen keine Vorsteuer abziehen.",
-    "Fachhändler im Ort: 2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage; Lieferung und Aufstellung enthalten, Vor-Ort-Service im ersten Jahr. Bezugspreis mit Skonto 1.754,46 € brutto, der Skonto beträgt 34,34 € brutto. Onlineversand: Bezugspreis 1.690,87 € brutto, kein Skonto. Aufstellen und Einrichten müsste ein Ehrenamtlicher übernehmen, geschätzt 3 Stunden. Garantie per Einsenden.",
-    "Der Kassenwart meint: „Skonto lohnt sich für uns nicht, wenn wir dafür das Konto überziehen müssen. Der Dispozins beträgt 12 %.“ "
+    "Fachhändler im Ort: 2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage; Lieferung und Aufstellung enthalten, Vor-Ort-Service im ersten Jahr. Bezugspreis mit Skonto 1.754,46 € brutto, der Skonto beträgt 35,81 € brutto. Onlineversand: Bezugspreis 1.690,87 € brutto, kein Skonto. Aufstellen und Einrichten müsste ein Ehrenamtlicher übernehmen, geschätzt 3 Stunden. Garantie per Einsenden.",
+    "Der Kassenwart meint: „Skonto lohnt sich für uns nicht, wenn wir dafür das Konto überziehen müssen. Der Dispozins beträgt 12 %.“ Die Bank rechnet mit 360 Zinstagen im Jahr."
    ],
    "aufgabe": {
     "titel": "PC-Paket für die Geschäftsstelle eines Turnvereins vergleichen",
@@ -72431,29 +72165,26 @@
      },
      {
       "nr": "b",
-      "operator": "berechnen",
+      "operator": "erlaeutern",
       "text": [
-       "Berechnen Sie, um wie viel Prozent der Fachhändler teurer ist als der Onlineversand (zwei Nachkommastellen)."
+       "Erläutern Sie, warum für die Geschäftsstelle ein Laserdrucker statt eines Tintenstrahldruckers eingeplant ist."
       ],
       "punkte": 3,
+      "angaben": 1,
       "antwort": {
-       "form": "rechnen",
-       "einheit": "%",
-       "ergebnis": 3.76,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
+       "form": "zeilen",
+       "zeilen": 5
       },
       "loesung": [
-       "1.754,46 € − 1.690,87 € = 63,59 €",
-       "63,59 € / 1.690,87 € · 100 % = 3,76 %"
+       "Die Geschäftsstelle eines Vereins ist oft nur an wenigen Tagen besetzt. Bei längeren Pausen trocknet Tinte ein, Düsen verstopfen und Reinigungen verbrauchen Tinte; Toner trocknet nicht ein. Für Rundschreiben und Beitragslisten in größerer Zahl sind die Kosten je Seite beim Laserdrucker zudem niedriger."
       ],
       "hinweise": [
        {
-        "text": "Unterschied in €",
-        "punkte": 1
+        "text": "die Geschäftsstelle ist nur an wenigen Tagen besetzt, Tinte trocknet in Pausen ein, Toner nicht",
+        "punkte": 2
        },
        {
-        "text": "auf den Onlineversand bezogen",
+        "text": "bei Rundschreiben und Beitragslisten in größerer Zahl sind die Kosten je Seite beim Laser niedriger",
         "punkte": 1
        }
       ]
@@ -72495,7 +72226,7 @@
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Bankjahr = 360 Tage",
+       "Zinstage laut Bank = 360 Tage",
        "1.754,46 € · 12 % = 210,54 € im Jahr",
        "210,54 € · 20 / 360 = 11,70 €"
       ],
@@ -72524,8 +72255,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Skonto von 34,34 € ist höher als die Dispozinsen von 11,70 €. Der Kassenwart hat nicht recht; das Überziehen lohnt sich. Voraussetzung ist, dass das Konto nach dem Zahlungsziel wieder ausgeglichen ist und der Dispo-Rahmen reicht.",
-       "Mit dem Vorgabewert (Dispozinsen von 15,00 €): 15,00 € liegen unter dem Skonto von 34,34 €; der Kassenwart hat auch dann nicht recht."
+       "Der Skonto von 35,81 € ist höher als die Dispozinsen von 11,70 €. Der Kassenwart hat nicht recht; das Überziehen lohnt sich. Voraussetzung ist, dass das Konto nach dem Zahlungsziel wieder ausgeglichen ist und der Dispo-Rahmen reicht.",
+       "Mit dem Vorgabewert (Dispozinsen von 15,00 €): 15,00 € liegen unter dem Skonto von 35,81 €; der Kassenwart hat auch dann nicht recht."
       ],
       "hinweise": [
        {
@@ -72546,7 +72277,7 @@
       "nr": "f",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei qualitative Gründe, die für den Fachhändler sprechen."
+       "Nennen Sie drei Punkte, die der Verein bei der Bestellung beim Fachhändler schriftlich festhalten lassen sollte."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -72554,11 +72285,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Vor-Ort-Service im ersten Jahr",
-       "Lieferung und Aufstellung enthalten",
-       "kein Ehrenamtlicher muss einrichten",
-       "Ansprechpartner im Ort",
-       "Unterstützung eines Händlers aus dem Ort",
+       "genaue Bezeichnung der Geräte",
+       "Liefer- und Aufstelltermin",
+       "was zur Einrichtung gehört, z. B. Benutzerkonten und Datensicherung",
+       "Reaktionszeit des Vor-Ort-Service",
+       "Skontofrist und Zahlungsziel",
+       "fester Ansprechpartner beim Händler",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -72625,9 +72357,8 @@
    "herkunft": 264,
    "firma": "Bauunternehmen Schalbrett",
    "ausgangssituation": [
-    "Das Bauunternehmen Schalbrett baut 14 Monate lang eine Schule. Bauleiter Herr Krüger bekommt im Baucontainer einen Arbeitsplatz. Aus dem Gespräch: Er sieht Pläne im Format A1 am Bildschirm an, führt das Bautagebuch in einer App, macht etwa 30 Fotos am Tag (je 6 MB) und hat 6 Stunden Videokonferenzen pro Woche. Pläne werden mit etwa 2 GB im Monat heruntergeladen, Updates brauchen etwa 8 GB im Monat.",
-    "Der Container aus Stahl ist nachts unbewacht, auf anderen Baustellen wurde schon eingebrochen. Im Winter wird er nachts nicht beheizt, und es ist staubig. Internet gibt es nur über einen Mobilfunkrouter. Tarife: 40 GB für 29,00 € oder 60 GB für 35,00 € im Monat.",
-    "Vereinfacht angenommen: 4 Wochen und 22 Arbeitstage im Monat, Videokonferenz 1 GB je Stunde, 1 GB = 1.000 MB."
+    "Das Bauunternehmen Schalbrett baut 14 Monate lang eine Schule. Bauleiter Herr Krüger bekommt im Baucontainer einen Arbeitsplatz. Aus dem Gespräch: Er sieht Pläne im Format A1 am Bildschirm an, führt das Bautagebuch in einer App, macht viele Fotos und hat jede Woche mehrere Videokonferenzen. Seinen Datenbedarf über Mobilfunk haben Sie auf etwa 38 GB im Monat geschätzt.",
+    "Der Container aus Stahl ist nachts unbewacht, auf anderen Baustellen wurde schon eingebrochen. Im Winter wird er nachts nicht beheizt, und es ist staubig. Internet gibt es nur über einen Mobilfunkrouter. Tarife: 40 GB für 29,00 € oder 60 GB für 35,00 € im Monat."
    ],
    "aufgabe": {
     "titel": "IT-Arbeitsplatz für den Bauleiter im Baucontainer einrichten",
@@ -72691,65 +72422,9 @@
      },
      {
       "nr": "c",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie das monatliche Datenvolumen in GB (zwei Nachkommastellen)."
-      ],
-      "punkte": 3,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "GB",
-       "ergebnis": 37.96,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "Video: 6 h · 4 Wochen · 1 GB = 24 GB",
-       "Fotos: 30 · 6 MB · 22 = 3.960 MB = 3,96 GB",
-       "24 GB + 3,96 GB + 2 GB + 8 GB = 37,96 GB"
-      ],
-      "hinweise": [
-       {
-        "text": "Volumen der Videokonferenzen",
-        "punkte": 1
-       },
-       {
-        "text": "Volumen der Fotos",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "d",
-      "operator": "berechnen",
-      "text": [
-       "Berechnen Sie die Mehrkosten des 60-GB-Tarifs über die ganze Bauzeit in € (zwei Nachkommastellen)."
-      ],
-      "punkte": 2,
-      "antwort": {
-       "form": "rechnen",
-       "einheit": "€",
-       "ergebnis": 84.00,
-       "toleranz": 0.005,
-       "punkte_ergebnis": 1
-      },
-      "loesung": [
-       "35,00 € − 29,00 € = 6,00 € im Monat",
-       "6,00 € · 14 = 84,00 €"
-      ],
-      "hinweise": [
-       {
-        "text": "Unterschied je Monat",
-        "punkte": 1
-       }
-      ]
-     },
-     {
-      "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus c, warum Sie den 60-GB-Tarif empfehlen.",
-       "Falls Sie c nicht gelöst haben, rechnen Sie mit einem Datenvolumen von 36,00 GB."
+       "Begründen Sie, welchen Mobilfunktarif Sie empfehlen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -72758,22 +72433,66 @@
        "zeilen": 5
       },
       "loesung": [
-       "Mit 37,96 GB bleiben beim 40-GB-Tarif nur 2,04 GB Reserve; schon mehr Pläne oder Fotos überschreiten ihn. Danach wird gedrosselt, und Videokonferenzen brechen ab. Die Mehrkosten über die Bauzeit sind gering im Vergleich zu Ausfällen.",
-       "Mit dem Vorgabewert (einem Datenvolumen von 36,00 GB): Auch bei 36,00 GB bleiben beim 40-GB-Tarif nur 4 GB Reserve; die Empfehlung bleibt der 60-GB-Tarif."
+       "Ich empfehle den 60-GB-Tarif. Bei etwa 38 GB Bedarf bleibt beim 40-GB-Tarif kaum Reserve; schon ein paar große Pläne oder mehr Fotos überschreiten ihn. Danach wird gedrosselt, und Videokonferenzen und Plan-Downloads brechen ab. Der größere Tarif kostet nur 6,00 € im Monat mehr; das ist wenig gegen stillstehende Arbeit auf der Baustelle."
       ],
       "hinweise": [
        {
-        "text": "beim 40-GB-Tarif bleibt kaum Reserve, mehr Pläne oder Fotos überschreiten ihn",
+        "text": "beim 40-GB-Tarif bleibt bei etwa 38 GB kaum Reserve, mehr Pläne oder Fotos überschreiten ihn schnell",
         "punkte": 1
        },
        {
-        "text": "nach dem Verbrauch wird gedrosselt, Videokonferenzen brechen dann ab",
+        "text": "nach dem Überschreiten wird gedrosselt, Videokonferenzen und Plan-Downloads brechen ab",
         "punkte": 1
        },
        {
-        "text": "die Mehrkosten über die Bauzeit sind gering im Vergleich zu Ausfällen",
+        "text": "der 60-GB-Tarif kostet nur 6,00 € im Monat mehr, das ist wenig gegen Ausfälle auf der Baustelle",
         "punkte": 1
        }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie, wie Sie die Fotos des Bautagebuchs vor Verlust schützen, falls das Notebook gestohlen wird oder ausfällt."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Die Bautagebuch-App gleicht Fotos und Einträge automatisch mit dem Server oder der Cloud des Unternehmens ab, sobald Internet da ist. So liegen sie nicht nur auf dem Notebook. Wird es gestohlen oder fällt es aus, sind die Fotos auf einem Ersatzgerät sofort wieder vorhanden."
+      ],
+      "hinweise": [
+       {
+        "text": "die App gleicht die Fotos automatisch mit dem Server oder der Firmen-Cloud ab, sie liegen nicht nur auf dem Notebook",
+        "punkte": 2
+       },
+       {
+        "text": "nach einem Verlust sind sie auf einem Ersatzgerät sofort wieder da",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Zubehörteile, die Herr Krüger für seine Videokonferenzen im Container braucht."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Headset",
+       "Webcam am Monitor",
+       "Freisprech-Lautsprecher mit Mikrofon",
+       "Licht für das Gesicht",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
      {
@@ -72800,31 +72519,9 @@
      },
      {
       "nr": "g",
-      "operator": "erlaeutern",
-      "text": [
-       "Bei der Übergabe zeigt der Router im Container nur einen von fünf Signalbalken, eine Testkonferenz bricht ab. Erläutern Sie die wahrscheinliche Ursache."
-      ],
-      "punkte": 2,
-      "angaben": 1,
-      "antwort": {
-       "form": "zeilen",
-       "zeilen": 4
-      },
-      "loesung": [
-       "Die Wände des Stahlcontainers schirmen die Funkwellen ab wie ein faradayscher Käfig. Drinnen kommt nur ein schwaches Signal an, das für eine Videokonferenz nicht reicht."
-      ],
-      "hinweise": [
-       {
-        "text": "die Wände des Stahlcontainers schirmen die Funkwellen ab wie ein faradayscher Käfig",
-        "punkte": 2
-       }
-      ]
-     },
-     {
-      "nr": "h",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Abhilfen für das schwache Signal."
+       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Geräte im staubigen Container schützen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -72833,35 +72530,36 @@
        "zeilen": 6
       },
       "loesung": [
-       "Eine Antenne außen am Container montieren und per Kabel mit dem Router verbinden; den Router in einem wetterfesten Gehäuse außen anbringen und das Netz per Kabel hineinführen; die Signalstärke der Netzbetreiber messen und zu einem besser versorgten Netz wechseln."
+       "Router und Dockingstation kommen in einen geschlossenen Schrank oder ein Gehäuse mit Staubfilter. Die Lüftungsöffnungen der Geräte werden regelmäßig gereinigt, damit sie nicht überhitzen. Tastatur und Maus bekommen eine abwaschbare Abdeckung."
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Abhilfe mit Beschreibung, z. B. eine Antenne außen am Container montieren und mit dem Router verbinden",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Router und Dockingstation in einen geschlossenen Schrank oder ein Gehäuse mit Staubfilter stellen",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Abhilfe mit Beschreibung, z. B. die Signalstärke der Netzbetreiber messen und zu einem besser versorgten wechseln",
+        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Lüftungsöffnungen regelmäßig reinigen und die Tastatur mit einer Abdeckung schützen",
         "punkte": 2
        }
       ]
      },
      {
-      "nr": "i",
+      "nr": "h",
       "operator": "nennen",
       "text": [
-       "Nennen Sie zwei Punkte, die Sie wegen des schwachen Signals im Übergabeprotokoll festhalten."
+       "Nennen Sie drei Tests, die Sie bei der Übergabe gemeinsam mit Herrn Krüger durchführen."
       ],
-      "punkte": 2,
-      "angaben": 2,
+      "punkte": 3,
+      "angaben": 3,
       "antwort": {
        "form": "angaben"
       },
       "loesung": [
-       "gemessene Signalstärke",
-       "abgebrochene Testkonferenz",
-       "vereinbarte Abhilfe mit Termin",
-       "Übergabe unter Vorbehalt",
+       "Testkonferenz mit Bild und Ton",
+       "einen A1-Plan am großen Monitor öffnen",
+       "ein Foto im Bautagebuch speichern und im Büro prüfen",
+       "Notebook an- und abdocken",
+       "Anmeldung mit seinem Kennwort",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
