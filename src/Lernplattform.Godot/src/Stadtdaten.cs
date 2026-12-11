@@ -61,6 +61,10 @@ public sealed class Stadtdaten
     /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle" (Modell-Dreiecke im Band, davon geschnitten), leer ohne Schere.</summary>
     public string Modelle = "";
 
+    /// <summary>A 1.58.2 (Sammelliste 567): Pruefzeile "Bodenflicken" (Stadtteile mit Flicken, Flaeche des Lochs im Boden und
+    /// aller Flicken), leer ohne Schere.</summary>
+    public string Bodenflicken = "";
+
     public int PruefsummenGleich => Netze.Count(n => n.PruefsummeGleich);
 
     /// <summary>Darf die Figur hier stehen (Laufraster der Engine, Zelle frei)?</summary>

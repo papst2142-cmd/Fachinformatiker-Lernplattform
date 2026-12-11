@@ -17,6 +17,8 @@ public partial class Haupt
     private MeshInstance3D?[] _netzKnoten = [];
     private readonly List<(MultiMeshInstance3D? Knoten, bool Gruen)> _saetzeKnoten = [];
     private readonly HashSet<int> _geladen = [];
+    /// <summary>A 1.58.2: Netz eines Bodenflickens (Art 24) -> Index seines Stadtteils in Stadtdaten.Kacheln.</summary>
+    private readonly Dictionary<int, int> _flickenKachel = [];
     private MeshInstance3D? _fern;
     private Vector3[] _fernLage = [];
     private Vector3[] _fernNormale = [];
@@ -325,6 +327,12 @@ public partial class Haupt
             if (_netzKnoten[i] is { } n && _d.Netze[i].Art is 12 or 13 or 1 or 22 or 23 or 31)
             {
                 n.Visible = sichtbar.Contains(i);
+            }
+            else if (_netzKnoten[i] is { } flicken && _d.Netze[i].Art == 24)
+            {
+                // A 1.58.2 (Sammelliste 567): Flicken nur, solange sein Stadtteil nicht gezeigt wird
+                var k = _flickenKachel.GetValueOrDefault(i, -1);
+                flicken.Visible = teil != 4 && k >= 0 && (teil == 1 || !_geladen.Contains(k));
             }
             else if (_netzKnoten[i] is { } am && _d.Netze[i].Art == 4)
             {

@@ -173,6 +173,10 @@ public partial class Haupt : Node3D
                 {
                     GD.Print("Modelle: " + fertig.Modelle);
                 }
+                if (fertig.Bodenflicken.Length > 0)
+                {
+                    GD.Print("Bodenflicken: " + fertig.Bodenflicken);
+                }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
                 fertig.BauenMs = 0;
@@ -298,6 +302,7 @@ public partial class Haupt : Node3D
         _bodenMaterialien.UnionWith(bodenTeile);
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
+        _flickenKachel.Clear();
         long dreiecke = 0;
         for (var i = 0; i < d.Netze.Count; i++)
         {
@@ -312,12 +317,18 @@ public partial class Haupt : Node3D
                 var mi = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
                 for (var f = 0; f < flaechenTeile.Length; f++)
                 {
-                    mi.SetSurfaceOverrideMaterial(f, (n.Art is 10 or 20 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
+                    mi.SetSurfaceOverrideMaterial(f, (n.Art is 10 or 20 or 24 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
                     _teilZahl[flaechenTeile[f]]++;
                 }
                 AddChild(mi);
                 _koerper.Add(mi);
                 _netzKnoten[i] = mi;
+                // A 1.58.2 (Sammelliste 567): Bodenflicken (24) gehoeren zu einem Stadtteil, KachelnAnwenden zeigt sie,
+                // solange dieser nicht geladen ist (dann fehlt sonst der Boden unter seinen Schichten, Loch grau statt Schnee)
+                if (n.Art == 24)
+                {
+                    _flickenKachel[i] = d.Kacheln.FindIndex(k => n.Name == $"kachel:{k.Spalte},{k.Reihe}:flicken");
+                }
             }
         }
         var instanzen = 0;

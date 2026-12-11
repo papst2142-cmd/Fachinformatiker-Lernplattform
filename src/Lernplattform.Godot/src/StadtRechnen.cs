@@ -109,6 +109,16 @@ public static class StadtRechnen
                 // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
                 d.Modelle = Modellzeile(zaehlung);
                 protokoll?.Invoke("Modelle: " + d.Modelle);
+                // A 1.58.2 (Sammelliste 567): je Stadtteil der Flicken fuer das Loch im Boden unter seinen Schichten (Art 24,
+                // Name wie der Stadtteil); der Godot-Teil zeigt ihn nur, solange der Stadtteil nicht geladen ist
+                var ohneNetz = kachelInfo.ToDictionary(k => k.Ohne, k => k.K);
+                foreach (var f in zaehlung.Flicken)
+                {
+                    var k = ohneNetz[f.Nr];
+                    Feld($"kachel:{k.Spalte},{k.Reihe}:flicken", 24, f.Ecken, MemoryMarshal.Cast<uint, int>(f.Indizes.AsSpan()).ToArray());
+                }
+                d.Bodenflicken = Flickenzeile(zaehlung);
+                protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
@@ -234,6 +244,15 @@ public static class StadtRechnen
         protokoll?.Invoke(string.Create(CultureInfo.InvariantCulture,
             $"Stadt gerechnet: {d.Titel}; Inhalt {ladenMs} ms, Bauen {bauMs} ms, Schere {d.SchereMs} ms, zusammen {d.GesamtMs} ms, Netze {d.Netze.Count}, Haeuser {fertig.Haeuser.Count}"));
         return d;
+    }
+
+    /// <summary>A 1.58.2: Pruefzeile "Bodenflicken": Stadtteile mit Flicken, Flaeche des Lochs (Boden unter den Schichten) und
+    /// aller Flicken in Quadratmetern (soll gleich; Gegenprobe Schere.FlickenAltFuerProbe: Flicken 0).</summary>
+    internal static string Flickenzeile(Schere.Zaehlung z)
+    {
+        var m2 = StadtSzene.Meter * StadtSzene.Meter;
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Stadtteile {z.Flicken.Select(f => f.Nr).Distinct().Count()}, Loch {z.LochFlaeche / m2:0.00} m2, Flicken {z.FlickenFlaeche / m2:0.00} m2");
     }
 
     /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle": Dreiecke von Modellen im Hoehenband der Schichten und davon
