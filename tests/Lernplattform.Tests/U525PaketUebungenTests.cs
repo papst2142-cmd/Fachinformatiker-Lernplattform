@@ -98,6 +98,67 @@ public sealed class U525PaketUebungenTests
         Assert.Contains(Uebung2026.PaketDatei, fehler);
     }
 
+    /// <summary>Merker wie <see cref="PaketAblage"/> (nur im Speicher).</summary>
+    private sealed class Merker : IPaketPruefMerker
+    {
+        public HashSet<string> Schluessel { get; } = new(StringComparer.Ordinal);
+
+        public bool Bekannt(string schluessel) => Schluessel.Contains(schluessel);
+
+        public void Merken(string schluessel) => Schluessel.Add(schluessel);
+    }
+
+    /// <summary>Echtes Paket mit anderem <c>uebungen_2026.json</c>; Groesse und Pruefsumme im Kopf passend neu.</summary>
+    private static Dictionary<string, byte[]> MitUebungen(Dictionary<string, byte[]> paket, byte[] uebungen)
+    {
+        var dateien = new Dictionary<string, byte[]>(paket, StringComparer.Ordinal) { [Uebung2026.PaketDatei] = uebungen };
+        var kopf = JsonNode.Parse(paket[Paket.KopfDatei])!.AsObject();
+        kopf["dateien"]![Uebung2026.PaketDatei] = new JsonObject
+        {
+            ["groesse"] = uebungen.LongLength,
+            ["sha256"] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(uebungen)),
+        };
+        dateien[Paket.KopfDatei] = Bytes(kopf);
+        return dateien;
+    }
+
+    /// <summary>
+    /// U525 Schritt 7 (Start-Test „Inhalte laden AE“ 615-701 ms statt hoechstens 400 ms; 460 ms davon die Ladepruefung der 350
+    /// Übungsaufgaben im Paket bei jedem Programmstart): ein Paket, das mit dieser App schon ganz gut war (Merker), laesst wie bei den
+    /// Saetzen (Lauf 1193) auch die Ladepruefung der Übungsaufgaben aus. Der Schluessel des Merkers nennt dafuer auch die Pruefsumme von
+    /// uebungen_2026.json. Gegenprobe: ein Paket mit gleichen lernen.json und Saetzen, aber einer Übungsaufgabe mit Ladefehler, ist nicht
+    /// bekannt und bleibt rot (mit dem alten Schluessel waere es als bekannt durchgegangen); ohne Merker bleibt jede Pruefung ganz.
+    /// </summary>
+    [Fact]
+    public void S3_BekanntesPaket_OhneLadepruefungDerUebungen_SchluesselMitUebungen_KaputtesBleibtRot()
+    {
+        var kaputtDatei = JsonNode.Parse(Uebung2026.ProbeDatei())!;
+        kaputtDatei["aufgaben"]![0]!.AsObject().Remove("kennung");
+        var kaputt = Bytes(Uebungen(datei: Bytes(kaputtDatei)));
+        // nur der Aufbau ohne „ganz“, mit „ganz“ der Ladefehler
+        Assert.Null(Uebung2026.PaketLesen(kaputt, "dv", ganz: false).Grund);
+        Assert.Equal(["dv_b1"], Uebung2026.PaketLesen(kaputt, "dv", ganz: false).Teile.Keys);
+        Assert.NotNull(Uebung2026.PaketLesen(kaputt, "dv", ganz: true).Grund);
+        Assert.NotNull(Uebung2026.PaketLesen(kaputt, "dv").Grund);
+
+        var echt = EchtesPaket("dv", 6);
+        var merker = new Merker();
+        var gut = Paket.Pruefen(echt, "A 1.59.0", null, false, merker);
+        Assert.Null(gut.Grund);
+        var schluessel = Assert.Single(merker.Schluessel);
+        Assert.EndsWith(":" + Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(echt[Uebung2026.PaketDatei])), schluessel);
+        // bekannt: gleiches Ergebnis (Inhalt mit allen Teilen), nichts neu gemerkt
+        var wieder = Paket.Pruefen(echt, "A 1.59.0", null, true, merker);
+        Assert.Null(wieder.Grund);
+        Assert.Equal(["dv_b1", "dv_b2"], wieder.Lernen!.Uebungen.Keys.Order());
+        Assert.Single(merker.Schluessel);
+        // Gegenprobe: andere Übungsaufgaben mit Ladefehler, gleiche lernen.json und Saetze -> nicht bekannt, rot, nicht gemerkt
+        var rot = Paket.Pruefen(MitUebungen(echt, kaputt), "A 1.59.0", null, true, merker);
+        Assert.Contains(Uebung2026.PaketDatei, rot.Grund);
+        Assert.Single(merker.Schluessel);
+        Assert.Contains(Uebung2026.PaketDatei, Paket.Pruefen(MitUebungen(echt, kaputt), "A 1.59.0", null, false, null).Grund);
+    }
+
     [Fact]
     public void S2_App_LaedtPaketTeileNurAusDemPaket_Ap1AusDerApp()
     {

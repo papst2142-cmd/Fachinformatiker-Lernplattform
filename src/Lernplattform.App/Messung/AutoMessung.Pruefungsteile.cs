@@ -32,7 +32,7 @@ public static partial class AutoMessung
     /// (<c>Haelfte</c> = erwartete Haelfte des Rahmens); die Bereiche von AP2 stehen als Karten auf AP2 (am PC oeffnet ihr
     /// Unterpunkt AP2 › Üben); Testprojekte und Mein Projekt nur unter „Mehr“ (am Handy unten, am PC Hauptpunkt mit Unterpunkten).
     /// </summary>
-    private static IEnumerable<(string Leiste, string[] Knoepfe, string Ziel, string? Reiter, string? Haelfte)> Klickwege(bool handy)
+    private static IEnumerable<(string Leiste, string[] Knoepfe, string Ziel, string? Reiter, string? Haelfte)> Klickwege(bool handy, Func<string, bool> neu)
     {
         var ueben = Pruefungsteile.Ueben + " ";
         var fr = Core.Pruefung.Fachrichtung.Nach(Programm.Zustand.Sicht);
@@ -43,7 +43,10 @@ public static partial class AutoMessung
         string[] Zu2(params string[] knoepfe) => handy ? [ap2, .. knoepfe] : knoepfe;
         const string t1 = Pruefungsteile.Teil1, t2 = Pruefungsteile.Teil2;
         yield return (leiste1, [ueben + Pruefungsteile.Pruefungsfragen + " " + Pruefungsteile.Teil1Kurz], Seiten.Trainer, null, t1);
-        yield return (leiste1, [ueben + Pruefungsteile.Szenarien + " " + Pruefungsteile.Teil1Kurz], Seiten.Ap1Szenarien, null, t1);
+        // U525 Schritt 7 (P12-846): sind keine alten Übungsaufgaben mehr angeboten, oeffnet der Knopf die Liste der Übungsaufgaben
+        // im Format 2026 auf derselben Seite (Reiter „Üben“), sonst wie bisher die Seite der Szenarien
+        yield return neu(t1) ? (leiste1, [ueben + Pruefungsteile.Szenarien + " " + Pruefungsteile.Teil1Kurz], t1, Pruefungsteile.Ueben, t1)
+            : (leiste1, [ueben + Pruefungsteile.Szenarien + " " + Pruefungsteile.Teil1Kurz], Seiten.Ap1Szenarien, null, t1);
         yield return (leiste1, [Pruefungsteile.Pruefen], t1, Pruefungsteile.Pruefen, null);
         yield return (leiste2, Zu2(Pruefungsteile.Pruefen), t2, Pruefungsteile.Pruefen, null);
         foreach (var rolle in PruefungsteilSeite.Bereiche)
@@ -51,7 +54,8 @@ public static partial class AutoMessung
             var name = Pruefungsteile.BereichKurz(rolle);
             yield return (leiste2, Zu2(ueben + Pruefungsteile.Pruefungsfragen + " " + name), Seiten.Trainer, null, t2);
             // Weisung P12-442 (Nico 2b): WiSo zeigt die AP1-Fallaufgaben zur WiSo (Seite der AP1-Szenarien, eingebettet in AP2)
-            yield return (leiste2, Zu2(ueben + Pruefungsteile.Szenarien + " " + name), rolle == Pruefungsteile.Wiso ? Seiten.Ap1Szenarien : Seiten.Ap2Szenarien, null, t2);
+            yield return neu(rolle) ? (leiste2, Zu2(ueben + Pruefungsteile.Szenarien + " " + name), t2, Pruefungsteile.Ueben, t2)
+                : (leiste2, Zu2(ueben + Pruefungsteile.Szenarien + " " + name), rolle == Pruefungsteile.Wiso ? Seiten.Ap1Szenarien : Seiten.Ap2Szenarien, null, t2);
         }
         if (handy)
         {
@@ -133,7 +137,8 @@ public static partial class AutoMessung
             var geraet = handy ? "Handy" : "PC";
             var wege = 0;
             var hoechstens = 0;
-            foreach (var (leiste, knoepfe, ziel, reiter, haelfte) in Klickwege(handy))
+            var daten = await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte);
+            foreach (var (leiste, knoepfe, ziel, reiter, haelfte) in Klickwege(handy, t => daten is not null && PruefungsteilSeite.UebungNeu(daten, t)))
             {
                 // wie nach dem Start: zuletzt gezeigte Haelfte AP1
                 await ansicht.ZeigeAsync(Pruefungsteile.Teil1);
@@ -230,8 +235,21 @@ public static partial class AutoMessung
     private static async Task<int> AndereWegeAsync(MainView ansicht)
     {
         var funde = 0;
+        var inhalte = (await Programm.Zustand.Inhalte)!;
+        var entfallen = 0;
+        var wisoAlt = (await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte))?.Teile[Pruefungsteile.Wiso].Szenarien.Count ?? 0;
         foreach (var weg in AndereWege)
         {
+            // U525 Schritt 7 (P12-846): ohne alte AP1- bzw. AP2-Szenarien (auch unter WiSo) gibt es diese Wege nicht mehr (die Übungsaufgaben im
+            // Format 2026 ersetzen sie); jeder entfallene Weg steht mit Grund in der Messdatei
+            if ((weg.EndsWith("-ap1", StringComparison.Ordinal) && inhalte.Ap1Szenarien.Count == 0)
+                || (weg.EndsWith("-ap2", StringComparison.Ordinal) && inhalte.Ap2Szenarien.Count == 0)
+                || (weg.EndsWith("-wiso", StringComparison.Ordinal) && wisoAlt == 0))
+            {
+                Messwerte.Notiere($"  Weg {weg}: entfaellt, keine alten Szenarien mehr angeboten (Übungsaufgaben im Format 2026)");
+                entfallen++;
+                continue;
+            }
             await ansicht.ZeigeAsync(Seiten.Dashboard);
             var herkunft = await ansicht.AndererWegFuerTestsAsync(weg);
             await ansicht.BildFertigAsync();
@@ -263,7 +281,7 @@ public static partial class AutoMessung
                 funde++;
             }
         }
-        Messwerte.Notiere($"Andere Wege ({Programm.Zustand.Sicht}): {AndereWege.Count} Wege geprueft, {funde} Funde");
+        Messwerte.Notiere($"Andere Wege ({Programm.Zustand.Sicht}): {AndereWege.Count - entfallen} Wege geprueft, {entfallen} entfallen, {funde} Funde");
         await ansicht.ZeigeAsync(Seiten.Dashboard);
         return funde;
     }

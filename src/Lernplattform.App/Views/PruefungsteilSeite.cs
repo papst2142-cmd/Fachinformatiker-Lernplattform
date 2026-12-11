@@ -270,7 +270,7 @@ public sealed class PruefungsteilSeite : UserControl
     // -- U525 U0: Übungsaufgaben im Format 2026 (Entwurf v2 U525-04 woertlich) -------------------------------------
 
     /// <summary>Zeigt der Teil die neuen Übungsaufgaben (keine alte mehr angeboten, oder die Probe des Start-Tests)?</summary>
-    private static bool UebungNeu(PruefungsteilDaten.Daten d, string t) =>
+    internal static bool UebungNeu(PruefungsteilDaten.Daten d, string t) =>
         Uebung2026.Sichtbar((d.Uebungen.GetValueOrDefault(t) ?? []).Count, d.Teile[t].Szenarien.Count, Zustand.UebungProbe is not null);
 
     /// <summary>Lernstand-Stellen der alten Übungsaufgaben dieses Teils (noch angebotene und schon ersetzte).</summary>

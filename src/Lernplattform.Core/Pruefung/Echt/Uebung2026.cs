@@ -154,7 +154,16 @@ public static class Uebung2026
     /// &lt;Teil-Datei&gt;, ...}}</c>; nur Teile dieser Fachrichtung, jede Teil-Datei ohne Ladefehler, Kennungen ueber die Teile einmalig.
     /// Ergebnis: Inhalt je Teil (wie die Teil-Datei) oder der erste Grund.
     /// </summary>
-    public static (IReadOnlyDictionary<string, byte[]> Teile, string? Grund) PaketLesen(byte[] datei, string fachrichtung)
+    public static (IReadOnlyDictionary<string, byte[]> Teile, string? Grund) PaketLesen(byte[] datei, string fachrichtung) =>
+        PaketLesen(datei, fachrichtung, true);
+
+    /// <summary>
+    /// Wie oben; ohne <paramref name="ganz"/> entfallen die Ladepruefung jeder Aufgabe und der Kennungen (nur der Aufbau wird
+    /// geprueft). U525 Schritt 7 (Messpunkt „Inhalte laden AE“): nur fuer ein Paket, dessen Dateien (Pruefsummen, auch dieser Datei)
+    /// mit genau dieser App schon ganz geprueft und gut waren (<see cref="Pakete.IPaketPruefMerker"/>, wie die Saetze seit Lauf 1193);
+    /// der Bestand der App laedt jede Aufgabe danach ohnehin mit Ladepruefung (<see cref="LadenAlle(Func{string, byte[]}, IReadOnlyDictionary{string, Pakete.FachrichtungsInhalt})"/>).
+    /// </summary>
+    public static (IReadOnlyDictionary<string, byte[]> Teile, string? Grund) PaketLesen(byte[] datei, string fachrichtung, bool ganz)
     {
         var leer = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         JsonObject? wurzel;
@@ -188,6 +197,11 @@ public static class Uebung2026
                 return (leer, "teile." + teil);
             }
             var bytes = System.Text.Encoding.UTF8.GetBytes(inhalt.ToJsonString());
+            if (!ganz)
+            {
+                ergebnis[teil] = bytes;
+                continue;
+            }
             var bestand = Laden(bytes, teil);
             if (bestand.Fehler is [var erster, ..])
             {

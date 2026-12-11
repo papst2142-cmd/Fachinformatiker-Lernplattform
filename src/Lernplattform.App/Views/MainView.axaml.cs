@@ -1357,6 +1357,9 @@ public partial class MainView : UserControl
     /// U525 U0 (Entwurf v2 Bild 4 bis 8): eine Übungsaufgabe im Format 2026 im Pruefungstrainer, eingebettet unter „Üben“ mit der
     /// Zeile „Bereich n · Übungsaufgaben“; „Zurück“ und „Zurück zur Liste“ fuehren zur Liste der Übungsaufgaben des Teils.
     /// </summary>
+    /// <summary>Start-Test (FW6 seit U525 Schritt 7): eine Übungsaufgabe zeigen wie der Knopf „Üben“ ihres Teils.</summary>
+    internal Task UebungFuerTestsAsync(string seite, Core.Pruefung.Echt.Uebungsaufgabe aufgabe) => TeilUebungAsync(seite, aufgabe);
+
     private async Task TeilUebungAsync(string seite, Core.Pruefung.Echt.Uebungsaufgabe aufgabe)
     {
         var haelfte = HaelfteVon(seite);
@@ -1587,16 +1590,16 @@ public partial class MainView : UserControl
     {
         var inhalte = (await Programm.Zustand.Inhalte)!;
         var frage = inhalte.Quizfragen.First(q => q.Frage is not null).Frage!;
-        var ap1 = inhalte.Ap1Szenarien[0].Titel ?? "";
-        var ap2 = inhalte.Ap2Szenarien[0].Titel ?? "";
-        var wiso = (await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte))!.Teile[Core.Texte.Pruefungsteile.Wiso].Szenarien[0];
+        var ap1 = inhalte.Ap1Szenarien.FirstOrDefault()?.Titel ?? "";
+        var ap2 = inhalte.Ap2Szenarien.FirstOrDefault()?.Titel ?? "";
+        var wiso = (await PruefungsteilDaten.Fuer(Programm.Zustand.Sicht, Programm.Zustand.Inhalte))!.Teile[Core.Texte.Pruefungsteile.Wiso].Szenarien.FirstOrDefault();
         switch (weg)
         {
             case "suche-ap1-wiso":
-                await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtAp1, null, wiso.Titel ?? "", ""), wiso.Titel ?? "");
+                await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtAp1, null, wiso!.Titel ?? "", ""), wiso.Titel ?? "");
                 return Seiten.Suche;
             case "notizblock-ap1-wiso":
-                await NotizblockUebenAsync(Core.Lernen.Quellen.Ap1, [(long)(wiso.Nummer - 1)], null);
+                await NotizblockUebenAsync(Core.Lernen.Quellen.Ap1, [(long)(wiso!.Nummer - 1)], null);
                 return Seiten.Notizblock;
             case "suche-frage":
                 await TrefferOeffnenAsync(new(Core.Texte.SucheTexte.ArtQuiz, null, frage, ""), frage);

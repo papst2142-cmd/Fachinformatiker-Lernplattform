@@ -128,7 +128,8 @@ public static class FachrichtungsPaket
 
     /// <summary>
     /// Welle A 1.5.0 (Lauf 1193): wie <see cref="LesenOffen(IReadOnlyDictionary{string, byte[]}, string, long)"/>; ohne
-    /// <paramref name="mitLadepruefung"/> entfaellt nur die Ladepruefung der Saetze (Ergebnis gut). Nur fuer ein Paket, dessen
+    /// <paramref name="mitLadepruefung"/> entfaellt nur die Ladepruefung der Saetze und (U525 Schritt 7) der Übungsaufgaben in
+    /// <c>uebungen_2026.json</c> (Ergebnis gut). Nur fuer ein Paket, dessen
     /// Dateien (Pruefsummen) mit genau dieser App schon ganz geprueft und gut waren (<see cref="IPaketPruefMerker"/>).
     /// </summary>
     public static (FachrichtungsInhalt? Inhalt, string? Grund, Task<string?> Ladepruefung) LesenOffen(IReadOnlyDictionary<string, byte[]> dateien,
@@ -153,11 +154,12 @@ public static class FachrichtungsPaket
             spielAbschnitt = abschnitt;
         }
         // U525 (Plan U525-11 Schritt 1): uebungen_2026.json (wahlweise) wird beim Lesen ganz geprueft (Aufbau, Teil passt zur
-        // Fachrichtung, Ladepruefung jeder Aufgabe, Kennungen einmalig); ein Fehler macht das ganze Paket ungueltig, nie still weg
+        // Fachrichtung, Ladepruefung jeder Aufgabe, Kennungen einmalig); ein Fehler macht das ganze Paket ungueltig, nie still weg.
+        // U525 Schritt 7: ohne mitLadepruefung (Paket mit diesen Pruefsummen schon ganz gut) wie bei den Saetzen nur der Aufbau
         IReadOnlyDictionary<string, byte[]> uebungen = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         if (dateien.TryGetValue(Pruefung.Echt.Uebung2026.PaketDatei, out var uebungDatei))
         {
-            var (teile, uebungGrund) = Pruefung.Echt.Uebung2026.PaketLesen(uebungDatei, fachrichtung);
+            var (teile, uebungGrund) = Pruefung.Echt.Uebung2026.PaketLesen(uebungDatei, fachrichtung, mitLadepruefung);
             if (uebungGrund is not null)
             {
                 return (null, PaketTexte.Format(PaketTexte.LernenAufbau, Pruefung.Echt.Uebung2026.PaketDatei, uebungGrund), OhneGrund);

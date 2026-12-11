@@ -77,7 +77,9 @@ public static class TeilUeben
         var themen = ap1.Themen?.SelectMany(w => w) ?? ap1.Pool ?? [];
         var gezogen = themen.Distinct(StringComparer.Ordinal).SelectMany(t => klausur.Nutzbar("ap1", t)).ToHashSet();
         var liste = klausur.Quelle("ap1");
-        return [.. Enumerable.Range(0, liste.Count).Where(i => !gezogen.Contains(i)).Select(i => liste[i])];
+        // U525 Schritt 7: nur Szenarien, die die Sicht noch anbietet (ersetzte alte Szenarien sind entfernt und fehlen dort).
+        var sicht = inhalte.Ap1Szenarien.ToHashSet();
+        return [.. Enumerable.Range(0, liste.Count).Where(i => !gezogen.Contains(i) && !liste[i].Entfernt && sicht.Contains(liste[i])).Select(i => liste[i])];
     }
 
     /// <summary>Rahmenplan-Punkte, die zu einem Bereich zaehlen (Teil 1: „ap1“, sonst Kurzname in „ap2“).</summary>
