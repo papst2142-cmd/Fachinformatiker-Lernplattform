@@ -171,6 +171,11 @@ public partial class Haupt
             l.ClipText = true;
         }
         SchriftSetzen(l, t.Groesse, t.Inlines is { Count: > 0 } i ? i[0].Foreground : t.Farbe, t.Fett, t.FontFamily == M.Festbreite.Schrift);
+        if (l.AutowrapMode != TextServer.AutowrapMode.Off && l.HorizontalAlignment == Godot.HorizontalAlignment.Left)
+        {
+            l.SetMeta(RohMeta, l.Text);
+            l.Resized += () => UmbruchSetzen(l);
+        }
         if (t.WortGanz && l.AutowrapMode != TextServer.AutowrapMode.Off)
         {
             // wie TafelText der App: ist das laengste Wort breiter als die Zeile, wird nur dieser Text kleiner (nie unter Normal)
@@ -178,6 +183,78 @@ public partial class Haupt
             l.Resized += () => WortGanzHalten(l, normal);
         }
         return l;
+    }
+
+    /// <summary>
+    /// A 1.57.1 (Sammelliste 564): Umbruch wie die App. Avalonia zaehlt das Leerzeichen am Zeilenende nicht mit, Godot schon: ein
+    /// Wort, das ohne das folgende Leerzeichen gerade noch passt (Willkommen-Text am Handy hoch: 586 von 592 Bildpunkten, mit
+    /// Leerzeichen 593), kam in Godot schon in die naechste Zeile. Darum bricht die Tafel links ausgerichtete Texte selbst um:
+    /// Wort fuer Wort, eine Zeile passt, wenn sie OHNE Leerzeichen am Ende in die Breite geht (wie die App), und setzt feste
+    /// Zeilenumbrueche. Bei jeder Groessenaenderung neu (<see cref="UmbruchSetzen"/>); Godots eigener Umbruch bleibt an und
+    /// greift nur noch bei einem Wort, das allein breiter als die Zeile ist.
+    /// </summary>
+    internal static string UmbruchWieApp(string text, Func<string, float> breite, float platz)
+    {
+        if (platz <= 1)
+        {
+            return text;
+        }
+        var aus = new System.Text.StringBuilder(text.Length + 8);
+        var absaetze = text.Split('\n');
+        for (var i = 0; i < absaetze.Length; i++)
+        {
+            if (i > 0)
+            {
+                aus.Append('\n');
+            }
+            var zeile = "";
+            foreach (var wort in absaetze[i].Split(' '))
+            {
+                var probe = zeile.Length == 0 ? wort : zeile + " " + wort;
+                if (zeile.Length == 0 || breite(probe.TrimEnd(' ')) <= platz)
+                {
+                    zeile = probe;
+                }
+                else
+                {
+                    aus.Append(zeile.TrimEnd(' ')).Append('\n');
+                    zeile = wort;
+                }
+            }
+            aus.Append(zeile);
+        }
+        return aus.ToString();
+    }
+
+    private const string RohMeta = "text_roh";
+    private const string UmbruchMeta = "text_umbruch";
+
+    /// <summary>Ungebrochener Text eines Labels (wurde der Text von aussen neu gesetzt, gilt der neue).</summary>
+    internal static string RohText(Godot.Label l) =>
+        l.HasMeta(RohMeta) && !(l.HasMeta(UmbruchMeta) && (string)l.GetMeta(UmbruchMeta) != l.Text) ? (string)l.GetMeta(RohMeta) : l.Text;
+
+    /// <summary>Text des Labels, wie er bei der Breite <paramref name="platz"/> umgebrochen wird (fuer Hoehen-Rechnungen).</summary>
+    internal static string TextBei(Godot.Label l, float platz)
+    {
+        if (!l.HasMeta(RohMeta))
+        {
+            return l.Text;
+        }
+        var s = l.GetThemeFont("font");
+        var g = l.GetThemeFontSize("font_size");
+        return UmbruchWieApp(RohText(l), z => s.GetStringSize(z, Godot.HorizontalAlignment.Left, -1, g).X, platz);
+    }
+
+    private static void UmbruchSetzen(Godot.Label l)
+    {
+        var roh = RohText(l);
+        l.SetMeta(RohMeta, roh);
+        var neu = TextBei(l, l.Size.X);
+        l.SetMeta(UmbruchMeta, neu);
+        if (neu != l.Text)
+        {
+            l.Text = neu;
+        }
     }
 
     private static void WortGanzHalten(Godot.Label l, int normal)
@@ -207,7 +284,7 @@ public partial class Haupt
             case Godot.Label l:
                 var s = l.GetThemeFont("font");
                 var g = l.GetThemeFontSize("font_size");
-                return l.Text.Split('\n').Select(z => s.GetStringSize(z, Godot.HorizontalAlignment.Left, -1, g).X).DefaultIfEmpty(0).Max() + 1;
+                return RohText(l).Split('\n').Select(z => s.GetStringSize(z, Godot.HorizontalAlignment.Left, -1, g).X).DefaultIfEmpty(0).Max() + 1;
             case Kasten k:
                 return (k.GetChildCount() > 0 && k.GetChild(0) is Godot.Control kind ? NatuerlicheBreite(kind) : 0) + k.Innen.X + k.Innen.Z;
             case MarginContainer m:
@@ -445,9 +522,12 @@ public partial class Haupt
         stil.SetBorderWidthAll(Math.Max(1, (int)Px(e.BorderThickness.Left)));
         stil.SetCornerRadiusAll((int)MathF.Round(Px(3)));
         stil.ContentMarginLeft = Px(10);
-        stil.ContentMarginTop = Px(6);
+        // A 1.57.1 (Sammelliste 565): Godot setzt die Zeile mittig zwischen Innen oben und unten, die App ab Innen oben (6):
+        // mit 6/5 stand der Text 1 Punkt tiefer als in der App; 5/6 legt ihn auf dieselbe Hoehe (Bild hoch: 20 statt 22 Bildpunkte
+        // unter dem oberen Rand, wie die App). Feldhoehe und Breite bleiben.
+        stil.ContentMarginTop = Px(5);
         stil.ContentMarginRight = Px(6);
-        stil.ContentMarginBottom = Px(5);
+        stil.ContentMarginBottom = Px(6);
         feld.AddThemeStyleboxOverride("normal", stil);
         feld.AddThemeStyleboxOverride("read_only", stil);
         // Fokus: Godot legt diesen Stil ueber den normalen; unten ein Strich 2 in der Programmfarbe (Fluent-Art)

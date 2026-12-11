@@ -3,6 +3,20 @@
 Das Stadtbau-Werkzeug ist ein eigenes Programm neben der Lernplattform (Windows-PC und Android-Tablet). Damit werden
 Häuser und Innenräume der Spielstadt gebaut; die fertige Datei wird geprüft und in die Lernplattform eingebaut.
 
+## S 0.81.0
+
+Neue Städte bekommen die neue Spieluhr der Lernplattform.
+
+- Eine neue Stadt rechnet die Zeit wie Stadt 1 im Spiel: 13 Spielminuten je 105 Schritte, ein Spieltag von 7 bis 20 Uhr dauert so 15 Minuten reines Gehen. Die Anzeige der Laufzeiten rechnet ebenso.
+- Städte mit dieser Uhr werden im neuen Dateiformat 8 gespeichert; ältere Werkzeuge melden dafür klar „neuere Formatversion“, statt die Uhr still falsch zu lesen. Bestehende Städte bleiben, wie sie sind.
+
+## S 0.80.5
+
+Die automatischen Laternen passen zu den Laternen im Spiel, das sie jetzt ganz hinten am Gehweg aufstellt.
+
+- Beim Aufstellen prüft das Werkzeug den Platz, an dem die Laterne im Spiel wirklich steht. Zieht man eine Wohnstraße mit Bäumen auf beiden Seiten, bleiben dadurch alle Bäume stehen; die Laterne rückt ein Stück längs der Straße.
+- Die 3D-Ansicht zeigt die Laternen an derselben Stelle wie das Spiel.
+
 ## S 0.80.4
 
 Am Mac konnte das Werkzeug abstürzen, wenn es den Code einer Fachrichtungs-Quest zeigte.

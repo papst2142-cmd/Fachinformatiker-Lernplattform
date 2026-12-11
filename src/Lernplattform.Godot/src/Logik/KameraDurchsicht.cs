@@ -15,7 +15,8 @@ public static class KameraDurchsicht
     /// <summary>Durchsichtige Haeuser dieses Bilds in <paramref name="ergebnis"/> (leer drinnen und in der Ich-Sicht).</summary>
     public static void Haeuser(StadtSpiel spiel, Kamera k, ICollection<StadtHaus> ergebnis)
     {
-        if (spiel.ImInnenraum || k.IchAnteil >= IchSicht.NahAb)
+        // A 1.58.1: nach dem Bild (IchAnteilBild), nicht nach dem Zustand: sperrt der Kamera-Schutz die Ich-Sicht, zeigt er die normale Sicht
+        if (spiel.ImInnenraum || k.IchAnteilBild >= IchSicht.NahAb)
         {
             ergebnis.Clear();
             return;
@@ -26,7 +27,7 @@ public static class KameraDurchsicht
     /// <summary>Durchsichtige Waende dieses Bilds drinnen in <paramref name="ergebnis"/> (leer draussen und in der Ich-Sicht).</summary>
     public static void Waende(StadtSpiel spiel, Kamera k, HashSet<InnenWand> ergebnis)
     {
-        if (spiel.Innen is not { } innen || k.IchAnteil >= IchSicht.NahAb)
+        if (spiel.Innen is not { } innen || k.IchAnteilBild >= IchSicht.NahAb)
         {
             ergebnis.Clear();
             return;

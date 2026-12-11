@@ -96,7 +96,9 @@ public static class StadtRechnen
         if (schere)
         {
             var vorSchere = uhr.ElapsedMilliseconds;
-            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll);
+            // A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke, Modellteile schneidet die Schere nie
+            var modelle = Schere.Modelle.Aus(szene);
+            var (neu, sch, zaehlung) = Schere.Bauen([.. d.Netze.Select(n => (n.Name, n.Art, n.Ecken, n.Indizes))], stellen, protokoll, modelle);
             foreach (var r in neu)
             {
                 d.Netze[r.Nr] = d.Netze[r.Nr] with { Ecken = r.Ecken, Indizes = MemoryMarshal.Cast<uint, int>(r.Indizes.AsSpan()).ToArray() };
@@ -104,10 +106,26 @@ public static class StadtRechnen
             if (stellen)
             {
                 schichten = sch;
+                // A 1.57.1: Pruefzeile "Modelle" (soll: im Band > 0, geschnitten 0; Gegenprobe Schere.HerkunftAltFuerProbe)
+                d.Modelle = Modellzeile(zaehlung);
+                protokoll?.Invoke("Modelle: " + d.Modelle);
+                // A 1.58.2 (Sammelliste 567): je Stadtteil der Flicken fuer das Loch im Boden unter seinen Schichten (Art 24,
+                // Name wie der Stadtteil); der Godot-Teil zeigt ihn nur, solange der Stadtteil nicht geladen ist
+                var ohneNetz = kachelInfo.ToDictionary(k => k.Ohne, k => k.K);
+                foreach (var f in zaehlung.Flicken)
+                {
+                    var k = ohneNetz[f.Nr];
+                    Feld($"kachel:{k.Spalte},{k.Reihe}:flicken", 24, f.Ecken, MemoryMarshal.Cast<uint, int>(f.Indizes.AsSpan()).ToArray());
+                }
+                d.Bodenflicken = Flickenzeile(zaehlung);
+                protokoll?.Invoke("Bodenflicken: " + d.Bodenflicken);
                 d.Abgesenkt = Pruefen(szene, sch, zaehlung.Fuesse[13]);
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
                 protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
+                d.Parks = ParksPruefen(szene, d);
+                protokoll?.Invoke("Parks: " + d.Parks);
                 // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
                 var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
                 d.WegeStoss = stoss;
@@ -231,6 +249,22 @@ public static class StadtRechnen
         return d;
     }
 
+    /// <summary>A 1.58.2: Pruefzeile "Bodenflicken": Stadtteile mit Flicken, Flaeche des Lochs (Boden unter den Schichten) und
+    /// aller Flicken in Quadratmetern (soll gleich; Gegenprobe Schere.FlickenAltFuerProbe: Flicken 0).</summary>
+    internal static string Flickenzeile(Schere.Zaehlung z)
+    {
+        var m2 = StadtSzene.Meter * StadtSzene.Meter;
+        return string.Create(CultureInfo.InvariantCulture,
+            $"Stadtteile {z.Flicken.Select(f => f.Nr).Distinct().Count()}, Loch {z.LochFlaeche / m2:0.00} m2, Flicken {z.FlickenFlaeche / m2:0.00} m2");
+    }
+
+    /// <summary>A 1.57.1 (Sammelliste 561): Pruefzeile "Modelle": Dreiecke von Modellen im Hoehenband der Schichten und davon
+    /// geschnittene, dazu die Modelle mit den meisten geschnittenen Dreiecken (nur wenn welche geschnitten wurden).</summary>
+    internal static string Modellzeile(Schere.Zaehlung z) =>
+        string.Create(CultureInfo.InvariantCulture, $"im Band {z.ModellBand}, geschnitten {z.ModellGeschnitten}")
+        + (z.GeschnittenJeModell.Count == 0 ? "" : " (" + string.Join(", ", z.GeschnittenJeModell.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal)
+            .Take(12).Select(k => string.Create(CultureInfo.InvariantCulture, $"{k.Key} {k.Value}"))) + ")");
+
     /// <summary>GP-33 Pruefung "nichts schwebt": je Art (Laternen, Ampelmasten, Haltestellen) wie viele auf einer absinkenden
     /// Schicht stehen (soll) und wie viele davon nach der Schere auf ihr stehen oder in den Boden reichen (ist: ein Ding mit Fuss
     /// hoechstens 30 cm entfernt und Unterkante hoechstens 1,5 mm ueber der neuen Schicht).</summary>
@@ -314,6 +348,66 @@ public static class StadtRechnen
             }
         }
         var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {tueren.Count}, mit Fehler {fehlerTueren.Count}, Pflasterstuecke am Boden {stuecke}");
+        return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
+    }
+
+    /// <summary>
+    /// A 1.58.3 (Sammelliste 580, Nico: "Parkflaechen muessen exakt auf Hoehe des normalen Bodens liegen", keine Kante): ueber alle
+    /// Parks der aktiven Stadt. Jede Oberseite mit der Marke der Wiese im Rechteck eines Parks (nach der Schere) liegt genau auf dem
+    /// Boden; Fehler sind Stuecke darueber (bis zur Hoehe des Ufers) und Seitenflaechen mit der Marke der Wiese bis zur alten
+    /// Parkhoehe (die alte Kante). Gegenprobe: mit <see cref="Schere.ParkAltFuerProbe"/> (Park auf seiner Hoehe wie bis A 1.58.2)
+    /// muss die Zeile Fehler zeigen.
+    /// </summary>
+    public static string ParksPruefen(StadtSzene szene, Stadtdaten d)
+    {
+        const int Z = Lernplattform.Core.Spiel.Probe.Netz.Zahlen;
+        var parks = szene.Parks;
+        long oben = 0, darueber = 0, seiten = 0;
+        var beispiele = new List<string>();
+        foreach (var n in d.Netze.Where(n => n.Art is 12 or 13))
+        {
+            var e = n.Ecken;
+            var ix = n.Indizes;
+            for (var t = 0; t + 2 < ix.Length; t += 3)
+            {
+                int a = ix[t], b = ix[t + 1], c = ix[t + 2];
+                if (!Schere.Wiese(new Vector3(e[(a * Z) + 6], e[(a * Z) + 7], e[(a * Z) + 8])))
+                {
+                    continue;
+                }
+                var m = new Vector2((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
+                var ymax = Math.Max(e[(a * Z) + 1], Math.Max(e[(b * Z) + 1], e[(c * Z) + 1]));
+                var ymin = Math.Min(e[(a * Z) + 1], Math.Min(e[(b * Z) + 1], e[(c * Z) + 1]));
+                // im Rechteck eines Parks oder an seinem Rand (Seiten liegen genau auf der Kante)
+                var park = parks.Any(p => m.X >= p.X1 - 0.01f && m.X <= p.X2 + 0.01f && m.Y >= p.Z1 - 0.01f && m.Y <= p.Z2 + 0.01f);
+                if (!park || ymax > StadtSzene.Hoehe.Ufer - 0.0005f)
+                {
+                    continue;
+                }
+                var flach = e[(a * Z) + 4] > 0.9f;
+                if (flach)
+                {
+                    oben++;
+                    if (ymax > StadtSzene.Hoehe.Boden + 0.0005f)
+                    {
+                        darueber++;
+                        if (beispiele.Count < 6)
+                        {
+                            beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"ueber dem Boden {(ymax - StadtSzene.Hoehe.Boden) * 200f:0.0} cm bei {m.X:0.##},{m.Y:0.##}"));
+                        }
+                    }
+                }
+                else if (ymax - ymin > 0.002f)
+                {
+                    seiten++;
+                    if (beispiele.Count < 6)
+                    {
+                        beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"Seite bei {m.X:0.##},{m.Y:0.##}"));
+                    }
+                }
+            }
+        }
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Parks {parks.Count}, Flaechenstuecke {oben}, ueber dem Boden {darueber}, Seiten {seiten}");
         return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
     }
 

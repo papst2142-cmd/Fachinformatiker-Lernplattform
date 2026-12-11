@@ -115,6 +115,7 @@ public sealed class Kamera
         Drehung = k.Drehung;
         _ichBlickfeld = k._ichBlickfeld;
         _ichAnteil = k._ichAnteil;
+        IchGesperrt = k.IchGesperrt;
         _ichZiel = k._ichZiel;
         IchErlaubt = k.IchErlaubt;
         IchMitSchulter = k.IchMitSchulter;
@@ -194,7 +195,7 @@ public sealed class Kamera
 
     /// <summary>Welle A 1.1.0: senkrechtes Sichtfeld jetzt (normale Kamera, Ich-Sicht oder der Weg dazwischen).</summary>
     public float SichtfeldJetzt(float seiten) =>
-        _ichAnteil <= 0f ? Sichtfeld : Sichtfeld + ((IchSenkrecht(IchBlickfeld, seiten) - Sichtfeld) * _ichAnteil);
+        IchAnteilBild <= 0f ? Sichtfeld : Sichtfeld + ((IchSenkrecht(IchBlickfeld, seiten) - Sichtfeld) * IchAnteilBild);
 
     /// <summary>Grenzen fuer das Ziel (Welt), damit man die Stadt nicht verliert.</summary>
     public (float X1, float Z1, float X2, float Z2) Grenzen { get; init; } = (-100, -100, 100, 100);
@@ -314,25 +315,52 @@ public sealed class Kamera
     /// zum Ziel, Abstand); mit Anteil a laeuft der Blickpunkt zum Auge der Figur, die Neigung zur Neigung der Ich-Sicht und die
     /// Weite von Abstand bis 0.
     /// </summary>
-    private (Vector3 Punkt, Vector3 Richtung, float Weite) Blick()
+    private (Vector3 Punkt, Vector3 Richtung, float Weite) Blick() => Blick(IchAnteilBild);
+
+    private (Vector3 Punkt, Vector3 Richtung, float Weite) Blick(float anteil)
     {
         var normalAuge = AugeNormal;
-        if (_ichAnteil <= 0f)
+        if (anteil <= 0f)
         {
             return (Ziel, Vector3.Normalize(Ziel - normalAuge), Abstand);
         }
-        var s = Weich(_ichAnteil);
+        var s = Weich(anteil);
         var d = Drehung * MathF.PI / 180f;
         var n = (Neigung + ((IchNeigung - Neigung) * s)) * MathF.PI / 180f;
         var richtung = new Vector3(-MathF.Sin(d) * MathF.Cos(n), -MathF.Sin(n), -MathF.Cos(d) * MathF.Cos(n));
-        return (Vector3.Lerp(Ziel, IchAuge, s), richtung, Abstand * (1f - _ichAnteil));
+        return (Vector3.Lerp(Ziel, IchAuge, s), richtung, Abstand * (1f - anteil));
+    }
+
+    /// <summary>
+    /// A 1.58.1 (Weisung P12-814 Punkt 2 und P12-815, Sammelliste 575): Ich-Sicht fuer diese Zeit gesperrt, weil ihr Auge in einem
+    /// Fahrzeug laege (Zug, Bus, Auto; setzt die Spielflaeche je Bild aus <see cref="AugeIch"/>). Dann zeigt die Kamera die normale
+    /// Sicht hinter der Figur (Blick, Sichtfeld, naechste Ebene und Versatz wie Anteil 0); <see cref="IchAnteil"/>, <see cref="Ich"/>
+    /// und alle Regeln bleiben gleich, ohne Sperre ist alles wie vorher.
+    /// </summary>
+    public bool IchGesperrt { get; set; }
+
+    /// <summary>A 1.58.1: Anteil der Ich-Sicht, den das Bild zeigt (0 waehrend <see cref="IchGesperrt"/>, sonst <see cref="IchAnteil"/>).</summary>
+    public float IchAnteilBild => IchGesperrt ? 0f : _ichAnteil;
+
+    /// <summary>A 1.58.1: wo das Auge ohne Sperre waere (zum Pruefen, ob es in einem Fahrzeug laege).</summary>
+    public Vector3 AugeIch
+    {
+        get
+        {
+            if (_ichAnteil <= 0f)
+            {
+                return AugeNormal;
+            }
+            var (punkt, richtung, weite) = Blick(_ichAnteil);
+            return punkt - (richtung * weite);
+        }
     }
 
     public Vector3 Auge
     {
         get
         {
-            if (_ichAnteil <= 0f)
+            if (IchAnteilBild <= 0f)
             {
                 return AugeNormal;
             }
@@ -345,7 +373,7 @@ public sealed class Kamera
     {
         get
         {
-            if (_ichAnteil <= 0f)
+            if (IchAnteilBild <= 0f)
             {
                 return Matrix4x4.CreateLookAt(AugeNormal, Ziel, Vector3.UnitY);
             }
@@ -362,8 +390,8 @@ public sealed class Kamera
     /// dem Abstand (bei 5 wie bisher 1,5), damit die Kamera nah an die kleinere Figur kann, ohne vorn etwas
     /// abzuschneiden, und weit weg der Tiefenpuffer genau bleibt.
     /// </summary>
-    public float Nah => _ichAnteil <= 0f ? Math.Max(0.3f, Abstand * 0.3f)
-        : Math.Clamp(Abstand * (1f - _ichAnteil) * 0.3f, IchNah, Math.Max(0.3f, Abstand * 0.3f));
+    public float Nah => IchAnteilBild <= 0f ? Math.Max(0.3f, Abstand * 0.3f)
+        : Math.Clamp(Abstand * (1f - IchAnteilBild) * 0.3f, IchNah, Math.Max(0.3f, Abstand * 0.3f));
 
     /// <summary>
     /// Nachtrag 1 zu P7-13 (Wunsch 2): das Bild um diesen Anteil der halben Bildhoehe nach oben schieben
@@ -374,7 +402,7 @@ public sealed class Kamera
 
     public Matrix4x4 Projektion(float breite, float hoehe) =>
         Matrix4x4.CreatePerspectiveFieldOfView(SichtfeldJetzt(Math.Max(breite, 1) / Math.Max(hoehe, 1)) * MathF.PI / 180f, Math.Max(breite, 1) / Math.Max(hoehe, 1), Nah, 200f)
-        * Matrix4x4.CreateTranslation(0, Versatz * (1f - _ichAnteil), 0);
+        * Matrix4x4.CreateTranslation(0, Versatz * (1f - IchAnteilBild), 0);
 
     /// <summary>Wie schnell die Kamera der gehenden Figur weich folgt (Anteil des Abstands je Sekunde).</summary>
     public const float FolgenTempo = 2.5f;

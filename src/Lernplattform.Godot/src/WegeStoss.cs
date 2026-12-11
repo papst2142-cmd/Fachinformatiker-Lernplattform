@@ -127,7 +127,7 @@ public static class WegeStoss
                     // nur flache Lagen bis zum Uebergang (keine Dinge wie Baenke, Stege, Dachflaechen)
                     if (ymax <= StadtSzene.Hoehe.Uebergang + 0.0005f)
                     {
-                        flaechen.Dazu(pa, pb, pc, pflaster);
+                        flaechen.Dazu(pa, pb, pc, pflaster, Schere.Wiese(new Vector3(e[(a * Z) + 6], e[(a * Z) + 7], e[(a * Z) + 8])));
                     }
                     if (pflaster && Math.Abs(ymax - (Oben - StadtSzene.Hoehe.Schicht)) < 0.0005f && ymax - ymin < 0.0005f)
                     {
@@ -381,24 +381,24 @@ public static class WegeStoss
     private sealed class Flaechen
     {
         private const float Zelle = 1f;
-        private readonly List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Min, Vector2 Max, Vector3 Y, bool Pflaster)> _alle = [];
+        private readonly List<(Vector2 A, Vector2 B, Vector2 C, Vector2 Min, Vector2 Max, Vector3 Y, bool Pflaster, bool Wiese)> _alle = [];
         private readonly Dictionary<(int, int), List<int>> _zellen = [];
 
-        public void Dazu(Vector3 a, Vector3 b, Vector3 c, bool pflaster)
+        public void Dazu(Vector3 a, Vector3 b, Vector3 c, bool pflaster, bool wiese = false)
         {
             Vector2 A = new(a.X, a.Z), B = new(b.X, b.Z), C = new(c.X, c.Z);
             if (MathF.Abs(Flaeche(A, B, C)) < 1e-9f)
             {
                 return;
             }
-            _alle.Add((A, B, C, Vector2.Min(A, Vector2.Min(B, C)), Vector2.Max(A, Vector2.Max(B, C)), new Vector3(a.Y, b.Y, c.Y), pflaster));
+            _alle.Add((A, B, C, Vector2.Min(A, Vector2.Min(B, C)), Vector2.Max(A, Vector2.Max(B, C)), new Vector3(a.Y, b.Y, c.Y), pflaster, wiese));
         }
 
         public void Fertig()
         {
             for (var i = 0; i < _alle.Count; i++)
             {
-                var (_, _, _, min, max, _, _) = _alle[i];
+                var (_, _, _, min, max, _, _, _) = _alle[i];
                 for (var x = Zahl(min.X); x <= Zahl(max.X); x++)
                 {
                     for (var z = Zahl(min.Y); z <= Zahl(max.Y); z++)
@@ -417,7 +417,7 @@ public static class WegeStoss
 
         private static float Flaeche(Vector2 a, Vector2 b, Vector2 c) => ((b.X - a.X) * (c.Y - a.Y)) - ((c.X - a.X) * (b.Y - a.Y));
 
-        private IEnumerable<(float Y, bool Pflaster)> An(Vector2 p)
+        private IEnumerable<(float Y, bool Pflaster, bool Wiese)> An(Vector2 p)
         {
             if (!_zellen.TryGetValue((Zahl(p.X), Zahl(p.Y)), out var l))
             {
@@ -425,7 +425,7 @@ public static class WegeStoss
             }
             foreach (var i in l)
             {
-                var (a, b, c, min, max, y, pflaster) = _alle[i];
+                var (a, b, c, min, max, y, pflaster, wiese) = _alle[i];
                 if (p.X < min.X || p.X > max.X || p.Y < min.Y || p.Y > max.Y)
                 {
                     continue;
@@ -435,7 +435,7 @@ public static class WegeStoss
                 {
                     // Hoehe am Punkt (schraege Flaechen, z. B. der Weg zum Steg, steigen an)
                     var summe = d1 + d2 + d3;
-                    yield return (summe == 0 ? MathF.Max(y.X, MathF.Max(y.Y, y.Z)) : ((y.X * d2) + (y.Y * d3) + (y.Z * d1)) / summe, pflaster);
+                    yield return (summe == 0 ? MathF.Max(y.X, MathF.Max(y.Y, y.Z)) : ((y.X * d2) + (y.Y * d3) + (y.Z * d1)) / summe, pflaster, wiese);
                 }
             }
         }
@@ -444,7 +444,7 @@ public static class WegeStoss
         public float? Weg(Vector2 p)
         {
             float? beste = null;
-            foreach (var (y, pflaster) in An(p))
+            foreach (var (y, pflaster, _) in An(p))
             {
                 if (pflaster && y > Oben - StadtSzene.Hoehe.Schicht + 0.0005f && (beste is null || y > beste))
                 {
@@ -463,7 +463,8 @@ public static class WegeStoss
         /// <summary>Liegt am Punkt Weg auf Hoehe <paramref name="y"/> (und keine Strasse)?</summary>
         public bool Eben(Vector2 p, float y) => Weg(p) is { } h && Math.Abs(h - y) < 0.0015f && !Strasse(p);
 
-        /// <summary>Liegt am Punkt eine Strassen-Flaeche (kein Pflaster, nach der Schere auf dem Boden oder an der Rampe)?</summary>
-        public bool Strasse(Vector2 p) => An(p).Any(f => !f.Pflaster && f.Y > StadtSzene.Hoehe.Boden - 0.0005f && f.Y < StadtSzene.Hoehe.Boden + 0.0005f);
+        /// <summary>Liegt am Punkt eine Strassen-Flaeche (kein Pflaster, nach der Schere auf dem Boden oder an der Rampe)? A 1.58.3:
+        /// Wiese (der Park liegt seit Sammelliste 580 auch auf dem Boden) ist keine Strasse.</summary>
+        public bool Strasse(Vector2 p) => An(p).Any(f => !f.Pflaster && !f.Wiese && f.Y > StadtSzene.Hoehe.Boden - 0.0005f && f.Y < StadtSzene.Hoehe.Boden + 0.0005f);
     }
 }

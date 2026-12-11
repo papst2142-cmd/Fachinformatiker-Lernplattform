@@ -31,6 +31,7 @@ public partial class Haupt : Node3D
     private Vector3? _kamZiel;
     private double _zeit;
     private readonly Stopwatch _uhr = Stopwatch.StartNew();
+    private long _logikAb;
     private double _letztes;
     private Messung _laufend = new();
     private readonly List<Messung.Ergebnis> _ergebnisse = [];
@@ -46,6 +47,8 @@ public partial class Haupt : Node3D
 
     public override void _Ready()
     {
+        // Welle A 1.58.0 (Nico P12-777): neue Schranke am Bahnuebergang (hinter dem Gehweg, langer Baum) nur im Godot-Spiel
+        Lernplattform.Core.Spiel.Probe.Bahnuebergang.NeuImProzess();
         // Phase 2: die Zurueck-Taste des Handys beendet Godot nicht selbst (zuerst schliesst sie die Tafel, Haupt.Austausch)
         GetTree().QuitOnGoBack = false;
         if (AustauschStart())
@@ -140,8 +143,9 @@ public partial class Haupt : Node3D
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
         var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
         // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
-        const string? fest = Festzeit.Weihnachten;
-        const Jahreszeit jahreszeit = Jahreszeit.Winter;
+        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit), sonst bleibt es Weihnachten im Winter
+        var fest = BilderprobeFest();
+        var jahreszeit = BilderprobeJahreszeit();
         var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
         _rechnen = Task.Run(() =>
         {
@@ -165,6 +169,18 @@ public partial class Haupt : Node3D
                 if (fertig.WegeStoss.Length > 0)
                 {
                     GD.Print("Wege-Stoss: " + fertig.WegeStoss);
+                }
+                if (fertig.Modelle.Length > 0)
+                {
+                    GD.Print("Modelle: " + fertig.Modelle);
+                }
+                if (fertig.Bodenflicken.Length > 0)
+                {
+                    GD.Print("Bodenflicken: " + fertig.Bodenflicken);
+                }
+                if (fertig.Parks.Length > 0)
+                {
+                    GD.Print("Parks: " + fertig.Parks);
                 }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
@@ -230,6 +246,7 @@ public partial class Haupt : Node3D
         StartAbschnitt("aufgebaut");
         SpielKernStarten();
         SpieltestStarten();
+        BilderprobeStarten();
         LadezeitMerken();
         _status.Text = "";
         NachDemAufbau();
@@ -291,6 +308,7 @@ public partial class Haupt : Node3D
         _bodenMaterialien.UnionWith(bodenTeile);
         var meshes = new ArrayMesh?[d.Netze.Count];
         _netzKnoten = new MeshInstance3D?[d.Netze.Count];
+        _flickenKachel.Clear();
         long dreiecke = 0;
         for (var i = 0; i < d.Netze.Count; i++)
         {
@@ -305,12 +323,18 @@ public partial class Haupt : Node3D
                 var mi = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, Visible = n.Art is 10 or 4 };
                 for (var f = 0; f < flaechenTeile.Length; f++)
                 {
-                    mi.SetSurfaceOverrideMaterial(f, (n.Art is 10 or 20 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
+                    mi.SetSurfaceOverrideMaterial(f, (n.Art is 10 or 20 or 24 ? bodenTeile : stadtTeile)[flaechenTeile[f]]);
                     _teilZahl[flaechenTeile[f]]++;
                 }
                 AddChild(mi);
                 _koerper.Add(mi);
                 _netzKnoten[i] = mi;
+                // A 1.58.2 (Sammelliste 567): Bodenflicken (24) gehoeren zu einem Stadtteil, KachelnAnwenden zeigt sie,
+                // solange dieser nicht geladen ist (dann fehlt sonst der Boden unter seinen Schichten, Loch grau statt Schnee)
+                if (n.Art == 24)
+                {
+                    _flickenKachel[i] = d.Kacheln.FindIndex(k => n.Name == $"kachel:{k.Spalte},{k.Reihe}:flicken");
+                }
             }
         }
         var instanzen = 0;
@@ -370,6 +394,8 @@ public partial class Haupt : Node3D
         var fernMaterial = Material(stadtShader);
         _bodenMaterialien.Add(fernMaterial);
         FernVorbereiten(fernMaterial);
+        // Phase 3 T0: Material fuer alles Bewegte (Haupt.Bewegt.cs)
+        BewegtMaterialMerken((s, t) => Material(s, t));
         GrafikAnwenden();
         VorwaermenStarten();
     }
@@ -415,6 +441,8 @@ public partial class Haupt : Node3D
 
     public override void _Process(double delta)
     {
+        // A 1.58.1 (P12-814 Punkt 1 (1)): Beginn der Spiel-Logik dieses Bilds (Spalte "Logik" im Godot-Bericht)
+        _logikAb = Stopwatch.GetTimestamp();
         LebtSchritt();
         if (UebergabeSchritt())
         {
@@ -437,6 +465,8 @@ public partial class Haupt : Node3D
             _ersteBildMs = Time.GetTicksMsec();
             StartAbschnitt("erstes Stadtbild");
         }
+        // A 1.58.3: in der Bilderprobe fester Takt (bildgleich wiederholbar)
+        delta = BilderprobeTakt(delta);
         _zeit += delta;
         SpieltestSchritt(delta);
         Bewegen((float)delta);
@@ -503,9 +533,9 @@ public partial class Haupt : Node3D
         {
             _laufend.Bild(abstand, gpu, cpu, dreiecke, aufrufe, aufrufeGesamt, schattenAufrufe);
         }
-        BildLogSchritt(jetzt, abstand, cpu, gpu);
+        BildLogSchritt(jetzt, abstand, Stopwatch.GetElapsedTime(_logikAb).TotalMilliseconds, cpu, gpu);
         FotoSchritt();
-        GrafikwegSchritt(jetzt, abstand);
+        GrafikwegSchritt(jetzt, abstand, gpu, cpu, dreiecke, aufrufe);
         if (_messlauf)
         {
             MesslaufSchritt(jetzt);

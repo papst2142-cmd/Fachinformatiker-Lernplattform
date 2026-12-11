@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using Lernplattform.Core.Daten;
 using Lernplattform.Core.Spiel;
+using Lernplattform.Core.Spiel.Probe;
 using Lernplattform.Core.Stadtbau;
 using static Lernplattform.Core.Spiel.SpielDaten;
 
@@ -333,8 +334,22 @@ public static class Aussen
     /// <summary>
     /// W4b (Weisung P12-228 Punkt 2, Nico Frage 2 = a): jede neue Stadt (leere Stadt, Stadt-Datei als neues Projekt) geht
     /// 1 Spielminute je Schritt (Stadt 1 bis A 0.70.0: 2). Die Laufzeiten im Werkzeug rechnen mit dem Wert der Stadt.
+    /// Seit S 0.81.0 (Weisungen P12-747 und P12-753, Nico "C aber 15min"): 13 Spielminuten je 105 Schritte
+    /// (<see cref="SchritteJeMinutenVorgabe"/>; Tag 07:00-20:00 = 15 Minuten reines Gehen), wie Stadt 1 im Spiel.
     /// </summary>
-    public const long MinutenJeSchrittVorgabe = 1;
+    public const long MinutenJeSchrittVorgabe = 13;
+
+    /// <summary>S 0.81.0 (Weisung P12-747): Nenner der Uhr neuer Staedte (<see cref="Gehuhr.NennerSchluessel"/>).</summary>
+    public const long SchritteJeMinutenVorgabe = 105;
+
+    private static readonly AsyncLocal<bool> UhrEineMinute = new();
+
+    /// <summary>Gegenprobe S 0.81.0: neue Staedte bekommen 1 Minute je Schritt ohne Nenner wie bis S 0.80.4 (nur Tests).</summary>
+    public static bool UhrEineMinuteFuerTests
+    {
+        get => UhrEineMinute.Value;
+        set => UhrEineMinute.Value = value;
+    }
 
     private static readonly AsyncLocal<bool> UhrAlt = new();
 
@@ -353,7 +368,13 @@ public static class Aussen
             return uhr;
         }
         var kopie = (PyObjekt)Py.Kopie(u)!;
+        if (UhrEineMinute.Value)
+        {
+            Py.Setzen(kopie, "minuten_je_schritt", 1L);
+            return kopie;
+        }
         Py.Setzen(kopie, "minuten_je_schritt", MinutenJeSchrittVorgabe);
+        Py.Setzen(kopie, Gehuhr.NennerSchluessel, SchritteJeMinutenVorgabe);
         return kopie;
     }
 

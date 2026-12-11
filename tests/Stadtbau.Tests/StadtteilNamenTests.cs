@@ -117,6 +117,8 @@ public class StadtteilNamenTests
     [Fact]
     public void OhneNamen_Format3Und1_MitNamen_Format5Und3()
     {
+        // S 0.81.0: Ziel dieses Tests ist nicht die Uhr; ohne Nenner wie bis S 0.80.4 (Nenner pruefen W4bTests und die Formattests)
+        using var uhr = new UhrEineMinute();
         var ohne = Leer();
         ohne.Speichern(vonHand: true);
         Assert.Contains("\"formatversion\": 3,", File.ReadAllText(ohne.Datei, Encoding.UTF8), StringComparison.Ordinal);
@@ -148,6 +150,8 @@ public class StadtteilNamenTests
     [Fact]
     public void NeueDateien_S0550_GleichDemWerkzeug_UndLesbar()
     {
+        // S 0.81.0: Ziel dieses Tests ist nicht die Uhr; ohne Nenner wie bis S 0.80.4 (Nenner pruefen W4bTests und die Formattests)
+        using var uhr = new UhrEineMinute();
         var p = NeuesProjekt(Daten.NeueAblage());
         var projekt = File.ReadAllBytes(p.Datei);
         var stadt = p.Exportieren(Zeit);

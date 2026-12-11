@@ -142,7 +142,10 @@ public class ArbeitsortFormatTests
         // seit S 0.78.0 gibt es Format 7 (Senke im Gelaende): ohne Senke passt die Nummer nicht, die naechste (8) ist neuer
         var sieben = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 7,", StringComparison.Ordinal))));
         Assert.Contains(sieben.Funde, t => t.Contains("passt aber nicht zum Inhalt", StringComparison.Ordinal));
+        // seit S 0.81.0 gibt es Format 8 (Nenner der Uhr): ohne Nenner passt die Nummer nicht, die naechste (9) ist neuer
         var acht = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 8,", StringComparison.Ordinal))));
-        Assert.Contains(acht.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
+        Assert.Contains(acht.Funde, t => t.Contains("passt aber nicht zum Inhalt", StringComparison.Ordinal));
+        var neun = Assert.Throws<StadtbauFehler>(() => StadtFassung.Lesen(Encoding.UTF8.GetBytes(neu.Replace("\"formatversion\": 2,", "\"formatversion\": 9,", StringComparison.Ordinal))));
+        Assert.Contains(neun.Funde, t => t.Contains("neueren Fassung des Formats", StringComparison.Ordinal));
     }
 }

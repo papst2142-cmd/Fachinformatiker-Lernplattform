@@ -151,6 +151,9 @@ public sealed partial class StadtSzene
     /// <summary>Mittellinien der Strassen (fuer die Autos, Phase 8 W7).</summary>
     public IReadOnlyList<IReadOnlyList<Vector2>> Strassen { get; private init; } = [];
 
+    /// <summary>A 1.57.1 (Sammelliste 530): Gehweg je Seite jeder Strasse (gleiche Reihenfolge wie <see cref="Strassen"/>, 0 = ohne).</summary>
+    public IReadOnlyList<float> StrassenGehweg { get; private init; } = [];
+
     /// <summary>P8-28: Stuecke, deren Fenster an einer Tuer die Wandfarbe bekommen haben (Nummer in <see cref="Stuecke"/>).</summary>
     public IReadOnlyDictionary<int, GrafikModell> Umgefaerbt { get; private init; } = new Dictionary<int, GrafikModell>();
 

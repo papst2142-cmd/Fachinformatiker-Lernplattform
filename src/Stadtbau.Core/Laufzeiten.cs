@@ -111,7 +111,7 @@ public static class Laufzeiten
             for (var j = i + 1; j < orte.Count; j++)
             {
                 var w = stadt.Weg(orte[i].Id, orte[j].Id);
-                var fuss = w is null ? (long?)null : checked(w.Schritte * stadt.MinutenJeSchritt);
+                var fuss = w is null ? (long?)null : stadt.Gehminuten(0, w.Schritte);
                 var hin = fuss is null ? null : spiel?.BusLohntVon(orte[i].Id, orte[j].Id, stadt.Beginn, merker)?.Bus;
                 var zurueck = fuss is null ? null : spiel?.BusLohntVon(orte[j].Id, orte[i].Id, stadt.Beginn, merker)?.Bus;
                 wege.Add(new Weg(orte[i].Id, orte[j].Id, orte[i].Name, orte[j].Name, fuss, hin, zurueck));

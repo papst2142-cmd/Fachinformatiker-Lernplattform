@@ -1,26 +1,24 @@
-Die neue Darstellung des Spiels (Optionen, „Spiel: neue Darstellung (Test)“) ist jetzt ein richtiges Spiel und nicht mehr nur eine Stadt zum Anschauen.
+Mehrere Korrekturen der neuen Darstellung des Spiels. Diese Version enthält auch die Korrektur aus A 1.58.2, die nicht eigens veröffentlicht wurde.
 
-- Du legst deine Spielfigur an oder spielst mit deiner bisherigen Figur und deinem Spielstand weiter; es ist derselbe Spielstand wie im bisherigen Spiel.
-- Die Tafel des Spiels ist da: Aufgaben, Firma, Geschäfte, PC, Reisen und Übersicht wie gewohnt, auf dem PC und auf dem Handy.
-- Oben zeigt eine Kopfzeile Tag und Uhrzeit, dazu Hinweise; Handlungen am Ort (Taste F am PC, runder Knopf am Handy) und das Spiel-Handy mit Karte, Aufgabenliste und Übersicht gehen wie bisher.
-- Kamera wie im bisherigen Spiel: folgt der Figur, Wände vor der Figur werden durchsichtig, Ortsschilder, Karte der Stadt und ein Knopf für die Ich-Sicht.
-- Türen, Innenräume und Aufgaben: du kannst Häuser betreten, mit Personen sprechen, Aufgaben annehmen und erledigen und deine Wohnung einrichten.
-- Die Stadt wird beim ersten Start einmal berechnet und gespeichert; ab dem zweiten Start lädt sie deutlich schneller.
-- Hängt der Grafikweg beim ersten Start (zum Beispiel Vulkan auf manchen Tablets), startet das Spiel jetzt sicher mit OpenGL neu, statt zur App zurückzukehren.
-- Die Android-App ist kleiner (etwa 240 statt 306 MB).
-- Das bisherige Spiel bleibt unverändert; Lernstand und Spielstände bleiben erhalten.
+- Aus A 1.58.2: Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der noch nicht geladenen Stadtteile eine graue Fläche. Jetzt zeigt die neue Darstellung dort den Boden der Jahreszeit, bis der Stadtteil geladen ist.
+- Fest-Gestalten: Auf der Grafikstufe Niedrig waren bisher nur halb so viele Fest-Gestalten unterwegs, zum Beispiel fehlte beim Weihnachtsmann ein Teil der Geschenke. Jetzt sind auf jeder Stufe alle Fest-Gestalten vollständig zu sehen; nur die Autos bleiben auf Niedrig halbiert. Das gilt im bisherigen Spiel und in der neuen Darstellung.
+- Parks liegen in der neuen Darstellung genau auf dem Boden und haben keine sichtbare Kante mehr. Im bisherigen Spiel liegt die Parkfläche flach knapp über dem Boden, ohne Seitenwände.
+- Steht man hinter einer Hauswand, wird sie in der neuen Darstellung in einem gröberen, ruhigeren Muster durchsichtig, und das Spiel läuft dabei flüssiger.
+- Der Zug zeigt in der neuen Darstellung keine flackernden Streifen mehr an den Wagen.
+- Im Problembericht (Optionen, Diagnose) lässt sich ein sehr langer Bericht jetzt ohne Wartezeit öffnen und flüssig rollen.
+- Lernstand und Spielstände bleiben erhalten.
 
 ### Herunterladen
 
-**Fachinformatiker Lernplattform A 1.57.0**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
+**Fachinformatiker Lernplattform A 1.58.3**: privates Lernprogramm für die Ausbildung Fachinformatiker/in (Alphaversion „A“). Copyright Nico H, alle Rechte vorbehalten (siehe `LICENSE.txt`).
 
 ## Welche Datei für welches Gerät?
 
 - **Windows:** `Fachinformatiker-Lernplattform-win-Setup.exe` herunterladen und starten. Das Programm ist nicht digital signiert. Erscheint „Der Computer wurde durch Windows geschützt“, auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.
-- **Linux:** `Fachinformatiker-Lernplattform-A-1.57.0-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
-- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.57.0-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
-- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.57.0-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
-- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.57.0-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **Linux:** `Fachinformatiker-Lernplattform-A-1.58.3-AppImage.tar.gz` herunterladen und entpacken, dann `Fachinformatiker-Lernplattform.AppImage` doppelklicken. Die einzelne Datei `Fachinformatiker-Lernplattform.AppImage` braucht das Update im Programm; lädst du sie direkt, fehlt ihr das Recht „Als Programm ausführen“.
+- **Android** (64-Bit, arm64-v8a): `Fachinformatiker-Lernplattform-A-1.58.3-android-arm64.apk` am Handy herunterladen und öffnen. Android fragt, ob der Browser Apps installieren darf.
+- **macOS mit Apple-Chip (M1 bis M4):** `Fachinformatiker-Lernplattform-A-1.58.3-osx-arm64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
+- **macOS mit Intel-Prozessor (macOS 14 oder neuer):** `Fachinformatiker-Lernplattform-A-1.58.3-osx-x64.pkg`. Nicht signiert: nach dem ersten Öffnen unter „Systemeinstellungen“ → „Datenschutz & Sicherheit“ „Dennoch öffnen“ wählen. Neue Versionen kommen danach über das Update im Programm („Optionen“ → „Updates“).
 - Die übrigen Dateien (`.nupkg`, `RELEASES…`, `releases.*.json`) braucht das Update im Programm. Lizenzen der Fremdbestandteile: `THIRD_PARTY_NOTICES.txt` (Übersicht) und `THIRD_PARTY_LICENSES.txt` (volle Texte).
 
 ## Prüfsummen (SHA-256)

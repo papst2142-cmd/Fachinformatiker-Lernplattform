@@ -73,6 +73,12 @@ public sealed class KameraFuehrung
     /// <summary>Draussen gilt die feste Kamera (wie <c>StadtFlaeche.KameraFest</c>).</summary>
     public bool Fest => !Spiel.ImInnenraum;
 
+    /// <summary>
+    /// Der Bus faehrt die Figur (Zeitraffer "Mit dem Bus" oder Mitfahrt; setzt Haupt.Bewegt.cs je Bild): Ich-Sicht gesperrt wie in der
+    /// App (<c>_ich.Takt(..., _busMitFigur)</c>, Wunsch P3-B).
+    /// </summary>
+    public bool BusFaehrtFigur { get; set; }
+
     /// <summary>In der Ich-Sicht oder auf dem Weg hinein (oder pausiert, z. B. beim Sitzen).</summary>
     public bool IchAn => SpielKamera.ImIch(Aktuell) || _ich.Pausiert;
 
@@ -400,7 +406,7 @@ public sealed class KameraFuehrung
                 kamera.ZielY += (Spiel.Szene.BodenHoehe(Spiel.FigurX, Spiel.FigurZ) - kamera.ZielY) * k;
             }
         }
-        _ich.Takt(kamera, Spiel, (float)dt);
+        _ich.Takt(kamera, Spiel, (float)dt, BusFaehrtFigur);
         if (kamera.Ich != _ichWarAn)
         {
             _ichWarAn = kamera.Ich;
@@ -431,7 +437,7 @@ public sealed class KameraFuehrung
     {
         Matrix4x4.Invert(k.Sicht, out var welt);
         return new Lage(new Vector3(welt.M41, welt.M42, welt.M43), new Vector3(welt.M11, welt.M12, welt.M13), new Vector3(welt.M21, welt.M22, welt.M23),
-            new Vector3(welt.M31, welt.M32, welt.M33), k.SichtfeldJetzt(seiten), k.Nah, k.Versatz * (1f - k.IchAnteil));
+            new Vector3(welt.M31, welt.M32, welt.M33), k.SichtfeldJetzt(seiten), k.Nah, k.Versatz * (1f - k.IchAnteilBild));
     }
 
     /// <summary>

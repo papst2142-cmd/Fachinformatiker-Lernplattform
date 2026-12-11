@@ -128,7 +128,7 @@ public partial class Haupt
             foreach (var m in _materialien)
             {
                 var teil = _g.OhneTeile || !_matTeil.TryGetValue(m, out var t) ? 0 : t;
-                var basis = ShaderFuer(_instanzMaterialien.Contains(m), teil);
+                var basis = ShaderFuer(_instanzMaterialien.Contains(m), teil, _bewegtMaterialien.Contains(m));
                 var soll = v3 ? Licht(basis) : basis;
                 if (!v3 && _g.ShaderProbe > 0)
                 {
@@ -182,6 +182,10 @@ public partial class Haupt
         GD.Print("Grafik: " + _g.Zeile());
     }
 
+    private static readonly StringName NameHell = "uHell", NameTag = "uTag", NameTonR = "uTonR", NameTonG = "uTonG", NameTonB = "uTonB",
+        NameNacht = "uNacht", NameDunst = "uDunst", NameDunstVon = "uDunstVon", NameDunstBis = "uDunstBis", NameDunstR = "uDunstR",
+        NameDunstG = "uDunstG", NameDunstB = "uDunstB", NameSonneStaerke = "uSonneStaerke";
+
     /// <summary>Licht je Variante (V1 wie das Spiel im dunklen Design, V2/V3 wie gezeichnet) und Sonnenstaerke in V3.</summary>
     private void LichtSetzen()
     {
@@ -190,7 +194,8 @@ public partial class Haupt
         {
             return;
         }
-        var l = _d.LichtUm(_minute);
+        // P3 (P12-790 C2 = a): im Spiel nach der Spieluhr (Haupt.Bewegt.cs, LichtUhr), sonst Knopf/Messlauf (_minute)
+        var l = _lichtSpiel ?? _d.LichtUm(_minute);
         var himmel = new Color(l[5], l[6], l[7]);
         // GP-08 Fund V2/V3-2: V3 nimmt die Abdunklung je Flaeche von V1 (Gehweg erkennbar), nur Godot-Merkmale dazu
         var v1 = _g.Variante != 2;
@@ -199,21 +204,22 @@ public partial class Haupt
         // von Tageslicht.Tag (0,73/0,85/0,95) gemischt, nicht mehr mit dem Hintergrund der Farbwelt (GP-31 F1)
         var tagAnteil = Math.Clamp((l[0] - 0.42f) / 0.58f, 0f, 1f);
         var hv = himmel.Lerp(HimmelTag, tagAnteil);
+        // A 1.58.1 (P12-814 Punkt 1 (2)): Namen einmal angelegt (StringName); vorher legte jeder Aufruf aus dem Text einen neuen an
         foreach (var m in _materialien)
         {
-            m.SetShaderParameter("uHell", (v1 ? DunkelFaktor : 1f) * l[0]);
-            m.SetShaderParameter("uTag", l[0]);
-            m.SetShaderParameter("uTonR", l[1]);
-            m.SetShaderParameter("uTonG", l[2]);
-            m.SetShaderParameter("uTonB", l[3]);
-            m.SetShaderParameter("uNacht", l[4]);
-            m.SetShaderParameter("uDunst", dunst ? DunstStaerke : 0f);
-            m.SetShaderParameter("uDunstVon", DunstVon);
-            m.SetShaderParameter("uDunstBis", DunstBis);
-            m.SetShaderParameter("uDunstR", hv.R);
-            m.SetShaderParameter("uDunstG", hv.G);
-            m.SetShaderParameter("uDunstB", hv.B);
-            m.SetShaderParameter("uSonneStaerke", 0.45f * tagAnteil);
+            m.SetShaderParameter(NameHell, (v1 ? DunkelFaktor : 1f) * l[0]);
+            m.SetShaderParameter(NameTag, l[0]);
+            m.SetShaderParameter(NameTonR, l[1]);
+            m.SetShaderParameter(NameTonG, l[2]);
+            m.SetShaderParameter(NameTonB, l[3]);
+            m.SetShaderParameter(NameNacht, l[4]);
+            m.SetShaderParameter(NameDunst, dunst ? DunstStaerke : 0f);
+            m.SetShaderParameter(NameDunstVon, DunstVon);
+            m.SetShaderParameter(NameDunstBis, DunstBis);
+            m.SetShaderParameter(NameDunstR, hv.R);
+            m.SetShaderParameter(NameDunstG, hv.G);
+            m.SetShaderParameter(NameDunstB, hv.B);
+            m.SetShaderParameter(NameSonneStaerke, 0.45f * tagAnteil);
         }
         // Leuchten nur nachts: am Tag ist der Schnee so hell wie eine Lampe (ohne HDR-Lampen wuerde alles leuchten)
         _umgebung.Environment.GlowEnabled = _g.Variante == 3 && _g.Leuchten && l[4] > 0.5f;

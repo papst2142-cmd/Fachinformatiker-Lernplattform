@@ -38,7 +38,7 @@ public sealed class DiagnoseTeil
     }
 
     private readonly Func<bool, bool> _ergebnis;
-    private readonly TextBox _bericht;
+    private readonly BerichtAnzeige _bericht;
     private readonly ToggleSwitch _messung;
     private readonly TextBlock _messZustand;
     private readonly TextBlock? _haengerZustand;
@@ -53,14 +53,8 @@ public sealed class DiagnoseTeil
     {
         _ergebnis = ergebnis;
         var panel = new StackPanel { Spacing = 10 };
-        _bericht = new TextBox
-        {
-            IsReadOnly = true,
-            TextWrapping = TextWrapping.Wrap,
-            AcceptsReturn = true,
-            MaxHeight = 320,
-            FontFamily = Festbreite.Schrift,   // Sammelliste 521: mitgelieferte Schrift statt Systemname "monospace"
-        }.Farbe(TextBox.ForegroundProperty, "Pinsel.text").Farbe(TextBox.BackgroundProperty, "Pinsel.card_alt");
+        // A 1.58.3 (Sammelliste 582): Zeilen-Liste statt Nur-Lese-Feld, legt nur die sichtbaren Zeilen aus (BerichtAnzeige)
+        _bericht = new BerichtAnzeige();
         Avalonia.Automation.AutomationProperties.SetName(_bericht, DiagnoseTexte.Titel);
         _messung = new ToggleSwitch
         {

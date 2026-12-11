@@ -138,6 +138,8 @@ public class LaufzeitenTests
     [InlineData(true)]
     public void NicosTeststadt_JederWeg_WerkzeugGleichSpiel_BeideRichtungen(bool rc)
     {
+        // S 0.81.0: wie damals mit 1 Minute je Schritt; die neue Uhr prueft NicosTeststadt_NeueUhr_WerkzeugGleichSpiel
+        using var uhr = new UhrEineMinute();
         var st = (rc ? Rc() : NicoMitBus()).Stand();
         var wege = Laufzeiten.Rechnen(st, D.Inhalt, D.Grafik);
         var spiel = SpielZu(st);
@@ -210,6 +212,8 @@ public class LaufzeitenTests
     [InlineData(true)]
     public void NicosTeststadt_DreiStichproben_UhrImSpielGleichDerKarte(bool rc)
     {
+        // S 0.81.0: wie damals mit 1 Minute je Schritt; die neue Uhr prueft NicosTeststadt_NeueUhr_WerkzeugGleichSpiel
+        using var uhr = new UhrEineMinute();
         var st = (rc ? Rc() : NicoMitBus()).Stand();
         var wege = Laufzeiten.Rechnen(st, D.Inhalt, D.Grafik);
         // ein neuer Spielstand wie im Spiel (Tag 1, 7:00 Uhr zu Hause; frei sind Zuhause, Bitweiche, Bahnhof, Moebelhaus, Elektromarkt)
@@ -300,5 +304,66 @@ public class LaufzeitenTests
         Assert.Empty(Laufzeiten.Pruefen([new Laufzeiten.Weg("a", "b", "A", "B", 120, 50, 50)], TorEingangTests.Nico().AussenStand));
         var f = Assert.Single(Laufzeiten.Pruefen([new Laufzeiten.Weg("a", "b", "A", "B", 120, 70, 65)], TorEingangTests.Nico().AussenStand));
         Assert.EndsWith("zu Fuß 120 Minuten, mit dem Bus hin 70 Minuten, zurück 65 Minuten.", f.Text, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// S 0.81.0 (Weisungen P12-747 und P12-753): Nicos Teststadt mit der neuen Uhr (13 Minuten je 105 Schritte). Die Karte rechnet
+    /// jeden Weg ab Tagesbeginn (0 Schritte vorher) und gleicht dort dem Spiel in beiden Richtungen (zu Fuss und Bus); im Spiel
+    /// kostet jeder Weg den Zuwachs der Tagessumme (ohne Drift), die Uhr springt also genau um
+    /// <c>Gehminuten(Schritte heute, Schritte des Wegs)</c>; die Karte weicht davon hoechstens um eine Minute ab (Rundung).
+    /// </summary>
+    [Fact]
+    public void NicosTeststadt_NeueUhr_WerkzeugGleichSpiel()
+    {
+        var st = NicoMitBus().Stand();
+        var wege = Laufzeiten.Rechnen(st, D.Inhalt, D.Grafik);
+        var stadt = st.StadtFuer(st.MitKarte(D.Inhalt));
+        var ablauf = new Spielablauf(stadt.Inhalt);
+        ablauf.Profil("Probe", new PyObjekt { { "haut", "hell" }, { "frisur", "kurz" }, { "haarfarbe", "braun" }, { "oberteil", "cyan" }, { "kreis", "cyan" } }, Ereignisse.Normal);
+        var spiel = new StadtSpiel(stadt, ablauf, Ansicht3D.MitGebaeuden(D.Grafik, st), st.Innenraeume);
+        Assert.Equal((13, 105), (spiel.Stadt.MinutenJeSchritt, spiel.Stadt.SchritteJeMinuten));
+        // Karte gleich dem Spiel wie in NicosTeststadt_JederWeg_WerkzeugGleichSpiel (Probestand: alle Orte frei)
+        var probe = SpielZu(st);
+        foreach (var w in wege)
+        {
+            var schritte = spiel.Stadt.Weg(w.Von, w.Nach)!.Schritte;
+            Assert.Equal(schritte * 13 / 105, w.Minuten);
+            Assert.Equal(probe.MinutenVon(w.Von, w.Nach), w.Minuten);
+            Assert.Equal(probe.BusLohntVon(w.Von, w.Nach, probe.Stadt.Beginn)?.Bus, w.BusHin);
+            Assert.Equal(probe.BusLohntVon(w.Nach, w.Von, probe.Stadt.Beginn)?.Bus, w.BusZurueck);
+            // Weisung P12-763 Frage 1 = b: entschieden in Bruchteilen, angezeigt in ganzen Minuten (nie mehr als zu Fuss)
+            Assert.True(w.BusHin is null || w.BusHin <= w.Minuten);
+            Assert.True(w.BusZurueck is null || w.BusZurueck <= w.Minuten);
+        }
+        // Weisung P12-763: der Bus lohnt bei denselben Wegen wie mit 1 Minute je Schritt (in beide Richtungen)
+        List<Laufzeiten.Weg> alt;
+        using (new UhrEineMinute())
+        {
+            alt = Laufzeiten.Rechnen(NicoMitBus().Stand(), D.Inhalt, D.Grafik);
+        }
+        static string Bus(IEnumerable<Laufzeiten.Weg> l) =>
+            string.Join(" ", l.Select(w => $"{w.Von}-{w.Nach}:{(w.BusHin is null ? 0 : 1)}{(w.BusZurueck is null ? 0 : 1)}").Order(StringComparer.Ordinal));
+        Assert.Contains(alt, w => w.Bus is not null);
+        Assert.Equal(Bus(alt), Bus(wege));
+        // im Spiel: drei Wege zu Fuss nacheinander, die Uhr springt um den Zuwachs der Tagessumme
+        string[] frei = ["zuhause", "bitweiche", "talheim", "moebelhaus", "elektromarkt"];
+        for (var schritt = 0; schritt < 3; schritt++)
+        {
+            var von = spiel.Jetzt.Ort;
+            var ziel = frei.Where(o => o != von).ToList()[schritt % 4];
+            var vorher = spiel.Jetzt.Uhr;
+            var heute = spiel.Stadt.SchritteHeute(spiel.Ablauf.Stand);
+            var weg = spiel.Stadt.Weg(von, ziel)!.Schritte;
+            var karte = wege.Single(w => w.Von == von && w.Nach == ziel || w.Von == ziel && w.Nach == von).Minuten!.Value;
+            Assert.Equal(StadtGrund.Ok, spiel.GeheZu(ziel));
+            spiel.SofortAnkommen();
+            Assert.Equal(spiel.Stadt.Gehminuten(heute, weg), spiel.Jetzt.Uhr - vorher);
+            Assert.Equal((heute + weg) * 13 / 105, spiel.Jetzt.Uhr - spiel.Stadt.Beginn);
+            Assert.InRange(spiel.Jetzt.Uhr - vorher - karte, 0, 1);
+            if (heute == 0)
+            {
+                Assert.Equal(karte, spiel.Jetzt.Uhr - vorher);
+            }
+        }
     }
 }

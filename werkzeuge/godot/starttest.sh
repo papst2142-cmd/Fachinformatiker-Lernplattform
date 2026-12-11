@@ -23,7 +23,7 @@ runde() { # $1 Name
 }
 runde runde1
 runde runde2
-grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
+grep -hE "GRAFIKWEG|AUSTAUSCH|Stadt gerechnet|^Schere|Abgesenkt|Tuerplatten|Tuerwege|Wege-Stoss|Modelle:|Bodenflicken:|Parks:|Laden \(ms\)|STADT_FEHLER|ERROR" "$aus"/runde*.log | cut -c1-400
 echo "== grafikweg.json"; cat "$a/grafikweg.json"; echo; echo "== rueckgabe.json"; cat "$a/rueckgabe.json"; echo
 echo "== Netze: $(wc -l < "$aus/pruefsummen.txt" 2>/dev/null)"
 python3 -I - "$a" "$aus" <<'PY'
@@ -52,7 +52,23 @@ print("Tuerwege: " + ("Tueren %s, mit Fehler %s, Pflasterstuecke am Boden %s" % 
 ws = re.findall(r"Wege-Stoss: Stossstellen (\d+) \(.*?\), mit Strich (\d+), Spalt (\d+), Stufe (\d+), Luecke (\d+), Loch (\d+)", r2)
 wegestoss_ok = bool(ws) and int(ws[-1][0]) > 0 and ws[-1][1:] == ("0", "0", "0", "0", "0")
 print("Wege-Stoss: " + ("Stossstellen %s, mit Strich %s, Spalt %s, Stufe %s, Luecke %s, Loch %s" % ws[-1] if ws else "keine Zeile"))
-ok = schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
+# A 1.57.1 (Sammelliste 561, Geschenk schwebt): kein Dreieck eines Modells wird als Schicht geschnitten (Herkunft statt
+# Hoehe); Gegenprobe Schere.HerkunftAltFuerProbe (geschnitten > 0)
+mo = re.findall(r"Modelle: im Band (\d+), geschnitten (\d+)", r2)
+modelle_ok = bool(mo) and int(mo[-1][0]) > 0 and mo[-1][1] == "0"
+print("Modelle: " + ("im Band %s, geschnitten %s" % mo[-1] if mo else "keine Zeile"))
+# A 1.58.2 (Sammelliste 567, graue Flaeche neben der Weihnachtsbahn): je Stadtteil ein Flicken fuer das Loch im Boden unter
+# seinen Schichten, gezeigt solange der Stadtteil nicht geladen ist; Flaeche der Flicken = Flaeche des Lochs (auf 0,01 m2,
+# beide Zahlen sind auf zwei Stellen gerundet); Gegenprobe Schere.FlickenAltFuerProbe (Flicken 0)
+bf = re.findall(r"Bodenflicken: Stadtteile (\d+), Loch ([\d.]+) m2, Flicken ([\d.]+) m2", r2)
+flicken_ok = bool(bf) and int(bf[-1][0]) > 0 and float(bf[-1][1]) > 0 and abs(float(bf[-1][1]) - float(bf[-1][2])) <= 0.01
+print("Bodenflicken: " + ("Stadtteile %s, Loch %s m2, Flicken %s m2" % bf[-1] if bf else "keine Zeile"))
+# A 1.58.3 (Sammelliste 580, Parks nicht eingelassen): jede Parkflaeche genau auf dem Boden, keine Seite; Gegenprobe
+# Schere.ParkAltFuerProbe (ueber dem Boden > 0)
+pk = re.findall(r"Parks: Parks (\d+), Flaechenstuecke (\d+), ueber dem Boden (\d+), Seiten (\d+)", r2)
+parks_ok = bool(pk) and int(pk[-1][0]) > 0 and int(pk[-1][1]) > 0 and pk[-1][2:] == ("0", "0")
+print("Parks: " + ("Parks %s, Flaechenstuecke %s, ueber dem Boden %s, Seiten %s" % pk[-1] if pk else "keine Zeile"))
+ok = parks_ok and flicken_ok and modelle_ok and schere_ok and tuerplatten_ok and tuerwege_ok and wegestoss_ok and (g["weg"] in ("opengl", "vulkan") and g["laeuft"] == "" and g["opengl"] is not None and g["vulkan"] is not None
       and r is not None and r["weg"] == g["weg"] and "plan=Spielen" in r2 and "plan=Messen" not in r2
       and os.path.exists(os.path.join(aus, "pruefsummen.txt")))
 print(f"Weg {g['weg']}, OpenGL {g['opengl']}, Vulkan {g['vulkan']}; Runde 2 ohne Messung: {'plan=Spielen' in r2}")

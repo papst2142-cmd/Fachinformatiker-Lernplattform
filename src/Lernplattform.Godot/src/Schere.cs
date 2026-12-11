@@ -13,6 +13,10 @@
 //    nimmt ihre Hoehe aus den neuen Schichten (Schichten.Oben).
 // 6. GP-72/GP-76: Stuecke auf Gehweghoehe je Kachel vereint, Bordsteinkante nur am echten Rand, Fuge unter Naehten; kleine
 //    Sockel ohne Pflaster ganz auf dem Gehweg (Laternenfuss) auf Gehweghoehe statt auf den Boden.
+// 7. A 1.57.1 (Sammelliste 561, Weisung P12-746): Herkunft statt Hoehe. Dreiecke eines Modells (CC0-Stuecke und eigene
+//    Formen, z. B. Fest-Geschenke, Schneeballhaufen, Fuesse von Fest-Laterne und Schneemann) sind nie Schicht oder Schicht-Kante,
+//    auch wenn sie im Hoehenband liegen; sie bleiben ganz und kommen als Ding mit der Schicht darunter herunter. Vorher
+//    entfielen ihre niedrigen Seiten, ihre niedrigen Oberseiten kamen flach auf den Boden (Geschenk schwebt, GP-86).
 // Netze der Engine bleiben unveraendert (das Spiel der App zeichnet weiter wie heute); StadtRechnen ersetzt im Godot-Teil Boden
 // und Stadtteile durch die Ergebnisse.
 using System.Numerics;
@@ -57,6 +61,15 @@ public static class Schere
     private static bool WegHoch(float y, Vector3 farbe, bool schraeg = false) =>
         ((schraeg && !WegAltFuerProbe) || !Bleibt(y)) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
 
+    /// <summary>A 1.58.3 Gegenprobe der Pruefzeile "Parks" (Sammelliste 580): Park bleibt auf seiner Hoehe wie bis A 1.58.2.</summary>
+    public static bool ParkAltFuerProbe { get; set; }
+
+    /// <summary>A 1.58.3: Marke der Wiese (Boden, Park; im Winter Schnee auf der Wiese) in der Farbe.</summary>
+    private static readonly int WieseMarke = Texturen.Schicht("acg_Grass004");
+
+    /// <summary>A 1.58.3: Wiese (Park auf Bodenhoehe ist keine Strasse, auch ohne Pflaster).</summary>
+    internal static bool Wiese(Vector3 farbe) => farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == WieseMarke;
+
     /// <summary>Pflaster (Marke 10 in der Farbe: Gehweg, Fusswege, Tuerwege).</summary>
     internal static bool Pflaster(Vector3 farbe) => farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
 
@@ -71,7 +84,10 @@ public static class Schere
         return Math.Max(ya, Math.Max(yb, yc)) - Math.Min(ya, Math.Min(yb, yc)) > 1e-5f;
     }
 
-    private static float Ziel(float y) => Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
+    /// <summary>Neue Hoehe einer flachen Schicht. A 1.58.3 (Sammelliste 580, Nico: Parks exakt auf Hoehe des normalen Bodens):
+    /// der Park (Hoehe Park mit Marke der Wiese) kommt genau auf den Boden (der Boden darunter ist schon weggeschnitten); andere
+    /// Flaechen auf derselben Hoehe (z. B. graue Stuecke an den Tueren) sowie Ufer und Wasser bleiben.</summary>
+    private static float Ziel(float y, Vector3 farbe) => !ParkAltFuerProbe && Math.Abs(y - StadtSzene.Hoehe.Park) < 0.0003f && Wiese(farbe) ? BodenY : Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
 
     internal readonly record struct Dreieck(int A, int B, int C, float Y, Vector2 P0, Vector2 P1, Vector2 P2, Vector2 Min, Vector2 Max);
 
@@ -84,17 +100,37 @@ public static class Schere
     {
         public int Dinge, Abgesenkt;
 
+        /// <summary>A 1.57.1: Dreiecke von Modellen im Hoehenband der Schichten (gefunden in den Stadtteilen) und davon die, die
+        /// als Schicht oder Schicht-Kante behandelt wurden (geschnitten, flach gelegt oder weggelassen; soll 0).</summary>
+        public long ModellBand, ModellGeschnitten;
+
+        /// <summary>A 1.57.1: je Modell (Name) die geschnittenen Dreiecke (nur fuer die Pruefzeile und die Meldung).</summary>
+        public readonly Dictionary<string, long> GeschnittenJeModell = new(StringComparer.Ordinal);
+
         /// <summary>Je Fassung alle Dinge: Mitte des Fusses und Unterkante nach dem Absenken.</summary>
         public readonly Dictionary<int, List<(Vector2 Fuss, float Unten)>> Fuesse = new() { [12] = [], [13] = [] };
+
+        /// <summary>A 1.58.2 (Sammelliste 567): je Stadtteil (Nummer seines Netzes ohne Kleingruen) das Stueck Boden, das die
+        /// Schere unter seinen Schichten weggenommen hat (<see cref="BodenFlicken"/>).</summary>
+        public readonly List<Ergebnis> Flicken = [];
+
+        /// <summary>A 1.58.2: Flaeche des weggenommenen Bodens (oberste flache Bodenplatte) und Flaeche aller Flicken.</summary>
+        public double LochFlaeche, FlickenFlaeche;
     }
+
+    /// <summary>A 1.58.2 Gegenprobe der Pruefzeile "Bodenflicken": keine Flicken (wie bis A 1.58.1; nicht geladene Stadtteile
+    /// zeigen dann das Loch im Boden, Sammelliste 567).</summary>
+    public static bool FlickenAltFuerProbe { get; set; }
 
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
     private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
-        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y);
+        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y, farbe);
 
     public static (List<Ergebnis> Netze, Schichten Schichten, Zaehlung Zaehlung) Bauen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze,
-        bool stellen, Action<string>? zeile)
+        bool stellen, Action<string>? zeile, Modelle? modelle = null)
     {
+        // A 1.57.1: ohne Modell-Liste (Gegenprobe HerkunftAltFuerProbe) wie bis A 1.57.0 nur nach Hoehe
+        var herkunft = HerkunftAltFuerProbe ? null : modelle;
         // Decken aller Stadtteile je Fassung (12 mit Kleingruen, 13 ohne), auch ueber Kachelgrenzen. Jeder Stadtteil wird nur
         // mit den Decken seiner Fassung geschnitten, der Boden (beiden gemeinsam) nur mit denen ohne Kleingruen: sonst fehlte
         // ohne Kleingruen der Boden unter den Kleingruen-Flaechen (Fund 08.12., 18 Loecher)
@@ -102,6 +138,8 @@ public static class Schere
         var schichten = new Dictionary<int, List<(Dreieck D, float NeuY)>> { [12] = [], [13] = [] };
         var sockelAnwaerter = new Dictionary<int, List<(Dreieck D, Vector3 Farbe)>> { [12] = [], [13] = [] };
         var gleisbett = new List<(Vector2, Vector2, Vector2)>();
+        // A 1.58.2 (Sammelliste 567): Decken je Stadtteil (Netz ohne Kleingruen) fuer die Bodenflicken
+        var deckenJeNetz = new Dictionary<int, List<Dreieck>>();
         var indizes = new uint[netze.Count][];
         for (var n = 0; n < netze.Count; n++)
         {
@@ -115,7 +153,20 @@ public static class Schere
             {
                 foreach (var d in Flache(e, ix, DeckeVon, DeckeBis))
                 {
+                    if (herkunft?.Enthaelt(e, d.A, d.B, d.C) == true)
+                    {
+                        // A 1.57.1: Oberseite eines Modells ist keine Decke (schnitte sonst ein Loch in die Schicht darunter)
+                        continue;
+                    }
                     decken[art].Add(d);
+                    if (art == 13)
+                    {
+                        if (!deckenJeNetz.TryGetValue(n, out var jeNetz))
+                        {
+                            deckenJeNetz[n] = jeNetz = [];
+                        }
+                        jeNetz.Add(d);
+                    }
                     if (!Pflaster(Farbe(e, d.A)) && d.Y > GehwegY + 0.0005f && !Bleibt(d.Y) && !Schraeg(e, d.A, d.B, d.C))
                     {
                         sockelAnwaerter[art].Add((d, Farbe(e, d.A)));
@@ -187,7 +238,7 @@ public static class Schere
             var ix = indizes[n];
             var z = teilZaehlung[k] = new Zaehlung();
             var r = art == 10 ? BodenSchneiden(e, ix, gitter[13])
-                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art]);
+                : StadtteilSchneiden(e, ix, gitter[art], stellen ? stellHoehen[art] : null, z, z.Fuesse[art], herkunft, modelle);
             ergebnisse[k] = new Ergebnis(n, r.Ecken, r.Indizes);
             if (DingeDatei is not null)
             {
@@ -204,12 +255,28 @@ public static class Schere
         {
             zaehlung.Dinge += z.Dinge;
             zaehlung.Abgesenkt += z.Abgesenkt;
+            zaehlung.ModellBand += z.ModellBand;
+            zaehlung.ModellGeschnitten += z.ModellGeschnitten;
+            foreach (var (name, zahl) in z.GeschnittenJeModell)
+            {
+                zaehlung.GeschnittenJeModell[name] = zaehlung.GeschnittenJeModell.GetValueOrDefault(name) + zahl;
+            }
             zaehlung.Fuesse[12].AddRange(z.Fuesse[12]);
             zaehlung.Fuesse[13].AddRange(z.Fuesse[13]);
         }
+        if (!FlickenAltFuerProbe)
+        {
+            for (var n = 0; n < netze.Count; n++)
+            {
+                if (netze[n].Art == 10)
+                {
+                    BodenFlicken(netze[n].Ecken, indizes[n], deckenJeNetz, zaehlung);
+                }
+            }
+        }
         var aus = ergebnisse.ToList();
         long vorher = arbeit.Sum(n => (long)indizes[n].Length / 3), nachher = aus.Sum(r => (long)r.Indizes.Length / 3);
-        zeile?.Invoke($"Schere: {aus.Count} Netze, Dreiecke vorher {vorher}, nachher {nachher}, Decken mit Kleingruen {decken[12].Count}, ohne {decken[13].Count}, Dinge {zaehlung.Dinge}, davon abgesenkt {zaehlung.Abgesenkt}");
+        zeile?.Invoke($"Schere: {aus.Count} Netze, Dreiecke vorher {vorher}, nachher {nachher}, Decken mit Kleingruen {decken[12].Count}, ohne {decken[13].Count}, Dinge {zaehlung.Dinge}, davon abgesenkt {zaehlung.Abgesenkt}, Modell-Dreiecke im Band {zaehlung.ModellBand}, davon geschnitten {zaehlung.ModellGeschnitten}");
         return (aus, stellHoehen[13], zaehlung);
     }
 
@@ -381,10 +448,74 @@ public static class Schere
         return o.Fertig();
     }
 
+    /// <summary>
+    /// A 1.58.2 (Sammelliste 567, Weisung P12-822): der Boden verliert unter jeder flachen Schicht sein Stueck (BodenSchneiden).
+    /// Ist ein Stadtteil nicht geladen (weiter als <c>Ladeplan.NahWeg</c> von der Figur, die Kamera kann dorthin schauen), fehlen
+    /// seine Schichten, der Boden darunter aber auch: man sah durch das Loch (graue Flaeche am Park der Weihnachtsbahn). Die App
+    /// schneidet nie und zeigt dort den Boden. Darum je Stadtteil der Flicken = oberste flache Bodenplatte geschnitten mit den
+    /// Decken dieses Stadtteils, gleiche Hoehe und Farbe wie der Boden; der Godot-Teil zeigt ihn nur, solange der Stadtteil
+    /// nicht geladen ist (Haupt.Kacheln). Untere Platten liegen ganz unter der obersten (BodenSchneiden), die oberste ist ohne
+    /// Luecke: so deckt der Flicken genau das Loch (Pruefzeile "Bodenflicken": Loch = Flicken).
+    /// </summary>
+    private static void BodenFlicken(float[] e, uint[] ix, Dictionary<int, List<Dreieck>> deckenJeNetz, Zaehlung zaehlung)
+    {
+        var gruppen = new Dictionary<(int Y, Vector3 F), List<Dreieck>>();
+        for (var t = 0; t < ix.Length; t += 3)
+        {
+            int a = (int)ix[t], b = (int)ix[t + 1], c = (int)ix[t + 2];
+            if (IstFlach(e, a, b, c, -0.0005f, BodenY + 0.0005f, out var y) && Farbe(e, a) == Farbe(e, b) && Farbe(e, a) == Farbe(e, c))
+            {
+                var schluessel = ((int)MathF.Round(y * 2000f), Farbe(e, a));
+                if (!gruppen.TryGetValue(schluessel, out var l))
+                {
+                    gruppen[schluessel] = l = [];
+                }
+                l.Add(Neu(e, a, b, c, y));
+            }
+        }
+        if (gruppen.Count == 0)
+        {
+            return;
+        }
+        // nur die oberste Platte (die untere liegt in der Stadt ganz darunter und entfaellt dort, BodenSchneiden)
+        var oben = gruppen.Keys.Max(k => k.Y);
+        foreach (var ((_, farbe), liste) in gruppen.Where(g => g.Key.Y == oben))
+        {
+            var y = liste[0].Y;
+            var gitter = new Gitter(liste);
+            foreach (var (netz, decken) in deckenJeNetz.OrderBy(x => x.Key))
+            {
+                var unter = new HashSet<Dreieck>();
+                foreach (var d in decken)
+                {
+                    unter.UnionWith(gitter.Ueber(d, _ => true));
+                }
+                if (unter.Count == 0)
+                {
+                    continue;
+                }
+                var o = new Ausgabe();
+                var neu = o.Schnitt([.. unter], decken, y, farbe);
+                if (neu.Count == 0)
+                {
+                    continue;
+                }
+                var (fe, fi) = o.Fertig();
+                zaehlung.Flicken.Add(new Ergebnis(netz, fe, fi));
+                zaehlung.FlickenFlaeche += neu.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+            }
+            // Loch = Flaeche der Platte minus Flaeche der Platte nach dem Schneiden mit allen Decken (gleiche Rechnung wie
+            // BodenSchneiden, ohne die untere Platte)
+            var alle = new Gitter([.. deckenJeNetz.Values.SelectMany(x => x)]);
+            var rest = new Ausgabe().MinusGruppe(liste, [.. liste.SelectMany(d => alle.Ueber(d, _ => true)).Distinct()], y, farbe);
+            zaehlung.LochFlaeche += liste.Sum(d => Math.Abs((double)Flaeche(d.P0, d.P1, d.P2)) / 2) - rest.Sum(q => Math.Abs((double)Flaeche(q.A, q.B, q.C)) / 2);
+        }
+    }
+
     /// <summary>Ein Stadtteil: Schichten im Absenk-Band verlieren, was hoehere Schichten bedecken, und kommen auf den Boden
     /// (Gehweg eine Bordsteinhoehe hoeher, mit Kante); Rand- und Seitenflaechen der Schichten fallen weg; alles andere bleibt.</summary>
     private static (float[] Ecken, uint[] Indizes) StadtteilSchneiden(float[] e, uint[] ix, Gitter decken, Schichten? stellen, Zaehlung zaehlung,
-        List<(Vector2 Fuss, float Unten)> fuesse)
+        List<(Vector2 Fuss, float Unten)> fuesse, Modelle? herkunft, Modelle? modelle)
     {
         var o = new Ausgabe(stellen?.Rampe);
         var rest = new List<int>();
@@ -416,6 +547,24 @@ public static class Schere
             var ymax = Math.Max(ya, Math.Max(yb, yc));
             var ymin = Math.Min(ya, Math.Min(yb, yc));
             var oben = e[(a * Z) + 4] > 0.9f;
+            // A 1.57.1: Dreieck eines Modells im Band (Zaehlung auch in der Gegenprobe, dort mit "geschnitten")
+            var imBand = ymax <= AbsenkenBis && ymin >= -0.0025f;
+            var modell = imBand && modelle is not null && stellen is not null ? modelle.Name(e, a, b, c) : null;
+            if (modell is not null)
+            {
+                zaehlung.ModellBand++;
+                if (herkunft is not null)
+                {
+                    rest.Add(t);
+                    continue;
+                }
+                if ((oben && ymin >= DeckeVon && ymax - ymin < 0.0005f) || (oben && ymin >= StadtSzene.Hoehe.Park - 0.0005f && ymax - ymin >= 0.0005f)
+                    || (!oben && ymax > StadtSzene.Hoehe.Park + 0.0005f && !Bleibt(ymax) && !(stellen?.Rampe.Abstand(Mitte(e, a, b, c)) < 0.01f)))
+                {
+                    zaehlung.ModellGeschnitten++;
+                    zaehlung.GeschnittenJeModell[modell] = zaehlung.GeschnittenJeModell.GetValueOrDefault(modell) + 1;
+                }
+            }
             if (oben && ymin >= DeckeVon && ymax <= AbsenkenBis && ymax - ymin < 0.0005f)
             {
                 // flache Schichten: im Absenk-Band (Weg bis Uebergang) auf den Boden, darunter (Park, Ufer, Wasser, Gleisbett)
@@ -439,7 +588,7 @@ public static class Schere
                     continue;
                 }
                 o.Alt = RampenAlt(d, ymax);
-                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg || stellen?.Sockel(d) == true ? BodenY + Bordstein : Ziel(ymax));
+                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg || stellen?.Sockel(d) == true ? BodenY + Bordstein : Ziel(ymax, fa));
                 if (istGehweg)
                 {
                     gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
@@ -492,7 +641,7 @@ public static class Schere
             var liste = gruppe;
             var y = liste[0].Y;
             var istGehweg = Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg);
-            var ziel = istGehweg ? BodenY + Bordstein : Ziel(y);
+            var ziel = istGehweg ? BodenY + Bordstein : Ziel(y, farbe);
             if (istGehweg && vereint is not null)
             {
                 liste = [.. liste.Where(d => !Vereinen(d, farbe))];
@@ -728,6 +877,83 @@ public static class Schere
                 o.Kopie(e, a, b, c);
             }
         }
+    }
+
+    /// <summary>A 1.57.1 Gegenprobe (Sammelliste 561): Schere wie bis A 1.57.0 nur nach Hoehe (Modellteile im Band werden
+    /// geschnitten); die Pruefzeile "Modelle" muss dann geschnittene Dreiecke zeigen. Nur fuer die Gegenprobe.</summary>
+    public static bool HerkunftAltFuerProbe;
+
+    /// <summary>
+    /// A 1.57.1 (Sammelliste 561): Herkunft der Dreiecke. Alle Dreiecke der Modelle der Stadt (Stuecke draussen, gesetzt wie
+    /// StadtSzene sie ins feste Netz legt: <see cref="StadtSzene.ZeichenAn"/> an <c>Stuecke[i].Lage</c>, gleiche Rechnung der
+    /// Ecken wie <c>Netz.Hinzu</c>), soweit sie im Hoehenband der Schichten liegen. Ein Dreieck eines Stadtteils gehoert zu einem
+    /// Modell, wenn seine drei Ecken genau (bitgleich, Reihenfolge egal) einem solchen Dreieck gleichen.
+    /// </summary>
+    public sealed class Modelle
+    {
+        private readonly Dictionary<(Vector3, Vector3, Vector3), int> _dreiecke = [];
+        private readonly List<string> _namen = [];
+
+        /// <summary>So viele Dreiecke im Band (fuer das Protokoll).</summary>
+        public int Anzahl => _dreiecke.Count;
+
+        public static Modelle Aus(StadtSzene szene)
+        {
+            var m = new Modelle();
+            var nummer = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < szene.Stuecke.Count; i++)
+            {
+                if (szene.ZeichenAn(i) is not { } modell)
+                {
+                    continue;
+                }
+                var lage = szene.Stuecke[i].Lage;
+                var ecken = modell.Ecken;
+                for (var d = 0; d < modell.Dreiecke; d++)
+                {
+                    var a = Vector3.Transform(new Vector3(ecken[d * 9], ecken[(d * 9) + 1], ecken[(d * 9) + 2]), lage);
+                    var b = Vector3.Transform(new Vector3(ecken[(d * 9) + 3], ecken[(d * 9) + 4], ecken[(d * 9) + 5]), lage);
+                    var c = Vector3.Transform(new Vector3(ecken[(d * 9) + 6], ecken[(d * 9) + 7], ecken[(d * 9) + 8]), lage);
+                    if (MathF.Max(a.Y, MathF.Max(b.Y, c.Y)) > AbsenkenBis + 0.001f || MathF.Min(a.Y, MathF.Min(b.Y, c.Y)) < -0.01f)
+                    {
+                        continue;
+                    }
+                    if (!nummer.TryGetValue(modell.Name, out var nr))
+                    {
+                        nummer[modell.Name] = nr = m._namen.Count;
+                        m._namen.Add(modell.Name);
+                    }
+                    m._dreiecke.TryAdd(Schluessel(a, b, c), nr);
+                }
+            }
+            return m;
+        }
+
+        private static (Vector3, Vector3, Vector3) Schluessel(Vector3 a, Vector3 b, Vector3 c)
+        {
+            static bool Vor(Vector3 p, Vector3 q) => p.X < q.X || (p.X == q.X && (p.Y < q.Y || (p.Y == q.Y && p.Z < q.Z)));
+            if (Vor(b, a))
+            {
+                (a, b) = (b, a);
+            }
+            if (Vor(c, b))
+            {
+                (b, c) = (c, b);
+                if (Vor(b, a))
+                {
+                    (a, b) = (b, a);
+                }
+            }
+            return (a, b, c);
+        }
+
+        private static Vector3 Punkt(float[] e, int i) => new(e[i * Z], e[(i * Z) + 1], e[(i * Z) + 2]);
+
+        /// <summary>Name des Modells, zu dem das Dreieck (Ecken a, b, c des Netzes) gehoert, sonst null.</summary>
+        public string? Name(float[] e, int a, int b, int c) =>
+            _dreiecke.TryGetValue(Schluessel(Punkt(e, a), Punkt(e, b), Punkt(e, c)), out var nr) ? _namen[nr] : null;
+
+        public bool Enthaelt(float[] e, int a, int b, int c) => _dreiecke.ContainsKey(Schluessel(Punkt(e, a), Punkt(e, b), Punkt(e, c)));
     }
 
     /// <summary>Nur zur Pruefung: Liste aller Dinge (Fuss, Hoehen, Kasten, Versatz) in diese Datei (GP_SCHERE_DINGE).</summary>
@@ -1245,6 +1471,42 @@ public static class Schere
                 }
             }
             tess.Tessellate(WindingRule.Positive, ElementType.Polygons, 3, null, new Vec3(0, 0, 1));
+            foreach (var (q0, q1, q2) in Delaunay(tess))
+            {
+                Vector2 p0 = q0 + o, p1 = q1 + o, p2 = q2 + o;
+                var fl = Flaeche(p0, p1, p2);
+                if (Math.Abs(fl) < 1e-10f)
+                {
+                    continue;
+                }
+                if (Math.Sign(fl) != vorzeichen)
+                {
+                    (p1, p2) = (p2, p1);
+                }
+                _i.Add(Ecke(new Vector3(p0.X, y, p0.Y), Vector3.UnitY, farbe));
+                _i.Add(Ecke(new Vector3(p1.X, y, p1.Y), Vector3.UnitY, farbe));
+                _i.Add(Ecke(new Vector3(p2.X, y, p2.Y), Vector3.UnitY, farbe));
+                neu.Add((p0, p1, p2));
+            }
+            return neu;
+        }
+
+        /// <summary>A 1.58.2: Gruppe (gleiche Schicht, gleiche Farbe) geschnitten mit der Vereinigung der Decken (nur was beide
+        /// bedecken; Umlaeufe beider Vereinigungen gegen den Uhrzeigersinn, Regel "Betrag mindestens 2"). Umlauf wie die Quelle.</summary>
+        public List<(Vector2 A, Vector2 B, Vector2 C)> Schnitt(List<Dreieck> gruppe, List<Dreieck> decken, float y, Vector3 farbe)
+        {
+            var neu = new List<(Vector2, Vector2, Vector2)>();
+            var positiv = gruppe.Count(d => Flaeche(d.P0, d.P1, d.P2) > 0);
+            var vorzeichen = positiv * 2 >= gruppe.Count ? 1 : -1;
+            var min = gruppe.Aggregate(new Vector2(float.MaxValue), (m, d) => Vector2.Min(m, d.Min));
+            var max = gruppe.Aggregate(new Vector2(float.MinValue), (m, d) => Vector2.Max(m, d.Max));
+            var o = (min + max) / 2f;
+            var tess = new Tess { NoEmptyPolygons = true };
+            foreach (var u in Vereinigung(gruppe, o).Concat(Vereinigung(decken, o)))
+            {
+                tess.AddContour(u, ContourOrientation.Original);
+            }
+            tess.Tessellate(WindingRule.AbsGeqTwo, ElementType.Polygons, 3, null, new Vec3(0, 0, 1));
             foreach (var (q0, q1, q2) in Delaunay(tess))
             {
                 Vector2 p0 = q0 + o, p1 = q1 + o, p2 = q2 + o;

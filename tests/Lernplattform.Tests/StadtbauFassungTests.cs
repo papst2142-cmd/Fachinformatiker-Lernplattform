@@ -170,15 +170,17 @@ public sealed class StadtbauFassungTests
     /// Fassung 0 bleibt daneben liegen. Im Ordner liegen nur aktiv.json und Fassungen.
     /// </summary>
     [Fact]
-    public void AktivNenntFassung6_Fassung0Bis5BleibenDaneben()
+    public void AktivNenntFassung7_Fassung0Bis6BleibenDaneben()
     {
         // Patch A 0.75.2 (Weisung P12-263): Stadt 1 Fassung 2 galt; seit A 1.50.0 (Weisung P12-597, Sollwert-Aenderung Nr. 35)
         // gilt Fassung 3 (Fassung 2 plus Licht), seit A 1.51.0 (Weisung P12-640, Nr. 37) Fassung 4 (Licht mit den neuen Tueren),
         // seit Weisung P12-648 (Nr. 38) Fassung 5 (Licht mit den Kaesten auf der Wand), seit A 1.56.1 (Weisung GP-75, Nr. 40)
-        // Fassung 6 (Licht mit den kleineren Tuerplatten); Fassung 0 bis 5 bleiben unveraendert liegen
+        // Fassung 6 (Licht mit den kleineren Tuerplatten), seit A 1.58.0 (Weisung P12-790, Nr. 41) Fassung 7 (Uhr 13 je 105
+        // Schritte); Fassung 0 bis 6 bleiben unveraendert liegen
         var aktiv = (PyObjekt)Py.Lesen(Quelle("inhalte_csharp", "spiel", "stadtbau", AktiveFassung.Datei))!;
-        Assert.Equal(6, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
-        Assert.Equal(6, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(7, AktiveFassung.Nummer(aktiv, AktiveFassung.Stadt1));
+        Assert.Equal(7, AktiveFassung.Laden(Lesen).Nummer);
+        Assert.Equal(6, AktiveFassung.LadenNummer(Lesen, 6).Nummer);
         Assert.Equal(5, AktiveFassung.LadenNummer(Lesen, 5).Nummer);
         Assert.Equal(4, AktiveFassung.LadenNummer(Lesen, 4).Nummer);
         Assert.Equal(3, AktiveFassung.LadenNummer(Lesen, 3).Nummer);
@@ -187,7 +189,7 @@ public sealed class StadtbauFassungTests
         Assert.Equal(2, AktiveFassung.LadenNummer(Lesen, 2).Nummer);
         Assert.Equal(["_hinweis", AktiveFassung.FormatFeld, "stadt1"], aktiv.Select(p => p.Key));   // Format seit A 0.62.1 (Sollwert-Aenderung Nr. 15)
         var dateien = Directory.GetFiles(Ordner).Select(Path.GetFileName).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt", "stadt1_fassung4.fistadt", "stadt1_fassung5.fistadt", "stadt1_fassung6.fistadt"], dateien);
+        Assert.Equal(["aktiv.json", "stadt1_fassung0.fistadt", "stadt1_fassung1.fistadt", "stadt1_fassung2.fistadt", "stadt1_fassung3.fistadt", "stadt1_fassung4.fistadt", "stadt1_fassung5.fistadt", "stadt1_fassung6.fistadt", "stadt1_fassung7.fistadt"], dateien);
     }
 
     /// <summary>Gelesen und wieder geschrieben ist die Datei bytegleich (kein Wert aendert beim Lesen seine Art oder Stelle).</summary>
@@ -239,6 +241,8 @@ public sealed class StadtbauFassungTests
         // Welle A 1.22.0: die festen Werte gelten mit dem Zug im festen Netz wie bis A 1.21.1 (ohne ihn siehe
         // SzeneOhneZug_NurDasNetzDerStadtWirdKleiner)
         StadtSzene.ZugImFestnetzFuerTests = true;
+        // A 1.58.3 (Sammelliste 580): Parks als Quader wie bisher (eigene Probe in ParkEbenTests)
+        StadtSzene.ParkAltFuerTests = true;
         // Welle G5a (A 1.50.0): die festen Werte gelten ohne Materialmarken (Gegenprobe); was die Marken aendern, prueft
         // SzeneMitTexturen_NurMarkenAufDemGruenanteil
         StadtSzene.TexturenAusFuerTests = true;

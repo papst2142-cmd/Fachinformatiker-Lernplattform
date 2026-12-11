@@ -1,5 +1,51 @@
 # Änderungen
 
+## A 1.58.3
+Mehrere Korrekturen der neuen Darstellung des Spiels. Diese Version enthält auch die Korrektur aus A 1.58.2, die nicht eigens veröffentlicht wurde.
+
+- Aus A 1.58.2: Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der noch nicht geladenen Stadtteile eine graue Fläche. Jetzt zeigt die neue Darstellung dort den Boden der Jahreszeit, bis der Stadtteil geladen ist.
+- Fest-Gestalten: Auf der Grafikstufe Niedrig waren bisher nur halb so viele Fest-Gestalten unterwegs, zum Beispiel fehlte beim Weihnachtsmann ein Teil der Geschenke. Jetzt sind auf jeder Stufe alle Fest-Gestalten vollständig zu sehen; nur die Autos bleiben auf Niedrig halbiert. Das gilt im bisherigen Spiel und in der neuen Darstellung.
+- Parks liegen in der neuen Darstellung genau auf dem Boden und haben keine sichtbare Kante mehr. Im bisherigen Spiel liegt die Parkfläche flach knapp über dem Boden, ohne Seitenwände.
+- Steht man hinter einer Hauswand, wird sie in der neuen Darstellung in einem gröberen, ruhigeren Muster durchsichtig, und das Spiel läuft dabei flüssiger.
+- Der Zug zeigt in der neuen Darstellung keine flackernden Streifen mehr an den Wagen.
+- Im Problembericht (Optionen, Diagnose) lässt sich ein sehr langer Bericht jetzt ohne Wartezeit öffnen und flüssig rollen.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.58.2
+Kleine Korrektur der neuen Darstellung des Spiels: kein grauer Boden mehr in weiter entfernten Teilen der Stadt.
+
+- Schaute man mit der Kamera weit von der Spielfigur weg (zum Beispiel neben die Weihnachtsbahn), lag unter Wiesen, Wegen und Straßen der dort noch nicht geladenen Stadtteile eine graue Fläche statt Schnee oder Gras. Jetzt zeigt die neue Darstellung dort wie das bisherige Spiel den Boden der Jahreszeit, bis der Stadtteil beim Näherkommen geladen ist.
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.58.1
+Die neue Darstellung des Spiels läuft ruhiger, und die Kamera der Ich-Sicht landet nicht mehr in Fahrzeugen.
+
+- Die Bedienelemente (Kopfzeile, runde Knöpfe, Sticks) werden nur noch neu aufgebaut, wenn sich an ihnen etwas ändert, und nicht mehr in jedem Bild. Beim Stehen und Gehen braucht das Spiel dadurch deutlich weniger Arbeit und Speicher je Bild. Aussehen und Bedienung bleiben gleich.
+- Das Licht der Tageszeit wird beim Gehen nur noch dann neu gesetzt, wenn man den Unterschied sehen kann.
+- Ich-Sicht: Stehst du auf dem Gleis oder auf der Straße, während ein Zug, ein Bus oder ein Auto durch dich hindurchfährt, springt die Kamera für diese Zeit hinter die Figur und danach wieder in die Ich-Sicht. Vorher sah man das Innere des Fahrzeugs. Das gilt im bisherigen Spiel und in der neuen Darstellung.
+- Im Problembericht zeigt die neue Darstellung die Rechenzeit des Spiels und die Zeit fürs Zeichnen getrennt. Für Messungen lassen sich die Bedienelemente ausblenden: drei Sekunden lang auf die Kopfzeile drücken (noch einmal drei Sekunden blendet sie wieder ein).
+- Lernstand und Spielstände bleiben erhalten.
+
+## A 1.58.0
+In der neuen Darstellung des Spiels lebt die Stadt jetzt: Autos, Bus und Zug fahren, und am Bahnübergang senkt sich die Schranke.
+
+- Autos und Taxis fahren durch die Stadt wie im bisherigen Spiel, mit denselben Modellen und Farben; an Festtagen abends sind wie gewohnt die Fest-Gestalten unterwegs.
+- Der Bus fährt seine Linie und hält an den Haltestellen, an denen Leute warten. Du kannst einsteigen, mitfahren und aussteigen; „Mit dem Bus“ über die Karte zeigt die Fahrt.
+- Jede volle Spielstunde fährt ein Zug ohne Halt durch die Stadt. Vorher blinken am Bahnübergang die Lichter, die Schranke senkt sich bis zur Straßenmitte, Autos warten davor, und nach dem Zug geht sie wieder auf.
+- Personen in den Häusern stehen und sitzen jetzt als richtige Figuren mit ihrem Aussehen.
+- Licht nach der Spieluhr: es wird abends dunkel und morgens hell wie im bisherigen Spiel.
+- Neue Spielzeit in Stadt 1: ein Spieltag (7 bis 20 Uhr) dauert 15 Minuten reines Gehen. Die Uhr läuft nur, wenn du draußen gehst; Bus und Wartezeiten passen sich daran an.
+- Das bisherige Spiel bleibt unverändert; Lernstand und Spielstände bleiben erhalten.
+
+## A 1.57.1
+Laternen und Fest-Deko in der neuen Darstellung des Spiels.
+
+- Die Straßenlaternen stehen jetzt ganz hinten am Gehweg, mit dem Fuß bündig an der Kante zum Schnee oder Gras. Vorher standen sie mitten auf dem Gehweg, und die Spielfigur kam kaum an ihnen vorbei; jetzt bleibt der Gehweg zur Straße hin frei.
+- An Straßen ohne Gehweg, am Bahnübergang und an Haustüren bleiben die Laternen, wo sie waren.
+- Fest-Deko wie Geschenke, Schneeballhaufen und die Weihnachtsbahn steht wieder vollständig auf dem Boden.
+- Die Willkommen-Karte beim Anlegen der Spielfigur bricht am Handy im Hochformat wie in der App um, und das Namensfeld sitzt an derselben Stelle wie in der App.
+- Lernstand und Spielstände bleiben erhalten.
+
 ## A 1.57.0
 Die neue Darstellung des Spiels (Optionen, „Spiel: neue Darstellung (Test)“) ist jetzt ein richtiges Spiel und nicht mehr nur eine Stadt zum Anschauen.
 

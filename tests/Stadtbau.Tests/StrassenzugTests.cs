@@ -201,6 +201,27 @@ public class StrassenzugTests
         Assert.Empty(Baeume(p.AussenStand));
     }
 
+    /// <summary>
+    /// A 1.57.1 (Sammelliste 530, Weisung P12-750 Frage 2 = b): die Laternen stehen im Spiel buendig an der hinteren Gehwegkante;
+    /// die Laternen-Automatik prueft die Regeln dort (nicht am Wunschplatz), darum bleiben alle 16 Baeume der Wohnstrasse.
+    /// Gegenprobe: mit der Pruefung am Wunschplatz (bis S 0.80.4) fallen Baeume weg.
+    /// </summary>
+    [Fact]
+    public void Wohnstrasse_BaeumeBleiben_LaterneImSpielFrei_Gegenprobe()
+    {
+        LaternenAutomatik.SpielPlatzAltFuerTests = true;
+        try
+        {
+            var p = Leer();
+            var alt = AussenBearbeitung.StrassenzugPlanen(p.AussenStand, 2, 12, 30, 12, true, Strassenzug.Wohnstrasse, p.ZugPruefen(), TestContext.Current.CancellationToken);
+            Assert.True(alt.Frei < 16, "Gegenprobe: " + alt.Frei);
+        }
+        finally
+        {
+            LaternenAutomatik.SpielPlatzAltFuerTests = false;
+        }
+    }
+
     [Fact]
     public void Landstrasse_OhneGehweg_BaeumeNebenDerFahrbahn_KeinZebra()
     {

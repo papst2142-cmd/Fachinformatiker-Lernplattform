@@ -114,6 +114,9 @@ public static partial class AutoMessung
         // 1 W/A/S/D halten: die Figur geht (Bildzeiten als Info), kein Ereignis waehrend des Gehens; loslassen: genau eins
         var zeilen = spiel.Ablauf.Stand.Verlauf.Count;
         var uhr0 = spiel.Jetzt.Uhr;
+        // Welle A 1.58.0 (P12-747): die Uhr laeuft nach der Gehuhr (13 Minuten je 105 Schritte); ein kurzes Stueck kostet
+        // oft keine volle Minute. Geprueft wird darum: Schritte kamen dazu und die Uhr steht genau auf dem Preis der Gehuhr.
+        var schritte0 = spiel.Stadt.SchritteHeute(spiel.Ablauf.Stand);
         var start = new Vector2(spiel.FigurX, spiel.FigurZ);
         var mitschnitt = new List<BildZeiten.Bild>();
         StadtFlaeche.Mitschnitt = mitschnitt;
@@ -142,9 +145,11 @@ public static partial class AutoMessung
         Messwerte.Notiere(string.Create(inv,
             $"Spiel: frei gehen Bildzeiten (Info, keine Grenze): {mitschnitt.Count} Bilder, Mittel {dauer.Average():F1} ms, hoechstens {dauer.Max():F1} ms, Logik je Bild hoechstens {mitschnitt.Select(b => b.LogikMs).DefaultIfEmpty(0).Max():F2} ms, Auftraege zusammen {mitschnitt.Sum(b => b.AuftraegeMs):F1} ms"));
         var e1 = spiel.Ablauf.Stand.Verlauf[^1];
+        var schritte1 = spiel.Stadt.SchritteHeute(spiel.Ablauf.Stand);
+        var preis = spiel.Stadt.Gehminuten(schritte0, schritte1 - schritte0);
         pruefe("Taste halten und loslassen", taste != Key.None && gemerkt == 1 && waehrend == zeilen && halt && !sperre1
-            && spiel.Ablauf.Stand.Verlauf.Count == zeilen + 1 && (e1.Art == Stadt.Gelaufen || e1.Art == Stadt.Gegangen) && spiel.Jetzt.Uhr > uhr0,
-            string.Create(inv, $"Taste {taste} ({gemerkt} gemerkt), {bilder1} Bilder, {Vector2.Distance(start, new Vector2(spiel.FigurX, spiel.FigurZ)):F2} weit, waehrend {waehrend - zeilen} Ereignisse, danach {spiel.Ablauf.Stand.Verlauf.Count - zeilen} ({e1.Art}), Uhr {uhr0} -> {spiel.Jetzt.Uhr}, Sperre {sperre1}"));
+            && spiel.Ablauf.Stand.Verlauf.Count == zeilen + 1 && (e1.Art == Stadt.Gelaufen || e1.Art == Stadt.Gegangen) && schritte1 > schritte0 && spiel.Jetzt.Uhr == uhr0 + preis,
+            string.Create(inv, $"Taste {taste} ({gemerkt} gemerkt), {bilder1} Bilder, {Vector2.Distance(start, new Vector2(spiel.FigurX, spiel.FigurZ)):F2} weit, waehrend {waehrend - zeilen} Ereignisse, danach {spiel.Ablauf.Stand.Verlauf.Count - zeilen} ({e1.Art}), Uhr {uhr0} -> {spiel.Jetzt.Uhr} (Schritte {schritte0} -> {schritte1}, Gehuhr {preis} min), Sperre {sperre1}"));
 
         // 2 Fokus verloren (Alt+Tab): alle Tasten gelten als losgelassen, der Halt folgt
         Druecken(Key.W);

@@ -65,6 +65,13 @@ public static partial class AutoMessung
                     }
                     spiel.SofortAnkommen();
                     await ansicht.BildFertigAsync();
+                    // Welle A 1.58.0 (Gehuhr 13 je 105 Schritte, P12-747): Gehen kostet kaum noch Zeit, morgens sind viele Orte
+                    // noch zu; wie im Spiel bis zur Oeffnung warten, damit der Durchgang weiter alle Orte mit Innenraum betritt
+                    if (spiel.KannWarten)
+                    {
+                        spiel.Warten();
+                        await ansicht.BildFertigAsync();
+                    }
                     if (!spiel.ImInnenraum && spiel.KannBetreten)
                     {
                         spiel.Betreten();

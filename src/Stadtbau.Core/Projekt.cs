@@ -39,7 +39,9 @@ public sealed partial class Projekt
     /// (Weisung P12-381): nur eine Datei mit einem geaenderten Raum des Spiels (Schluessel „spiel:…“ in den Grundrissen oder im
     /// Verlauf); jede andere bleibt bitgleich. 8 seit S 0.77.0 (Welle G5a, Weisungen P12-576 c und P12-594): nur eine Datei mit
     /// Texturwahl (Teil "stadtdaten/texturen" oder ein Raum mit "bodentextur", im Stand oder im Verlauf). 9 seit S 0.78.0 (Welle G5c,
-    /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf).
+    /// Weisung P12-619 Punkt 3): nur eine Datei mit einer Senke (gemalte Hoehe unter 0, im Stand oder im Verlauf). Die Uhr der Stadt
+    /// (S 0.81.0, 13 Minuten je 105 Schritte) steht nicht im Projekt: sie kommt beim Oeffnen aus der Vorgabe des Werkzeugs
+    /// (<see cref="Aussen.UhrVorgabeSetzen"/>), darum keine neue Nummer.
     /// </summary>
     public const long FormatVersion = 9;
 
@@ -892,7 +894,7 @@ public sealed partial class Projekt
             throw new IOException("Ein Projekt mit diesem Namen gibt es schon.");
         }
         p._aussen = Aussen.Aus(f);
-        // W4b (Weisung P12-228 Punkt 2): eine Stadt-Datei wird als neue Stadt mit 1 Minute je Schritt geoeffnet
+        // W4b (Weisung P12-228 Punkt 2): eine Stadt-Datei wird als neue Stadt mit der Vorgabe-Uhr geoeffnet (seit S 0.81.0 13 Minuten je 105 Schritte)
         Aussen.UhrVorgabeSetzen(p._aussen);
         p.SpielortInnenAbgleichen();
         foreach (var ort in StadtDateiOhneInnenFuerTests.Value ? [] : p.Orte)

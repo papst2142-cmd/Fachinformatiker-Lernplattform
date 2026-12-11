@@ -1,0 +1,20 @@
+# A 1.58.3 Rueckschritt-Bilderprobe (Kurzplan Meldung P3-15, Chat P12-842 Frage 4 = a): feste Blicke, je Tag (12 Uhr) und Nacht (22 Uhr).
+# uhr in Spielminuten wie Tageslicht.FesteUhr (720 = 12:00, 1320 = 22:00); bilderprobe.py liste prueft Name _tag/_nacht gegen die Uhr.
+# Zeile: name ort x z drehung abstand neigung uhr [zug anteil]  (ort: xz | mitte | ort:<id> | park:<n>; x z = Versatz)
+# Aenderungen nur angehaengt oder mit neuer Vorversion (sonst vergleicht der Lauf ungleiche Blicke).
+1_zuhause_nah_tag ort:zuhause 0 0 30 8 20 720
+1_zuhause_nah_nacht ort:zuhause 0 0 30 8 20 1320
+2_bitweiche_tag ort:bitweiche 0 0 210 22 30 720
+2_bitweiche_nacht ort:bitweiche 0 0 210 22 30 1320
+3_moebelhaus_tag ort:moebelhaus 0 0 120 20 30 720
+3_moebelhaus_nacht ort:moebelhaus 0 0 120 20 30 1320
+4_talheim_tag ort:talheim 0 0 300 18 30 720
+4_talheim_nacht ort:talheim 0 0 300 18 30 1320
+5_park_tag park:0 0 0 45 14 35 720
+5_park_nacht park:0 0 0 45 14 35 1320
+6_zug_tag xz 25.2 27.4 135 12 20 720 zug 0.5
+6_zug_nacht xz 25.2 27.4 135 12 20 1320 zug 0.5
+7_mitte_oben_tag mitte 0 0 0 60 55 720
+7_mitte_oben_nacht mitte 0 0 0 60 55 1320
+8_mitte_flach_tag mitte 0 0 180 35 25 720
+8_mitte_flach_nacht mitte 0 0 180 35 25 1320

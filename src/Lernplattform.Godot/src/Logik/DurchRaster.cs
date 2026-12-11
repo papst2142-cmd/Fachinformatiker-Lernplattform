@@ -1,0 +1,36 @@
+namespace Lernplattform.GodotTeil;
+
+/// <summary>
+/// Raster der Durchsicht im Godot-Teil (A 1.58.3, Sammelliste 579, Weisung P12-844: Nico Frage 1 = b). Bis A 1.58.2 fiel bei einem
+/// durchsichtigen Haus jedes zweite Pixel weg (Schachbrett 1x1). Die Grafikkarte rechnet Pixel aber in kleinen Bloecken: mit dem
+/// feinen Schachbrett musste sie Haus UND Szene dahinter fast ganz rechnen (Messung P3-15: Bild 144 statt 94 ms). Jetzt fallen
+/// Felder von 4x4 Pixeln im Wechsel weg; ganze Bloecke entfallen, das Bild kostet etwa so viel wie ohne Durchsicht (96 ms).
+/// Die App (Avalonia) bleibt beim Schachbrett 1x1. Ohne Godot (Tests in Lernplattform.Tests).
+/// </summary>
+public static class DurchRaster
+{
+    /// <summary>Kantenlaenge eines Felds in Pixeln.</summary>
+    public const int Feld = 4;
+
+    /// <summary>Block des erzeugten Stadt-Shaders (Schachbrett 1x1, wie die App).</summary>
+    public const string AlterBlock = "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 0.5) {\n        discard;\n    }\n";
+
+    /// <summary>Block des Godot-Teils: Felder von <see cref="Feld"/> x <see cref="Feld"/> Pixeln im Wechsel.</summary>
+    public const string Block = "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x * 0.25) + floor(FRAGCOORD.y * 0.25), 2.0) < 0.5) {\n        discard;\n    }\n";
+
+    /// <summary>Shader-Text mit Raster: ein vorhandener alter Block wird ersetzt, fehlt er, kommt der Block an den Anfang von fragment().</summary>
+    public static string Einsetzen(string code)
+    {
+        code = code.Replace("\r", "", StringComparison.Ordinal).Replace(AlterBlock, Block, StringComparison.Ordinal);
+        if (code.Contains("uDurch > 0.5", StringComparison.Ordinal))
+        {
+            return code;
+        }
+        const string Anfang = "void fragment() {\n";
+        var a = code.IndexOf(Anfang, StringComparison.Ordinal);
+        return a < 0 ? code : code.Insert(a + Anfang.Length, Block);
+    }
+
+    /// <summary>Faellt das Pixel (x, y) bei Durchsicht weg? Gleiche Rechnung wie <see cref="Block"/>.</summary>
+    public static bool Weg(int x, int y) => ((x / Feld) + (y / Feld)) % 2 == 0;
+}

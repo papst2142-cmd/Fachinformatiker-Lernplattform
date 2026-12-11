@@ -31,6 +31,15 @@
 # Stand Weisung P12-369 (Nico 1a-5a): voll 19 Jobs (ubuntu zwei Jobs, die zwei kurzen Mac-Tests im Job tests-mac-kurz,
 #   pakete wartet auf ihn), ohne-mac 12, werkzeug 7, schnell 3; dazu immer der Hinweis-Job. Echt rot: nur die roten
 #   Jobs neu starten (zaehlt als Versuch, hoechstens 3). Die Zahlen oben sind der Stand ihrer Welle.
+# Stand Weisung P12-835 A (Nico 11.12.2026 08:33/08:35 MEZ, "Tor trennen"): alles vom Stadtbau-Werkzeug steht in eigenen
+#   Jobs "werkzeug (...)": werkzeug (ubuntu-latest | windows-latest, Tests und Start-Test) = Unit-Tests des Werkzeugs und
+#   Werkzeug-Start-Test, werkzeug (macos-15 | macos-15-intel, Tests) = Unit-Tests am Mac (nur voll, nach den Mac-Paketen),
+#   werkzeug (pakete win-x64), werkzeug (android, APK und Update-Probe), werkzeug (release, Entwurf zusammenstellen).
+#   Gleiche Tests, gleiche Grenzen, gleiche Schrittzeiten; sie laufen in jedem vollen Lauf mit. Das Release der
+#   Lernplattform (release.yml, paket_release.yml, lauf_waehlen.py, tor_gleich.py, Merge-Tor) zaehlt sie NICHT, der
+#   Werkzeug-Release (stadtbau_release.yml, Listen soll und soll_werkzeug) zaehlt sie voll. Jobzahlen: voll 25
+#   (Lernplattform 18 + Werkzeug 7), ohne-mac 16 (11 + 5), werkzeug 6 (sollwerte + 5 Werkzeug-Jobs), schnell 4 (3 + 1);
+#   dazu immer der Hinweis-Job.
 # Am Ende jedes Laufs sagt der Hinweis-Job "urteil (GitHub oder echt)" (immer gruen, zaehlt nicht mit), ob ein Rot nur
 #   von GitHub kommt; dann nur die roten Jobs neu starten (werkzeuge/starttest/urteil_github.py).
 # NuGet-Zwischenspeicher (actions/cache fuer ~/.nuget/packages) gemessen in Meldung P12-87: kein Gewinn (Laden so langsam
@@ -48,7 +57,7 @@ on:
   workflow_dispatch:
     inputs:
       stufe:
-        description: "Stufe: voll (alle 19 Jobs), ohne-mac (12 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 7 Jobs)"
+        description: "Stufe: voll (alle 25 Jobs), ohne-mac (16 Jobs, Waechter ohne_mac.py), schnell oder werkzeug (nur Werkzeug, 6 Jobs)"
         type: choice
         options: [voll, ohne-mac, schnell, werkzeug]
         default: voll
@@ -80,7 +89,7 @@ jobs:
   # ein Mac-Test keinen Rechner, nimmt ein Neustart der roten Jobs nur noch die Mac-Pakete mit (nicht Windows und Linux).
   pakete:
     # Spike D: Pakete mit Velopack (Windows-Setup, Linux-AppImage, macOS) und
-    # Update-Probe A 1.57.0 -> A 1.57.1 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
+    # Update-Probe A 1.58.3 -> A 1.58.4 -> B 0.1.0, Rueckschritt muss abgelehnt werden.
     name: pakete (${{ matrix.rid }})
     # Stufe voll und ohne-mac (Welle CI schneller 2) je win-x64 und linux-x64; die Mac-Pakete der Stufe voll im Job pakete-mac
     # Phase 11 FW10 (Weisung P11-18): Intel-Mac osx-x64 mit eigenem Velopack-Kanal
@@ -136,16 +145,16 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
-          name: paket-${{ matrix.rid }}-A-1.57.0
-          path: pakete/feed-A-1.57.0/
+          name: paket-${{ matrix.rid }}-A-1.58.3
+          path: pakete/feed-A-1.58.3/
       - uses: actions/upload-artifact@v7
         with:
-          name: updateprobe-${{ matrix.rid }}-A-1.57.1
-          path: pakete/feed-A-1.57.1/
+          name: updateprobe-${{ matrix.rid }}-A-1.58.4
+          path: pakete/feed-A-1.58.4/
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
-          name: appimage-linux-x64-A-1.57.0-tar
+          name: appimage-linux-x64-A-1.58.3-tar
           path: pakete/appimage/
       # Phase 6 W1 (VE1/VE4): Release-Dateien aus dem Stand im Repo, jede Datei in der Lizenzliste
       - name: Release-Dateien bauen (ohne Hochladen)
@@ -193,19 +202,21 @@ jobs:
 
   tests:
     name: tests (${{ matrix.os }}${{ matrix.teil != '' && format(', {0}', matrix.teil) || '' }})
-    # schnell nur ubuntu-latest, voll alle drei Systeme
-    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')
+    # schnell nur ubuntu-latest, voll alle drei Systeme; seit Weisung P12-835 A nicht in der Stufe werkzeug (alles vom Werkzeug
+    # steht in den Jobs werkzeug (...), die Jobs tests pruefen nur noch die Lernplattform)
+    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'ohne-mac') && !((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac')))
     # Welle CI schneller (Weisung P11-38, Sammelliste 209): die langen Teile laufen als eigene Jobs nebeneinander
     # (gleiche Pruefungen, gleiche Grenzen, Wachhund und Neustart-Regel je Teil wie vorher). Jeder Eintrag sagt, welche
     # Teile er prueft: einzel = Unit-Tests und Python-Pruefungen, lernen/spiel = Start-Test, metal = Messung macOS nur
-    # Metal, layout100/layout150 = Layout Windows, werkzeugtests = Unit-Tests des Werkzeugs. Seit Weisung P12-369 (Nico 1a)
+    # Metal, layout100/layout150 = Layout Windows (bis Weisung P12-835 A: werkzeugtests = Unit-Tests des Werkzeugs, jetzt
+    # im Job werkzeug). Seit Weisung P12-369 (Nico 1a)
     # ist auch ubuntu-latest in zwei Jobs geteilt (Einzeltests | Lernteil und Spiel), in jeder Stufe. Hoechstens 5 Mac-Jobs laufen bei GitHub gleichzeitig: darum 2 Jobs fuer macos-15, 3 fuer den
     # Intel-Mac, dazu die 2 Mac-Pakete. Merge-Tor = alle 17 Jobs des vollen Laufs gruen (release.yml; seit Phase 13
     # Welle 2 mit pakete (stadtbau win-x64)).
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests und Spiel","kurz":"einzel-spiel","einzel":true,"spiel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true,"werkzeugtests":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true,"werkzeugtests":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true}]'))) }}
+        include: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true},{"os":"macos-15","teil":"Einzeltests und Lernteil","kurz":"einzel-lernen","einzel":true,"lernen":true},{"os":"macos-15-intel","teil":"Einzeltests und Spiel","kurz":"einzel-spiel","einzel":true,"spiel":true},{"os":"macos-15-intel","teil":"Lernteil","kurz":"lernen","lernen":true}]' || (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) && '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"windows-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true},{"os":"windows-latest","teil":"Layout 100","kurz":"layout100","layout100":true},{"os":"windows-latest","teil":"Layout 150","kurz":"layout150","layout150":true}]' || '[{"os":"ubuntu-latest","teil":"Einzeltests","kurz":"einzel","einzel":true},{"os":"ubuntu-latest","teil":"Lernteil und Spiel","kurz":"lernen-spiel","lernen":true,"spiel":true}]')) }}
     runs-on: ${{ matrix.os }}
     # Phase 11 FW10: Name der Messdateien und des Artefakts messung-<OS>-<Teil>-<Versuch>. runner.os ist auf
     # beiden Macs "macOS"; der Intel-Mac heisst darum "macOS-intel" (sonst gleicher Artefaktname).
@@ -221,19 +232,12 @@ jobs:
       LERNPLATTFORM_STARTTEST_PROGRAMM: ${{ (matrix.lernen || matrix.spiel || matrix.metal || matrix.layout100 || matrix.layout150) && format('starttest-programm/Lernplattform{0}', startsWith(matrix.os, 'windows') && '.exe' || '') || '' }}
     steps: &test_schritte
       - uses: actions/checkout@v7
-      # Weisung P12-20: Waechter der Stufe werkzeug, erster Schritt; eine Datei ausserhalb des Werkzeugs macht ihn rot
-      #   (Baum des Kopfs gegen origin/main; ein Lauf auf main selbst prueft den letzten Squash-Merge gegen den Commit davor)
+      # Weisung P12-835 A: der Waechter der Stufe werkzeug (nur_werkzeug.py) steht nur noch in den Jobs, die in dieser Stufe
+      #   laufen (werkzeug (...) und sollwerte); die Jobs tests laufen dort nicht mehr
       - uses: actions/setup-python@v7
-        if: env.CI_STUFE == 'werkzeug' || env.CI_STUFE == 'ohne-mac'
+        if: env.CI_STUFE == 'ohne-mac'
         with:
           python-version: "3.12"
-      - name: Waechter nur Werkzeug (nur_werkzeug.py)
-        if: env.CI_STUFE == 'werkzeug'
-        shell: bash
-        run: |
-          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
-          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
-          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
       # Welle CI schneller 2 (Weisung P12-131, Nico Frage 2 = a): Waechter der Stufe ohne-mac; eine Datei, die die
       #   Mac-Teile noetig macht (Liste in werkzeuge/ci/ohne_mac.py), macht ihn rot ("Mac-Teile noetig: <Datei>")
       - name: Waechter ohne Mac (ohne_mac.py)
@@ -252,14 +256,8 @@ jobs:
         timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 34 }}
         # Weisung P12-369 (Nico 5a): Dauer je Test als CTRF-Bericht fuer den Schritt "Langsamste Tests (testdauer.py)"
         run: dotnet test --project tests/Lernplattform.Tests -c Release --results-directory "${{ github.workspace }}/testdauer" --report-xunit-ctrf --report-xunit-ctrf-filename lernplattform.json
-      # Phase 13 Welle 2 (Weisung P12-17): Unit-Tests des Stadtbau-Werkzeugs (Projekt, Pruefungen, Grenzen, Export)
-      # Weisung P12-369 (Nico 2a): am Mac im jeweils kuerzeren Job (macos-15 Spiel und Metal, Intel Lernteil), sonst im
-      #   Einzeltest-Job (Eintrag werkzeugtests der Matrix)
-      - name: Tests Stadtbau-Werkzeug
-        if: matrix.werkzeugtests
-        # Weisung P12-324 T1: eigene Schrittgrenze (Intel-Mac 60, sonst 30 Minuten), Wert aus werkzeuge/ci/zeitlimits.json
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 30 }}
-        run: dotnet test --project tests/Stadtbau.Tests -c Release --results-directory "${{ github.workspace }}/testdauer" --report-xunit-ctrf --report-xunit-ctrf-filename stadtbau.json
+      # Weisung P12-835 A: die Unit-Tests des Stadtbau-Werkzeugs (Schritt "Tests Stadtbau-Werkzeug", bis dahin hier mit dem
+      #   Matrix-Eintrag werkzeugtests) stehen unveraendert im Job werkzeug
       # Welle 4 (Weisung P2-11, R16/A3/A4/F5): Python 0.63.2 liest die Sicherungen fuer die
       # alte App, die der Test BelegDateienFuerPython eben geschrieben hat, und fuehrt sie zusammen
       - uses: actions/checkout@v7
@@ -275,7 +273,7 @@ jobs:
       # Weisung P12-369 (Nico 5a): die 20 langsamsten Tests je Job ins Protokoll (nur Anzeige, aendert kein Urteil);
       #   die lokale Regel vor jedem vollen Lauf prueft dieselbe Datei mit "testdauer.py pruefen" (docs/REGELN.md)
       - name: Langsamste Tests (testdauer.py)
-        if: always() && (matrix.einzel || matrix.werkzeugtests)
+        if: always() && matrix.einzel
         shell: bash
         run: python -I werkzeuge/ci/testdauer.py zeigen testdauer
       # Phase 6 W1 (T1): Tag-Regel in Python gleich der C#-Regel (dieselben Faelle wie ReleaseTests)
@@ -329,18 +327,8 @@ jobs:
       - name: Desktop wie das Paket bauen (ReadyToRun)
         if: steps.bauen.outcome == 'success' && (matrix.lernen || matrix.spiel || matrix.metal || matrix.layout100 || matrix.layout150)
         run: dotnet publish src/Lernplattform.Desktop -c Release -r ${{ matrix.os == 'macos-15-intel' && 'osx-x64' || (startsWith(matrix.os, 'macos') && 'osx-arm64' || (startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64')) }} --self-contained -p:DebugType=none -o starttest-programm
-      # Phase 13 Welle 2 (Weisung P12-17): das Werkzeug ist nur fuer Windows-PC und Android-Tablet; sein Start-Test
-      # (Teil stadtbau) laeuft darum unter Linux (Xvfb wie die Lernplattform) und Windows, im Job mit dem Lernteil
-      - name: Werkzeug bauen
-        id: bauen_werkzeug
-        if: matrix.lernen && runner.os != 'macOS'
-        run: dotnet build src/Stadtbau.Desktop -c Release
-      # Welle S 0.62.2 (Sammelliste 438, Weisung P12-356, Nico 2a): das Werkzeug wie sein Paket bauen (ReadyToRun);
-      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG)
-      - name: Werkzeug wie das Paket bauen (ReadyToRun)
-        id: werkzeug_paketbau
-        if: steps.bauen_werkzeug.outcome == 'success'
-        run: dotnet publish src/Stadtbau.Desktop -c Release -r ${{ startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64' }} --self-contained -p:DebugType=none -o starttest-werkzeug
+      # Weisung P12-835 A: Bau und Start-Test des Werkzeugs (Teil stadtbau, bis dahin hier im Job mit dem Lernteil) stehen
+      #   unveraendert im Job werkzeug
       # Phase 11 (Weisung P11-29): Gegenprobe ohne Schluessel, das Programm sendet nichts und meldet "nicht verfuegbar"
       - name: Fehlerbericht-Gegenprobe ohne Schluessel
         if: runner.os == 'Linux' && matrix.einzel
@@ -450,37 +438,6 @@ jobs:
           bash werkzeuge/starttest/lauf.sh 1 "$datei" || true
           cat "$datei" || true
           grep -q "^URTEIL: gruen" "$datei" || { echo "FEHLER: Spiel ohne OpenGL nicht gruen"; exit 1; }
-      # Phase 13 Welle 2 (Weisung P12-17): Start-Test des Werkzeugs (Layoutpruefung PC 1440 x 810 und Tablet
-      # 1280 x 800 hell und dunkel, Namen fuer den Screenreader, Messpunkte 400 ms, Fund 216 rot im Elektromarkt,
-      # Export geprueft). Gleiche Neustart-Regel und gleicher Wachhund wie die anderen Teile. Nach den Teilen der
-      # Lernplattform, weil Windows dafuer die Anzeige auf 1920 x 1080 stellt (Vorgabe des Runners 1024 x 768 ist
-      # kleiner als die PC-Groesse 1440 x 810, Lauf 545); die Lernplattform-Teile laufen so unveraendert.
-      - name: Windows-Anzeige 1920 x 1080 (Werkzeug)
-        id: anzeige_werkzeug
-        if: always() && runner.os == 'Windows' && steps.bauen_werkzeug.outcome == 'success'
-        shell: pwsh
-        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-      - name: Werkzeug ohne Bedienung (1. Lauf, frischer Datenordner)
-        id: werkzeug1
-        if: always() && steps.werkzeug_paketbau.outcome == 'success' && (runner.os != 'Windows' || steps.anzeige_werkzeug.outcome == 'success')
-        timeout-minutes: 10
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: stadtbau
-          STARTTEST_WACHHUND_MINUTEN: 9
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug1
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
-        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
-      - name: Werkzeug ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
-        if: always() && steps.werkzeug1.outputs.rc == '3' && steps.werkzeug1.outputs.zweiter_lauf != 'nein'
-        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 10 || 11 }}
-        shell: bash
-        env:
-          LERNPLATTFORM_MESSUNG_TEIL: stadtbau
-          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 9 || 10 }}
-          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug2
-          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
-        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_werkzeug2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
       # Phase 7 W1, nur Messung (Plan Abschnitt 3, Weg 1). Mac-Welle (Weisung P11-28): am Mac ist OpenGL jetzt die
       # Vorgabe (der Standard-Start-Test oben misst sie, Rueckfall Ortsliste, weil die CI-Macs kein GL haben); dieser
       # Schritt misst umgekehrt den alten Weg mit dem Notschalter LERNPLATTFORM_MAC_METAL=1. Aendert kein Urteil.
@@ -602,12 +559,6 @@ jobs:
         run: |
           echo "Rueckgabe eines Layout-Laufs unbekannt, kein Urteil moeglich (100 %: '${{ steps.layout100.outputs.rc }}', 150 %: '${{ steps.layout150.outputs.rc }}')"
           exit 1
-      - name: Werkzeug Rueckgabe pruefen
-        if: always() && steps.werkzeug1.outcome == 'success' && steps.werkzeug1.outputs.rc != '0' && steps.werkzeug1.outputs.rc != '3'
-        shell: bash
-        run: |
-          echo "Rueckgabe des 1. Laufs des Werkzeugs unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.werkzeug1.outputs.rc }}')"
-          exit 1
       - name: Spielansichten Rueckgabe pruefen
         if: always() && steps.spiel1.outcome == 'success' && steps.spiel1.outputs.rc != '0' && steps.spiel1.outputs.rc != '3'
         shell: bash
@@ -631,16 +582,145 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON('[{"os":"macos-15","teil":"Spiel und Metal","kurz":"spiel-metal","spiel":true,"metal":true,"werkzeugtests":true},{"os":"macos-15-intel","teil":"Metal","kurz":"metal","metal":true}]') }}
+        include: ${{ fromJSON('[{"os":"macos-15","teil":"Spiel und Metal","kurz":"spiel-metal","spiel":true,"metal":true},{"os":"macos-15-intel","teil":"Metal","kurz":"metal","metal":true}]') }}
     runs-on: ${{ matrix.os }}
     env: *test_env
     steps: *test_schritte
 
+  werkzeug:
+    # Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): Unit-Tests des Stadtbau-Werkzeugs (tests/Stadtbau.Tests) und sein
+    # Start-Test (Teil stadtbau) als eigene Jobs, mit denselben Schritten, Schrittzeiten, Wachhunden und Grenzen wie bis dahin
+    # in den Jobs tests (Einzeltests bzw. Lernteil und Spiel). Das Werkzeug ist nur fuer Windows-PC und Android-Tablet; sein
+    # Start-Test laeuft darum unter Linux (Xvfb) und Windows. Stufen: schnell nur ubuntu (wie bisher im Job tests ubuntu),
+    # voll, ohne-mac und werkzeug ubuntu und windows; die Unit-Tests am Mac im Job werkzeug-mac (nur voll). Die Jobs zaehlen
+    # nicht fuer das Release der Lernplattform (release.yml), aber voll fuer stadtbau_release.yml (urteil.py selbsttest).
+    name: werkzeug (${{ matrix.os }}, ${{ matrix.teil }})
+    if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON((((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac')))) && '[{"os":"ubuntu-latest","teil":"Tests und Start-Test","kurz":"werkzeug","starttest":true},{"os":"windows-latest","teil":"Tests und Start-Test","kurz":"werkzeug","starttest":true}]' || '[{"os":"ubuntu-latest","teil":"Tests und Start-Test","kurz":"werkzeug","starttest":true}]') }}
+    runs-on: ${{ matrix.os }}
+    # Name der Messdateien und des Artefakts messung-<OS>-werkzeug-<Versuch> (wie im Job tests, Intel-Mac "macOS-intel")
+    env: &werkzeug_env
+      MESS_OS: ${{ matrix.os == 'macos-15-intel' && 'macOS-intel' || (startsWith(matrix.os, 'macos') && 'macOS' || (startsWith(matrix.os, 'windows') && 'Windows' || 'Linux')) }}
+    steps: &werkzeug_schritte
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Weisung P12-20: Waechter der Stufe werkzeug, erster Schritt; eine Datei ausserhalb des Werkzeugs macht ihn rot
+      #   (Baum des Kopfs gegen origin/main; ein Lauf auf main selbst prueft den letzten Squash-Merge gegen den Commit davor)
+      - name: Waechter nur Werkzeug (nur_werkzeug.py)
+        if: env.CI_STUFE == 'werkzeug'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
+          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
+      # Welle CI schneller 2 (Weisung P12-131, Nico Frage 2 = a): Waechter der Stufe ohne-mac; eine Datei, die die
+      #   Mac-Teile noetig macht (Liste in werkzeuge/ci/ohne_mac.py), macht ihn rot ("Mac-Teile noetig: <Datei>")
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      # Phase 13 Welle 2 (Weisung P12-17): Unit-Tests des Stadtbau-Werkzeugs (Projekt, Pruefungen, Grenzen, Export)
+      - name: Tests Stadtbau-Werkzeug
+        id: tests_werkzeug
+        # Weisung P12-324 T1: eigene Schrittgrenze (Intel-Mac 60, sonst 30 Minuten), Wert aus werkzeuge/ci/zeitlimits.json
+        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 60 || 30 }}
+        run: dotnet test --project tests/Stadtbau.Tests -c Release --results-directory "${{ github.workspace }}/testdauer" --report-xunit-ctrf --report-xunit-ctrf-filename stadtbau.json
+      # Weisung P12-369 (Nico 5a): die 20 langsamsten Tests ins Protokoll (nur Anzeige, aendert kein Urteil)
+      - name: Langsamste Tests (testdauer.py)
+        if: always()
+        shell: bash
+        run: python -I werkzeuge/ci/testdauer.py zeigen testdauer
+      - name: Werkzeug bauen
+        id: bauen_werkzeug
+        # wie bisher: ein roter Unit-Test haelt den Start-Test nicht auf (bis Weisung P12-835 A liefen sie in getrennten Jobs)
+        if: matrix.starttest && (success() || steps.tests_werkzeug.conclusion == 'failure')
+        run: dotnet build src/Stadtbau.Desktop -c Release
+      # Welle S 0.62.2 (Sammelliste 438, Weisung P12-356, Nico 2a): das Werkzeug wie sein Paket bauen (ReadyToRun);
+      # lauf.sh startet im Teil stadtbau dieses Programm (LERNPLATTFORM_STARTTEST_WERKZEUG)
+      - name: Werkzeug wie das Paket bauen (ReadyToRun)
+        id: werkzeug_paketbau
+        if: always() && steps.bauen_werkzeug.outcome == 'success'
+        run: dotnet publish src/Stadtbau.Desktop -c Release -r ${{ startsWith(matrix.os, 'windows') && 'win-x64' || 'linux-x64' }} --self-contained -p:DebugType=none -o starttest-werkzeug
+      # Phase 13 Welle 2 (Weisung P12-17): Start-Test des Werkzeugs (Layoutpruefung PC 1440 x 810 und Tablet
+      # 1280 x 800 hell und dunkel, Namen fuer den Screenreader, Messpunkte 400 ms, Fund 216 rot im Elektromarkt,
+      # Export geprueft). Gleiche Neustart-Regel und gleicher Wachhund wie die anderen Teile. Windows stellt dafuer die
+      # Anzeige auf 1920 x 1080 (Vorgabe des Runners 1024 x 768 ist kleiner als die PC-Groesse 1440 x 810, Lauf 545).
+      # Bis Weisung P12-835 A lief er im Job tests (Lernteil und Spiel) nach den Teilen der Lernplattform; Schritte,
+      # Schrittzeiten, Wachhund und Messdateien sind unveraendert.
+      - name: Windows-Anzeige 1920 x 1080 (Werkzeug)
+        id: anzeige_werkzeug
+        if: always() && runner.os == 'Windows' && steps.bauen_werkzeug.outcome == 'success'
+        shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Werkzeug ohne Bedienung (1. Lauf, frischer Datenordner)
+        id: werkzeug1
+        if: always() && steps.werkzeug_paketbau.outcome == 'success' && (runner.os != 'Windows' || steps.anzeige_werkzeug.outcome == 'success')
+        timeout-minutes: 10
+        shell: bash
+        env:
+          LERNPLATTFORM_MESSUNG_TEIL: stadtbau
+          STARTTEST_WACHHUND_MINUTEN: 9
+          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug1
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+        run: bash werkzeuge/starttest/lauf.sh 1 messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
+      - name: Werkzeug ohne Bedienung (2. Lauf, neuer Prozess, frischer Datenordner)
+        if: always() && steps.werkzeug1.outputs.rc == '3' && steps.werkzeug1.outputs.zweiter_lauf != 'nein'
+        timeout-minutes: ${{ matrix.os == 'macos-15-intel' && 10 || 11 }}
+        shell: bash
+        env:
+          LERNPLATTFORM_MESSUNG_TEIL: stadtbau
+          STARTTEST_WACHHUND_MINUTEN: ${{ matrix.os == 'macos-15-intel' && 9 || 10 }}
+          LERNPLATTFORM_DATEN: ${{ runner.temp }}/daten_werkzeug2
+          LERNPLATTFORM_STARTTEST_WERKZEUG: starttest-werkzeug/Stadtbau${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+        run: bash werkzeuge/starttest/lauf.sh 2 messung_${{ env.MESS_OS }}_werkzeug2_versuch${{ github.run_attempt }}.txt messung_${{ env.MESS_OS }}_werkzeug1_versuch${{ github.run_attempt }}.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: messung-${{ env.MESS_OS }}-${{ matrix.kurz }}-${{ github.run_attempt }}
+          path: messung_${{ env.MESS_OS }}_*_versuch${{ github.run_attempt }}.txt
+          if-no-files-found: ignore
+        if: always()
+      # Sicherungsschritt (Weisung P4-14 c): 1. Lauf ohne Fehler, aber Rueckgabe weder 0 noch 3 -> rot
+      - name: Werkzeug Rueckgabe pruefen
+        if: always() && steps.werkzeug1.outcome == 'success' && steps.werkzeug1.outputs.rc != '0' && steps.werkzeug1.outputs.rc != '3'
+        shell: bash
+        run: |
+          echo "Rueckgabe des 1. Laufs des Werkzeugs unbekannt, kein Urteil moeglich (Ausgabe rc: '${{ steps.werkzeug1.outputs.rc }}')"
+          exit 1
+
+  werkzeug-mac:
+    # Weisung P12-835 A: die Unit-Tests des Werkzeugs am Mac (bis dahin in tests (macos-15, Spiel und Metal) und
+    # tests (macos-15-intel, Lernteil), Weisung P12-369 Nico 2a) mit denselben Schritten wie der Job werkzeug (Anker), nur in
+    # der Stufe voll. Sie warten mit needs auf die Mac-Pakete (auch bei Rot, !cancelled()): hoechstens 5 Mac-Jobs laufen bei
+    # GitHub gleichzeitig (Sammelliste 323), die Jobs der Lernplattform bekommen ihre Mac-Plaetze so zuerst (P12-692 Spiel
+    # vor Werkzeug). Kein Start-Test am Mac (das Werkzeug gibt es nur fuer Windows und Android).
+    name: werkzeug (${{ matrix.os }}, ${{ matrix.teil }})
+    needs: pakete-mac
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll')))"
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON('[{"os":"macos-15","teil":"Tests","kurz":"werkzeug"},{"os":"macos-15-intel","teil":"Tests","kurz":"werkzeug"}]') }}
+    runs-on: ${{ matrix.os }}
+    env: *werkzeug_env
+    steps: *werkzeug_schritte
+
   pakete-stadtbau:
     # Phase 13 Welle 2 (Weisung P12-17): Windows-Paket des Stadtbau-Werkzeugs (eigene Linie S, Velopack-Kanal
     # stadtbau-win, Kennung Fachinformatiker-Stadtbau), jede Datei in der Lizenzliste; nichts hochgeladen.
-    name: pakete (stadtbau win-x64)
-    # nur Stufe voll
+    # Weisung P12-835 A: Name werkzeug (pakete win-x64) (vorher pakete (stadtbau win-x64)), zaehlt nicht fuer das Release
+    # der Lernplattform, voll fuer stadtbau_release.yml. Stufen voll, ohne-mac und werkzeug wie bisher.
+    name: werkzeug (pakete win-x64)
     if: (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))
     runs-on: windows-latest
     timeout-minutes: 30
@@ -755,7 +835,9 @@ jobs:
     # Sammelliste 323 (Weisung P12-219, A 0.70.0): wartet auf keinen anderen Job mehr und startet sofort. Vorher wartete es
     # auf alle Pakete (auch die Mac-Pakete), um am Ende den Release-Entwurf zusammenzustellen; bekam ein Mac-Paket keinen
     # Rechner, wurde android als Folgefehler rot (Lauf 887). Das Zusammenstellen steht jetzt im kleinen Job release-entwurf.
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    # Weisung P12-835 A: nur noch die Lernplattform (Stufen voll und ohne-mac); Werkzeug-APK, Probe-APKs des Werkzeugs und
+    # seine Emulator-Probe stehen unveraendert im Job werkzeug (android, APK und Update-Probe).
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
     runs-on: ubuntu-latest
     # BEFRISTET bis 1.0 (Weisung P11-29/P11-30, Frage 3a): Schluessel fuer "Bericht senden" nur im Dispatch-Lauf
     # (Stufe voll), nie in PR-Laeufen; der Bau maskiert ihn (Lernplattform.Core.csproj), keine Ausgabe nennt ihn.
@@ -763,19 +845,10 @@ jobs:
       FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
     steps:
       - uses: actions/checkout@v7
-      # Weisung P12-20: Waechter der Stufe werkzeug, erster Schritt; eine Datei ausserhalb des Werkzeugs macht ihn rot
-      #   (Baum des Kopfs gegen origin/main; ein Lauf auf main selbst prueft den letzten Squash-Merge gegen den Commit davor)
       - uses: actions/setup-python@v7
-        if: env.CI_STUFE == 'werkzeug' || env.CI_STUFE == 'ohne-mac'
+        if: env.CI_STUFE == 'ohne-mac'
         with:
           python-version: "3.12"
-      - name: Waechter nur Werkzeug (nur_werkzeug.py)
-        if: env.CI_STUFE == 'werkzeug'
-        shell: bash
-        run: |
-          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
-          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
-          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
       # Welle CI schneller 2 (Weisung P12-131, Nico Frage 2 = a): Waechter der Stufe ohne-mac; eine Datei, die die
       #   Mac-Teile noetig macht (Liste in werkzeuge/ci/ohne_mac.py), macht ihn rot ("Mac-Teile noetig: <Datei>")
       - name: Waechter ohne Mac (ohne_mac.py)
@@ -798,20 +871,16 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
       - name: APK bauen
         id: apkbau
-        if: env.CI_STUFE != 'werkzeug'
         run: dotnet publish src/Lernplattform.Android -c Release -o apk
-      # Spike D (A4b): zweite APK A 1.57.1 im selben Lauf, also mit demselben
-      # Testschluessel; auf dem S24 als Update ueber A 1.57.0 installierbar.
-      - name: Update-APK A 1.57.1 bauen
-        if: env.CI_STUFE != 'werkzeug'
-        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.57.1 -o apk-update
+      # Spike D (A4b): zweite APK A 1.58.4 im selben Lauf, also mit demselben
+      # Testschluessel; auf dem S24 als Update ueber A 1.58.3 installierbar.
+      - name: Update-APK A 1.58.4 bauen
+        run: dotnet publish src/Lernplattform.Android -c Release -p:Version=1.58.4 -o apk-update
       # Phase 7 W1 (Weisung P7-2, Frage 4a): Probe-APK der 3D-Stichprobe fuer Nicos S24 mit eigener
       # Kennung ...lernplattform.probe und Namen "Lernplattform Probe", Testschluessel dieses Laufs.
       - name: Probe-APK 3D-Stichprobe bauen
-        if: env.CI_STUFE != 'werkzeug'
         run: dotnet publish src/Lernplattform.Android -c Release -p:Probe=true -o apk-probe
       - name: Probe-APK pruefen (eigene Kennung, Testschluessel, nie Release-Schluessel)
-        if: env.CI_STUFE != 'werkzeug'
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           a=$(ls apk-probe/*-Signed.apk)
@@ -839,13 +908,11 @@ jobs:
           done
           mv "$a" apk-probe/Lernplattform-Probe-3D-arm64.apk
       - uses: actions/upload-artifact@v7
-        if: env.CI_STUFE != 'werkzeug'
         with:
           name: lernplattform-probe-3d-android
           path: apk-probe/Lernplattform-Probe-3D-arm64.apk
           if-no-files-found: error
       - name: Versionscode und Schluessel pruefen
-        if: env.CI_STUFE != 'werkzeug'
         run: |
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           for a in apk/*-Signed.apk apk-update/*-Signed.apk; do
@@ -858,25 +925,22 @@ jobs:
             head -n 1 kennung.txt | grep -q "name='io.github.papst2142cmd.lernplattform' " || { echo "FEHLER: falsche Kennung in $a"; exit 1; }
             grep -q "^application-label:'Fachinformatiker Lernplattform'" kennung.txt || { echo "FEHLER: falscher App-Name in $a"; exit 1; }
           done
-          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1015700'"
-          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1015701'"
+          "$BT/aapt2" dump badging apk/*-Signed.apk | head -n 1 | grep -q "versionCode='1015803'"
+          "$BT/aapt2" dump badging apk-update/*-Signed.apk | head -n 1 | grep -q "versionCode='1015804'"
           test "$(sort -u zertifikate.txt | wc -l)" -eq 1
       - uses: actions/upload-artifact@v7
-        if: env.CI_STUFE != 'werkzeug'
         with:
-          name: lernplattform-android-A-1.57.0
+          name: lernplattform-android-A-1.58.3
           path: apk/*-Signed.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
-        if: env.CI_STUFE != 'werkzeug'
         with:
-          name: updateprobe-android-A-1.57.1
+          name: updateprobe-android-A-1.58.4
           path: apk-update/*-Signed.apk
           if-no-files-found: error
       # Phase 6 W1 (VE1/VE3/VE4, T2): Release-APK mit Testschluessel (keine Geheimnisse im CI-Lauf),
       # dann alle fuenf Bauteile zusammenstellen und pruefen. Ergebnis nur als Artefakt, nichts hochgeladen.
       - name: Release-APK bauen (Testschluessel)
-        if: env.CI_STUFE != 'werkzeug'
         env:
           PYTHON: python
         run: |
@@ -897,21 +961,6 @@ jobs:
           name: release-android
           path: release/release-android/
           if-no-files-found: error
-      # Phase 13 Welle 2 (Weisung P12-17): Tablet-APK des Werkzeugs (io.github.papst2142cmd.stadtbau, Testschluessel),
-      # dann der Werkzeug-Release aus beiden Teilen (eigene Linie S, nie ein Feed oder Paket der Lernplattform)
-      - name: Werkzeug-APK bauen (Testschluessel)
-        id: werkzeug_apk
-        # Stufe werkzeug (Weisung P12-20): ohne die Lernplattform-APKs davor, nur Werkzeug-APK und Werkzeug-Release
-        if: "!cancelled() && (steps.apkbau.outcome == 'success' || env.CI_STUFE == 'werkzeug')"
-        env:
-          PYTHON: python
-        run: bash werkzeuge/stadtbau/baue_stadtbau.sh android stadtbau
-      - uses: actions/upload-artifact@v7
-        if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"
-        with:
-          name: stadtbau-android
-          path: stadtbau/stadtbau-android/
-          if-no-files-found: error
       # A 0.39.0 (Weisung P11-40 Frage 5a): Emulator-Probe des Updates im Programm (Android 14, x86_64). Drei
       # Probe-APKs n, n+1, n+2 (-p:UpdateProbe=true, nur hier, nie ausgeliefert) mit dem Testschluessel dieses Laufs;
       # die App sucht ueber einen Testserver auf dem Runner, laedt, prueft (Pruefsummen, Paket, Zertifikat, Versionscode)
@@ -931,8 +980,87 @@ jobs:
               -p:UpdateProbeUrl=http://10.0.2.2:8765/latest.json -p:UpdateProbeFingerabdruck=$fp -o updateprobe-$i
             "$BT/aapt2" dump badging updateprobe-$i/*-Signed.apk | head -n 1
           done
+      - name: Emulator-Probe Update, KVM freigeben
+        if: "!cancelled() && steps.probebau.outcome == 'success'"
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # Weisung P12-835 A: die Probe des Werkzeugs (zweites Argument) laeuft im Job werkzeug (android, ...), hier "skipped"
+      - name: Emulator-Probe Update (n -> n+1 -> n+2, Android 14)
+        if: "!cancelled() && steps.probebau.outcome == 'success'"
+        timeout-minutes: 40
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash werkzeuge/android/emulator_proben.sh ${{ steps.probebau.outcome }} skipped
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled() && steps.probebau.outcome == 'success'"
+        with:
+          name: emulator-probe-update
+          path: emulator_probe_update.txt
+          if-no-files-found: warn
+
+  android-werkzeug:
+    # Weisung P12-835 A: der Werkzeug-Teil des Jobs android (bis dahin nach den APKs der Lernplattform im selben Job) mit
+    # denselben Schritten: Tablet-APK des Werkzeugs (Testschluessel), Probe-APKs n, n+1 und die Emulator-Probe des Updates
+    # mit Konfig-Probe (werkzeuge/android/emulator_proben.sh, erstes Argument "skipped" = ohne die Probe der Lernplattform).
+    # Stufen voll, ohne-mac und werkzeug; zaehlt nicht fuer das Release der Lernplattform, voll fuer stadtbau_release.yml.
+    name: werkzeug (android, APK und Update-Probe)
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    runs-on: ubuntu-latest
+    # BEFRISTET bis 1.0 (Weisung P11-29/P11-30): Schluessel fuer "An CC senden" nur im Dispatch-Lauf, nie in PR-Laeufen
+    # (wie bis dahin im Job android, aus dem diese Schritte kommen)
+    env:
+      FEHLERBERICHT_TOKEN: ${{ github.event_name == 'workflow_dispatch' && secrets.FEHLERBERICHT_TOKEN || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Weisung P12-20: Waechter der Stufe werkzeug, erster Schritt; eine Datei ausserhalb des Werkzeugs macht ihn rot
+      - name: Waechter nur Werkzeug (nur_werkzeug.py)
+        if: env.CI_STUFE == 'werkzeug'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
+          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
+      # Welle CI schneller 2 (Weisung P12-131): Waechter der Stufe ohne-mac
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Android-Workload
+        run: dotnet workload install android --version 10.0.404
+      # Welle G5a (A 1.50.0, Lehre P12-621): astcenc in jedem Job, der fuer Android baut (AstcencWorkflowTests)
+      - name: astcenc
+        run: sudo apt-get update -q && sudo apt-get install -y -q astcenc && command -v astcenc
+      # Phase 13 Welle 2 (Weisung P12-17): Tablet-APK des Werkzeugs (io.github.papst2142cmd.stadtbau, Testschluessel);
+      # den Werkzeug-Release aus beiden Teilen stellt der Job werkzeug (release, ...) zusammen (eigene Linie S)
+      - name: Werkzeug-APK bauen (Testschluessel)
+        id: werkzeug_apk
+        env:
+          PYTHON: python
+        run: bash werkzeuge/stadtbau/baue_stadtbau.sh android stadtbau
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"
+        with:
+          name: stadtbau-android
+          path: stadtbau/stadtbau-android/
+          if-no-files-found: error
       # S 0.6.0 (Weisung P12-42 Punkt 2): Probe-APKs des Werkzeugs n, n+1 (-p:UpdateProbe=true, x86_64, Testschluessel
-      # dieses Laufs, nie ausgeliefert), auch in der Stufe werkzeug; Ablauf und Urteil werkzeuge/stadtbau/update_probe.sh
+      # dieses Laufs, nie ausgeliefert); Ablauf und Urteil werkzeuge/stadtbau/update_probe.sh
       - name: Emulator-Probe Update Werkzeug, APKs bauen (x86_64, Testschluessel)
         id: probebau_stadtbau
         if: "!cancelled() && steps.werkzeug_apk.outcome == 'success'"
@@ -949,13 +1077,13 @@ jobs:
             "$BT/aapt2" dump badging stadtbau-probe-$i/*-Signed.apk | head -n 1
           done
       - name: Emulator-Probe Update, KVM freigeben
-        if: "!cancelled() && (steps.probebau.outcome == 'success' || steps.probebau_stadtbau.outcome == 'success')"
+        if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Emulator-Probe Update (n -> n+1 -> n+2, Werkzeug n -> n+1, Android 14)
-        if: "!cancelled() && (steps.probebau.outcome == 'success' || steps.probebau_stadtbau.outcome == 'success')"
+      - name: Emulator-Probe Update Werkzeug (n -> n+1, Android 14)
+        if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -964,13 +1092,7 @@ jobs:
           target: google_apis
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash werkzeuge/android/emulator_proben.sh ${{ steps.probebau.outcome }} ${{ steps.probebau_stadtbau.outcome }}
-      - uses: actions/upload-artifact@v7
-        if: "!cancelled() && steps.probebau.outcome == 'success'"
-        with:
-          name: emulator-probe-update
-          path: emulator_probe_update.txt
-          if-no-files-found: warn
+          script: bash werkzeuge/android/emulator_proben.sh skipped ${{ steps.probebau_stadtbau.outcome }}
       - uses: actions/upload-artifact@v7
         if: "!cancelled() && steps.probebau_stadtbau.outcome == 'success'"
         with:
@@ -983,22 +1105,17 @@ jobs:
     # von android): Lernplattform aus den vier Paketen und dem Release-APK (nur Stufe voll), Werkzeug aus dem Windows-Paket
     # und der Tablet-APK. Nur dieser kleine Job wartet auf die Mac-Pakete; bekommt ein Mac keinen Rechner, ist er der einzige
     # Folgefehler, und ein Neustart der roten Jobs nimmt nur das Mac-Paket und diesen Job.
+    # Weisung P12-835 A: nur noch die Lernplattform (Stufen voll und ohne-mac); den Werkzeug-Release stellt der Job
+    # werkzeug (release, Entwurf zusammenstellen) mit denselben Schritten zusammen.
     name: release (Entwuerfe zusammenstellen)
-    needs: [pakete, pakete-mac, pakete-stadtbau, android]
-    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    needs: [pakete, pakete-mac, android]
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))))"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Waechter nur Werkzeug (nur_werkzeug.py)
-        if: env.CI_STUFE == 'werkzeug'
-        shell: bash
-        run: |
-          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
-          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
-          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
       - name: Waechter ohne Mac (ohne_mac.py)
         if: env.CI_STUFE == 'ohne-mac'
         shell: bash
@@ -1040,14 +1157,43 @@ jobs:
           path: |
             release/entwurf/
             release/release.md
+
+  release-werkzeug:
+    # Weisung P12-835 A: der Werkzeug-Teil des Jobs release-entwurf mit denselben Schritten (Windows-Paket und Tablet-APK
+    # zum Werkzeug-Release zusammenstellen und pruefen, stadtbau_release.py, nichts hochgeladen). Wartet nur auf die zwei
+    # Werkzeug-Jobs, auch wenn sie rot sind (dann rot mit Zeile "FEHLER: werkzeug (...) nicht gruen" = Folgefehler).
+    # Stufen voll, ohne-mac und werkzeug; zaehlt nicht fuer das Release der Lernplattform, voll fuer stadtbau_release.yml.
+    name: werkzeug (release, Entwurf zusammenstellen)
+    needs: [pakete-stadtbau, android-werkzeug]
+    if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac') && (((github.event_name == 'workflow_dispatch' && inputs.stufe == 'voll') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'ohne-mac') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ohne-mac') && !contains(github.event.pull_request.labels.*.name, 'voll'))) || ((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug') || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'werkzeug') && !contains(github.event.pull_request.labels.*.name, 'voll') && !contains(github.event.pull_request.labels.*.name, 'ohne-mac'))))"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Waechter nur Werkzeug (nur_werkzeug.py)
+        if: env.CI_STUFE == 'werkzeug'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/stadtbau/nur_werkzeug.py selbsttest
+          python -I werkzeuge/stadtbau/nur_werkzeug.py pruefen
+      - name: Waechter ohne Mac (ohne_mac.py)
+        if: env.CI_STUFE == 'ohne-mac'
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=2 origin +refs/heads/main:refs/remotes/origin/main
+          python -I werkzeuge/ci/ohne_mac.py selbsttest
+          python -I werkzeuge/ci/ohne_mac.py pruefen
       # Werkzeug (Phase 13 Welle 2, Weisung P12-17): eigene Linie S, nie ein Feed oder Paket der Lernplattform
       - uses: actions/download-artifact@v8
-        if: "!cancelled() && needs.pakete-stadtbau.result == 'success' && needs.android.result == 'success'"
+        if: "!cancelled() && needs.pakete-stadtbau.result == 'success' && needs.android-werkzeug.result == 'success'"
         with:
           name: stadtbau-win-x64
           path: stadtbau/stadtbau-win-x64
       - uses: actions/download-artifact@v8
-        if: "!cancelled() && needs.pakete-stadtbau.result == 'success' && needs.android.result == 'success'"
+        if: "!cancelled() && needs.pakete-stadtbau.result == 'success' && needs.android-werkzeug.result == 'success'"
         with:
           name: stadtbau-android
           path: stadtbau/stadtbau-android
@@ -1055,10 +1201,10 @@ jobs:
         if: "!cancelled()"
         run: |
           if [ "${{ needs.pakete-stadtbau.result }}" != "success" ]; then
-            echo "FEHLER: pakete (stadtbau win-x64) nicht gruen (${{ needs.pakete-stadtbau.result }}), kein Werkzeug-Release"; exit 1
+            echo "FEHLER: werkzeug (pakete win-x64) nicht gruen (${{ needs.pakete-stadtbau.result }}), kein Werkzeug-Release"; exit 1
           fi
-          if [ "${{ needs.android.result }}" != "success" ]; then
-            echo "FEHLER: android nicht gruen (${{ needs.android.result }}), kein Werkzeug-Release"; exit 1
+          if [ "${{ needs.android-werkzeug.result }}" != "success" ]; then
+            echo "FEHLER: werkzeug (android, APK und Update-Probe) nicht gruen (${{ needs.android-werkzeug.result }}), kein Werkzeug-Release"; exit 1
           fi
           python -I werkzeuge/stadtbau/stadtbau_release.py selbsttest
           python -I werkzeuge/stadtbau/stadtbau_release.py zusammen stadtbau stadtbau/entwurf
@@ -1078,10 +1224,11 @@ jobs:
     # 5xx, Netzfehler beim Hochladen, Jobs fehlen; Beleg im Protokoll des roten Schritts) oder echt ist. Bei "nur GitHub"
     # startet CC nur die roten Jobs neu (gleicher Lauf, gleicher Kopf, zaehlt nicht als Versuch); echte Rote bekommen den
     # ganzen Neustart, hoechstens 3 Versuche. Der Job ist immer gruen und nur ein Hinweis: release.yml und
-    # stadtbau_release.yml zaehlen ihn nicht mit (Merge-Tor bleibt 17/17 bzw. die Liste der Stufe), urteil.py selbsttest
+    # stadtbau_release.yml zaehlen ihn nicht mit (Merge-Tor bleibt die Liste der Stufe; seit Weisung P12-835 A ohne die
+    # Werkzeug-Jobs fuer die Lernplattform, mit ihnen fuer das Werkzeug), urteil.py selbsttest
     # prueft das. Regeln und feste Faelle mit Gegenproben: werkzeuge/starttest/urteil_github.py.
     name: urteil (GitHub oder echt)
-    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf]
+    needs: [tests, tests-mac-kurz, pakete, pakete-mac, pakete-stadtbau, sollwerte, android, release-entwurf, werkzeug, werkzeug-mac, android-werkzeug, release-werkzeug]
     if: "!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll' || github.event.label.name == 'werkzeug' || github.event.label.name == 'ohne-mac')"
     runs-on: ubuntu-latest
     timeout-minutes: 10

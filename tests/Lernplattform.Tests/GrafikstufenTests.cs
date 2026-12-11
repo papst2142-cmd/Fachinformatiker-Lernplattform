@@ -277,11 +277,15 @@ public sealed class GrafikstufenTests
         Assert.Contains("starke Geräte", GrafikTexte.Erklaerung(Grafikstufe.Hoch), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A 1.58.3 (Sammelliste 581): Festgestalten werden nie halbiert (bis A 1.58.2 bei Niedrig nur jede zweite: 3 statt 5).
+    /// Die Teile je Deko-Modell zaehlt <c>GodotP3VerkehrTests.V6_Festgestalten_AlleTeile_JedeStufe</c>.
+    /// </summary>
     [Fact]
-    public void Gezeigt_Halb_JedesZweiteAuto_BusImmer()
+    public void Gezeigt_Festgestalten_NieHalbiert()
     {
         var gestalten = Enumerable.Range(0, 5).Select(i => (FestVerkehr.Gestalt)default!).ToList();
         Assert.Equal(5, FestVerkehr.Gezeigt(gestalten, false).Count());
-        Assert.Equal(3, FestVerkehr.Gezeigt(gestalten, true).Count());
+        Assert.Equal(5, FestVerkehr.Gezeigt(gestalten, true).Count());
     }
 }

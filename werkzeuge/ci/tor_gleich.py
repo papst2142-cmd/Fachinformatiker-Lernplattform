@@ -5,13 +5,18 @@ Vor dem Squash-Merge eines PRs beweist dieses Werkzeug, dass main danach KEINEN 
      Git-Baum (tree-sha) wie der Kopf selbst. Das gilt genau dann, wenn origin/main schon in den Zweig gemergt ist und
      danach auf main nichts Neues kam. Sonst: „voller Lauf nach Merge von origin/main noetig“.
   2. Lauf gruen: auf dem Kopf liegt ein gruener voller Dispatch-Lauf mit genau den Jobs der Liste `soll` aus
-     release.yml (19, Hinweis-Job zaehlt nicht; bis Weisung P12-369 18). Stufe werkzeug (7) und ohne-mac (12) reichen fuer release.yml nicht.
+     release.yml (18 ohne die Werkzeug-Jobs, Hinweis-Job zaehlt nicht; bis Weisung P12-835 A 19, bis P12-369 18). Stufe werkzeug
+     (6) und ohne-mac (16) reichen fuer release.yml nicht.
 Ist beides gruen, nimmt release.yml diesen Lauf ueber `werkzeuge/release/lauf_waehlen.py` (gleicher Tree, Sammelliste 365).
 Sammelliste 440 (Weisung P12-355, Frage 1 a): ein reiner Werkzeug-Stand (der Squash aendert gegen main nur Dateien, die
 `werkzeuge/stadtbau/nur_werkzeug.py` dem Werkzeug zuordnet) braucht keinen vollen Lauf: dort reicht auch ein gruener
-Lauf der Stufe werkzeug mit genau den Jobs der Liste `soll_werkzeug` aus stadtbau_release.yml (7), denn
-stadtbau_release.yml nimmt ihn (lauf_waehlen.py). Jeder andere Stand braucht weiter 19/19; ohne-mac (12) reicht nie.
+Lauf der Stufe werkzeug mit genau den Jobs der Liste `soll_werkzeug` aus stadtbau_release.yml (6), denn
+stadtbau_release.yml nimmt ihn (lauf_waehlen.py). Jeder andere Stand braucht weiter den vollen Lauf; ohne-mac (16) reicht nie.
 Lehre S 0.60.0 (P12-340): ein Commit nach dem Tor-Lauf (auch nur Doku) aendert den Baum, dann ist Punkt 1 rot.
+Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): die Jobs "werkzeug (...)" zaehlen fuer das Merge-Tor der Lernplattform
+nicht. Punkt 2 heisst darum: die gruenen Jobs ohne Werkzeug-Jobs sind genau die Liste `soll` aus release.yml (18); ein Lauf,
+der nur durch Werkzeug-Jobs rot ist, reicht (Zeile nennt das). Ein reiner Werkzeug-Stand braucht dagegen die Werkzeug-Jobs:
+ganz gruener voller Lauf mit genau der Liste `soll` aus stadtbau_release.yml (25) oder Stufe werkzeug mit `soll_werkzeug` (6).
 
   tor_gleich.py pruefen <kopf> [<main-ref>]   prueft 1 und 2 (GitHub ueber die oeffentliche API, GITHUB_TOKEN wenn gesetzt)
   tor_gleich.py selbsttest                     Faelle mit Gegenproben (eigenes Test-Repo in einem Temp-Ordner, ohne Netz)
@@ -27,6 +32,7 @@ import tempfile
 import urllib.request
 
 HILFSJOB = "urteil (GitHub oder echt)"
+WERKZEUG_JOB = "werkzeug ("
 REPO = "papst2142-cmd/Fachinformatiker-Lernplattform"
 
 
@@ -53,38 +59,57 @@ def soll_liste(release=".github/workflows/release.yml"):
     return sorted(z.strip() for z in block.group(1).splitlines() if z.strip()) if block else None
 
 
-def soll_werkzeug_liste(release=".github/workflows/stadtbau_release.yml"):
-    """Liste soll_werkzeug (Stufe werkzeug, 7 Jobs) aus stadtbau_release.yml, sortiert; None, wenn sie fehlt."""
+def soll_werkzeug_liste(release=".github/workflows/stadtbau_release.yml", name="soll_werkzeug"):
+    """Liste soll_werkzeug (Stufe werkzeug, 6 Jobs) bzw. mit name="soll" die volle Liste des Werkzeug-Release (25 Jobs,
+    Lernplattform plus Werkzeug-Jobs, Weisung P12-835 A) aus stadtbau_release.yml, sortiert; None, wenn sie fehlt."""
     with open(release, encoding="utf-8") as f:
-        block = re.search(r"(?<![A-Za-z_])soll_werkzeug='(.*?)'", f.read(), re.S)
+        block = re.search(r"(?<![A-Za-z_])" + name + r"='(.*?)'", f.read(), re.S)
     return sorted(z.strip() for z in block.group(1).splitlines() if z.strip()) if block else None
 
 
-def lauf_urteil(laeufe, soll, soll_werkzeug=None):
+def lauf_urteil(laeufe, soll, soll_werkzeug=None, soll_werkzeug_voll=None):
     """laeufe: [{nummer, fazit, jobs: {Name: Ergebnis}}] (letzter Versuch). (Lauf oder None, Zeilen).
-    soll_werkzeug: nur bei einem reinen Werkzeug-Stand (Sammelliste 440) die Liste der Stufe werkzeug, sonst None."""
+    Ohne soll_werkzeug (Stand der Lernplattform): die gruenen Jobs ohne die Werkzeug-Jobs (Weisung P12-835 A) sind genau
+    soll; ein Lauf, der nur durch Werkzeug-Jobs rot ist (Fazit failure), reicht.
+    soll_werkzeug/soll_werkzeug_voll: nur bei einem reinen Werkzeug-Stand (Sammelliste 440) die Listen des Werkzeug-Release
+    (Stufe werkzeug bzw. voller Lauf mit Werkzeug-Jobs); dann zaehlt nur ein ganz gruener Lauf mit genau einer der Listen."""
     zeilen = []
+    werkzeug_stand = soll_werkzeug is not None
     for lauf in laeufe:
         gruen = sorted(n for n, e in lauf["jobs"].items() if e == "success" and n != HILFSJOB)
-        if lauf["fazit"] != "success":
+        if werkzeug_stand:
+            if lauf["fazit"] != "success":
+                zeilen.append("Lauf %s ist nicht gruen (%s)" % (lauf["nummer"], lauf["fazit"]))
+            elif soll_werkzeug_voll is not None and gruen == soll_werkzeug_voll:
+                zeilen.append("Lauf %s: %d/%d gruen (voll mit Werkzeug-Jobs, reiner Werkzeug-Stand)" % (lauf["nummer"], len(gruen), len(gruen)))
+                return lauf, zeilen
+            elif gruen == soll_werkzeug:
+                zeilen.append("Lauf %s: %d/%d gruen (Stufe werkzeug, reiner Werkzeug-Stand)" % (lauf["nummer"], len(gruen), len(soll_werkzeug)))
+                return lauf, zeilen
+            else:
+                fehlt = sorted(set(soll_werkzeug_voll or soll_werkzeug) - set(gruen))
+                zeilen.append("Lauf %s: %d Jobs gruen (fehlt z. B. %s) - ohne-mac reicht nicht, werkzeug nur mit genau seinen Jobs"
+                              % (lauf["nummer"], len(gruen), ", ".join(fehlt[:2]) or "-"))
+            continue
+        lp = [n for n in gruen if not n.startswith(WERKZEUG_JOB)]
+        rot_werkzeug = sorted(n for n, e in lauf["jobs"].items() if e != "success" and n.startswith(WERKZEUG_JOB))
+        if lauf["fazit"] not in ("success", "failure"):
             zeilen.append("Lauf %s ist nicht gruen (%s)" % (lauf["nummer"], lauf["fazit"]))
-        elif gruen == soll:
-            zeilen.append("Lauf %s: %d/%d gruen (voll)" % (lauf["nummer"], len(gruen), len(soll)))
-            return lauf, zeilen
-        elif soll_werkzeug is not None and gruen == soll_werkzeug:
-            zeilen.append("Lauf %s: %d/%d gruen (Stufe werkzeug, reiner Werkzeug-Stand)" % (lauf["nummer"], len(gruen), len(soll_werkzeug)))
+        elif lp == soll:
+            zusatz = (", Werkzeug-Jobs rot (zaehlen fuer die Lernplattform nicht, stehen in der Meldung): %s" % ", ".join(rot_werkzeug)
+                      if rot_werkzeug else "")
+            zeilen.append("Lauf %s: %d/%d gruen (voll, ohne Werkzeug-Jobs)%s" % (lauf["nummer"], len(lp), len(soll), zusatz))
             return lauf, zeilen
         else:
-            fehlt = sorted(set(soll) - set(gruen))
-            zeilen.append("Lauf %s: %d von %d Jobs (fehlt z. B. %s) - %s"
-                          % (lauf["nummer"], len(gruen), len(soll), ", ".join(fehlt[:2]) or "-",
-                             "ohne-mac reicht nicht, werkzeug nur mit genau seinen Jobs" if soll_werkzeug is not None
-                             else "Stufe werkzeug oder ohne-mac reicht nicht"))
-    if soll_werkzeug is not None:
-        zeilen.append("FEHLER: kein gruener Lauf %d/%d (voll) oder %d/%d (werkzeug) auf dem Kopf"
-                      % (len(soll), len(soll), len(soll_werkzeug), len(soll_werkzeug)))
+            fehlt = sorted(set(soll) - set(lp))
+            zeilen.append("Lauf %s: %d von %d Jobs (fehlt z. B. %s) - Stufe werkzeug oder ohne-mac reicht nicht"
+                          % (lauf["nummer"], len(lp), len(soll), ", ".join(fehlt[:2]) or "-"))
+    if werkzeug_stand:
+        zeilen.append("FEHLER: kein gruener Lauf %s(voll mit Werkzeug-Jobs) oder %d/%d (werkzeug) auf dem Kopf"
+                      % ("%d/%d " % (len(soll_werkzeug_voll), len(soll_werkzeug_voll)) if soll_werkzeug_voll else "",
+                         len(soll_werkzeug), len(soll_werkzeug)))
     else:
-        zeilen.append("FEHLER: kein gruener voller Lauf %d/%d auf dem Kopf" % (len(soll), len(soll)))
+        zeilen.append("FEHLER: kein gruener voller Lauf %d/%d (ohne Werkzeug-Jobs) auf dem Kopf" % (len(soll), len(soll)))
     return None, zeilen
 
 
@@ -108,8 +133,8 @@ def reiner_werkzeug_stand(kopf, main, cwd=None):
     if not dateien:
         return False, "Werkzeug-Stand: nein (keine geaenderte Datei gegen %s)" % main
     if rot:
-        return False, "Werkzeug-Stand: nein (%d von %d Dateien gehoeren nicht nur zum Werkzeug, z. B. %s): nur voller Lauf 19/19" % (len(rot), len(dateien), rot[0])
-    return True, "Werkzeug-Stand: ja (%d Dateien gegen %s, alle nur Werkzeug laut nur_werkzeug.py): voll 19/19 oder werkzeug 7/7" % (len(dateien), main)
+        return False, "Werkzeug-Stand: nein (%d von %d Dateien gehoeren nicht nur zum Werkzeug, z. B. %s): nur voller Lauf 18/18 ohne Werkzeug-Jobs" % (len(rot), len(dateien), rot[0])
+    return True, "Werkzeug-Stand: ja (%d Dateien gegen %s, alle nur Werkzeug laut nur_werkzeug.py): voll 25/25 oder werkzeug 6/6" % (len(dateien), main)
 
 
 def api(pfad):
@@ -142,7 +167,8 @@ def pruefen(kopf, main="origin/main"):
         werkzeug, zeile = False, "Werkzeug-Stand: nein (git diff gescheitert: %s)" % (e.stderr or "").strip()[:200]
     print(zeile)
     try:
-        lauf, zeilen = lauf_urteil(laeufe_holen(kopf), soll_liste(), soll_werkzeug_liste() if werkzeug else None)
+        lauf, zeilen = lauf_urteil(laeufe_holen(kopf), soll_liste(), soll_werkzeug_liste() if werkzeug else None,
+                                   soll_werkzeug_liste(name="soll") if werkzeug else None)
     except (OSError, ValueError, KeyError) as e:
         lauf, zeilen = None, ["FEHLER: GitHub-Abfrage gescheitert (%s: %s)" % (type(e).__name__, e)]
     print("\n".join(zeilen))
@@ -230,19 +256,27 @@ def selbsttest():
 
     soll = sorted("job%02d" % i for i in range(18))
     mac = {"job%02d" % i for i in range(10, 18)}
+    werkzeug_jobs = sorted("werkzeug (w%d)" % i for i in range(7))
 
-    def lauf(nr, fazit="success", fehlt=(), rot_jobs=()):
+    def lauf(nr, fazit="success", fehlt=(), rot_jobs=(), werkzeug_rot=(), mit_werkzeug=True):
         jobs = {n: ("failure" if n in rot_jobs else "success") for n in soll if n not in fehlt}
+        if mit_werkzeug:
+            jobs.update({n: ("failure" if n in werkzeug_rot else "success") for n in werkzeug_jobs})
         jobs[HILFSJOB] = "success"
         return {"nummer": nr, "fazit": fazit, "jobs": jobs}
     faelle = [
-        ("voll 18/18", [lauf(1)], 1),
+        ("voll 18/18 (Werkzeug gruen)", [lauf(1)], 1),
         ("ohne-mac (10 Jobs) reicht nicht", [lauf(2, fehlt=mac)], None),
         ("werkzeug (6 Jobs) reicht nicht", [lauf(3, fehlt=set(soll[6:]))], None),
-        ("roter Lauf", [lauf(4, fazit="failure", rot_jobs={"job03"})], None),
+        ("roter Lauf (Job der Lernplattform)", [lauf(4, fazit="failure", rot_jobs={"job03"})], None),
         ("ein Job fehlt", [lauf(5, fehlt={"job07"})], None),
-        ("erst rot, dann 18/18", [lauf(6, fazit="failure"), lauf(7)], 7),
+        ("erst rot, dann 18/18", [lauf(6, fazit="failure", rot_jobs={"job01"}), lauf(7)], 7),
         ("Hinweis-Job allein zaehlt nicht", [{"nummer": 8, "fazit": "success", "jobs": {HILFSJOB: "success"}}], None),
+        # Weisung P12-835 A: Werkzeug-Jobs zaehlen fuer die Lernplattform nicht (rot oder gar nicht da)
+        ("P12-835: nur Werkzeug-Job rot, Lauf failure", [lauf(9, fazit="failure", werkzeug_rot={"werkzeug (w2)"})], 9),
+        ("P12-835: ohne Werkzeug-Jobs", [lauf(10, mit_werkzeug=False)], 10),
+        ("P12-835 Gegenprobe: abgebrochener Lauf", [lauf(11, fazit="cancelled")], None),
+        ("P12-835 Gegenprobe: Lernplattform und Werkzeug rot", [lauf(12, fazit="failure", rot_jobs={"job00"}, werkzeug_rot={"werkzeug (w0)"})], None),
     ]
     for name, laeufe, erwartet in faelle:
         gew, zeilen = lauf_urteil(laeufe, soll)
@@ -251,9 +285,12 @@ def selbsttest():
             melde("%s: Lauf %s statt %s" % (name, ist, erwartet))
         if erwartet is None and not zeilen[-1].startswith("FEHLER: "):
             melde("%s ohne FEHLER-Zeile" % name)
-    # Sammelliste 440: Faelle mit der Liste werkzeug (reiner Werkzeug-Stand); Gegenproben: ohne Werkzeug-Stand, ohne-mac,
-    # ein Job zu wenig, ein Job zu viel, rot
-    werkzeug_soll = sorted(soll[:6])
+        if ist == 9 and "werkzeug (w2)" not in zeilen[-1]:
+            melde("roter Werkzeug-Job nicht in der Zeile genannt (nie still)")
+    # Sammelliste 440 / Weisung P12-835 A: reiner Werkzeug-Stand: voller Lauf mit allen Werkzeug-Jobs (25) oder Stufe werkzeug
+    # (6); Gegenproben: ohne Werkzeug-Stand, ohne-mac, ein Job zu wenig, ein Job zu viel, rot, voll mit rotem Werkzeug-Job
+    werkzeug_soll = sorted(soll[:1] + werkzeug_jobs[:5])
+    voll_w = sorted(soll + werkzeug_jobs)
 
     def wlauf(nr, jobs, fazit="success"):
         d = {n: "success" for n in jobs}
@@ -261,15 +298,17 @@ def selbsttest():
         return {"nummer": nr, "fazit": fazit, "jobs": d}
     faelle_w = [
         ("werkzeug 6/6 bei Werkzeug-Stand", [wlauf(20, werkzeug_soll)], werkzeug_soll, 20),
-        ("voll 18/18 bei Werkzeug-Stand", [lauf(21)], werkzeug_soll, 21),
+        ("voll 25/25 bei Werkzeug-Stand", [lauf(21)], werkzeug_soll, 21),
         ("Gegenprobe werkzeug 6/6 ohne Werkzeug-Stand", [wlauf(22, werkzeug_soll)], None, None),
         ("Gegenprobe ohne-mac bei Werkzeug-Stand", [lauf(23, fehlt=mac)], werkzeug_soll, None),
         ("Gegenprobe werkzeug ein Job fehlt", [wlauf(24, werkzeug_soll[:5])], werkzeug_soll, None),
         ("Gegenprobe werkzeug ein Job zu viel", [wlauf(25, werkzeug_soll + [soll[7]])], werkzeug_soll, None),
         ("Gegenprobe werkzeug rot", [wlauf(26, werkzeug_soll, fazit="failure")], werkzeug_soll, None),
+        ("Gegenprobe P12-835: Werkzeug-Stand, voll mit rotem Werkzeug-Job", [lauf(27, fazit="failure", werkzeug_rot={"werkzeug (w6)"})], werkzeug_soll, None),
+        ("Gegenprobe P12-835: Werkzeug-Stand, voll ohne Werkzeug-Jobs", [lauf(28, mit_werkzeug=False)], werkzeug_soll, None),
     ]
     for name, laeufe, wsoll, erwartet in faelle_w:
-        gew, zeilen = lauf_urteil(laeufe, soll, wsoll)
+        gew, zeilen = lauf_urteil(laeufe, soll, wsoll, voll_w if wsoll else None)
         ist = gew["nummer"] if gew else None
         if ist != erwartet:
             melde("%s: Lauf %s statt %s" % (name, ist, erwartet))
@@ -278,14 +317,17 @@ def selbsttest():
     faelle += faelle_w
     if os.path.exists(".github/workflows/release.yml"):
         liste = soll_liste()
-        # Weisung P12-369: ubuntu in zwei Jobs, voll 19 (vorher 18), werkzeug 7 (vorher 6)
-        if not liste or len(liste) != 19:
-            melde("Liste soll in release.yml nicht 19 Jobs (%s)" % (len(liste) if liste else "keine"))
+        # Weisung P12-369: ubuntu in zwei Jobs, voll 19 (vorher 18); Weisung P12-835 A: ohne werkzeug (pakete win-x64) 18
+        if not liste or len(liste) != 18 or any(n.startswith(WERKZEUG_JOB) for n in liste):
+            melde("Liste soll in release.yml nicht 18 Jobs ohne Werkzeug-Jobs (%s)" % (len(liste) if liste else "keine"))
     if os.path.exists(".github/workflows/stadtbau_release.yml"):
         wliste = soll_werkzeug_liste()
-        if not wliste or len(wliste) != 7 or not set(wliste) < set(soll_liste() or []):
-            melde("Liste soll_werkzeug in stadtbau_release.yml nicht 7 Jobs aus der vollen Liste (%s)" % (len(wliste) if wliste else "keine"))
-    print("Selbsttest tor_gleich (ein Lauf statt zwei): %d Lauf-Faelle, 5 Baum-Faelle, 4 Werkzeug-Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
+        wvoll = soll_werkzeug_liste(name="soll")
+        if not wliste or len(wliste) != 6 or not wvoll or not set(wliste) < set(wvoll):
+            melde("Liste soll_werkzeug in stadtbau_release.yml nicht 6 Jobs aus der vollen Liste (%s)" % (len(wliste) if wliste else "keine"))
+        if not wvoll or len(wvoll) != 25 or sorted(n for n in wvoll if not n.startswith(WERKZEUG_JOB)) != (soll_liste() or []):
+            melde("Liste soll in stadtbau_release.yml nicht 25 Jobs = Lernplattform + 7 Werkzeug-Jobs (%s)" % (len(wvoll) if wvoll else "keine"))
+    print("Selbsttest tor_gleich (ein Lauf statt zwei, P12-835 A ohne Werkzeug-Jobs): %d Lauf-Faelle, 5 Baum-Faelle, 4 Werkzeug-Faelle, %s" % (len(faelle), "rot" if rot else "gruen"))
     return rot
 
 

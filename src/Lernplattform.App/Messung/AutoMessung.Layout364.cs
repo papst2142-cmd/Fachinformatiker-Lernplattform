@@ -218,7 +218,9 @@ public static partial class AutoMessung
             // Sammelliste 417 (13 Laeufe bis 1150 am Mac): der Problembericht enthaelt die Protokolle (messpunkte.log,
             // haenger.log, spiel_bilder.log), die waehrend des Start-Tests weiter wachsen; er aendert sich mit der Zeit, nicht
             // mit dem Warten. Art, Lage, Groesse und die Funde der Layoutpruefung bleiben verglichen.
-            if (text is not null && text.StartsWith(Lernplattform.Core.Diagnose.Problembericht.Programmname + " – Problembericht", StringComparison.Ordinal))
+            // A 1.58.3 (Sammelliste 582): seither steht jede Zeile des Berichts einzeln da (Klasse BerichtAnzeige.ZeilenKlasse)
+            if (text is not null && (text.StartsWith(Lernplattform.Core.Diagnose.Problembericht.Programmname + " – Problembericht", StringComparison.Ordinal)
+                || c.Classes.Contains(BerichtAnzeige.ZeilenKlasse)))
             {
                 text = "(Problembericht)";
             }

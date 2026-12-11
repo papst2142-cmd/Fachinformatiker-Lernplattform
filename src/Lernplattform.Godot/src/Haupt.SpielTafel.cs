@@ -39,7 +39,7 @@ public partial class Haupt
     private bool _tafelNeuZeichnen;
 
     /// <summary>Liegt die Tafel ueber der Stadt (dann geht keine Eingabe an Stadt, Karte oder Welt)?</summary>
-    private bool TafelOffen => _spielTafel?.Offen == true;
+    private bool TafelOffen => _spielTafel?.Offen == true && !BilderprobeOhneTafel;
 
     /// <summary>Eine Handlung des Orts ausfuehren (wie <c>SpielTafel.AktionAusfuehren</c> der App).</summary>
     private void TafelAktion(string aktion) => _spielTafel?.AktionAusfuehren(aktion);

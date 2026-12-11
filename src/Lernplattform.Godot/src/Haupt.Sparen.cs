@@ -79,6 +79,8 @@ public partial class Haupt
             _stadtFest[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false);
             _instanzFest[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false);
             _instanzFest[0][t] = FestShader(_instanzTeile[t], texAn, schattenAn, false, false);
+            _bewegtFest[1][t] = FestShader(_instanzTeile[t], texAn, false, true, false);
+            _bewegtFest[0][t] = FestShader(_instanzTeile[t], texAn, false, false, false);
             _stadtFestDurch[1][t] = FestShader(_stadtTeile[t], texAn, schattenAn, true, false, true);
             _stadtFestDurch[0][t] = FestShader(_stadtTeile[t], texAn, schattenAn, false, false, true);
             _instanzFestDurch[1][t] = FestShader(_instanzTeile[t], texAn, schattenAn, true, false, true);
@@ -98,6 +100,12 @@ public partial class Haupt
     /// <summary>GP-27 Gegenprobe "mit Schachbrett-discard" (Stand APK 29): Festwerte wie heute, aber der Block mit discard bleibt
     /// im Programm (wird bei uDurch = 0 nie ausgefuehrt, gleiches Bild). Zeigt am Mali, was allein das discard im Programm kostet.</summary>
     private readonly Shader[][] _stadtFestDurch = [new Shader[4], new Shader[4]], _instanzFestDurch = [new Shader[4], new Shader[4]];
+    /// <summary>
+    /// P3 Welle 3a (Fund F2, Weisung P12-792): Fest-Fassungen fuer Bewegtes (Zug, Autos, Bus, Wartende) ohne gebackenes Licht. Die App
+    /// zeichnet sie mit dem Auto-Programm, das die Lichtkarte nie bekommt (<c>StadtFlaeche.Licht.cs</c>: nur die Stadt-Programme);
+    /// mit dem Instanz-Shader der Stadt lag der grobe Bodenschatten sonst auf tiefen, nach oben zeigenden Flaechen der Wagen (Streifen).
+    /// </summary>
+    private readonly Shader[][] _bewegtFest = [new Shader[4], new Shader[4]];
     private int _festGefunden = -1;
     private string _festWerte = "";
     private bool _durchWeg;
@@ -143,7 +151,7 @@ public partial class Haupt
         + (_festGefunden == 6 ? "" : " (FEHLT: nicht alle gefunden)");
 
     /// <summary>Shader fuer ein Material nach den Gegenproben-Schaltern und der Stufe.</summary>
-    private Shader ShaderFuer(bool instanz, int teil)
+    private Shader ShaderFuer(bool instanz, int teil, bool bewegt = false)
     {
         if (_g.OhneSparen)
         {
@@ -157,7 +165,7 @@ public partial class Haupt
         {
             return (instanz ? _instanzFestDurch : _stadtFestDurch)[_g.NormalMaps ? 1 : 0][teil];
         }
-        return (instanz ? _instanzFest : _stadtFest)[_g.NormalMaps ? 1 : 0][teil];
+        return (bewegt ? _bewegtFest : instanz ? _instanzFest : _stadtFest)[_g.NormalMaps ? 1 : 0][teil];
     }
 
     private bool IstBodenShader(Shader s) => s == _stadtTeile[0] || s == _stadtTeile[1] || s == _stadtOrig[0] || s == _stadtOrig[1]

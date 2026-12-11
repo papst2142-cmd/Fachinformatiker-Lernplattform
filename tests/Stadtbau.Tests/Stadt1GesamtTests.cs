@@ -40,6 +40,8 @@ public class Stadt1GesamtTests
     [Fact]
     public void Stadt1Fassung2_BeideFundlisten_NullRot_JederOrtZuFuss_GegenprobeRot()
     {
+        // S 0.81.0: Vergleich Fassung 1 -> 2 wie damals mit 1 Minute je Schritt (neue Uhr: W4bTests, SpielGehuhrTests)
+        using var uhr = new UhrEineMinute();
         var p = Projekt.AusStadtDatei(File.ReadAllBytes(Path.Combine(Daten.Wurzel, "inhalte_csharp", "spiel", "stadtbau", "stadt1_fassung2.fistadt")),
             Daten.Spiel, Daten.NeueAblage(), "Gesamt Stadt1 Fassung2");
         var innen = InnenFunde.Rechnen(InnenFunde.Vorbereiten(p));
