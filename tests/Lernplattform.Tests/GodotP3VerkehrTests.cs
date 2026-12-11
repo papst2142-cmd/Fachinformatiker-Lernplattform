@@ -301,4 +301,41 @@ public sealed class GodotP3VerkehrTests
         var neu = GC.GetAllocatedBytesForCurrentThread() - vor;
         Assert.True(neu < 512, $"{neu} Byte in 6000 Bildern");
     }
+    /// <summary>NUR PROBE-ZWEIG (nie mergen): wo entstehen die Bytes in V6_JeBild_KeineNeuenObjekte unter Windows?</summary>
+    [Fact]
+    public void Probe_V6_Bytes_JeAufruf()
+    {
+        var szene = SchrankenTests.SzeneNeu.Value;
+        var takt = new BewegtTakt(szene, null);
+        var autos = VerkehrAnsicht.Bauen(szene, FestVerkehr.Satz.Autos, Grafik, false, takt.Verkehr);
+        var fest = VerkehrAnsicht.Bauen(Halloween.Value, FestVerkehr.Satz.Halloween, Grafik, false);
+        for (var i = 0; i < 600; i++)
+        {
+            takt.Weiter(1.0 / 60, 30f, 30f, true);
+            autos.LagenSetzen(i % 2 == 0);
+            fest.LagenSetzen(i % 2 == 0);
+            _ = VerkehrAnsicht.AmpelAn(i % Ampeln.Gruppen, takt.Verkehr);
+        }
+        var bild = new int[64];
+        var wo = new int[64];
+        var bytes = new long[64];
+        var n = 0;
+        var gesamtVor = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 6000; i++)
+        {
+            var a = GC.GetAllocatedBytesForCurrentThread();
+            autos.LagenSetzen(i % 2 == 0);
+            var b = GC.GetAllocatedBytesForCurrentThread();
+            fest.LagenSetzen(i % 2 == 0);
+            var c = GC.GetAllocatedBytesForCurrentThread();
+            _ = VerkehrAnsicht.AmpelAn(i % Ampeln.Gruppen, takt.Verkehr);
+            var d = GC.GetAllocatedBytesForCurrentThread();
+            if (n < 60 && b > a) { bild[n] = i; wo[n] = 1; bytes[n++] = b - a; }
+            if (n < 60 && c > b) { bild[n] = i; wo[n] = 2; bytes[n++] = c - b; }
+            if (n < 60 && d > c) { bild[n] = i; wo[n] = 3; bytes[n++] = d - c; }
+        }
+        var gesamt = GC.GetAllocatedBytesForCurrentThread() - gesamtVor;
+        var text = string.Join("; ", Enumerable.Range(0, n).Select(k => $"Bild {bild[k]} {(wo[k] == 1 ? "autos" : wo[k] == 2 ? "fest" : "ampel")} {bytes[k]} B"));
+        Assert.Fail($"PROBE gesamt {gesamt} B, Stellen {n}: {text}; OS {Environment.OSVersion}, CPU {Environment.ProcessorCount}");
+    }
 }

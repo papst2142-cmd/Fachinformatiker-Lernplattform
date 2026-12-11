@@ -1,0 +1,22 @@
+# NUR PROBE-ZWEIG claude/p3-probe-v6 (nie mergen): Speicher-Test V6 unter Windows einzeln untersuchen (P3 A 1.58.3, CI 1575)
+name: probe_v6
+on:
+  push:
+    branches: [claude/p3-probe-v6]
+permissions:
+  contents: read
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Nur die Klasse
+        continue-on-error: true
+        run: dotnet test --project tests/Lernplattform.Tests -c Release -- --filter-class "Lernplattform.Tests.GodotP3VerkehrTests"
+      - name: Ganze Einzeltests
+        continue-on-error: true
+        run: dotnet test --project tests/Lernplattform.Tests -c Release --no-build
