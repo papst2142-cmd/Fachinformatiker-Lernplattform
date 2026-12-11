@@ -3006,7 +3006,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 600.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4270,7 +4270,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 21550.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -4392,7 +4392,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2676.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -4495,7 +4495,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 223.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 225.00
       },
@@ -7416,7 +7416,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 7620.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -7543,7 +7543,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2200.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 2475.00
       },
@@ -7578,7 +7578,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2640.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 2970.00
       },
@@ -8288,7 +8288,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 640.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8312,7 +8312,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 384.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8337,7 +8337,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2176.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 2200.00
       },
@@ -8426,7 +8426,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 3840.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8630,7 +8630,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 12500.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -8795,7 +8795,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 36000.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -13093,7 +13093,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1500.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15070,7 +15070,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 70.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15094,7 +15094,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 20.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15142,7 +15142,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2800.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -15166,7 +15166,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 960.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -19298,7 +19298,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 911.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 885.00
       },
@@ -19332,7 +19332,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 775.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 790.00
       },
@@ -19366,7 +19366,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1893.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 1815.00
       },
@@ -19400,7 +19400,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1945.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 1990.00
       },
@@ -25351,7 +25351,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 5321.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 5360.00
       },
@@ -26193,7 +26193,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 80.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -26494,7 +26494,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 900.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -27820,7 +27820,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1782.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -28020,7 +28020,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 270.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -28051,7 +28051,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 3120.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 3150.00
       },
@@ -29120,7 +29120,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1350.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -31433,7 +31433,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 900.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -31601,7 +31601,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 53482.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "anlagen": [
@@ -32223,7 +32223,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 9600.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32481,7 +32481,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 17080.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32515,7 +32515,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 15320.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32747,7 +32747,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 18000.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -32772,7 +32772,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 10950.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -36949,7 +36949,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 4350.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 5800.00
       },
@@ -38410,7 +38410,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 3600.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -38549,7 +38549,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 570.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -40348,7 +40348,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2700.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -40588,7 +40588,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 13020.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -40807,7 +40807,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 540.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -40854,7 +40854,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 17850.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -40879,7 +40879,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 12280.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12400.00
       },
@@ -41706,7 +41706,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 6240.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -43224,7 +43224,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 78000.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -43249,7 +43249,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 390.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 400.00
       },
@@ -44812,7 +44812,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2295.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 2550.00
       },
@@ -46495,7 +46495,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 11370.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 12128.00
       },
@@ -46745,7 +46745,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 267.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1,
        "ersatz_ergebnis": 356.00
       },
@@ -48537,7 +48537,7 @@
        "form": "rechnen",
        "einheit": "MB",
        "ergebnis": 864.0,
-       "toleranz": 0,
+       "toleranz": 0.05,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -50019,7 +50019,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 518.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -50356,7 +50356,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2088.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -50597,7 +50597,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1400.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -51043,7 +51043,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 2858.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -51454,7 +51454,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 21896.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -51555,7 +51555,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 1325.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -51584,7 +51584,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 15000.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
@@ -51613,7 +51613,7 @@
        "form": "rechnen",
        "einheit": "€",
        "ergebnis": 5370.00,
-       "toleranz": 0,
+       "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
