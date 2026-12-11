@@ -69,9 +69,10 @@ jobs:
           case "$tag" in vS*) ;; *) echo "FEHLER: Tag '$tag' ist kein Werkzeug-Tag vS"; exit 1 ;; esac
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "anzeige=$(grep -m1 '^ANZEIGE=' kennzahlen.txt | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
-      # Weisung P12-20: Merge-Nachweis ist der volle Lauf 18/18 ODER der gruene Lauf werkzeug (6 Jobs, Waechter
-      # nur_werkzeug.py) auf demselben Commit; urteil.py selbsttest prueft beide Listen gegen ci.yml
-      - name: Voller CI-Lauf 19/19 oder Lauf werkzeug 7/7 auf diesem Commit oder mit gleichem Tree
+      # Weisung P12-20: Merge-Nachweis ist der volle Lauf ODER der gruene Lauf werkzeug (Waechter nur_werkzeug.py) auf
+      # demselben Commit; urteil.py selbsttest prueft beide Listen gegen ci.yml. Seit Weisung P12-835 A zaehlen hier die Jobs
+      # "werkzeug (...)" voll (25 bzw. 6 Jobs, kein Schalter OHNE_WERKZEUG_JOBS); fuer die Lernplattform zaehlen sie nicht.
+      - name: Voller CI-Lauf 25/25 oder Lauf werkzeug 6/6 auf diesem Commit oder mit gleichem Tree
         id: lauf
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +81,6 @@ jobs:
           pakete (linux-x64)
           pakete (osx-arm64)
           pakete (osx-x64)
-          pakete (stadtbau win-x64)
           pakete (win-x64)
           release (Entwuerfe zusammenstellen)
           tests (macos-15, Einzeltests und Lernteil)
@@ -94,13 +94,19 @@ jobs:
           tests (windows-latest, Layout 100)
           tests (windows-latest, Layout 150)
           tests (windows-latest, Lernteil und Spiel)
+          werkzeug (android, APK und Update-Probe)
+          werkzeug (macos-15, Tests)
+          werkzeug (macos-15-intel, Tests)
+          werkzeug (pakete win-x64)
+          werkzeug (release, Entwurf zusammenstellen)
+          werkzeug (ubuntu-latest, Tests und Start-Test)
+          werkzeug (windows-latest, Tests und Start-Test)
           sollwerte (Pruefsummen)'
-          soll_werkzeug='android (APK, nur arm64-v8a, Testsignatur)
-          pakete (stadtbau win-x64)
-          release (Entwuerfe zusammenstellen)
-          tests (ubuntu-latest, Einzeltests)
-          tests (ubuntu-latest, Lernteil und Spiel)
-          tests (windows-latest, Einzeltests)
+          soll_werkzeug='werkzeug (android, APK und Update-Probe)
+          werkzeug (pakete win-x64)
+          werkzeug (release, Entwurf zusammenstellen)
+          werkzeug (ubuntu-latest, Tests und Start-Test)
+          werkzeug (windows-latest, Tests und Start-Test)
           sollwerte (Pruefsummen)'
           soll="$(echo "$soll" | sed 's/^ *//' | sort)"
           soll_werkzeug="$(echo "$soll_werkzeug" | sed 's/^ *//' | sort)"

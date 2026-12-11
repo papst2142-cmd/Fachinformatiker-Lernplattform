@@ -289,15 +289,16 @@ def wachhund_unter_zeitlimit(pfad=".github/workflows/ci.yml"):
 
 
 def matrix_listen(ci):
-    """Weisung P12-20: die Listen der tests-Matrix in ci.yml in der Reihenfolge voll, ohne-mac, werkzeug, schnell
-    (Welle CI schneller 2: Stufe ohne-mac dazu)."""
+    """Weisung P12-20: die Listen der tests-Matrix in ci.yml in der Reihenfolge voll, ohne-mac, schnell (Welle CI
+    schneller 2: Stufe ohne-mac dazu; seit Weisung P12-835 A ohne eigene Liste werkzeug: die Jobs tests laufen in der
+    Stufe werkzeug nicht mehr, alles vom Werkzeug steht in den Jobs werkzeug (...))."""
     import json
     with open(ci, encoding="utf-8") as f:
         text = f.read()
     # Sammelliste 323: die tests-Matrix (Eintraege mit "teil"); seit A 0.70.0 steht die pakete-Matrix davor
     zeile = re.search(r"include: \$\{\{ fromJSON\((.*\"teil\".*)\) \}\}", text)
     listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1)) if zeile else []
-    if len(listen) != 4:
+    if len(listen) != 3:
         return None
     namen = [sorted(tests_name(e) for e in json.loads(l)) for l in listen]
     # Weisung P12-369 (Nico 2a): die kurzen Mac-Testjobs stehen im Job tests-mac-kurz (nur Stufe voll)
@@ -311,6 +312,45 @@ def tests_name(e):
 
 MAC_KURZ = "tests-mac-kurz"
 PAKETE_MAC = "pakete-mac"
+# Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): Jobs des Stadtbau-Werkzeugs; zaehlen nicht fuer das Release der
+# Lernplattform (release.yml, paket_release.yml), voll fuer stadtbau_release.yml
+WERKZEUG = "werkzeug"
+WERKZEUG_MAC = "werkzeug-mac"
+WERKZEUG_FEST = ["werkzeug (android, APK und Update-Probe)", "werkzeug (pakete win-x64)", "werkzeug (release, Entwurf zusammenstellen)"]
+WERKZEUG_MAC_SOLL = ["werkzeug (macos-15, Tests)", "werkzeug (macos-15-intel, Tests)"]
+SCHALTER_OHNE_WERKZEUG = "export OHNE_WERKZEUG_JOBS=ja"
+
+
+def ist_werkzeug_job(name):
+    return name.startswith("werkzeug (")
+
+
+def werkzeug_name(e):
+    return "werkzeug (%s, %s)" % (e["os"], e["teil"])
+
+
+def werkzeug_matrix(text):
+    """Weisung P12-835 A: ([Eintraege voll/ohne-mac/werkzeug], [Eintraege schnell], [Eintraege werkzeug-mac]) der Jobs
+    werkzeug und werkzeug-mac; None, wenn die Matrix des Jobs werkzeug nicht diese Form hat."""
+    import json
+    zeile = re.search(r"include: \$\{\{ fromJSON\((.*)\) \}\}", job_block(text, WERKZEUG) or "")
+    if not zeile:
+        return None
+    listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1))
+    bedingung = zeile.group(1).split(" && '[", 1)[0]
+    if len(listen) != 2 or not all("inputs.stufe == '%s'" % s in bedingung for s in ("voll", "ohne-mac", "werkzeug")):
+        return None
+    mac = re.search(r"include: \$\{\{ fromJSON\('(\[\{.*?\}\])'\) \}\}", job_block(text, WERKZEUG_MAC) or "")
+    return json.loads(listen[0]), json.loads(listen[1]), json.loads(mac.group(1)) if mac else []
+
+
+def werkzeug_jobs_voll(text):
+    """Weisung P12-835 A: Namen aller Werkzeug-Jobs des vollen Laufs (Matrix werkzeug und werkzeug-mac, feste Namen)."""
+    m = werkzeug_matrix(text)
+    if m is None:
+        return None
+    fest = [n.strip() for n in re.findall(r"^    name: (.+)$", text, re.M) if "${{" not in n and ist_werkzeug_job(n.strip())]
+    return sorted([werkzeug_name(e) for e in m[0] + m[2]] + fest)
 
 
 def job_block(text, kennung):
@@ -332,8 +372,9 @@ def mac_kurz_liste(text):
 def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
     """Weisung P12-369 (Nico 2a): tests-mac-kurz hat nur Mac-Eintraege, laeuft nur in der Stufe voll und nutzt die
     Schritte und die Umgebung des Jobs tests (Anker); pakete wartet mit needs auf ihn und startet auch bei Rot
-    (!cancelled()); der Hinweis-Job wartet auch auf ihn; Unit-Tests des Werkzeugs laufen genau in den Jobs mit
-    werkzeugtests (ubuntu und windows Einzeltests, macos-15 Spiel und Metal, Intel Lernteil)."""
+    (!cancelled()); der Hinweis-Job wartet auch auf ihn. Seit Weisung P12-835 A enthalten die Jobs tests nichts mehr vom
+    Werkzeug; seine Unit-Tests laufen im Job werkzeug (ubuntu, windows) und im Job werkzeug-mac (macos-15, macos-15-intel,
+    nur voll, nach den Mac-Paketen), mit denselben Schritten (Anker)."""
     if text is None:
         if not os.path.exists(ci):
             return 0
@@ -380,23 +421,50 @@ def mac_ordnung(ci=".github/workflows/ci.yml", text=None, still=False):
     if not entwurf or not {"pakete", PAKETE_MAC} <= {n.strip() for n in entwurf.group(1).split(",")} \
             or "needs.pakete-mac.result" not in (job_block(text, "release-entwurf") or ""):
         funde.append("release-entwurf wartet nicht auf pakete und pakete-mac")
+    # Weisung P12-835 A: kein Job tests enthaelt noch etwas vom Werkzeug (Unit-Tests, Bau, Start-Test); die Unit-Tests des
+    # Werkzeugs laufen im Job werkzeug (ubuntu, windows) und am Mac im Job werkzeug-mac (macos-15 und macos-15-intel, sie
+    # duerfen nicht wegfallen), der nur in voll laeuft und mit needs (auch bei Rot) nach den Mac-Paketen startet
     import json
     zeile = re.search(r"include: \$\{\{ fromJSON\((.*\"teil\".*)\) \}\}", text)
     listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1)) if zeile else []
     voll = (json.loads(listen[0]) if listen else []) + kurz
-    werkzeug = sorted(tests_name(e) for e in voll if e.get("werkzeugtests"))
-    soll = ["tests (macos-15, Spiel und Metal)", "tests (macos-15-intel, Lernteil)", "tests (ubuntu-latest, Einzeltests)",
-            "tests (windows-latest, Einzeltests)"]
-    if werkzeug != soll:
-        funde.append("Unit-Tests des Werkzeugs in %s statt %s" % (werkzeug, soll))
-    if "        if: matrix.werkzeugtests\n" not in (job_block(text, "tests") or ""):
-        funde.append("Schritt Tests Stadtbau-Werkzeug haengt nicht an werkzeugtests")
+    if any(e.get("werkzeugtests") for e in voll):
+        funde.append("Matrix tests nennt noch werkzeugtests: %s" % [tests_name(e) for e in voll if e.get("werkzeugtests")])
+    for stelle in ("Stadtbau.Tests", "Stadtbau.Desktop", "MESSUNG_TEIL: stadtbau"):
+        if stelle in (job_block(text, "tests") or ""):
+            funde.append("Job tests enthaelt noch %s (gehoert in den Job werkzeug)" % stelle)
+    werkzeug_schritte = job_block(text, WERKZEUG) or ""
+    if "    steps: &werkzeug_schritte\n" not in werkzeug_schritte or "    env: &werkzeug_env\n" not in werkzeug_schritte:
+        funde.append("Job werkzeug ohne Anker werkzeug_schritte/werkzeug_env")
+    test_schritt = re.search(r"      - name: Tests Stadtbau-Werkzeug\n((?:        .*\n)+)", werkzeug_schritte)
+    if not test_schritt or "dotnet test --project tests/Stadtbau.Tests" not in test_schritt.group(1) \
+            or re.search(r"^        if:", test_schritt.group(1), re.M):
+        funde.append("Job werkzeug: Schritt Tests Stadtbau-Werkzeug fehlt oder laeuft nicht in jedem Eintrag")
+    m = werkzeug_matrix(text)
+    w_mac = job_block(text, WERKZEUG_MAC) or ""
+    mac_namen = sorted(werkzeug_name(e) for e in (m[2] if m else []))
+    if mac_namen != WERKZEUG_MAC_SOLL:
+        funde.append("Unit-Tests des Werkzeugs am Mac in %s statt %s" % (mac_namen, WERKZEUG_MAC_SOLL))
+    if m and any(e["os"].startswith("macos") for e in m[0] + m[1]):
+        funde.append("Mac-Eintrag in der Matrix des Jobs werkzeug (gehoert in werkzeug-mac)")
+    if "    needs: " + PAKETE_MAC + "\n" not in w_mac or not re.search(r'^    if: "!cancelled\(\) && ', w_mac, re.M):
+        funde.append("werkzeug-mac wartet nicht (auch bei Rot) auf pakete-mac")
+    bedingung_w = re.search(r"^    if: (.+)$", w_mac, re.M)
+    if not bedingung_w or "inputs.stufe == 'voll'" not in bedingung_w.group(1) or "'ohne-mac'" in bedingung_w.group(1) \
+            or "'werkzeug'" in bedingung_w.group(1):
+        funde.append("werkzeug-mac laeuft nicht nur in der Stufe voll")
+    if "    env: *werkzeug_env\n" not in w_mac or "    steps: *werkzeug_schritte\n" not in w_mac:
+        funde.append("werkzeug-mac nutzt nicht die Schritte und die Umgebung des Jobs werkzeug")
+    hinweis_needs = [n.strip() for n in hinweis.group(1).split(",")] if hinweis else []
+    fehlen = [k for k in (WERKZEUG, WERKZEUG_MAC, "pakete-stadtbau", "android-werkzeug", "release-werkzeug") if k not in hinweis_needs]
+    if fehlen:
+        funde.append("Hinweis-Job urteil wartet nicht auf %s" % fehlen)
     if not still:
         for z in funde:
             print("FEHLER: Selbsttest Mac-Ordnung: " + z)
         if not funde:
-            print("Selbsttest Mac-Ordnung: tests-mac-kurz %d Mac-Jobs, pakete-mac wartet darauf, pakete nicht, Werkzeug-Tests in %d Jobs"
-                  % (len(kurz), len(werkzeug)))
+            print("Selbsttest Mac-Ordnung: tests-mac-kurz %d Mac-Jobs, pakete-mac wartet darauf, pakete nicht, Werkzeug-Tests am Mac "
+                  "in %d Jobs nach den Mac-Paketen, Job tests ohne Werkzeug" % (len(kurz), len(mac_namen)))
     return 1 if funde else 0
 
 
@@ -419,6 +487,14 @@ def mac_ordnung_gegenprobe(ci=".github/workflows/ci.yml"):
         ("release-entwurf ohne pakete-mac", text.replace("needs: [pakete, pakete-mac, ", "needs: [pakete, ", 1)),
         ("Werkzeug-Tests im langen Mac-Job", text.replace("\"teil\":\"Einzeltests und Lernteil\",\"kurz\":\"einzel-lernen\",\"einzel\":true,\"lernen\":true}",
                                                            "\"teil\":\"Einzeltests und Lernteil\",\"kurz\":\"einzel-lernen\",\"einzel\":true,\"lernen\":true,\"werkzeugtests\":true}", 1)),
+        # Weisung P12-835 A: Werkzeug-Tests am Mac fallen weg / warten nicht / laufen ausserhalb voll / Werkzeug wieder im Job tests
+        ("Intel-Mac ohne Werkzeug-Tests", text.replace(",{\"os\":\"macos-15-intel\",\"teil\":\"Tests\",\"kurz\":\"werkzeug\"}]", "]", 1)),
+        ("werkzeug-mac ohne needs", text.replace("    needs: " + PAKETE_MAC + "\n", "", 1)),
+        ("werkzeug-mac auch in ohne-mac", text.replace("    needs: " + PAKETE_MAC + "\n    if: \"!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && ",
+                                                        "    needs: " + PAKETE_MAC + "\n    if: \"!cancelled() && (github.event.action != 'labeled' || github.event.label.name == 'voll') && (inputs.stufe == 'ohne-mac') || ", 1)),
+        ("Schritt Tests Stadtbau-Werkzeug nur unter Linux", text.replace("      - name: Tests Stadtbau-Werkzeug\n", "      - name: Tests Stadtbau-Werkzeug\n        if: runner.os == 'Linux'\n", 1)),
+        ("Werkzeug-Start-Test wieder im Job tests", text.replace("      - name: Desktop bauen\n", "      - name: Werkzeug bauen\n        run: dotnet build src/Stadtbau.Desktop -c Release\n      - name: Desktop bauen\n", 1)),
+        ("Hinweis-Job ohne werkzeug-mac", text.replace(", werkzeug-mac, ", ", ", 1)),
         ("tests-mac-kurz ohne Anker", text.replace("    steps: *test_schritte\n", "    steps:\n      - run: true\n", 1)),
         ("Hinweis-Job ohne tests-mac-kurz", text.replace("needs: [tests, tests-mac-kurz, ", "needs: [tests, ", 1)),
         ("Hinweis-Job ohne pakete-mac", text.replace("tests-mac-kurz, pakete, pakete-mac, ", "tests-mac-kurz, pakete, ", 1)),
@@ -460,14 +536,16 @@ def tests_jobs_gleich_release(ci=".github/workflows/ci.yml", release=".github/wo
 
 
 def jobs_werkzeug(ci):
-    """Weisung P12-20: alle Jobs der Stufe werkzeug laut ci.yml: die tests-Jobs der Werkzeug-Matrix und jeder Job mit
-    festem Namen, dessen if die Stufe werkzeug nennt oder keine Stufe einschraenkt (sollwerte)."""
-    listen = matrix_listen(ci)
-    if not listen:
-        return None
+    """Weisung P12-20: alle Jobs der Stufe werkzeug laut ci.yml: die Jobs der Matrix werkzeug (seit Weisung P12-835 A, vorher
+    die tests-Jobs der Werkzeug-Matrix) und jeder Job mit festem Namen, dessen if die Stufe werkzeug nennt oder keine
+    Stufe einschraenkt (sollwerte); ein if, das die Stufe werkzeug ausschliesst (!(...)), zaehlt nicht."""
     with open(ci, encoding="utf-8") as f:
         text = f.read()
-    jobs = list(listen[2])
+    m = werkzeug_matrix(text)
+    if m is None:
+        return None
+    # Weisung P12-835 A: die Jobs tests laufen in der Stufe werkzeug nicht mehr, dafuer die Matrix des Jobs werkzeug
+    jobs = [werkzeug_name(e) for e in m[0]]
     teile = re.split(r"^  [a-z][a-z0-9_-]*:\n", text.split("\njobs:\n", 1)[1], flags=re.M)[1:]
     for teil in teile:
         name = re.search(r"^    name: (.+)$", teil, re.M)
@@ -475,7 +553,8 @@ def jobs_werkzeug(ci):
         if not name or "${{" in name.group(1) or name.group(1).strip() == urteil_github.HILFSJOB:
             continue
         b = bedingung.group(1) if bedingung else ""
-        if "inputs.stufe == 'werkzeug'" in b or "inputs.stufe" not in b:
+        if ("inputs.stufe == 'werkzeug'" in b and "!((github.event_name == 'workflow_dispatch' && inputs.stufe == 'werkzeug')" not in b) \
+                or "inputs.stufe" not in b:
             jobs.append(name.group(1).strip())
     return sorted(jobs)
 
@@ -500,6 +579,88 @@ def werkzeug_jobs_gleich_release(ci=".github/workflows/ci.yml", release=".github
         return 1
     print("Selbsttest Werkzeug-Jobs: %d Jobs der Stufe werkzeug, gleich der Liste in %s" % (len(ist), os.path.basename(release)))
     return 0
+
+
+def werkzeug_listen_getrennt(texte=None, still=False):
+    """Weisung P12-835 A (Nico 11.12.2026, "Tor trennen"): release.yml und paket_release.yml nennen keinen Job "werkzeug (...)"
+    und setzen OHNE_WERKZEUG_JOBS=ja (lauf_waehlen.py laesst die Werkzeug-Jobs weg); stadtbau_release.yml nennt in soll
+    genau die Liste der Lernplattform plus alle 7 Werkzeug-Jobs des vollen Laufs laut ci.yml (auch die zwei Mac-Jobs) und
+    setzt den Schalter nicht. texte = {Pfad: Text} nur fuer Gegenproben."""
+    pfade = {"ci": ".github/workflows/ci.yml", "lp": ".github/workflows/release.yml", "paket": PAKET_RELEASE,
+             "werkzeug": ".github/workflows/stadtbau_release.yml"}
+    if texte is None:
+        if not all(os.path.exists(p) for p in pfade.values()):
+            return 0
+        texte = {}
+        for p in pfade.values():
+            with open(p, encoding="utf-8") as f:
+                texte[p] = f.read()
+
+    def liste(pfad, name="soll"):
+        block = re.search(r"(?<![A-Za-z_])" + name + r"='(.*?)'", texte[pfad], re.S)
+        return None if not block else sorted(z.strip() for z in block.group(1).splitlines() if z.strip())
+    funde = []
+    voll_w = werkzeug_jobs_voll(texte[pfade["ci"]])
+    if voll_w is None or len(voll_w) != 7 or not set(WERKZEUG_FEST + WERKZEUG_MAC_SOLL) <= set(voll_w):
+        funde.append("Werkzeug-Jobs des vollen Laufs in ci.yml nicht die 7 erwarteten: %s" % voll_w)
+    lp = liste(pfade["lp"]) or []
+    for k in ("lp", "paket"):
+        l = liste(pfade[k]) or []
+        if [j for j in l if ist_werkzeug_job(j)]:
+            funde.append("%s zaehlt Werkzeug-Jobs: %s" % (os.path.basename(pfade[k]), [j for j in l if ist_werkzeug_job(j)]))
+        if SCHALTER_OHNE_WERKZEUG not in texte[pfade[k]]:
+            funde.append("%s ohne %s" % (os.path.basename(pfade[k]), SCHALTER_OHNE_WERKZEUG))
+        if l != lp:
+            funde.append("%s hat eine andere Liste als release.yml" % os.path.basename(pfade[k]))
+    if len(lp) != 18:
+        funde.append("release.yml verlangt %d statt 18 Jobs" % len(lp))
+    w = liste(pfade["werkzeug"]) or []
+    if voll_w is not None and w != sorted(lp + voll_w):
+        funde.append("stadtbau_release.yml soll ist nicht Lernplattform + Werkzeug-Jobs (fehlen %s, zu viel %s)"
+                     % (sorted(set(lp + voll_w) - set(w)), sorted(set(w) - set(lp + voll_w))))
+    if SCHALTER_OHNE_WERKZEUG in texte[pfade["werkzeug"]]:
+        funde.append("stadtbau_release.yml setzt %s (dort zaehlen die Werkzeug-Jobs voll)" % SCHALTER_OHNE_WERKZEUG)
+    if not still:
+        for z in funde:
+            print("FEHLER: Selbsttest Werkzeug-Tor: " + z)
+        if not funde:
+            print("Selbsttest Werkzeug-Tor (P12-835 A): Lernplattform %d Jobs ohne Werkzeug, Werkzeug-Release %d Jobs (mit %d Werkzeug-Jobs)"
+                  % (len(lp), len(w), len(voll_w)))
+    return 1 if funde else 0
+
+
+def werkzeug_listen_gegenprobe():
+    """Gegenproben P12-835 A: release.yml mit Werkzeug-Job, release.yml ohne Schalter, stadtbau_release.yml ohne die
+    Mac-Werkzeug-Tests, stadtbau_release.yml mit Schalter, ci.yml ohne Intel-Mac-Werkzeug-Tests = rot."""
+    pfade = [".github/workflows/ci.yml", ".github/workflows/release.yml", PAKET_RELEASE, ".github/workflows/stadtbau_release.yml"]
+    if not all(os.path.exists(p) for p in pfade):
+        return 0
+    texte = {}
+    for p in pfade:
+        with open(p, encoding="utf-8") as f:
+            texte[p] = f.read()
+    ci, lp, pk, sb = pfade
+
+    def mit(pfad, alt, neu):
+        d = dict(texte)
+        d[pfad] = texte[pfad].replace(alt, neu, 1)
+        return d if d[pfad] != texte[pfad] else None
+    faelle = [
+        ("release.yml zaehlt werkzeug (pakete win-x64)", mit(lp, "          pakete (win-x64)\n", "          pakete (win-x64)\n          werkzeug (pakete win-x64)\n")),
+        ("release.yml ohne Schalter", mit(lp, SCHALTER_OHNE_WERKZEUG, "true")),
+        ("paket_release.yml ohne Schalter", mit(pk, SCHALTER_OHNE_WERKZEUG, "true")),
+        ("stadtbau_release.yml ohne Mac-Werkzeug-Tests", mit(sb, "          werkzeug (macos-15-intel, Tests)\n", "")),
+        ("stadtbau_release.yml mit Schalter", mit(sb, "          export SOLL_WERKZEUG=", "          " + SCHALTER_OHNE_WERKZEUG + "\n          export SOLL_WERKZEUG=")),
+        ("ci.yml ohne Intel-Mac-Werkzeug-Tests", mit(ci, ",{\"os\":\"macos-15-intel\",\"teil\":\"Tests\",\"kurz\":\"werkzeug\"}]", "]")),
+    ]
+    rot = 0
+    for name, geaendert in faelle:
+        if geaendert is None or werkzeug_listen_getrennt(geaendert, still=True) != 1:
+            print("FEHLER: Selbsttest Werkzeug-Tor: Gegenprobe '%s' nicht rot" % name)
+            rot = 1
+    if not rot:
+        print("Selbsttest Werkzeug-Tor: %d Gegenproben rot" % len(faelle))
+    return rot
 
 
 def selbsttest_werkzeug_gegenprobe():
@@ -552,16 +713,18 @@ def feste_jobs_gleich_release(ci=".github/workflows/ci.yml", release=".github/wo
     if not (os.path.exists(ci) and os.path.exists(release)):
         return 0
     with open(ci, encoding="utf-8") as f:
+        # Weisung P12-835 A: die Werkzeug-Jobs (feste Namen werkzeug (...)) prueft werkzeug_listen_getrennt
         fest = sorted(set(m.strip() for m in re.findall(r"^    name: (.+)$", f.read(), re.M)
-                          if "${{" not in m and m.strip() != urteil_github.HILFSJOB))
+                          if "${{" not in m and m.strip() != urteil_github.HILFSJOB and not ist_werkzeug_job(m.strip())))
     liste = soll_liste(release)
     if liste is None:
         print("FEHLER: Selbsttest feste Jobs: Liste soll='...' in " + release + " nicht gefunden")
         return 1
     # Matrix-Jobs (tests (...), pakete (<rid>)) prueft tests_jobs_gleich_release bzw. die Matrix; feste Namen wie
-    # "pakete (stadtbau win-x64)" (Phase 13 Welle 2, mit Leerzeichen in der Klammer) zaehlen hier mit
+    # "sollwerte (Pruefsummen)" zaehlen hier mit; die Werkzeug-Jobs (seit Weisung P12-835 A, vorher "pakete (stadtbau win-x64)")
+    # prueft werkzeug_listen_getrennt
     soll = sorted(z for z in liste
-                  if not z.startswith("tests (") and not re.fullmatch(r"pakete \([a-z0-9-]+\)", z))
+                  if not z.startswith("tests (") and not re.fullmatch(r"pakete \([a-z0-9-]+\)", z) and not ist_werkzeug_job(z))
     if fest != soll:
         print("FEHLER: Selbsttest feste Jobs: ci.yml %s, release.yml %s" % (fest, soll))
         return 1
@@ -630,9 +793,10 @@ def pakete_listen(text):
 
 
 def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/release.yml", text=None, still=False):
-    """Welle CI schneller 2 (Weisung P12-131, Nico 2a): die Stufe ohne-mac ist genau der volle Lauf ohne die sieben
-    Mac-Jobs (tests-Matrix ohne macos, pakete ohne osx), also 11 Jobs (seit A 0.70.0 mit dem Job release-entwurf,
-    Sammelliste 323); jeder Job ausser dem Hinweis-Job hat den Waechter ohne_mac.py. text = ci.yml als Text (nur fuer Gegenproben)."""
+    """Welle CI schneller 2 (Weisung P12-131, Nico 2a): die Stufe ohne-mac ist genau der volle Lauf ohne die Mac-Jobs
+    (tests-Matrix ohne macos, pakete ohne osx, seit Weisung P12-835 A auch ohne werkzeug-mac), also 16 Jobs (seit A 0.70.0
+    mit dem Job release-entwurf, Sammelliste 323; seit P12-835 A mit den 5 Werkzeug-Jobs ohne Mac); jeder Job ausser dem
+    Hinweis-Job hat den Waechter ohne_mac.py. text = ci.yml als Text (nur fuer Gegenproben)."""
     if text is None:
         if not (os.path.exists(ci) and os.path.exists(release)):
             return 0
@@ -643,8 +807,8 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
     zeile = re.search(r"include: \$\{\{ fromJSON\((.*\"teil\".*)\) \}\}", text)
     import json
     listen = re.findall(r"'(\[\{.*?\}\])'", zeile.group(1)) if zeile else []
-    if len(listen) != 4:
-        funde.append("tests-Matrix ohne vier Listen (voll, ohne-mac, werkzeug, schnell)")
+    if len(listen) != 3:
+        funde.append("tests-Matrix ohne drei Listen (voll, ohne-mac, schnell)")
     else:
         voll, ohne = json.loads(listen[0]), json.loads(listen[1])
         if ohne != [e for e in voll if not e["os"].startswith("macos")]:
@@ -652,10 +816,14 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
     pak = pakete_listen(text)
     if len(pak) != 2 or pak[1] != [n for n in pak[0] if "osx" not in n] or len(pak[0]) != 4:
         funde.append("pakete-Matrix voll/ohne-mac falsch: %s" % pak)
+    # Weisung P12-835 A: die Stufe ohne-mac hat auch die Werkzeug-Jobs ohne Mac (Matrix werkzeug, pakete, android, release)
+    m = werkzeug_matrix(text)
+    if m is None or any(e["os"].startswith("macos") for e in m[0]):
+        funde.append("Matrix werkzeug fehlt oder hat in voll/ohne-mac/werkzeug einen Mac-Eintrag")
     erwartet = urteil_github.erwartete_jobs("ohne-mac", soll_liste, release)
-    # Weisung P12-369 (Nico 1a): ubuntu in zwei Jobs, darum 12 (vorher 11)
-    if len(erwartet) != 12:
-        funde.append("Stufe ohne-mac hat %d statt 12 Jobs: %s" % (len(erwartet), erwartet))
+    # Weisung P12-369 (Nico 1a): ubuntu in zwei Jobs, darum 12 (vorher 11); Weisung P12-835 A: 11 Lernplattform + 5 Werkzeug
+    if len(erwartet) != 16:
+        funde.append("Stufe ohne-mac hat %d statt 16 Jobs: %s" % (len(erwartet), erwartet))
     for name, block in job_bloecke(text):
         if name != urteil_github.HILFSJOB and "ohne_mac.py pruefen" not in block:
             funde.append("Job %s ohne Waechter ohne_mac.py" % name)
@@ -663,7 +831,7 @@ def ohne_mac_stufe(ci=".github/workflows/ci.yml", release=".github/workflows/rel
         for z in funde:
             print("FEHLER: Selbsttest Stufe ohne-mac: " + z)
         if not funde:
-            print("Selbsttest Stufe ohne-mac: %d Jobs (voller Lauf ohne die 7 Mac-Jobs), jeder Job mit Waechter" % len(erwartet))
+            print("Selbsttest Stufe ohne-mac: %d Jobs (voller Lauf ohne die 9 Mac-Jobs), jeder Job mit Waechter" % len(erwartet))
     return 1 if funde else 0
 
 
@@ -758,6 +926,7 @@ PAKET_REGELN = [
     ("permissions: {}", "ohne Rechte ausser in den Jobs"),
     ('if [ "$GITHUB_REF" != "refs/heads/main" ]', "nur von main"),
     ("KENNUNG: ${{ inputs.kennung }}", "Kennung nur als Umgebung"),
+    (SCHALTER_OHNE_WERKZEUG, "Werkzeug-Jobs zaehlen nicht (Weisung P12-835 A, wie release.yml)"),
     ("re.fullmatch(r'[a-z][a-z0-9_]{1,31}'", "Kennung nach dem Muster der App"),
     ("paket_bauen.py selbsttest pakete", "Selbsttest des Paketbaus"),
     ("paket_release.py selbsttest pakete", "Selbsttest der Release-Hilfen"),
@@ -1052,6 +1221,9 @@ def selbsttest():
     # Weisung P12-20: Stufe werkzeug, Liste soll_werkzeug in stadtbau_release.yml gleich den Jobs der Stufe, mit Gegenprobe
     rot |= werkzeug_jobs_gleich_release()
     rot |= selbsttest_werkzeug_gegenprobe()
+    # Weisung P12-835 A: Werkzeug-Jobs zaehlen nicht fuer die Lernplattform, voll fuer den Werkzeug-Release (mit Gegenproben)
+    rot |= werkzeug_listen_getrennt()
+    rot |= werkzeug_listen_gegenprobe()
     # Welle CI schneller 2 (Weisung P12-131): Stufe ohne-mac, Hinweis-Job urteil, Urteil GitHub oder echt (je mit Gegenproben)
     rot |= ohne_mac_stufe()
     rot |= ohne_mac_gegenprobe()
