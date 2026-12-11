@@ -24,12 +24,14 @@ public sealed class BerichtAnzeigeTests
             File.ReadAllText(Path.Combine(Pfade.Wurzel, "src", "Lernplattform.App", "Messung", "AutoMessung.Layout364.cs")), StringComparison.Ordinal);
     }
 
-    /// <summary>Start-Test (Namenspruefung): jede markierbare Zeile hat einen Namen fuer den Screenreader und ist kein Tab-Halt.</summary>
+    /// <summary>Start-Test (Namenspruefung): nur Zeilen mit Buchstaben oder Ziffern sind fokussierbar (ihr Text ist der Name
+    /// fuer den Screenreader), leere Zeilen und Strich-Zeilen nicht; keine Zeile ist ein Tab-Halt.</summary>
     [Fact]
     public void Zeilen_HabenNamenFuerScreenreader_OhneTabHalt()
     {
         var anzeige = Lies("BerichtAnzeige.cs");
-        Assert.Contains("AutomationProperties.SetName(t, zeile.Any(char.IsLetterOrDigit) ? zeile : DiagnoseTexte.Titel);", anzeige, StringComparison.Ordinal);
+        Assert.Contains("t.Focusable = zeile is not null && zeile.Any(char.IsLetterOrDigit);", anzeige, StringComparison.Ordinal);
+        Assert.DoesNotContain("AutomationProperties.SetName", anzeige, StringComparison.Ordinal);
         Assert.Contains("IsTabStop = false", anzeige, StringComparison.Ordinal);
     }
 }

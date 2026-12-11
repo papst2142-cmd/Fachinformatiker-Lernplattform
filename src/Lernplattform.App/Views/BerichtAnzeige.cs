@@ -1,9 +1,7 @@
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
-using Lernplattform.Core.Texte;
 using Lernplattform.Design;
 
 namespace Lernplattform.Views;
@@ -44,9 +42,12 @@ public sealed class BerichtAnzeige : Border
                     // markierbar mit der Maus, aber kein Tab-Halt je Zeile (der Bericht hat bis zu ein paar tausend Zeilen)
                     IsTabStop = false,
                 }.Farbe(TextBlock.ForegroundProperty, "Pinsel.text");
-                // Screenreader (Namenspruefung, Start-Test): jede Zeile liest ihren Text, eine Zeile ohne Buchstaben und Ziffern
-                // (leer oder nur Striche) den Titel des Kastens
-                AutomationProperties.SetName(t, zeile.Any(char.IsLetterOrDigit) ? zeile : DiagnoseTexte.Titel);
+                // Screenreader (Namenspruefung, Start-Test): eine Zeile liest ihren Text vor (der Peer einer TextBlock-Zeile
+                // nimmt immer den Text, AutomationProperties.Name wirkt dort nicht). Eine Zeile ohne Buchstaben und Ziffern
+                // (leer oder nur Striche) hat nichts zum Vorlesen oder Markieren und ist darum nicht fokussierbar.
+                // Avalonia ruft die Vorlage beim Leeren der Liste auch mit null auf (Start-Test lokal: ArgumentNullException
+                // im Fehlerprotokoll, danach Tastaturprobe abgebrochen).
+                t.Focusable = zeile is not null && zeile.Any(char.IsLetterOrDigit);
                 t.Classes.Add(ZeilenKlasse);
                 return t;
             }),
