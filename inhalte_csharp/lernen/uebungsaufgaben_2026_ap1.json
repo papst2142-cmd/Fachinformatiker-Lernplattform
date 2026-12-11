@@ -58956,7 +58956,7 @@
    "ausgangssituation": [
     "Das Systemhaus Frästakt hat im Dentallabor Okklusal 4 CAD-Arbeitsplätze eingerichtet und an die Fräsmaschine angebunden. Vereinbart war ein Festpreis von 18.500,00 € netto. Der interne Kostensatz beträgt 70,00 € je Technikerstunde, eine Anfahrt kostet intern 60,00 €.",
     "Vorkalkulation: Material 11.200,00 €, Arbeitszeit 48 h, 4 Anfahrten, zusammen Sollkosten von 14.800,00 € und damit ein geplanter Gewinn von 25 % der Sollkosten. Ist: Material 11.650,00 € (Grafikkarten teurer geworden), Arbeitszeit 71 h, 7 Anfahrten.",
-    "Laut Stundenzetteln entfielen 15 zusätzliche Stunden und 2 Anfahrten auf Treiberprobleme mit der Fräsmaschine. 8 Stunden und 1 Anfahrt gingen auf den Wunsch der Laborleitung zurück, zusätzlich einen 3D-Scanner einzubinden. Dieser Wunsch wurde am Telefon geäußert und nirgends schriftlich festgehalten. Für Zusatzleistungen berechnet das Systemhaus 95,00 € je Stunde und 75,00 € je Anfahrt."
+    "Laut Stundenzetteln entfielen 15 zusätzliche Stunden und 2 Anfahrten auf Treiberprobleme mit der Fräsmaschine. Weitere Stunden gingen auf den Wunsch der Laborleitung zurück, zusätzlich einen 3D-Scanner einzubinden."
    ],
    "aufgabe": {
     "titel": "Nachkalkulation eines Festpreisprojekts im Dentallabor",
@@ -59092,7 +59092,7 @@
       "nr": "e",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Systemhaus den 3D-Scanner jetzt kaum noch zusätzlich berechnen kann."
+       "Die Laborleitung hatte den 3D-Scanner während des Projekts am Telefon gewünscht. Erläutern Sie, warum das Systemhaus ihn jetzt kaum noch zusätzlich berechnen kann."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -59101,11 +59101,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Wunsch wurde nur am Telefon geäußert und nirgends schriftlich festgehalten. Das Systemhaus kann deshalb kaum beweisen, dass der 3D-Scanner zusätzlich zum Festpreis bestellt wurde und zu welchem Preis. Das Labor kann die Zusatzleistung bestreiten oder sie als Teil des Auftrags ansehen. Änderungswünsche gehören vor Beginn der Arbeit schriftlich mit Preis bestätigt."
+       "Ein Wunsch, der nur am Telefon geäußert wurde, ist nicht schriftlich festgehalten. Das Systemhaus kann deshalb kaum beweisen, dass der 3D-Scanner zusätzlich zum Festpreis bestellt wurde und zu welchem Preis. Das Labor kann die Zusatzleistung bestreiten oder sie als Teil des Auftrags ansehen."
       ],
       "hinweise": [
        {
-        "text": "der Wunsch wurde nur am Telefon geäußert und nicht schriftlich festgehalten, das Systemhaus kann nicht beweisen, dass er außerhalb des Festpreises bestellt wurde",
+        "text": "ein Wunsch, der nur am Telefon geäußert wurde, ist nicht schriftlich festgehalten, das Systemhaus kann nicht beweisen, dass er außerhalb des Festpreises bestellt wurde",
         "punkte": 2
        },
        {
@@ -61433,11 +61433,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Guthaben sollen zeitnah durch Freizeit ausgeglichen werden; dauernde Mehrarbeit überlastet die Beschäftigten. Ein Konto, das immer weiter wächst, zeigt, dass Personal fehlt oder schlecht geplant ist. Die Grenze zwingt den Betrieb zu handeln, statt Stunden anzusammeln, die er später ausgleichen oder bezahlen muss."
+       "Dauernde Mehrarbeit überlastet die Beschäftigten und gefährdet ihre Gesundheit; die Grenze schützt sie davor. Ein Konto, das immer weiter wächst, zeigt, dass Personal fehlt oder schlecht geplant ist. Die Grenze zwingt den Betrieb zu handeln, statt Stunden anzusammeln, die er später ausgleichen oder bezahlen muss."
       ],
       "hinweise": [
        {
-        "text": "Guthaben sollen zeitnah durch Freizeit ausgeglichen werden, dauernde Mehrarbeit überlastet die Beschäftigten",
+        "text": "dauernde Mehrarbeit überlastet die Beschäftigten und gefährdet ihre Gesundheit, die Grenze schützt sie davor",
         "punkte": 2
        },
        {
@@ -61518,7 +61518,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Der Einsatz außerhalb der Rahmenzeit wird vorher mit dem Betriebsrat abgestimmt, denn er bestimmt bei der Lage der Arbeitszeit mit. Die Stunden werden im Arbeitszeitkonto erfasst und in den folgenden Tagen durch Freizeit ausgeglichen, damit die Grenze von +20 Stunden eingehalten wird."
+       "Der Einsatz außerhalb der Rahmenzeit wird vorher mit dem Betriebsrat abgestimmt, denn er bestimmt bei der Lage der Arbeitszeit mit. Stunden, die über die Grenze von +20 Stunden hinausgehen würden, werden nach Absprache als Überstunden bezahlt, statt zu verfallen."
       ],
       "hinweise": [
        {
@@ -61526,7 +61526,7 @@
         "punkte": 2
        },
        {
-        "text": "je ein richtiger Punkt mit Beschreibung, z. B. die Stunden werden im Konto erfasst und in den folgenden Tagen durch Freizeit ausgeglichen, damit die Kontogrenze eingehalten wird",
+        "text": "je ein richtiger Punkt mit Beschreibung, z. B. Stunden, die über die Kontogrenze von +20 Stunden hinausgehen würden, werden nach Absprache als Überstunden bezahlt statt zu verfallen",
         "punkte": 2
        }
       ]
@@ -62341,7 +62341,7 @@
        "form": "luecke",
        "felder": [
         {
-         "name": "Schnitt-PC",
+         "name": "Schnitt-PC in Mbit/s",
          "art": "zahl",
          "loesung": [
           "440"
@@ -62349,7 +62349,7 @@
          "punkte": 2
         },
         {
-         "name": "Mastering-PC",
+         "name": "Mastering-PC in Mbit/s",
          "art": "zahl",
          "loesung": [
           "880"
@@ -63108,8 +63108,7 @@
          "DSC_1207.CR3",
          {
           "loesung": [
-           "1000",
-           "1.000"
+           "1000"
           ],
           "punkte": 1
          }
@@ -63118,8 +63117,7 @@
          "IMG_0414.CR3",
          {
           "loesung": [
-           "1001",
-           "1.001"
+           "1001"
           ],
           "punkte": 1
          }
@@ -63128,8 +63126,7 @@
          "DSC_1208.CR3",
          {
           "loesung": [
-           "1002",
-           "1.002"
+           "1002"
           ],
           "punkte": 1
          }
@@ -64967,7 +64964,7 @@
        ]
       },
       "loesung": [
-       "Nach der vollständigen Verschlüsselung liegen auf der SSD nur verschlüsselte Daten. Ohne den Schlüssel, den der TPM-Chip erst nach der PIN vor dem Start freigibt, sind sie unlesbar. Die Windows-PIN spielt beim Ausbau keine Rolle."
+       "Nach der vollständigen Verschlüsselung liegen auf der SSD nur verschlüsselte Daten. Ohne den Schlüssel, den nur der TPM-Chip dieses Notebooks verwahrt, sind sie unlesbar. Die Windows-PIN spielt beim Ausbau keine Rolle."
       ]
      },
      {
@@ -65169,11 +65166,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Verschlüsselung schützt nur das ausgeschaltete Gerät. Im Ruhezustand oder eingeschaltet ist die SSD entsperrt; ein Dieb könnte die Daten dann lesen. Auch ein verschlüsseltes Notebook ist nach einem Diebstahl weg, und die Dokumentation unterwegs ist bis zum Ersatz nicht möglich. Hitze und Kälte im Auto schaden zudem Akku und Gerät."
+       "Die Verschlüsselung schützt nur das ausgeschaltete Gerät oder den Ruhezustand, bei dem das Speicherabbild verschlüsselt auf der SSD liegt. Im Energiesparmodus oder eingeschaltet ist die SSD entsperrt; ein Dieb könnte die Daten dann lesen. Auch ein verschlüsseltes Notebook ist nach einem Diebstahl weg, und die Dokumentation unterwegs ist bis zum Ersatz nicht möglich. Hitze und Kälte im Auto schaden zudem Akku und Gerät."
       ],
       "hinweise": [
        {
-        "text": "im Ruhezustand oder eingeschaltet ist die SSD entsperrt, ein Dieb könnte die Daten dann lesen",
+        "text": "im Energiesparmodus oder eingeschaltet ist die SSD entsperrt, ein Dieb könnte die Daten dann lesen",
         "punkte": 1
        },
        {
@@ -65212,7 +65209,7 @@
       "nr": "a",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Zahl der Anmeldeversuche pro Sekunde in Versuche/s."
+       "Berechnen Sie die durchschnittliche Rate der Anmeldeversuche in Versuche/s."
       ],
       "punkte": 2,
       "antwort": {
@@ -65399,7 +65396,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Die betroffenen Konten werden sofort gesperrt und die Passwörter zurückgesetzt. Im Protokoll und in den Konten wird geprüft, ob Adressen geändert wurden, etwa um Rechnungen oder Post umzuleiten; solche Änderungen werden rückgängig gemacht. Der Vorfall wird mit Zeiten, IP-Adressen und Maßnahmen dokumentiert."
+       "Die betroffenen Konten werden sofort gesperrt und die Passwörter zurückgesetzt. Im Protokoll und in den Konten wird geprüft, ob Adressen geändert wurden, etwa um Rechnungen oder Post umzuleiten; solche Änderungen werden rückgängig gemacht. Der Vorfall wird mit Zeiten, IP-Adressen und Maßnahmen dokumentiert und, weil ein Risiko für die Mitglieder besteht, innerhalb von 72 Stunden der Aufsichtsbehörde gemeldet (Art. 33 DSGVO)."
       ],
       "hinweise": [
        {
@@ -66394,7 +66391,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ältere Helfende fürchten, mit der Technik nicht zurechtzukommen oder vor den Kunden bloßgestellt zu werden. Das Projekt nimmt diese Sorge früh auf: kurze Schulung je Ausgabestelle, einfache Bedienung mit großen Schaltflächen und eine Ansprechperson an den ersten Ausgabetagen. Ohne Akzeptanz der Helfenden scheitert das Projekt."
+       "Ältere Helfende fürchten, mit der Technik nicht zurechtzukommen oder vor den Kunden bloßgestellt zu werden. Das Projekt nimmt diese Sorge früh auf: kurze Schulung je Ausgabestelle und einfache Bedienung mit großen Schaltflächen. Ohne Akzeptanz der Helfenden scheitert das Projekt."
       ],
       "hinweise": [
        {
@@ -66402,7 +66399,7 @@
         "punkte": 2
        },
        {
-        "text": "das Projekt nimmt die Sorge früh auf, z. B. mit kurzer Schulung, einfacher Bedienung und Ansprechpartner vor Ort, sonst fehlt die Akzeptanz",
+        "text": "das Projekt nimmt die Sorge früh auf, z. B. mit kurzer Schulung und einfacher Bedienung, sonst fehlt die Akzeptanz",
         "punkte": 1
        }
       ]
@@ -66411,7 +66408,7 @@
       "nr": "d",
       "operator": "nennen",
       "text": [
-       "Nennen Sie drei Wege, über die die 45 Helfenden über das Projekt informiert werden."
+       "Nennen Sie drei messbare Kriterien, an denen die Tafel nach drei Monaten prüft, ob das Projekt erfolgreich ist."
       ],
       "punkte": 3,
       "angaben": 3,
@@ -66419,11 +66416,12 @@
        "form": "angaben"
       },
       "loesung": [
-       "Aushang in jeder Ausgabestelle",
-       "kurze Ansprache vor Beginn der Ausgabe",
-       "Rundmail oder Nachricht in der Messenger-Gruppe der Helfenden",
-       "Handzettel mit den wichtigsten Schritten",
-       "Infotreffen vor dem Start",
+       "Wartezeit der Kundinnen und Kunden an der Ausgabe",
+       "Anteil der Ausgaben, die per Tablet erfasst werden",
+       "Zahl der Störungen oder Ausfälle je Ausgabetag",
+       "Zahl der Fehlscans oder doppelten Ausgaben",
+       "laufende Kosten innerhalb des geplanten Rahmens",
+       "Zufriedenheit der Helfenden in einer kurzen Umfrage",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -66462,7 +66460,7 @@
        "zeilen": 6
       },
       "loesung": [
-       "Wöchentliches Projekttreffen: Projektteam, Stand und Probleme, 30 Minuten vor Ort oder per Video, verantwortlich die Projektleitung. Monatlicher Kurzbericht an Vorstand und Stiftung: Fortschritt, Kosten und Entscheidungen, eine Seite per E-Mail. Infoblatt und Kurzschulung für die Helfenden vor dem Start: Bedienung und Ansprechpersonen, 30 Minuten je Ausgabestelle."
+       "Wöchentliches Projekttreffen: Projektteam, Stand und Probleme, 30 Minuten vor Ort oder per Video, verantwortlich die Projektleitung. Monatlicher Kurzbericht an Vorstand und Stiftung: Fortschritt, Kosten und Entscheidungen, eine Seite per E-Mail. Infoblatt und Kurzschulung für die Helfenden vor dem Start: Bedienung in Bildern, 30 Minuten je Ausgabestelle."
       ],
       "hinweise": [
        {
@@ -66820,25 +66818,25 @@
       "nr": "a",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum vor der Bestellung der Access Points für die Stege D und E eine Ausleuchtungsmessung vor Ort sinnvoll ist."
+       "Erläutern Sie zwei Gründe, warum vor der Bestellung der Access Points für die Stege D und E eine Ausleuchtungsmessung vor Ort sinnvoll ist."
       ],
-      "punkte": 3,
-      "angaben": 1,
+      "punkte": 4,
+      "angaben": 2,
       "antwort": {
        "form": "zeilen",
-       "zeilen": 5
+       "zeilen": 6
       },
       "loesung": [
-       "Erst eine Messung vor Ort (Site Survey) zeigt, ob drei weitere Access Points alle Liegeplätze an D und E abdecken. Boote, Masten und die Wasserfläche dämpfen und reflektieren das Funksignal, das lässt sich am Plan kaum abschätzen. So sind Standorte und Zahl der Geräte vor der Bestellung abgesichert; eine Nachbestellung würde wegen der Lieferzeit weitere Wochen kosten."
+       "Erst eine Messung vor Ort (Site Survey) zeigt, ob drei weitere Access Points alle Liegeplätze an D und E abdecken. Boote, Masten und die Wasserfläche dämpfen und reflektieren das Funksignal, das lässt sich am Plan kaum abschätzen. Außerdem zeigt die Messung, welche Funkkanäle schon von fremden Netzen belegt sind, etwa von Booten mit eigenem WLAN; danach werden die Kanäle geplant. So sind Standorte, Zahl und Einstellungen der Geräte vor der Bestellung abgesichert; eine Nachbestellung würde wegen der Lieferzeit weitere Wochen kosten."
       ],
       "hinweise": [
        {
-        "text": "erst die Messung zeigt, ob drei Access Points die neuen Liegeplätze abdecken, Boote, Masten und Wasser dämpfen und reflektieren das Signal",
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. erst die Messung zeigt, ob drei Access Points die neuen Liegeplätze abdecken, weil Boote, Masten und Wasser das Signal dämpfen und reflektieren",
         "punkte": 2
        },
        {
-        "text": "so werden Standorte und Zahl der Geräte vor der Bestellung abgesichert, Nachbestellungen kosten Zeit",
-        "punkte": 1
+        "text": "je ein richtiger Grund mit Erläuterung, z. B. die Messung zeigt belegte Funkkanäle fremder Netze, etwa von Booten mit eigenem WLAN, und erlaubt eine passende Kanalplanung",
+        "punkte": 2
        }
       ]
      },
@@ -66946,7 +66944,7 @@
        "Berechnen Sie den neuen Auftragswert netto einschließlich der Erweiterung in € (zwei Nachkommastellen).",
        "Falls Sie c nicht gelöst haben, rechnen Sie mit Mehrkosten von 4.000,00 € netto."
       ],
-      "punkte": 3,
+      "punkte": 2,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
@@ -66965,11 +66963,7 @@
       ],
       "hinweise": [
        {
-        "text": "bisherigen Festpreis übernommen",
-        "punkte": 1
-       },
-       {
-        "text": "Mehrkosten aus c addiert",
+        "text": "Mehrkosten aus c zum bisherigen Festpreis addiert",
         "punkte": 1
        }
       ]
@@ -67531,7 +67525,7 @@
       "nr": "g",
       "operator": "erlaeutern",
       "text": [
-       "Angenommen, die IT-Koordination darf den Filialleitungen direkt Anweisungen geben. Erläutern Sie zwei Probleme, die dabei entstehen können."
+       "Erläutern Sie zwei Probleme, die entstehen können, wenn eine Filialleitung von zwei Stellen Vorgaben bekommt."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -68128,7 +68122,7 @@
    "herkunft": 247,
    "firma": "Praxis-IT Silbenreich",
    "ausgangssituation": [
-    "Der selbstständige Fachinformatiker hinter Praxis-IT Silbenreich betreut Logopädiepraxen mit einer monatlichen Wartungspauschale von 89,00 € netto je Praxis: Fernwartung, Überwachung, Virenschutz und Cloud-Sicherung. Er hat 14 Verträge. Die Praxen zahlen jeweils am Monatsende für den laufenden Monat.",
+    "Der selbstständige Fachinformatiker hinter Praxis-IT Silbenreich betreut Logopädiepraxen mit einer monatlichen Wartungspauschale von 89,00 € je Praxis: Fernwartung, Überwachung, Virenschutz und Cloud-Sicherung. Er hat 14 Verträge. Die Praxen zahlen jeweils am Monatsende für den laufenden Monat.",
     "Vereinfacht angenommen, ohne Umsatzsteuer: Am 1. jedes Monats werden abgebucht: Plattform 240,00 €, Lizenzen und Speicher 294,00 €, Anteil Fahrzeug 300,00 €, Anteil Versicherung 60,00 €. Kontostand am 1. Januar vor diesen Abbuchungen: 2.000,00 €.",
     "Er will am 15. Januar einen Vorrat an Ersatzgeräten für 1.200,00 € kaufen. Der Händler lässt ihm die Wahl: sofort zahlen oder mit einem Zahlungsziel von 30 Tagen. Ein Mitbewerber bietet Praxen an, die Pauschale für ein ganzes Jahr im Voraus zu zahlen, und gibt dafür 5 % Nachlass."
    ],
@@ -68239,7 +68233,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zahlt er sofort, ist das Konto um 94,00 € überzogen; Abbuchungen können platzen, und die Überziehung kostet Zinsen. Mit dem Zahlungsziel zahlt er erst am 14. Februar. Bis dahin sind die Zahlungen der Praxen Ende Januar eingegangen und die Abbuchungen vom 1. Februar erfolgt: Kontostand = 1.106,00 € + 14 · 89,00 € − (240,00 € + 294,00 € + 300,00 € + 60,00 €) − 1.200,00 € = 258,00 €. Das Konto bleibt im Plus, und das Zahlungsziel kostet nichts extra; er sollte es nutzen.",
+       "Zahlt er sofort, ist das Konto um 94,00 € überzogen; Abbuchungen können platzen, und die Überziehung kostet Zinsen. Mit dem Zahlungsziel zahlt er erst am 14. Februar. Bis dahin haben die 14 Praxen Ende Januar ihre Pauschalen gezahlt; diese Einnahmen sind höher als die Abbuchungen vom 1. Februar, sodass am 14. Februar genug Geld für die 1.200,00 € da ist. Das Konto bleibt im Plus, und das Zahlungsziel kostet nichts extra; er sollte es nutzen.",
        "Mit dem Vorgabewert (einem überzogenen Betrag von 150,00 €): Auch dann ist das Konto bei sofortiger Zahlung im Minus; mit dem Zahlungsziel bleibt es im Plus, er nutzt das Zahlungsziel."
       ],
       "hinweise": [
@@ -68327,7 +68321,6 @@
       "loesung": [
        "eine Rücklage aufbauen",
        "Rechnungen sofort stellen oder per Lastschrift einziehen",
-       "Zahlungsziele von Lieferanten nutzen",
        "große Käufe auf Monate mit Überschuss legen",
        "Mahnungen bei Zahlungsverzug sofort schreiben",
        "einen Kontokorrentkredit vereinbaren",
@@ -68339,7 +68332,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, welcher zusätzliche Vertrag nach DSGVO nötig ist, weil er auf Patientendaten zugreifen kann."
+       "Er nutzt die Kleinunternehmerregelung nach § 19 UStG. Erläutern Sie, was das für seine Rechnungen an die Praxen bedeutet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -68348,15 +68341,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Bei Fernwartung und Sicherung kann er auf Gesundheitsdaten der Praxen zugreifen; er verarbeitet sie im Auftrag. Deshalb braucht er mit jeder Praxis einen Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO). Darin stehen die technischen und organisatorischen Maßnahmen und seine Verpflichtung zur Verschwiegenheit, weil die Praxen der Schweigepflicht unterliegen."
+       "Als Kleinunternehmer weist er auf seinen Rechnungen an die Praxen keine Umsatzsteuer aus; die Rechnung enthält einen Hinweis auf die Steuerbefreiung nach § 19 UStG. Er führt deshalb auch keine Umsatzsteuer an das Finanzamt ab. Die Befreiung gilt aber nur bis zu einer gesetzlichen Umsatzgrenze; wächst sein Geschäft darüber, muss er Umsatzsteuer berechnen und ausweisen."
       ],
       "hinweise": [
        {
-        "text": "er verarbeitet im Auftrag Gesundheitsdaten der Praxen, deshalb braucht er mit jeder Praxis einen Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO",
+        "text": "auf seinen Rechnungen an die Praxen weist er keine Umsatzsteuer aus und vermerkt, dass er als Kleinunternehmer von der Steuer befreit ist",
         "punkte": 2
        },
        {
-        "text": "darin stehen die technischen und organisatorischen Maßnahmen und seine Verpflichtung zur Verschwiegenheit",
+        "text": "die Befreiung gilt nur bis zu einer gesetzlichen Umsatzgrenze, wächst sein Geschäft darüber, muss er Umsatzsteuer berechnen",
         "punkte": 1
        }
       ]
@@ -68373,7 +68366,7 @@
    "firma": "Escape-Room Rätselwerk",
    "ausgangssituation": [
     "Der Escape-Room-Anbieter Escape-Room Rätselwerk hat 2027 in neue Technik investiert. Zum Jahresende (31.12.2027) sollen Sie die Inventur der IT-Geräte unterstützen.",
-    "Neu angeschafft wurden 2027 unter anderem ein Steuerungs-PC für die Rätseltechnik, ein NAS für Videoaufzeichnungen und 12 Raumkameras mit Speicherkarte zu je 95,00 € netto. Bei der Inventur finden Sie nur 11 Raumkameras.",
+    "Neu angeschafft wurden 2027 unter anderem ein Steuerungs-PC für die Rätseltechnik, ein NAS für Videoaufzeichnungen und 12 Raumkameras mit Speicherkarte. Bei der Inventur finden Sie nur 11 Raumkameras.",
     "Vorläufiges Inventar zum 31.12.2027 (vereinfacht): Technik 18.400,00 €, Requisiten und Raumausstattung 9.600,00 €, Bankguthaben 6.300,00 €, Kasse 450,00 €, verkaufte und noch nicht eingelöste Gutscheine 3.250,00 €, Darlehen für den Umbau 14.000,00 €, offene Lieferantenrechnungen 1.180,00 €."
    ],
    "aufgabe": {
@@ -68749,12 +68742,12 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Mindestgrundfläche ist auch mit sechs Plätzen eingehalten. Je Platz blieben aber nur 44 m² / 6 = 7,33 m², weniger als der Richtwert von 8 bis 10 m² je Büroarbeitsplatz. Dachschrägen, Türen und Fluchtwege kosten im Dachgeschoss zusätzlich Fläche.",
+       "Mindestgrundfläche aus a = 38 m²; sie liegt unter den 44 m² des Raums, sechs Plätze sind also erlaubt. Je Platz blieben aber nur 44 m² / 6 = 7,33 m², weniger als der Richtwert von 8 bis 10 m² je Büroarbeitsplatz. Dachschrägen, Türen und Fluchtwege kosten im Dachgeschoss zusätzlich Fläche.",
        "Mit dem Vorgabewert (einer Mindestgrundfläche von 40 m²): Auch 40 m² liegen unter den 44 m² des Raums; der sechste Platz ist erlaubt, je Platz blieben aber nur 7,33 m²."
       ],
       "hinweise": [
        {
-        "text": "die Mindestgrundfläche ist mit sechs Plätzen eingehalten",
+        "text": "die Mindestgrundfläche aus a von 38 m² liegt unter den 44 m² des Raums, sechs Plätze sind erlaubt",
         "punkte": 1
        },
        {
@@ -69033,11 +69026,11 @@
        "zeilen": 6
       },
       "loesung": [
-       "Frau Kessler berät in einem abgeschlossenen Raum mit Headset; so sehen und hören Mitbewohner keine Steuerdaten der Mitglieder. Der Verein stellt einen Videodienst mit Verschlüsselung bereit, mit dem ein Vertrag zur Auftragsverarbeitung besteht; private Dienste sind tabu."
+       "Frau Kessler berät in einem abgeschlossenen Raum und schließt Belege danach weg; so sehen und hören Mitbewohner keine Steuerdaten der Mitglieder. Der Verein stellt einen Videodienst mit Verschlüsselung bereit, mit dem ein Vertrag zur Auftragsverarbeitung besteht; private Dienste sind tabu."
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. in einem abgeschlossenen Raum mit Headset beraten, damit Mitbewohner nichts sehen oder hören",
+        "text": "je eine richtige Maßnahme mit Erläuterung, z. B. in einem abgeschlossenen Raum beraten und Unterlagen danach wegschließen, damit Mitbewohner keine Steuerdaten sehen oder hören",
         "punkte": 2
        },
        {
@@ -69378,7 +69371,7 @@
       "nr": "h",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, was „Vor-Ort-Service am nächsten Arbeitstag“ für die Zimmerei bedeutet."
+       "Erläutern Sie, welchen Vorteil die zwei Monitore dem Arbeitsvorbereiter bei der Abbundplanung bringen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -69387,15 +69380,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Fällt die Workstation aus, kommt ein Techniker des Händlers schon am folgenden Arbeitstag in die Zimmerei und repariert das Gerät vor Ort. Die Workstation muss nicht eingesendet werden; der Arbeitsvorbereiter fällt meist nur einen Tag aus statt einer ganzen Woche."
+       "Auf einem Monitor liegt das 3D-Modell des Dachstuhls, auf dem anderen die Holzliste, Pläne oder die Daten für die Abbundmaschine. Der Arbeitsvorbereiter muss nicht ständig zwischen Fenstern umschalten. Abweichungen zwischen Modell und Liste fallen beim Nebeneinander eher auf, und die Planung geht schneller."
       ],
       "hinweise": [
        {
-        "text": "ein Techniker kommt im Störungsfall bereits am folgenden Arbeitstag in die Zimmerei und repariert dort",
+        "text": "auf einem Monitor liegt das 3D-Modell, auf dem anderen Holzliste oder Pläne, er muss nicht ständig zwischen Fenstern umschalten",
         "punkte": 2
        },
        {
-        "text": "die Workstation muss nicht eingesendet werden, der Ausfall bleibt meist auf einen Tag begrenzt",
+        "text": "Abweichungen zwischen Modell und Liste fallen beim Nebeneinander eher auf, die Planung geht schneller",
         "punkte": 1
        }
       ]
@@ -69630,7 +69623,7 @@
       "nr": "i",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, warum das Notebook in die Geräteverwaltung des Notarbüros aufgenommen wird."
+       "Erläutern Sie, warum die Angestellte bei Beurkundungen außer Haus keine Entwürfe auf Druckern der Beteiligten ausdruckt."
       ],
       "punkte": 2,
       "angaben": 1,
@@ -69639,11 +69632,11 @@
        "zeilen": 4
       },
       "loesung": [
-       "In der Geräteverwaltung greifen zentrale Richtlinien: Updates und Einstellungen werden für alle Geräte einheitlich gesetzt und überwacht, Abweichungen fallen auf. Geht das Notebook verloren, lässt es sich aus der Ferne sperren oder löschen."
+       "Fremde Drucker speichern Druckaufträge oft im eigenen Speicher; Ausdrucke können am Gerät liegen bleiben oder in falsche Hände geraten. So sehen Dritte Inhalte von Urkundenentwürfen, die unter die Verschwiegenheitspflicht fallen. Außerdem müsste dafür ein fremder Druckertreiber auf dem Notebook installiert werden."
       ],
       "hinweise": [
        {
-        "text": "zentrale Richtlinien für Updates und Einstellungen werden einheitlich gesetzt und überwacht, bei Verlust lässt sich das Gerät aus der Ferne sperren oder löschen",
+        "text": "fremde Drucker speichern Druckaufträge oft im eigenen Speicher und Ausdrucke können liegen bleiben, so sehen Dritte vertrauliche Inhalte, das verletzt die Verschwiegenheitspflicht",
         "punkte": 2
        }
       ]
@@ -70694,7 +70687,8 @@
          "art": "zahl",
          "loesung": [
           "7,00",
-          "7.00"
+          "7.00",
+          "7"
          ],
          "punkte": 1
         },
@@ -70703,7 +70697,9 @@
          "art": "zahl",
          "loesung": [
           "3,50",
-          "3.50"
+          "3.50",
+          "3,5",
+          "3.5"
          ],
          "punkte": 1
         },
@@ -71646,7 +71642,6 @@
       "loesung": [
        "Dokumente und Vorlagen im Benutzerordner und auf dem Desktop",
        "Lesezeichen und gespeicherte Zugänge im Browser",
-       "Druckereinstellungen und Treiber",
        "Signaturen und Kontakte im E-Mail-Programm",
        "gespeicherte WLAN-Zugänge",
        "Briefvorlagen und Textbausteine der Textverarbeitung",
@@ -71666,7 +71661,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Kalkulationssoftware ist so alt wie der PC. Ältere Programmversionen laufen unter einem neuen Betriebssystem oft nicht oder fehlerhaft, und der Hersteller hilft dann nicht. Ist sie nicht freigegeben, braucht der Betrieb vorher ein Update oder eine neue Version; das kostet Zeit und Geld und muss vor dem Umzugstermin geklärt sein."
+       "Ältere Programmversionen laufen unter einem neuen Betriebssystem oft nicht oder fehlerhaft, und der Hersteller hilft dann nicht. Ist sie nicht freigegeben, braucht der Betrieb vorher ein Update oder eine neue Version; das kostet Zeit und Geld und muss vor dem Umzugstermin geklärt sein."
       ],
       "hinweise": [
        {
@@ -71704,7 +71699,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum Sie den Umzug auf den neuen PC außerhalb der Bürozeiten planen."
+       "Begründen Sie, warum der alte PC nicht einfach auf Windows 11 aktualisiert wurde, sondern ein neuer gekauft wurde."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -71713,19 +71708,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Während des Umzugs sind Kalkulation und Mails nicht nutzbar; im laufenden Büro würde das stören. Beim Export darf niemand in der Datenbank arbeiten, sonst fehlen später Einträge. Außerhalb der Bürozeiten bleibt Zeit, alles zu testen, bevor der Inhaber am nächsten Morgen wieder arbeitet."
+       "Windows 11 verlangt einen TPM-2.0-Chip sowie UEFI mit Secure Boot; ältere PCs erfüllen das oft nicht. Freigegeben sind außerdem nur neuere Prozessoren; ein 8 Jahre alter Prozessor steht meist nicht auf der Liste. Ein Upgrade an den Mindestanforderungen vorbei wird von Microsoft nicht unterstützt und ist für den Betrieb unsicher. Deshalb ist ein neuer PC der sichere Weg."
       ],
       "hinweise": [
        {
-        "text": "während des Umzugs sind Kalkulation und Mails nicht nutzbar, der Betrieb im Büro würde gestört",
+        "text": "Windows 11 verlangt einen TPM-2.0-Chip sowie UEFI mit Secure Boot, ältere PCs erfüllen das oft nicht",
         "punkte": 1
        },
        {
-        "text": "die Datenbank darf beim Export nicht verändert werden, sonst fehlen Einträge",
+        "text": "freigegeben sind nur neuere Prozessoren, ein 8 Jahre alter Prozessor steht meist nicht auf der Liste",
         "punkte": 1
        },
        {
-        "text": "in Ruhe bleibt Zeit, alles zu testen, bevor der Inhaber wieder arbeitet",
+        "text": "ein Upgrade an den Mindestanforderungen vorbei wird vom Hersteller nicht unterstützt und ist für den Betrieb unsicher",
         "punkte": 1
        }
       ]
@@ -71788,7 +71783,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Programm wird nach Anleitung des Herstellers auf dem neuen PC installiert. Die Datenbank wird mit der Exportfunktion gesichert und am neuen PC eingelesen; die Datei wird nicht einfach im laufenden Betrieb kopiert. Die Lizenz wird am alten PC deaktiviert und am neuen aktiviert."
+       "Das Programm wird nach Anleitung des Herstellers auf dem neuen PC installiert. Die Datenbank wird mit der Exportfunktion gesichert und am neuen PC eingelesen; die Datei wird nicht einfach im laufenden Betrieb kopiert. Danach wird an einigen alten Aufträgen geprüft, ob alle Daten vollständig angekommen sind."
       ],
       "hinweise": [
        {
@@ -71796,7 +71791,7 @@
         "punkte": 2
        },
        {
-        "text": "die Lizenz am alten PC deaktivieren und am neuen aktivieren",
+        "text": "nach dem Einlesen an einigen alten Aufträgen prüfen, ob alle Daten vollständig angekommen sind",
         "punkte": 1
        }
       ]
@@ -71912,14 +71907,14 @@
        ]
       },
       "loesung": [
-       "Eine andere als die bestellte Ware ist ein Sachmangel (§ 434 Abs. 5 BGB). Rechtsmangel, Verzug oder Teillieferung liegen nicht vor: Die Monitore sind da, gehören dem Verein, haben aber die falsche Größe."
+       "Eine andere als die bestellte Ware ist ein Sachmangel (§ 434 Abs. 5 BGB). Rechtsmangel, Verzug oder Teillieferung liegen nicht vor: Die Monitore sind da, haben aber die falsche Größe."
       ]
      },
      {
       "nr": "c",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie, warum der Verein die 24-Zoll-Monitore für die Arbeit an den Chroniken nicht behalten sollte."
+       "Begründen Sie, warum der Verein die Scans nicht ohne vorherige Prüfung auf seiner Webseite veröffentlicht."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -71928,19 +71923,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Eine ganze A3-Seite muss für die Anzeige verkleinert werden; auf einem 27-Zoll-Monitor erscheint sie deutlich größer als auf 24 Zoll, Details lassen sich besser prüfen. Auf den kleinen Monitoren müssten die Helfer zur Kontrolle von Schärfe und Vollständigkeit ständig zoomen; bei 8.000 Seiten kostet das viel Zeit. Außerdem zahlt der Verein für die bestellten 27-Zoll-Monitore und hat Anspruch darauf."
+       "Texte und Fotos sind urheberrechtlich bis 70 Jahre nach dem Tod ihres Urhebers geschützt; jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen. In den Chroniken können außerdem noch lebende Personen mit Namen und Lebensdaten vorkommen; ihre Daten und Persönlichkeitsrechte sind zu schützen. Ohne Prüfung drohen Abmahnungen und Schadenersatz; deshalb werden die Rechte vorher Band für Band geklärt."
       ],
       "hinweise": [
        {
-        "text": "auf 27 Zoll erscheint eine ganze A3-Seite deutlich größer als auf 24 Zoll, Details lassen sich besser prüfen",
+        "text": "Texte und Fotos sind bis 70 Jahre nach dem Tod ihres Urhebers geschützt, jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen",
         "punkte": 1
        },
        {
-        "text": "bei kleiner Darstellung müssen die Helfer für die Kontrolle ständig zoomen, das kostet bei 8.000 Seiten viel Zeit",
+        "text": "in den Chroniken können noch lebende Personen mit Namen und Lebensdaten vorkommen, ihre Daten und Persönlichkeitsrechte sind zu schützen",
         "punkte": 1
        },
        {
-        "text": "bezahlt wird für die bestellten 27-Zoll-Monitore, der Verein hat Anspruch darauf",
+        "text": "ohne Prüfung drohen Abmahnungen und Schadenersatz, deshalb werden die Rechte Band für Band geklärt",
         "punkte": 1
        }
       ]
@@ -72122,9 +72117,8 @@
    "herkunft": 263,
    "firma": "Turnverein Barrenschwung",
    "ausgangssituation": [
-    "Der Turnverein Barrenschwung richtet in seiner Geschäftsstelle einen Arbeitsplatz für die Mitgliederverwaltung ein: PC, Monitor und Laserdrucker. Der Verein ist im ideellen Bereich tätig und kann vereinfacht angenommen keine Vorsteuer abziehen.",
-    "Fachhändler im Ort: 2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage; Lieferung und Aufstellung enthalten, Vor-Ort-Service im ersten Jahr. Bezugspreis mit Skonto 1.754,46 € brutto, der Skonto beträgt 35,81 € brutto. Onlineversand: Bezugspreis 1.690,87 € brutto, kein Skonto. Aufstellen und Einrichten müsste ein Ehrenamtlicher übernehmen, geschätzt 3 Stunden. Garantie per Einsenden.",
-    "Der Kassenwart meint: „Skonto lohnt sich für uns nicht, wenn wir dafür das Konto überziehen müssen. Der Dispozins beträgt 12 %.“ Die Bank rechnet mit 360 Zinstagen im Jahr."
+    "Der Turnverein Barrenschwung (eingetragener Verein) richtet in seiner Geschäftsstelle einen Arbeitsplatz für die Mitgliederverwaltung ein: PC, Monitor und Laserdrucker. Der Verein ist im ideellen Bereich tätig und kann vereinfacht angenommen keine Vorsteuer abziehen.",
+    "Fachhändler im Ort: 2 % Skonto bei Zahlung innerhalb von 10 Tagen, sonst 30 Tage; Lieferung und Aufstellung enthalten, Vor-Ort-Service im ersten Jahr. Bezugspreis mit Skonto 1.754,46 € brutto. Onlineversand: Bezugspreis 1.690,87 € brutto, kein Skonto. Aufstellen und Einrichten müsste ein Ehrenamtlicher übernehmen, geschätzt 3 Stunden. Garantie per Einsenden."
    ],
    "aufgabe": {
     "titel": "PC-Paket für die Geschäftsstelle eines Turnvereins vergleichen",
@@ -72215,28 +72209,27 @@
       "nr": "d",
       "operator": "berechnen",
       "text": [
-       "Berechnen Sie die Dispozinsen, wenn der Verein für die Zahlung mit Skonto das Konto 20 Tage überzieht, in € (zwei Nachkommastellen)."
+       "Berechnen Sie die Ersparnis beim Onlineversand je Stunde Arbeit des Ehrenamtlichen in € (zwei Nachkommastellen)."
       ],
       "punkte": 3,
       "antwort": {
        "form": "rechnen",
        "einheit": "€",
-       "ergebnis": 11.70,
+       "ergebnis": 21.20,
        "toleranz": 0.005,
        "punkte_ergebnis": 1
       },
       "loesung": [
-       "Zinstage laut Bank = 360 Tage",
-       "1.754,46 € · 12 % = 210,54 € im Jahr",
-       "210,54 € · 20 / 360 = 11,70 €"
+       "Preisvorteil Onlineversand: 1.754,46 € − 1.690,87 € = 63,59 €",
+       "63,59 € / 3 h = 21,20 € je Stunde"
       ],
       "hinweise": [
        {
-        "text": "Jahreszins auf den Betrag",
+        "text": "Preisvorteil des Onlineversands",
         "punkte": 1
        },
        {
-        "text": "anteilig für 20 Tage",
+        "text": "durch die geschätzten Stunden geteilt",
         "punkte": 1
        }
       ]
@@ -72245,8 +72238,7 @@
       "nr": "e",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus d, ob der Kassenwart recht hat.",
-       "Falls Sie d nicht gelöst haben, rechnen Sie mit Dispozinsen von 15,00 €."
+       "Begründen Sie, warum der Vorstand den Kauf vor der Bestellung förmlich beschließt."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -72255,20 +72247,19 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der Skonto von 35,81 € ist höher als die Dispozinsen von 11,70 €. Der Kassenwart hat nicht recht; das Überziehen lohnt sich. Voraussetzung ist, dass das Konto nach dem Zahlungsziel wieder ausgeglichen ist und der Dispo-Rahmen reicht.",
-       "Mit dem Vorgabewert (Dispozinsen von 15,00 €): 15,00 € liegen unter dem Skonto von 35,81 €; der Kassenwart hat auch dann nicht recht."
+       "Der eingetragene Verein ist eine juristische Person; er handelt durch seinen Vorstand, der ihn nach § 26 BGB vertritt. Mit dem Kauf wird Vereinsvermögen ausgegeben; der Beschluss legt fest, dass die Ausgabe gewollt ist und zum Vereinszweck passt. Er steht im Protokoll, sodass Kassenprüfer und Mitgliederversammlung die Ausgabe später nachvollziehen können."
       ],
       "hinweise": [
        {
-        "text": "der Skonto ist höher als die Dispozinsen",
+        "text": "der eingetragene Verein ist eine juristische Person und wird durch seinen Vorstand vertreten (§ 26 BGB)",
         "punkte": 1
        },
        {
-        "text": "der Kassenwart hat nicht recht, das Überziehen lohnt sich",
+        "text": "es wird Vereinsvermögen ausgegeben, der Beschluss legt fest, dass die Ausgabe gewollt ist und zum Vereinszweck passt",
         "punkte": 1
        },
        {
-        "text": "Voraussetzung ist, dass das Konto nach dem Zahlungsziel wieder ausgeglichen ist und der Rahmen reicht",
+        "text": "der Beschluss steht im Protokoll, Kassenprüfer und Mitgliederversammlung können die Ausgabe nachvollziehen",
         "punkte": 1
        }
       ]
@@ -72358,7 +72349,7 @@
    "firma": "Bauunternehmen Schalbrett",
    "ausgangssituation": [
     "Das Bauunternehmen Schalbrett baut 14 Monate lang eine Schule. Bauleiter Herr Krüger bekommt im Baucontainer einen Arbeitsplatz. Aus dem Gespräch: Er sieht Pläne im Format A1 am Bildschirm an, führt das Bautagebuch in einer App, macht viele Fotos und hat jede Woche mehrere Videokonferenzen. Seinen Datenbedarf über Mobilfunk haben Sie auf etwa 38 GB im Monat geschätzt.",
-    "Der Container aus Stahl ist nachts unbewacht, auf anderen Baustellen wurde schon eingebrochen. Im Winter wird er nachts nicht beheizt, und es ist staubig. Internet gibt es nur über einen Mobilfunkrouter. Tarife: 40 GB für 29,00 € oder 60 GB für 35,00 € im Monat."
+    "Der Container aus Stahl ist nachts unbewacht, auf anderen Baustellen wurde schon eingebrochen. Internet gibt es nur über einen Mobilfunkrouter. Tarife: 40 GB für 29,00 € oder 60 GB für 35,00 € im Monat."
    ],
    "aufgabe": {
     "titel": "IT-Arbeitsplatz für den Bauleiter im Baucontainer einrichten",
@@ -72380,7 +72371,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Herr Krüger nimmt das Notebook abends mit; im Container bleibt kein Gerät mit Daten zurück. Er kann auch im Büro und unterwegs arbeiten, am Dock hat er großen Monitor, Tastatur und Maus. Ein Desktop kühlt im unbeheizten Container aus; beim Aufheizen kann sich Kondenswasser bilden."
+       "Herr Krüger nimmt das Notebook abends mit; im Container bleibt kein Gerät mit Daten zurück. Er kann auch im Büro und unterwegs arbeiten, am Dock hat er großen Monitor, Tastatur und Maus. Fällt auf der Baustelle der Strom aus, läuft das Notebook mit dem Akku weiter; ungesicherte Arbeit geht nicht verloren."
       ],
       "hinweise": [
        {
@@ -72392,7 +72383,7 @@
         "punkte": 1
        },
        {
-        "text": "ein Desktop kühlt im unbeheizten Container aus, beim Aufheizen kann sich Kondenswasser bilden",
+        "text": "bei einem Stromausfall auf der Baustelle läuft das Notebook mit dem Akku weiter, ungesicherte Arbeit geht nicht verloren",
         "punkte": 1
        }
       ]
@@ -72454,7 +72445,7 @@
       "nr": "d",
       "operator": "erlaeutern",
       "text": [
-       "Erläutern Sie, wie Sie die Fotos des Bautagebuchs vor Verlust schützen, falls das Notebook gestohlen wird oder ausfällt."
+       "Erläutern Sie, warum die Fotos im Bautagebuch automatisch mit Datum, Uhrzeit und Aufnahmeort gespeichert werden sollen."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -72463,15 +72454,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Die Bautagebuch-App gleicht Fotos und Einträge automatisch mit dem Server oder der Cloud des Unternehmens ab, sobald Internet da ist. So liegen sie nicht nur auf dem Notebook. Wird es gestohlen oder fällt es aus, sind die Fotos auf einem Ersatzgerät sofort wieder vorhanden."
+       "Das Bautagebuch dient bei Streit mit dem Bauherrn oder anderen Gewerken über Mängel, Verzögerungen oder Zusatzleistungen als Beweis. Datum, Uhrzeit und Aufnahmeort belegen, wann welcher Bauzustand bestand. Eine spätere Zuordnung von Hand ist fehleranfällig und weniger glaubwürdig."
       ],
       "hinweise": [
        {
-        "text": "die App gleicht die Fotos automatisch mit dem Server oder der Firmen-Cloud ab, sie liegen nicht nur auf dem Notebook",
+        "text": "das Bautagebuch dient bei Streit über Mängel, Verzögerungen oder Zusatzleistungen als Beweis, die Angaben belegen, wann welcher Zustand bestand",
         "punkte": 2
        },
        {
-        "text": "nach einem Verlust sind sie auf einem Ersatzgerät sofort wieder da",
+        "text": "eine spätere Zuordnung von Hand ist fehleranfällig und vor Gericht weniger glaubwürdig",
         "punkte": 1
        }
       ]
@@ -72513,7 +72504,6 @@
        "WLAN mit WPA3",
        "Fernverwaltung des Routers abschalten",
        "Updates für Notebook und Router",
-       "Daten zentral speichern",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      },
@@ -72521,7 +72511,7 @@
       "nr": "g",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Maßnahmen, mit denen Sie die Geräte im staubigen Container schützen."
+       "Beschreiben Sie zwei Punkte, die Sie schon jetzt für das Ende der Baustelle nach 14 Monaten einplanen."
       ],
       "punkte": 4,
       "angaben": 2,
@@ -72530,15 +72520,15 @@
        "zeilen": 6
       },
       "loesung": [
-       "Router und Dockingstation kommen in einen geschlossenen Schrank oder ein Gehäuse mit Staubfilter. Die Lüftungsöffnungen der Geräte werden regelmäßig gereinigt, damit sie nicht überhitzen. Tastatur und Maus bekommen eine abwaschbare Abdeckung."
+       "Der Mobilfunkvertrag wird ohne lange Mindestlaufzeit oder mit Kündigung zum Bauende abgeschlossen; sonst zahlt das Unternehmen nach dem Abbau weiter. Beim Abbau wird der Router auf Werkseinstellungen zurückgesetzt, damit keine Zugangsdaten darauf bleiben, und alle Geräte werden im Inventar zurückgebucht und für die nächste Baustelle geprüft."
       ],
       "hinweise": [
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Router und Dockingstation in einen geschlossenen Schrank oder ein Gehäuse mit Staubfilter stellen",
+        "text": "je ein richtiger Punkt mit Beschreibung, z. B. einen Mobilfunkvertrag ohne lange Mindestlaufzeit wählen, damit nach dem Abbau keine Kosten weiterlaufen",
         "punkte": 2
        },
        {
-        "text": "je eine richtige Maßnahme mit Beschreibung, z. B. Lüftungsöffnungen regelmäßig reinigen und die Tastatur mit einer Abdeckung schützen",
+        "text": "je ein richtiger Punkt mit Beschreibung, z. B. beim Abbau den Router auf Werkseinstellungen zurücksetzen und alle Geräte im Inventar zurückbuchen",
         "punkte": 2
        }
       ]
