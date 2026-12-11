@@ -385,8 +385,8 @@ public static class EchtTexte
     public const string UebungVerwerfen = "Die Übungsaufgabe „%s“ ist noch nicht ausgewertet. Diese Aufgabe neu beginnen und die andere verwerfen?";
 
     // -- U525 Probeklausur aus den Übungsaufgaben 2026 (Weisung P12-802, Entwurf U525-15) --------------------------------------
-    /// <summary>Rueckfrage vor dem Start: Bereich, Zahl der Aufgaben, Minuten.</summary>
-    public const string ProbeStartFrage = "Probeklausur %s\n\n%d Aufgaben, je Thema eine Übungsaufgabe. Bewertung wie in der Prüfung, ohne Note."
+    /// <summary>Rueckfrage vor dem Start: Bereich, Zahl der Aufgaben, Punkte, Minuten (P12-823 Punkt 1: "4 Aufgaben · 100 Punkte").</summary>
+    public const string ProbeStartFrage = "Probeklausur %s\n\n%d Aufgaben · %d Punkte. Bewertung wie in der Prüfung, ohne Note."
         + "\n\nDie Zeit (%d Minuten) läuft sofort und lässt sich nicht anhalten. Starten?";
     /// <summary>Kopf im Lauf, in der Bewertung und im Ergebnis: „Probeklausur · &lt;Bereich&gt;“.</summary>
     public const string ProbeKopf = "Probeklausur · %s";

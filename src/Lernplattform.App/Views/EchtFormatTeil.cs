@@ -169,7 +169,7 @@ public sealed partial class EchtFormatTeil
         {
             return;
         }
-        var frage = Beschriftungen.Einsetzen(EchtTexte.ProbeStartFrage, fachrichtung.Bereich(rolle).Name, gezogen.Count, satz.Minuten);
+        var frage = Beschriftungen.Einsetzen(EchtTexte.ProbeStartFrage, fachrichtung.Bereich(rolle).Name, gezogen.Count, Probe2026.Summe, satz.Minuten);
         if (await Dialog.Zeigen(PruefungTexte.StartTitel, frage, TrainerTexte.Ja, TrainerTexte.Nein) != 0 || _andereLaeuft() || Laeuft)
         {
             return;

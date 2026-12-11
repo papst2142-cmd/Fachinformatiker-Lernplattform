@@ -268,8 +268,8 @@ public static class Pruefungsteile
 
     // -- A 1.19.0 (Weisung P12-440, Entwurf P12-278): AP2-Zeilen, Zurück-Zeile, eingebettete Seiten -----------------
     public const string ProbeklausurZeile = "Probeklausur";
-    /// <summary>U525 (P12-802, Entwurf U525-15): Zeile „Probeklausur“ (AP2 je Bereich) und Karte PROBEKLAUSUR (AP1): Minuten, Aufgaben.</summary>
-    public const string ProbeAngabe2026 = "%d min · %d Aufgaben (je Thema eine Übungsaufgabe) · Bewertung wie in der Prüfung, ohne Note";
+    /// <summary>U525 (P12-802, Entwurf U525-15): Zeile „Probeklausur“ (AP2 je Bereich) und Karte PROBEKLAUSUR (AP1): Minuten, Aufgaben, Punkte (P12-823 Punkt 1, Nico: wortgleich in jedem Bereich).</summary>
+    public const string ProbeAngabe2026 = "%d min · %d Aufgaben · %d Punkte · Bewertung wie in der Prüfung, ohne Note";
 
     /// <summary>P12-812/813: Grund fuer die ausgegraute Probeklausur, wenn es keine 4 Übungsaufgaben mit zusammen 100 Punkten gibt.</summary>
     public const string ProbeOhne100 = "%d min · noch nicht startbar: es gibt noch keine %d Übungsaufgaben mit zusammen genau %d Punkten";

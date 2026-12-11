@@ -531,4 +531,37 @@ public class Probe2026Tests
             }
         }
     }
+
+    /// <summary>
+    /// P12-823 Punkt 1 (Nico 11.12.2026 05:36 MEZ, U525-18 Frage 1 = b): Zeile der Probeklausur in JEDEM Bereich (ap1, b1, b2 aller
+    /// Fachrichtungen) wortgleich „90 min · 4 Aufgaben · 100 Punkte · Bewertung wie in der Prüfung, ohne Note“, Rueckfrage nennt
+    /// „4 Aufgaben · 100 Punkte“; kein Text der Probeklausur nennt mehr „je Thema eine“. Gegenprobe: die ausgegraute Zeile bleibt.
+    /// </summary>
+    [Fact]
+    public void P12_823_Zeile_Und_Rueckfrage_4Aufgaben_100Punkte_InAllenBereichen()
+    {
+        const string Soll = "90 min · 4 Aufgaben · 100 Punkte · Bewertung wie in der Prüfung, ohne Note";
+        var zahl = 0;
+        foreach (var fr in Fachrichtung.Alle)
+        {
+            foreach (var b in fr.Bereiche.Where(b => b.Rolle is "ap1" or "b1" or "b2"))
+            {
+                Assert.Equal(Soll, Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, b.Minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe));
+                var frage = Beschriftungen.Einsetzen(EchtTexte.ProbeStartFrage, b.Name, Probe2026.AufgabenJeLauf, Probe2026.Summe, b.Minuten);
+                Assert.Contains("\n\n4 Aufgaben · 100 Punkte. Bewertung wie in der Prüfung, ohne Note.\n\n", frage);
+                Assert.Contains("Die Zeit (90 Minuten) läuft sofort", frage);
+                zahl++;
+            }
+        }
+        Assert.Equal(12, zahl);
+        foreach (var text in new[] { Pruefungsteile.ProbeAngabe2026, Pruefungsteile.ProbeOhne100, EchtTexte.ProbeStartFrage, EchtTexte.ProbeKopf })
+        {
+            Assert.DoesNotContain("je Thema eine", text);
+        }
+        // Gegenprobe: ausgegraute Zeile unveraendert, der alte Text faellt durch
+        Assert.Equal("90 min · noch nicht startbar: es gibt noch keine 4 Übungsaufgaben mit zusammen genau 100 Punkten",
+            Beschriftungen.Einsetzen(Pruefungsteile.ProbeOhne100, 90, Probe2026.AufgabenJeLauf, Probe2026.Summe));
+        Assert.NotEqual(Soll, Beschriftungen.Einsetzen("%d min · %d Aufgaben (je Thema eine Übungsaufgabe) · Bewertung wie in der Prüfung, ohne Note",
+            90, Probe2026.AufgabenJeLauf));
+    }
 }

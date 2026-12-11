@@ -210,6 +210,9 @@ ZUSATZ = [
     ("P12-772 A1 doppelte Einheit", "UP-18 A1 € bei Prozent", lambda u: (u["aufgabe"]["teile"].append(
         dict(_luecke("4,49"), text="Ergänzen Sie den Gewinn.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
         name="Gewinn in Prozent der Selbstkosten in €"), u["aufgabe"].update(punkte=22))),
+    ("P12-772 A1 doppelte Einheit", "UP-61 Fallbezeichnung bleibt, % in € trotzdem rot", lambda u: (u["aufgabe"]["teile"].append(
+        dict(_luecke("4,49"), text="Ergänzen Sie den Gewinn.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="Gewinn bei −20 % in Prozent in €"), u["aufgabe"].update(punkte=22))),
     ("P12-781 A1/P12-782 A4 Ersatzwert Folgeteil", "UP-18 A2 Kette Luecke 6000 -> 6.000,00 €", _folgeteil(["6.000,00 € / 2 = 3.000,00 €"], 3000.0, _luecke("6000,00"))),
     ("R-A1/P12-769 A1/UP-01 A1 Toleranz", "UP-18 A3 auf ganze gerundet braucht 0,5", _mehrere(
         _set(["aufgabe", "a", "text"], "Berechnen Sie die Dauer in Watt, auf ganze Watt gerundet."), _set(["aufgabe", "a", "antwort", "ergebnis"], 12),
@@ -259,6 +262,9 @@ ZUSATZ = [
 
 # Erlaubte Faelle (Regel darf NICHT finden): Antworten von Chat auf Fragen der Teil-Threads
 NEGATIV = [
+    ("P12-772 A1 doppelte Einheit", "UP-61 Fallbezeichnung 'bei −20 %' ist keine Einheit (dpa_b1 u480 c)", lambda u: (u["aufgabe"]["teile"].append(
+        dict(_luecke("4,49"), text="Ergänzen Sie den Gewinn.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
+        name="Ergebnis bei −20 % in €"), u["aufgabe"].update(punkte=22))),
     ("UP-17/UP-28 Geld und Zahlen", "UP-28 3/4 vollstaendige Formen, Euro als Wort ohne Betrag", lambda u: (u["aufgabe"]["teile"].append(dict(
         _luecke("1.250,00"), text="Ergänzen Sie die Kosten, die wenige Euro je Stunde ausmachen.")), u["aufgabe"]["teile"][-1]["antwort"]["felder"][0].update(
         name="Kosten in €", loesung=["1.250,00", "1250,00", "1250", "1.250", "1.250,00 €", "1250,00 €", "1250 €", "1.250 €", "1250 Euro"]),

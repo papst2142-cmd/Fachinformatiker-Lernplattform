@@ -522,7 +522,7 @@ public sealed class PruefungsteilSeite : UserControl
     internal static string ProbeAngabe(IReadOnlyList<Uebungsaufgabe> pool, int minuten) =>
         pool.Count > 0 && !Probe2026.Startbar(pool)
             ? Beschriftungen.Einsetzen(Pruefungsteile.ProbeOhne100, minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe)
-            : Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, minuten, Probe2026.AufgabenJeLauf);
+            : Beschriftungen.Einsetzen(Pruefungsteile.ProbeAngabe2026, minuten, Probe2026.AufgabenJeLauf, Probe2026.Summe);
 
     /// <summary>Karte ohne Namen (Prüfen-Reiter AP1): Kopf, Angabe, Knoepfe; breit in einer Zeile, schmal untereinander.</summary>
     private Border PruefKarte(string titel, string akzent, string angabe, params Button[] knoepfe)

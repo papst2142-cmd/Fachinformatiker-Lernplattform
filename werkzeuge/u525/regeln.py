@@ -461,11 +461,13 @@ def aufgabe(u, teil, F):
         if an["form"] == "auswahl" and (not an["richtig"] or len(an["richtig"]) == len(an["optionen"])):
             F["P12-778 A2d Trennschaerfe"].append(f"{k} {n}: Auswahl {len(an['richtig'])}/{len(an['optionen'])}")
         namen = [f.get("name", "") for f in an.get("felder", [])] + list(an.get("spalten", [])) + [an.get("einheit", "")]
-        for s in namen:
+        for s0 in namen:
+            # UP-61 (dpa_b1 u480 c "Ergebnis bei −20 % in €"): Prozent in einer Fallbezeichnung "bei ±n %" ist keine Einheit
+            s = re.sub(r"\bbei\s*[±+\-−]?\s*\d+(?:,\d+)?\s*%", "bei Fall", s0)
             einh = [e for e in re.findall(r"\bin (€|%|[A-Za-zÄÖÜäöüß/]+)", s) if e not in ("der", "die", "den", "dem", "einem", "einer", "eine", "Summe")]
             if (re.search(r"\bin (\S+).*\bin \1(?!\w)|(€|%)\s*in\s*\2", s) or len(einh) >= 2
                     or ("€" in s and re.search(r"Prozent|%|Menge|Anzahl|[Mm]inuten|Stunden|Tage", s))):  # UP-18 A1
-                F["P12-772 A1 doppelte Einheit"].append(f"{k} {n}: {s}")
+                F["P12-772 A1 doppelte Einheit"].append(f"{k} {n}: {s0}")
         if "Falls Sie" in text:
             mf = re.search(r"Falls Sie (\w+)\)?(?: (?:und|oder) (\w+)\)?)? nicht [^,]*, rechnen Sie mit (?:[^\d]{0,40}?)(-?\d[\d.,\u00a0 ]*)", text)
             mw = re.search(r"Falls Sie (\w+)\)?(?: (?:und|oder) (\w+)\)?)? nicht [^,]*, rechnen Sie mit (?:\S+ ){0,3}?(" + "|".join(ZAHLWORT) + r")\b", text)
