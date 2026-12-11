@@ -53,7 +53,7 @@ public static partial class AutoMessung
 
         var war = Grafikstufen.Lesen(Zustand.Werte) ?? Grafikstufe.Mittel;
         var groesseMittel = flaeche.LetzteBildgroesse;
-        var gesamt = new Dictionary<Grafikstufe, (long Dreiecke, int Aufrufe)>();
+        var gesamt = new Dictionary<Grafikstufe, GesamtWert>();
         try
         {
             foreach (var stufe in (Grafikstufe[])[Grafikstufe.Mittel, Grafikstufe.Niedrig, Grafikstufe.Hoch])
@@ -123,8 +123,25 @@ public static partial class AutoMessung
             }
             Pruefe("Hoch teurer als Mittel (Gesamtansicht)", gesamt[Grafikstufe.Hoch].Dreiecke > gesamt[Grafikstufe.Mittel].Dreiecke,
                 string.Create(inv, $"Hoch {gesamt[Grafikstufe.Hoch].Dreiecke}, Mittel {gesamt[Grafikstufe.Mittel].Dreiecke}"));
-            Pruefe("Niedrig guenstiger als Mittel (Gesamtansicht)", gesamt[Grafikstufe.Niedrig].Dreiecke < gesamt[Grafikstufe.Mittel].Dreiecke,
-                string.Create(inv, $"Niedrig {gesamt[Grafikstufe.Niedrig].Dreiecke}, Mittel {gesamt[Grafikstufe.Mittel].Dreiecke}"));
+            // A 1.58.3 (Weisung P12-850, Chat 1a mit Zusatz): in der Weihnachts-Nachtszene fahren nur Festgestalten, und die halbiert
+            // Niedrig seit Sammelliste 581 nicht mehr (Nico: "alle Geschenke"). Bis A 1.58.2 stand hier "Niedrig guenstiger als
+            // Mittel" streng; das traf nur, weil jede zweite Festgestalt fehlte. Jetzt: hoechstens Mittel, Festgestalten gleich,
+            // alles uebrige hoechstens Mittel; streng guenstiger bei Tag mit Autos (GesamtTagAsync, mit Gegenprobe).
+            var (gNie, gMit) = (gesamt[Grafikstufe.Niedrig], gesamt[Grafikstufe.Mittel]);
+            Pruefe("Niedrig hoechstens Mittel (Gesamtansicht, Weihnachten nachts)", gNie.Dreiecke <= gMit.Dreiecke,
+                string.Create(inv, $"Niedrig {gNie.Dreiecke}, Mittel {gMit.Dreiecke}"));
+            if (gNie.Fahrzeuge is { } fn && gMit.Fahrzeuge is { } fm)
+            {
+                Pruefe("Festgestalten bei Niedrig und Mittel gleich (Gesamtansicht, Weihnachten nachts)", gNie.Festgestalten && gMit.Festgestalten && fn == fm,
+                    string.Create(inv, $"Niedrig {fn}, Mittel {fm} ({(gNie.Festgestalten && gMit.Festgestalten ? "Festgestalten" : "Autos, erwartet Festgestalten")})"));
+                Pruefe("ohne Festgestalten Niedrig hoechstens Mittel (Gesamtansicht, Weihnachten nachts)", gNie.Dreiecke - fn <= gMit.Dreiecke - fm,
+                    string.Create(inv, $"Niedrig {gNie.Dreiecke - fn}, Mittel {gMit.Dreiecke - fm}"));
+            }
+            else
+            {
+                Pruefe("Festgestalten getrennt zaehlbar (Gesamtansicht, Weihnachten nachts)", false, "ohne Zaehlung ohne Grafikkarte (Instancing fehlt)");
+            }
+            funde += await GesamtTagAsync(seite, Pruefe);
 
             // Welle G1 A 1.43.0 (Nico 1a 2a): Anpassung an Waerme und Last. Gemeldete Waerme „maessig“ -> 75 %, Mittel bleibt sonst
             // gleich; Gegenprobe mit Schalter aus: 100 %. Danach wieder gesperrt.
@@ -184,7 +201,68 @@ public static partial class AutoMessung
     }
 
     /// <summary>Gesamtansicht (ganz weit weg ueber der Mitte) in einer Stufe gegen ihre Grenze, Zaehlung ohne Grafikkarte gleich.</summary>
-    private static async Task<(long Dreiecke, int Aufrufe)> GesamtStufeAsync(SpielSeite seite, Grafikstufe stufe, Action<string, bool, string> pruefe)
+    /// <summary>Gesamtansicht einer Stufe: gezeichnet, dazu der Fahrzeug-Teil der Zaehlung (null ohne Zaehlung) und ob er Festgestalten sind.</summary>
+    private readonly record struct GesamtWert(long Dreiecke, int Aufrufe, long? Fahrzeuge, bool Festgestalten);
+
+    /// <summary>
+    /// A 1.58.3 (Weisung P12-850 Punkt 1): dieselbe Stadt bei Tag ohne Fest (12:00, Sommer, Autos fahren): Niedrig streng
+    /// guenstiger als Mittel in der Gesamtansicht. Gegenprobe: ohne die Halbierung der Autos waere Niedrig nicht guenstiger
+    /// (die Pruefung haengt also an der Halbierung und nicht an etwas anderem). Danach Spiel, Uhr und Stufe wie vorher.
+    /// </summary>
+    private static async Task<int> GesamtTagAsync(SpielSeite seite, Action<string, bool, string> pruefe)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var flaeche = seite.Flaeche;
+        var vorher = seite.Spiel!;
+        var uhrVorher = Tageslicht.FesteUhr;
+        var stufeVorher = Grafikstufen.Lesen(Zustand.Werte) ?? Grafikstufe.Mittel;
+        var tag = new StadtSpiel(vorher.Stadt, vorher.Ablauf, vorher.Grafik, vorher.Innenraeume, vorher.GeschaefteDaten, vorher.Feste,
+            () => null, () => Core.Spiel.Jahreszeit.Sommer);
+        var funde = 0;
+        void Pruefe(string punkt, bool ok, string wert)
+        {
+            pruefe(punkt, ok, wert);
+            funde += ok ? 0 : 1;
+        }
+        try
+        {
+            Tageslicht.FesteUhr = 720;
+            seite.SpielSetzen(tag);
+            await flaeche.NaechstesBildAsync();
+            var werte = new Dictionary<Grafikstufe, GesamtWert>();
+            foreach (var stufe in (Grafikstufe[])[Grafikstufe.Mittel, Grafikstufe.Niedrig])
+            {
+                Zustand.Aendere(w => Grafikstufen.Wert(w, stufe));
+                seite.GrafikAnwenden();
+                await flaeche.NaechstesBildAsync();
+                await flaeche.NaechstesBildAsync();
+                werte[stufe] = await GesamtStufeAsync(seite, stufe, (p, ok, w) => Pruefe(p + " (Tag ohne Fest)", ok, w));
+            }
+            var (n, m) = (werte[Grafikstufe.Niedrig], werte[Grafikstufe.Mittel]);
+            Pruefe("Niedrig guenstiger als Mittel (Gesamtansicht, Tag ohne Fest)", n.Dreiecke < m.Dreiecke && n.Fahrzeuge is not null && !n.Festgestalten,
+                string.Create(inv, $"Niedrig {n.Dreiecke}, Mittel {m.Dreiecke}, Fahrzeuge Niedrig {n.Fahrzeuge?.ToString(inv) ?? "?"}, Mittel {m.Fahrzeuge?.ToString(inv) ?? "?"} ({(n.Festgestalten ? "Festgestalten, erwartet Autos" : "Autos")})"));
+            if (n.Fahrzeuge is { } fn)
+            {
+                var w = Grafikstufen.Werte(Grafikstufe.Niedrig);
+                var ohneHalb = Core.Stadtbau.StadtbauSpiel.Fahrzeuge(tag, w.Fern(flaeche.LetzterAbstand), StadtFlaeche.AutosHoechstens, halb: false).Dreiecke;
+                var nOhneHalb = n.Dreiecke - fn + ohneHalb;
+                Pruefe("Gegenprobe Tag ohne Halbierung der Autos: Niedrig nicht guenstiger", nOhneHalb >= m.Dreiecke,
+                    string.Create(inv, $"Niedrig ohne Halbierung {nOhneHalb}, Mittel {m.Dreiecke} (Autos {fn} halbiert, {ohneHalb} ganz)"));
+            }
+        }
+        finally
+        {
+            Tageslicht.FesteUhr = uhrVorher;
+            seite.SpielSetzen(vorher);
+            Zustand.Aendere(w => Grafikstufen.Wert(w, stufeVorher));
+            seite.GrafikAnwenden();
+            await flaeche.NaechstesBildAsync();
+            await flaeche.NaechstesBildAsync();
+        }
+        return funde;
+    }
+
+    private static async Task<GesamtWert> GesamtStufeAsync(SpielSeite seite, Grafikstufe stufe, Action<string, bool, string> pruefe)
     {
         var inv = CultureInfo.InvariantCulture;
         var flaeche = seite.Flaeche;
@@ -212,10 +290,12 @@ public static partial class AutoMessung
                 var fest = new Core.Stadtbau.StadtbauGrenzen.Draussen(szene, szene.Vorbereiten()).Bild(flaeche.LetzteSichtProj, flaeche.LetzterAbstand, werte: w);
                 var bewegt = Core.Stadtbau.StadtbauSpiel.Bewegt(spiel, w.Fern(flaeche.LetzterAbstand), StadtFlaeche.AutosHoechstens, halb: w.AutosHalb);
                 var ganz = (fest.Dreiecke + bewegt.Dreiecke, fest.Aufrufe + bewegt.Aufrufe);
+                var fahrzeuge = Core.Stadtbau.StadtbauSpiel.Fahrzeuge(spiel, w.Fern(flaeche.LetzterAbstand), StadtFlaeche.AutosHoechstens, halb: w.AutosHalb);
                 pruefe("Gesamtansicht " + name + " Zaehlung ohne Grafikkarte", ganz == (d, a),
-                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a} (fest {fest.Dreiecke}/{fest.Aufrufe}, bewegt {bewegt.Dreiecke}/{bewegt.Aufrufe}, Zug {(spiel.ZugVorne is null ? "nicht zu sehen" : "zu sehen")}, Kamera auf {kamera.ZielX:F2}/{kamera.ZielZ:F2})"));
+                    string.Create(inv, $"gezaehlt {ganz.Item1}/{ganz.Item2}, gezeichnet {d}/{a} (fest {fest.Dreiecke}/{fest.Aufrufe}, bewegt {bewegt.Dreiecke}/{bewegt.Aufrufe}, davon {(fahrzeuge.Festgestalten ? "Festgestalten" : "Autos")} {fahrzeuge.Dreiecke}, Zug {(spiel.ZugVorne is null ? "nicht zu sehen" : "zu sehen")}, Kamera auf {kamera.ZielX:F2}/{kamera.ZielZ:F2})"));
+                return new GesamtWert(d, a, fahrzeuge.Dreiecke, fahrzeuge.Festgestalten);
             }
-            return (d, a);
+            return new GesamtWert(d, a, null, false);
         }
         finally
         {

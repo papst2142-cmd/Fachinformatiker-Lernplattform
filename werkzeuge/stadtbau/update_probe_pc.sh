@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S 0.25.1 (Sammelliste 249/250, Weisung P12-107 Punkte 2 und 3): Probe des Werkzeug-Updates am PC gegen das ECHTE
-# GitHub. Nur Windows in der CI (Job "pakete (stadtbau win-x64)", aufgerufen aus baue_stadtbau.sh win-x64 im Workflow CI).
+# GitHub. Nur Windows in der CI (Job "werkzeug (pakete win-x64)", bis Weisung P12-835 A "pakete (stadtbau win-x64)", aufgerufen aus baue_stadtbau.sh win-x64 im Workflow CI).
 # Aufruf: update_probe_pc.sh <pub-Ordner des Baus> <Arbeitsordner>
 # Ablauf:
 #   1 lesend: neueste Version im Feed der Linie vS (Kanal stadtbau-win) und der Lernplattform (vA, Kanal win), je gleich

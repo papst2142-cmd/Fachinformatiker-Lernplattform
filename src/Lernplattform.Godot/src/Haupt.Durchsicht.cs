@@ -7,14 +7,13 @@ namespace Lernplattform.GodotSpiel;
 /// <summary>
 /// Phase 2, Teil P2-B2 (Weisung GP-59, Kurzplan GP-44 B2; Nico 08.12. 11:07): Haeuser zwischen Kamera und Figur werden halb
 /// durchsichtig wie im bisherigen Spiel (jedes zweite Pixel faellt weg, Schachbrett). Welche, sagt <see cref="KameraDurchsicht"/>
-/// (Regel der Engine). Nur diese Haeuser bekommen eine eigene Variante mit discard (das volle Programm mit uDurch = 1, wie das
-/// Spiel durchsichtige Netze immer mit dem vollen Programm zeichnet); alle anderen behalten ihr Teilprogramm ohne discard (Mali:
+/// (Regel der Engine). Nur diese Haeuser bekommen eine eigene Variante mit discard (ab A 1.58.3 ihr eigenes Teilprogramm mit
+/// uDurch = 1, Sammelliste 579; bis A 1.58.2 das volle Programm); alle anderen behalten ihr Teilprogramm ohne discard (Mali:
 /// discard kostet die fruehe Tiefenpruefung). Gegenprobe/Messung ohne: <c>--ohne-durchsicht</c>.
 /// </summary>
 public partial class Haupt
 {
     private Dictionary<string, List<int>>? _netzeJeHaus;
-    private ShaderMaterial? _durchMaterial;
     private readonly HashSet<StadtHaus> _durchJetzt = [];
     private readonly HashSet<string> _durchGesetzt = new(StringComparer.Ordinal);
     private readonly HashSet<string> _durchNeu = new(StringComparer.Ordinal);
@@ -26,10 +25,11 @@ public partial class Haupt
     /// <summary>Je Bild nach der Kamera: durchsichtige Haeuser bestimmen und nur deren Flaechen umschalten.</summary>
     partial void DurchsichtNachKamera(KameraFuehrung f)
     {
-        if (_d is null || Arg("--ohne-durchsicht") || DurchMaterial() is not { } durch)
+        if (_d is null || Arg("--ohne-durchsicht"))
         {
             return;
         }
+        DurchShaderNachziehen();
         _netzeJeHaus ??= KameraDurchsicht.NetzeJeHaus([.. _d.Netze.Select(n => n.Name)]);
         KameraDurchsicht.Haeuser(f.Spiel, f.Aktuell, _durchJetzt);
         _durchNeu.Clear();
@@ -43,18 +43,18 @@ public partial class Haupt
         }
         foreach (var id in _durchGesetzt.Where(id => !_durchNeu.Contains(id)).ToList())
         {
-            HausDurch(id, null);
+            HausDurch(id, false);
             _durchGesetzt.Remove(id);
         }
         foreach (var id in _durchNeu.Where(id => !_durchGesetzt.Contains(id)).ToList())
         {
-            HausDurch(id, durch);
+            HausDurch(id, true);
             _durchGesetzt.Add(id);
         }
     }
 
-    /// <summary>Alle Flaechen aller Netze eines Hauses auf die Durchsicht-Variante (oder zurueck auf ihr Teilprogramm).</summary>
-    private void HausDurch(string id, ShaderMaterial? durch)
+    /// <summary>Alle Flaechen aller Netze eines Hauses auf ihre Durchsicht-Variante (oder zurueck auf ihr Teilprogramm).</summary>
+    private void HausDurch(string id, bool durch)
     {
         if (_netzeJeHaus is null || !_netzeJeHaus.TryGetValue(id, out var netze))
         {
@@ -68,10 +68,14 @@ public partial class Haupt
             }
             for (var fl = 0; fl < mi.Mesh.GetSurfaceCount(); fl++)
             {
-                if (durch is not null)
+                if (durch)
                 {
-                    _durchVorher.TryAdd((i, fl), mi.GetSurfaceOverrideMaterial(fl));
-                    mi.SetSurfaceOverrideMaterial(fl, durch);
+                    var vorher = mi.GetSurfaceOverrideMaterial(fl);
+                    if (DurchFuer(vorher) is { } d)
+                    {
+                        _durchVorher.TryAdd((i, fl), vorher);
+                        mi.SetSurfaceOverrideMaterial(fl, d);
+                    }
                 }
                 else if (_durchVorher.Remove((i, fl), out var vorher))
                 {
@@ -81,51 +85,62 @@ public partial class Haupt
         }
     }
 
-    private ShaderMaterial? _durchQuelle;
-    private readonly Dictionary<Shader, Shader> _durchShader = [];
+    /// <summary>Durchsicht-Material je Quelle (Material der Flaeche, also ihr Teilprogramm) und die Quelle dazu.</summary>
+    private readonly Dictionary<ShaderMaterial, ShaderMaterial> _durchJeQuelle = [];
 
     /// <summary>
-    /// Das volle Stadt-Material mit Schachbrett (einmal angelegt; bekommt Auge und Zeit wie alle Materialien). Sein Programm ist
-    /// je Bild das des vollen Stadt-Materials (nach Stufe, Festwerten, Gegenproben), nur mit uDurch = 1 und dem Block mit discard.
+    /// A 1.58.3 (Sammelliste 579, Lenovo 19-20 Bilder/s mit Durchsicht): die Durchsicht-Variante des Materials der Flaeche selbst,
+    /// also ihr Teilprogramm (meist "Haus") mit Schachbrett. Bis A 1.58.2 bekam jede Flaeche eines durchsichtigen Hauses das VOLLE
+    /// Stadt-Programm (Baum-, Boden- und Fenster-Code fuer jeden Bildpunkt des Hauses). Ein Teilprogramm laesst nur Code weg, den
+    /// kein Bildpunkt der Flaeche braucht (ShaderTeile), das Bild bleibt gleich. Je Quelle einmal angelegt (hoechstens 4).
     /// </summary>
-    private ShaderMaterial? DurchMaterial()
+    private ShaderMaterial? DurchFuer(Material? vorher)
     {
-        if (_durchMaterial is null)
+        if (vorher is not ShaderMaterial quelle)
         {
-            _durchQuelle = _matTeil.FirstOrDefault(m => m.Value == 0 && !_instanzMaterialien.Contains(m.Key) && !_bodenMaterialien.Contains(m.Key)).Key;
-            if (_durchQuelle is null)
-            {
-                return null;
-            }
-            _durchMaterial = (ShaderMaterial)_durchQuelle.Duplicate();
-            _durchMaterial.SetShaderParameter("uDurch", 1f);
-            _materialien.Add(_durchMaterial);
-            _augeGesetzt = false;
+            return null;
         }
-        // GrafikAnwenden setzt allen Materialien das Programm ohne Schachbrett: hier wieder die Variante mit Schachbrett
-        if (_durchQuelle?.Shader is { } quelle && DurchVariante(quelle) is var soll && _durchMaterial.Shader != soll)
+        if (_durchJeQuelle.TryGetValue(quelle, out var d))
         {
-            _durchMaterial.Shader = soll;
+            return d;
         }
-        return _durchMaterial;
+        d = (ShaderMaterial)quelle.Duplicate();
+        d.SetShaderParameter("uDurch", 1f);
+        if (quelle.Shader is { } s)
+        {
+            d.Shader = DurchVariante(s);
+        }
+        _matTeil[d] = _matTeil.TryGetValue(quelle, out var teil) ? teil : 0;
+        _materialien.Add(d);
+        _augeGesetzt = false;
+        _durchJeQuelle[quelle] = d;
+        return d;
     }
 
-    /// <summary>Schachbrett-Block des Spiels (wie im erzeugten Shader; GP-23 nimmt ihn aus allen normalen Programmen heraus).</summary>
-    private const string DurchBlock = "    if (uDurch > 0.5 && mod(floor(FRAGCOORD.x) + floor(FRAGCOORD.y), 2.0) < 0.5) {\n        discard;\n    }\n";
+    /// <summary>GrafikAnwenden setzt allen Materialien ihr Programm ohne Schachbrett: hier je Bild wieder die Variante mit
+    /// Schachbrett zum aktuellen Programm der Quelle (nach Stufe, Festwerten, Gegenproben).</summary>
+    private void DurchShaderNachziehen()
+    {
+        foreach (var (quelle, d) in _durchJeQuelle)
+        {
+            if (quelle.Shader is { } s && DurchVariante(s) is var soll && d.Shader != soll)
+            {
+                d.Shader = soll;
+            }
+        }
+    }
 
-    /// <summary>Programm <paramref name="s"/> mit Schachbrett: uDurch fest 1 (oder als Uniform = 1), Block am Anfang von fragment().</summary>
+    private readonly Dictionary<Shader, Shader> _durchShader = [];
+
+    /// <summary>Programm <paramref name="s"/> mit Raster (<see cref="DurchRaster"/>): uDurch fest 1 (oder als Uniform = 1), Block am Anfang von fragment().</summary>
     private Shader DurchVariante(Shader s)
     {
         if (_durchShader.TryGetValue(s, out var d))
         {
             return d;
         }
-        var code = s.Code.Replace("\r", "", StringComparison.Ordinal).Replace("const float uDurch = 0.0;", "const float uDurch = 1.0;", StringComparison.Ordinal);
-        if (!code.Contains("uDurch > 0.5", StringComparison.Ordinal))
-        {
-            var a = code.IndexOf("void fragment() {\n", StringComparison.Ordinal);
-            code = a < 0 ? code : code.Insert(a + "void fragment() {\n".Length, DurchBlock);
-        }
+        // A 1.58.3 (Sammelliste 579, P12-844): Raster 4x4 statt Schachbrett 1x1 (DurchRaster)
+        var code = DurchRaster.Einsetzen(s.Code.Replace("const float uDurch = 0.0;", "const float uDurch = 1.0;", StringComparison.Ordinal));
         d = new Shader { Code = code };
         _durchShader[s] = d;
         return d;

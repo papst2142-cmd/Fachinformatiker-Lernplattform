@@ -143,8 +143,9 @@ public partial class Haupt : Node3D
         // und beim naechsten Start nur lesen (StadtSpeicher; Gegenprobe --ohne-speicher rechnet immer neu)
         var speicher = AustauschOrdner() is { } ordner && !args.Contains("--ohne-speicher") ? ordner : null;
         // P2-A: Fest und Jahreszeit stehen im Schluessel (heute fest wie die Probe; ein anderer Wert rechnet die Stadt neu)
-        const string? fest = Festzeit.Weihnachten;
-        const Jahreszeit jahreszeit = Jahreszeit.Winter;
+        // A 1.58.3: die Rueckschritt-Bilderprobe waehlt beide (--fest, --jahreszeit), sonst bleibt es Weihnachten im Winter
+        var fest = BilderprobeFest();
+        var jahreszeit = BilderprobeJahreszeit();
         var schluessel = StadtSpeicher.Schluessel("schere=" + schere, "stellen=" + stellen, "fest=" + fest, "jahreszeit=" + jahreszeit);
         _rechnen = Task.Run(() =>
         {
@@ -176,6 +177,10 @@ public partial class Haupt : Node3D
                 if (fertig.Bodenflicken.Length > 0)
                 {
                     GD.Print("Bodenflicken: " + fertig.Bodenflicken);
+                }
+                if (fertig.Parks.Length > 0)
+                {
+                    GD.Print("Parks: " + fertig.Parks);
                 }
                 // Zeiten dieses Starts (Bericht, Ladezeit der Rueckgabe, erwartete Ladezeit des Startbilds)
                 fertig.LadenMs = 0;
@@ -241,6 +246,7 @@ public partial class Haupt : Node3D
         StartAbschnitt("aufgebaut");
         SpielKernStarten();
         SpieltestStarten();
+        BilderprobeStarten();
         LadezeitMerken();
         _status.Text = "";
         NachDemAufbau();
@@ -459,6 +465,8 @@ public partial class Haupt : Node3D
             _ersteBildMs = Time.GetTicksMsec();
             StartAbschnitt("erstes Stadtbild");
         }
+        // A 1.58.3: in der Bilderprobe fester Takt (bildgleich wiederholbar)
+        delta = BilderprobeTakt(delta);
         _zeit += delta;
         SpieltestSchritt(delta);
         Bewegen((float)delta);

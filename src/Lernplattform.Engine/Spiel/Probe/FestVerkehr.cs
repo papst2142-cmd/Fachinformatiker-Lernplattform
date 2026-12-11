@@ -821,9 +821,13 @@ public static class FestVerkehr
     public static IReadOnlyList<Verkehr.Auto> Gezeigt(Verkehr verkehr, bool halb) =>
         halb ? [.. verkehr.Autos.Where((a, i) => i % 2 == 0 || a.Nummer >= Buslinie.ErsteNummer)] : verkehr.Autos;
 
-    /// <summary>Welle Grafik G1: die gezeichneten Festgestalten; <paramref name="halb"/> = nur jede zweite.</summary>
-    public static List<Gestalt> Gezeigt(List<Gestalt> gestalten, bool halb) =>
-        halb ? [.. gestalten.Where((_, i) => i % 2 == 0)] : gestalten;
+    /// <summary>
+    /// Die gezeichneten Festgestalten: immer alle. Welle Grafik G1 zeigte bei <paramref name="halb"/> (Stufe Niedrig) nur jede
+    /// zweite; A 1.58.3 (Sammelliste 581, Nico: "Weihnachtsmann hat Geschenke verloren, nur noch eins faehrt hinterher"): das
+    /// halbierte den Weihnachtszug (Mann und gruenes Geschenk statt Mann und drei Geschenke) und Halloween/Ostern (3 von 6).
+    /// Festgestalten sind Deko, kein Verkehr; die Autos halbiert <see cref="Gezeigt(Verkehr, bool)"/> weiter.
+    /// </summary>
+    public static List<Gestalt> Gezeigt(List<Gestalt> gestalten, bool halb) => gestalten;
 
     /// <summary>Welle A 0.61.0: Modell der wartenden Figur (stehend, Grundaussehen).</summary>
     public const string WartendModell = "figur";

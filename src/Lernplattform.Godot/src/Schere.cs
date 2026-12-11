@@ -61,6 +61,15 @@ public static class Schere
     private static bool WegHoch(float y, Vector3 farbe, bool schraeg = false) =>
         ((schraeg && !WegAltFuerProbe) || !Bleibt(y)) && y >= AbsenkenVon - 0.03f && farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
 
+    /// <summary>A 1.58.3 Gegenprobe der Pruefzeile "Parks" (Sammelliste 580): Park bleibt auf seiner Hoehe wie bis A 1.58.2.</summary>
+    public static bool ParkAltFuerProbe { get; set; }
+
+    /// <summary>A 1.58.3: Marke der Wiese (Boden, Park; im Winter Schnee auf der Wiese) in der Farbe.</summary>
+    private static readonly int WieseMarke = Texturen.Schicht("acg_Grass004");
+
+    /// <summary>A 1.58.3: Wiese (Park auf Bodenhoehe ist keine Strasse, auch ohne Pflaster).</summary>
+    internal static bool Wiese(Vector3 farbe) => farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == WieseMarke;
+
     /// <summary>Pflaster (Marke 10 in der Farbe: Gehweg, Fusswege, Tuerwege).</summary>
     internal static bool Pflaster(Vector3 farbe) => farbe.Y > 15.5f && ((int)MathF.Floor(farbe.Y / 16f)) - 1 == 10;
 
@@ -75,7 +84,10 @@ public static class Schere
         return Math.Max(ya, Math.Max(yb, yc)) - Math.Min(ya, Math.Min(yb, yc)) > 1e-5f;
     }
 
-    private static float Ziel(float y) => Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
+    /// <summary>Neue Hoehe einer flachen Schicht. A 1.58.3 (Sammelliste 580, Nico: Parks exakt auf Hoehe des normalen Bodens):
+    /// der Park (Hoehe Park mit Marke der Wiese) kommt genau auf den Boden (der Boden darunter ist schon weggeschnitten); andere
+    /// Flaechen auf derselben Hoehe (z. B. graue Stuecke an den Tueren) sowie Ufer und Wasser bleiben.</summary>
+    private static float Ziel(float y, Vector3 farbe) => !ParkAltFuerProbe && Math.Abs(y - StadtSzene.Hoehe.Park) < 0.0003f && Wiese(farbe) ? BodenY : Bleibt(y) ? y : Math.Abs(y - GehwegY) < 0.0005f ? BodenY + Bordstein : BodenY;
 
     internal readonly record struct Dreieck(int A, int B, int C, float Y, Vector2 P0, Vector2 P1, Vector2 P2, Vector2 Min, Vector2 Max);
 
@@ -112,7 +124,7 @@ public static class Schere
 
     /// <summary>Hoehe einer flachen Schicht nach der Schere (Gehweg und Pflaster-Wege eine Bordsteinhoehe ueber dem Boden).</summary>
     private static float NeuY(float y, Vector3 farbe, bool schraeg) =>
-        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y);
+        Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg) ? BodenY + Bordstein : Ziel(y, farbe);
 
     public static (List<Ergebnis> Netze, Schichten Schichten, Zaehlung Zaehlung) Bauen(IReadOnlyList<(string Name, int Art, float[] Ecken, int[] Indizes)> netze,
         bool stellen, Action<string>? zeile, Modelle? modelle = null)
@@ -576,7 +588,7 @@ public static class Schere
                     continue;
                 }
                 o.Alt = RampenAlt(d, ymax);
-                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg || stellen?.Sockel(d) == true ? BodenY + Bordstein : Ziel(ymax));
+                var stuecke = o.Minus(e, d, decken.Ueber(d, h => h.Y > ymax + 0.0005f), istGehweg || stellen?.Sockel(d) == true ? BodenY + Bordstein : Ziel(ymax, fa));
                 if (istGehweg)
                 {
                     gehweg.AddRange(stuecke.Select(s => (s.A, s.B, s.C, fa)));
@@ -629,7 +641,7 @@ public static class Schere
             var liste = gruppe;
             var y = liste[0].Y;
             var istGehweg = Math.Abs(y - GehwegY) < 0.0005f || WegHoch(y, farbe, schraeg);
-            var ziel = istGehweg ? BodenY + Bordstein : Ziel(y);
+            var ziel = istGehweg ? BodenY + Bordstein : Ziel(y, farbe);
             if (istGehweg && vereint is not null)
             {
                 liste = [.. liste.Where(d => !Vereinen(d, farbe))];

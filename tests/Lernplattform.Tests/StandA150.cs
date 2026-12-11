@@ -21,6 +21,7 @@ internal sealed class StandA150 : IDisposable
     private readonly bool _laub = Laubersatz.AusFuerTests;
     private readonly bool _tor = StadtSzene.TorAltFuerTests;
     private readonly bool _laterne = Nachtlicht.AlterAbstandFuerTests;
+    private readonly bool _park = StadtSzene.ParkAltFuerTests;
 
     public StandA150()
     {
@@ -41,6 +42,8 @@ internal sealed class StandA150 : IDisposable
         StadtSzene.TorAltFuerTests = true;
         // A 1.57.1 (Sammelliste 530): Laternen wie bis A 1.57.0 bei Rand 0,5 (eigene Probe mit Gegenprobe in LaternenLaufwegTests)
         Nachtlicht.AlterAbstandFuerTests = true;
+        // A 1.58.3 (Sammelliste 580): Parks als Quader wie bis A 1.58.2 (eigene Probe mit Gegenprobe in ParkEbenTests)
+        StadtSzene.ParkAltFuerTests = true;
     }
 
     public void Dispose()
@@ -56,5 +59,6 @@ internal sealed class StandA150 : IDisposable
         Laubersatz.AusFuerTests = _laub;
         StadtSzene.TorAltFuerTests = _tor;
         Nachtlicht.AlterAbstandFuerTests = _laterne;
+        StadtSzene.ParkAltFuerTests = _park;
     }
 }

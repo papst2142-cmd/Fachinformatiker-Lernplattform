@@ -43,7 +43,8 @@ BELEG = re.compile(
     r"ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|"
     r"lost communication with the server|runner has received a shutdown signal", re.I)
 FOLGE = re.compile(r"FEHLER: (Feed \(Kanal [^)]*\) nennt nicht |.*laut GitHub-API)")
-FOLGE_PAKETE = re.compile(r"FEHLER: (pakete( \(stadtbau win-x64\))?|android) nicht gruen")
+# Weisung P12-835 A: Folgefehler auch im Job werkzeug (release, ...) von werkzeug (pakete win-x64) bzw. werkzeug (android, ...)
+FOLGE_PAKETE = re.compile(r"FEHLER: (pakete( \(stadtbau win-x64\))?|android|werkzeug \((?:pakete win-x64|android, APK und Update-Probe)\)) nicht gruen")
 TESTFEHLER = re.compile(r"\[FAIL\]|Test Run Failed|\berror (CS|MSB|NU|NETSDK)\d+|Unhandled exception|URTEIL: rot|"
                         r"Absturz|Wachhund|failed!", re.I)
 FEHLERZEILE = re.compile(r"FEHLER|##\[error\]")
@@ -151,7 +152,8 @@ def job_urteil(job, log):
             continue
         letzter = "%s: %s" % (s.get("name"), grund)
     if folgen:
-        return "folge:" + ",".join(sorted(set(folgen))), "Folgefehler von " + ", ".join(sorted(set(folgen)))
+        # Weisung P12-835 A: Trennzeichen "|" (der Name werkzeug (android, APK und Update-Probe) enthaelt ein Komma)
+        return "folge:" + "|".join(sorted(set(folgen))), "Folgefehler von " + ", ".join(sorted(set(folgen)))
     return "github", letzter
 
 
@@ -170,7 +172,7 @@ def urteilen(jobs, logs, erwartet):
     # Folgefehler gelten nur, wenn jeder rote pakete-Job selbst GitHub ist
     for name, (art, grund) in list(urteile.items()):
         if art.startswith("folge:"):
-            quellen = art[6:].split(",")
+            quellen = art[6:].split("|")
             rote = [n for n in urteile if any(n == q or (q == "pakete" and re.fullmatch(r"pakete \([a-z0-9-]+\)", n))
                                               or (q == "android" and n.startswith("android (")) for q in quellen)]
             if rote and all(urteile[n][0] == "github" for n in rote):
@@ -197,16 +199,19 @@ def urteilen(jobs, logs, erwartet):
 
 def erwartete_jobs(stufe, soll_liste, release=".github/workflows/release.yml",
                    werkzeug_release=".github/workflows/stadtbau_release.yml"):
-    """Namen der Jobs je Stufe aus den Listen der Release-Workflows (eine Quelle mit dem Merge-Tor)."""
-    voll = soll_liste(release) or []
+    """Namen der Jobs je Stufe aus den Listen der Release-Workflows (eine Quelle mit dem Merge-Tor). Seit Weisung P12-835 A
+    ist der volle Lauf die Liste soll aus stadtbau_release.yml (Lernplattform plus Werkzeug-Jobs); release.yml nennt die
+    Werkzeug-Jobs nicht mehr, sie laufen aber in jedem vollen Lauf und fehlen sonst unbemerkt."""
+    voll = soll_liste(werkzeug_release) or []
     if stufe == "voll":
         return voll
     if stufe == "ohne-mac":
         return [n for n in voll if "macos" not in n and "osx" not in n]
     if stufe == "werkzeug":
         return soll_liste(werkzeug_release, "soll_werkzeug") or []
-    # Weisung P12-369 (Nico 1a): ubuntu auch in der Stufe schnell in zwei Jobs
-    return ["sollwerte (Pruefsummen)", "tests (ubuntu-latest, Einzeltests)", "tests (ubuntu-latest, Lernteil und Spiel)"]
+    # Weisung P12-369 (Nico 1a): ubuntu auch in der Stufe schnell in zwei Jobs; Weisung P12-835 A: dazu der Werkzeug-Job ubuntu
+    return ["sollwerte (Pruefsummen)", "tests (ubuntu-latest, Einzeltests)", "tests (ubuntu-latest, Lernteil und Spiel)",
+            "werkzeug (ubuntu-latest, Tests und Start-Test)"]
 
 
 def gh(pfad, *zusatz):
@@ -387,6 +392,11 @@ ANDROID = "android (APK, nur arm64-v8a, Testsignatur)"
 RELEASE = "release (Entwuerfe zusammenstellen)"
 FOLGE_ANDROID = [(T3, "FEHLER: android nicht gruen (failure), kein Release-Entwurf"), (T3, "##[error]Process completed with exit code 1.")]
 ZWEI = ["pakete (osx-arm64)", "tests (ubuntu-latest)"]
+# Weisung P12-835 A: Werkzeug-Jobs mit eigenem Release-Job (Folgefehler von werkzeug (android, ...) bzw. werkzeug (pakete ...))
+W_ANDROID = "werkzeug (android, APK und Update-Probe)"
+W_RELEASE = "werkzeug (release, Entwurf zusammenstellen)"
+W_FOLGE = [(T3, "FEHLER: werkzeug (android, APK und Update-Probe) nicht gruen (failure), kein Werkzeug-Release"),
+           (T3, "##[error]Process completed with exit code 1.")]
 
 # Lauf 1078 (Sammelliste 389): Start-Test-Schritt gruen bis 19:54:01, seine letzten Zeilen (INFO Intel-Mac) stehen in
 # derselben Sekunde VOR dem Kopf des roten Schritts upload-artifact (Beginn 19:54:01, Ende 19:54:32)
@@ -466,6 +476,14 @@ FAELLE = [
     ("Gegenprobe Folgefehler von echt rotem android", [_job(26, ANDROID, [OK, ("Emulator-Probe Update", "failure", T1, T3)]),
                                                        _job(27, RELEASE, [OK, ("Release zusammenstellen und pruefen (T2, Lizenzliste)", "failure", T3, T3)])],
      {26: _log(*EMU), 27: _log(*FOLGE_ANDROID)}, [ANDROID, RELEASE], "echt rot"),
+    ("Folgefehler Werkzeug-Release von werkzeug android GitHub (P12-835 A)",
+     [_job(60, W_ANDROID, [OK, ("Run actions/upload-artifact@v7", "failure", T3, T3)]),
+      _job(61, W_RELEASE, [OK, ("Werkzeug-Release zusammenstellen und pruefen", "failure", T3, T3)])],
+     {60: _log(*UPLOAD), 61: _log(*W_FOLGE)}, [W_ANDROID, W_RELEASE], "nur GitHub"),
+    ("Gegenprobe Folgefehler von echt rotem werkzeug android (P12-835 A)",
+     [_job(62, W_ANDROID, [OK, ("Emulator-Probe Update Werkzeug (n -> n+1, Android 14)", "failure", T1, T3)]),
+      _job(63, W_RELEASE, [OK, ("Werkzeug-Release zusammenstellen und pruefen", "failure", T3, T3)])],
+     {62: _log(*EMU), 63: _log(*W_FOLGE)}, [W_ANDROID, W_RELEASE], "echt rot"),
     ("alles gruen", [_job(8, "tests (ubuntu-latest)", [OK], "success"), _job(9, HILFSJOB, [], None)], {}, ["tests (ubuntu-latest)"], "gruen"),
     ("Gegenprobe Emulator meldet sich nicht (Lauf 753)", [_job(10, ANDROID, [OK, ("Emulator-Probe Update", "failure", T1, T3)])],
      {10: _log(*EMU)}, [ANDROID], "echt rot"),

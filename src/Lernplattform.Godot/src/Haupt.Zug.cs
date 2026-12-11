@@ -41,6 +41,7 @@ public partial class Haupt
     {
         var a = new ZugAnsicht(takt.Szene);
         _zugAnsicht = a;
+        GD.Print($"Zug-Ebenen: Paare vorher {a.EbenenPaareVorher}, nachher {a.Wagen.Sum(ZugEbenen.Paare)}");
         _zugWagen = new BewegtGruppe?[a.Wagen.Count];
         for (var k = 0; k < a.Wagen.Count; k++)
         {

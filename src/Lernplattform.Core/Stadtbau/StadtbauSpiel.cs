@@ -63,12 +63,9 @@ public static class StadtbauSpiel
         long dreiecke = 0;
         var aufrufe = 0;
         var szene = spiel.Szene;
-        if (spiel.Grafik is { } grafik)
+        if (spiel.Grafik is not null)
         {
-            var satz = FestVerkehr.Fuer(szene.Fest, uhr ?? Tageslicht.FesteUhr ?? spiel.Jetzt.Uhr, szene.Jahreszeit);
-            var gestalten = satz == FestVerkehr.Satz.Autos ? null : FestVerkehr.Gestalten(grafik, satz);
-            var verkehr = FestVerkehr.VerkehrFuer(szene, satz);
-            dreiecke += FestVerkehr.FahrzeugNetze(verkehr, gestalten, grafik, fern, autosHoechstens, halb).Sum(n => (long)n.Indizes.Count / 3);
+            dreiecke += Fahrzeuge(spiel, fern, autosHoechstens, uhr, halb).Dreiecke;
             aufrufe++;
         }
         var aussehen = spiel.Ablauf.Stand.Profil is { } profil ? SpielDaten.Get(profil, "aussehen") as PyObjekt : null;
@@ -101,5 +98,23 @@ public static class StadtbauSpiel
             aufrufe++;
         }
         return (dreiecke, aufrufe);
+    }
+
+    /// <summary>
+    /// Der Fahrzeug-Teil von <see cref="Bewegt"/>: Autos oder (am Festabend bzw. Ostertag) die Festgestalten, ein Aufruf.
+    /// A 1.58.3 (Weisung P12-850): der Start-Test trennt damit in der Weihnachts-Nachtszene die Festgestalten (nie halbiert,
+    /// Sammelliste 581) vom Rest und prueft bei Tag die Halbierung der Autos. Ohne Grafik (0, false).
+    /// </summary>
+    public static (long Dreiecke, bool Festgestalten) Fahrzeuge(StadtSpiel spiel, bool fern, int autosHoechstens = 16, long? uhr = null, bool halb = false)
+    {
+        if (spiel.Grafik is not { } grafik)
+        {
+            return (0, false);
+        }
+        var szene = spiel.Szene;
+        var satz = FestVerkehr.Fuer(szene.Fest, uhr ?? Tageslicht.FesteUhr ?? spiel.Jetzt.Uhr, szene.Jahreszeit);
+        var gestalten = satz == FestVerkehr.Satz.Autos ? null : FestVerkehr.Gestalten(grafik, satz);
+        var verkehr = FestVerkehr.VerkehrFuer(szene, satz);
+        return (FestVerkehr.FahrzeugNetze(verkehr, gestalten, grafik, fern, autosHoechstens, halb).Sum(n => (long)n.Indizes.Count / 3), gestalten is not null);
     }
 }

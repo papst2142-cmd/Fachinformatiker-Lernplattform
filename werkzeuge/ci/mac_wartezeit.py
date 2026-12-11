@@ -9,7 +9,8 @@ multiple attempts"). Danach hilft nur der Neustart der roten Jobs (zaehlt nicht 
 GitHub kennt keinen Abbruch eines einzelnen Jobs, nur den des ganzen Laufs. Darum ist dies der Warte-Befehl von CC auf einen
 CI-Lauf (kein eigener Job in ci.yml: die Jobzahl 19 und die Listen der Releases bleiben gleich):
   python3 -I werkzeuge/ci/mac_wartezeit.py warten <run_id>
-Er fragt alle 30 Sekunden die Jobs des Laufs ab. Wartet ein Mac-Job (`tests (macos-15...)`, `pakete (osx-...)`) 11 Minuten
+Er fragt alle 30 Sekunden die Jobs des Laufs ab. Wartet ein Mac-Job (`tests (macos-15...)`, `pakete (osx-...)`, seit Weisung
+P12-835 A auch `werkzeug (macos-15...)`) 11 Minuten
 ohne Rechner und laeuft sonst kein Job mehr (keiner in Arbeit oder in der Warteschlange), bricht er den Lauf ab; laufen noch
 andere Jobs, wartet er weiter (sonst gingen sie verloren). Danach startet CC wie bisher nur die roten Jobs neu. Laufzeit-
 Grenzen und Wachhunde der Jobs bleiben unveraendert; gezaehlt wird nur die Wartezeit bis zum Rechner.
@@ -27,7 +28,8 @@ REPO = "papst2142-cmd/fachinformatiker-lernplattform"
 WARTEZEIT_MINUTEN = 11
 TAKT_SEKUNDEN = 30
 HOECHSTENS_MINUTEN = 240
-MAC = re.compile(r"^(tests \(macos-15|pakete \(osx-)")
+# Weisung P12-835 A: dazu die Unit-Tests des Werkzeugs am Mac (werkzeug (macos-15, Tests), werkzeug (macos-15-intel, Tests))
+MAC = re.compile(r"^(tests \(macos-15|pakete \(osx-|werkzeug \(macos-15)")
 
 
 def zeit(text):
@@ -134,6 +136,8 @@ def selbsttest():
         ("Gegenprobe Mac-Job hat einen Rechner", [fertig, _job("pakete (osx-arm64)", "in_progress", t0, "GitHub Actions 3")], jetzt, "warten"),
         ("Gegenprobe Linux-Job 11 Minuten ohne Rechner", [_job("pakete (linux-x64)", "queued", t0)], jetzt, "warten"),
         ("Gegenprobe Windows-Test ohne Rechner", [_job("tests (windows-latest, Einzeltests)", "queued", t0)], jetzt, "warten"),
+        ("Werkzeug-Tests Intel-Mac 11 Minuten ohne Rechner (P12-835 A)", [fertig, _job("werkzeug (macos-15-intel, Tests)", "queued", t0)], jetzt, "abbrechen"),
+        ("Gegenprobe Werkzeug-Job Windows ohne Rechner", [_job("werkzeug (windows-latest, Tests und Start-Test)", "queued", t0)], jetzt, "warten"),
         ("alles fertig", [fertig], jetzt, "fertig"),
     ]
     rot = 0

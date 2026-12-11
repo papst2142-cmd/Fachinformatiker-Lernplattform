@@ -18,7 +18,8 @@ public static class StadtSpeicher
     // 2: mit der Pruefzeile Tuerwege (GP-56, A 1.55.4); 3: mit den Pruefzeilen Tuerplatten und Wege-Stoss (A 1.56.1, GP-71/GP-72)
     // 4: mit der Pruefzeile Modelle und Schere nach Herkunft (A 1.57.1, Sammelliste 561)
     // 5: mit Bodenflicken je Stadtteil und ihrer Pruefzeile (A 1.58.2, Sammelliste 567)
-    private const int Format = 5;
+    // 6: mit der Pruefzeile Parks (A 1.58.3, Sammelliste 580)
+    private const int Format = 6;
 
     /// <summary>Schluessel aus Programmstand und Eingaben (hex, 16 Zeichen).</summary>
     public static string Schluessel(params string[] eingaben)
@@ -147,6 +148,7 @@ public static class StadtSpeicher
         w.Write(d.WegeStoss);
         w.Write(d.Modelle);
         w.Write(d.Bodenflicken);
+        w.Write(d.Parks);
         w.Write(d.Nah);
         w.Write(d.NahWeg);
         w.Write(d.Breite);
@@ -247,6 +249,7 @@ public static class StadtSpeicher
             WegeStoss = r.ReadString(),
             Modelle = r.ReadString(),
             Bodenflicken = r.ReadString(),
+            Parks = r.ReadString(),
             Nah = r.ReadSingle(),
             NahWeg = r.ReadSingle(),
             Breite = r.ReadSingle(),

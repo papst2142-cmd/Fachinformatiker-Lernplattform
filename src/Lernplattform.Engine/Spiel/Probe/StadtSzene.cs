@@ -714,6 +714,10 @@ public sealed partial class StadtSzene
         public static readonly Vector3 Rot = Netz.Farbe("#F87171");
     }
 
+    /// <summary>A 1.58.3 Gegenprobe (Sammelliste 580): Park als Quader mit Seiten wie bis A 1.58.2, nur Tests, je Ablauf.</summary>
+    public static bool ParkAltFuerTests { get => ParkAlt.Value; set => ParkAlt.Value = value; }
+    private static readonly AsyncLocal<bool> ParkAlt = new();
+
     private static Teil Quader(float x1, float y1, float z1, float x2, float y2, float z2, Vector3 farbe) =>
         new(TeilArt.Quader, x1, y1, z1, x2, y2, z2, farbe);
 

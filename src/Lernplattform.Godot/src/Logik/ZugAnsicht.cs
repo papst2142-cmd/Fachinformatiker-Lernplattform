@@ -38,7 +38,16 @@ public sealed class ZugAnsicht
     public ZugAnsicht(StadtSzene szene)
     {
         Szene = szene;
-        Wagen = szene.Zug is null ? [] : szene.ZugNetze();
+        // A 1.58.3 (Sammelliste 572): ohne verdeckte Flaechen gleicher Ebene (keine Streifen; das Netz der App bleibt)
+        var roh = szene.Zug is null ? [] : szene.ZugNetze();
+        var paare = 0;
+        Wagen = [.. roh.Select(n =>
+        {
+            var ohne = ZugEbenen.OhneVerdeckte(n, out var p);
+            paare += p;
+            return ohne;
+        })];
+        EbenenPaareVorher = paare;
         _wagenLagen = new Matrix4x4[Math.Max(1, szene.Zug?.Wagen.Count ?? 0)];
         var stellen = szene.Andreaskreuze.Where(k => k.Beweglich).ToList();
         // je Laenge des Baums ein Netz (alle Stellen einer Stadt haben meist dieselbe Laenge)
@@ -71,6 +80,9 @@ public sealed class ZugAnsicht
 
     /// <summary>Netz je Wagen (Raum des Modells, wie die App), leer ohne Zug.</summary>
     public IReadOnlyList<Netz> Wagen { get; }
+
+    /// <summary>Paare verdeckter Dreiecke gleicher Ebene in allen Wagen vor dem Entfernen (A 1.58.3, Sammelliste 572).</summary>
+    public int EbenenPaareVorher { get; }
 
     /// <summary>Netz je Laenge des Baums (<see cref="BaumLaengen"/>).</summary>
     public IReadOnlyList<Netz> Baeume { get; }
