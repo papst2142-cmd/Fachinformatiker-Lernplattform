@@ -64964,7 +64964,7 @@
        ]
       },
       "loesung": [
-       "Nach der vollständigen Verschlüsselung liegen auf der SSD nur verschlüsselte Daten. Ohne den Schlüssel, den nur der TPM-Chip dieses Notebooks verwahrt, sind sie unlesbar. Die Windows-PIN spielt beim Ausbau keine Rolle."
+       "Nach der vollständigen Verschlüsselung liegen auf der SSD nur verschlüsselte Daten. Ohne den Schlüssel, den nur der TPM-Chip dieses Notebooks verwahrt, und ohne den Wiederherstellungsschlüssel sind sie unlesbar. Die Windows-PIN spielt beim Ausbau keine Rolle."
       ]
      },
      {
@@ -66391,7 +66391,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Ältere Helfende fürchten, mit der Technik nicht zurechtzukommen oder vor den Kunden bloßgestellt zu werden. Das Projekt nimmt diese Sorge früh auf: kurze Schulung je Ausgabestelle und einfache Bedienung mit großen Schaltflächen. Ohne Akzeptanz der Helfenden scheitert das Projekt."
+       "Ältere Helfende fürchten, mit der Technik nicht zurechtzukommen oder vor den Kunden bloßgestellt zu werden. Das Projekt nimmt diese Sorge früh auf: einfache Bedienung mit großen Schaltflächen und einem Probebetrieb ohne Kunden. Ohne Akzeptanz der Helfenden scheitert das Projekt."
       ],
       "hinweise": [
        {
@@ -66399,7 +66399,7 @@
         "punkte": 2
        },
        {
-        "text": "das Projekt nimmt die Sorge früh auf, z. B. mit kurzer Schulung und einfacher Bedienung, sonst fehlt die Akzeptanz",
+        "text": "das Projekt nimmt die Sorge früh auf, z. B. mit einfacher Bedienung und großen Schaltflächen, sonst fehlt die Akzeptanz",
         "punkte": 1
        }
       ]
@@ -68223,7 +68223,7 @@
       "nr": "d",
       "operator": "begruenden",
       "text": [
-       "Begründen Sie mit dem Ergebnis aus c, ob er das Zahlungsziel nutzen sollte.",
+       "Ende Januar gehen 1.246,00 € von den Praxen ein, am 1. Februar werden 894,00 € abgebucht. Begründen Sie mit dem Ergebnis aus c, ob er das Zahlungsziel nutzen sollte.",
        "Falls Sie c nicht gelöst haben, rechnen Sie mit einem überzogenen Betrag von 150,00 €."
       ],
       "punkte": 3,
@@ -68233,8 +68233,8 @@
        "zeilen": 5
       },
       "loesung": [
-       "Zahlt er sofort, ist das Konto um 94,00 € überzogen; Abbuchungen können platzen, und die Überziehung kostet Zinsen. Mit dem Zahlungsziel zahlt er erst am 14. Februar. Bis dahin haben die 14 Praxen Ende Januar ihre Pauschalen gezahlt; diese Einnahmen sind höher als die Abbuchungen vom 1. Februar, sodass am 14. Februar genug Geld für die 1.200,00 € da ist. Das Konto bleibt im Plus, und das Zahlungsziel kostet nichts extra; er sollte es nutzen.",
-       "Mit dem Vorgabewert (einem überzogenen Betrag von 150,00 €): Auch dann ist das Konto bei sofortiger Zahlung im Minus; mit dem Zahlungsziel bleibt es im Plus, er nutzt das Zahlungsziel."
+       "Zahlt er sofort, ist das Konto um 94,00 € überzogen; Abbuchungen können platzen, und die Überziehung kostet Zinsen. Mit dem Zahlungsziel zahlt er erst am 14. Februar. Bis dahin sind Ende Januar 1.246,00 € eingegangen und am 1. Februar 894,00 € abgebucht. Kontostand nach der Zahlung am 14. Februar = −94,00 € (Stand aus c, nur später bezahlt) + 1.246,00 € − 894,00 € = 258,00 €. Das Konto bleibt im Plus, und das Zahlungsziel kostet nichts extra; er sollte es nutzen.",
+       "Mit dem Vorgabewert (einem überzogenen Betrag von 150,00 €): Auch dann ist das Konto bei sofortiger Zahlung im Minus; mit dem Zahlungsziel steht es am 14. Februar bei −150,00 € + 1.246,00 € − 894,00 € = 202,00 €, also im Plus, er nutzt das Zahlungsziel."
       ],
       "hinweise": [
        {
@@ -68246,7 +68246,7 @@
         "punkte": 1
        },
        {
-        "text": "das Konto bleibt dann im Plus und das Zahlungsziel kostet nichts extra, also nutzt er es",
+        "text": "am 14. Februar steht das Konto nach der Zahlung bei −94,00 € + 1.246,00 € − 894,00 € = 258,00 €, also im Plus, und das Zahlungsziel kostet nichts extra",
         "punkte": 1
        }
       ]
@@ -71619,7 +71619,7 @@
    "herkunft": 261,
    "firma": "Malerbetrieb Pinselstrich",
    "ausgangssituation": [
-    "Der Inhaber des Malerbetriebs Pinselstrich nutzt im Büro einen 8 Jahre alten PC mit Windows 10. Darauf laufen eine Kalkulationssoftware mit lokaler Datenbank und ein E-Mail-Programm, das die Mails per POP3 abholt und in einer lokalen Postfachdatei speichert. Der Multifunktionsdrucker legt Scans in einem Ordner auf dem PC ab. Der Inhaber hat einen neuen Mini-PC mit Windows 11 gekauft; Sie übernehmen Programme und Daten."
+    "Der Inhaber des Malerbetriebs Pinselstrich nutzt im Büro einen 8 Jahre alten PC mit Windows 10, einem Intel Core i5 der 6. Generation und ohne TPM-2.0-Chip. Darauf laufen eine Kalkulationssoftware mit lokaler Datenbank und ein E-Mail-Programm, das die Mails per POP3 abholt und in einer lokalen Postfachdatei speichert. Der Multifunktionsdrucker legt Scans in einem Ordner auf dem PC ab. Der Inhaber hat einen neuen Mini-PC mit Windows 11 gekauft; Sie übernehmen Programme und Daten."
    ],
    "aufgabe": {
     "titel": "Programme und Daten auf den neuen Büro-PC eines Malerbetriebs übernehmen",
@@ -71708,15 +71708,15 @@
        "zeilen": 5
       },
       "loesung": [
-       "Windows 11 verlangt einen TPM-2.0-Chip sowie UEFI mit Secure Boot; ältere PCs erfüllen das oft nicht. Freigegeben sind außerdem nur neuere Prozessoren; ein 8 Jahre alter Prozessor steht meist nicht auf der Liste. Ein Upgrade an den Mindestanforderungen vorbei wird von Microsoft nicht unterstützt und ist für den Betrieb unsicher. Deshalb ist ein neuer PC der sichere Weg."
+       "Windows 11 verlangt einen TPM-2.0-Chip; der alte PC hat keinen. Freigegeben sind außerdem Intel-Prozessoren erst ab der 8. Generation; der Core i5 der 6. Generation steht nicht auf der Liste. Ein Upgrade an den Mindestanforderungen vorbei wird von Microsoft nicht unterstützt und ist für den Betrieb unsicher. Deshalb ist ein neuer PC der sichere Weg."
       ],
       "hinweise": [
        {
-        "text": "Windows 11 verlangt einen TPM-2.0-Chip sowie UEFI mit Secure Boot, ältere PCs erfüllen das oft nicht",
+        "text": "Windows 11 verlangt einen TPM-2.0-Chip, der alte PC hat keinen",
         "punkte": 1
        },
        {
-        "text": "freigegeben sind nur neuere Prozessoren, ein 8 Jahre alter Prozessor steht meist nicht auf der Liste",
+        "text": "freigegeben sind Intel-Prozessoren erst ab der 8. Generation, der Core i5 der 6. Generation steht nicht auf der Liste",
         "punkte": 1
        },
        {
@@ -71783,7 +71783,7 @@
        "zeilen": 5
       },
       "loesung": [
-       "Das Programm wird nach Anleitung des Herstellers auf dem neuen PC installiert. Die Datenbank wird mit der Exportfunktion gesichert und am neuen PC eingelesen; die Datei wird nicht einfach im laufenden Betrieb kopiert. Danach wird an einigen alten Aufträgen geprüft, ob alle Daten vollständig angekommen sind."
+       "Das Programm wird nach Anleitung des Herstellers auf dem neuen PC installiert. Die Datenbank wird mit der Exportfunktion gesichert und am neuen PC eingelesen; die Datei wird nicht einfach im laufenden Betrieb kopiert. Vorher wird auf beiden PCs dieselbe Programmversion installiert, damit sich die Sicherung einlesen lässt."
       ],
       "hinweise": [
        {
@@ -71791,7 +71791,7 @@
         "punkte": 2
        },
        {
-        "text": "nach dem Einlesen an einigen alten Aufträgen prüfen, ob alle Daten vollständig angekommen sind",
+        "text": "vor dem Export auf beiden PCs dieselbe Programmversion installieren, sonst lässt sich die Sicherung oft nicht einlesen",
         "punkte": 1
        }
       ]
@@ -71923,11 +71923,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Texte und Fotos sind urheberrechtlich bis 70 Jahre nach dem Tod ihres Urhebers geschützt; jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen. In den Chroniken können außerdem noch lebende Personen mit Namen und Lebensdaten vorkommen; ihre Daten und Persönlichkeitsrechte sind zu schützen. Ohne Prüfung drohen Abmahnungen und Schadenersatz; deshalb werden die Rechte vorher Band für Band geklärt."
+       "Texte und Lichtbildwerke sind urheberrechtlich bis 70 Jahre nach dem Tod ihres Urhebers geschützt, einfache Lichtbilder 50 Jahre nach ihrem Erscheinen; jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen. In den Chroniken können außerdem noch lebende Personen mit Namen und Lebensdaten vorkommen; ihre Daten und Persönlichkeitsrechte sind zu schützen. Ohne Prüfung drohen Abmahnungen und Schadenersatz; deshalb werden die Rechte vorher Band für Band geklärt."
       ],
       "hinweise": [
        {
-        "text": "Texte und Fotos sind bis 70 Jahre nach dem Tod ihres Urhebers geschützt, jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen",
+        "text": "Texte und Lichtbildwerke sind bis 70 Jahre nach dem Tod ihres Urhebers geschützt, einfache Lichtbilder 50 Jahre, jüngere Beiträge darf der Verein nur mit Zustimmung der Rechteinhaber veröffentlichen",
         "punkte": 1
        },
        {
@@ -72247,11 +72247,11 @@
        "zeilen": 5
       },
       "loesung": [
-       "Der eingetragene Verein ist eine juristische Person; er handelt durch seinen Vorstand, der ihn nach § 26 BGB vertritt. Mit dem Kauf wird Vereinsvermögen ausgegeben; der Beschluss legt fest, dass die Ausgabe gewollt ist und zum Vereinszweck passt. Er steht im Protokoll, sodass Kassenprüfer und Mitgliederversammlung die Ausgabe später nachvollziehen können."
+       "Der eingetragene Verein ist eine juristische Person; er handelt durch seinen Vorstand, der ihn nach § 26 BGB vertritt und nach der Satzung durch Beschluss entscheidet (§ 28 BGB). Mit dem Kauf wird Vereinsvermögen ausgegeben; der Beschluss legt fest, dass die Ausgabe gewollt ist und zum Vereinszweck passt. Er steht im Protokoll, sodass Kassenprüfer und Mitgliederversammlung die Ausgabe später nachvollziehen können."
       ],
       "hinweise": [
        {
-        "text": "der eingetragene Verein ist eine juristische Person und wird durch seinen Vorstand vertreten (§ 26 BGB)",
+        "text": "der eingetragene Verein ist eine juristische Person, sein Vorstand vertritt ihn (§ 26 BGB) und entscheidet nach Satzung durch Beschluss (§ 28 BGB)",
         "punkte": 1
        },
        {
