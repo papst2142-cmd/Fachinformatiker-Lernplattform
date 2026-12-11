@@ -6,7 +6,8 @@ werkzeuge/godot/bilderprobe.sh Bildpunkt fuer Bildpunkt (ohne Fremdbibliothek: P
                                                                               (alt | neu | Unterschied rot); Rueckgabe 0 (Hinweis, kein Tor)
   python3 -I werkzeuge/godot/bilderprobe.py gegenprobe <ordner>               Satz "gegenprobe": zwei gleiche Laeufe bildgleich, die Gegenprobe
                                                                               (ohne Autos und Festgestalten) weicht ab; sonst Rueckgabe 1
-  python3 -I werkzeuge/godot/bilderprobe.py selbsttest                        feste Faelle mit Gegenprobe
+  python3 -I werkzeuge/godot/bilderprobe.py liste <bilderprobe.txt>           Uhr in Spielminuten: Name _tag 7:00-19:59, _nacht ab 20:00
+  python3 -I werkzeuge/godot/bilderprobe.py selbsttest                        feste Faelle mit Gegenprobe (auch die echte Liste)
 """
 import os
 import struct
@@ -149,6 +150,26 @@ def vergleich(alt, neu, ziel):
     return gleich, abweichend, fehlen
 
 
+def liste_funde(pfad):
+    """Uhr (Feld 8) in Spielminuten wie Tageslicht.FesteUhr: Name _tag 420..1199, _nacht 1200..1439 (Lehre A 1.58.3: 12 war 00:12)."""
+    funde = []
+    with open(pfad, encoding="utf-8") as f:
+        for nr, z in enumerate(f, 1):
+            z = z.strip()
+            if not z or z.startswith("#"):
+                continue
+            t = z.split()
+            if len(t) < 8 or not t[7].isdigit():
+                funde.append("Zeile %d: keine Uhr in Feld 8" % nr)
+                continue
+            uhr = int(t[7])
+            if t[0].endswith("_tag") and not 420 <= uhr < 1200:
+                funde.append("Zeile %d: %s ist Tag, Uhr %d ist nicht 7:00-19:59 (Spielminuten)" % (nr, t[0], uhr))
+            elif t[0].endswith("_nacht") and not 1200 <= uhr < 1440:
+                funde.append("Zeile %d: %s ist Nacht, Uhr %d ist nicht 20:00-23:59 (Spielminuten)" % (nr, t[0], uhr))
+    return funde
+
+
 def gegenprobe(ordner):
     basis = "weihnachten_winter_mittel"
     funde = []
@@ -156,6 +177,12 @@ def gegenprobe(ordner):
         print("FEHLER: Lauf %s fehlt" % basis)
         return 1
     soll = len(bilder(ordner, basis))
+    namen = bilder(ordner, basis)
+    gleich_tn = [b for b in namen if b.endswith("_tag.png") and b.replace("_tag.png", "_nacht.png") in namen
+                 and unterschied(png_lesen(os.path.join(ordner, basis, b)),
+                                 png_lesen(os.path.join(ordner, basis, b.replace("_tag.png", "_nacht.png")))) == 0]
+    if gleich_tn:
+        funde.append("Tag und Nacht bildgleich (Uhr wirkt nicht): %s" % ", ".join(gleich_tn))
     for lauf, muss_gleich in ((basis + "_nochmal", True), (basis + "_gegenprobe", False)):
         if not os.path.isfile(os.path.join(ordner, lauf, "bilder.txt")) or len(bilder(ordner, lauf)) != soll:
             funde.append("Lauf %s fehlt oder hat nicht %d Bilder" % (lauf, soll))
@@ -210,10 +237,19 @@ def selbsttest():
             f.write(b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)) + stueck(b"IDAT", zlib.compress(roh)) + stueck(b"IEND", b""))
         if png_lesen(p)[2][1] != bytes([2, 3, 4, 5, 6, 7]):
             funde.append("Filter 2 falsch gelesen")
+    # Listenpruefung: Gegenprobe mit Stunden statt Minuten, dann die echte Liste
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "l.txt")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("# k\na_tag xz 0 0 0 8 20 12\na_nacht xz 0 0 0 8 20 22\nb_tag xz 0 0 0 8 20 720\nb_nacht xz 0 0 0 8 20 1320\n")
+        if len(liste_funde(p)) != 2:
+            funde.append("Liste mit Stunden statt Minuten nicht erkannt")
+    echt = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bilderprobe.txt")
+    funde += ["echte Liste: " + z for z in liste_funde(echt)]
     for z in funde:
         print("FEHLER: Selbsttest Bilderprobe: " + z)
     if not funde:
-        print("Selbsttest Bilderprobe: PNG, Vergleich, Gegenproben gruen")
+        print("Selbsttest Bilderprobe: PNG, Vergleich, Gegenproben, Uhr der Liste gruen")
     return 1 if funde else 0
 
 
@@ -224,6 +260,11 @@ if __name__ == "__main__":
         sys.exit(0)
     if a[:1] == ["gegenprobe"] and len(a) == 2:
         sys.exit(gegenprobe(a[1]))
+    if a[:1] == ["liste"] and len(a) == 2:
+        f = liste_funde(a[1])
+        for z in f:
+            print("FEHLER: " + z)
+        sys.exit(1 if f else 0)
     if a[:1] == ["selbsttest"]:
         sys.exit(selbsttest())
     print(__doc__)
