@@ -432,8 +432,9 @@ public class Probe2026Tests
     /// Echte Dateien (alle neun Teile): jede Übungsaufgabe laesst sich als zweite Aufgabe einer Probeklausur zusammensetzen; jeder Verweis
     /// auf eine Anlage (Teilaufgabe, Text, Loesung, Hinweise) zeigt danach nur auf Anlagen derselben Aufgabe (Gegenprobe: ohne
     /// Umschreiben zeigte „Anlage 1“ der zweiten Aufgabe auf die Anlage der ersten). Zahl der Aufgaben je Bereich
-    /// je Bereich (FIAE b1/b2 je 4, FISI b1 7 - U525-15 nannte 5 nach den alten Szenarien, U-SI1 hat zwei Themen mehr -, b2 3, AP1 4),
-    /// sobald der Teil Übungsaufgaben hat.
+    /// je Bereich (FIAE b1/b2 je 4, FISI b1 7 - U525-15 nannte 5 nach den alten Szenarien, U-SI1 hat zwei Themen mehr -, b2 3, AP1 5
+    /// ohne WiSo - seit dem Einmischen P12-846 mit allen 265 AP1-Aufgaben: Stellen 250-264 bringen ihr Thema „Arbeitsplatz einrichten:
+    /// Bedarf, Beschaffung, Übergabe“ mit, vorher 4 bei 160 Aufgaben -), sobald der Teil Übungsaufgaben hat.
     /// </summary>
     [Fact]
     public void EchteDateien_JedeAufgabeZusammensetzbar_VerweiseInDerEigenenAufgabe_ZahlDerThemen()
@@ -485,7 +486,7 @@ public class Probe2026Tests
         }
         if (echt.FuerAp1(wiso: false) is { Count: > 0 } ap1)
         {
-            Assert.Equal(4, Probe2026.Themen(ap1).Count);
+            Assert.Equal(5, Probe2026.Themen(ap1).Count);
         }
     }
 
@@ -563,5 +564,60 @@ public class Probe2026Tests
             Beschriftungen.Einsetzen(Pruefungsteile.ProbeOhne100, 90, Probe2026.AufgabenJeLauf, Probe2026.Summe));
         Assert.NotEqual(Soll, Beschriftungen.Einsetzen("%d min · %d Aufgaben (je Thema eine Übungsaufgabe) · Bewertung wie in der Prüfung, ohne Note",
             90, Probe2026.AufgabenJeLauf));
+    }
+
+    /// <summary>
+    /// P12-846 Punkt 3 / Uebergabe Bau 6 Punkt 4 (Endbeleg): echte Dateien, 3 000 Probeklausuren je Bereich hintereinander (fester Samen,
+    /// „zuletzt“ des Laufs davor): in FISI B2 (nur 3 Themen) steckt keine Aufgabe in einem Drittel oder mehr der Probeklausuren. Die
+    /// Ausgabe „PROBEHAEUFIG“ nennt fuer jeden Bereich die haeufigste Aufgabe und ihren Anteil (Zahlen fuer die Meldung; Grenze nur fuer
+    /// FISI B2, wie verlangt). Gegenprobe: ein Pool mit nur fuenf passenden Aufgaben zieht eine Aufgabe in mehr als einem Drittel.
+    /// </summary>
+    [Fact]
+    public void EchteDateien_FisiB2_HaeufigsteAufgabe_UnterEinemDrittel()
+    {
+        const int Laeufe = 3000;
+        static (string Kennung, double Anteil) Haeufigste(IReadOnlyList<Uebungsaufgabe> pool, int seed)
+        {
+            var zufall = new Random(seed);
+            var zuletzt = new HashSet<string>(StringComparer.Ordinal);
+            var zahl = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < Laeufe; i++)
+            {
+                var z = Probe2026.Ziehen(pool, zuletzt, zufall);
+                foreach (var a in z)
+                {
+                    zahl[a.Kennung] = zahl.GetValueOrDefault(a.Kennung) + 1;
+                }
+                zuletzt = z.Select(a => a.Kennung).ToHashSet(StringComparer.Ordinal);
+            }
+            var max = zahl.MaxBy(kv => kv.Value);
+            return (max.Key, (double)max.Value / Laeufe);
+        }
+        var echt = Uebung2026.LadenAlle(LernenLesen);
+        var bereiche = new List<(string Name, IReadOnlyList<Uebungsaufgabe> Pool)> { ("ap1", echt.FuerAp1(wiso: false)) };
+        foreach (var fr in new[] { "ae", "dpa", "dv", "si" })
+        {
+            bereiche.Add((fr + "_b1", echt.Fuer(fr, EchtSaetze.B1)));
+            bereiche.Add((fr + "_b2", echt.Fuer(fr, EchtSaetze.B2)));
+        }
+        var geprueft = false;
+        foreach (var (name, pool) in bereiche.Where(b => Probe2026.Startbar(b.Pool)))
+        {
+            var (kennung, anteil) = Haeufigste(pool, 846);
+            Console.WriteLine($"PROBEHAEUFIG {name}: {kennung} in {anteil.ToString("P1", CultureInfo.InvariantCulture)} der Probeklausuren");
+            if (name == "si_b2")
+            {
+                Assert.True(anteil < 1.0 / 3, $"{name}: {kennung} {anteil}");
+                geprueft = true;
+            }
+        }
+        Assert.True(geprueft);
+        // Gegenprobe: FISI B2 auf fuenf Aufgaben verkleinert (eine gezogene Probeklausur und eine Aufgabe mehr): startbar, aber eine
+        // Aufgabe steckt in mehr als einem Drittel der Probeklausuren
+        var b2 = echt.Fuer("si", EchtSaetze.B2);
+        var z0 = Probe2026.Ziehen(b2, new HashSet<string>(StringComparer.Ordinal), new Random(1));
+        var klein = z0.Append(b2.First(a => z0.All(x => x.Kennung != a.Kennung))).ToList();
+        Assert.True(Probe2026.Startbar(klein));
+        Assert.True(Haeufigste(klein, 846).Anteil >= 1.0 / 3);
     }
 }

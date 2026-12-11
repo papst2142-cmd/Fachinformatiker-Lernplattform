@@ -72,7 +72,7 @@ SPIEL_DATEI = "spiel.json"
 # Pruefung 2026 (Sammelliste 467, Loeschliste L-05 K2/K5): Paketkopf mit den Kuerzeln der IHK wie in der App (PaketTexte.Fr)
 KUERZEL = {"si": "FISI", "ae": "FIAE", "dpa": "FIDP", "dv": "FIDV"}
 
-LERNEN_TESTDATEIEN = {"si": (2, "A 1.54.0"), "ae": (8, "A 1.54.0"), "dpa": (5, "A 1.54.0"), "dv": (5, "A 1.54.0")}
+LERNEN_TESTDATEIEN = {"si": (3, "A 1.59.0"), "ae": (9, "A 1.59.0"), "dpa": (6, "A 1.59.0"), "dv": (6, "A 1.59.0")}
 
 
 def lernen_testdatei(fr):

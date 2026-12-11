@@ -27,9 +27,10 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// seit A 1.20.0 (Weisung P12-446) A 1.20.0 (FIAE Stand 5 mit dem Schreibtischtest braucht sie);
     /// seit A 1.24.0 (Weisung P12-477) A 1.24.0 (FIDP Stand 3 mit den neuen Pruefungsaufgaben braucht sie);
     /// seit A 1.25.0 A 1.25.0 (FIDV Stand 3 ebenso); seit A 1.26.0 A 1.26.0 (FIAE Stand 6 ebenso);
-    /// seit Weisung P12-510 A 1.34.0 (FIAE Stand 7 mit dem Abschnitt spiel braucht sie).
+    /// seit Weisung P12-510 A 1.34.0 (FIAE Stand 7 mit dem Abschnitt spiel braucht sie);
+    /// seit Weisung P12-846 A 1.59.0 (U525: Stand si 3, ae 9, dpa 6, dv 6 mit den Uebungsaufgaben 2026 brauchen sie).
     /// </summary>
-    private const string App = "A 1.54.0";
+    private const string App = "A 1.59.0";
 
     /// <summary>
     /// A 1.8.0: Stand und braucht_app des echten Pakets je Fachrichtung, gleich paket_bauen.LERNEN_TESTDATEIEN (FIAE Stand 2 mit
@@ -47,10 +48,10 @@ public sealed class FachrichtungsPaketTests : IDisposable
     /// </summary>
     private static (long Stand, string Braucht) Echtes(string fr) => fr switch
     {
-        "ae" => (8, "A 1.54.0"),
-        "dpa" => (5, "A 1.54.0"),
-        "dv" => (5, "A 1.54.0"),
-        "si" => (2, "A 1.54.0"),
+        "ae" => (9, "A 1.59.0"),
+        "dpa" => (6, "A 1.59.0"),
+        "dv" => (6, "A 1.59.0"),
+        "si" => (3, "A 1.59.0"),
         _ => (2, "A 1.18.0"),
     };
 
