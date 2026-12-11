@@ -260,6 +260,13 @@ public sealed partial class StadtFlaeche
         {
             if (kamera.Boden((float)p.X, (float)p.Y, (float)Bounds.Width, (float)Bounds.Height) is { } b)
             {
+                // A 1.59.1 (Weisung P12-867): beim Einrichten zaehlt der Tipp auf das sichtbare Stueck (wie der Godot-Teil)
+                if (spiel.Einrichten && spiel.Innen is { } innen && !spiel.InVorschau(b.X, b.Y)
+                    && kamera.Strahl((float)p.X, (float)p.Y, (float)Bounds.Width, (float)Bounds.Height) is { } s
+                    && InnenTreffer.Moebel(innen, s.Start, s.Richtung) is { } m)
+                {
+                    b = m;
+                }
                 spiel.GeheZu(b.X, b.Y);
             }
         }

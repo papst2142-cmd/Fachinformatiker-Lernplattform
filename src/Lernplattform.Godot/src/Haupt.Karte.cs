@@ -32,25 +32,34 @@ public partial class Haupt
             CustomMinimumSize = new Vector2(breite, m.Hoehe(breite)) * punkt,
             ClipContents = true,
             MouseDefaultCursorShape = Control.CursorShape.PointingHand,
-            MouseFilter = Control.MouseFilterEnum.Stop,
+            // A 1.59.1 (P12-866): Pass statt Stop: Druck und Ziehen gehen weiter an die Rolle des Spiel-Handys (Wischen scrollt)
+            MouseFilter = Control.MouseFilterEnum.Pass,
             TooltipText = "",
         };
         bild.SetMeta("vorlesen", m.BildName);
         var formen = m.Zeichnung(breite, schrift);
         bild.Draw += () => KarteZeichnen(bild, formen, schrift, punkt);
         Vector2? druck = null;
+        // A 1.59.1 (P12-866): je System nur eine Eingabeart (Android meldet jeden Finger zusaetzlich als Maus, wie Haupt.Spiel.cs)
+        var handy = OS.GetName() == "Android";
         bild.GuiInput += e =>
         {
             var (an, aus, stelle) = e switch
             {
-                InputEventMouseButton { ButtonIndex: MouseButton.Left } b => (b.Pressed, !b.Pressed, b.Position),
-                InputEventScreenTouch t => (t.Pressed, !t.Pressed, t.Position),
+                InputEventMouseButton { ButtonIndex: MouseButton.Left } b when !handy => (b.Pressed, !b.Pressed, b.Position),
+                InputEventScreenTouch t when handy => (t.Pressed, !t.Pressed, t.Position),
                 _ => (false, false, Vector2.Zero),
             };
+            if (!an && !aus)
+            {
+                return;
+            }
             var p = stelle / punkt;
+            // Bewegung auf dem Bildschirm: die Rolle schiebt das Bild unter dem Finger mit, im Bild selbst bliebe der Punkt fast gleich
+            var schirm = bild.GetGlobalTransformWithCanvas() * stelle / punkt;
             if (an)
             {
-                druck = p;
+                druck = schirm;
                 if (gedrueckt is not null && m.Treffer(new N.Vector2(p.X, p.Y), breite, schrift) is { } id)
                 {
                     gedrueckt(id);
@@ -59,7 +68,7 @@ public partial class Haupt
             else if (aus)
             {
                 // nur ein Tipp (kein Wischen der Rolle): wenig Bewegung zwischen Druecken und Loslassen, wie die App
-                if (druck is { } d && Math.Abs(p.X - d.X) + Math.Abs(p.Y - d.Y) < 12 && m.Treffer(new N.Vector2(p.X, p.Y), breite, schrift) is { } id)
+                if (druck is { } d && KarteModell.IstTipp(schirm.X - d.X, schirm.Y - d.Y) && m.Treffer(new N.Vector2(p.X, p.Y), breite, schrift) is { } id)
                 {
                     gewaehlt(id);
                     bild.AcceptEvent();

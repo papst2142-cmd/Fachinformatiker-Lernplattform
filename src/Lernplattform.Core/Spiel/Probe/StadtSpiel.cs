@@ -1504,10 +1504,13 @@ public sealed partial class StadtSpiel
     private List<object?>? Platz(string stueck) =>
         SpielDaten.Get(SpielDaten.Objekt(Wohnung.Einrichtung(Ablauf.Stand)["moebel"]), stueck) as List<object?>;
 
+    /// <summary>Liegt (x, z) in der Vorschau des gewaehlten Stuecks (dann stellt ein Tipp dort auf)?</summary>
+    public bool InVorschau(double x, double z) => Vorschau is { } v && Ausgewaehlt is not null
+        && Py.F(v["x"]) <= x && x <= Py.F(v["x"]) + Py.F(v["w"]) && Py.F(v["y"]) <= z && z <= Py.F(v["y"]) + Py.F(v["h"]);
+
     private bool EinrichtenTippen(double x, double z)
     {
-        if (Vorschau is { } v && Ausgewaehlt is not null
-            && Py.F(v["x"]) <= x && x <= Py.F(v["x"]) + Py.F(v["w"]) && Py.F(v["y"]) <= z && z <= Py.F(v["y"]) + Py.F(v["h"]))
+        if (InVorschau(x, z))
         {
             // zweites Tippen auf die Vorschau stellt auf
             return Aufstellen();

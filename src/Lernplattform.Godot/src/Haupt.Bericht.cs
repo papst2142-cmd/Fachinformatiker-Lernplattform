@@ -51,6 +51,8 @@ public partial class Haupt
         _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, logikMs, cpuMs, gpuMs,
             g0 - _gc0Vorher, g1 - _gc1Vorher, g2 - _gc2Vorher, Math.Max(0, bytes - _bytesVorher), takt);
         (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
+        // A 1.59.1 (Sammelliste 579): GPU-Zeit mit und ohne durchsichtiges Haus, am Geraet gemessen
+        _bildLog.Durchsicht.Aufnehmen(DurchsichtZahl > 0, gpuMs);
         if (jetztMs - _bildLogGeschrieben >= 10_000)
         {
             _bildLogGeschrieben = jetztMs;

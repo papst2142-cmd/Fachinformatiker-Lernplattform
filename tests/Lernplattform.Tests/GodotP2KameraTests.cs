@@ -22,7 +22,7 @@ public sealed class GodotP2KameraTests
         return File.Exists(datei) ? File.ReadAllBytes(datei) : null;
     }
 
-    private static readonly Lazy<SpielGrundlage.Daten> Grundlage = new(() => SpielGrundlage.Laden(Lesen));
+    internal static readonly Lazy<SpielGrundlage.Daten> Grundlage = new(() => SpielGrundlage.Laden(Lesen));
 
     /// <summary>Neuer Spielstand mit Figur (wie "Figur anlegen" der App) und das Spiel dazu.</summary>
     internal static SpielAnbindung SpielMitFigur(string ordner)
