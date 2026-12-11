@@ -45036,6 +45036,905 @@
      }
     ]
    }
+  },
+  {
+   "kennung": "dv_b2_u9000",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "neu": true,
+   "firma": "Formenbau Spanwerk",
+   "ausgangssituation": [
+    "Der Formenbau Spanwerk fertigt Spritzgießformen auf zwölf CNC-Fräszentren. Das neue Fertigungsleitsystem (MES) soll Fräsaufträge direkt an die Maschinensteuerungen übergeben und deren Zustand abfragen.",
+    "Der Hersteller der Maschinensteuerungen bietet dafür eine REST-Schnittstelle mit JSON-Nachrichten an (Anlage 1). Sie planen die Anbindung und legen das Verhalten im Fehlerfall fest."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "text",
+     "titel": "Auszug aus der Schnittstellenbeschreibung der Maschinensteuerung",
+     "zeilen": [
+      "Adresse: https://<Maschine>/api/v2/auftraege",
+      "Ressource Fräsauftrag: auftragNr, formNr, werkzeugNr (Pflicht), programm, status",
+      "Jede Anfrage braucht im Kopf ein gültiges Zugriffstoken (Authorization: Bearer <Token>).",
+      "Listen werden seitenweise geliefert: Parameter page = Seitennummer, höchstens 100 Einträge je Seite.",
+      "Antworten: JSON mit HTTP-Statuscode nach dem Standard."
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "REST-Schnittstelle zwischen Fertigungsleitsystem und Fräszentren festlegen",
+    "punkte": 28,
+    "einleitung": [
+     "Sie arbeiten mit der Schnittstellenbeschreibung in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Vorgang die passende HTTP-Methode."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Vorgang",
+        "HTTP-Methode"
+       ],
+       "zeilen": [
+        [
+         "neuen Fräsauftrag an das Fräszentrum übergeben",
+         {
+          "loesung": [
+           "POST"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Zustand eines Fräsauftrags abfragen",
+         {
+          "loesung": [
+           "GET"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "vorhandenen Fräsauftrag vollständig durch eine geänderte Fassung ersetzen",
+         {
+          "loesung": [
+           "PUT"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "stornierten Fräsauftrag von der Maschine entfernen",
+         {
+          "loesung": [
+           "DELETE"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "POST, GET, PUT, DELETE"
+      ]
+     },
+     {
+      "nr": "ba",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie den HTTP-Statuscode, den die Schnittstelle in der jeweiligen Lage sendet."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Lage",
+        "Statuscode"
+       ],
+       "zeilen": [
+        [
+         "Der Fräsauftrag wurde angelegt.",
+         {
+          "loesung": [
+           "201"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Im JSON der Anfrage fehlt das Pflichtfeld werkzeugNr.",
+         {
+          "loesung": [
+           "400"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Die Anfrage enthält kein gültiges Zugriffstoken.",
+         {
+          "loesung": [
+           "401"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Die angefragte Auftragsnummer gibt es auf der Maschine nicht.",
+         {
+          "loesung": [
+           "404"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Die Steuerung ist im Wartungsmodus und nimmt vorübergehend keine Anfragen an.",
+         {
+          "loesung": [
+           "503"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "201 Created, 400 Bad Request, 401 Unauthorized, 404 Not Found, 503 Service Unavailable"
+      ]
+     },
+     {
+      "nr": "bb",
+      "operator": "berechnen",
+      "text": [
+       "Das MES wartet je Versuch höchstens 2 s auf eine Antwort. Bleibt sie aus, wartet es 1 s und versucht es erneut, insgesamt höchstens viermal (ein erster Versuch und drei Wiederholungen). Berechnen Sie, nach wie vielen Sekunden das MES spätestens einen Fehler meldet."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "s",
+       "ergebnis": 11,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "4 Versuche · 2 s = 8 s",
+       "3 Pausen · 1 s = 3 s",
+       "8 s + 3 s = 11 s"
+      ],
+      "hinweise": [
+       {
+        "text": "Wartezeit aller vier Versuche gezählt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Merkmale einer REST-Schnittstelle."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Zustandslos: Jede Anfrage enthält alle nötigen Angaben (z. B. Token, Auftragsnummer); der Server merkt sich zwischen zwei Anfragen keinen Sitzungszustand.",
+       "Ressourcen haben eine eigene Adresse (URL, z. B. /auftraege/4711) und werden mit den einheitlichen HTTP-Methoden bearbeitet.",
+       "Auch richtig: Die Daten werden als Darstellung (meist JSON) übertragen; Client und Server sind unabhängig voneinander austauschbar.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiges Merkmal mit Erläuterung, z. B. zustandslos: jede Anfrage enthält alle nötigen Angaben",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiges Merkmal mit Erläuterung, z. B. Ressourcen mit eigener URL, bearbeitet mit einheitlichen HTTP-Methoden",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "begruenden",
+      "text": [
+       "Nach einer Zeitüberschreitung weiß das MES nicht, ob seine Anfrage angekommen ist. Begründen Sie, warum es eine PUT-Anfrage gefahrlos wiederholen darf, eine POST-Anfrage aber nicht."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "PUT ist idempotent: Mehrfaches Senden derselben Anfrage führt zum selben Zustand, der Auftrag wird nur erneut mit denselben Daten ersetzt. Ein wiederholter POST legt dagegen unter Umständen einen zweiten Fräsauftrag an, die Form würde doppelt gefräst."
+      ],
+      "hinweise": [
+       {
+        "text": "PUT führt mehrfach gesendet zum selben Zustand, ein wiederholter POST kann einen zweiten Auftrag anlegen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "d",
+      "operator": "berechnen",
+      "text": [
+       "Die Liste aller offenen Fräsaufträge umfasst 1.340 Aufträge. Die Schnittstelle liefert höchstens 100 Aufträge je Antwort (Parameter page). Berechnen Sie, wie viele Anfragen das MES für die vollständige Liste braucht. Runden Sie auf ganze Anfragen auf."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "Anfragen",
+       "ergebnis": 14,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "1.340 / 100 = 13,4",
+       "aufgerundet: 14 Anfragen (die letzte Seite enthält 40 Aufträge)"
+      ],
+      "hinweise": [
+       {
+        "text": "Zahl der Aufträge durch die Seitengröße geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Beschreiben Sie drei Maßnahmen, mit denen Sie die Schnittstelle der Fräszentren gegen Missbrauch absichern."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Verbindung nur über HTTPS (TLS), damit Aufträge und Token nicht mitgelesen oder verändert werden können.",
+       "Jede Anfrage braucht ein gültiges Token; das MES erhält ein eigenes Konto mit nur den nötigen Rechten.",
+       "Die Firewall bzw. die Steuerung lässt Anfragen nur vom MES-Server aus dem Fertigungsnetz zu.",
+       "Auch richtig: Zugriffe protokollieren und auffällige Fehlversuche melden; Standardpasswörter ändern; Firmware aktuell halten.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. nur HTTPS, damit Daten nicht mitgelesen werden",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. gültiges Token mit eigenem Konto und nur nötigen Rechten",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Maßnahme mit Beschreibung, z. B. Anfragen nur vom MES-Server zulassen",
+        "punkte": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u9001",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Kommunikation der Systeme",
+   "neu": true,
+   "firma": "Pressenwerk Stahlfalz",
+   "ausgangssituation": [
+    "Das Pressenwerk Stahlfalz rüstet eine Umformpresse um. Bisher war der Lichtvorhang vor dem Werkzeugraum fest mit einem Sicherheitsrelais verdrahtet. Künftig sollen der Lichtvorhang und die Ventile über Profinet mit dem Sicherheitsprotokoll PROFIsafe an eine fehlersichere Steuerung (F-CPU) angebunden werden.",
+    "Über dasselbe Profinet laufen auch die Daten der Bedienpanels und der Antriebe. Sie prüfen die Kommunikation der Sicherheitsfunktion und den Abstand des Lichtvorhangs."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Zeiten der Sicherheitskette (Herstellerangaben)",
+     "spalten": [
+      "Glied der Kette",
+      "Zeit in ms"
+     ],
+     "zeilen": [
+      [
+       "Lichtvorhang (Ansprechzeit)",
+       "12"
+      ],
+      [
+       "F-Peripherie Eingang",
+       "8"
+      ],
+      [
+       "Überwachungszeit Übertragung zur F-CPU",
+       "32"
+      ],
+      [
+       "F-CPU (Sicherheitsprogramm)",
+       "20"
+      ],
+      [
+       "Überwachungszeit Übertragung zum Ventil",
+       "32"
+      ],
+      [
+       "Ventil schaltet",
+       "25"
+      ],
+      [
+       "Nachlauf der Presse bis zum Stillstand",
+       "115"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "Sicherheitsgerichtete Kommunikation einer Umformpresse über PROFIsafe prüfen",
+    "punkte": 28,
+    "einleitung": [
+     "Sie arbeiten mit den Zeiten der Sicherheitskette in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "a",
+      "operator": "erlaeutern",
+      "text": [
+       "PROFIsafe arbeitet nach dem Black-Channel-Prinzip. Erläutern Sie dieses Prinzip in zwei Punkten."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die Sicherheitsdaten laufen über das normale Profinet mit Standard-Switches und Standard-Kabeln; diese Übertragung gilt als nicht sicher (schwarzer Kanal).",
+       "Die Sicherheit entsteht nur in den Endgeräten (F-CPU und F-Peripherie): Eine zusätzliche Sicherheitsschicht erkennt Übertragungsfehler und schaltet die Anlage dann in den sicheren Zustand."
+      ],
+      "hinweise": [
+       {
+        "text": "die Übertragung über Standard-Profinet mit Standard-Komponenten gilt als nicht sicher",
+        "punkte": 2
+       },
+       {
+        "text": "eine Sicherheitsschicht in F-CPU und F-Peripherie erkennt Übertragungsfehler und schaltet in den sicheren Zustand",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jeden Übertragungsfehler die Maßnahme der Sicherheitsschicht, die ihn erkennt."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Übertragungsfehler",
+        "Maßnahme der Sicherheitsschicht"
+       ],
+       "zeilen": [
+        [
+         "Bits des Telegramms wurden auf dem Weg verfälscht.",
+         {
+          "loesung": [
+           "Prüfsumme (CRC)",
+           "CRC",
+           "Prüfsumme"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ein Telegramm kommt verspätet oder gar nicht an.",
+         {
+          "loesung": [
+           "Überwachungszeit (Watchdog)",
+           "Watchdog",
+           "Überwachungszeit"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ein altes Telegramm wird wiederholt oder kommt in falscher Reihenfolge an.",
+         {
+          "loesung": [
+           "fortlaufende Nummer",
+           "Laufnummer",
+           "Zähler"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Ein Telegramm erreicht das falsche Gerät.",
+         {
+          "loesung": [
+           "eindeutige F-Adresse",
+           "F-Adresse",
+           "Kennung"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "CRC, Überwachungszeit (Watchdog), fortlaufende Nummer, eindeutige F-Adresse"
+      ]
+     },
+     {
+      "nr": "ca",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Gesamtzeit vom Unterbrechen des Lichtvorhangs bis zum Stillstand der Presse. Geben Sie das Ergebnis in Millisekunden an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "ms",
+       "ergebnis": 244,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "12 + 8 + 32 + 20 + 32 + 25 + 115 = 244 ms"
+      ],
+      "hinweise": [
+       {
+        "text": "alle Glieder der Kette einschließlich Nachlauf addiert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "cb",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie den Mindestabstand S des Lichtvorhangs zum Werkzeugraum mit S = K · T + C (K = 2.000 mm/s, C = 0 mm bei der Auflösung des Lichtvorhangs von 14 mm). Geben Sie das Ergebnis in mm an."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 488,
+       "toleranz": 0,
+       "ersatz_ergebnis": 500,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1ca",
+       "text": "Falls Sie ca) nicht lösen konnten, rechnen Sie mit einer Gesamtzeit von 250 ms."
+      },
+      "loesung": [
+       "T = 244 ms = 0,244 s",
+       "S = 2.000 mm/s · 0,244 s + 0 mm = 488 mm",
+       "(mit 250 ms: 500 mm)"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeit in Sekunden umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum die Überwachungszeit der PROFIsafe-Verbindung weder sehr groß noch sehr klein eingestellt werden darf; gehen Sie auf beide Fälle ein."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 5
+      },
+      "loesung": [
+       "Eine große Überwachungszeit verlängert die Reaktionszeit der Sicherheitsfunktion; der Lichtvorhang müsste weiter weg stehen. Eine zu kleine Überwachungszeit löst schon bei normalen Schwankungen im Netz eine Sicherheitsabschaltung aus, die Presse steht unnötig."
+      ],
+      "hinweise": [
+       {
+        "text": "groß: längere Reaktionszeit und größerer Abstand; zu klein: unnötige Abschaltungen durch normale Netzschwankungen",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "berechnen",
+      "text": [
+       "Ein schnelleres Ventil schaltet in 10 ms statt in 25 ms. Berechnen Sie, um wie viele mm der Mindestabstand damit kleiner wird."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "mm",
+       "ergebnis": 30,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "Zeitgewinn: 25 ms − 10 ms = 15 ms = 0,015 s",
+       "2.000 mm/s · 0,015 s = 30 mm"
+      ],
+      "hinweise": [
+       {
+        "text": "Zeitgewinn in Sekunden mit K multipliziert",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "beschreiben",
+      "text": [
+       "Nach der Umrüstung bleibt die Presse ab und zu mit der Meldung „Überwachungszeit überschritten“ stehen. Beschreiben Sie drei mögliche Ursachen im Netz."
+      ],
+      "punkte": 6,
+      "angaben": 3,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 8
+      },
+      "loesung": [
+       "Hohe Netzlast durch andere Teilnehmer (z. B. Kamerabilder, Datensicherung) verzögert die Telegramme, weil sie ohne Vorrang durch dieselben Switches laufen.",
+       "Ein Switch ohne Profinet-Priorisierung oder ein Büro-Switch im Strang hält die Echtzeit-Telegramme in Warteschlangen fest.",
+       "Wackelnde Steckverbinder oder beschädigte Kabel führen zu Paketverlusten und Wiederholungen.",
+       "Auch richtig: zu viele Geräte in einer Linie hintereinander (lange Durchlaufzeit), Überwachungszeit zu knapp berechnet.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtige Ursache mit Beschreibung, z. B. hohe Netzlast anderer Teilnehmer verzögert die Telegramme",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Ursache mit Beschreibung, z. B. Switch ohne Profinet-Priorisierung im Strang",
+        "punkte": 2
+       },
+       {
+        "text": "je richtige Ursache mit Beschreibung, z. B. beschädigte Kabel oder Steckverbinder verursachen Paketverluste",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "f",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie zwei Prüfungen, die nach der Umrüstung vor der Freigabe der Presse durchgeführt werden."
+      ],
+      "punkte": 2,
+      "angaben": 2,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Funktionsprüfung jeder Sicherheitsfunktion (Lichtvorhang unterbrechen, Not-Halt betätigen)",
+       "Nachlaufzeit bzw. Gesamtreaktionszeit messen und mit dem Abstand vergleichen",
+       "Abstand des Lichtvorhangs nachmessen",
+       "Prüfsumme des Sicherheitsprogramms dokumentieren",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "kennung": "dv_b2_u9002",
+   "fachrichtung": "dv",
+   "bereich": "b2",
+   "thema": "Systemressourcen überwachen",
+   "neu": true,
+   "firma": "Fernwärmewerk Aschenwinkel",
+   "ausgangssituation": [
+    "Das Fernwärmewerk Aschenwinkel steuert seine Kessel und Pumpen über ein Leitsystem. Die Server des Leitsystems, die Switches, die Firewall und ein Bedienplatz hängen an einer gemeinsamen USV mit einer Nennleistung von 2.700 W.",
+    "Bisher meldet die USV eine Unterbrechung der Netzspannung nur mit einer Lampe im Technikraum. Sie binden die USV in die Überwachung ein und legen fest, wie das Leitsystem bei einer längeren Netzunterbrechung reagiert."
+   ],
+   "anlagen": [
+    {
+     "nr": "1",
+     "art": "tabelle",
+     "titel": "Verbraucher an der USV",
+     "spalten": [
+      "Gerät",
+      "Anzahl",
+      "Leistung je Gerät in W"
+     ],
+     "zeilen": [
+      [
+       "Server des Leitsystems",
+       "2",
+       "420"
+      ],
+      [
+       "Switch",
+       "3",
+       "45"
+      ],
+      [
+       "Firewall",
+       "1",
+       "60"
+      ],
+      [
+       "Bedienplatz mit zwei Bildschirmen",
+       "1",
+       "150"
+      ]
+     ]
+    }
+   ],
+   "aufgabe": {
+    "titel": "USV des Leitsystems eines Fernwärmewerks überwachen und das Herunterfahren planen",
+    "punkte": 25,
+    "einleitung": [
+     "Sie arbeiten mit der Liste der Verbraucher in Anlage 1."
+    ],
+    "teile": [
+     {
+      "nr": "aa",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die gesamte Last an der USV in Watt."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "W",
+       "ergebnis": 1185,
+       "toleranz": 0,
+       "punkte_ergebnis": 2
+      },
+      "anlagen": [
+       "1"
+      ],
+      "loesung": [
+       "2 · 420 W + 3 · 45 W + 60 W + 150 W",
+       "= 840 W + 135 W + 60 W + 150 W = 1.185 W"
+      ],
+      "hinweise": [
+       {
+        "text": "Anzahl der Geräte berücksichtigt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "ab",
+      "operator": "berechnen",
+      "text": [
+       "Berechnen Sie die Auslastung der USV in Prozent. Runden Sie auf zwei Nachkommastellen."
+      ],
+      "punkte": 3,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "%",
+       "ergebnis": 43.89,
+       "toleranz": 0.005,
+       "ersatz_ergebnis": 44.44,
+       "punkte_ergebnis": 2
+      },
+      "ersatzwert": {
+       "bezug": "1aa",
+       "text": "Falls Sie aa) nicht lösen konnten, rechnen Sie mit einer Last von 1.200 W."
+      },
+      "loesung": [
+       "1.185 W / 2.700 W · 100 = 43,89 %",
+       "(mit 1.200 W: 44,44 %)"
+      ],
+      "hinweise": [
+       {
+        "text": "Last durch die Nennleistung geteilt",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "b",
+      "operator": "berechnen",
+      "text": [
+       "Die Batterien der USV speichern 1.500 Wh nutzbare Energie; im Batteriebetrieb hat die USV einen Wirkungsgrad von 90 %. Für die Planung rechnen Sie mit einer Last von 1.250 W. Berechnen Sie die Überbrückungszeit in Minuten. Runden Sie auf eine Nachkommastelle."
+      ],
+      "punkte": 4,
+      "antwort": {
+       "form": "rechnen",
+       "einheit": "min",
+       "ergebnis": 64.8,
+       "toleranz": 0.05,
+       "punkte_ergebnis": 2
+      },
+      "loesung": [
+       "1.500 Wh · 0,9 = 1.350 Wh",
+       "1.350 Wh / 1.250 W = 1,08 h",
+       "1,08 h · 60 = 64,8 min"
+      ],
+      "hinweise": [
+       {
+        "text": "Wirkungsgrad berücksichtigt",
+        "punkte": 1
+       },
+       {
+        "text": "Stunden in Minuten umgerechnet",
+        "punkte": 1
+       }
+      ]
+     },
+     {
+      "nr": "c",
+      "operator": "ergaenzen",
+      "text": [
+       "Ergänzen Sie für jede Meldung der USV die Reaktion der Überwachung."
+      ],
+      "punkte": 5,
+      "antwort": {
+       "form": "tabelle",
+       "spalten": [
+        "Meldung der USV",
+        "Reaktion der Überwachung"
+       ],
+       "zeilen": [
+        [
+         "Netzspannung fehlt, die USV läuft auf Batterie",
+         {
+          "loesung": [
+           "Bereitschaft benachrichtigen (SMS, E-Mail)",
+           "Meldung an die Bereitschaft"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Restlaufzeit unter 15 Minuten",
+         {
+          "loesung": [
+           "geordnetes Herunterfahren der Server starten",
+           "Server herunterfahren"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Last über 80 % der Nennleistung",
+         {
+          "loesung": [
+           "Warnung: keine weiteren Geräte anschließen",
+           "Warnung ausgeben"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Selbsttest der Batterien fehlgeschlagen",
+         {
+          "loesung": [
+           "Störmeldung und Batterietausch planen",
+           "Batterien tauschen lassen"
+          ],
+          "punkte": 1
+         }
+        ],
+        [
+         "Netzspannung wieder da, Batterien geladen",
+         {
+          "loesung": [
+           "Entwarnung und Server wieder starten",
+           "Server wieder starten"
+          ],
+          "punkte": 1
+         }
+        ]
+       ]
+      },
+      "loesung": [
+       "Bereitschaft benachrichtigen, Server geordnet herunterfahren, Warnung bei hoher Last, Batterietausch planen, Entwarnung und Wiederanlauf"
+      ]
+     },
+     {
+      "nr": "da",
+      "operator": "begruenden",
+      "text": [
+       "Begründen Sie, warum beim geordneten Herunterfahren die Switches und die Firewall bis zuletzt eingeschaltet bleiben."
+      ],
+      "punkte": 3,
+      "angaben": 1,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 4
+      },
+      "loesung": [
+       "Die Befehle zum Herunterfahren und die Meldungen an die Bereitschaft laufen über das Netz. Schalten die Switches zu früh ab, erreichen sie die Server nicht mehr, und die Server werden hart ausgeschaltet."
+      ],
+      "hinweise": [
+       {
+        "text": "Befehle zum Herunterfahren und Meldungen laufen über das Netz und erreichen die Server sonst nicht",
+        "punkte": 3
+       }
+      ]
+     },
+     {
+      "nr": "db",
+      "operator": "erlaeutern",
+      "text": [
+       "Erläutern Sie zwei Wege, auf denen die Werte und Meldungen der USV in die Überwachung und zu den Servern gelangen."
+      ],
+      "punkte": 4,
+      "angaben": 2,
+      "antwort": {
+       "form": "zeilen",
+       "zeilen": 6
+      },
+      "loesung": [
+       "Die USV erhält eine Netzwerkkarte; das Monitoring fragt Last, Restlaufzeit und Batteriezustand regelmäßig per SNMP ab, Ereignisse wie den Wechsel auf Batterie sendet die Karte sofort als Trap.",
+       "Auf jedem Server läuft ein Agent des Herstellers, der mit der Netzwerkkarte verbunden ist und den Server bei der eingestellten Restlaufzeit selbst herunterfährt.",
+       "Auch richtig: Anschluss der USV per USB oder serieller Leitung an einen Server, der die anderen benachrichtigt.",
+       "Andere fachlich richtige Antworten sind gleichwertig."
+      ],
+      "hinweise": [
+       {
+        "text": "je richtiger Weg mit Erläuterung, z. B. Netzwerkkarte, Abfrage per SNMP und Traps bei Ereignissen",
+        "punkte": 2
+       },
+       {
+        "text": "je richtiger Weg mit Erläuterung, z. B. Agent auf jedem Server fährt ihn bei der Restlaufzeit herunter",
+        "punkte": 2
+       }
+      ]
+     },
+     {
+      "nr": "e",
+      "operator": "nennen",
+      "text": [
+       "Nennen Sie drei Werte, mit denen Sie den Zustand der Batterien langfristig überwachen."
+      ],
+      "punkte": 3,
+      "angaben": 3,
+      "antwort": {
+       "form": "angaben"
+      },
+      "loesung": [
+       "Innenwiderstand der Batterien",
+       "Batteriespannung",
+       "Temperatur der Batterien bzw. des Raums",
+       "Alter der Batterien bzw. Datum des letzten Tauschs",
+       "Ladezustand in Prozent",
+       "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
+      ]
+     }
+    ]
+   }
   }
  ]
 }

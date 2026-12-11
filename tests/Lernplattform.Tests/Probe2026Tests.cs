@@ -567,13 +567,14 @@ public class Probe2026Tests
     }
 
     /// <summary>
-    /// P12-846 Punkt 3 / Uebergabe Bau 6 Punkt 4 (Endbeleg): echte Dateien, 3 000 Probeklausuren je Bereich hintereinander (fester Samen,
-    /// „zuletzt“ des Laufs davor): in FISI B2 (nur 3 Themen) steckt keine Aufgabe in einem Drittel oder mehr der Probeklausuren. Die
-    /// Ausgabe „PROBEHAEUFIG“ nennt fuer jeden Bereich die haeufigste Aufgabe und ihren Anteil (Zahlen fuer die Meldung; Grenze nur fuer
-    /// FISI B2, wie verlangt). Gegenprobe: ein Pool mit nur fuenf passenden Aufgaben zieht eine Aufgabe in mehr als einem Drittel.
+    /// P12-846 Punkt 3, P12-849 Punkt 1 (Endbeleg): echte Dateien, 3 000 Probeklausuren je Bereich hintereinander (fester Samen,
+    /// „zuletzt“ des Laufs davor): in JEDEM der neun Bereiche (ap1, ae/dpa/dv/si je b1 und b2; alle startbar) steckt keine Aufgabe in
+    /// einem Drittel oder mehr der Probeklausuren. Die Ausgabe „PROBEHAEUFIG“ nennt je Bereich die haeufigste Aufgabe und ihren Anteil
+    /// (Zahlen fuer die Meldung; Kontrolle mit 30 000 Laeufen und zwei Samen in der Meldung). Gegenprobe je Bereich: ein Pool aus einer
+    /// gezogenen Probeklausur und einer Aufgabe mehr ist startbar, zieht aber eine Aufgabe in einem Drittel oder mehr.
     /// </summary>
     [Fact]
-    public void EchteDateien_FisiB2_HaeufigsteAufgabe_UnterEinemDrittel()
+    public void EchteDateien_AlleBereiche_HaeufigsteAufgabe_UnterEinemDrittel()
     {
         const int Laeufe = 3000;
         static (string Kennung, double Anteil) Haeufigste(IReadOnlyList<Uebungsaufgabe> pool, int seed)
@@ -600,24 +601,22 @@ public class Probe2026Tests
             bereiche.Add((fr + "_b1", echt.Fuer(fr, EchtSaetze.B1)));
             bereiche.Add((fr + "_b2", echt.Fuer(fr, EchtSaetze.B2)));
         }
-        var geprueft = false;
-        foreach (var (name, pool) in bereiche.Where(b => Probe2026.Startbar(b.Pool)))
+        Assert.Equal(9, bereiche.Count(b => Probe2026.Startbar(b.Pool)));
+        var funde = new List<string>();
+        foreach (var (name, pool) in bereiche)
         {
             var (kennung, anteil) = Haeufigste(pool, 846);
             Console.WriteLine($"PROBEHAEUFIG {name}: {kennung} in {anteil.ToString("P1", CultureInfo.InvariantCulture)} der Probeklausuren");
-            if (name == "si_b2")
+            if (anteil >= 1.0 / 3)
             {
-                Assert.True(anteil < 1.0 / 3, $"{name}: {kennung} {anteil}");
-                geprueft = true;
+                funde.Add($"{name}: {kennung} {anteil}");
             }
+            // Gegenprobe: eine gezogene Probeklausur und eine Aufgabe mehr
+            var z0 = Probe2026.Ziehen(pool, new HashSet<string>(StringComparer.Ordinal), new Random(1));
+            var klein = z0.Append(pool.First(a => z0.All(x => x.Kennung != a.Kennung))).ToList();
+            Assert.True(Probe2026.Startbar(klein), name);
+            Assert.True(Haeufigste(klein, 846).Anteil >= 1.0 / 3, name);
         }
-        Assert.True(geprueft);
-        // Gegenprobe: FISI B2 auf fuenf Aufgaben verkleinert (eine gezogene Probeklausur und eine Aufgabe mehr): startbar, aber eine
-        // Aufgabe steckt in mehr als einem Drittel der Probeklausuren
-        var b2 = echt.Fuer("si", EchtSaetze.B2);
-        var z0 = Probe2026.Ziehen(b2, new HashSet<string>(StringComparer.Ordinal), new Random(1));
-        var klein = z0.Append(b2.First(a => z0.All(x => x.Kennung != a.Kennung))).ToList();
-        Assert.True(Probe2026.Startbar(klein));
-        Assert.True(Haeufigste(klein, 846).Anteil >= 1.0 / 3);
+        Assert.True(funde.Count == 0, string.Join("; ", funde));
     }
 }
