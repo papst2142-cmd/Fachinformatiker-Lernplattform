@@ -1,0 +1,36 @@
+#!/bin/bash
+# A 1.58.3 Rueckschritt-Bilderprobe (Kurzplan Meldung P3-15, Chat P12-842 Frage 4 = a): Bilder des Godot-Teils nach der festen
+# Liste werkzeuge/godot/bilderprobe.txt (Linux, Xvfb, llvmpipe, fester Takt; zwei Laeufe desselben Stands sind bildgleich).
+#   bilderprobe.sh <godot> <projektordner> <ausgabeordner> voll        8 Laeufe: {kein Fest/Sommer, Ostern/Fruehling,
+#                                                                       Halloween/Herbst, Weihnachten/Winter} x {niedrig, mittel}
+#   bilderprobe.sh <godot> <projektordner> <ausgabeordner> gegenprobe  Weihnachten/Winter/mittel zweimal (muss gleich sein) und
+#                                                                       einmal ohne Autos und Festgestalten (muss abweichen)
+# Je Lauf ein Unterordner <fest>_<jahreszeit>_<stufe> mit den Bildern und bilder.txt; Vergleich: bilderprobe.py.
+set -uo pipefail
+G=$1; p=$(realpath "$2"); aus=$(realpath -m "$3"); satz=${4:-voll}
+liste=$(realpath "$(dirname "$0")/bilderprobe.txt")
+mkdir -p "$aus"
+lauf() { # $1 Ordnername, dann Schalter
+  local name=$1; shift
+  local ziel="$aus/$name"; rm -rf "$ziel"; mkdir -p "$ziel"
+  rm -f "$HOME/.local/share/godot/app_userdata/Fachinformatiker Lernplattform Spiel/grafik.cfg"
+  local s=$SECONDS
+  (cd "$p" && timeout 1200 "$G" --path . --rendering-driver opengl3 --resolution 1280x720 -- --bilderprobe "$liste" "$ziel" "$@" > "$ziel/godot.log" 2>&1)
+  local rc=$?
+  echo "$name: rc $rc, $((SECONDS - s)) s, $(ls "$ziel"/*.png 2>/dev/null | wc -l) Bilder, $(grep -h "BILDERPROBE \(OK\|FEHLER\)" "$ziel/godot.log" | head -1)"
+  rm -rf "$ziel/spiel"
+}
+case "$satz" in
+  voll)
+    for st in niedrig mittel; do
+      lauf kein_sommer_$st --fest kein --jahreszeit sommer --stufe $st
+      lauf ostern_fruehling_$st --fest ostern --jahreszeit fruehling --stufe $st
+      lauf halloween_herbst_$st --fest halloween --jahreszeit herbst --stufe $st
+      lauf weihnachten_winter_$st --fest weihnachten --jahreszeit winter --stufe $st
+    done ;;
+  gegenprobe)
+    lauf weihnachten_winter_mittel --fest weihnachten --jahreszeit winter --stufe mittel
+    lauf weihnachten_winter_mittel_nochmal --fest weihnachten --jahreszeit winter --stufe mittel
+    lauf weihnachten_winter_mittel_gegenprobe --fest weihnachten --jahreszeit winter --stufe mittel --bilderprobe-gegenprobe ;;
+  *) echo "Satz unbekannt: $satz"; exit 2 ;;
+esac

@@ -91,7 +91,14 @@ public sealed partial class StadtSzene
                     case "park":
                     {
                         float x = Zahl(item, "x"), z = Zahl(item, "y");
-                        teile.Add(Quader(x, 0f, z, x + Zahl(item, "w"), Hoehe.Park, z + Zahl(item, "h"), Farben.Park));
+                        // A 1.58.3 (Sammelliste 580, Nico: Parks nicht eingelassen, Kante): nur die flache Oberseite (Band so breit wie
+                        // der Park), keine Seiten mehr; bis A 1.58.2 ein Quader von 0 bis Hoehe.Park mit sichtbarer Kante und Naht
+                        // zwischen zwei Parks. Der Godot-Teil legt sie genau auf den Boden (Schere.Ziel), die App laesst sie eine
+                        // Schicht darueber (16-Bit-Tiefenpuffer, sonst Flackern mit dem Boden).
+                        float w = Zahl(item, "w"), h = Zahl(item, "h");
+                        teile.Add(ParkAltFuerTests
+                            ? Quader(x, 0f, z, x + w, Hoehe.Park, z + h, Farben.Park)
+                            : Band(x, z + (h / 2), x + w, z + (h / 2), Hoehe.Park, h, Farben.Park));
                         parkFlaechen.Add((x, z, x + Zahl(item, "w"), z + Zahl(item, "h")));
                         break;
                     }

@@ -49,9 +49,9 @@ public partial class Haupt
         {
             return;
         }
-        if (spiel.ImInnenraum)
+        if (spiel.ImInnenraum || BilderprobeGegenprobe)
         {
-            // drinnen keine Autos (wie die App); der Satz wechselt beim Hinausgehen
+            // drinnen keine Autos (wie die App); der Satz wechselt beim Hinausgehen (Gegenprobe der Bilderprobe: nie Autos)
             VerkehrZeigen(0);
             return;
         }

@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""A 1.58.3 Rueckschritt-Bilderprobe (Kurzplan Meldung P3-15, Chat P12-842 Frage 4 = a): vergleicht die Bilder zweier Laeufe von
+werkzeuge/godot/bilderprobe.sh Bildpunkt fuer Bildpunkt (ohne Fremdbibliothek: PNG lesen und schreiben mit zlib).
+
+  python3 -I werkzeuge/godot/bilderprobe.py vergleich <alt> <neu> <ziel>     Bericht ziel/bericht.txt, je Abweichung ziel/<lauf>/<bild>.png
+                                                                              (alt | neu | Unterschied rot); Rueckgabe 0 (Hinweis, kein Tor)
+  python3 -I werkzeuge/godot/bilderprobe.py gegenprobe <ordner>               Satz "gegenprobe": zwei gleiche Laeufe bildgleich, die Gegenprobe
+                                                                              (ohne Autos und Festgestalten) weicht ab; sonst Rueckgabe 1
+  python3 -I werkzeuge/godot/bilderprobe.py selbsttest                        feste Faelle mit Gegenprobe
+"""
+import os
+import struct
+import sys
+import tempfile
+import zlib
+
+
+def png_lesen(pfad):
+    """(breite, hoehe, zeilen) mit zeilen = Liste von bytes je Zeile als RGB (8 Bit, RGB oder RGBA, ohne Zeilensprung)."""
+    with open(pfad, "rb") as f:
+        daten = f.read()
+    if daten[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("kein PNG: " + pfad)
+    pos, idat, kopf = 8, [], None
+    while pos < len(daten):
+        laenge, art = struct.unpack(">I4s", daten[pos:pos + 8])
+        inhalt = daten[pos + 8:pos + 8 + laenge]
+        if art == b"IHDR":
+            kopf = struct.unpack(">IIBBBBB", inhalt)
+        elif art == b"IDAT":
+            idat.append(inhalt)
+        elif art == b"IEND":
+            break
+        pos += 12 + laenge
+    breite, hoehe, tiefe, farbe, _, _, sprung = kopf
+    if tiefe != 8 or farbe not in (2, 6) or sprung != 0:
+        raise ValueError("PNG-Art nicht unterstuetzt (%d Bit, Farbe %d, Sprung %d): %s" % (tiefe, farbe, sprung, pfad))
+    bpp = 3 if farbe == 2 else 4
+    roh = zlib.decompress(b"".join(idat))
+    stride = breite * bpp
+    zeilen, vorher, i = [], bytearray(stride), 0
+    for _ in range(hoehe):
+        filt = roh[i]
+        z = bytearray(roh[i + 1:i + 1 + stride])
+        i += 1 + stride
+        if filt == 1:
+            for x in range(bpp, stride):
+                z[x] = (z[x] + z[x - bpp]) & 255
+        elif filt == 2:
+            for x in range(stride):
+                z[x] = (z[x] + vorher[x]) & 255
+        elif filt == 3:
+            for x in range(stride):
+                z[x] = (z[x] + ((z[x - bpp] if x >= bpp else 0) + vorher[x]) // 2) & 255
+        elif filt == 4:
+            for x in range(stride):
+                a = z[x - bpp] if x >= bpp else 0
+                b = vorher[x]
+                c = vorher[x - bpp] if x >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                z[x] = (z[x] + (a if pa <= pb and pa <= pc else (b if pb <= pc else c))) & 255
+        elif filt != 0:
+            raise ValueError("PNG-Filter %d unbekannt: %s" % (filt, pfad))
+        vorher = z
+        if bpp == 4:
+            z = bytearray(b for k in range(0, stride, 4) for b in z[k:k + 3])
+        zeilen.append(bytes(z))
+    return breite, hoehe, zeilen
+
+
+def png_schreiben(pfad, breite, hoehe, zeilen):
+    def stueck(art, inhalt):
+        return struct.pack(">I", len(inhalt)) + art + inhalt + struct.pack(">I", zlib.crc32(art + inhalt) & 0xFFFFFFFF)
+    roh = b"".join(b"\x00" + z for z in zeilen)
+    with open(pfad, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", breite, hoehe, 8, 2, 0, 0, 0))
+                + stueck(b"IDAT", zlib.compress(roh, 6)) + stueck(b"IEND", b""))
+
+
+def unterschied(a, b):
+    """Zahl der verschiedenen Bildpunkte (verschiedene Groesse = alle)."""
+    if a[0] != b[0] or a[1] != b[1]:
+        return max(a[0] * a[1], b[0] * b[1])
+    n = 0
+    for za, zb in zip(a[2], b[2]):
+        if za != zb:
+            for x in range(0, len(za), 3):
+                if za[x:x + 3] != zb[x:x + 3]:
+                    n += 1
+    return n
+
+
+def vergleichsbild(pfad, a, b):
+    """alt | neu | Unterschied (rot, sonst abgedunkeltes neues Bild), auf halbe Groesse."""
+    w, h = a[0] // 2, a[1] // 2
+    zeilen = []
+    for y in range(h):
+        za, zb = a[2][y * 2], b[2][y * 2]
+        links = bytearray(za[k] for x in range(w) for k in range(x * 6, x * 6 + 3))
+        mitte = bytearray(zb[k] for x in range(w) for k in range(x * 6, x * 6 + 3))
+        rechts = bytearray()
+        for x in range(w):
+            pa, pb = za[x * 6:x * 6 + 3], zb[x * 6:x * 6 + 3]
+            rechts += b"\xff\x00\x00" if pa != pb else bytes(v // 3 for v in pb)
+        zeilen.append(bytes(links + mitte + rechts))
+    png_schreiben(pfad, w * 3, h, zeilen)
+
+
+def laeufe(ordner):
+    return sorted(d for d in os.listdir(ordner) if os.path.isfile(os.path.join(ordner, d, "bilder.txt")))
+
+
+def bilder(ordner, lauf):
+    with open(os.path.join(ordner, lauf, "bilder.txt"), encoding="utf-8") as f:
+        return [z.strip() for z in f if z.strip()]
+
+
+def vergleich(alt, neu, ziel):
+    os.makedirs(ziel, exist_ok=True)
+    zeilen, abweichend, gleich, fehlen = [], 0, 0, 0
+    alle_alt = set(laeufe(alt)) if os.path.isdir(alt) else set()
+    for lauf in laeufe(neu):
+        for bild in bilder(neu, lauf):
+            pn = os.path.join(neu, lauf, bild)
+            pa = os.path.join(alt, lauf, bild)
+            if lauf not in alle_alt or not os.path.exists(pa):
+                fehlen += 1
+                zeilen.append("NEU (keine Vorversion) %s/%s" % (lauf, bild))
+                continue
+            a, b = png_lesen(pa), png_lesen(pn)
+            n = unterschied(a, b)
+            if n == 0:
+                gleich += 1
+                continue
+            abweichend += 1
+            os.makedirs(os.path.join(ziel, lauf), exist_ok=True)
+            if a[0] == b[0] and a[1] == b[1]:
+                vergleichsbild(os.path.join(ziel, lauf, bild), a, b)
+            zeilen.append("ABWEICHUNG %s/%s: %d Bildpunkte (%.2f %%)" % (lauf, bild, n, 100.0 * n / (b[0] * b[1])))
+    for lauf in sorted(alle_alt - set(laeufe(neu))):
+        zeilen.append("FEHLT im neuen Lauf: %s" % lauf)
+    kopf = "Bilderprobe: %d gleich, %d abweichend, %d ohne Vorversion" % (gleich, abweichend, fehlen)
+    with open(os.path.join(ziel, "bericht.txt"), "w", encoding="utf-8") as f:
+        f.write(kopf + "\n" + "\n".join(zeilen) + "\n")
+    print(kopf)
+    for z in zeilen:
+        print("  " + z)
+    return gleich, abweichend, fehlen
+
+
+def gegenprobe(ordner):
+    basis = "weihnachten_winter_mittel"
+    funde = []
+    if not os.path.isdir(os.path.join(ordner, basis)):
+        print("FEHLER: Lauf %s fehlt" % basis)
+        return 1
+    soll = len(bilder(ordner, basis))
+    for lauf, muss_gleich in ((basis + "_nochmal", True), (basis + "_gegenprobe", False)):
+        if not os.path.isfile(os.path.join(ordner, lauf, "bilder.txt")) or len(bilder(ordner, lauf)) != soll:
+            funde.append("Lauf %s fehlt oder hat nicht %d Bilder" % (lauf, soll))
+            continue
+        anders = [b for b in bilder(ordner, basis)
+                  if unterschied(png_lesen(os.path.join(ordner, basis, b)), png_lesen(os.path.join(ordner, lauf, b))) > 0]
+        if muss_gleich and anders:
+            funde.append("zweiter Lauf nicht bildgleich (nicht wiederholbar): %s" % ", ".join(anders))
+        if not muss_gleich and not anders:
+            funde.append("Gegenprobe ohne Autos und Festgestalten zeigt keine Abweichung")
+        print("%s: %d von %d Bildern abweichend%s" % (lauf, len(anders), soll, "" if muss_gleich else " (" + ", ".join(anders) + ")"))
+    for z in funde:
+        print("FEHLER: " + z)
+    if not funde:
+        print("Gegenprobe Bilderprobe: wiederholbar (%d Bilder gleich), Gegenprobe erkannt" % soll)
+    return 1 if funde else 0
+
+
+def selbsttest():
+    funde = []
+    with tempfile.TemporaryDirectory() as t:
+        def bild(pfad, farbe, punkt=None):
+            zeilen = []
+            for y in range(4):
+                z = bytearray(farbe * 4)
+                if punkt == y:
+                    z[0:3] = b"\x00\xff\x00"
+                zeilen.append(bytes(z))
+            os.makedirs(os.path.dirname(pfad), exist_ok=True)
+            png_schreiben(pfad, 4, 4, zeilen)
+        for wurzel, punkt in (("alt", None), ("neu", 2)):
+            bild(os.path.join(t, wurzel, "l", "a.png"), b"\x10\x20\x30")
+            bild(os.path.join(t, wurzel, "l", "b.png"), b"\x10\x20\x30", punkt)
+            with open(os.path.join(t, wurzel, "l", "bilder.txt"), "w") as f:
+                f.write("a.png\nb.png\n")
+        if png_lesen(os.path.join(t, "alt", "l", "a.png"))[2][0] != b"\x10\x20\x30" * 4:
+            funde.append("PNG lesen/schreiben nicht gleich")
+        gleich, anders, fehlen = vergleich(os.path.join(t, "alt"), os.path.join(t, "neu"), os.path.join(t, "z"))
+        if (gleich, anders, fehlen) != (1, 1, 0):
+            funde.append("Vergleich %s statt (1, 1, 0)" % ((gleich, anders, fehlen),))
+        # Gegenprobe: gleiche Ordner = keine Abweichung; leere Vorversion = alles neu
+        if vergleich(os.path.join(t, "alt"), os.path.join(t, "alt"), os.path.join(t, "z2")) != (2, 0, 0):
+            funde.append("gleiche Ordner zeigen eine Abweichung")
+        if vergleich(os.path.join(t, "fehlt"), os.path.join(t, "neu"), os.path.join(t, "z3")) != (0, 0, 2):
+            funde.append("ohne Vorversion nicht alles neu")
+        # Filter 1-4 (Godot speichert gefiltert): Zeile mit Filter 2 (oben) muss gleich gelesen werden
+        roh = b"\x00" + bytes([1, 2, 3, 4, 5, 6]) + b"\x02" + bytes([1, 1, 1, 1, 1, 1])
+        p = os.path.join(t, "f.png")
+        with open(p, "wb") as f:
+            def stueck(art, inhalt):
+                return struct.pack(">I", len(inhalt)) + art + inhalt + struct.pack(">I", zlib.crc32(art + inhalt) & 0xFFFFFFFF)
+            f.write(b"\x89PNG\r\n\x1a\n" + stueck(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)) + stueck(b"IDAT", zlib.compress(roh)) + stueck(b"IEND", b""))
+        if png_lesen(p)[2][1] != bytes([2, 3, 4, 5, 6, 7]):
+            funde.append("Filter 2 falsch gelesen")
+    for z in funde:
+        print("FEHLER: Selbsttest Bilderprobe: " + z)
+    if not funde:
+        print("Selbsttest Bilderprobe: PNG, Vergleich, Gegenproben gruen")
+    return 1 if funde else 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["vergleich"] and len(a) == 4:
+        vergleich(a[1], a[2], a[3])
+        sys.exit(0)
+    if a[:1] == ["gegenprobe"] and len(a) == 2:
+        sys.exit(gegenprobe(a[1]))
+    if a[:1] == ["selbsttest"]:
+        sys.exit(selbsttest())
+    print(__doc__)
+    sys.exit(2)

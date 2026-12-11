@@ -15,7 +15,7 @@ public sealed class GodotStadtSpeicherTests
     {
         var d = new Stadtdaten
         {
-            Format = 2, Titel = "Stadt 1, Fassung 5", Abgesenkt = "Laternen 74/74", Tuerwege = "Tueren 12, mit Fehler 0, Pflasterstuecke am Boden 0", Tuerplatten = "Tueren 12, mit Platte 11, deckt Fenster 0", WegeStoss = "Stossstellen 40, mit Strich 0", Modelle = "im Band 5, geschnitten 0", Bodenflicken = "Stadtteile 3, Loch 12,50 m2, Flicken 12,50 m2", Nah = 24, NahWeg = 28, Breite = 120.5f, Tiefe = 80.25f,
+            Format = 2, Titel = "Stadt 1, Fassung 5", Abgesenkt = "Laternen 74/74", Tuerwege = "Tueren 12, mit Fehler 0, Pflasterstuecke am Boden 0", Tuerplatten = "Tueren 12, mit Platte 11, deckt Fenster 0", WegeStoss = "Stossstellen 40, mit Strich 0", Modelle = "im Band 5, geschnitten 0", Bodenflicken = "Stadtteile 3, Loch 12,50 m2, Flicken 12,50 m2", Parks = "Parks 12, Flaechenstuecke 48, ueber dem Boden 0, Seiten 0", Nah = 24, NahWeg = 28, Breite = 120.5f, Tiefe = 80.25f,
             Meter = 1.5f, Schritt = 0.25, Spalten = 3, Zeilen = 2, StartX = 1.5f, StartZ = 2.5f, LadenMs = 1, BauenMs = 2, GesamtMs = 3, SchereMs = 4,
             Frei = [0b101, 0xFF], Boden = [0f, 0.1f, 0.2f, 0.3f, 0.4f, -0.5f], LichtRg = [1, 2, 3, 4], LichtBreite = 2, LichtHoehe = 1,
             LichtX = -3, LichtZ = 4, LichtZelle = 0.5f,
@@ -32,7 +32,7 @@ public sealed class GodotStadtSpeicherTests
 
     private static string Text(Stadtdaten d) => System.Text.Json.JsonSerializer.Serialize(new
     {
-        d.Format, d.Titel, d.Abgesenkt, d.Tuerwege, d.Tuerplatten, d.WegeStoss, d.Modelle, d.Bodenflicken, d.Nah, d.NahWeg, d.Breite, d.Tiefe, d.Meter, d.Schritt, d.Spalten, d.Zeilen, d.StartX, d.StartZ,
+        d.Format, d.Titel, d.Abgesenkt, d.Tuerwege, d.Tuerplatten, d.WegeStoss, d.Modelle, d.Bodenflicken, d.Parks, d.Nah, d.NahWeg, d.Breite, d.Tiefe, d.Meter, d.Schritt, d.Spalten, d.Zeilen, d.StartX, d.StartZ,
         d.LadenMs, d.BauenMs, d.GesamtMs, d.SchereMs, d.Frei, d.Boden, d.LichtRg, d.LichtBreite, d.LichtHoehe, d.LichtX, d.LichtZ, d.LichtZelle,
         Netze = d.Netze.Select(n => new { n.Name, n.Art, n.Ecken, n.Indizes, n.PruefsummeGleich }),
         Saetze = d.Saetze.Select(s => new { s.Netz, s.TanneAn, s.TanneSaat, s.TanneB, s.TanneH, s.TanneFuss, s.LaubH, s.Lagen }),
@@ -90,7 +90,7 @@ public sealed class GodotStadtSpeicherTests
     {
         string[] gespeichert = ["Format", "Kacheln", "SatzGruen", "Nah", "NahWeg", "Titel", "Breite", "Tiefe", "Meter", "Netze", "Saetze", "Lampen",
             "LichtRg", "LichtBreite", "LichtHoehe", "LichtX", "LichtZ", "LichtZelle", "Schritt", "Spalten", "Zeilen", "Frei", "Boden", "StartX",
-            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken"];
+            "StartZ", "Tageslicht", "LadenMs", "BauenMs", "GesamtMs", "SchereMs", "Abgesenkt", "Tuerwege", "Tuerplatten", "WegeStoss", "Modelle", "Bodenflicken", "Parks"];
         var felder = typeof(Stadtdaten).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).Order(StringComparer.Ordinal);
         Assert.Equal(gespeichert.Order(StringComparer.Ordinal), felder);
         Assert.DoesNotContain(typeof(Stadtdaten).GetProperties(BindingFlags.Public | BindingFlags.Instance), p => p.CanWrite);

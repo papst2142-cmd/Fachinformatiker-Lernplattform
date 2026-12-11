@@ -123,6 +123,9 @@ public static class StadtRechnen
                 protokoll?.Invoke("Abgesenkt (soll/ist): " + d.Abgesenkt);
                 d.Tuerwege = TuerwegePruefen(szene, d);
                 protokoll?.Invoke("Tuerwege: " + d.Tuerwege);
+                // A 1.58.3 (Sammelliste 580): Parks genau auf Bodenhoehe, ohne Seiten (Gegenprobe Schere.ParkAltFuerProbe)
+                d.Parks = ParksPruefen(szene, d);
+                protokoll?.Invoke("Parks: " + d.Parks);
                 // GP-72: Wege-Stoesse (Strich, Spalt, Stufe); ganze Liste nur auf Wunsch (GP_WEGESTOSS_LISTE = Datei)
                 var (stoss, stoesse) = WegeStoss.Pruefen(szene, d);
                 d.WegeStoss = stoss;
@@ -345,6 +348,66 @@ public static class StadtRechnen
             }
         }
         var zeile = string.Create(CultureInfo.InvariantCulture, $"Tueren {tueren.Count}, mit Fehler {fehlerTueren.Count}, Pflasterstuecke am Boden {stuecke}");
+        return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
+    }
+
+    /// <summary>
+    /// A 1.58.3 (Sammelliste 580, Nico: "Parkflaechen muessen exakt auf Hoehe des normalen Bodens liegen", keine Kante): ueber alle
+    /// Parks der aktiven Stadt. Jede Oberseite mit der Marke der Wiese im Rechteck eines Parks (nach der Schere) liegt genau auf dem
+    /// Boden; Fehler sind Stuecke darueber (bis zur Hoehe des Ufers) und Seitenflaechen mit der Marke der Wiese bis zur alten
+    /// Parkhoehe (die alte Kante). Gegenprobe: mit <see cref="Schere.ParkAltFuerProbe"/> (Park auf seiner Hoehe wie bis A 1.58.2)
+    /// muss die Zeile Fehler zeigen.
+    /// </summary>
+    public static string ParksPruefen(StadtSzene szene, Stadtdaten d)
+    {
+        const int Z = Lernplattform.Core.Spiel.Probe.Netz.Zahlen;
+        var parks = szene.Parks;
+        long oben = 0, darueber = 0, seiten = 0;
+        var beispiele = new List<string>();
+        foreach (var n in d.Netze.Where(n => n.Art is 12 or 13))
+        {
+            var e = n.Ecken;
+            var ix = n.Indizes;
+            for (var t = 0; t + 2 < ix.Length; t += 3)
+            {
+                int a = ix[t], b = ix[t + 1], c = ix[t + 2];
+                if (!Schere.Wiese(new Vector3(e[(a * Z) + 6], e[(a * Z) + 7], e[(a * Z) + 8])))
+                {
+                    continue;
+                }
+                var m = new Vector2((e[a * Z] + e[b * Z] + e[c * Z]) / 3f, (e[(a * Z) + 2] + e[(b * Z) + 2] + e[(c * Z) + 2]) / 3f);
+                var ymax = Math.Max(e[(a * Z) + 1], Math.Max(e[(b * Z) + 1], e[(c * Z) + 1]));
+                var ymin = Math.Min(e[(a * Z) + 1], Math.Min(e[(b * Z) + 1], e[(c * Z) + 1]));
+                // im Rechteck eines Parks oder an seinem Rand (Seiten liegen genau auf der Kante)
+                var park = parks.Any(p => m.X >= p.X1 - 0.01f && m.X <= p.X2 + 0.01f && m.Y >= p.Z1 - 0.01f && m.Y <= p.Z2 + 0.01f);
+                if (!park || ymax > StadtSzene.Hoehe.Ufer - 0.0005f)
+                {
+                    continue;
+                }
+                var flach = e[(a * Z) + 4] > 0.9f;
+                if (flach)
+                {
+                    oben++;
+                    if (ymax > StadtSzene.Hoehe.Boden + 0.0005f)
+                    {
+                        darueber++;
+                        if (beispiele.Count < 6)
+                        {
+                            beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"ueber dem Boden {(ymax - StadtSzene.Hoehe.Boden) * 200f:0.0} cm bei {m.X:0.##},{m.Y:0.##}"));
+                        }
+                    }
+                }
+                else if (ymax - ymin > 0.002f)
+                {
+                    seiten++;
+                    if (beispiele.Count < 6)
+                    {
+                        beispiele.Add(string.Create(CultureInfo.InvariantCulture, $"Seite bei {m.X:0.##},{m.Y:0.##}"));
+                    }
+                }
+            }
+        }
+        var zeile = string.Create(CultureInfo.InvariantCulture, $"Parks {parks.Count}, Flaechenstuecke {oben}, ueber dem Boden {darueber}, Seiten {seiten}");
         return beispiele.Count == 0 ? zeile : zeile + "; Fehler: " + string.Join("; ", beispiele);
     }
 

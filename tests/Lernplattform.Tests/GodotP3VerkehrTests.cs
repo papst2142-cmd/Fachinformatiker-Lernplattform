@@ -112,6 +112,64 @@ public sealed class GodotP3VerkehrTests
         Assert.Equal(Grafikstufen.Mittel, VerkehrAnsicht.Werte(null));
     }
 
+    /// <summary>
+    /// A 1.58.3 (Sammelliste 581, Nico: Weihnachtsmann hat Geschenke verloren): bei JEDER Stufe zeigt der Godot-Teil (Gruppen der
+    /// <see cref="VerkehrAnsicht"/>) und die App (<see cref="FestVerkehr.FahrzeugNetze"/>) alle Teile jedes Fest-Satzes, gezaehlt
+    /// je Deko-Modell (Art, beim Weihnachtszug je Geschenk-Modell an seiner Netzgroesse). Gegenprobe: die alte Regel "jede zweite"
+    /// (bis A 1.58.2 bei Niedrig) faellt in derselben Zaehlung durch (Weihnachten: Mann und ein Geschenk).
+    /// </summary>
+    [Fact]
+    public void V6_Festgestalten_AlleTeile_JedeStufe()
+    {
+        var szene = SchrankenTests.SzeneNeu.Value;
+        foreach (var satz in (FestVerkehr.Satz[])[FestVerkehr.Satz.Halloween, FestVerkehr.Satz.Weihnachten, FestVerkehr.Satz.Ostern])
+        {
+            var gestalten = FestVerkehr.Gestalten(Grafik, satz);
+            var verkehr = FestVerkehr.VerkehrFuer(szene, satz);
+            // Soll: je Deko-Modell (Art + Groesse des ersten Bilds: Dreiecke und Hoehe) so viele, wie der Satz Plaetze hat
+            static string Modell(FestVerkehr.Gestalt g) => g.Platz.Art + "/" + Groesse(g.Bilder[0]);
+            var soll = gestalten.GroupBy(Modell).ToDictionary(g => g.Key, g => g.Count());
+            Assert.Equal(FestVerkehr.Plaetze(satz).Count, soll.Values.Sum());
+            if (satz == FestVerkehr.Satz.Weihnachten)
+            {
+                // ein Mann und drei verschiedene Geschenke (rot, gruen, gelb)
+                Assert.Equal(1, soll.Where(k => k.Key.StartsWith("mann/", StringComparison.Ordinal)).Sum(k => k.Value));
+                Assert.Equal(3, soll.Count(k => k.Key.StartsWith("geschenk/", StringComparison.Ordinal)));
+            }
+            foreach (var stufe in (string[])["niedrig", "mittel", "hoch"])
+            {
+                var halb = VerkehrAnsicht.Werte(stufe).AutosHalb;
+                // Godot: je Gestalt eine Gruppe je Schrittbild ("fest:<i>:<art>:<bild>") und eine Fernform
+                var godot = VerkehrAnsicht.Bauen(szene, satz, Grafik, halb, verkehr).Eintraege
+                    .Where(e => !e.Fern && e.Name.EndsWith(":0", StringComparison.Ordinal))
+                    .GroupBy(e => e.Name.Split(':')[2] + "/" + Groesse(e.Netz)).ToDictionary(g => g.Key, g => g.Count());
+                Assert.Equal(soll.OrderBy(k => k.Key), godot.OrderBy(k => k.Key));
+                // App: die Netze des einen Aufrufs (fern: je Gestalt eine Fernform)
+                Assert.Equal(gestalten.Count, FestVerkehr.FahrzeugNetze(verkehr, gestalten, Grafik, true, LeuteAnsicht.AutosHoechstens, halb).Count);
+                Assert.Equal(gestalten.Sum(g => g.Bilder.Count), FestVerkehr.FahrzeugNetze(verkehr, gestalten, Grafik, false, LeuteAnsicht.AutosHoechstens, halb).Count);
+            }
+            // Gegenprobe: die alte Regel (jede zweite) zeigt nicht alle Teile; Weihnachten nur Mann und ein Geschenk
+            var alt = gestalten.Where((_, i) => i % 2 == 0).GroupBy(Modell).ToDictionary(g => g.Key, g => g.Count());
+            Assert.NotEqual(soll.Values.Sum(), alt.Values.Sum());
+            if (satz == FestVerkehr.Satz.Weihnachten)
+            {
+                Assert.Equal(2, alt.Values.Sum());
+                Assert.Equal(1, alt.Count(k => k.Key.StartsWith("geschenk/", StringComparison.Ordinal)));
+            }
+        }
+    }
+
+    /// <summary>Dreiecke und Hoehe eines Netzes (unterscheidet die drei Geschenke: gleiche Form, verschieden gross).</summary>
+    private static string Groesse(Netz n)
+    {
+        var hoch = 0f;
+        for (var i = 1; i < n.Ecken.Count; i += Netz.Zahlen)
+        {
+            hoch = MathF.Max(hoch, n.Ecken[i]);
+        }
+        return n.Indizes.Count + "/" + hoch.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     [Fact]
     public void V3_Fernform_AbDemAbstandDerStufe()
     {
@@ -188,7 +246,8 @@ public sealed class GodotP3VerkehrTests
                 var ist = Gezeigt(a);
                 Assert.Equal(soll.Count, ist.Count);
                 Assert.Equal(soll.Select(b => string.Join(",", b)).Order(StringComparer.Ordinal), ist.Select(p => string.Join(",", p.Lage)).Order(StringComparer.Ordinal));
-                Assert.Equal(halb ? 3 : 6, ist.Count);
+                // A 1.58.3 (Sammelliste 581): Festgestalten nie halbiert, auch bei Niedrig alle sechs
+                Assert.Equal(6, ist.Count);
                 Assert.All(ist, p => Assert.Equal(fern, p.Name.EndsWith(":fern", StringComparison.Ordinal)));
             }
         }

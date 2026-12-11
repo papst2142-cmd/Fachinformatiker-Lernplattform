@@ -7,7 +7,7 @@ namespace Lernplattform.Tests;
 /// <summary>
 /// Phase 3 Welle 3a T3 (Plan P3, Teil P3-Z): was der Godot-Teil vom Zug und von der Schranke zeichnet (<see cref="ZugAnsicht"/>).
 /// Abnahmesaetze: Z1 der Zug faehrt sichtbar: Lagen der Wagen in Godot = Lagen der Engine (<see cref="Zugbahn.Lagen"/>) an jeder Front,
-/// die Netze sind die der App (<see cref="StadtSzene.ZugNetze"/>, mit Zuglicht); Z2 ohne Front oder drinnen kein Zug; Z3 der Baum jeder
+/// die Netze sind die der App (<see cref="StadtSzene.ZugNetze"/>, mit Zuglicht; seit A 1.58.3 ohne verdeckte Flaechen gleicher Ebene, <see cref="ZugEbenen"/>); Z2 ohne Front oder drinnen kein Zug; Z3 der Baum jeder
 /// Stelle steht an <see cref="Bahnuebergang.Kreuz.BaumLage"/>(Zu) der Engine, ueber einen ganzen Stundenzug plus Grenze und an
 /// mehreren Spieltagen; Z4 die Lichter leuchten genau, wenn die Engine <see cref="Schranken.Stelle.LichtAn"/> sagt, sonst dunkel (auch
 /// nachts bei offener Schranke); Z5 leuchtende und dunkle Lichter haben dieselbe Form, leuchtend tags hellrot ohne Marke und nachts mit
@@ -71,13 +71,15 @@ public sealed class GodotP3ZugTests
         var szene = SchrankenTests.SzeneNeu.Value;
         var bahn = szene.Zug!;
         var a = new ZugAnsicht(szene);
-        // Z1: Netze wie die App (gleiche Ecken bitgleich, mit Zuglicht nachts)
+        // Z1: Netze der App (mit Zuglicht nachts), seit A 1.58.3 ohne verdeckte Flaechen gleicher Ebene (Sammelliste 572,
+        // Bildgleichheit prueft ZugEbenenTests)
         var app = szene.ZugNetze();
         Assert.Equal(bahn.Wagen.Count, a.Wagen.Count);
         for (var k = 0; k < app.Count; k++)
         {
-            Assert.Equal(app[k].Ecken, a.Wagen[k].Ecken);
-            Assert.Equal(app[k].Indizes, a.Wagen[k].Indizes);
+            var soll = ZugEbenen.OhneVerdeckte(app[k], out _);
+            Assert.Equal(soll.Ecken, a.Wagen[k].Ecken);
+            Assert.Equal(soll.Indizes, a.Wagen[k].Indizes);
         }
         Assert.Contains(a.Wagen.SelectMany(n => n.Ecken.Where((_, i) => i % Netz.Zahlen == 6)), r => r > 3.5f);
         // ganzer Stundenzug plus 2 s Grenze: an jeder Front die Lagen der Engine
