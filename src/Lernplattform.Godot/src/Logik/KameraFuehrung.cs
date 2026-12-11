@@ -437,7 +437,7 @@ public sealed class KameraFuehrung
     {
         Matrix4x4.Invert(k.Sicht, out var welt);
         return new Lage(new Vector3(welt.M41, welt.M42, welt.M43), new Vector3(welt.M11, welt.M12, welt.M13), new Vector3(welt.M21, welt.M22, welt.M23),
-            new Vector3(welt.M31, welt.M32, welt.M33), k.SichtfeldJetzt(seiten), k.Nah, k.Versatz * (1f - k.IchAnteil));
+            new Vector3(welt.M31, welt.M32, welt.M33), k.SichtfeldJetzt(seiten), k.Nah, k.Versatz * (1f - k.IchAnteilBild));
     }
 
     /// <summary>

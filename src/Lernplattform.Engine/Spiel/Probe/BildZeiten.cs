@@ -153,10 +153,13 @@ public sealed class BildZeiten
     /// Teil mit der meisten Zeit in diesem Bild: Logik, Vorbereitung, Zeichnen, Danach, Layout, Auftraege
     /// oder ausserhalb (Luecke ohne gemessene Arbeit); mit Speicherbereinigung der Zusatz "+ GC".
     /// </summary>
-    public static string Teil(Bild b)
+    public static string Teil(Bild b) => Teil(b, "Zeichnen");
+
+    /// <summary>Wie <see cref="Teil(Bild)"/>, der Teil „Zeichnen“ heisst <paramref name="zeichnenName"/> (<see cref="ZeichnenName"/>).</summary>
+    public static string Teil(Bild b, string zeichnenName)
     {
         var (name, wert) = ("Logik", b.LogikMs);
-        foreach (var (n, w) in (ReadOnlySpan<(string, double)>)[("Vorbereitung", b.VorbereitungMs), ("Zeichnen", b.ZeichnenMs), ("Danach", b.DanachMs),
+        foreach (var (n, w) in (ReadOnlySpan<(string, double)>)[("Vorbereitung", b.VorbereitungMs), (zeichnenName, b.ZeichnenMs), ("Danach", b.DanachMs),
             ("Layout", b.LayoutMs), ("Aufträge", b.AuftraegeMs), ("außerhalb", AusserhalbMs(b))])
         {
             if (w > wert)
@@ -173,6 +176,12 @@ public sealed class BildZeiten
     private double _fensterAb = -1;
     private readonly List<string> _fenster = [];
     private readonly List<Bild> _langsam = [];
+
+    /// <summary>
+    /// A 1.58.1 (Weisung P12-814 Punkt 1 (1)): Name der Spalte „Zeichnen“ im Text. Der Godot-Teil schreibt dort die CPU-Zeit des
+    /// Zeichnens (Name „CPU Zeichnen“) und in „Logik“ die echte Spiel-Logik; die App bleibt bei „Zeichnen“.
+    /// </summary>
+    public string ZeichnenName { get; set; } = "Zeichnen";
 
     /// <summary>Kopf (Grafik, Geraet), steht ueber den Zeilen.</summary>
     public string Kopf { get; set; } = "";
@@ -272,7 +281,7 @@ public sealed class BildZeiten
         {
             return;
         }
-        _fenster.Add(Zeile(_arbeit.AsSpan(0, n), _werte));
+        _fenster.Add(Zeile(_arbeit.AsSpan(0, n), _werte, ZeichnenName));
         if (_fenster.Count > FensterMax)
         {
             _fenster.RemoveAt(0);
@@ -291,7 +300,7 @@ public sealed class BildZeiten
     /// </summary>
     public static string Zeile(IReadOnlyList<Bild> bilder) => Zeile([.. bilder], new double[bilder.Count]);
 
-    private static string Zeile(ReadOnlySpan<Bild> bilder, double[] werte)
+    private static string Zeile(ReadOnlySpan<Bild> bilder, double[] werte, string zeichnenName = "Zeichnen")
     {
         var lauf = 0;
         foreach (var b in bilder)
@@ -372,7 +381,7 @@ public sealed class BildZeiten
         }
         return string.Create(CultureInfo.InvariantCulture,
             $"{TimeSpan.FromSeconds(bilder[0].Zeit):hh\\:mm\\:ss} {(innen * 2 >= bilder.Length ? "innen" : "Stadt")}: {bilder.Length} Bilder, {proSekunde:0} je s im Lauf, Abstand {abstand} ms, " +
-            $"Logik {Teil(bilder, b => b.LogikMs)}, Vorbereitung {Teil(bilder, b => b.VorbereitungMs)}, Zeichnen {Teil(bilder, b => b.ZeichnenMs)}, Danach {Teil(bilder, b => b.DanachMs)} ms, " +
+            $"Logik {Teil(bilder, b => b.LogikMs)}, Vorbereitung {Teil(bilder, b => b.VorbereitungMs)}, {zeichnenName} {Teil(bilder, b => b.ZeichnenMs)}, Danach {Teil(bilder, b => b.DanachMs)} ms, " +
             $"GC {gc0}/{gc1}/{gc2}, {(double)bytes / bilder.Length / 1024:0.0} KB je Bild, " +
             $"{langsam} langsam; Lücke {luecke} ms, Layout {layouts}x {Teil(bilder, b => b.LayoutMs)} ms, " +
             $"Aufträge {Teil(bilder, b => b.AuftraegeMs)} ms, im Bild {(double)bytesBild / bilder.Length / 1024:0.0} KB, höchstens {bytesMax / 1024} KB{gpu}{abgabe}{mhz}{groesse}");
@@ -487,7 +496,7 @@ public sealed class BildZeiten
         var offen = Seit(Math.Max(_fensterAb, 0));
         if (offen > 0)
         {
-            zeilen.Add(Zeile(_arbeit.AsSpan(0, offen), _werte) + " (laufend)");
+            zeilen.Add(Zeile(_arbeit.AsSpan(0, offen), _werte, ZeichnenName) + " (laufend)");
         }
         _langsam.Sort((a, b) => Dauer(b).CompareTo(Dauer(a)));
         var schluss = new StringBuilder();
@@ -496,8 +505,8 @@ public sealed class BildZeiten
             var b = _langsam[i];
             schluss.Append(string.Create(CultureInfo.InvariantCulture,
                 $"  {TimeSpan.FromSeconds(b.Zeit):hh\\:mm\\:ss\\.ff} {(b.Innen ? "innen" : "Stadt")}: {Ms(Dauer(b))} ms (Logik {Ms(b.LogikMs)}, Vorbereitung {Ms(b.VorbereitungMs)}, " +
-                $"Zeichnen {Ms(b.ZeichnenMs)}, Danach {Ms(b.DanachMs)}, GC {b.Gc0}/{b.Gc1}/{b.Gc2}, {b.Bytes / 1024} KB) Lücke {Ms(b.LueckeMs)}{(b.RuheMs > 0 ? ", Ruhe " + Ms(b.RuheMs) : "")}, " +
-                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB{GpuText(b)}, Teil: {Teil(b)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.Zusatz is { Length: > 0 } zusatz ? "; " + zusatz : "")}{(b.Takt is { Length: > 0 } takt ? "; " + takt : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
+                $"{ZeichnenName} {Ms(b.ZeichnenMs)}, Danach {Ms(b.DanachMs)}, GC {b.Gc0}/{b.Gc1}/{b.Gc2}, {b.Bytes / 1024} KB) Lücke {Ms(b.LueckeMs)}{(b.RuheMs > 0 ? ", Ruhe " + Ms(b.RuheMs) : "")}, " +
+                $"Layout {b.Layouts}x {Ms(b.LayoutMs)}, Aufträge {Ms(b.AuftraegeMs)}{Davon(b)}, außerhalb {Ms(AusserhalbMs(b))}, im Bild {b.BytesBild / 1024} KB{GpuText(b)}, Teil: {Teil(b, ZeichnenName)}{(b.Eingabe is { Length: > 0 } eingabe ? "; " + eingabe : "")}{(b.Zusatz is { Length: > 0 } zusatz ? "; " + zusatz : "")}{(b.Takt is { Length: > 0 } takt ? "; " + takt : "")}{(b.System is { Length: > 0 } system ? "; " + system : "")}\n"));
         }
         if (schluss.Length > 0)
         {

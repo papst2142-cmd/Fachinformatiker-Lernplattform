@@ -124,7 +124,7 @@ public sealed class GodotP3BewegtTests
         Assert.DoesNotContain("hoechstens", altGelesen.BerichtZeile());
         Assert.Equal("Bewegtes ms (Zug, Schranken, Verkehr je Bild, ganze Runde): Mitte 0.125, 95 % 0.400 (600 Bilder)", GodotBildLog.BewegtesZeile(0.125, 0.4, 600));
         var log = new GodotBildLog { Bewegtes = GodotBildLog.BewegtesZeile(0.125, 0.4, 600) };
-        log.Aufnehmen(0.1, 16, 2, 3, 0, 0, 0, 0, 16.7);
+        log.Aufnehmen(0.1, 16, 1, 2, 3, 0, 0, 0, 0, 16.7);
         Assert.Contains("Bewegtes ms", log.Text());
     }
 }

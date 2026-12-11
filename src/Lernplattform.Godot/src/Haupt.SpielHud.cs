@@ -51,7 +51,7 @@ public partial class Haupt
     private Control? _hudHandyFenster;
     private SpielHud.Reiter _hudReiter;
     private readonly Stopwatch _hudUhr = Stopwatch.StartNew();
-    private (HinweisOben.Stufe, string, bool)? _hudHinweisZuletzt;
+    private (HinweisOben.Stufe, string, string, string, bool)? _hudHinweisZuletzt;
 
     /// <summary>Ist das Spiel-Handy offen (die runden Knoepfe sind dann weg, wie in der App)?</summary>
     private bool HudHandyOffen => _hudHandyFenster is not null;
@@ -132,6 +132,8 @@ public partial class Haupt
     {
         _hudEbene = new CanvasLayer { Layer = 2 };
         AddChild(_hudEbene);
+        (_hudFarbeCard, _hudFarbeText, _hudFarbeAkzent) = (HudFarbe("card"), HudFarbe("text"), HudFarbe("accent"));
+        _hudStand.Vergessen();
         _hudWurzel = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
         _hudWurzel.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _hudEbene.AddChild(_hudWurzel);
@@ -293,7 +295,12 @@ public partial class Haupt
         }
     }
 
-    /// <summary>Je Bild (Haken aus P2-C): Texte, Sichtbarkeit und Lagen; die Oberflaeche nur bei einer Aenderung anfassen.</summary>
+    /// <summary>
+    /// Je Bild (Haken aus P2-C): Texte, Sichtbarkeit und Lagen; die Oberflaeche nur bei einer Aenderung anfassen. A 1.58.1 (Weisung
+    /// P12-814 Punkt 1 (3), Sammelliste 577): Kopfzeile und Lagen nur, wenn sich etwas aendert, das sie zeigen (<see cref="HudStand"/>);
+    /// vorher jedes Bild neu gelegt (Lage, Groesse, Tooltip, Texte, Listen). Die Sticks folgen dem Daumen jedes Bild (nur der Knopf
+    /// bewegt sich). Gegenprobe <c>--hud-je-bild</c> (wie vorher jedes Bild).
+    /// </summary>
     partial void HudTakt(double dt)
     {
         if (_hud is not { } hud || _hudWurzel is null || _kern?.Spiel is not { } spiel)
@@ -302,23 +309,51 @@ public partial class Haupt
         }
         HudHandyLegen();
         var an = !TafelOffen;
-        _hudWurzel.Visible = an;
+        if (_hudWurzel.Visible != an)
+        {
+            _hudWurzel.Visible = an;
+        }
         if (!an)
         {
             hud.AuswahlZu();
             return;
         }
+        if (HudMessAusTakt())
+        {
+            return;
+        }
         var jetzt = HudJetzt;
-        // Kopfzeile
-        var zeilen = hud.Kopf(spiel, (Mathf.RoundToInt(Engine.GetFramesPerSecond()), 0,
-            (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)), HudGrafik());
-        HudKopfSetzen(zeilen);
+        // Kopfzeile (Probezeile mit Bilder/s, mit der Option „Leistungsanzeige“ die Aufrufe): Text nur bei einer Aenderung
+        var bilder = Mathf.RoundToInt(Engine.GetFramesPerSecond());
+        var aufrufe = hud.Werte.Leistung ? (int)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame) : 0;
+        var jeBild = Arg("--hud-je-bild");
+        if (_hudStand.KopfGeaendert(spiel, bilder, aufrufe, hud.Werte.Leistung, HudGrafik().Length > 0) || jeBild)
+        {
+            HudKopfSetzen(hud.Kopf(spiel, (bilder, 0, aufrufe), HudGrafik()));
+        }
         // Hinweis (neuer Text: Bildschirmleser liest vor, wie die App; Godot hat dafuer DisplayServer.TtsSpeak, nur wenn an)
         hud.HinweisTakt(spiel, jetzt);
         // Handlung: gehalten -> Auswahl
         hud.HaltenTakt(spiel, jetzt);
-        HudLegen(spiel);
+        var bild = GetViewport().GetVisibleRect().Size;
+        var (ichMoeglich, ichAn, ichName) = (false, false, "");
+        KameraIchZustand(ref ichMoeglich, ref ichAn, ref ichName);
+        Vector2 Min(Control? c) => c is { Visible: true } ? c.GetCombinedMinimumSize() : Vector2.Zero;
+        var (kopf, hinweis, name, zahl, f, auswahl) = (Min(_hudKopf), Min(_hudHinweis), Min(_hudName), Min(_hudHandyZahl), Min(_hudF), Min(_hudAuswahl));
+        var rahmen = new HudStand.Rahmen(bild.X, bild.Y, TafelMassstab, HudHandyOffen, ichMoeglich, ichAn, kopf.X, kopf.Y, hinweis.X, hinweis.Y,
+            name.X, name.Y, zahl.X, zahl.Y, f.X, f.Y, auswahl.X, auswahl.Y, _hudHaltungDruck is { Ausgeloest: false });
+        // beim Einrichten aendert jede Beruehrung die untere Tafel (Moebel, Knoepfe): dort wie vorher jedes Bild
+        if (_hudStand.Geaendert(spiel, hud, rahmen) || spiel.Einrichten || _hudHaltungDruck is { Ausgeloest: false } || jeBild)
+        {
+            HudLegen(spiel);
+        }
+        HudSticksTakt();
     }
+
+    private readonly HudStand _hudStand = new();
+
+    /// <summary>Bereich der Sticks aus dem letzten Legen (fuer die Sticks je Bild).</summary>
+    private (Sticks.Bereich Bereich, float M)? _hudStickBereich;
 
     private void HudKopfSetzen(IReadOnlyList<string> zeilen)
     {
@@ -536,7 +571,7 @@ public partial class Haupt
     private void HudHinweisZeigen(SpielHud.HinweisBild b, bool daneben)
     {
         var an = b.Stufe != HinweisOben.Stufe.Aus;
-        var stand = (b.Stufe, b.Fett + "|" + b.Rest + "|" + b.TextGanz, daneben);
+        var stand = (b.Stufe, b.Fett, b.Rest, b.TextGanz, daneben);
         if (_hudHinweisZuletzt == stand && _hudHinweis!.Visible == an)
         {
             return;
@@ -708,15 +743,31 @@ public partial class Haupt
         var grund = new Sticks.Bereich(breite, hoehe, oben, unten);
         var bereich = hud.StickBereich(grund, bilder.Count > 0, _hudIch is { Visible: true }, _hudHandy is { Visible: true });
         KameraStickBereichSetzen(bereich);
+        _hudStickBereich = (bereich, m);
+    }
+
+    /// <summary>
+    /// Je Bild: die Sticks unter dem Daumen oder fest in Ruhe (wie vorher am Ende von HudHaltungenLegen); A 1.58.1: der Ring wird nur
+    /// neu gezeichnet, wenn er sich aendert, der Knopf wird nur verschoben (<see cref="HudSticks"/>).
+    /// </summary>
+    private void HudSticksTakt()
+    {
+        if (_hud is not { } hud || _hudStickBereich is not { } sb)
+        {
+            return;
+        }
         Sticks.Stick? links = null, rechts = null;
         KameraSticksZustand(ref links, ref rechts);
         // wie die App (SpielSeite.Sticks FesteSticks/SticksGesperrt): die festen Sticks bleiben auch beim Einrichten, nur das offene Handy sperrt sie
         var feste = hud.Daumen && !HudHandyOffen;
         _hudSticks!.Setzen(
-            feste || links is not null ? SpielHud.Stick(links, feste ? bereich.FestLinks : null) : null,
-            feste || rechts is not null ? SpielHud.Stick(rechts, feste ? bereich.FestRechts : null) : null,
-            m, HudFarbe("card"), HudFarbe("text"), HudFarbe("accent"));
+            feste || links is not null ? SpielHud.Stick(links, feste ? sb.Bereich.FestLinks : null) : null,
+            feste || rechts is not null ? SpielHud.Stick(rechts, feste ? sb.Bereich.FestRechts : null) : null,
+            sb.M, _hudFarbeCard, _hudFarbeText, _hudFarbeAkzent);
     }
+
+    // Farben der Sticks: einmal beim Bauen der Ebene gelesen (vorher je Bild aus dem Text der Farbe)
+    private Color _hudFarbeCard, _hudFarbeText, _hudFarbeAkzent;
 
     /// <summary>Godot-Taste als Avalonia-Name (wie die Tastenbelegung der App speichert); Buchstaben und Ziffern.</summary>
     private static string? HudTaste(InputEventKey k)
@@ -1105,40 +1156,96 @@ public static class HudZeichnen
 
 /// <summary>
 /// Die Sticks wie <c>SpielSeite.SticksZeichnen</c> der App: Ring (Flaeche card, Rand text 3, Deckkraft 0,75) und Knopf (Flaeche
-/// accent, Rand text 2, Halbmesser 0,45 des Rings); ein fester Stick ohne Daumen steht in Ruhe an seinem Platz.
+/// accent, Rand text 2, Halbmesser 0,45 des Rings); ein fester Stick ohne Daumen steht in Ruhe an seinem Platz. A 1.58.1 (Weisung
+/// P12-814 Punkt 1 (3)): die Ringe zeichnet diese Flaeche nur neu, wenn sich ein Ring aendert; jeder Knopf ist ein eigenes Teil
+/// (<see cref="HudStickKnopf"/>), das unter dem Daumen allein neu zeichnet (vorher wurden beide Sticks je Bewegung ganz neu gezeichnet).
+/// Reihenfolge wie vorher: Ring links, Knopf links, Ring rechts, Knopf rechts (der rechte Ring liegt ueber dem linken Knopf).
 /// </summary>
 public partial class HudSticks : Control
 {
     private SpielHud.StickBild? _links, _rechts;
     private float _m = 1;
     private Color _card, _text, _akzent;
+    private readonly HudStickRing _ringLinks = new(), _ringRechts = new();
+    private readonly HudStickKnopf _knopfLinks = new(), _knopfRechts = new();
+
+    public HudSticks()
+    {
+        foreach (Control c in new Control[] { _ringLinks, _knopfLinks, _ringRechts, _knopfRechts })
+        {
+            c.MouseFilter = MouseFilterEnum.Ignore;
+            AddChild(c);
+        }
+    }
 
     public void Setzen(SpielHud.StickBild? links, SpielHud.StickBild? rechts, float m, Color card, Color text, Color akzent)
     {
-        if (links == _links && rechts == _rechts && m == _m)
+        if (links == _links && rechts == _rechts && m == _m && card == _card && text == _text && akzent == _akzent)
         {
             return;
         }
         (_links, _rechts, _m, _card, _text, _akzent) = (links, rechts, m, card, text, akzent);
-        QueueRedraw();
+        Teil(links, _ringLinks, _knopfLinks);
+        Teil(rechts, _ringRechts, _knopfRechts);
+    }
+
+    private void Teil(SpielHud.StickBild? s, HudStickRing ring, HudStickKnopf knopf)
+    {
+        ring.Visible = knopf.Visible = s is not null;
+        if (s is not { } b)
+        {
+            return;
+        }
+        var r = (float)b.R * _m;
+        ring.Setzen(new Vector2((float)b.X, (float)b.Y) * _m, r, _m, _card, _text);
+        // nur der Knopf zeichnet neu (an seiner Stelle, nicht ueber Position: Godot rundet die Lage von Bedienelementen auf ganze
+        // Bildpunkte, der Knopf saesse dann bis zu einem halben Bildpunkt anders als bisher)
+        knopf.Setzen(new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m, (float)b.KnopfR * _m, _m, _akzent, _text);
+    }
+}
+
+/// <summary>Ring eines Sticks (A 1.58.1): nur neu gezeichnet, wenn sich Mitte, Groesse oder Farbe aendern.</summary>
+public partial class HudStickRing : Control
+{
+    private (Vector2 Mitte, float R, float M, Color Card, Color Text) _w;
+
+    public void Setzen(Vector2 mitte, float r, float m, Color card, Color text)
+    {
+        var w = (mitte, r, m, card, text);
+        if (w != _w)
+        {
+            _w = w;
+            QueueRedraw();
+        }
     }
 
     public override void _Draw()
     {
-        foreach (var s in new[] { _links, _rechts })
+        var (mitte, r, m, card, text) = _w;
+        DrawCircle(mitte, r, card with { A = card.A * 0.75f }, true, -1, true);
+        DrawArc(mitte, r - (1.5f * m), 0, Mathf.Tau, 96, text with { A = text.A * 0.75f }, 3 * m, true);
+    }
+}
+
+/// <summary>Knopf eines Sticks (A 1.58.1): eigenes Teil, unter dem Daumen zeichnet nur er neu (der Ring bleibt).</summary>
+public partial class HudStickKnopf : Control
+{
+    private (Vector2 Mitte, float K, float M, Color Akzent, Color Text) _w;
+
+    public void Setzen(Vector2 mitte, float k, float m, Color akzent, Color text)
+    {
+        var w = (mitte, k, m, akzent, text);
+        if (w != _w)
         {
-            if (s is not { } b)
-            {
-                continue;
-            }
-            var mitte = new Vector2((float)b.X, (float)b.Y) * _m;
-            var r = (float)b.R * _m;
-            DrawCircle(mitte, r, _card with { A = _card.A * 0.75f }, true, -1, true);
-            DrawArc(mitte, r - (1.5f * _m), 0, Mathf.Tau, 96, _text with { A = _text.A * 0.75f }, 3 * _m, true);
-            var knopf = new Vector2((float)b.KnopfX, (float)b.KnopfY) * _m;
-            var k = (float)b.KnopfR * _m;
-            DrawCircle(knopf, k, _akzent, true, -1, true);
-            DrawArc(knopf, k - _m, 0, Mathf.Tau, 64, _text, 2 * _m, true);
+            _w = w;
+            QueueRedraw();
         }
+    }
+
+    public override void _Draw()
+    {
+        var (mitte, k, m, akzent, text) = _w;
+        DrawCircle(mitte, k, akzent, true, -1, true);
+        DrawArc(mitte, k - m, 0, Mathf.Tau, 64, text, 2 * m, true);
     }
 }

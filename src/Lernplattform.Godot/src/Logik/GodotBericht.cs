@@ -15,7 +15,47 @@ public sealed class GodotBildLog
 {
     public const string DateiName = "godot_bilder.log";
 
-    private readonly BildZeiten _zeiten = new();
+    /// <summary>
+    /// A 1.58.1 (Weisung P12-814 Punkt 1 (1), Sammelliste 577): Name der Spalte mit der CPU-Zeit des Zeichnens (RenderingServer je
+    /// Viewport plus Vorbereitung des Bilds). Bis A 1.58.0 stand diese Zeit unter „Logik“; „Logik“ ist jetzt die echte Spiel-Logik
+    /// (Rechenzeit des Godot-Teils je Bild ohne Zeichnen).
+    /// </summary>
+    public const string CpuZeichnen = "CPU Zeichnen";
+
+    /// <summary>Erklaerung der beiden Spalten (steht ueber den Bildzeiten).</summary>
+    public const string SpaltenText = "Logik = Rechenzeit des Spiels je Bild (Kern, Figur, Kamera, Verkehr, Bedienelemente; ohne Zeichnen); "
+        + CpuZeichnen + " = CPU-Zeit, die Godot für das Zeichnen des Bilds braucht (Grafiktreiber, Aufträge an die Grafikkarte)";
+
+    private readonly BildZeiten _zeiten = new() { ZeichnenName = CpuZeichnen };
+    private readonly List<(double Aus, double? An)> _messAus = [];
+
+    /// <summary>
+    /// A 1.58.1 (Weisung P12-814 Punkt 1 (4)): Messschalter „Bedienelemente aus“ gewechselt (<paramref name="aus"/>) bei
+    /// <paramref name="zeitS"/> Sekunden (wie die Bildzeiten). Jede Zeit ohne Bedienelemente steht im Text.
+    /// </summary>
+    public void MessSchalter(bool aus, double zeitS)
+    {
+        if (aus)
+        {
+            _messAus.Add((zeitS, null));
+        }
+        else if (_messAus.Count > 0 && _messAus[^1].An is null)
+        {
+            _messAus[^1] = (_messAus[^1].Aus, zeitS);
+        }
+    }
+
+    /// <summary>Zeile zum Messschalter (null = nie aus).</summary>
+    public string? MessSchalterZeile()
+    {
+        if (_messAus.Count == 0)
+        {
+            return null;
+        }
+        static string Uhr(double s) => TimeSpan.FromSeconds(s).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
+        return "Messschalter „Bedienelemente aus“ (nur Messung): " + string.Join(", ",
+            _messAus.Select(m => Uhr(m.Aus) + " bis " + (m.An is { } an ? Uhr(an) : "Ende")));
+    }
     private readonly List<double> _fenster = new(1024);
     private double _fensterAb = -1;
     private long _ruckler;
@@ -56,14 +96,16 @@ public sealed class GodotBildLog
     }
 
     /// <summary>
-    /// Ein Bild: <paramref name="zeitS"/> Sekunden seit dem Start, Abstand zum vorigen Bild, Hauptschleife (CPU), GPU-Zeit
-    /// (unter 0 = nicht messbar), Speicherbereinigungen je Stufe in diesem Bild, angelegte Bytes, Bildtakt des Bildschirms.
+    /// Ein Bild: <paramref name="zeitS"/> Sekunden seit dem Start, Abstand zum vorigen Bild, echte Spiel-Logik (Rechenzeit ohne
+    /// Zeichnen), CPU-Zeit des Zeichnens (<see cref="CpuZeichnen"/>), GPU-Zeit (unter 0 = nicht messbar), Speicherbereinigungen je
+    /// Stufe in diesem Bild, angelegte Bytes, Bildtakt des Bildschirms.
     /// </summary>
-    public void Aufnehmen(double zeitS, double abstandMs, double logikMs, double gpuMs, int gc0, int gc1, int gc2, long bytes, double taktMs)
+    public void Aufnehmen(double zeitS, double abstandMs, double logikMs, double cpuZeichnenMs, double gpuMs, int gc0, int gc1, int gc2, long bytes,
+        double taktMs)
     {
         _letzteZeit = zeitS;
         _letzterTakt = taktMs;
-        _zeiten.Aufnehmen(new BildZeiten.Bild(zeitS, abstandMs, logikMs, 0, 0, 0, gc0, gc1, gc2, bytes, false, GpuMs: gpuMs > 0 ? gpuMs : -1));
+        _zeiten.Aufnehmen(new BildZeiten.Bild(zeitS, abstandMs, logikMs, 0, cpuZeichnenMs, 0, gc0, gc1, gc2, bytes, false, GpuMs: gpuMs > 0 ? gpuMs : -1));
         _gc0 += gc0;
         _gc1 += gc1;
         _gc2 += gc2;
@@ -99,6 +141,7 @@ public sealed class GodotBildLog
     {
         _zeiten.Kopf = string.Join("\n", Kopf);
         _zeiten.Probe.Clear();
+        _zeiten.Probe.Add(SpaltenText);
         var (ruckler, sekunden) = MitLaufendem();
         var jeMinute = sekunden > 0 ? ruckler * 60.0 / sekunden : 0;
         _zeiten.Probe.Add(string.Create(CultureInfo.InvariantCulture,
@@ -107,6 +150,10 @@ public sealed class GodotBildLog
         if (Bewegtes is { Length: > 0 } b)
         {
             _zeiten.Probe.Add(b);
+        }
+        if (MessSchalterZeile() is { } m)
+        {
+            _zeiten.Probe.Add(m);
         }
         return _zeiten.Text();
     }

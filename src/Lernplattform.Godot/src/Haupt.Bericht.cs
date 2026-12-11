@@ -28,9 +28,10 @@ public partial class Haupt
 
     /// <summary>
     /// Je Bild (nach dem Aufbau): Bild in das Bildzeiten-Protokoll; alle 10 s die Datei schreiben. CPU- und GPU-Zeit wie die
-    /// Mess-Tafel (RenderingServer je Viewport); die Spalte "Logik" des Formats zeigt die CPU-Zeit des Zeichnens.
+    /// Mess-Tafel (RenderingServer je Viewport). A 1.58.1 (P12-814 Punkt 1 (1)): die CPU-Zeit des Zeichnens steht in der Spalte
+    /// "CPU Zeichnen" (bis A 1.58.0 unter "Logik"), "Logik" ist die Rechenzeit von _Process bis hierher (<paramref name="logikMs"/>).
     /// </summary>
-    private void BildLogSchritt(double jetztMs, double abstandMs, double cpuMs, double gpuMs)
+    private void BildLogSchritt(double jetztMs, double abstandMs, double logikMs, double cpuMs, double gpuMs)
     {
         if (AustauschOrdner() is not { } ordner || abstandMs <= 0)
         {
@@ -47,7 +48,7 @@ public partial class Haupt
         }
         var hz = DisplayServer.ScreenGetRefreshRate();
         var takt = hz is > 1 and < 1000 ? 1000.0 / hz : 1000.0 / 60.0;
-        _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, cpuMs, gpuMs,
+        _bildLog.Aufnehmen((jetztMs - _bildLogAb) / 1000.0, abstandMs, logikMs, cpuMs, gpuMs,
             g0 - _gc0Vorher, g1 - _gc1Vorher, g2 - _gc2Vorher, Math.Max(0, bytes - _bytesVorher), takt);
         (_gc0Vorher, _gc1Vorher, _gc2Vorher, _bytesVorher) = (g0, g1, g2, bytes);
         if (jetztMs - _bildLogGeschrieben >= 10_000)

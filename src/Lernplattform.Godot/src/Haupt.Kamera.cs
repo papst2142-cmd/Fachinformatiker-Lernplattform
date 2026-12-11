@@ -76,6 +76,8 @@ public partial class Haupt
         var (vor, seit) = f.StickGehen(dt);
         _stick = new Vector2((float)seit, (float)-vor);
         _drehung = f.Aktuell.Drehung;
+        // A 1.58.1 (Sammelliste 575): Auge der Ich-Sicht nie in einem Fahrzeug (Haupt.KameraSchutz.cs)
+        KameraSchutz(f);
         KameraAnwenden(f.LageJetzt(), f.Spiel.ImInnenraum ? KameraInnenUrsprung : Vector3.Zero);
         DurchsichtNachKamera(f);
         SchilderNachKamera(f);
