@@ -22890,7 +22890,7 @@
       ],
       [
        "4",
-       "POST /login  340 Anfragen in 1 Minute von 203.0.113.25, jedes Mal ein anderes Passwort"
+       "POST /login  Konto kunde4711: 340 Anfragen in 1 Minute von 203.0.113.25, jedes Mal ein anderes Passwort"
       ],
       [
        "5",
@@ -22986,7 +22986,8 @@
           "loesung": [
            "Brute-Force-Angriff auf die Anmeldung",
            "Brute Force",
-           "Passwort-Raten"
+           "Passwort-Raten",
+           "Wörterbuchangriff"
           ],
           "punkte": 1
          }
@@ -22997,7 +22998,9 @@
           "loesung": [
            "automatisierter Schwachstellenscan",
            "Schwachstellenscan",
-           "Scan nach versteckten Dateien"
+           "Scan nach versteckten Dateien",
+           "Verzeichnis-Scan",
+           "Forced Browsing"
           ],
           "punkte": 1
          }
@@ -23177,7 +23180,7 @@
        "2",
        "LAGER-FUNK",
        "02:1B:77:E4:90:3C",
-       "WPA2-Personal",
+       "WPA2-Enterprise",
        "−48 dBm",
        "nein"
       ],
@@ -23221,7 +23224,7 @@
       },
       "loesung": [
        "Ein von Beschäftigten an eine Netzwerkdose angeschlossener Access Point öffnet eine Hintertür: Über sein meist schwach gesichertes Funknetz gelangt man an der Firewall vorbei direkt ins interne Netz.",
-       "Ein Angreifer-Access-Point mit der gleichen SSID lockt die Handscanner an; er kann Anmeldedaten abgreifen und den Verkehr mitlesen oder verändern (Man-in-the-Middle).",
+       "Ein Angreifer-Access-Point mit der gleichen SSID lockt die Handscanner an; er kann Anmeldedaten abgreifen, wenn die Handscanner das Serverzertifikat nicht prüfen, und den Verkehr mitlesen oder verändern (Man-in-the-Middle).",
        "Andere fachlich richtige Antworten sind gleichwertig."
       ],
       "hinweise": [
@@ -23291,14 +23294,14 @@
        "1"
       ],
       "loesung": [
-       "1 nein (eigener Access Point laut Inventar), 2 ja (gleiche SSID, nicht im Inventar, nur WPA2-Personal), 3 nein (Nachbarnetz, schwaches Signal, andere SSID), 4 ja (starkes Signal in der Halle, Heimrouter, nicht im Inventar)"
+       "1 nein (eigener Access Point laut Inventar), 2 ja (gleiche SSID, nicht im Inventar, nur WPA2), 3 nein (Nachbarnetz, schwaches Signal, andere SSID), 4 ja (starkes Signal in der Halle, Heimrouter, nicht im Inventar)"
       ]
      },
      {
       "nr": "bb",
       "operator": "begruenden",
       "text": [
-       "Ein Kollege schlägt vor, die SSID LAGER-FUNK nicht mehr auszustrahlen (versteckte SSID). Begründen Sie, warum das gegen den Eintrag 2 nicht schützt."
+       "Ein Kollege schlägt vor, die SSID LAGER-FUNK nicht mehr auszustrahlen (versteckte SSID). Begründen Sie, warum das nicht gegen einen fremden Access Point schützt, der die SSID LAGER-FUNK nachbildet."
       ],
       "punkte": 3,
       "angaben": 1,
@@ -23306,9 +23309,6 @@
        "form": "zeilen",
        "zeilen": 4
       },
-      "anlagen": [
-       "1"
-      ],
       "loesung": [
        "Die SSID steht weiter in den Anfragen der Handscanner und lässt sich mitlesen. Der Angreifer kennt sie also trotzdem und kann sie mit seinem Access Point nachbilden; die Handscanner suchen dann sogar aktiv nach ihr."
       ],
@@ -23373,7 +23373,7 @@
       "nr": "d",
       "operator": "beschreiben",
       "text": [
-       "Beschreiben Sie zwei Schritte, mit denen Sie das Gerät von Eintrag 4 finden und vom Netz trennen."
+       "Beschreiben Sie zwei Schritte, mit denen Sie einen fremden Access Point in der Halle finden und vom Firmennetz trennen."
       ],
       "punkte": 6,
       "angaben": 2,
@@ -23412,8 +23412,8 @@
       },
       "loesung": [
        "Der Funkverkehr fremder Netze, z. B. des Nachbarbetriebs in Eintrag 3, darf nicht gestört werden; das ist rechtlich unzulässig.",
-       "Bei geschützten Verwaltungsrahmen (PMF, Pflicht bei WPA3) wirken gefälschte Abmelde-Rahmen nicht; die Funktion wiegt in falscher Sicherheit.",
-       "Auch richtig: Fehlerkennungen würden eigene oder harmlose Geräte vom Netz werfen.",
+       "Eine Fehlerkennung wirft eigene oder harmlose Geräte vom Netz; die Handscanner im Lager würden dann mitten in der Arbeit getrennt.",
+       "Auch richtig: Die Abmeldung beseitigt die Ursache nicht, das Gerät muss trotzdem gefunden werden; gegen Geräte mit geschützten Verwaltungsrahmen (PMF) wirkt sie nicht.",
        "Andere fachlich richtige Antworten sind gleichwertig."
       ],
       "hinweise": [
@@ -23422,7 +23422,7 @@
         "punkte": 2
        },
        {
-        "text": "je richtiger Grund mit Erläuterung, z. B. bei geschützten Verwaltungsrahmen (PMF) wirkungslos",
+        "text": "je richtiger Grund mit Erläuterung, z. B. Fehlerkennung trennt eigene oder harmlose Geräte",
         "punkte": 2
        }
       ]

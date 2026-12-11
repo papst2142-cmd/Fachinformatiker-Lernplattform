@@ -45155,7 +45155,8 @@
          "Im JSON der Anfrage fehlt das Pflichtfeld werkzeugNr.",
          {
           "loesung": [
-           "400"
+           "400",
+           "422"
           ],
           "punkte": 1
          }
@@ -45477,7 +45478,9 @@
           "loesung": [
            "eindeutige F-Adresse",
            "F-Adresse",
-           "Kennung"
+           "Kennung",
+           "Codename",
+           "eindeutige Gerätekennung"
           ],
           "punkte": 1
          }
@@ -45645,7 +45648,7 @@
        "Funktionsprüfung jeder Sicherheitsfunktion (Lichtvorhang unterbrechen, Not-Halt betätigen)",
        "Nachlaufzeit bzw. Gesamtreaktionszeit messen und mit dem Abstand vergleichen",
        "Abstand des Lichtvorhangs nachmessen",
-       "Prüfsumme des Sicherheitsprogramms dokumentieren",
+       "Prüfsumme des Sicherheitsprogramms mit der freigegebenen Fassung vergleichen",
        "Zulässig sind die Angaben der Musterlösung oder gleichwertige."
       ]
      }
@@ -45811,7 +45814,8 @@
          {
           "loesung": [
            "Bereitschaft benachrichtigen (SMS, E-Mail)",
-           "Meldung an die Bereitschaft"
+           "Meldung an die Bereitschaft",
+           "Alarm an den Bereitschaftsdienst"
           ],
           "punkte": 1
          }
@@ -45821,7 +45825,8 @@
          {
           "loesung": [
            "geordnetes Herunterfahren der Server starten",
-           "Server herunterfahren"
+           "Server herunterfahren",
+           "Shutdown der Server auslösen"
           ],
           "punkte": 1
          }
@@ -45831,7 +45836,8 @@
          {
           "loesung": [
            "Warnung: keine weiteren Geräte anschließen",
-           "Warnung ausgeben"
+           "Warnung ausgeben",
+           "Verbraucher prüfen und Last senken"
           ],
           "punkte": 1
          }
@@ -45841,7 +45847,8 @@
          {
           "loesung": [
            "Störmeldung und Batterietausch planen",
-           "Batterien tauschen lassen"
+           "Batterien tauschen lassen",
+           "Wartung beauftragen"
           ],
           "punkte": 1
          }
@@ -45851,7 +45858,8 @@
          {
           "loesung": [
            "Entwarnung und Server wieder starten",
-           "Server wieder starten"
+           "Server wieder starten",
+           "Normalbetrieb melden"
           ],
           "punkte": 1
          }
